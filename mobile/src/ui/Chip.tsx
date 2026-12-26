@@ -8,6 +8,7 @@ import { Tap } from '@/ui/Tap';
 import { SMALL_CHIP } from '@/ui/tapSize';
 import { useOnProgress } from '@/ui/motion';
 import type { Palette } from '@/lib/theme';
+import { nameTone } from '@/lib/palette';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 
 const clear = (color: string) => (color.length === 7 ? `${color}00` : color);
@@ -42,7 +43,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const words = on && !filled && !banded ? palette.ink : color;
   const bgOn = band ?? (lit ? palette.paperDeep : tint ?? palette.accentFill);
   const borderOn = band ?? accent;
-  const bgOff = soft ? palette.paperDeep : solid ? palette.card : clear(bgOn);
+  const bgOff = soft ? nameTone(palette, 'nameTap') : solid ? palette.card : clear(bgOn);
   const borderOff = dashed ? accent : muted || soft ? clear(palette.rule) : palette.rule;
   const wordsOff = muted ? palette.muted : palette.ink;
   const wordsOn = band || lit ? palette.ink : tint ? palette.onTint : palette.onAccent;

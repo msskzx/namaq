@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Network, Plus, TextAlignEnd } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Network, Plus, TextAlignEnd } from 'lucide-react-native';
 import { plainSpelling } from '@shared/quran/searchText';
 import { FadeEdge } from '@/ui/FadeCut';
 import { addedFacts, chainOf, foldTop, lineOf, meetingOf, nasabNote, nasabTree, type NasabNode } from '@shared/tarajimLine';
@@ -10,10 +10,10 @@ import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import Button from '@/ui/Button';
-import Chip from '@/ui/Chip';
 import { StandardButton } from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
-import { blend, CARD, type Palette } from '@/lib/theme';
+import { CARD, type Palette } from '@/lib/theme';
+import { nameLine, nameTone } from '@/lib/palette';
 import { openPerson } from '@/lib/ways';
 import { findPerson, knownAs, allPeople, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
@@ -21,22 +21,15 @@ import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
 import Animated from 'react-native-reanimated';
-import { GrownLine, GrownNode, type Growth } from '@/ui/TreeGrow';
+import { CutTop, GrownLine, GrownNode, PUSH, PushedDown, SWELL, type Growth } from '@/ui/TreeGrow';
 import { useCount, useTurn } from '@/lib/hooks/useTurn';
 import { LONGEST, riseOf, type Rise } from '@/lib/nasabRise';
 
 const LINE = 1.5;
-const TONE = { father: 0.12, chosen: 0.32, line: 0.75 } as const;
-const toneOf = (palette: Palette, tone: keyof typeof TONE) => blend(palette.accent, palette.paper, TONE[tone]);
 const MOST_BESIDE = 3;
 const MIN_SCALE = 0.5;
 const WAIT = 350;
-const MEET = 360;
-const LENGTH = WAIT + LONGEST + MEET;
-const STEM = [0.3, 0.25] as const;
-const BAR = [0.55, 0.25] as const;
-const JOIN = [0.8, 0.2] as const;
-const WHOLE = [0.3, 0.7] as const;
+const LENGTH = WAIT + LONGEST + PUSH + SWELL;
 
 type Removing = (slug: string) => void;
 
@@ -54,15 +47,15 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
   const { shown, own } = namesOf(node);
   const pad = { paddingVertical: 6 * scale, paddingHorizontal: 12 * scale };
   const names = <>
-    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{shown}</Text>
+    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16 * scale, fontWeight: node.children.length > 1 ? '700' : '400', textAlign: 'center' }}>{shown}</Text>
     {own && <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13 * scale, textAlign: 'center' }}>({own})</Text>}
   </>;
-  const fill = { borderRadius: CARD.borderRadius, backgroundColor: toneOf(palette, slug || node.children.length > 1 ? 'chosen' : 'father'), alignItems: 'center' as const };
+  const fill = { borderRadius: CARD.borderRadius, backgroundColor: nameTone(palette, slug ? 'nameTap' : 'accent'), alignItems: 'center' as const };
   if (!slug) return <View style={[fill, pad]}>{names}</View>;
   return (
     <View style={[fill, { flexDirection: stacked ? 'column' : 'row', paddingEnd: remove && !stacked ? 6 : 0 }]}>
       <TapRow role="link" label={[shown, own].filter(Boolean).join('، ')} disabled={!linked} onPress={() => openPerson(slug)} style={{ ...pad, paddingEnd: remove && !stacked ? 2 : pad.paddingHorizontal, minHeight: 0, flexDirection: 'column', alignItems: 'center' }}>{names}</TapRow>
-      {remove && <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(slug)} size="small" />}
+      {remove && <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(slug)} size="small" tone="ink" />}
     </View>
   );
 }
@@ -70,58 +63,43 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
 type Growing = Growth & Rise & { meeting: NasabNode };
 type Tree = { palette: Palette; linked: boolean; scale: number; growing?: Growing; remove?: Removing; stacked: boolean };
 
-function Line({ tree: { palette, growing }, son, father, share: [from, length], grows = 'up' }: { tree: Tree; son: NasabNode; father: NasabNode; share: readonly [number, number]; grows?: 'up' | 'left' | 'right' }) {
-  const color = toneOf(palette, 'line');
-  const start = growing?.reached.get(son);
-  const end = growing?.reached.get(father);
-  if (!growing || start === undefined || end === undefined) return <View style={{ flex: 1, backgroundColor: color }} />;
-  return <GrownLine growth={growing} from={WAIT + start + (end - start) * from} length={(end - start) * length} color={color} grows={grows} />;
-}
-
 function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
   const { palette, scale, growing } = tree;
-  const reached = (at: NasabNode) => { const when = growing?.reached.get(at); return !when ? undefined : WAIT + when; };
+  const color = nameLine(palette);
+  const reached = growing?.reached.get(node);
+  const from = reached === undefined ? undefined : WAIT + reached;
   const stem = { width: LINE, height: 16 * scale, alignSelf: 'center' as const };
-  const run = [node];
-  while (run[run.length - 1].children.length === 1) run.push(run[run.length - 1].children[0]);
-  const last = run[run.length - 1];
-  const centre = (last.children.length - 1) / 2;
-  const first = (father: NasabNode) => father.children.reduce((a, b) => ((reached(b) ?? 0) < (reached(a) ?? 0) ? b : a));
-  const at = (i: number) => [path, ...run.slice(1, i + 1).map(n => n.key)].join('/');
+  const sons = node.children;
+  const centre = (sons.length - 1) / 2;
+  const line = (grows: 'up' | 'left' | 'right') => <GrownLine growth={growing} from={from} color={color} grows={grows} />;
+  const box = <GrownNode growth={growing} from={from} first={sons.length === 0} meeting={node === growing?.meeting}>
+    <Box node={node} palette={palette} linked={tree.linked} scale={scale} remove={tree.remove} stacked={tree.stacked} />
+  </GrownNode>;
+  if (sons.length === 0) return box;
   return (
-    <View style={{ alignItems: 'center' }}>
-      {run.map((father, i) => (
-        <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
-          <GrownNode growth={growing} from={reached(father)} meeting={father === growing?.meeting}>
-            <Box node={father} palette={palette} linked={tree.linked} scale={scale} remove={tree.remove} stacked={tree.stacked} />
-          </GrownNode>
-          {father.children.length === 1 && <View style={{ ...stem, height: 2 * stem.height + LINE }}><Line tree={tree} son={father.children[0]} father={father} share={WHOLE} /></View>}
-          {father.children.length > 1 && <View style={stem}><Line tree={tree} son={first(father)} father={father} share={JOIN} /></View>}
-        </View>
-      ))}
-      {last.children.length > 1 && (
+    <PushedDown growth={growing} from={from} more={sons.length > 1 ? LINE + stem.height : 0} top={<>
+      {box}
+      <View style={{ ...stem, height: sons.length > 1 ? stem.height : 2 * stem.height + LINE }}>{line('up')}</View>
+    </>}>
+      {sons.length === 1 ? <Branch node={sons[0]} path={`${path}/${sons[0].key}`} tree={tree} /> : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-          {last.children.map((child, i) => (
+          {sons.map((child, i) => (
             <View key={child.key} style={{ alignItems: 'center', paddingHorizontal: 4 * scale }}>
               <View style={{ flexDirection: 'row', alignSelf: 'stretch', height: LINE, marginHorizontal: -4 * scale }}>
-                <View style={{ flex: 1 }}>
-                  {i > 0 && <Line tree={tree} son={child} father={last} share={BAR} grows={i <= centre ? 'left' : 'right'} />}
-                </View>
-                <View style={{ flex: 1 }}>
-                  {i < last.children.length - 1 && <Line tree={tree} son={child} father={last} share={BAR} grows={i < centre ? 'left' : 'right'} />}
-                </View>
+                <View style={{ flex: 1 }}>{i > 0 && line(i <= centre ? 'left' : 'right')}</View>
+                <View style={{ flex: 1 }}>{i < sons.length - 1 && line(i < centre ? 'left' : 'right')}</View>
               </View>
-              <View style={stem}><Line tree={tree} son={child} father={last} share={STEM} /></View>
-              <Branch node={child} path={`${at(run.length - 1)}/${child.key}`} tree={tree} />
+              <View style={stem}>{line('up')}</View>
+              <Branch node={child} path={`${path}/${child.key}`} tree={tree} />
             </View>
           ))}
         </View>
       )}
-    </View>
+    </PushedDown>
   );
 }
 
-function Fitted({ tallest, palette, children }: { tallest?: number; palette: Palette; children: (scale: number) => React.ReactNode }) {
+function Fitted({ tallest, palette, growth, children }: { tallest?: number; palette: Palette; growth?: Growth & { length: number }; children: (scale: number) => React.ReactNode }) {
   const [room, setRoom] = useState(0);
   const [natural, setNatural] = useState({ width: 0, height: 0 });
   const scale = room && natural.width > room ? Math.max(MIN_SCALE, room / (natural.width * 1.02)) : 1;
@@ -134,7 +112,7 @@ function Fitted({ tallest, palette, children }: { tallest?: number; palette: Pal
             const width = e.nativeEvent.layout.width / scale;
             const height = e.nativeEvent.layout.height / scale;
             if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
-          }}>{children(scale)}</View>
+          }}><CutTop growth={growth} from={WAIT} length={growth?.length ?? 0} hidden={cut ? natural.height * scale - tallest + CARD_FADE : 0}>{children(scale)}</CutTop></View>
         </ScrollView>
       </HoldTabSwipe>
       {cut && <FadeEdge side="top" height={CARD_FADE} palette={palette} />}
@@ -181,12 +159,12 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
       const top = whole ? root : start;
       const id = `${r}:${root.key}`;
       return (
-        <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette}>{scale => (
+        <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette} growth={own && rises.has(root) ? { at, turn, length: rises.get(root)!.length } : undefined}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <GrownNode growth={rises.has(root) ? { at, turn } : undefined} from={own ? WAIT + (rises.get(root)?.length ?? 0) : undefined}><View style={{ alignItems: 'center' }}>
-              {own ? <Chip soft on={false} palette={palette} label={whole ? 'أخفِ بقية النسب' : 'أظهر بقية النسب'} onPress={() => setOpened(whole ? opened.filter(key => key !== root.key) : [...opened, root.key])} />
+              {own ? <Button pill iconFirst Icon={whole ? ChevronDown : ChevronUp} label={whole ? 'أخفِ بقية النسب' : 'أظهر بقية النسب'} onPress={() => setOpened(whole ? opened.filter(key => key !== root.key) : [...opened, root.key])} />
                 : !whole && <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>}
-              {!whole && <View style={{ width: LINE, height: 16 * scale, backgroundColor: toneOf(palette, 'line') }} />}
+              {!whole && <View style={{ width: LINE, height: 16 * scale, backgroundColor: nameLine(palette) }} />}
             </View></GrownNode>}
             <Branch node={top} path={id} tree={tree(scale, root, own)} />
           </View>
