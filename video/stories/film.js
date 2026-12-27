@@ -1,6 +1,6 @@
 const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
 if (FILM && !Array.isArray(FILM)) {
-  Object.assign(STORY, { silent: 1 }, FILM);
+  Object.assign(STORY, { silent: 1, leading: 2, meaningLeading: 96 }, FILM);
   if (FILM.explains) for (const page in MEANINGS) MEANINGS[page] = MEANINGS[page].filter(([word]) => FILM.explains.some((one) => one.normalize() === word.normalize()));
 }
 const RIGHT = 888,
@@ -129,13 +129,13 @@ function lay() {
     }
     for (const [word, meaning] of p.m) {
       let x = RIGHT;
-      y += 78;
+      y += STORY.meaningLeading ?? 78;
       const put = (k, f, bright, gap = 12) => {
         X.font = f;
         const m = X.measureText(k).width;
         if (x - m < LEFT) {
           x = RIGHT;
-          y += 70;
+          y += STORY.meaningLeading ?? 70;
         }
         p.g.push({ k, f, bright, x, y });
         x -= m + gap;
@@ -366,7 +366,7 @@ window.ready = (async () => {
   const only = new URLSearchParams(location.search).get('only')?.split(',');
   for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
   if (!only) for (const page of STORY.P) page.veil = STORY.veil ?? veilOf(page);
-  else for (const page of STORY.P) page.veil = darkInk(page) ? [250, 242, 226] : [14, 22, 34];
+  else for (const page of STORY.P) page.veil = STORY.veil ?? (darkInk(page) ? [250, 242, 226] : [14, 22, 34]);
   last = -1;
   return {
     total: STORY.TOTAL2,
