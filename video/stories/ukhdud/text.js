@@ -85,6 +85,8 @@ const MEANINGS = {
   29: [
     ['بِالْأُخْدُودِ', 'الشق العظيم', { book: 'wahhaj', at: '٢٦/٤٥٨', url: 'https://shamela.ws/book/18268/11879' }],
     ['أَفْوَاهِ السِّكَكِ', 'أبواب الطرق ومداخلها', { book: 'wahhaj', at: '٢٦/٤٥٨', url: 'https://shamela.ws/book/18268/11879' }],
+    ['فَخُدَّتْ', 'شقت وحُفرت', { book: 'wahhaj', at: '٢٦/٤٥٨', url: 'https://shamela.ws/book/18268/11879' }],
+    ['وَأَضْرَمَ', 'أوقدها وأشعلها', { book: 'wahhaj', at: '٢٦/٤٥٨', url: 'https://shamela.ws/book/18268/11879' }],
   ],
   30: [
     ['فَأَحْمُوهُ فِيهَا', 'ارموه فيها', { book: 'wahhaj', at: '٢٦/٤٥٨', url: 'https://shamela.ws/book/18268/11879' }],

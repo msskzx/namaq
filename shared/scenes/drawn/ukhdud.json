@@ -10,7 +10,7 @@
     0,
     31
    ],
-   "isnad": 18,
+   "isnad": 23,
    "start": 2.5,
    "stop": 8.5,
    "darkInk": false,
@@ -652,6 +652,20 @@
     {
      "phrase": "أَفْوَاهِ السِّكَكِ",
      "meaning": "أبواب الطرق ومداخلها",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    },
+    {
+     "phrase": "فَخُدَّتْ",
+     "meaning": "شقت وحُفرت",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    },
+    {
+     "phrase": "وَأَضْرَمَ",
+     "meaning": "أوقدها وأشعلها",
      "book": "wahhaj",
      "at": "٢٦/٤٥٨",
      "url": "https://shamela.ws/book/18268/11879"

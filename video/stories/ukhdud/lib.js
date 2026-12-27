@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land, crags } = hatch;
+const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land } = hatch;
 const { fbm, smooth } = manhwa;
 
 const WINE = ['#0b070a', '#22121b', '#47222c', '#b5543a', '#f4c08a'];
@@ -237,14 +237,17 @@ const cell = (x) => {
 };
 
 const peak = (x) => {
-  const front = crags(nightSky, { top: (a) => 210 + Math.abs(a - 600) * (a < 600 ? 0.92 : 1.25) + Math.sin(a / 70) * 16, colours: ['#07080f', '#141a2c', '#2b3654', '#7f94c0', '#dfe8fa'], seed: 41, sun: -1 }),
-    near = crags(front, { top: (a) => 980 + Math.sin(a / 190 + 1) * 90 - a * 0.12, colours: ['#07080f', '#0e1220', '#141a2c', '#2b3654', '#7f94c0'], seed: 47, sun: -1 });
-  manhwa.field(0, manhwa.TALL, (a, y) => {
-    const moon = Math.hypot(a - 236, y - 250),
-      mist = fbm(a / 420 + 3, (y + (fbm(a / 160, 1, 53, 4) - 0.5) * 150) / 46, 52, 4) - Math.abs(y - 820) / 520;
-    if (moon < 74 && y < 210 + Math.abs(a - 600) * 0.92) return [...hex(fbm(a / 34, y / 34, 6, 4) > 0.62 ? '#b7c6e6' : '#f4f8ff'), 1];
-    return [...(mist > 0.36 && y < 960 + Math.sin(a / 190 + 1) * 90 - a * 0.12 ? hex(mist > 0.46 ? '#2b3654' : '#1c2540') : near(a, y)), 1];
+  const low = (a) => 980 + Math.sin(a / 190 + 1) * 90 - a * 0.12;
+  hatch.massif(
+    x,
+    (a, y) => (Math.hypot(a - 236, y - 250) < 74 ? hex(fbm(a / 34, y / 34, 6, 4) > 0.62 ? '#b7c6e6' : '#f4f8ff') : nightSky(a, y)),
+    [{ top: (a) => 210 + Math.abs(a - 600) * (a < 600 ? 0.92 : 1.25) + Math.sin(a / 70) * 16, colours: ['#07080f', '#141a2c', '#2b3654', '#7f94c0', '#dfe8fa'], seed: 41, sun: -1 }],
+  );
+  hatch.painted(x, (a, y) => {
+    const mist = fbm(a / 420 + 3, (y + (fbm(a / 160, 1, 53, 4) - 0.5) * 150) / 46, 52, 4) - Math.abs(y - 820) / 520;
+    return mist > 0.36 ? hex(mist > 0.46 ? '#2b3654' : '#1c2540') : null;
   });
+  hatch.massif(x, null, [{ top: low, colours: ['#07080f', '#0e1220', '#141a2c', '#2b3654', '#7f94c0'], seed: 47, sun: -1 }]);
 };
 
 const hull = ([x, y], long, wide, high) => {

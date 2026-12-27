@@ -375,19 +375,62 @@ const hatch = (() => {
     }
   };
 
-  const crags = (sky, { top, colours, seed: s, sun = 1 }) => (x, y) => {
+  const rock = ({ top, seed: s, sun = 1 }) => {
     const rough = (a, b) => 1 - Math.abs(fbm(a / 260 + b / 700, b / 420, s, 5) * 2 - 1),
-      line = top(x) + (fbm(x / 34, 2, s + 3, 4) - 0.5) * 60;
-    if (y < line) return sky(x, y);
-    const slope = (rough(x + 9 * sun, y - 5) - rough(x - 9 * sun, y + 5)) * 5 + (top(x + 40) - top(x - 40)) * 0.004 * sun,
-      pen = fbm((x + y * 0.55 * sun) / 7, (y - x * 0.55 * sun) / 90, s + 6, 3) - 0.5,
-      tone = slope + pen * 0.62 - (y - line) / 2600;
-    return hex(colours[y - line < 5 ? 0 : tone > 0.3 ? 4 : tone > 0.12 ? 3 : tone > -0.02 ? 2 : tone > -0.16 ? 1 : 0]);
+      edge = (x) => top(x) + (fbm(x / 34, 2, s + 3, 4) - 0.5) * 60;
+    const level = (x, y) => {
+      const slope = (rough(x + 9 * sun, y - 5) - rough(x - 9 * sun, y + 5)) * 5 + (top(x + 40) - top(x - 40)) * 0.004 * sun,
+        pen = fbm((x + y * 0.55 * sun) / 7, (y - x * 0.55 * sun) / 90, s + 6, 3) - 0.5,
+        tone = slope + pen * 0.62 - (y - edge(x)) / 2600;
+      return y - edge(x) < 5 ? 0 : tone > 0.3 ? 4 : tone > 0.12 ? 3 : tone > -0.02 ? 2 : tone > -0.16 ? 1 : 0;
+    };
+    return { edge, level };
   };
 
   const onto = (x, canvas) => {
     x.imageSmoothingQuality = 'high';
     x.drawImage(canvas, 0, 0, W, TALL);
+  };
+  const painted = (x, colour) => {
+    const [w, h] = [W * FINE, TALL * FINE],
+      own = cv(w, h),
+      page = own.createImageData(w, h);
+    for (let y = 0, i = 0; y < h; y++)
+      for (let a = 0; a < w; a++, i += 4) {
+        const c = colour(a / FINE, y / FINE);
+        if (c) page.data.set([c[0], c[1], c[2], 255], i);
+      }
+    own.putImageData(page, 0, 0);
+    onto(x, own.c);
+  };
+  const massif = (x, sky, ranges) => {
+    if (sky) painted(x, sky);
+    for (const range of ranges) {
+      const { colours, seed, sun = 1, strokes = 5200 } = range,
+        { edge, level } = rock(range),
+        random = rng(seed * 31 + 7),
+        between = (a, b) => a + random() * (b - a),
+        ridge = Array.from({ length: Math.ceil(W / 12) + 2 }, (_, i) => [i * 12 - 6, edge(i * 12 - 6)]);
+      painted(x, (a, y) => (y < edge(a) ? null : hex(colours[level(a, y)])));
+      x.save();
+      x.beginPath();
+      ridge.forEach(([a, y], i) => (i ? x.lineTo(a, y) : x.moveTo(a, y)));
+      x.lineTo(W + 20, TALL);
+      x.lineTo(-20, TALL);
+      x.clip();
+      for (let i = 0; i < strokes; i++) {
+        const a = between(0, W),
+          y = L(edge(a), TALL, random()),
+          at = level(a, y),
+          long = between(14, 74),
+          lean = -0.55 * sun + between(-0.14, 0.14),
+          colour = at > 2 ? (random() < 0.55 ? colours[0] : colours[at === 4 ? 3 : 4]) : at === 2 ? colours[random() < 0.6 ? 0 : 3] : random() < 0.3 ? colours[2] : colours[0];
+        if (at < 2 && random() < 0.35) continue;
+        manhwa.pen(a - lean * long * 0.5, y - long * 0.5, a + lean * long * 0.5, y + long * 0.5, between(0.7, at > 2 ? 2.6 : 2), colour, between(-3, 3));
+      }
+      x.restore();
+      ridge.slice(1).forEach(([a, y], i) => manhwa.pen(ridge[i][0] - 2, ridge[i][1], a + 2, y, between(1.6, 4.6), colours[0], between(-2, 2)));
+    }
   };
   const sparks = (n, seed, [x0, y0, x1, y1], tall, colours) => {
     const random = rng(seed),
@@ -405,5 +448,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, crags, tent, draw, onto, flames, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, massif, painted, tent, draw, onto, flames, gusts, sparks, bands };
 })();
