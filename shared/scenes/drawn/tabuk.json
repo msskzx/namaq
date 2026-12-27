@@ -1,0 +1,361 @@
+{
+ "id": "tabuk",
+ "title": "ريح تبوك",
+ "book": "bukhari",
+ "hadith": 1481,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    24
+   ],
+   "isnad": 18,
+   "start": 2.5,
+   "stop": 11.41,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "تَبُوكَ",
+     "meaning": "مَكَانٌ مَعْرُوفٌ هُوَ نِصْفُ طَرِيقِ الْمَدِينَةِ إِلَى دِمَشْقٍ",
+     "book": "fath",
+     "at": "٨/١١١",
+     "url": "https://shamela.ws/book/1673/4458"
+    }
+   ]
+  },
+  {
+   "words": [
+    24,
+    33
+   ],
+   "isnad": 0,
+   "start": 12.44,
+   "stop": 22.08,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "وَادِيَ الْقُرَى",
+     "meaning": "مَدِينَةٌ قَدِيمَةٌ بَيْنَ الْمَدِينَةِ وَالشَّامِ",
+     "book": "fath",
+     "at": "٣/٣٤٥",
+     "url": "https://shamela.ws/book/1673/2012"
+    },
+    {
+     "phrase": "حَدِيقَةٍ",
+     "meaning": "الرَّوْضَةُ ذَاتُ الشَّجَرِ",
+     "book": "mukhtar",
+     "at": "ص ٦٨",
+     "url": "https://shamela.ws/book/23193/748"
+    }
+   ]
+  },
+  {
+   "words": [
+    33,
+    50
+   ],
+   "isnad": 0,
+   "start": 23.32,
+   "stop": 36.31,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "اخْرُصُوا",
+     "meaning": "احزروا وخمِّنوا كم يجيء ويخرج من ثمرها رطبًا وتمرًا",
+     "book": "wahhaj",
+     "at": "٢٣/٢٩",
+     "url": "https://shamela.ws/book/18268/9605"
+    },
+    {
+     "phrase": "أَوْسُقٍ",
+     "meaning": "الوسق ستون صاعًا",
+     "book": "wahhaj",
+     "at": "٢٣/٢٩",
+     "url": "https://shamela.ws/book/18268/9605"
+    },
+    {
+     "phrase": "أَحْصِي",
+     "meaning": "احْفَظِي عَدَدَ كَيْلِهَا",
+     "book": "fath",
+     "at": "٣/٣٤٥",
+     "url": "https://shamela.ws/book/1673/2012"
+    }
+   ]
+  },
+  {
+   "words": [
+    50,
+    63
+   ],
+   "isnad": 0,
+   "start": 37.31,
+   "stop": 42.55,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    63,
+    69
+   ],
+   "isnad": 0,
+   "start": 43.24,
+   "stop": 50.91,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَلْيَعْقِلْهُ",
+     "meaning": "يَشُدُّهُ بِالْعِقَالِ وَهُوَ الْحَبْلُ",
+     "book": "fath",
+     "at": "٣/٣٤٥",
+     "url": "https://shamela.ws/book/1673/2012"
+    }
+   ]
+  },
+  {
+   "words": [
+    69,
+    74
+   ],
+   "isnad": 0,
+   "start": 51.63,
+   "stop": 56.93,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    74,
+    77
+   ],
+   "isnad": 0,
+   "start": 57.65,
+   "stop": 65.47,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِجَبَلِ طَيِّئٍ",
+     "meaning": "أحد جبلين لطيء هما مشهوران",
+     "book": "wahhaj",
+     "at": "٢٣/٣٠",
+     "url": "https://shamela.ws/book/18268/9606"
+    }
+   ]
+  },
+  {
+   "words": [
+    77,
+    86
+   ],
+   "isnad": 0,
+   "start": 66.42,
+   "stop": 75.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَيْلَةَ",
+     "meaning": "بَلْدَةٌ قَدِيمَةٌ بِسَاحِلِ الْبَحْرِ",
+     "book": "fath",
+     "at": "٣/٣٤٥",
+     "url": "https://shamela.ws/book/1673/2012"
+    },
+    {
+     "phrase": "بُرْدًا",
+     "meaning": "كِسَاءً مخططًا",
+     "book": "wahhaj",
+     "at": "٢٣/٣٢",
+     "url": "https://shamela.ws/book/18268/9608"
+    }
+   ]
+  },
+  {
+   "words": [
+    86,
+    89
+   ],
+   "isnad": 0,
+   "start": 76.59,
+   "stop": 83.26,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِبَحْرِهِمْ",
+     "meaning": "بِبَلَدِهِمْ، أَوِ الْمُرَادُ بِأَهْلِ بَحْرِهِمْ لِأَنَّهُمْ كَانُوا سُكَّانًا بِسَاحِلِ الْبَحْرِ",
+     "book": "fath",
+     "at": "٣/٣٤٦",
+     "url": "https://shamela.ws/book/1673/2013"
+    }
+   ]
+  },
+  {
+   "words": [
+    89,
+    105
+   ],
+   "isnad": 0,
+   "start": 84.08,
+   "stop": 93.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "خَرْصَ",
+     "meaning": "حَزْرُ مَا عَلَى النَّخْلِ مِنَ الرُّطَبِ تَمْرًا",
+     "book": "fath",
+     "at": "٣/٣٤٤",
+     "url": "https://shamela.ws/book/1673/2011"
+    }
+   ]
+  },
+  {
+   "words": [
+    105,
+    119
+   ],
+   "isnad": 0,
+   "start": 93.1,
+   "stop": 100.65,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "مُتَعَجِّلٌ",
+     "meaning": "سَالِكٌ الطَّرِيقَ الْقَرِيبَةَ",
+     "book": "fath",
+     "at": "٣/٣٤٦",
+     "url": "https://shamela.ws/book/1673/2013"
+    }
+   ]
+  },
+  {
+   "words": [
+    119,
+    131
+   ],
+   "isnad": 0,
+   "start": 101.48,
+   "stop": 109.11,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "طَابَةُ",
+     "meaning": "مِنْ أَسْمَاءِ الْمَدِينَةِ كَطَيْبَةَ",
+     "book": "fath",
+     "at": "٣/٣٤٦",
+     "url": "https://shamela.ws/book/1673/2013"
+    }
+   ]
+  },
+  {
+   "words": [
+    131,
+    139
+   ],
+   "isnad": 0,
+   "start": 109.84,
+   "stop": 115.16,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    139,
+    155
+   ],
+   "isnad": 0,
+   "start": 115.83,
+   "stop": 123.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "دُورِ الْأَنْصَارِ",
+     "meaning": "مَنَازِلُهُمْ",
+     "book": "fath",
+     "at": "٧/١١٥",
+     "url": "https://shamela.ws/book/1673/3943"
+    }
+   ]
+  },
+  {
+   "words": [
+    155,
+    171
+   ],
+   "isnad": 0,
+   "start": 123.1,
+   "stop": 131.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
