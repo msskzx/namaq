@@ -1,6 +1,8 @@
 import { passage, type Passage } from '../../bookText';
 import type { QuizSource } from '../../quiz/sources';
+import { MUKHTAR_BOOK, MUKHTAR_EDITION } from '../../lexicon/mukhtar';
 import type { BookMeaning, BookPage, BookScene } from './index';
+import { BOOKS } from './surah';
 
 type Text = (scene: BookScene) => string;
 const kept = new Map<string, { text: string; words: RegExpExecArray[] }>();
@@ -27,11 +29,16 @@ export function toldPassages(scene: BookScene, { words: [from, until], isnad }: 
   return { ...(isnad ? { isnad: cutWords(scene, from, told, textOf) } : {}), ...(told < until ? { words: cutWords(scene, told, until, textOf) } : {}) };
 }
 
-const WAHHAJ = { book: 'الكوكب الوهاج للهرري', edition: 'دار المنهاج' };
-export const bookMeanings = (scene: BookScene, page: BookPage) => (page.meanings ?? []).map(({ phrase, meaning }) => ({
-  phrase: passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, phrase, true), says: passage('wahhaj', -1, meaning, true),
+const EXPLAINERS = {
+  wahhaj: { book: 'الكوكب الوهاج للهرري', edition: 'دار المنهاج' },
+  fath: BOOKS.fath,
+  mukhtar: { book: MUKHTAR_BOOK, edition: MUKHTAR_EDITION },
+};
+export type Explainer = keyof typeof EXPLAINERS;
+export const bookMeanings = (scene: BookScene, page: BookPage) => (page.meanings ?? []).map(({ phrase, meaning, book }) => ({
+  phrase: passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, phrase, true), says: passage(book, -1, meaning, true),
 }));
-export const bookMeaningSources = (scene: BookScene): QuizSource[] => scene.pages.flatMap(page => page.meanings ?? []).map(({ at, url }: BookMeaning) => ({ ...WAHHAJ, at, url }));
+export const bookMeaningSources = (scene: BookScene): QuizSource[] => scene.pages.flatMap(page => page.meanings ?? []).map(({ book, at, url }: BookMeaning) => ({ ...EXPLAINERS[book], at, url }));
 
 export function shownText(scene: BookScene, textOf: Text): string {
   const { text, words } = sceneWords(scene, textOf), last = words[scene.pages[scene.pages.length - 1].words[1] - 1];

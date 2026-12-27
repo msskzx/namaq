@@ -143,10 +143,10 @@ export const SOURCES: Source[] = [
     author: { ar: 'محمد الأمين بن عبد الله الهرري', en: 'Muhammad al-Amin al-Harari' },
     edition: 'دار المنهاج ودار طوق النجاة، الطبعة الأولى ١٤٣٠هـ؛ من نسخة turath.io، ٢٠٢٦-١١-٢١', link: shamela(18268),
     licence: {
-      ar: 'توفي المؤلف سنة ١٤٤١هـ/٢٠١٩م. ننقل منه سطرًا قصيرًا منسوبًا إليه يسمّي المتكلم في قصة، مع الجزء والصفحة والرابط، ولا ننشر الكتاب.',
-      en: 'The author died in 2019. We quote a short, attributed line that names who speaks in a story, with volume, page and link, and publish nothing more of the book.',
+      ar: 'توفي المؤلف سنة ١٤٤١هـ/٢٠١٩م. ننقل منه سطرًا قصيرًا منسوبًا إليه يسمّي المتكلم في قصة أو يشرح كلمة في مشهد، مع الجزء والصفحة والرابط، ولا ننشر الكتاب.',
+      en: 'The author died in 2019. We quote a short, attributed line that names who speaks in a story or explains a word in a scene, with volume, page and link, and publish nothing more of the book.',
     },
-    uses: [USE.stories],
+    uses: [USE.stories, USE.drawn],
   },
   {
     id: 'fath-al-bari', group: 'books', files: ['data/history/sources/fath-al-bari/'],
@@ -601,7 +601,7 @@ export const SOURCES: Source[] = [
       ar: 'توفي المؤلف سنة ٦٦٦هـ، فنصه في الملك العام. نعرض مادته كما طُبعت في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
       en: 'The author died in 1268, so his text is in the public domain. We show his entry as this edition prints it, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its entry by its root in the Quranic Arabic Corpus.',
     },
-    uses: [USE.wordBooks],
+    uses: [USE.wordBooks, USE.drawn],
   },
   {
     id: 'maqayis-ibn-faris', group: 'books', files: ['scripts/lexicon/maqayis.ts'],

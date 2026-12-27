@@ -6,6 +6,7 @@ import { bookText } from '../../bookText';
 import itqan from '../../../data/books/itqan.json';
 import { num } from '../../quran/arabicNumber';
 import { surahName } from '../../quran/surahNames';
+import { mukhtarEntry, mukhtarPage, mukhtarPlace, mukhtarSize } from '../../lexicon/mukhtar';
 import { gharibOfAyah } from '../../quran/wordBooks';
 import { sadiPassages } from '../../quran/tafsirSadiData';
 import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, sceneKeys, SURAH_SCENES, topicOf, type AyatScene } from './index';
@@ -59,11 +60,18 @@ test('every word meaning explains a word of its own page, in the words of the bo
   }
 });
 
+const COMMENTARIES = { wahhaj: 'kawkab-wahhaj', fath: 'fath-al-bari' };
+
 test('a word of a report is explained on its own page, in the words of the commentary it names', () => {
-  for (const scene of BOOK_SCENES) for (const page of scene.pages) for (const { phrase, meaning, at } of page.meanings ?? []) {
+  for (const scene of BOOK_SCENES) for (const page of scene.pages) for (const { phrase, meaning, book, at, url } of page.meanings ?? []) {
     expect(bookText(scenePassage(scene, page, drawnText).text), scene.id).toContain(phrase);
+    if (book === 'mukhtar') {
+      const entries = Array.from({ length: mukhtarSize() }, (_, i) => mukhtarEntry(i).entry).filter(entry => mukhtarPage(entry) === url && mukhtarPlace(entry) === at);
+      expect(entries.map(({ raw }) => raw).join('\n'), `${scene.id}: ${phrase}`).toContain(meaning);
+      continue;
+    }
     const [volume, printed] = at.split('/').map(part => part.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));
-    expect(fs.readFileSync(`data/history/sources/kawkab-wahhaj/v${volume}/${printed}.md`, 'utf8'), `${scene.id}: ${phrase}`).toContain(meaning);
+    expect(fs.readFileSync(`data/history/sources/${COMMENTARIES[book]}/v${volume}/${printed}.md`, 'utf8'), `${scene.id}: ${phrase}`).toContain(meaning);
   }
 });
 

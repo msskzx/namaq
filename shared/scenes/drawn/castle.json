@@ -1,0 +1,405 @@
+{
+ "id": "castle",
+ "title": "حصن أبي رافع",
+ "book": "bukhari",
+ "hadith": 4039,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    34
+   ],
+   "isnad": 17,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    34,
+    49
+   ],
+   "isnad": 0,
+   "start": 8.5,
+   "stop": 14.03,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    49,
+    71
+   ],
+   "isnad": 0,
+   "start": 14.75,
+   "stop": 23.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِسَرْحِهِمْ",
+     "meaning": "السَّائِمَةُ مِنْ إِبِلٍ وَبَقَرٍ وَغَنَمٍ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    }
+   ]
+  },
+  {
+   "words": [
+    71,
+    102
+   ],
+   "isnad": 0,
+   "start": 23.2,
+   "stop": 32.99,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "تَقَنَّعَ بِثَوْبِهِ",
+     "meaning": "تَغَطَّى بِهِ لِيُخْفِيَ شَخْصَهُ لِئَلَّا يُعْرَفَ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    },
+    {
+     "phrase": "فَهَتَفَ بِهِ",
+     "meaning": "نَادَاهُ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    }
+   ]
+  },
+  {
+   "words": [
+    102,
+    114
+   ],
+   "isnad": 0,
+   "start": 34.06,
+   "stop": 44.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَكَمَنْتُ",
+     "meaning": "اخْتَبَأْتُ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    },
+    {
+     "phrase": "الْأَغَالِيقَ",
+     "meaning": "مَا يُغْلَقُ بِهِ الْبَابُ وَالْمُرَادُ بِهَا الْمَفَاتِيحُ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    }
+   ]
+  },
+  {
+   "words": [
+    114,
+    121
+   ],
+   "isnad": 0,
+   "start": 44.5,
+   "stop": 52.28,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "الْأَقَالِيدِ",
+     "meaning": "جَمْعُ إِقْلِيدٍ وَهُوَ الْمِفْتَاحُ",
+     "book": "fath",
+     "at": "٧/٣٤٣",
+     "url": "https://shamela.ws/book/1673/4171"
+    }
+   ]
+  },
+  {
+   "words": [
+    121,
+    137
+   ],
+   "isnad": 0,
+   "start": 53.22,
+   "stop": 63.08,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "يُسْمَرُ عِنْدَهُ",
+     "meaning": "يَتَحَدَّثُونَ لَيْلًا",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    },
+    {
+     "phrase": "عَلَالِيَّ",
+     "meaning": "جَمْعُ عَلِّيَّةٍ بِتَشْدِيدِ التَّحْتَانِيَّةِ وَهِيَ الْغُرْفَةُ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    137,
+    155
+   ],
+   "isnad": 0,
+   "start": 64,
+   "stop": 70.75,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "نَذِرُوا بِي",
+     "meaning": "عَلِمُوا",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    155,
+    170
+   ],
+   "isnad": 0,
+   "start": 71.42,
+   "stop": 77.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    170,
+    188
+   ],
+   "isnad": 0,
+   "start": 77.2,
+   "stop": 88.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَأَهْوَيْتُ نَحْوَ الصَّوْتِ",
+     "meaning": "قَصَدْتُ نَحْوَ صَاحِبِ الصَّوْتِ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    },
+    {
+     "phrase": "دَهِشٌ",
+     "meaning": "تَحَيَّرَ",
+     "book": "mukhtar",
+     "at": "ص ١٠٨",
+     "url": "https://shamela.ws/book/23193/1160"
+    },
+    {
+     "phrase": "فَمَا أَغْنَيْتُ شَيْئًا",
+     "meaning": "لَمْ أَقْتُلْهُ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    188,
+    215
+   ],
+   "isnad": 0,
+   "start": 88.9,
+   "stop": 94.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    215,
+    234
+   ],
+   "isnad": 0,
+   "start": 94.9,
+   "stop": 103.92,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَثْخَنَتْهُ",
+     "meaning": "أَوْهَنَتْهُ",
+     "book": "mukhtar",
+     "at": "ص ٤٨",
+     "url": "https://shamela.ws/book/23193/505"
+    },
+    {
+     "phrase": "ظُبَةَ السَّيْفِ",
+     "meaning": "حَرْفُ حد السَّيْفِ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    234,
+    257
+   ],
+   "isnad": 0,
+   "start": 104.78,
+   "stop": 111.55,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أُرَى",
+     "meaning": "أَظُنُّ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    257,
+    274
+   ],
+   "isnad": 0,
+   "start": 112.22,
+   "stop": 117.55,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    274,
+    288
+   ],
+   "isnad": 0,
+   "start": 118.24,
+   "stop": 125.57,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَنْعَى",
+     "meaning": "النَّعْيُ خَبَرُ الْمَوْتِ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
+    }
+   ]
+  },
+  {
+   "words": [
+    288,
+    298
+   ],
+   "isnad": 0,
+   "start": 126.36,
+   "stop": 133.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "النَّجَاءَ",
+     "meaning": "أَسْرِعُوا",
+     "book": "fath",
+     "at": "٧/٣٤٥",
+     "url": "https://shamela.ws/book/1673/4173"
+    }
+   ]
+  },
+  {
+   "words": [
+    298,
+    313
+   ],
+   "isnad": 0,
+   "start": 133.6,
+   "stop": 141.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
