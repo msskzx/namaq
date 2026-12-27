@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 import { bookText, type Passage } from '@shared/bookText';
+import type { CopyPiece } from '@shared/copyText';
 import { litRuns } from '@shared/litRuns';
 import { inlineQuote, keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
@@ -40,8 +41,10 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
+export const passagesPiece = (passages: readonly Passage[], cut = false): CopyPiece => ({ kind: 'words', text: `${passages.map(piece => bookText(piece.text)).join(' ')}${cut ? MORE : ''}` });
+
 export function CopyPassages({ passages, cut = false }: { passages: readonly Passage[]; cut?: boolean }) {
-  useCopied(() => ({ kind: 'words', text: `${passages.map(piece => bookText(piece.text)).join(' ')}${cut ? MORE : ''}` }));
+  useCopied(() => passagesPiece(passages, cut));
   return null;
 }
 

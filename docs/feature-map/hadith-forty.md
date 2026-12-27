@@ -10,6 +10,7 @@ flowchart RL
   me -- "افتح مشهد ‹›" --> out1["المشهد"]
   me -- "…" --> out2["رواية الصحيح"]
   me -- "…" --> out3["الحديث"]
+  me -.-> sheet0{{"MoreMenu"}}
 ```
 
 ## Ways in
@@ -40,4 +41,4 @@ flowchart RL
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`

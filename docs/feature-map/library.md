@@ -15,10 +15,11 @@ flowchart RL
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"DoubtedSheet"}}
   me -.-> sheet2{{"LifeSheet"}}
-  me -.-> sheet3{{"NameSheet"}}
-  me -.-> sheet4{{"NoteSheet"}}
-  me -.-> sheet5{{"TieSheet"}}
-  me -.-> sheet6{{"VideoSheet"}}
+  me -.-> sheet3{{"MoreMenu"}}
+  me -.-> sheet4{{"NameSheet"}}
+  me -.-> sheet5{{"NoteSheet"}}
+  me -.-> sheet6{{"TieSheet"}}
+  me -.-> sheet7{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -175,6 +176,7 @@ flowchart RL
 - `CompareTargetsSheet`
 - `DoubtedSheet`
 - `LifeSheet`
+- `MoreMenu`
 - `NameSheet`
 - `NoteSheet`
 - `TieSheet`

@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 29,
+  "line": 30,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -338,7 +338,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 220,
+  "line": 126,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
@@ -4458,7 +4458,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneCard.tsx",
-  "line": 51,
+  "line": 52,
   "owner": "SceneCard",
   "key": "onPress",
   "label": null,

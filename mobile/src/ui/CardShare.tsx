@@ -58,8 +58,10 @@ function citedBooks(sources: Source[]): Source[] {
   });
 }
 
+export const refLines = (sources: Source[]) => citedBooks(sources).map(lineOf);
+
 export function CopyRefs({ sources }: { sources: Source[] }) {
-  useCopied(() => ({ kind: 'refs', lines: citedBooks(sources).map(lineOf) }));
+  useCopied(() => ({ kind: 'refs', lines: refLines(sources) }));
   return null;
 }
 

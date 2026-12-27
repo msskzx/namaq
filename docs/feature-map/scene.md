@@ -12,7 +12,8 @@ flowchart RL
   me -- "…" --> out3["حديث الأربعين"]
   me -- "افتح صفحة ‹›" --> out4["الترجمة"]
   me -.-> sheet0{{"AyahSheet"}}
-  me -.-> sheet1{{"SceneSheet"}}
+  me -.-> sheet1{{"MoreMenu"}}
+  me -.-> sheet2{{"SceneSheet"}}
 ```
 
 ## Ways in
@@ -34,7 +35,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `CaliphScene` | (leave) | [المشاهد](scenes.md) | [components/CaliphScene.tsx:104](../../mobile/src/components/CaliphScene.tsx#L104) |
 | `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:219](../../mobile/src/components/DarkSea.tsx#L219) |
-| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:220](../../mobile/src/components/DrawnScene.tsx#L220) |
+| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:126](../../mobile/src/components/DrawnScene.tsx#L126) |
 | `RahmanScene` | (leave) | [المشاهد](scenes.md) | [components/RahmanScene.tsx:159](../../mobile/src/components/RahmanScene.tsx#L159) |
 | `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:297](../../mobile/src/components/UmarScene.tsx#L297) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:87](../../mobile/src/components/prophets/ProphetScenes.tsx#L87) |
@@ -47,4 +48,5 @@ flowchart RL
 ## Sheets
 
 - `AyahSheet`
+- `MoreMenu`
 - `SceneSheet`

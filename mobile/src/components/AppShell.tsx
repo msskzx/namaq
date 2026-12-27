@@ -7,6 +7,7 @@ import { startAlerts } from '@/lib/adhan';
 import { syncPacks } from '@/lib/listenFiles';
 import { warmScreens } from '@/lib/lazyScreen';
 import ShareSheet from '@/components/ShareSheet';
+import ScenePictures from '@/components/scenes/ScenePictures';
 import SaveNotice from '@/components/SaveNotice';
 import PictureGrow from '@/ui/PictureGrow';
 import AyahMenuHost from '@/components/AyahMenuHost';
@@ -49,6 +50,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
           <PictureGrow />
           <ListenHost />
           <ShareSheet />
+          <ScenePictures />
           <SaveNotice />
         </View>
       </LocaleProvider>

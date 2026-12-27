@@ -15,7 +15,8 @@ flowchart RL
   me -- "…" --> out6["صفحة الآية"]
   me -- "…" --> out7["قصة النبي"]
   me -- "…" --> out8["الحديث"]
-  me -.-> sheet0{{"VideoSheet"}}
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -63,4 +64,5 @@ flowchart RL
 
 ## Sheets
 
+- `MoreMenu`
 - `VideoSheet`
