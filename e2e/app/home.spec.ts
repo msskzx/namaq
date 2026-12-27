@@ -920,9 +920,13 @@ test.describe('a returning user', () => {
     await expect(card).toBeVisible();
     await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
     const post = card.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
-    const open_ = (await post.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox())!;
-    const cardBox = (await card.boundingBox())!;
-    expect(open_.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+    const openButton = await post.getByRole('button', { name: 'افتح صفحة الآية' }).first().elementHandle();
+    // Both places in one read: the feed is still drawing, and between two reads it can push the card down.
+    const places = await card.evaluate((el, button) => {
+      const { bottom, width } = el.getBoundingClientRect();
+      return { cardBottom: bottom, cardWidth: width, openTop: button!.getBoundingClientRect().top };
+    }, openButton);
+    expect(places.openTop).toBeGreaterThanOrEqual(places.cardBottom);
     await card.getByRole('button', { name: 'أظهر الآية التالية' }).click();
     const graded = page.getByTestId('feed-card').filter({ has: page.getByRole('button', { name: 'تذكّرتها', exact: true }) }).first();
     await expect(graded.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
@@ -931,7 +935,7 @@ test.describe('a returning user', () => {
     for (const grade of grades) {
       const half = (await grade.boundingBox())!;
       expect(half.height).toBeGreaterThanOrEqual(44);
-      expect(half.width).toBeGreaterThanOrEqual(cardBox.width / 2 - 2);
+      expect(half.width).toBeGreaterThanOrEqual(places.cardWidth / 2 - 2);
     }
   });
 
