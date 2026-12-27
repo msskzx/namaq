@@ -19,7 +19,11 @@ function download(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export const mayWriteImages = async () => true;
+
+export const writeImage = async (uri: string, name = 'namaq.png') => download(await fileOf(uri, name));
+
 export async function saveImageFiles(uris: string[]): Promise<boolean> {
-  for (const [i, uri] of uris.entries()) download(await fileOf(uri, `namaq-${i + 1}.png`));
+  for (const [i, uri] of uris.entries()) await writeImage(uri, `namaq-${i + 1}.png`);
   return true;
 }

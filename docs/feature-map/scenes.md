@@ -13,6 +13,7 @@ flowchart RL
   me -- "افتح لعبة ‹›" --> out0["لعبة الأطفال"]
   me -- "شاهد ‹›" --> out1["المشهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out2["حديث الصحيح"]
+  me -.-> sheet0{{"MoreMenu"}}
 ```
 
 ## Ways in
@@ -30,8 +31,8 @@ flowchart RL
 | `GameCard` | افتح لعبة ‹› | [لعبة الأطفال](play.md) | [components/play/GameCard.tsx:27](../../mobile/src/components/play/GameCard.tsx#L27) |
 | `StoryCard` | شاهد ‹› | [المشهد](scene.md) | [components/prophets/StoryCard.tsx:55](../../mobile/src/components/prophets/StoryCard.tsx#L55) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:51](../../mobile/src/components/scenes/SceneCard.tsx#L51) |
+| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`

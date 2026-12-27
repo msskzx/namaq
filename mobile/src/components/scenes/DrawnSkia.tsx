@@ -15,13 +15,22 @@ import type { SceneAssets } from './drawn/assets';
 
 const FRAME = 1000 / 30;
 const SLACK = 4;
-const PAPER = 'paper';
+export const PAPER = 'paper';
 
 export type Brush = { grown: SharedValue<number[]>; wind: SharedValue<number>; held: SharedValue<boolean> };
 
-function Sheet({ pack, name, onChange }: { pack: Pack; name: string; onChange: (name: string, image: SkImage | null) => void }) {
+export function Sheet({ pack, name, onChange }: { pack: Pack; name: string; onChange: (name: string, image: SkImage | null) => void }) {
   useSceneSheet(pack, name, onChange);
   return null;
+}
+
+export function useSheets() {
+  const [sheets, setSheets] = useState<Record<string, SkImage>>({});
+  const onSheet = useCallback((name: string, image: SkImage | null) => setSheets(before => {
+    const { [name]: _, ...rest } = before;
+    return image ? { ...rest, [name]: image } : rest;
+  }), []);
+  return [sheets, onSheet] as const;
 }
 
 export default function DrawnSkia({ assets, shots, at, page, width, height, brush, still, onDrawn }: { assets: SceneAssets; shots: readonly Shot[]; at: SharedValue<number>; page: number;
@@ -31,11 +40,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   const { grown, wind, held } = brush;
   const clock = useSharedValue(0);
   const last = useSharedValue(0);
-  const [sheets, setSheets] = useState<Record<string, SkImage>>({});
-  const onSheet = useCallback((name: string, image: SkImage | null) => setSheets(before => {
-    const { [name]: _, ...rest } = before;
-    return image ? { ...rest, [name]: image } : rest;
-  }), []);
+  const [sheets, onSheet] = useSheets();
   const grainy = PAPER in assets.sheets.places;
   const wanted = [...new Set([...(grainy ? [PAPER] : []), ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
   const ready = [...(grainy ? [PAPER] : []), ...shots[page].sheets].every(name => sheets[name]);
