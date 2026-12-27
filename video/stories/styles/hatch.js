@@ -1,6 +1,6 @@
 const hatch = (() => {
   const { L, smooth, fbm, TALL } = manhwa;
-  const [STONE, WOOD, IRON, EARTH] = [1, 2, 3, 4];
+  const [STONE, WOOD, IRON, EARTH, CLOTH] = [1, 2, 3, 4, 5];
   const SIDE = 6;
   const CAP = 7;
   const FINE = 1.5;
@@ -193,6 +193,11 @@ const hatch = (() => {
       } else if (material === EARTH) {
         shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
         mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+      } else if (material === CLOTH) {
+        const strip = v / 0.34 + (fbm(u * 1.6, v * 2, seed + 47, 2) - 0.5) * 0.5,
+          down = strip - Math.floor(strip);
+        mark = Math.min(down, 1 - down) * 0.34 < Math.max(0.012, pixel * 0.7);
+        shine *= 0.42 + 0.5 * random(strip, 2, seed + 48);
       }
       const chip = fbm(u * 18, v * 18, seed + 15, 3),
         ragged = fbm(X / 7 + Y / 13, Y / 60 - X / 90, seed + 90, 3) - 0.5,
@@ -307,6 +312,64 @@ const hatch = (() => {
     return x.c;
   }
 
+  const ground = (bottom = -1) => block(-90, 90, -90, 90, bottom, 0, EARTH);
+  const land = (sky, ridges) => (x, y) => {
+    for (const { at, high, wide, colour, scratch, s } of ridges) {
+      const top = at - high * fbm(x / wide, 1, s, 5);
+      if (y > top) return hex(fbm((x + y * 0.8) / 9, (y - x * 0.8) / 90, s + 4, 3) > 0.6 - smooth(90, 0, y - top) * 0.14 ? scratch : colour);
+    }
+    return sky(x, y);
+  };
+
+  const tent = ([x, y], turn, { long = 3, deep = 1.7, high = 2, open = true, s = 1, ropes = true }) => {
+    const u = [Math.cos(turn), Math.sin(turn), 0],
+      v = [-u[1], u[0], 0],
+      at = (a, b, z) => plus(plus([x, y, z * high], u, a * long), v, b * deep);
+    const side = [[1, 0], [0.86, 0.52], [0.44, 0.8], [0, 1]],
+      wide = (z) => {
+        const i = side.findIndex(([, top]) => top >= z);
+        const [b, a] = [side[i], side[Math.max(0, i - 1)]];
+        return a[0] + ((z - a[1]) / (b[1] - a[1] || 1)) * (b[0] - a[0]);
+      };
+    const sheet = (from, to, row) =>
+      [-0.75, -0.25, 0.25, 0.75].map((a, i) => {
+        const [p, q] = [at(a, ...from), at(a, ...to)],
+          down = unit(plus(q, p, -1));
+        return slab(plus(p, plus(q, p, -1), 0.5), [u, down, cross(u, down)], [long / 4, Math.hypot(...plus(q, p, -1)) / 2 + 0.01, 0.02], CLOTH, 0.72 + 0.5 * random(row, i, s));
+      });
+    const roof = [-1, 1].flatMap((way) => side.slice(0, -1).flatMap(([b, z], i) => (way < 0 && open && !i ? [] : sheet([b * way, z], [side[i + 1][0] * way, side[i + 1][1]], i * way + 5))));
+    const ends = [-1, 1].flatMap((way) => [0.06, 0.18, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9].map((z) => slab(at(way * 0.985, 0, z), [u, v, UP], [0.02, deep * wide(z + 0.05) * 0.985, high * 0.06], CLOTH, 0.8 + 0.3 * random(way, z * 9, s))));
+    const poles = [-0.95, -0.32, 0.32, 0.95].flatMap((a) => [rod(at(a, -0.86, 0), at(a, -0.86, 0.56), 0.035, WOOD), rod(at(a, 0, 0), at(a, 0, 1.09), 0.04, WOOD)]);
+    const tied = [-1, -0.35, 0.35, 1].flatMap((a) => [-1, 1].flatMap((way) => [rod(at(a, 0.86 * way, 0.52), at(a * 1.12, 1.95 * way, 0.02), 0.012, IRON), rod(at(a * 1.12, 1.93 * way, -0.05), at(a * 1.13, 2.02 * way, 0.13), 0.03, WOOD)]));
+    return [...roof, ...ends, ...poles, ...(ropes ? tied : [])];
+  };
+  const flames = (x, { at: [a, b], wide, high, lean = 0, s = 1, colours }) => {
+    const shown = colours.map(hex),
+      [w, h, left] = [Math.ceil(wide * 3 + Math.abs(lean) * 1.4), Math.ceil(high * 1.25), a - wide * 1.5 - Math.max(0, -lean) * 1.4],
+      own = cv(w, h),
+      page = own.createImageData(w, h);
+    for (let y = 0, i = 0; y < h; y++)
+      for (let q = 0; q < w; q++, i += 4) {
+        const up = (h - y) / high,
+          off = q + left - a - lean * Math.pow(up, 1.4),
+          curl = fbm(off / (wide * 0.22) + up * 1.2, up * 2.6 - 9, s, 3) - 0.5,
+          sway = off + (fbm(up * 3, 4, s + 7, 3) - 0.5) * wide * 0.7 * up,
+          heat = 1.12 - Math.abs(sway) / (wide * (0.34 + 0.72 * Math.sqrt(cl(up * 3)) * (1 - up * 0.75))) - up * 0.62 + curl * (0.7 + up * 1.9),
+          n = heat > 0.86 ? 3 : heat > 0.56 ? 2 : heat > 0.27 ? 1 : heat > 0.12 ? 0 : -1;
+        if (n >= 0) page.data.set([...shown[n].slice(0, 3), 255], i);
+      }
+    own.putImageData(page, 0, 0);
+    x.drawImage(own.c, left, b - h);
+  };
+  const gusts = (n, seed, [x0, y0, x1, y1], long, slope, colours) => {
+    const random = rng(seed),
+      between = (a, b) => a + random() * (b - a);
+    for (let i = 0; i < n; i++) {
+      const [x, y, l] = [between(x0, x1), between(y0, y1), between(0.2, 1) * long];
+      manhwa.pen(x, y, x + l, y + l * slope, between(0.8, 3.4), colours[Math.floor(random() * colours.length)], between(-0.05, 0.05) * l);
+    }
+  };
+
   const onto = (x, canvas) => {
     x.imageSmoothingQuality = 'high';
     x.drawImage(canvas, 0, 0, W, TALL);
@@ -327,5 +390,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, plus, cross, unit, dot, cloud, random, slab, block, rod, draw, onto, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, tent, draw, onto, flames, gusts, sparks, bands };
 })();

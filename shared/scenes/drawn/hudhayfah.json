@@ -1,0 +1,336 @@
+{
+ "id": "hudhayfah",
+ "title": "حذيفة ليلة الأحزاب",
+ "book": "muslim",
+ "hadith": 1788,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    35
+   ],
+   "isnad": 21,
+   "start": 2.5,
+   "stop": 10.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "وَأَبْلَيْتُ",
+     "meaning": "بالغت في نصرته",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٤",
+     "url": "https://shamela.ws/book/18268/7979"
+    }
+   ]
+  },
+  {
+   "words": [
+    35,
+    41
+   ],
+   "isnad": 0,
+   "start": 10.6,
+   "stop": 16.09,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    41,
+    53
+   ],
+   "isnad": 0,
+   "start": 16.88,
+   "stop": 26.53,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "لَيْلَةَ الْأَحْزَابِ",
+     "meaning": "ليلة من ليالي غزوة الأحزاب",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٥",
+     "url": "https://shamela.ws/book/18268/7980"
+    },
+    {
+     "phrase": "وَقُرٌّ",
+     "meaning": "برد شديد",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٥",
+     "url": "https://shamela.ws/book/18268/7980"
+    }
+   ]
+  },
+  {
+   "words": [
+    53,
+    67
+   ],
+   "isnad": 0,
+   "start": 27.37,
+   "stop": 33.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    67,
+    84
+   ],
+   "isnad": 0,
+   "start": 33.1,
+   "stop": 39.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    84,
+    101
+   ],
+   "isnad": 0,
+   "start": 39.1,
+   "stop": 44.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    101,
+    113
+   ],
+   "isnad": 0,
+   "start": 45.3,
+   "stop": 51.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    113,
+    129
+   ],
+   "isnad": 0,
+   "start": 51.1,
+   "stop": 61.17,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بُدًّا",
+     "meaning": "غنى من إجابته",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٥",
+     "url": "https://shamela.ws/book/18268/7980"
+    },
+    {
+     "phrase": "وَلَا تَذْعَرْهُمْ عَلَيَّ",
+     "meaning": "لا تفزعهم ولا تحركهم عليَّ",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٦",
+     "url": "https://shamela.ws/book/18268/7981"
+    }
+   ]
+  },
+  {
+   "words": [
+    129,
+    140
+   ],
+   "isnad": 0,
+   "start": 62.26,
+   "stop": 72.06,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "كَأَنَّمَا أَمْشِي فِي حَمَّامٍ",
+     "meaning": "لم يجد البرد الذي يجده الناس ولا من تلك الريح الشديدة شيء",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٦",
+     "url": "https://shamela.ws/book/18268/7981"
+    }
+   ]
+  },
+  {
+   "words": [
+    140,
+    146
+   ],
+   "isnad": 0,
+   "start": 73.01,
+   "stop": 80.27,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "يَصْلِي ظَهْرَهُ",
+     "meaning": "يدفأ ظهره ويحميه",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٦",
+     "url": "https://shamela.ws/book/18268/7981"
+    }
+   ]
+  },
+  {
+   "words": [
+    146,
+    154
+   ],
+   "isnad": 0,
+   "start": 81.07,
+   "stop": 88.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "كَبِدِ الْقَوْسِ",
+     "meaning": "مقبضها ووسطها",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٦",
+     "url": "https://shamela.ws/book/18268/7981"
+    }
+   ]
+  },
+  {
+   "words": [
+    154,
+    165
+   ],
+   "isnad": 0,
+   "start": 88.6,
+   "stop": 94.14,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    165,
+    178
+   ],
+   "isnad": 0,
+   "start": 94.84,
+   "stop": 102.39,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "قُرِرْتُ",
+     "meaning": "أخذت بالقر وهو البرد",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٧",
+     "url": "https://shamela.ws/book/18268/7982"
+    }
+   ]
+  },
+  {
+   "words": [
+    178,
+    189
+   ],
+   "isnad": 0,
+   "start": 103.31,
+   "stop": 112.27,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "مِنْ فَضْلِ عَبَاءَةٍ",
+     "meaning": "بشيء فاضل عن جسده من العباءة التي كانت عليه",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٧",
+     "url": "https://shamela.ws/book/18268/7982"
+    }
+   ]
+  },
+  {
+   "words": [
+    189,
+    200
+   ],
+   "isnad": 0,
+   "start": 113.21,
+   "stop": 124.8,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَصْبَحْتُ",
+     "meaning": "طلع الفجر",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٧",
+     "url": "https://shamela.ws/book/18268/7982"
+    },
+    {
+     "phrase": "يَا نَوْمَانُ",
+     "meaning": "يا كثير النوم",
+     "book": "wahhaj",
+     "at": "١٩/٣٠٧",
+     "url": "https://shamela.ws/book/18268/7982"
+    }
+   ]
+  }
+ ]
+}
