@@ -385,6 +385,14 @@ const hatch = (() => {
     return sky(x, y);
   };
 
+  const boulder = ([x, y], r, s) =>
+    [0, 1, 2, 3].map((i) => {
+      const pick = (n) => random(s * 3 + i, n, 3) - 0.5,
+        u = unit([1, pick(1) * 2.4, pick(2) * 1.1]),
+        v = unit(cross([pick(3) * 0.9, pick(4) * 0.9, 1], u));
+      return slab([x + pick(5) * r * 0.7, y + pick(6) * r * 0.5, r * (0.28 + 0.1 * i)], [u, v, cross(u, v)], [r * (0.95 - 0.13 * i), r * (0.7 - 0.08 * i), r * 0.42], EARTH, 0.85 + 0.1 * i);
+    });
+
   const tent = ([x, y], turn, { long = 3, deep = 1.7, high = 2, open = true, s = 1, ropes = true }) => {
     const u = [Math.cos(turn), Math.sin(turn), 0],
       v = [-u[1], u[0], 0],
@@ -532,5 +540,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, tent, draw, onto, flames, blaze, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, tent, draw, onto, flames, blaze, gusts, sparks, bands };
 })();

@@ -197,5 +197,284 @@
   "right": "تَحْذَرُ؟ قَدْ، وَاللَّهِ! نَزَلَ بِكَ حَذَرُكَ. قَدْ آمَنَ النَّاسُ فَأَمَرَ بِالْأُخْدُودِ فِي أَفْوَاهِ السِّكَكِ فَخُدَّتْ. وَأَضْرَمَ النِّيرَانَ. وَقَالَ: مَنْ لَمْ يَرْجِعْ عَنْ دِينِهِ فَأَحْمُوهُ فِيهَا. أَوْ قِيلَ لَهُ: اقْتَحِمْ. فَفَعَلُوا حَتَّى جَاءَتِ امْرَأَةٌ وَمَعَهَا صَبِيٌّ لَهَا. فَتَقَاعَسَتْ أَنْ تَقَعَ فِيهَا. فَقَالَ لَهَا الْغُلَامُ: يَا أُمَّهِ! اصْبِرِي. فَإِنَّكِ عَلَى الْحَقِّ\".",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/٢٣٠١ (shamela.ws/book/1727/7443); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the export has no stop after «صَبِيٌّ لَهَا», and drops the vowels; vowels taken from the hadith-api copy of Muslim and read against the scan"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "حدثنا أبو بكر بن أبي شيبة. حدثنا",
+  "right": "حَدَّثَنَا أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ. حَدَّثَنَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٣ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "إِسْحَاق بْنُ",
+  "right": "إِسْحَاقُ بْنُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٣ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "عكرمة ابن",
+  "right": "عِكْرِمَةَ بْنِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٣ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «ابن» for the print's «بن», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "ونحن",
+  "right": "وَنَحْنُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٣ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "فكسحت شوكها. فاضجعت في أصلها. قال: فأتاني أربعو",
+  "right": "فَكَسَحْتُ شَوْكَهَا. فَاضْطَجَعْتُ فِي أَصْلِهَا. قَالَ: فَأَتَانِي أَرْبَعَةٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٤ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «فاضجعت» for the print's «فاضطجعت» and «أربعو» for the print's «أربعة», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "واضطجعوا. فبينما هم كذلك إذ نادى منادي",
+  "right": "وَاضْطَجَعُوا. فَبَيْنَمَا هُمْ كَذَلِكَ إِذْ نَادَى مُنَادٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٥ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «منادي» for the print's «مناد», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "فقال (دعوهم. كن",
+  "right": "فَقَالَ (دَعُوهُمْ. يَكُنْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٥ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «كن» for the print's «يكن», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "﴿هو",
+  "right": "﴿وَهُوَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٥ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «﴿هو» for the print's «﴿وهو», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "تضايق الجبل دخلوا",
+  "right": "تَضَايَقَ الْجَبَلُ فَدَخَلُوا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٦ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «دخلوا» for the print's «فدخلوا», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "وراء ظهري. وخلوا بيني وبينه. ثم لتبعتهم",
+  "right": "وَرَاءَ ظَهْرِي. وَخَلَّوْا بَيْنِي وَبَيْنَهُ. ثُمَّ اتَّبَعْتُهُمْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٦ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «لتبعتهم» for the print's «اتبعتهم», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "إذا أَتَوْا",
+  "right": "أَتَوْا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٧ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «إذا», which is not in the print, and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "قلت: أنا سلمة ابن",
+  "right": "قُلْتُ: أَنَا سَلَمَةُ ابْنُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٧ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "محمد ﷺ! اتبعتهم",
+  "right": "مُحَمَّدٍ ﷺ! لَتَبِعْتُهُمْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٨ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «اتبعتهم» for the print's «لتبعتهم», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "ذا قَرَدٍ.",
+  "right": "ذَا قَرَدٍ.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٨ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "إلي أعدو ورائهم. فحليتهم",
+  "right": "إِلَيَّ أَعْدُو وَرَاءَهُمْ. فَحَلَّيْتُهُمْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٨ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «ورائهم.» for the print's «وراءهم.», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "فأعدوا",
+  "right": "فَأَعْدُو",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٨ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «فأعدوا» for the print's «فأعدو», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "الماء الذي حلأتهم منه.",
+  "right": "الْمَاءِ الَّذِي حَلَّأْتُهُمْ عَنْهُ.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٨ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «منه.» for the print's «عنه.», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "نواجذه في ضوء النهار.",
+  "right": "نَوَاجِذُهُ فِي ضَوْءِ النَّارِ.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «النهار.» for the print's «النار.», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "غطفان. فقال: نحر لهم",
+  "right": "غَطَفَانَ. فَقَالَ: نَحَرَ لَهُمْ فُلَانٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has nothing where the print has «فلان», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "رسول الله ﷺ (كان",
+  "right": "رَسُولُ اللَّهِ ﷺ (كَانَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "عليه شرفا أو شرفي.",
+  "right": "عَلَيْهِ شَرَفًا أَوْ شَرَفَيْنِ.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «شرفي.» for the print's «شرفين.», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "فإذا أنا",
+  "right": "فَإِذَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «أنا», which is not in the print, and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "قال: فَأَتَيْتُ رَسُولَ اللَّهِ",
+  "right": "قَالَ: فَأَتَيْتُ النَّبِيَّ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «رسول الله» for the print's «النبي», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "أنا الذي سمتني أمي حيدره * كليث الغابات",
+  "right": "أَنَا الَّذِي سَمَّتْنِي أُمِّي حَيْدَرَهْ * كَلَيْثِ غَابَاتٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «الغابات» for the print's «غابات», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "على يديه. قال إبراهيم: حدنا",
+  "right": "عَلَى يَدَيْهِ. قَالَ إِبْرَاهِيمُ: حَدَّثَنَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «حدنا» for the print's «حدثنا», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "يَحْيَي.",
+  "right": "يَحْيَى.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «يحيي.» for the print's «يحيى.»"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "الحديث بطوله.",
+  "right": "الْحَدِيثِ بِطُولِهِ.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "decision": "fix",
+  "wrong": "بهذا.",
+  "right": "بِهَذَا.",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4619); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
  }
 ]

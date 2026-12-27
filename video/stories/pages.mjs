@@ -58,19 +58,19 @@ const explained = (list) => {
   return placed.length ? { meanings: placed } : {};
 };
 
-function told({ first = 0, ...source }) {
+function told({ first = 0, skip, ...source }) {
   const early = STOPS_EARLY.includes(story);
   let from = first;
   const pages = texts.map((text, i) => {
     const until = from + (early && i === texts.length - 1 ? text.replace(/\s*…»$/, '') : text).split(/\s+/).filter(Boolean).length;
     const page = { words: [from, until], isnad: isnad[i], ...timed[i], darkInk: darkInk[i], veil: veils[i], ...explained(meanings[i]) };
-    from = until;
+    from = until === skip?.after ? skip.from : until;
     return page;
   });
   return { title, ...source, whole: !early, pages };
 }
 
-const report = () => (SIYAR[story] ? { book: 'siyar', ...SIYAR[story] } : { book: HADITH[story][0], hadith: HADITH[story][1] });
+const report = () => (SIYAR[story] ? { book: 'siyar', ...SIYAR[story] } : { book: HADITH[story][0], hadith: HADITH[story][1], skip: HADITH[story][2] });
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify({ id: story, ...(AYAT[story] ? ayat(AYAT[story]) : told(report())) }, null, 1)}\n`);

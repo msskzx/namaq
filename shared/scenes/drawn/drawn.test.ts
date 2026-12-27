@@ -11,7 +11,7 @@ import { gharibOfAyah } from '../../quran/wordBooks';
 import { sadiPassages } from '../../quran/tafsirSadiData';
 import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, sceneKeys, SURAH_SCENES, topicOf, type AyatScene } from './index';
 import { sahihWords, surahKeys, surahMeanings } from './surah';
-import { scenePassage, sceneWords, shownText, toldPassages } from './words';
+import { cutAfter, scenePassage, sceneWords, shownText, toldPassages } from './words';
 import { drawnMeanings, drawnTafsir } from './meanings';
 
 const wordsOf = (key: string) => {
@@ -28,12 +28,13 @@ test('every scene shows the words of its ayat or its report once, whole and in o
   }
   for (const scene of BOOK_SCENES) {
     const { text, words } = sceneWords(scene, drawnText);
-    const shown = scene.pages.flatMap(page => bookText(scenePassage(scene, page, drawnText).text).split(/\s+/));
+    const shown = scene.pages.flatMap(page => [...bookText(scenePassage(scene, page, drawnText).text).split(/\s+/), ...(page !== scene.pages.at(-1) && cutAfter(scene, page) ? ['…'] : [])]);
+    for (const [i, { words: [from] }] of scene.pages.entries()) expect(i === 0 || from === scene.pages[i - 1].words[1] || /[.:]$/.test(words[from - 1][0]), scene.id).toBe(true);
     expect(shown, scene.id).toEqual((scene.whole ? text.trim() : shownText(scene, drawnText)).split(/\s+/));
     expect(shown.length === words.length, scene.id).toBe(scene.whole);
     const [first] = scene.pages[0].words;
     expect(scene.book === 'siyar' ? words[first - 1]?.[0].at(-1) : first, scene.id).toBe(scene.book === 'siyar' ? ':' : 0);
-    expect(shown.at(-1), scene.id).toMatch(/[.»،]$/);
+    expect(shown.at(-1), scene.id).toMatch(/[.»،)]$/);
   }
 });
 

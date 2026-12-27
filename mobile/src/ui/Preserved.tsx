@@ -41,10 +41,10 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
-export const passagesPiece = (passages: readonly Passage[], cut = false): CopyPiece => ({ kind: 'words', text: `${passages.map(piece => bookText(piece.text)).join(' ')}${cut ? MORE : ''}` });
+export const passagesPiece = (passages: readonly Passage[], cuts: readonly boolean[]): CopyPiece => ({ kind: 'words', text: passages.map((piece, i) => `${bookText(piece.text)}${cuts[i] ? MORE : ''}`).join(' ') });
 
 export function CopyPassages({ passages, cut = false }: { passages: readonly Passage[]; cut?: boolean }) {
-  useCopied(() => passagesPiece(passages, cut));
+  useCopied(() => passagesPiece(passages, passages.map((_, i) => cut && i === passages.length - 1)));
   return null;
 }
 

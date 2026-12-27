@@ -1,0 +1,905 @@
+{
+ "id": "qarad",
+ "title": "سلمة يوم ذي قرد",
+ "book": "muslim",
+ "hadith": 1807,
+ "whole": false,
+ "pages": [
+  {
+   "words": [
+    0,
+    34
+   ],
+   "isnad": 34,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    34,
+    55
+   ],
+   "isnad": 21,
+   "start": 8.5,
+   "stop": 14.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    441,
+    461
+   ],
+   "isnad": 0,
+   "start": 14.5,
+   "stop": 21.35,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِظَهْرِهِ",
+     "meaning": "بمركوبه",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٢",
+     "url": "https://shamela.ws/book/18268/8057"
+    }
+   ]
+  },
+  {
+   "words": [
+    461,
+    477
+   ],
+   "isnad": 0,
+   "start": 22.35,
+   "stop": 34.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أُنَدِّيهِ",
+     "meaning": "أن تورد الإبل والخيل حتى تشرب قليلًا ثم ترعى ساعة ثم تردها إلى الماء",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٢",
+     "url": "https://shamela.ws/book/18268/8057"
+    },
+    {
+     "phrase": "أَغَارَ",
+     "meaning": "هجم",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٢",
+     "url": "https://shamela.ws/book/18268/8057"
+    }
+   ]
+  },
+  {
+   "words": [
+    477,
+    503
+   ],
+   "isnad": 0,
+   "start": 34.9,
+   "stop": 42.41,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "سَرْحِهِ",
+     "meaning": "الإبل والمواشي الراعية",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٣",
+     "url": "https://shamela.ws/book/18268/8058"
+    }
+   ]
+  },
+  {
+   "words": [
+    503,
+    514
+   ],
+   "isnad": 0,
+   "start": 43.31,
+   "stop": 52.51,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَكَمَةٍ",
+     "meaning": "التل من حجارة",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٣",
+     "url": "https://shamela.ws/book/18268/8058"
+    },
+    {
+     "phrase": "يَا صَبَاحَاهْ",
+     "meaning": "كلمة يقولها المستغيث",
+     "book": "wahhaj",
+     "at": "١٩/٣٧١",
+     "url": "https://shamela.ws/book/18268/8046"
+    }
+   ]
+  },
+  {
+   "words": [
+    514,
+    530
+   ],
+   "isnad": 0,
+   "start": 53.55,
+   "stop": 63.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "وَأَرْتَجِزُ",
+     "meaning": "أنشد الرجز",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٣",
+     "url": "https://shamela.ws/book/18268/8058"
+    },
+    {
+     "phrase": "وَالْيَوْمُ يَوْمُ الرُّضَّعِ",
+     "meaning": "هذا اليوم يوم هلاك اللئام",
+     "book": "wahhaj",
+     "at": "١٩/٣٧٢",
+     "url": "https://shamela.ws/book/18268/8047"
+    }
+   ]
+  },
+  {
+   "words": [
+    530,
+    553
+   ],
+   "isnad": 0,
+   "start": 63.7,
+   "stop": 73.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَأَصُكُّ",
+     "meaning": "الرمي بالسهم",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٣",
+     "url": "https://shamela.ws/book/18268/8058"
+    },
+    {
+     "phrase": "رَحْلِهِ",
+     "meaning": "مركب البعير كالسرج للفرس",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٣",
+     "url": "https://shamela.ws/book/18268/8058"
+    }
+   ]
+  },
+  {
+   "words": [
+    553,
+    573
+   ],
+   "isnad": 0,
+   "start": 73.9,
+   "stop": 81.76,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَعَقَرْتُ بِهِ",
+     "meaning": "قتلت مركوبه وجعلته راجلًا",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٤",
+     "url": "https://shamela.ws/book/18268/8059"
+    }
+   ]
+  },
+  {
+   "words": [
+    573,
+    585
+   ],
+   "isnad": 0,
+   "start": 82.57,
+   "stop": 90.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أُرَدِّيهِمْ بِالْحِجَارَةِ",
+     "meaning": "أسقط عليهم",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٤",
+     "url": "https://shamela.ws/book/18268/8059"
+    }
+   ]
+  },
+  {
+   "words": [
+    585,
+    608
+   ],
+   "isnad": 0,
+   "start": 90.1,
+   "stop": 98.44,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "خَلَّفْتُهُ وَرَاءَ ظَهْرِي",
+     "meaning": "جعله في حوزته وحال بينهم وبينه",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٤",
+     "url": "https://shamela.ws/book/18268/8059"
+    }
+   ]
+  },
+  {
+   "words": [
+    608,
+    620
+   ],
+   "isnad": 0,
+   "start": 99.44,
+   "stop": 110.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بُرْدَةً",
+     "meaning": "الشملة المخططة",
+     "book": "wahhaj",
+     "at": "١٩/٣٧٣",
+     "url": "https://shamela.ws/book/18268/8048"
+    },
+    {
+     "phrase": "يَسْتَخِفُّونَ",
+     "meaning": "يطلبون بإلقائها الخفة ليكونوا أقدر على الفرار",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٥",
+     "url": "https://shamela.ws/book/18268/8060"
+    }
+   ]
+  },
+  {
+   "words": [
+    620,
+    634
+   ],
+   "isnad": 0,
+   "start": 110.2,
+   "stop": 117.68,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "آرَامًا",
+     "meaning": "الحجارة تجمع وتنصب",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٥",
+     "url": "https://shamela.ws/book/18268/8060"
+    }
+   ]
+  },
+  {
+   "words": [
+    634,
+    655
+   ],
+   "isnad": 0,
+   "start": 118.63,
+   "stop": 129.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "ثَنِيَّةٍ",
+     "meaning": "العقبة والطريق في الجبل",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٥",
+     "url": "https://shamela.ws/book/18268/8060"
+    },
+    {
+     "phrase": "قَرْنٍ",
+     "meaning": "جبل صغير منقطع عن الجبل الكبير",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٦",
+     "url": "https://shamela.ws/book/18268/8061"
+    }
+   ]
+  },
+  {
+   "words": [
+    655,
+    678
+   ],
+   "isnad": 0,
+   "start": 129.7,
+   "stop": 139.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "الْبَرْحَ",
+     "meaning": "الشدة والمشقة",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٦",
+     "url": "https://shamela.ws/book/18268/8061"
+    },
+    {
+     "phrase": "غَلَسٍ",
+     "meaning": "ظلمة آخر الليل",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٦",
+     "url": "https://shamela.ws/book/18268/8061"
+    }
+   ]
+  },
+  {
+   "words": [
+    678,
+    704
+   ],
+   "isnad": 0,
+   "start": 139.6,
+   "stop": 145.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    704,
+    726
+   ],
+   "isnad": 0,
+   "start": 145.6,
+   "stop": 151.13,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    726,
+    743
+   ],
+   "isnad": 0,
+   "start": 151.85,
+   "stop": 160.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "يَتَخَلَّلُونَ الشَّجَرَ",
+     "meaning": "يدخلون خلال الشجر ويمرون فيها",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٧",
+     "url": "https://shamela.ws/book/18268/8062"
+    }
+   ]
+  },
+  {
+   "words": [
+    743,
+    759
+   ],
+   "isnad": 0,
+   "start": 160.3,
+   "stop": 166.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    759,
+    778
+   ],
+   "isnad": 0,
+   "start": 166.3,
+   "stop": 176.75,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِعِنَانِ",
+     "meaning": "بلجام فرس",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٧",
+     "url": "https://shamela.ws/book/18268/8062"
+    },
+    {
+     "phrase": "لَا يَقْتَطِعُوكَ",
+     "meaning": "لا يأخذوك وينفردوا بك فيفصلوك عن أصحابك",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٧",
+     "url": "https://shamela.ws/book/18268/8062"
+    }
+   ]
+  },
+  {
+   "words": [
+    778,
+    798
+   ],
+   "isnad": 0,
+   "start": 177.71,
+   "stop": 185.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَلَا تَحُلْ",
+     "meaning": "فلا تحجز",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٨",
+     "url": "https://shamela.ws/book/18268/8063"
+    }
+   ]
+  },
+  {
+   "words": [
+    798,
+    816
+   ],
+   "isnad": 0,
+   "start": 185.2,
+   "stop": 191.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    816,
+    827
+   ],
+   "isnad": 0,
+   "start": 191.2,
+   "stop": 196.8,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    827,
+    847
+   ],
+   "isnad": 0,
+   "start": 197.4,
+   "stop": 203.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    847,
+    864
+   ],
+   "isnad": 0,
+   "start": 203.2,
+   "stop": 213.4,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "يَعْدِلُوا",
+     "meaning": "يميلوا عن الطريق",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٨",
+     "url": "https://shamela.ws/book/18268/8063"
+    },
+    {
+     "phrase": "شِعْبٍ",
+     "meaning": "الطريق في الجبل",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٨",
+     "url": "https://shamela.ws/book/18268/8063"
+    }
+   ]
+  },
+  {
+   "words": [
+    864,
+    878
+   ],
+   "isnad": 0,
+   "start": 213.4,
+   "stop": 220.61,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَحَلَّيْتُهُمْ عَنْهُ",
+     "meaning": "طردتهم عنه",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٩",
+     "url": "https://shamela.ws/book/18268/8064"
+    }
+   ]
+  },
+  {
+   "words": [
+    878,
+    893
+   ],
+   "isnad": 0,
+   "start": 221.51,
+   "stop": 231.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَيَشْتَدُّونَ",
+     "meaning": "فيجرون ويعدون",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٩",
+     "url": "https://shamela.ws/book/18268/8064"
+    },
+    {
+     "phrase": "نُغْضِ كَتِفِهِ",
+     "meaning": "العظم الرقيق على طرف الكتف",
+     "book": "wahhaj",
+     "at": "١٩/٣٨٩",
+     "url": "https://shamela.ws/book/18268/8064"
+    }
+   ]
+  },
+  {
+   "words": [
+    893,
+    916
+   ],
+   "isnad": 0,
+   "start": 231.7,
+   "stop": 241.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "أَكْوَعُهُ بُكْرَةَ",
+     "meaning": "أنت أكوع اليوم الذي كنت بكرة هذا النهار",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٠",
+     "url": "https://shamela.ws/book/18268/8065"
+    }
+   ]
+  },
+  {
+   "words": [
+    916,
+    929
+   ],
+   "isnad": 0,
+   "start": 241.3,
+   "stop": 248.52,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "وَأَرْدَوْا فَرَسَيْنِ",
+     "meaning": "رموهما وتركوهما",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٠",
+     "url": "https://shamela.ws/book/18268/8065"
+    }
+   ]
+  },
+  {
+   "words": [
+    929,
+    942
+   ],
+   "isnad": 0,
+   "start": 249.4,
+   "stop": 258.74,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِسَطِيحَةٍ",
+     "meaning": "بإناء",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٠",
+     "url": "https://shamela.ws/book/18268/8065"
+    },
+    {
+     "phrase": "مَذْقَةٌ",
+     "meaning": "قليل من لبن ممزوج بماء",
+     "book": "wahhaj",
+     "at": "١٩/٣٩١",
+     "url": "https://shamela.ws/book/18268/8066"
+    }
+   ]
+  },
+  {
+   "words": [
+    942,
+    969
+   ],
+   "isnad": 0,
+   "start": 259.56,
+   "stop": 265.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    969,
+    988
+   ],
+   "isnad": 0,
+   "start": 265.3,
+   "stop": 271.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    988,
+    1007
+   ],
+   "isnad": 0,
+   "start": 271.3,
+   "stop": 281.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَأَنْتَخِبُ",
+     "meaning": "فأختار",
+     "book": "wahhaj",
+     "at": "١٩/٣٩١",
+     "url": "https://shamela.ws/book/18268/8066"
+    },
+    {
+     "phrase": "مُخْبِرٌ",
+     "meaning": "أحد يخبر قومه بهلاك هؤلاء",
+     "book": "wahhaj",
+     "at": "١٩/٣٩١",
+     "url": "https://shamela.ws/book/18268/8066"
+    }
+   ]
+  },
+  {
+   "words": [
+    1007,
+    1028
+   ],
+   "isnad": 0,
+   "start": 281.5,
+   "stop": 290.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "نَوَاجِذُهُ",
+     "meaning": "أنيابه",
+     "book": "wahhaj",
+     "at": "١٩/٣٩١",
+     "url": "https://shamela.ws/book/18268/8066"
+    },
+    {
+     "phrase": "أَتُرَاكَ",
+     "meaning": "أتظنك",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٢",
+     "url": "https://shamela.ws/book/18268/8067"
+    }
+   ]
+  },
+  {
+   "words": [
+    1028,
+    1045
+   ],
+   "isnad": 0,
+   "start": 290.5,
+   "stop": 298.94,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "لَيُقْرَوْنَ",
+     "meaning": "ليضافون",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٢",
+     "url": "https://shamela.ws/book/18268/8067"
+    },
+    {
+     "phrase": "جَزُورًا",
+     "meaning": "ناقة",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٢",
+     "url": "https://shamela.ws/book/18268/8067"
+    }
+   ]
+  },
+  {
+   "words": [
+    1045,
+    1055
+   ],
+   "isnad": 0,
+   "start": 299.77,
+   "stop": 307,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "كَشَفُوا جِلْدَهَا",
+     "meaning": "سلخوا",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٢",
+     "url": "https://shamela.ws/book/18268/8067"
+    }
+   ]
+  },
+  {
+   "words": [
+    1055,
+    1070
+   ],
+   "isnad": 0,
+   "start": 307,
+   "stop": 318.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "رَجَّالَتِنَا",
+     "meaning": "جمع راجل وهو من يقاتل على رجله",
+     "book": "wahhaj",
+     "at": "١٩/٣٩٢",
+     "url": "https://shamela.ws/book/18268/8067"
+    }
+   ]
+  }
+ ]
+}
