@@ -1,6 +1,6 @@
 const hatch = (() => {
   const { L, smooth, fbm, TALL } = manhwa;
-  const [STONE, WOOD, IRON, EARTH, CLOTH] = [1, 2, 3, 4, 5];
+  const [STONE, WOOD, IRON, EARTH, CLOTH, WATER] = [1, 2, 3, 4, 5, 6];
   const SIDE = 6;
   const CAP = 7;
   const FINE = 1.5;
@@ -25,8 +25,50 @@ const hatch = (() => {
     return { centre: plus(from, plus(to, from, -1), 0.5), axes: [across, cross(along, across), along], half: [radius, radius, Math.hypot(...plus(to, from, -1)) / 2], material, tone, casts: true, radius };
   };
 
-  function distance({ centre, axes, half, radius }, from, ray) {
-    const o = plus(from, centre, -1);
+  const field = ([x0, x1], [y0, y1], [low, top], height, material, cell = 0.05) => {
+    const across = Math.round((x1 - x0) / cell) + 1,
+      along = Math.round((y1 - y0) / cell) + 1,
+      grid = Float32Array.from({ length: across * along }, (_, i) => height(x0 + (i % across) * cell, y0 + Math.floor(i / across) * cell));
+    const at = (x, y) => {
+      const a = cl((x - x0) / cell, 0, across - 1.001),
+        b = cl((y - y0) / cell, 0, along - 1.001),
+        i = Math.floor(b) * across + Math.floor(a);
+      return L(L(grid[i], grid[i + 1], a % 1), L(grid[i + across], grid[i + across + 1], a % 1), b % 1);
+    };
+    return { ...block(x0, x1, y0, y1, low, top, material), at };
+  };
+
+  function landing({ at, centre, half }, from, ray) {
+    let [t, end] = [0.03, Infinity];
+    for (let i = 0; i < 3; i++) {
+      const turn = 1 / (ray[i] || 1e-9),
+        middle = (centre[i] - from[i]) * turn,
+        reach = Math.abs(half[i] * turn);
+      t = Math.max(t, middle - reach);
+      end = Math.min(end, middle + reach);
+    }
+    const under = (d) => from[2] + ray[2] * d < at(from[0] + ray[0] * d, from[1] + ray[1] * d);
+    if (t > end || under(t)) return Infinity;
+    for (let last = t; t < end; last = t) {
+      t += 0.03 + t * 0.004;
+      if (!under(t)) continue;
+      for (let i = 0; i < 7; i++) {
+        const middle = (last + t) / 2;
+        if (under(middle)) t = middle;
+        else last = middle;
+      }
+      return t;
+    }
+    return Infinity;
+  }
+
+  function distance(part, from, ray) {
+    if (part.at) return landing(part, from, ray);
+    const { centre, axes, half, radius, bound } = part;
+    const o = plus(from, centre, -1),
+      ahead = dot(o, ray),
+      apart = dot(o, o) - bound * bound;
+    if (apart > 0 && (ahead > 0 || apart > ahead * ahead)) return Infinity;
     if (!radius) {
       let near = -Infinity,
         far = Infinity;
@@ -52,7 +94,14 @@ const hatch = (() => {
     return flat < 1e-4 || Math.hypot(x + u * flat, y + v * flat) > radius ? Infinity : flat;
   }
 
-  function surface({ centre, axes, half, radius }, point) {
+  function surface({ centre, axes, half, radius, at: height }, point) {
+    if (height) {
+      const [x, y, z] = point,
+        normal = unit([height(x - 0.04, y) - height(x + 0.04, y), height(x, y - 0.04) - height(x, y + 0.04), 0.08]),
+        steep = normal[2] < 0.5,
+        along = steep ? unit([-normal[1], normal[0], 0]) : axes[0];
+      return { normal, along, u: steep ? dot(point, along) : x, v: steep ? z : y, edge: 1, face: 5 };
+    }
     const o = plus(point, centre, -1),
       at = axes.map((axis) => dot(o, axis));
     if (radius) {
@@ -128,7 +177,8 @@ const hatch = (() => {
 
   const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
 
-  function draw(parts, view) {
+  function draw(pieces, view) {
+    const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.3 }));
     const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
     const w = W * FINE,
       h = TALL * FINE,
@@ -166,7 +216,11 @@ const hatch = (() => {
         const t = distance(each, eye, look);
         if (t < far) [far, n] = [t, j];
       });
-      if (n < 0) return put(i, sky(X, Y));
+      if (n < 0) {
+        const above = sky(X, Y);
+        if (!above) data[i * 4 + 3] = 0;
+        return above && put(i, above);
+      }
       const { material, tone: own, half } = parts[n],
         point = plus(eye, look, far),
         { normal, along, u, v, edge, face } = surface(parts[n], point),
@@ -193,6 +247,11 @@ const hatch = (() => {
       } else if (material === EARTH) {
         shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
         mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+      } else if (material === WATER) {
+        const wave = fbm(u * 0.5, v * 1.7, seed + 51, 4);
+        mark = wave > 0.56 && wave < 0.6;
+        shine *= wave > 0.52 ? 1.15 : 0.32;
+        own2 = (wave - 0.5) * 0.9;
       } else if (material === CLOTH) {
         const strip = v / 0.34 + (fbm(u * 1.6, v * 2, seed + 47, 2) - 0.5) * 0.5,
           down = strip - Math.floor(strip);
@@ -215,6 +274,7 @@ const hatch = (() => {
       return put(i, colours[inLight ? (level > 0.8 ? 4 : level > 0.42 ? 3 : level > 0.2 ? 2 : 1) : dim > 0.62 ? 2 : dim > 0.3 ? 1 : 0]);
     }
 
+    const level = (i, j) => (parts[part[i] >> 3].at || parts[part[j] >> 3].at) && normals[i * 3 + 2] > 0.9999 && normals[j * 3 + 2] > 0.9999;
     const OUTLINE = 1;
     const RIM = 2;
     function edgeAt(i, px, py) {
@@ -227,6 +287,7 @@ const hatch = (() => {
           const j = ay * w + ax;
           if (part[i] === part[j]) continue;
           if (part[i] < 0 !== part[j] < 0) return part[i] >= 0 && fbm(px / FINE / 26, py / FINE / 26, seed + 140, 3) < rim ? RIM : OUTLINE;
+          if (level(i, j)) continue;
           if (Math.abs(deep[i] - deep[j]) > 0.012 * deep[i]) return OUTLINE;
           if (dot(three(normals, i), three(normals, j)) < 0.8) return OUTLINE;
         }
@@ -265,7 +326,7 @@ const hatch = (() => {
           patch = fbm(X / 210 + Y / 400, Y / 210, seed + 120, 2),
           grain = material === WOOD && !radius,
           along = grain ? axes[half.indexOf(Math.max(...half))] : three(alongs, i),
-          turn = side ? Math.PI / 2 + between(-0.1, 0.1) : material === IRON ? 0.8 : material === WOOD ? between(-0.06, 0.06) : material === EARTH ? between(-0.12, 0.12) : (patch > 0.5 ? 0.95 : inLight ? 0.8 : 2.2) + between(-0.13, 0.13),
+          turn = side ? Math.PI / 2 + between(-0.1, 0.1) : material === IRON ? 0.8 : material === WOOD ? between(-0.06, 0.06) : material === EARTH || material === WATER ? between(-0.12, 0.12) : (patch > 0.5 ? 0.95 : inLight ? 0.8 : 2.2) + between(-0.13, 0.13),
           way = plus(along.map((v) => v * Math.cos(turn)), cross(three(normals, i), along), Math.sin(turn)),
           point = plus(eye, ray(px, py), deep[i]),
           from = onPage(point),
@@ -299,7 +360,10 @@ const hatch = (() => {
     everyPixel((i, px, py) => {
       edges[i] = edgeAt(i, px, py);
       if (marks[i]) put(i, lit[i] > 0.02 || tone[i] >= 0.2 ? ink : colours[1]);
-      if (edges[i]) put(i, edges[i] === RIM ? bright : ink);
+      if (edges[i]) {
+        put(i, edges[i] === RIM ? bright : ink);
+        data[i * 4 + 3] = 255;
+      }
     });
     penStrokes();
     everyPixel((i, px, py) => {
@@ -361,6 +425,31 @@ const hatch = (() => {
     own.putImageData(page, 0, 0);
     x.drawImage(own.c, left, b - h);
   };
+  const blaze = (x, walls, { lean = 0.25, curls = 0.6, s = 1, colours, wide: [w, h] = [1080, 1300] }) => {
+    const shown = colours.map(hex),
+      own = cv(w, h),
+      page = own.createImageData(w, h);
+    walls.forEach(({ from = 0, to = w, base, high }, r) => {
+      const spots = new Float32Array(w + 400);
+      for (let i = 1; i < spots.length; i++) spots[i] = spots[i - 1] + (i - 200 < from ? 0 : (1 + Math.abs(base(i - 200) - base(i - 201)) * 0.5) / high(i - 200));
+      const tongues = Float32Array.from({ length: Math.ceil(spots[spots.length - 1] * 240) + 800 }, (_, i) => 0.5 + 0.85 * Math.pow(1 - Math.abs(fbm(i / 104, r * 7.1, s, 3) * 2 - 1), 3));
+      for (let a = from; a < to; a++) {
+        const [foot, tall] = [base(a), high(a)];
+        for (let y = Math.max(0, Math.floor(foot - tall * 1.5)); y < Math.min(h, foot); y++) {
+          const up = (foot - y) / tall,
+            along = spots[a + 200],
+            curl = fbm(along * 3.4, up * 2.8 + r * 5, s + 9, 3) - 0.5,
+            heat = 1 - up / tongues[Math.max(0, Math.round((along - lean * up * up + curl * curls * Math.min(1, up * 3)) * 240) + 240)];
+          if (heat <= 0) continue;
+          const lick = fbm(along * 4.5 - up * 1.2, up * 1.3 + r * 3, s + 40, 4) - 0.5,
+            n = Math.max(heat > 0.14 ? 1 : 0, Math.min(3, Math.floor(heat * 3.6 + lick * 6)));
+          page.data.set([...shown[n].slice(0, 3), 255], (y * w + a) * 4);
+        }
+      }
+    });
+    own.putImageData(page, 0, 0);
+    x.drawImage(own.c, 0, 0);
+  };
   const gusts = (n, seed, [x0, y0, x1, y1], long, slope, colours) => {
     const random = rng(seed),
       between = (a, b) => a + random() * (b - a);
@@ -370,9 +459,62 @@ const hatch = (() => {
     }
   };
 
+  const rock = ({ top, seed: s, sun = 1 }) => {
+    const rough = (a, b) => 1 - Math.abs(fbm(a / 260 + b / 700, b / 420, s, 5) * 2 - 1),
+      edge = (x) => top(x) + (fbm(x / 34, 2, s + 3, 4) - 0.5) * 60;
+    const level = (x, y) => {
+      const slope = (rough(x + 9 * sun, y - 5) - rough(x - 9 * sun, y + 5)) * 5 + (top(x + 40) - top(x - 40)) * 0.004 * sun,
+        pen = fbm((x + y * 0.55 * sun) / 7, (y - x * 0.55 * sun) / 90, s + 6, 3) - 0.5,
+        tone = slope + pen * 0.62 - (y - edge(x)) / 2600;
+      return y - edge(x) < 5 ? 0 : tone > 0.3 ? 4 : tone > 0.12 ? 3 : tone > -0.02 ? 2 : tone > -0.16 ? 1 : 0;
+    };
+    return { edge, level };
+  };
+
   const onto = (x, canvas) => {
     x.imageSmoothingQuality = 'high';
     x.drawImage(canvas, 0, 0, W, TALL);
+  };
+  const painted = (x, colour) => {
+    const [w, h] = [W * FINE, TALL * FINE],
+      own = cv(w, h),
+      page = own.createImageData(w, h);
+    for (let y = 0, i = 0; y < h; y++)
+      for (let a = 0; a < w; a++, i += 4) {
+        const c = colour(a / FINE, y / FINE);
+        if (c) page.data.set([c[0], c[1], c[2], 255], i);
+      }
+    own.putImageData(page, 0, 0);
+    onto(x, own.c);
+  };
+  const massif = (x, sky, ranges) => {
+    if (sky) painted(x, sky);
+    for (const range of ranges) {
+      const { colours, seed, sun = 1, strokes = 5200 } = range,
+        { edge, level } = rock(range),
+        random = rng(seed * 31 + 7),
+        between = (a, b) => a + random() * (b - a),
+        ridge = Array.from({ length: Math.ceil(W / 12) + 2 }, (_, i) => [i * 12 - 6, edge(i * 12 - 6)]);
+      painted(x, (a, y) => (y < edge(a) ? null : hex(colours[level(a, y)])));
+      x.save();
+      x.beginPath();
+      ridge.forEach(([a, y], i) => (i ? x.lineTo(a, y) : x.moveTo(a, y)));
+      x.lineTo(W + 20, TALL);
+      x.lineTo(-20, TALL);
+      x.clip();
+      for (let i = 0; i < strokes; i++) {
+        const a = between(0, W),
+          y = L(edge(a), TALL, random()),
+          at = level(a, y),
+          long = between(14, 74),
+          lean = -0.55 * sun + between(-0.14, 0.14),
+          colour = at > 2 ? (random() < 0.55 ? colours[0] : colours[at === 4 ? 3 : 4]) : at === 2 ? colours[random() < 0.6 ? 0 : 3] : random() < 0.3 ? colours[2] : colours[0];
+        if (at < 2 && random() < 0.35) continue;
+        manhwa.pen(a - lean * long * 0.5, y - long * 0.5, a + lean * long * 0.5, y + long * 0.5, between(0.7, at > 2 ? 2.6 : 2), colour, between(-3, 3));
+      }
+      x.restore();
+      ridge.slice(1).forEach(([a, y], i) => manhwa.pen(ridge[i][0] - 2, ridge[i][1], a + 2, y, between(1.6, 4.6), colours[0], between(-2, 2)));
+    }
   };
   const sparks = (n, seed, [x0, y0, x1, y1], tall, colours) => {
     const random = rng(seed),
@@ -390,5 +532,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, tent, draw, onto, flames, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, tent, draw, onto, flames, blaze, gusts, sparks, bands };
 })();
