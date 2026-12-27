@@ -48,6 +48,7 @@ export const HADITH = {
   castle: ['bukhari', 4039],
   hudhayfah: ['muslim', 1788],
   ukhdud: ['muslim', 3005],
+  qarad: ['muslim', 1807, { after: 55, from: 441 }],
 };
 
 export const SIYAR = {
@@ -55,7 +56,7 @@ export const SIYAR = {
   itq: { person: 'salman-al-farisi', volume: 4, printed: [506, 511], first: 157, skip: { after: 178, from: 894 } },
 };
 
-export const STOPS_EARLY = ['suraqah', 'salman', 'jiwar', 'itq'];
+export const STOPS_EARLY = ['suraqah', 'salman', 'jiwar', 'qarad', 'itq'];
 
 export const AS_PRINTED = {
   dimad: [

@@ -61,6 +61,7 @@ test('every word meaning explains a word of its own page, in the words of the bo
   }
 });
 
+const UNDER_THE_HADITH = '\nــ\n';
 const COMMENTARIES: Partial<Record<string, string>> = { wahhaj: 'kawkab-wahhaj', fath: 'fath-al-bari' };
 
 test('a word of a report is explained on its own page, in the words of the commentary it names', () => {
@@ -76,8 +77,9 @@ test('a word of a report is explained on its own page, in the words of the comme
       expect(drawnText({ ...scene, printed: [page, page] }), `${scene.id}: ${phrase}`).toContain(meaning);
       continue;
     }
-    const [volume, printed] = at.split('/').map(part => part.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));
-    expect(fs.readFileSync(`data/history/sources/${COMMENTARIES[book]}/v${volume}/${printed}.md`, 'utf8'), `${scene.id}: ${phrase}`).toContain(meaning);
+    const [volume, ...printed] = at.split(/[/-]/).map(part => part.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));
+    const pages = printed.map(number => fs.readFileSync(`data/history/sources/${COMMENTARIES[book]}/v${volume}/${number}.md`, 'utf8').trim());
+    expect(pages.map((text, i) => (i ? text.split(UNDER_THE_HADITH).at(-1)?.trim() : text)).join(' '), `${scene.id}: ${phrase}`).toContain(meaning);
   }
 });
 

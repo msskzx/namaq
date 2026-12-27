@@ -18,6 +18,7 @@ const OLDEST_FIRST: readonly string[] = [
   'castle',
   'hudhayfah',
   'ukhdud',
+  'qarad',
   'itq',
 ];
 

@@ -54,6 +54,7 @@ const TOLD_BY: Record<string, [person: string, prayer: string]> = {
   castle: ['al-baraa-ibn-azib', HIM],
   hudhayfah: ['hudhayfah-ibn-al-yaman', BOTH],
   ukhdud: ['suhaib-ibn-sinan', HIM],
+  qarad: ['salamah-ibn-al-akwa', HIM],
   citron: ['abu-musa-al-ashari', HIM],
   dimad: ['abdullah-ibn-abbas', BOTH],
   ghayth: ['abu-musa-al-ashari', HIM],

@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, CLOTH, plus, cross, unit, block, slab, rod, random, ground, land, tent } = hatch;
+const { STONE, WOOD, IRON, EARTH, CLOTH, plus, unit, block, slab, rod, random, ground, land, tent, boulder } = hatch;
 const { fbm, smooth } = manhwa;
 
 const AMBER = ['#0c0a08', '#231b14', '#57401f', '#e39a1c', '#ffe08a'];
@@ -14,13 +14,6 @@ const stormSky = (pale = 0, s = 5) => (x, y) => {
   return stormBands(c + pale + (y / 1300) * 0.12);
 };
 const dawnBands = hatch.bands(['#26323f', '#44535f', '#7b7f80', '#c79f84', '#efc79c', '#fbead0'], [0.16, 0.3, 0.45, 0.62, 0.84]);
-const boulder = ([x, y], r, s) =>
-  [0, 1, 2, 3].map((i) => {
-    const pick = (n) => random(s * 3 + i, n, 3) - 0.5,
-      u = unit([1, pick(1) * 2.4, pick(2) * 1.1]),
-      v = unit(cross([pick(3) * 0.9, pick(4) * 0.9, 1], u));
-    return slab([x + pick(5) * r * 0.7, y + pick(6) * r * 0.5, r * (0.28 + 0.1 * i)], [u, v, cross(u, v)], [r * (0.95 - 0.13 * i), r * (0.7 - 0.08 * i), r * 0.42], EARTH, 0.85 + 0.1 * i);
-  });
 const blown = (n, s, area, colours) => hatch.gusts(n, s, area, 420, 0.07, colours);
 const patches = ([x, y, z = 0]) => (z > 0.02 ? 0.85 : 0.8 * smooth(0.4, 0.58, fbm(x / 7, y / 7, 33, 3)));
 
