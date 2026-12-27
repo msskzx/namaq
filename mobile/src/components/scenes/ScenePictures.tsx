@@ -14,7 +14,7 @@ import { useLater } from '@/lib/hooks/useLater';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { LinksOff } from '@/lib/linksOff';
-import { sceneShared, useSceneJobs, type SceneJob } from '@/lib/sceneShare';
+import { sceneEnded, scenePageSaved, sceneShared, useSceneJobs, type SceneJob } from '@/lib/sceneShare';
 import { CAPTURE_RESULT, mayWriteImages, shareImageFile, writeImage } from '@/lib/shareFile';
 import { usePalette } from '@/lib/theme';
 import { SharedPicture } from '@/ui/cardContext';
@@ -47,41 +47,43 @@ function Note({ children }: { children: string }) {
   );
 }
 
-function Working({ job, waiting }: { job: SceneJob; waiting: boolean }) {
-  const { scene, how } = job;
+function Working({ job, waiting, quiet = false }: { job: SceneJob; waiting: boolean; quiet?: boolean }) {
+  const { scene, how, saved, end } = job;
   const pages = how === 'all' ? scene.pages.map((_, i) => i) : how === 'page' ? [job.page] : [];
-  const [at, setAt] = useState<number | null>(null);
-  const [end, setEnd] = useState<string | null>(null);
+  const [allowed, setAllowed] = useState(false);
   const frame = useRef<ComponentRef<typeof View>>(null);
   const settle = useLater();
   const limit = useLater();
   const leave = useLater();
   const begin = useLatestRun();
   const { width, height } = usePictureSize();
-  const failed = how === 'all' ? 'تعذّر حفظ الصور.' : how === 'page' ? 'تعذّر تجهيز الصورة.' : 'تعذّر نسخ النص.';
-  const stop = (error: unknown) => { reportError('scene pictures', error); setEnd(failed); };
-  useOnChange([job], () => {
+  const failed = how === 'all' ? (saved ? `حُفظت ${num(saved)} من ${num(pages.length)}، وتعذّر حفظ الباقي.` : 'تعذّر حفظ الصور.') : how === 'page' ? 'تعذّر تجهيز الصورة.' : 'تعذّر نسخ النص.';
+  const stop = (error: unknown) => { begin(); reportError('scene pictures', error); sceneEnded(job, failed); };
+  useOnChange([job.id], () => {
     const live = begin();
     const start = async () => {
-      if (how === 'copy') { await Clipboard.setStringAsync(sceneText(scene)); if (live()) setEnd('نُسخ النص'); return; }
+      if (how === 'copy') { await Clipboard.setStringAsync(sceneText(scene)); if (live()) sceneEnded(job, 'نُسخ النص'); return; }
       const may = how === 'page' || await mayWriteImages();
       if (!live()) return;
-      if (may) setAt(0); else setEnd('لم يُسمح بحفظ الصور.');
+      if (may) setAllowed(true); else sceneEnded(job, 'لم يُسمح بحفظ الصور.');
     };
     start().catch((error: unknown) => { if (live()) stop(error); });
   });
-  const making = at !== null && end === null ? at : null;
+  const making = allowed && end === undefined ? saved : null;
   useOnChange([making], () => {
     if (making === null) limit.cancel();
     else limit.after(GIVE_UP_MS, () => stop(new Error(`page ${pages[making]} of ${scene.id} was not drawn`)));
   });
-  useOnChange([end, waiting], () => { if (end !== null) leave.after(waiting ? 0 : NOTE_MS, () => sceneShared(job)); });
+  useOnChange([end, waiting], () => { if (end !== undefined) leave.after(waiting ? 0 : NOTE_MS, () => sceneShared(job)); });
+  const painted = useRef<number | null>(null);
+  const taken = useRef<number | null>(null);
   const take = async (index: number) => {
     if (!frame.current) return;
-    limit.cancel();
+    taken.current = index;
     const live = begin();
     const uri = await captureRef(frame.current, { format: 'png', result: CAPTURE_RESULT, width: WIDTH / PixelRatio.get(), height: HEIGHT / PixelRatio.get() });
     if (!live()) return;
+    limit.cancel();
     if (how === 'page') {
       await shareImageFile(uri);
       if (live()) sceneShared(job);
@@ -90,11 +92,10 @@ function Working({ job, waiting }: { job: SceneJob; waiting: boolean }) {
     await writeImage(uri);
     releaseCapture(uri);
     if (!live()) return;
-    if (index + 1 < pages.length) setAt(index + 1);
-    else setEnd(`حُفظت الصور في الجهاز (${num(pages.length)})`);
+    if (index + 1 < pages.length) scenePageSaved(job);
+    else sceneEnded(job, `حُفظت الصور في الجهاز (${num(pages.length)})`);
   };
-  const painted = useRef<number | null>(null);
-  const settled = () => { if (making !== null && painted.current === making) settle.after(SETTLE_MS, () => { take(making).catch(stop); }); };
+  const settled = () => { if (making !== null && painted.current === making && taken.current !== making) settle.after(SETTLE_MS, () => { take(making).catch(stop); }); };
   const drawn = () => { painted.current = making; settled(); };
   const lastPage = making === pages.length - 1;
   return (
@@ -108,7 +109,7 @@ function Working({ job, waiting }: { job: SceneJob; waiting: boolean }) {
           </View>
         </View>
       )}
-      {end !== null ? <Note>{end}</Note>
+      {quiet ? null : end !== undefined ? <Note>{end}</Note>
         : how === 'page' ? <Note>جارٍ تجهيز الصورة</Note>
         : how === 'all' && making !== null ? <Note>{`جارٍ حفظ الصور، ${num(making + 1)} من ${num(pages.length)}`}</Note> : null}
     </>
@@ -117,5 +118,12 @@ function Working({ job, waiting }: { job: SceneJob; waiting: boolean }) {
 
 export default function ScenePictures() {
   const jobs = useSceneJobs();
-  return jobs.length ? <Working key={jobs[0].id} job={jobs[0]} waiting={jobs.length > 1} /> : null;
+  const [copy, ...copies] = jobs.filter(job => job.how === 'copy');
+  const [drawing, ...drawings] = jobs.filter(job => job.how !== 'copy');
+  return (
+    <>
+      {drawing ? <Working key={drawing.id} job={drawing} waiting={drawings.length > 0} quiet={copy !== undefined} /> : null}
+      {copy ? <Working key={copy.id} job={copy} waiting={copies.length > 0} /> : null}
+    </>
+  );
 }

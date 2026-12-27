@@ -75,7 +75,7 @@ test('«انسخ» on a life in the Siyar marks where it is cut and cites only t
 
 const pngSize = (file: Buffer) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
 
-// Owner, 2026-12-27: a shared scene was its cover without the story. Now every page is saved, or the page being read is shared alone.
+// Owner, 2026-12-27: a shared scene was its cover without the story. Now every page is saved, once even if asked twice, or the page being read is shared alone.
 test('a drawn scene saves every page as a 9:16 picture, shares one page alone, and copies its text', async ({ page }) => {
   const files: Promise<Buffer>[] = [];
   page.on('download', download => files.push(download.path().then(path => readFile(path))));
@@ -86,6 +86,7 @@ test('a drawn scene saves every page as a 9:16 picture, shares one page alone, a
     await page.getByRole('button', { name: /^شارك مشهد/ }).last().click();
     await page.getByRole('button', { name: choice, exact: true }).click();
   };
+  await pick('احفظ المشهد كله صورًا في الجهاز');
   await pick('احفظ المشهد كله صورًا في الجهاز');
   await expect(page.getByText(/^حُفظت الصور في الجهاز/)).toBeVisible({ timeout: 40_000 });
   expect(files).toHaveLength(pages);

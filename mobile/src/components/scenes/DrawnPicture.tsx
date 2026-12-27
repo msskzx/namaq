@@ -51,7 +51,7 @@ export default function DrawnPicture({ scene, page, sources, onDrawn, onMoved }:
       <SceneSize width={words}>
         <DrawnWords key={page} scene={scene} index={page} height={height} palette={palette} beside={(width - words) / 2} cited={false} onLayout={onMoved} onOpen={nothing} />
       </SceneSize>
-      {sources ? <Foot scene={scene} page={page} sources={sources} onTall={setFoot} /> : null}
+      {sources ? <Foot scene={scene} page={page} sources={sources} onTall={tall => { setFoot(tall); onMoved(); }} /> : null}
     </View>
   );
 }
