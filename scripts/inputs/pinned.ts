@@ -12,6 +12,8 @@ export interface PinnedInput {
   readonly sha256: string;
   readonly gzip?: boolean;
   readonly tarball?: boolean;
+  readonly copy?: string;
+  readonly cut?: { readonly from: string; readonly removed: string };
   readonly what: string;
 }
 
@@ -42,11 +44,13 @@ export function intactCopy(path: string, sha: string): Buffer | undefined {
   return sha256(bytes) === sha ? bytes : undefined;
 }
 
+export const keptAt = (input: PinnedInput) => (input.copy ? join(ROOT, input.copy) : join(CACHE, input.sha256));
+
 export function missingInputs(names:string[]) {
   const lock = readLock();
   return names.filter(name=>{
     const input = lock[name];
-    return !input || !intactCopy(join(CACHE,input.sha256),input.sha256);
+    return !input || !intactCopy(keptAt(input),input.sha256);
   });
 }
 
@@ -54,13 +58,14 @@ export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
   readInputs.add(name);
-  const cached = join(CACHE, input.sha256);
+  const cached = keptAt(input);
   if (verified.has(input.sha256)) return readFileSync(cached);
   const kept = intactCopy(cached, input.sha256);
   if (kept) {
     verified.add(input.sha256);
     return kept;
   }
+  if (input.copy) throw new Error(`${name}: ${input.copy} is missing or is not the file pinned as ${input.sha256}. Restore it from git; no build downloads it.`);
   if (process.env.NAMAQ_OFFLINE==='1') throw Error('Missing or corrupt input '+name);
   const bytes = download(input.url);
   const got = sha256(bytes);

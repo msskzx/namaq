@@ -476,7 +476,8 @@ the builder and fails when the result differs from the committed file by a byte,
 So a code change that leaves the output as it was needs nothing, and a change anywhere the builder reads (code, a
 package, an undeclared file) that does change it is caught. The recorded hashes are the record of which inputs built
 which files; they are not checked on their own, because the rebuild already catches what they would. The rebuild reads
-the pinned inputs from `.cache/inputs`; `npm run graph:ingest` downloads every input a recorded builder reads. CI runs it
+the pinned inputs from `.cache/inputs`, and Quranpedia's from [data/inputs](../data/inputs/README.md), which no build
+downloads; `npm run graph:ingest` downloads every other input a recorded builder reads. CI runs it
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 

@@ -79,6 +79,7 @@
     "url": "https://quranpedia.net/dumps/e3rab-book-309.json.gz",
     "sha256": "daf5e69fb18cd4ec92250013c56c78eeb80d65f2213166bc2ce82b68858f885a",
     "gzip": true,
+    "copy": "data/inputs/quranpedia-e3rab-book-309.json.gz",
     "what": "I'rab al-Quran (book 309), quranpedia dump. The host replaced the 2026-08-10 copy our irabUkbari.js was built from with 2026-12-22; read by the same code, it gives the same 5,795 entries"
   },
   "quranpedia-morphology": {
@@ -91,13 +92,19 @@
     "url": "https://quranpedia.net/dumps/qiraat.json.gz",
     "sha256": "66045670ed5cf8f9cef4bb4bf8c6a1fa98fa71c8a6b280e15b6332ef7816c3d2",
     "gzip": true,
+    "copy": "data/inputs/quranpedia-qiraat.json.gz",
     "what": "qiraat, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, 2026-12-21 and 2026-12-22 (links to recordings, and two notes at 33:66 and 33:67); the readings we build are the same apart from the version each time"
   },
   "quranpedia-surahs": {
     "url": "https://quranpedia.net/dumps/surahs.json.gz",
-    "sha256": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b",
+    "sha256": "fa1b92a832ec38a6ea9ea17441cec78d9632c00971476ae3fddfb58a3abf7de1",
     "gzip": true,
-    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, then twice on 2026-12-21 (the second changed two revelation-order numbers and surah 102 to مكية, fields the builder does not read), then 2026-12-22 (only the version); rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time"
+    "copy": "data/inputs/quranpedia-surahs.json.gz",
+    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, then twice on 2026-12-21 (the second changed two revelation-order numbers and surah 102 to مكية, fields the builder does not read), then 2026-12-22 (only the version); rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time",
+    "cut": {
+      "from": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b",
+      "removed": "every section but the topics, and the topics notes that do not cite the Sharjah tafsir"
+    }
   },
   "quranpedia-syntax": {
     "url": "https://quranpedia.net/dumps/syntax.json.gz",
@@ -107,15 +114,25 @@
   },
   "quranpedia-tafsir-book-3": {
     "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",
-    "sha256": "75dea6d514ed67ec94f5b340d6440fe1211afbabfd18e0aae5a6d940ef1f3465",
+    "sha256": "41c2a91c1d210f8c8b8c8f4520bb242cc55ea389880c723b194f9333d7ed94dd",
     "gzip": true,
-    "what": "Tafsir al-Sa'di, quranpedia dump. The host replaced the 2026-08-10 copy with 2026-12-22: picture links, and Quran quotes corrected in four passages (12:101, 25:63-77, 43:33-35, 54:23-32); scripts/quran/buildTafsirSadi.ts keeps the printed book's words in 25:63-77 (p. 588) and 54:23-32 (p. 826)"
+    "copy": "data/inputs/quranpedia-tafsir-book-3.json.gz",
+    "what": "Tafsir al-Sa'di, quranpedia dump. The host replaced the 2026-08-10 copy with 2026-12-22: picture links, and Quran quotes corrected in four passages (12:101, 25:63-77, 43:33-35, 54:23-32); scripts/quran/buildTafsirSadi.ts keeps the printed book's words in 25:63-77 (p. 588) and 54:23-32 (p. 826)",
+    "cut": {
+      "from": "75dea6d514ed67ec94f5b340d6440fe1211afbabfd18e0aae5a6d940ef1f3465",
+      "removed": "the editor's footnotes, and every piece outside the printed pages 39 to 937, the modern introductions among them"
+    }
   },
   "quranpedia-tafsir-book-346": {
     "url": "https://quranpedia.net/dumps/tafsir-book-346.json.gz",
-    "sha256": "d349a8bd871399e83affe58cbb36157741ce639c0a625633b357164bc81f5199",
+    "sha256": "ba0cca53f40b3b01bdbc22aff31775f406809093b4f1ff2f7a52ba3184acd32c",
     "gzip": true,
-    "what": "al-Kashshaf, quranpedia dump"
+    "copy": "data/inputs/quranpedia-tafsir-book-346.json.gz",
+    "what": "al-Kashshaf, quranpedia dump",
+    "cut": {
+      "from": "d349a8bd871399e83affe58cbb36157741ce639c0a625633b357164bc81f5199",
+      "removed": "the notes printed under the text"
+    }
   },
   "turath-10906": {
     "url": "https://files.turath.io/books-v3/10906.json",
