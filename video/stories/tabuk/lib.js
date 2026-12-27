@@ -189,7 +189,7 @@ const mountains = (x) => {
   const night = (a, y) => {
     const c = fbm(a / 330 + y / 500, y / 54, 63, 5),
       halo = Math.hypot(a - 300, y - 230);
-    if (halo < 58) return hex(fbm(a / 26, y / 26, 64, 3) > 0.58 ? '#b9cbe0' : '#eef4fb');
+    if (halo < 58) return hex('#eef4fb');
     return hex(c > 0.6 ? (halo < 260 ? '#5d7a9f' : '#27395a') : c > 0.5 || halo < 130 ? '#1a2842' : random(a / 5, y / 5, 66) > 0.997 ? '#dfeaf6' : '#0c1424');
   };
   const twin = [{ top: (a) => 640 - 300 * smooth(300, 0, Math.abs(a - 790)) - 170 * smooth(270, 0, Math.abs(a - 330)) - 40 * smooth(90, 0, Math.abs(a - 700)), colours: ['#05080f', '#111b2e', '#27395a', '#5d7a9f', '#b9cbe0'], seed: 67, sun: -1 }];
