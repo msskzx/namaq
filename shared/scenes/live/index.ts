@@ -44,6 +44,7 @@ import { jiwarShots } from './jiwar';
 import { sarghShots } from './sargh';
 import { hayaShots } from './haya';
 import { castleShots } from './castle';
+import { hudhayfahShots } from './hudhayfah';
 import { tasbihShots } from './tasbih';
 import { fatihaShots } from './fatiha';
 import { ikhlasShots } from './ikhlas';
@@ -95,6 +96,7 @@ export * as jiwar from './jiwar';
 export * as sargh from './sargh';
 export * as haya from './haya';
 export * as castle from './castle';
+export * as hudhayfah from './hudhayfah';
 export * as tasbih from './tasbih';
 export * as fatiha from './fatiha';
 export * as ikhlas from './ikhlas';
@@ -123,6 +125,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   haya: hayaShots,
   tasbih: tasbihShots,
   castle: castleShots,
+  hudhayfah: hudhayfahShots,
   fatiha: fatihaShots,
   ikhlas: ikhlasShots,
   nas: nasShots,

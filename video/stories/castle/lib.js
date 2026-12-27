@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, plus, cross, unit, block, slab, rod, random, cloud } = hatch;
+const { STONE, WOOD, IRON, EARTH, plus, cross, unit, block, slab, rod, random, cloud, ground, land } = hatch;
 const { fbm, smooth } = manhwa;
 
 const DUSK = ['#0b0a12', '#201c30', '#443653', '#f0552a', '#ffc48a'];
@@ -6,7 +6,6 @@ const AMBER = ['#0c0a08', '#231b14', '#57401f', '#e39a1c', '#ffe08a'];
 const MOON = ['#070a14', '#131b30', '#2c4166', '#9cc3ea', '#f1f8ff'];
 const DAWN = ['#0a0d12', '#1b2430', '#44525c', '#d8a878', '#fbe6c4'];
 
-const ground = (bottom = -1) => block(-90, 90, -90, 90, bottom, 0, EARTH);
 const battlement = (x0, x1, y0, y1, z, wide, high) => {
   const n = Math.max(2, Math.round((x1 - x0) / (wide * 1.75))),
     gap = (x1 - x0 - n * wide) / (n - 1);
@@ -40,14 +39,6 @@ const moonSky = (mx, my, r = 96) => (x, y) => {
     c = fbm(x / 260 + w * 2, y / 46 + w, 15, 5);
   return moonBands(d + (fbm((a + 4) * 13, d / 260, 8, 3) - 0.5) * 230 + (c > 0.55 ? 70 : 0));
 };
-const land = (sky, ridges) => (x, y) => {
-  for (const { at, high, wide, colour, scratch, s } of ridges) {
-    const top = at - high * fbm(x / wide, 1, s, 5);
-    if (y > top) return hex(fbm((x + y * 0.8) / 9, (y - x * 0.8) / 90, s + 4, 3) > 0.6 - smooth(90, 0, y - top) * 0.14 ? scratch : colour);
-  }
-  return sky(x, y);
-};
-
 const castle = [
   block(-7, 7, 0, 5, -3, 5.2, STONE),
   ...battlement(-7, 7, 0, 0.6, 5.2, 0.6, 0.8),

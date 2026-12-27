@@ -46,6 +46,7 @@ export const HADITH = {
   haya: ['muslim', 2401],
   tasbih: ['bukhari', 3705],
   castle: ['bukhari', 4039],
+  hudhayfah: ['muslim', 1788],
 };
 
 export const SIYAR = {

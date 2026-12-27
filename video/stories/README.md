@@ -64,6 +64,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `haya` | Muslim 2401 | manhwa panels |
 | `tasbih` | al-Bukhari 3705 | manhwa panels, moving |
 | `castle` | al-Bukhari 4039 | dark manga panels, hatched in ink |
+| `hudhayfah` | Muslim 1788 | dark manga panels, hatched in ink |
 | `fatiha` | al-Fatihah, whole | gouache, for the app only |
 | `ikhlas` | al-Ikhlas, with tafsir and hadith | leather and ribbons |
 
@@ -101,7 +102,7 @@ A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner
 
 Four stories of the caliphs use the same look (owner, 2026-12-24). In the first three one thing moves: the courtyard lamp in `jiwar`, the grass in `sargh`, the door in `haya`. In `tasbih` everything moves, so that the owner can compare.
 
-`castle` is the first of five dark manga scenes (owner, 2026-12-26). Its panels lie on the same black strip as a manhwa scene. `styles/hatch.js` draws them: a picture is a list of blocks and rods with one light, and `draw` traces it into five flat tones of one colour world, then adds broken outlines and thousands of separate pen strokes along the surfaces. One picture takes about 20 seconds in the browser, so look at one at a time: `BARE=1 node film.mjs castle stills 28 /tmp/keys keys`.
+`castle` is the first of five dark manga scenes (owner, 2026-12-26). Its panels lie on the same black strip as a manhwa scene. `styles/hatch.js` draws them: a picture is a list of blocks and rods with one light, and `draw` traces it into five flat tones of one colour world, then adds broken outlines and thousands of separate pen strokes along the surfaces. `tent`, `flames`, `gusts` and `sparks` are there too, for `hudhayfah` and the stories after it. One picture takes about 20 seconds in the browser, so look at one at a time: `BARE=1 node film.mjs castle stills 28 /tmp/keys keys`.
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `pages.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
@@ -128,6 +129,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `jiwar`, `sargh`, `haya` and `tasbih` show places and things only, and how those looked is imagined. The knotted rope in `jiwar` stands for the pact («عقدت له»).
 - `haya` stays outside the door of 'A'ishah's room. The open door shows darkness and nothing of the room. The light changes from one visit to the next, because the narrator says that he doesn't place them on one day.
 - `castle` shows places and things only. Nothing is drawn of the killing or of the healed leg: the pages of the killing keep one dark doorway, and the last pages the road home. How the castle, its keys and its doors looked is imagined. The hadith gives the setting sun, the keys on a peg, the doors shut from inside, the dark room, the steps, the moonlit night and the wall. Its meanings are from Fath al-Bari 7/343 to 345, and from «مختار الصحاح» for «دهش» and «أثخنته». `book` on a meaning names its book, and `drawn.test.ts` finds the words there.
+- `hudhayfah` shows places and things only. The hadith says that he walked in the cold as if in a warm bath, and al-Nawawi calls that a miracle, so the pages say it in words and no picture shows it. Nothing is drawn of the Prophet's ﷺ cloak either. The hadith gives the wind, the cold, the fire, the bow with an arrow at its grip and the dawn. How the camp, the tents, the trench and the lamp looked is imagined. Its meanings are from «الكوكب الوهاج» 19/304 to 307, and the text was corrected from the print in seven places (`data/hadith/sahih-text-decisions.json`).
 - `tasbih` lights 34 grains, then 33, then 33, for the three counts of the hadith.
 - `ikhlas` draws nothing for the surah's own meaning, because it describes Allah. Its picture is one closed mushaf. The three ribbons (أحكام، أخبار، توحيد) appear only on the page where Ibn Hajar divides the Quran's meanings into three (Fath al-Bari 9/61). The picture never divides the mushaf by size, since he says there that a third of the written size is not meant.
 - The first two pages of `zill` follow Ibn Qutaybah: the shade spreads from dawn to sunrise, so the land lies in one even shade until the sun rises.

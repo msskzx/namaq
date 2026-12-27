@@ -77,5 +77,75 @@
   "wrong": "لَا مُضِلَّ لَهُ وَمَنْ", "right": "لَا مُضِلَّ لَهُ. وَمَنْ",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/٥٩٣ (shamela.ws/book/1727/1936); scan, archive.org/details/sahih_moslim_abdelbaki; the owner, 2026-12-26",
   "note": "the print has a stop after «لَهُ», and the export has none"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "جميعا عَنْ",
+  "right": "جَمِيعًا عَنْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels of «جَمِيعًا»"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "فَقَالَ رسول الله ﷺ (إلا رَجُلٌ",
+  "right": "فَقَالَ رَسُولُ اللَّهِ ﷺ (أَلَا رَجُلٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «إلا» for the print's «أَلَا», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "ثم قال (ألا برجل",
+  "right": "ثُمَّ قَالَ (أَلَا رَجُلٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the second call: the export has «برجل» for the print's «رَجُلٌ», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "ثُمَّ قال (ألا برجل",
+  "right": "ثُمَّ قَالَ (أَلَا رَجُلٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the third call: the export has «برجل» for the print's «رَجُلٌ», and drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "قَوْلَ رسول الله (وَلَا",
+  "right": "قَوْلَ رَسُولِ اللَّهِ ﷺ (وَلَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٥ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops «ﷺ» and the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "يا نومان!",
+  "right": "يَا نَوْمَانُ!",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٥ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "جَرِيرٌ عَنْ الْأَعْمَشِ",
+  "right": "جَرِيرٌ عَنِ الْأَعْمَشِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «عَنْ» for the print's «عَنِ»"
  }
 ]
