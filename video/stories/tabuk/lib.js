@@ -282,7 +282,7 @@ const harvest = view(
     light: unit([-0.7, -0.3, 0.5]),
     palette: RESIN,
     seed: 137,
-    through: ([a, b, z]) => (b > 3.5 ? 1 - 0.8 * smooth(0.45, 0.6, fbm(a / 1.1 + z, z / 0.8 - a * 0.4, 81, 3)) : 1),
+    through: ([a, b, z]) => (b > 3.5 ? 1 - 0.7 * smooth(0.5, 0.58, fbm(a / 3.4, z / 0.16 + a * 0.3, 81, 4)) : 1),
     sky: strata(['#a56c2c', '#d18f3a', '#eec06a', '#f8dc9a'], 83, { deep: 420 }),
     after: () => {
       heap([45, 745], 92, 3);
@@ -310,12 +310,13 @@ const town = view(
   },
 );
 
-const uhud = view(() => [ground(), ...stones(16, 91, [-5, 5, -2, 9], 0.36), ...boulder([-3.4, 1.4], 0.8, 93)], {
+const uhud = view(() => [ground(), ...stones(9, 121, [-5, 5, 0.4, 10], 0.36), ...boulder([-3.3, 1.6], 0.8, 96)], {
   eye: [0, -6, 1.6],
   at: [0, 6, 2.5],
   light: unit([0.72, -0.2, 0.44]),
   palette: RUST,
   seed: 141,
+  spots: 1,
   behind: (x) => hatch.massif(x, strata(['#7a3f28', '#b36a45', '#dfa074', '#f3c795', '#f9e6c4'], 95, { deep: 640 }), [{
     top: (a) => 640 - 250 * smooth(30, 300, a) * smooth(1130, 780, a) - 46 * Math.sin(a / 105) - 24 * Math.sin(a / 47 + 1),
     colours: ['#120907', '#371a12', '#7a3f28', '#b2643f', '#eab07c'],

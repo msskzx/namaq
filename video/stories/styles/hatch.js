@@ -175,11 +175,11 @@ const hatch = (() => {
     };
   }
 
-  const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
+  const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, spots: 0.74, black: 0, shade: () => 0.35, through: () => 1 };
 
   function draw(pieces, view) {
     const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.3 }));
-    const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
+    const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, spots, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
     const w = W * FINE,
       h = TALL * FINE,
       size = w * h,
@@ -246,7 +246,7 @@ const hatch = (() => {
         shine *= 0.86 + 0.3 * grain;
       } else if (material === EARTH) {
         shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
-        mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+        mark = fbm(u * 9, v * 16, seed + 44, 3) > spots;
       } else if (material === WATER) {
         const wave = fbm(u * 0.5, v * 1.7, seed + 51, 4);
         mark = wave > 0.56 && wave < 0.6;
