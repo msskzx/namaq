@@ -17,10 +17,13 @@ export function sceneWords(scene: BookScene, textOf: Text) {
   return read;
 }
 
-function cutWords(scene: BookScene, from: number, until: number, textOf: Text): Passage {
+function between(scene: BookScene, from: number, until: number, textOf: Text): string {
   const { text, words } = sceneWords(scene, textOf), last = words[until - 1];
-  return passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, text.slice(words[from].index, last.index + last[0].length), true);
+  return text.slice(words[from].index, last.index + last[0].length);
 }
+
+const cutWords = (scene: BookScene, from: number, until: number, textOf: Text): Passage =>
+  passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, between(scene, from, until, textOf), true);
 
 export const scenePassage = (scene: BookScene, { words: [from, until] }: BookPage, textOf: Text) => cutWords(scene, from, until, textOf);
 
@@ -40,7 +43,11 @@ export const bookMeanings = (scene: BookScene, page: BookPage) => (page.meanings
 }));
 export const bookMeaningSources = (scene: BookScene): QuizSource[] => scene.pages.flatMap(page => page.meanings ?? []).map(({ book, at, url }: BookMeaning) => ({ ...EXPLAINERS[book], at, url }));
 
+export function cutAfter(scene: BookScene, page: BookPage): boolean {
+  const next = scene.pages[scene.pages.indexOf(page) + 1];
+  return next ? next.words[0] !== page.words[1] : !scene.whole;
+}
+
 export function shownText(scene: BookScene, textOf: Text): string {
-  const { text, words } = sceneWords(scene, textOf), last = words[scene.pages[scene.pages.length - 1].words[1] - 1];
-  return text.slice(words[scene.pages[0].words[0]].index, last.index + last[0].length);
+  return scene.pages.map((page, i) => between(scene, page.words[0], page.words[1], textOf) + (i < scene.pages.length - 1 && cutAfter(scene, page) ? ' …' : '')).join(' ');
 }

@@ -20,7 +20,7 @@ it('every video has the words of its ayat or its report, and explains only words
     for (const [page, list] of Object.entries(meanings))
       for (const [phrase] of list) expect(` ${spaced([pages[Number(page)]])} `, `${story}, page ${page}`).toContain(` ${phrase} `);
   }
-  for (const [story, [book, number]] of Object.entries(HADITH)) {
+  for (const [story, [book, number, skip]] of Object.entries(HADITH)) {
     const { pages, meanings } = textOf(story);
     for (const [page, list] of Object.entries(meanings))
       for (const [phrase] of list) expect(spaced([pages[Number(page)]]), `${story}, page ${page}`).toContain(phrase);
@@ -28,6 +28,10 @@ it('every video has the words of its ayat or its report, and explains only words
     for (const [copied, print] of (AS_PRINTED as Record<string, string[][]>)[story] ?? []) {
       expect(printed.split(copied), `${story}: the app's copy no longer has «${copied}»`).toHaveLength(2);
       printed = printed.replace(copied, print);
+    }
+    if (skip) {
+      const words = printed.split(' ');
+      printed = spaced([...words.slice(0, skip.after), ...words.slice(skip.from)]);
     }
     const told = spaced(pages);
     expect(STOPS_EARLY.includes(story) ? printed.slice(0, told.length) : printed, story).toBe(told);
