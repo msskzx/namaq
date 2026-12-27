@@ -40,6 +40,7 @@ import { ghayth } from './ghayth';
 import { river } from './river';
 import { sabeel } from './sabeel';
 import { salman } from './salman';
+import { itq } from './itq';
 import { jiwar } from './jiwar';
 import { sargh } from './sargh';
 import { haya } from './haya';
@@ -55,7 +56,7 @@ import { nas } from './nas';
 import { subh } from './subh';
 
 export const DRAWN_ASSETS: Record<string, SceneAssets> = {
-  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, salman, jiwar, sargh, haya, tasbih, castle, hudhayfah, ukhdud, qarad, tabuk,
+  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, salman, jiwar, sargh, haya, tasbih, castle, hudhayfah, ukhdud, qarad, itq, tabuk,
   fatiha, ikhlas, subh, nas,
   habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
 };

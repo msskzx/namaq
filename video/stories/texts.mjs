@@ -54,9 +54,10 @@ export const HADITH = {
 
 export const SIYAR = {
   salman: { person: 'salman-al-farisi', volume: 4, printed: [506, 509], first: 157 },
+  itq: { person: 'salman-al-farisi', volume: 4, printed: [506, 511], first: 157, skip: { after: 178, from: 894 } },
 };
 
-export const STOPS_EARLY = ['suraqah', 'salman', 'jiwar', 'qarad'];
+export const STOPS_EARLY = ['suraqah', 'salman', 'jiwar', 'qarad', 'itq'];
 
 export const AS_PRINTED = {
   dimad: [

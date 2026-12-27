@@ -19,6 +19,7 @@ const OLDEST_FIRST: readonly string[] = [
   'hudhayfah',
   'ukhdud',
   'qarad',
+  'itq',
   'tabuk',
 ];
 

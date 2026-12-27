@@ -40,6 +40,7 @@ import { ghaythShots } from './ghayth';
 import { riverShots } from './river';
 import { sabeelShots } from './sabeel';
 import { salmanShots } from './salman';
+import { itqShots } from './itq';
 import { jiwarShots } from './jiwar';
 import { sarghShots } from './sargh';
 import { hayaShots } from './haya';
@@ -95,6 +96,7 @@ export * as ghayth from './ghayth';
 export * as river from './river';
 export * as sabeel from './sabeel';
 export * as salman from './salman';
+export * as itq from './itq';
 export * as jiwar from './jiwar';
 export * as sargh from './sargh';
 export * as haya from './haya';
@@ -126,6 +128,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   river: riverShots,
   sabeel: sabeelShots,
   salman: salmanShots,
+  itq: itqShots,
   jiwar: jiwarShots,
   sargh: sarghShots,
   haya: hayaShots,

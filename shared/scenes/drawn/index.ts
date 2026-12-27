@@ -44,6 +44,7 @@ import ghayth from './ghayth.json';
 import river from './river.json';
 import sabeel from './sabeel.json';
 import salman from './salman.json';
+import itq from './itq.json';
 import jiwar from './jiwar.json';
 import sargh from './sargh.json';
 import haya from './haya.json';
@@ -73,7 +74,7 @@ const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخا�
 
 export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, jiwar, sargh, haya, tasbih, castle, hudhayfah, ukhdud, qarad, tabuk] as HadithScene[];
-export const BOOK_SCENES = [...HADITH_SCENES, salman as SiyarScene];
+export const BOOK_SCENES = [...HADITH_SCENES, salman as SiyarScene, itq as SiyarScene];
 export const SURAH_SCENES = [fatiha, ikhlas, subh, nas] as SurahScene[];
 export const DRAWN_SCENES: DrawnScene[] = [...SURAH_SCENES, ...BOOK_SCENES, ...AYAT_SCENES];
 export const ofBook = (scene: DrawnScene): scene is BookScene => 'book' in scene;

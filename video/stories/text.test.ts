@@ -36,10 +36,10 @@ it('every video has the words of its ayat or its report, and explains only words
     const told = spaced(pages);
     expect(STOPS_EARLY.includes(story) ? printed.slice(0, told.length) : printed, story).toBe(told);
   }
-  for (const [story, { person, printed: [from, to], first }] of Object.entries(SIYAR)) {
+  for (const [story, { person, printed: [from, to], first, skip }] of Object.entries(SIYAR)) {
     const entry = phoneDb.prepare('SELECT siyar FROM app_biography WHERE person = ?').get(JSON.stringify(['PERSON', person]))!;
     const { pages } = JSON.parse(String(entry.siyar)) as { pages: [number, string][] };
     const words = spaced(pages.filter(([page]) => page >= from && page <= to).map(([, text]) => text)).split(' '), told = spaced(textOf(story).pages);
-    expect(words.slice(first, first + told.split(' ').length).join(' '), story).toBe(told);
+    expect([...words.slice(first, skip?.after), ...(skip ? words.slice(skip.from) : [])].slice(0, told.split(' ').length).join(' '), story).toBe(told);
   }
 });

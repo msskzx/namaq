@@ -39,6 +39,7 @@ export const STYLES = {
   farsh: 'dots',
   sabeel: 'aquatint',
   salman: 'manhwa',
+  itq: 'manhwa',
   jiwar: 'manhwa',
   sargh: 'manhwa',
   haya: 'manhwa',
