@@ -401,7 +401,12 @@ const trenchFire = (x, { eye, at, roll, seed }) => {
 };
 const ditch = (x) => {
   trenchFire(x, { eye: [-2.7, -4.6, 2.6], at: [0.3, 8, 1.5], roll: 0.06, seed: 61 });
-  [[372, 650, 26, 80], [396, 700, 40, 120], [428, 775, 62, 170], [474, 870, 92, 230], [540, 985, 130, 300], [640, 1120, 180, 380]].forEach(([a, y, wide, high], i) => hatch.flames(x, { at: [a, y], wide, high, lean: wide * 0.4, s: 70 + i * 3, colours: FLAMES }));
+  const walls = [0, 0.16, 0.32, 0.48, 0.64, 0.82, 1].map((t) => {
+    const [a, b, slope] = [431 - 107 * t, 616 - 22 * t, 1 / (1.398 - 1.047 * t)],
+      base = (q) => b + (q - a) * slope;
+    return { from: Math.round(a), base, high: (q) => 60 + (base(q) - b) * 0.5 };
+  });
+  hatch.blaze(x, walls, { s: 71, colours: FLAMES });
   hatch.sparks(120, 31, [200, 80, 960, 900], 30, ['#e2521f', '#ffc685']);
 };
 const glow = (x) => {
@@ -426,6 +431,6 @@ const glow = (x) => {
       },
     }),
   );
-  [[90, 942, 34], [210, 944, 44], [330, 946, 54], [450, 947, 62], [570, 947, 58], [690, 946, 64], [810, 944, 50], [920, 942, 42], [1010, 940, 32]].forEach(([a, y, k], i) => hatch.flames(x, { at: [a, y], wide: k, high: k * 2.4, lean: k * 0.4, s: i * 3 + 5, colours: FLAMES }));
+  hatch.blaze(x, [{ base: () => 942, high: () => 150 }, { base: () => 950, high: () => 80 }], { s: 5, colours: FLAMES });
   hatch.sparks(60, 37, [240, 260, 860, 760], 18, ['#e2521f', '#ffc685']);
 };

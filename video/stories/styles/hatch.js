@@ -366,6 +366,31 @@ const hatch = (() => {
     own.putImageData(page, 0, 0);
     x.drawImage(own.c, left, b - h);
   };
+  const blaze = (x, walls, { lean = 0.25, s = 1, colours, wide: [w, h] = [1080, 1300] }) => {
+    const shown = colours.map(hex),
+      own = cv(w, h),
+      page = own.createImageData(w, h);
+    walls.forEach(({ from = 0, base, high }, r) => {
+      const spots = new Float32Array(w + 400);
+      for (let i = 1; i < spots.length; i++) spots[i] = spots[i - 1] + (i - 200 < from ? 0 : (1 + Math.abs(base(i - 200) - base(i - 201)) * 0.5) / high(i - 200));
+      const tongues = Float32Array.from({ length: Math.ceil(spots[spots.length - 1] * 240) + 800 }, (_, i) => 0.5 + 0.85 * Math.pow(1 - Math.abs(fbm(i / 104, r * 7.1, s, 3) * 2 - 1), 3));
+      for (let a = from; a < w; a++) {
+        const [foot, tall] = [base(a), high(a)];
+        for (let y = Math.max(0, Math.floor(foot - tall * 1.5)); y < Math.min(h, foot); y++) {
+          const up = (foot - y) / tall,
+            along = spots[a + 200],
+            curl = fbm(along * 3.4, up * 2.8 + r * 5, s + 9, 3) - 0.5,
+            heat = 1 - up / tongues[Math.max(0, Math.round((along - lean * up * up + curl * 0.6 * Math.min(1, up * 3)) * 240) + 240)];
+          if (heat <= 0) continue;
+          const lick = fbm(along * 4.5 - up * 1.2, up * 1.3 + r * 3, s + 40, 4) - 0.5,
+            n = Math.max(heat > 0.14 ? 1 : 0, Math.min(3, Math.floor(heat * 3.6 + lick * 6)));
+          page.data.set([...shown[n].slice(0, 3), 255], (y * w + a) * 4);
+        }
+      }
+    });
+    own.putImageData(page, 0, 0);
+    x.drawImage(own.c, 0, 0);
+  };
   const gusts = (n, seed, [x0, y0, x1, y1], long, slope, colours) => {
     const random = rng(seed),
       between = (a, b) => a + random() * (b - a);
@@ -448,5 +473,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, massif, painted, tent, draw, onto, flames, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, massif, painted, tent, draw, onto, flames, blaze, gusts, sparks, bands };
 })();
