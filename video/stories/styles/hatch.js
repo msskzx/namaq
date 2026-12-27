@@ -1,6 +1,6 @@
 const hatch = (() => {
   const { L, smooth, fbm, TALL } = manhwa;
-  const [STONE, WOOD, IRON, EARTH, CLOTH] = [1, 2, 3, 4, 5];
+  const [STONE, WOOD, IRON, EARTH, CLOTH, WATER] = [1, 2, 3, 4, 5, 6];
   const SIDE = 6;
   const CAP = 7;
   const FINE = 1.5;
@@ -193,6 +193,11 @@ const hatch = (() => {
       } else if (material === EARTH) {
         shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
         mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+      } else if (material === WATER) {
+        const wave = fbm(u * 0.5, v * 1.7, seed + 51, 4);
+        mark = wave > 0.56 && wave < 0.6;
+        shine *= wave > 0.52 ? 1.15 : 0.32;
+        own2 = (wave - 0.5) * 0.9;
       } else if (material === CLOTH) {
         const strip = v / 0.34 + (fbm(u * 1.6, v * 2, seed + 47, 2) - 0.5) * 0.5,
           down = strip - Math.floor(strip);
@@ -265,7 +270,7 @@ const hatch = (() => {
           patch = fbm(X / 210 + Y / 400, Y / 210, seed + 120, 2),
           grain = material === WOOD && !radius,
           along = grain ? axes[half.indexOf(Math.max(...half))] : three(alongs, i),
-          turn = side ? Math.PI / 2 + between(-0.1, 0.1) : material === IRON ? 0.8 : material === WOOD ? between(-0.06, 0.06) : material === EARTH ? between(-0.12, 0.12) : (patch > 0.5 ? 0.95 : inLight ? 0.8 : 2.2) + between(-0.13, 0.13),
+          turn = side ? Math.PI / 2 + between(-0.1, 0.1) : material === IRON ? 0.8 : material === WOOD ? between(-0.06, 0.06) : material === EARTH || material === WATER ? between(-0.12, 0.12) : (patch > 0.5 ? 0.95 : inLight ? 0.8 : 2.2) + between(-0.13, 0.13),
           way = plus(along.map((v) => v * Math.cos(turn)), cross(three(normals, i), along), Math.sin(turn)),
           point = plus(eye, ray(px, py), deep[i]),
           from = onPage(point),
@@ -370,6 +375,16 @@ const hatch = (() => {
     }
   };
 
+  const crags = (sky, { top, colours, seed: s, sun = 1 }) => (x, y) => {
+    const rough = (a, b) => 1 - Math.abs(fbm(a / 260 + b / 700, b / 420, s, 5) * 2 - 1),
+      line = top(x) + (fbm(x / 34, 2, s + 3, 4) - 0.5) * 60;
+    if (y < line) return sky(x, y);
+    const slope = (rough(x + 9 * sun, y - 5) - rough(x - 9 * sun, y + 5)) * 5 + (top(x + 40) - top(x - 40)) * 0.004 * sun,
+      pen = fbm((x + y * 0.55 * sun) / 7, (y - x * 0.55 * sun) / 90, s + 6, 3) - 0.5,
+      tone = slope + pen * 0.62 - (y - line) / 2600;
+    return hex(colours[y - line < 5 ? 0 : tone > 0.3 ? 4 : tone > 0.12 ? 3 : tone > -0.02 ? 2 : tone > -0.16 ? 1 : 0]);
+  };
+
   const onto = (x, canvas) => {
     x.imageSmoothingQuality = 'high';
     x.drawImage(canvas, 0, 0, W, TALL);
@@ -390,5 +405,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, tent, draw, onto, flames, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, crags, tent, draw, onto, flames, gusts, sparks, bands };
 })();

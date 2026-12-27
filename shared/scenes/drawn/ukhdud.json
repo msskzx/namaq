@@ -1,0 +1,707 @@
+{
+ "id": "ukhdud",
+ "title": "أصحاب الأخدود",
+ "book": "muslim",
+ "hadith": 3005,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    31
+   ],
+   "isnad": 18,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    31,
+    47
+   ],
+   "isnad": 0,
+   "start": 8.5,
+   "stop": 14.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    47,
+    58
+   ],
+   "isnad": 0,
+   "start": 14.7,
+   "stop": 20.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    58,
+    70
+   ],
+   "isnad": 0,
+   "start": 20.5,
+   "stop": 26.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    70,
+    87
+   ],
+   "isnad": 0,
+   "start": 26.5,
+   "stop": 32.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "خَشِيتَ",
+     "meaning": "خفت",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٢",
+     "url": "https://shamela.ws/book/18268/11873"
+    },
+    {
+     "phrase": "حَبَسَنِي السَّاحِرُ",
+     "meaning": "أخرّني الساحر",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٢",
+     "url": "https://shamela.ws/book/18268/11873"
+    }
+   ]
+  },
+  {
+   "words": [
+    87,
+    106
+   ],
+   "isnad": 0,
+   "start": 32.7,
+   "stop": 38.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    106,
+    129
+   ],
+   "isnad": 0,
+   "start": 38.5,
+   "stop": 44.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    129,
+    154
+   ],
+   "isnad": 0,
+   "start": 44.5,
+   "stop": 50,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "سَتُبْتَلَى",
+     "meaning": "تختبر",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٣",
+     "url": "https://shamela.ws/book/18268/11874"
+    }
+   ]
+  },
+  {
+   "words": [
+    154,
+    164
+   ],
+   "isnad": 0,
+   "start": 50.77,
+   "stop": 60.4,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "الْأَكْمَهَ",
+     "meaning": "من وُلد أعمى",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٣",
+     "url": "https://shamela.ws/book/18268/11874"
+    },
+    {
+     "phrase": "سَائِرِ الْأَدْوَاءِ",
+     "meaning": "جميع الأمراض",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٣",
+     "url": "https://shamela.ws/book/18268/11874"
+    }
+   ]
+  },
+  {
+   "words": [
+    164,
+    181
+   ],
+   "isnad": 0,
+   "start": 60.4,
+   "stop": 72.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "جَلِيسٌ",
+     "meaning": "صاحب",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٣",
+     "url": "https://shamela.ws/book/18268/11874"
+    },
+    {
+     "phrase": "مَا هَهُنَا لَكَ أَجْمَعُ",
+     "meaning": "كل ما ها هنا لي من الأموال أجمعه كائن لك",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٣",
+     "url": "https://shamela.ws/book/18268/11874"
+    }
+   ]
+  },
+  {
+   "words": [
+    181,
+    200
+   ],
+   "isnad": 0,
+   "start": 72.1,
+   "stop": 77.71,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    200,
+    224
+   ],
+   "isnad": 0,
+   "start": 78.3,
+   "stop": 84.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    224,
+    249
+   ],
+   "isnad": 0,
+   "start": 84.1,
+   "stop": 90.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    249,
+    265
+   ],
+   "isnad": 0,
+   "start": 90.1,
+   "stop": 95.54,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    265,
+    284
+   ],
+   "isnad": 0,
+   "start": 96.41,
+   "stop": 108.4,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِالْمِئْشَارِ",
+     "meaning": "آلة ذات أسنان يُنشر بها الخشب",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٥",
+     "url": "https://shamela.ws/book/18268/11876"
+    },
+    {
+     "phrase": "مَفْرِقِ رَأْسِهِ",
+     "meaning": "وسط الرأس",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٥",
+     "url": "https://shamela.ws/book/18268/11876"
+    },
+    {
+     "phrase": "شِقَّاهُ",
+     "meaning": "جانباه",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٥",
+     "url": "https://shamela.ws/book/18268/11876"
+    }
+   ]
+  },
+  {
+   "words": [
+    284,
+    304
+   ],
+   "isnad": 0,
+   "start": 108.4,
+   "stop": 114.4,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    304,
+    313
+   ],
+   "isnad": 0,
+   "start": 114.4,
+   "stop": 119.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    313,
+    337
+   ],
+   "isnad": 0,
+   "start": 120.66,
+   "stop": 130,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "نَفَرٍ",
+     "meaning": "جماعة",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٥",
+     "url": "https://shamela.ws/book/18268/11876"
+    },
+    {
+     "phrase": "ذُرْوَتَهُ",
+     "meaning": "ذروة الجبل وأعلاه",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٥",
+     "url": "https://shamela.ws/book/18268/11876"
+    }
+   ]
+  },
+  {
+   "words": [
+    337,
+    351
+   ],
+   "isnad": 0,
+   "start": 130,
+   "stop": 141.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "اكْفِنِيهِمْ",
+     "meaning": "كن كافيًا لي ودافعًا عني شرّهم",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٦",
+     "url": "https://shamela.ws/book/18268/11877"
+    },
+    {
+     "phrase": "فَرَجَفَ بِهِمُ الْجَبَلُ",
+     "meaning": "اضطرب وتحرك بهم حركة شديدة",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٦",
+     "url": "https://shamela.ws/book/18268/11877"
+    }
+   ]
+  },
+  {
+   "words": [
+    351,
+    364
+   ],
+   "isnad": 0,
+   "start": 141.7,
+   "stop": 147.2,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    364,
+    384
+   ],
+   "isnad": 0,
+   "start": 147.97,
+   "stop": 157.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "قُرْقُورٍ",
+     "meaning": "ضرب من السفن",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٦",
+     "url": "https://shamela.ws/book/18268/11877"
+    },
+    {
+     "phrase": "فَاقْذِفُوهُ",
+     "meaning": "فارموه في البحر",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٦",
+     "url": "https://shamela.ws/book/18268/11877"
+    }
+   ]
+  },
+  {
+   "words": [
+    384,
+    395
+   ],
+   "isnad": 0,
+   "start": 157.9,
+   "stop": 165.4,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَانْكَفَأَتْ",
+     "meaning": "فانقلبت",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٦",
+     "url": "https://shamela.ws/book/18268/11877"
+    }
+   ]
+  },
+  {
+   "words": [
+    395,
+    408
+   ],
+   "isnad": 0,
+   "start": 165.4,
+   "stop": 170.91,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    408,
+    430
+   ],
+   "isnad": 0,
+   "start": 171.66,
+   "stop": 181,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "صَعِيدٍ وَاحِدٍ",
+     "meaning": "أرض بارزة واسعة",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٧",
+     "url": "https://shamela.ws/book/18268/11878"
+    },
+    {
+     "phrase": "وَتَصْلُبُنِي",
+     "meaning": "تعلقني",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٧",
+     "url": "https://shamela.ws/book/18268/11878"
+    }
+   ]
+  },
+  {
+   "words": [
+    430,
+    454
+   ],
+   "isnad": 0,
+   "start": 181,
+   "stop": 190.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "كِنَانَتِي",
+     "meaning": "كيس سهامي",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٧",
+     "url": "https://shamela.ws/book/18268/11878"
+    },
+    {
+     "phrase": "كَبِدِ الْقَوْسِ",
+     "meaning": "مقبضها عند الرمي",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٧",
+     "url": "https://shamela.ws/book/18268/11878"
+    }
+   ]
+  },
+  {
+   "words": [
+    454,
+    479
+   ],
+   "isnad": 0,
+   "start": 190.9,
+   "stop": 196.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    479,
+    493
+   ],
+   "isnad": 0,
+   "start": 196.9,
+   "stop": 204.81,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "صُدْغِهِ",
+     "meaning": "مَا بَيْنَ الْعَيْنِ وَالْأُذُنِ",
+     "book": "mukhtar",
+     "at": "ص ١٧٤",
+     "url": "https://shamela.ws/book/23193/1887"
+    }
+   ]
+  },
+  {
+   "words": [
+    493,
+    504
+   ],
+   "isnad": 0,
+   "start": 205.53,
+   "stop": 211.3,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    504,
+    520
+   ],
+   "isnad": 0,
+   "start": 211.3,
+   "stop": 219.84,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "نَزَلَ بِكَ حَذَرُكَ",
+     "meaning": "قد وقع ما كنت تحذر وتخاف منه",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    }
+   ]
+  },
+  {
+   "words": [
+    520,
+    540
+   ],
+   "isnad": 0,
+   "start": 220.99,
+   "stop": 233.61,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِالْأُخْدُودِ",
+     "meaning": "الشق العظيم",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    },
+    {
+     "phrase": "أَفْوَاهِ السِّكَكِ",
+     "meaning": "أبواب الطرق ومداخلها",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    },
+    {
+     "phrase": "فَأَحْمُوهُ فِيهَا",
+     "meaning": "ارموه فيها",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    },
+    {
+     "phrase": "اقْتَحِمْ",
+     "meaning": "ادخل هذه النار",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٨",
+     "url": "https://shamela.ws/book/18268/11879"
+    }
+   ]
+  },
+  {
+   "words": [
+    540,
+    560
+   ],
+   "isnad": 0,
+   "start": 234.78,
+   "stop": 246.6,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَتَقَاعَسَتْ",
+     "meaning": "توقفت وامتنعت عن دخولها",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٩",
+     "url": "https://shamela.ws/book/18268/11880"
+    },
+    {
+     "phrase": "يَا أُمَّهِ",
+     "meaning": "يا أمي",
+     "book": "wahhaj",
+     "at": "٢٦/٤٥٩",
+     "url": "https://shamela.ws/book/18268/11880"
+    }
+   ]
+  }
+ ]
+}
