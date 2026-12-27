@@ -391,6 +391,37 @@ const dug = ({ bend, half, deep, heap }) => {
   };
   return { lip, height };
 };
+const dwelling = (x0, x1, y0, y1, high, s, side, entered) => {
+  const wall = side < 0 ? x0 : x1,
+    own = (k) => random(s, k, 91),
+    onWall = (a, b, z0, z1, thick, material, tone) => block(wall - thick, wall + thick, a, b, z0, z1, material, tone),
+    onFront = (a, b, z0, z1, thick, material, tone) => block(a, b, y0 - thick, y0 + thick, z0, z1, material, tone),
+    door = (put, at) => [
+      put(at - 0.5, at + 0.5, 0, 1.95, 0.03, WOOD, 0.2),
+      put(at - 0.62, at - 0.5, 0, 1.95, 0.09, WOOD, 0.8),
+      put(at + 0.5, at + 0.62, 0, 1.95, 0.09, WOOD, 0.8),
+      put(at - 0.8, at + 0.8, 1.95, 2.17, 0.14, WOOD),
+    ],
+    window = (put, at, z) => [put(at - 0.24, at + 0.24, z, z + 0.55, 0.03, WOOD, 0.2), put(at - 0.38, at + 0.38, z + 0.55, z + 0.68, 0.1, WOOD), put(at - 0.32, at + 0.32, z - 0.08, z, 0.08, STONE)],
+    rim = (from, to, put, k) =>
+      Array.from({ length: 4 }, (_, i) => {
+        const long = (to - from) / 4;
+        return put(from + i * long, from + (i + 1) * long, high, high + 0.18 + 0.32 * own(k + i), 0.12, STONE);
+      }),
+    beams = (from, to, rodAt) => Array.from({ length: Math.floor((to - from) / 0.8) }, (_, i) => rodAt(from + 0.5 + i * 0.8, high - 0.32 - 0.05 * own(i + 30))),
+    upper = own(1) > 0.5 ? [block(x0 + (side < 0 ? 1.5 : 0.2), x1 - (side < 0 ? 0.2 : 1.5), y0 + 1, y1 - 0.3, high, high + 1.9, STONE), block(x0 + (side < 0 ? 1.4 : 0.1), x1 - (side < 0 ? 0.1 : 1.4), y0 + 0.9, y1 - 0.2, high + 1.9, high + 2.05, WOOD)] : [];
+  return [
+    block(x0, x1, y0, y1, 0, high, STONE, 0.88 + 0.2 * own(2)),
+    ...rim(y0, y1, onWall, 10),
+    ...rim(x0, x1, onFront, 20),
+    ...beams(y0, y1, (at, z) => rod([wall - side * 0.1, at, z], [wall + side * 0.38, at, z], 0.075, WOOD)),
+    ...door(onWall, y0 + (y1 - y0) * 0.36),
+    ...window(onWall, y0 + (y1 - y0) * 0.8, 1.7),
+    ...window(onFront, wall - side * (x1 - x0) * (entered ? 0.13 : 0.3), entered ? 1.5 : high - 1.5),
+    ...(entered ? door(onFront, wall - side * (x1 - x0) * 0.47) : []),
+    ...upper,
+  ];
+};
 const trench = (x, burning) => {
   const bend = (y) => 0.4 * Math.sin(y * 0.55 + 0.8) + 0.16 * Math.sin(y * 1.7),
     { lip, height } = dug({ bend, half: 1.5, deep: 2.2, heap: 0.75 }),
@@ -399,7 +430,10 @@ const trench = (x, burning) => {
         across = lip(side, y) + side * (0.1 + 2.1 * a);
       return [across, y, height(y, across) + up];
     };
-  const homes = [[-1, 3.2], [7.6, 11.6], [16.4, 21], [26, 31], [36, 42]].flatMap(([a, b], i) => [0, 1, 2].map((k) => block(4.2 + random(i, 2, 5) * 0.4 + k * 4.3, 8.4 + k * 4.3, a, b, 0, 3.2 + random(i, 5 + k, 9) * 2.2, STONE)));
+  const homes = [[-1, 3.2], [7.6, 11.6], [16.4, 21], [26, 31], [36, 42]].flatMap(([a, b], i) => [
+    ...dwelling(4.2 + random(i, 2, 5) * 0.4, 8.4, a, b, 3.1 + random(i, 5, 9) * 0.9, i + 3, -1, true),
+    ...[1, 2].map((k) => block(4.4 + k * 4.3, 8.4 + k * 4.3, a + k * 0.6, b, 0, 3 + random(i, 5 + k, 9) * 1.4, STONE)),
+  ]);
   const front = [field([-6, 0.5], [-6, 90], [-2.4, 1.6], (a, b) => (a < lip(-1, b) ? height(b, a) : -9), EARTH), block(-90, -6, -90, 160, -9, 0, EARTH), ...clods(60, 27, beside(-1), 0.13)],
     behind = [field([-3, 6], [-6, 90], [-2.4, 1.6], (a, b) => (a < bend(b) ? -2.2 : height(b, a)), EARTH), block(6, 90, -90, 160, -9, 0, EARTH), block(-6, 6, 90, 160, -9, 0, EARTH), ...clods(30, 23, beside(1), 0.13), ...homes],
     view = {
@@ -407,7 +441,7 @@ const trench = (x, burning) => {
       at: [0.5, 8, 1],
       fov: 60,
       roll: 0.05,
-      stone: [0.8, 0.4, 0.022],
+      stone: [0.56, 0.27, 0.018],
       seed: 61,
       line: 1.2,
       ...(burning
@@ -431,7 +465,7 @@ const mouth = (x) => {
   const side = (sign, i) => {
     const near = 4.4 + i * 4.2,
       [a, b] = [sign * (3.3 + random(i, sign + 2, 5) * 0.7), sign * 9];
-    return block(Math.min(a, b), Math.max(a, b), near, near + 4, 0, 3.6 + random(i, sign + 5, 9) * 2.6, STONE);
+    return dwelling(Math.min(a, b), Math.max(a, b), near, near + 4, 3.1 + random(i, sign + 5, 9) * 1.1, i * 2 + sign + 20, -sign);
   };
   const { lip, height } = dug({ bend: (a) => 2.6 + 0.16 * Math.sin(a * 0.9 + 1), half: 1.2, deep: 2.4, heap: 0.4 }),
     beside = (a, b, up) => {
@@ -440,7 +474,7 @@ const mouth = (x) => {
       return [at, near, height(at, near) + up];
     };
   const front = [field([-9, 9], [-3, 2.8], [-2.6, 1.2], (a, b) => (b < lip(-1, a) ? height(a, b) : -9), EARTH), block(-90, 90, -90, -3, -4, 0, EARTH), ...clods(45, 21, beside, 0.12)],
-    behind = [field([-9, 9], [1, 7], [-2.6, 1.2], (a, b) => (b < 2.6 ? -2.4 : height(a, b)), EARTH), block(-90, 90, 7, 160, -4, 0, EARTH), block(-90, -9, -3, 7, -4, 0, EARTH), block(9, 90, -3, 7, -4, 0, EARTH), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [side(-1, i), side(1, i)])],
+    behind = [field([-9, 9], [1, 7], [-2.6, 1.2], (a, b) => (b < 2.6 ? -2.4 : height(a, b)), EARTH), block(-90, 90, 7, 160, -4, 0, EARTH), block(-90, -9, -3, 7, -4, 0, EARTH), block(9, 90, -3, 7, -4, 0, EARTH), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [...side(-1, i), ...side(1, i)])],
     view = {
       eye: [-0.5, -6.6, 4.2],
       at: [0.1, 8, 1.1],
@@ -449,7 +483,7 @@ const mouth = (x) => {
       light: [0, 3, 1.4],
       reach: 5.2,
       palette: FIRE,
-      stone: [0.8, 0.4, 0.022],
+      stone: [0.56, 0.27, 0.018],
       seed: 61,
       rim: 0.2,
       line: 1.2,

@@ -7,7 +7,7 @@ export const ukhdud: SceneAssets = {
   coverPage: 27,
   sheets: {
     file: require('../../../../assets/scenes/ukhdud.pack') as number,
-    places: { hall: [0, 215028], path: [215028, 138144], street: [353172, 240184], house: [593356, 271548], throne: [864904, 220776], cell: [1085680, 130776], peak: [1216456, 121404], boat: [1337860, 135756], plain: [1473616, 197744], city: [1671360, 281190], ditch: [1952550, 264322], mouth: [2216872, 193298], blazing: [2410170, 138474], glow: [2548644, 129566] },
+    places: { hall: [0, 215028], path: [215028, 138144], street: [353172, 240142], house: [593314, 271548], throne: [864862, 220776], cell: [1085638, 130776], peak: [1216414, 121404], boat: [1337818, 135756], plain: [1473574, 197744], city: [1671318, 281190], ditch: [1952508, 263598], mouth: [2216106, 185910], blazing: [2402016, 144006], glow: [2546022, 129566] },
   },
   places: places as unknown as SceneAssets['places'],
 };

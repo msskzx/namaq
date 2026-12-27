@@ -64,8 +64,11 @@ const hatch = (() => {
 
   function distance(part, from, ray) {
     if (part.at) return landing(part, from, ray);
-    const { centre, axes, half, radius } = part;
-    const o = plus(from, centre, -1);
+    const { centre, axes, half, radius, bound } = part;
+    const o = plus(from, centre, -1),
+      ahead = dot(o, ray),
+      apart = dot(o, o) - bound * bound;
+    if (apart > 0 && (ahead > 0 || apart > ahead * ahead)) return Infinity;
     if (!radius) {
       let near = -Infinity,
         far = Infinity;
@@ -174,7 +177,8 @@ const hatch = (() => {
 
   const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
 
-  function draw(parts, view) {
+  function draw(pieces, view) {
+    const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.001 }));
     const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
     const w = W * FINE,
       h = TALL * FINE,
