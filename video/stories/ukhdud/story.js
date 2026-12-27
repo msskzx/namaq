@@ -22,7 +22,7 @@ const STORY = {
     ['plain', 23],
     ['city', 27],
     ['ditch', 29],
-    ['glow', 30],
+    ['glow', 31],
   ].map(([n, page]) => ({ n, shade: 0, ...(page && { from: [page, -0.4], fade: 0.6 }) })),
 };
 const once = (make) => {

@@ -21,5 +21,5 @@ for page in (20, 21, 22):
     s.creak(P[page] + 1.6, 1.5, 0.03)
 s.wind(23, 27, 260, 1600, 0.026)
 s.wind(27, 29, 300, 1900, 0.016)
-s.crackle(29, 31, 0.5, 0.12)
+s.crackle(29, 32, 0.5, 0.12)
 s.save(sys.argv[1])

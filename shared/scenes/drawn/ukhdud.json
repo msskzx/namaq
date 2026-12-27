@@ -72,7 +72,7 @@
    ],
    "isnad": 0,
    "start": 26.5,
-   "stop": 32.1,
+   "stop": 35.27,
    "darkInk": false,
    "veil": [
     6,
@@ -102,8 +102,8 @@
     106
    ],
    "isnad": 0,
-   "start": 32.7,
-   "stop": 38.5,
+   "start": 36.05,
+   "stop": 41.8,
    "darkInk": false,
    "veil": [
     6,
@@ -117,8 +117,8 @@
     129
    ],
    "isnad": 0,
-   "start": 38.5,
-   "stop": 44.5,
+   "start": 41.8,
+   "stop": 47.8,
    "darkInk": false,
    "veil": [
     6,
@@ -132,8 +132,8 @@
     154
    ],
    "isnad": 0,
-   "start": 44.5,
-   "stop": 50,
+   "start": 47.8,
+   "stop": 54.73,
    "darkInk": false,
    "veil": [
     6,
@@ -156,8 +156,8 @@
     164
    ],
    "isnad": 0,
-   "start": 50.77,
-   "stop": 60.4,
+   "start": 55.59,
+   "stop": 65.2,
    "darkInk": false,
    "veil": [
     6,
@@ -187,8 +187,8 @@
     181
    ],
    "isnad": 0,
-   "start": 60.4,
-   "stop": 72.1,
+   "start": 65.2,
+   "stop": 76.9,
    "darkInk": false,
    "veil": [
     6,
@@ -218,8 +218,8 @@
     200
    ],
    "isnad": 0,
-   "start": 72.1,
-   "stop": 77.71,
+   "start": 76.9,
+   "stop": 82.51,
    "darkInk": false,
    "veil": [
     6,
@@ -233,8 +233,8 @@
     224
    ],
    "isnad": 0,
-   "start": 78.3,
-   "stop": 84.1,
+   "start": 83.1,
+   "stop": 88.9,
    "darkInk": false,
    "veil": [
     6,
@@ -248,8 +248,8 @@
     249
    ],
    "isnad": 0,
-   "start": 84.1,
-   "stop": 90.1,
+   "start": 88.9,
+   "stop": 94.9,
    "darkInk": false,
    "veil": [
     6,
@@ -263,8 +263,8 @@
     265
    ],
    "isnad": 0,
-   "start": 90.1,
-   "stop": 95.54,
+   "start": 94.9,
+   "stop": 100.34,
    "darkInk": false,
    "veil": [
     6,
@@ -278,8 +278,8 @@
     284
    ],
    "isnad": 0,
-   "start": 96.41,
-   "stop": 108.4,
+   "start": 101.21,
+   "stop": 113.2,
    "darkInk": false,
    "veil": [
     6,
@@ -316,8 +316,8 @@
     304
    ],
    "isnad": 0,
-   "start": 108.4,
-   "stop": 114.4,
+   "start": 113.2,
+   "stop": 119.2,
    "darkInk": false,
    "veil": [
     6,
@@ -331,8 +331,8 @@
     313
    ],
    "isnad": 0,
-   "start": 114.4,
-   "stop": 119.9,
+   "start": 119.2,
+   "stop": 124.7,
    "darkInk": false,
    "veil": [
     6,
@@ -346,8 +346,8 @@
     337
    ],
    "isnad": 0,
-   "start": 120.66,
-   "stop": 130,
+   "start": 125.46,
+   "stop": 134.8,
    "darkInk": false,
    "veil": [
     6,
@@ -377,8 +377,8 @@
     351
    ],
    "isnad": 0,
-   "start": 130,
-   "stop": 141.7,
+   "start": 134.8,
+   "stop": 146.5,
    "darkInk": false,
    "veil": [
     6,
@@ -408,8 +408,8 @@
     364
    ],
    "isnad": 0,
-   "start": 141.7,
-   "stop": 147.2,
+   "start": 146.5,
+   "stop": 152,
    "darkInk": false,
    "veil": [
     6,
@@ -423,8 +423,8 @@
     384
    ],
    "isnad": 0,
-   "start": 147.97,
-   "stop": 157.9,
+   "start": 152.77,
+   "stop": 162.7,
    "darkInk": false,
    "veil": [
     6,
@@ -454,8 +454,8 @@
     395
    ],
    "isnad": 0,
-   "start": 157.9,
-   "stop": 165.4,
+   "start": 162.7,
+   "stop": 170.2,
    "darkInk": false,
    "veil": [
     6,
@@ -478,8 +478,8 @@
     408
    ],
    "isnad": 0,
-   "start": 165.4,
-   "stop": 170.91,
+   "start": 170.2,
+   "stop": 175.71,
    "darkInk": false,
    "veil": [
     6,
@@ -493,8 +493,8 @@
     430
    ],
    "isnad": 0,
-   "start": 171.66,
-   "stop": 181,
+   "start": 176.46,
+   "stop": 185.8,
    "darkInk": false,
    "veil": [
     6,
@@ -524,8 +524,8 @@
     454
    ],
    "isnad": 0,
-   "start": 181,
-   "stop": 190.9,
+   "start": 185.8,
+   "stop": 195.7,
    "darkInk": false,
    "veil": [
     6,
@@ -555,8 +555,8 @@
     479
    ],
    "isnad": 0,
-   "start": 190.9,
-   "stop": 196.9,
+   "start": 195.7,
+   "stop": 201.7,
    "darkInk": false,
    "veil": [
     6,
@@ -570,8 +570,8 @@
     493
    ],
    "isnad": 0,
-   "start": 196.9,
-   "stop": 204.81,
+   "start": 201.7,
+   "stop": 209.61,
    "darkInk": false,
    "veil": [
     6,
@@ -594,8 +594,8 @@
     504
    ],
    "isnad": 0,
-   "start": 205.53,
-   "stop": 211.3,
+   "start": 210.33,
+   "stop": 216.1,
    "darkInk": false,
    "veil": [
     6,
@@ -609,8 +609,8 @@
     520
    ],
    "isnad": 0,
-   "start": 211.3,
-   "stop": 219.84,
+   "start": 216.1,
+   "stop": 224.75,
    "darkInk": false,
    "veil": [
     6,
@@ -630,11 +630,11 @@
   {
    "words": [
     520,
-    540
+    528
    ],
    "isnad": 0,
-   "start": 220.99,
-   "stop": 233.61,
+   "start": 225.72,
+   "stop": 235.3,
    "darkInk": false,
    "veil": [
     6,
@@ -655,7 +655,24 @@
      "book": "wahhaj",
      "at": "٢٦/٤٥٨",
      "url": "https://shamela.ws/book/18268/11879"
-    },
+    }
+   ]
+  },
+  {
+   "words": [
+    528,
+    540
+   ],
+   "isnad": 0,
+   "start": 235.3,
+   "stop": 244.56,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
     {
      "phrase": "فَأَحْمُوهُ فِيهَا",
      "meaning": "ارموه فيها",
@@ -678,8 +695,8 @@
     560
    ],
    "isnad": 0,
-   "start": 234.78,
-   "stop": 246.6,
+   "start": 245.52,
+   "stop": 257.4,
    "darkInk": false,
    "veil": [
     6,
