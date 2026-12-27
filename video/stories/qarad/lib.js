@@ -108,7 +108,7 @@ const hill = view(
       return scaled(dwelling(0, 3.4 + random(i, 1, 9) * 1.4, 0, 3.2 + random(i, 2, 9), 2.7 + random(i, 3, 9) * 0.9, i + 7, side, true), 0.6, [-4.3 + (i % 4) * 3.1 + row * 0.9 + random(i, 4, 9) * 0.4, 17.5 + row * 3.4 + random(i, 5, 9) * 0.6, -5]);
     }).flat(),
   ],
-  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.3, 0.15, 0.012], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 77, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
+  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.3, 0.15, 0.012], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 181, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
 );
 
 const tree = view(
