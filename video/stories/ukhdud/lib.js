@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land } = hatch;
+const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, field, slab, rod, random, ground, land } = hatch;
 const { fbm, smooth } = manhwa;
 
 const WINE = ['#0b070a', '#22121b', '#47222c', '#b5543a', '#f4c08a'];
@@ -366,17 +366,42 @@ const city = (x) => {
 };
 
 const redSky = (a, y) => hex(['#0b0709', '#170d12', '#241318', '#3a181a'][Math.min(3, Math.floor(cl(fbm(a / 420 + y / 700, y / 90, 3, 5) * 1.3 - 0.28 + y / 3200) * 5))]);
-const trench = (x, burning) => {
-  const clods = Array.from({ length: 60 }, (_, i) => {
-    const pick = (n) => random(i, n, 21) - 0.5,
+const clods = (n, s, spot, size) =>
+  Array.from({ length: n }, (_, i) => {
+    const pick = (k) => random(i, k, s) - 0.5,
       u = unit([1, pick(1) * 2, pick(2)]),
       v = unit(cross([pick(3), pick(4), 1], u)),
-      r = 0.08 + 0.16 * random(i, 5, 21);
-    return slab([-1.75 + pick(6) * 0.5, -2.5 + 26 * Math.pow(random(i, 7, 21), 1.6), r * 0.5], [u, v, cross(u, v)], [r, r * 0.8, r * 0.6], EARTH);
+      r = size * (0.4 + Math.pow(random(i, 5, s), 2));
+    return slab(spot(random(i, 6, s), random(i, 7, s), r * 0.2), [u, v, cross(u, v)], [r, r * 0.8, r * 0.6], EARTH);
   });
+const dug = ({ bend, half, deep, heap }) => {
+  const lip = (side, a) => bend(a) + side * half * (0.75 + 0.85 * (fbm(a * 0.7, side, 81, 2) - 0.2) + 0.5 * (fbm(a * 3.1, side, 82, 3) - 0.5));
+  const height = (a, b) => {
+    const side = b < bend(a) ? -1 : 1,
+      out = (b - lip(side, a)) * side,
+      loose = smooth(2.6, 0.9, out) * smooth(-0.1, 0.35, out),
+      pile = heap * (0.35 + 1.3 * smooth(0.3, 0.7, fbm(a * 0.55, side * 3, 83, 2))),
+      wall = out + 0.45 * (fbm(a * 2.4, b * 2.4, 84, 3) - 0.5);
+    return (
+      -deep * smooth(0.02, -0.5, wall) +
+      pile * smooth(0, 0.8, out) * smooth(2.1, 0.8, out) +
+      loose * (0.5 * (fbm(a * 2.2, b * 2.2, 85, 3) - 0.5) + 0.22 * (fbm(a * 7, b * 7, 86, 2) - 0.5)) +
+      0.05 * (fbm(a * 3, b * 3, 87, 2) - 0.5) * smooth(3.4, 2.6, out)
+    );
+  };
+  return { lip, height };
+};
+const trench = (x, burning) => {
+  const bend = (y) => 0.4 * Math.sin(y * 0.55 + 0.8) + 0.16 * Math.sin(y * 1.7),
+    { lip, height } = dug({ bend, half: 1.5, deep: 2.2, heap: 0.75 }),
+    beside = (side) => (a, b, up) => {
+      const y = -2 + 15 * Math.pow(b, 1.3),
+        across = lip(side, y) + side * (0.1 + 2.1 * a);
+      return [across, y, height(y, across) + up];
+    };
   const homes = [[-1, 3.2], [7.6, 11.6], [16.4, 21], [26, 31], [36, 42]].flatMap(([a, b], i) => [0, 1, 2].map((k) => block(4.2 + random(i, 2, 5) * 0.4 + k * 4.3, 8.4 + k * 4.3, a, b, 0, 3.2 + random(i, 5 + k, 9) * 2.2, STONE)));
-  const front = [block(-90, -1.4, -90, 160, -9, 0, EARTH), ...clods],
-    behind = [block(1.4, 90, -90, 160, -9, 0, EARTH), block(-1.6, 1.6, 60, 160, -9, 0, EARTH), block(-3, 3, -90, 160, -9, -2.6, EARTH), ...homes],
+  const front = [field([-6, 0.5], [-6, 90], [-2.4, 1.6], (a, b) => (a < lip(-1, b) ? height(b, a) : -9), EARTH), block(-90, -6, -90, 160, -9, 0, EARTH), ...clods(60, 27, beside(-1), 0.13)],
+    behind = [field([-3, 6], [-6, 90], [-2.4, 1.6], (a, b) => (a < bend(b) ? -2.2 : height(b, a)), EARTH), block(6, 90, -90, 160, -9, 0, EARTH), block(-6, 6, 90, 160, -9, 0, EARTH), ...clods(30, 23, beside(1), 0.13), ...homes],
     view = {
       eye: [-3.4, -5.2, 3.6],
       at: [0.5, 8, 1],
@@ -391,7 +416,7 @@ const trench = (x, burning) => {
     };
   hatch.onto(x, hatch.draw([...front, ...behind], view));
   if (!burning) return;
-  const walls = [0.3, 0.44, 0.58, 0.72, 0.86, 1].map((t) => {
+  const walls = [0.24, 0.4, 0.56, 0.72, 0.88, 1.06].map((t) => {
     const [a, b, slope] = [340 - 36 * t, 525 + 31 * t, 1 / (1.287 - 0.754 * t)],
       base = (q) => b + (q - a) * slope;
     return { from: Math.round(a), base, high: (q) => 34 + (base(q) - b) * 0.42 };
@@ -408,15 +433,14 @@ const mouth = (x) => {
       [a, b] = [sign * (3.3 + random(i, sign + 2, 5) * 0.7), sign * 9];
     return block(Math.min(a, b), Math.max(a, b), near, near + 4, 0, 3.6 + random(i, sign + 5, 9) * 2.6, STONE);
   };
-  const clods = Array.from({ length: 26 }, (_, i) => {
-    const pick = (n) => random(i, n, 21) - 0.5,
-      u = unit([1, pick(1) * 2, pick(2)]),
-      v = unit(cross([pick(3), pick(4), 1], u)),
-      r = 0.08 + 0.16 * random(i, 5, 21);
-    return slab([pick(6) * 7.4, 0.95 + pick(7) * 0.7, r * 0.5], [u, v, cross(u, v)], [r, r * 0.8, r * 0.6], EARTH);
-  });
-  const front = [block(-90, 90, -90, 1.4, -4, 0, EARTH), ...clods],
-    behind = [block(-90, 90, 3.8, 160, -4, 0, EARTH), block(-90, -3.5, 1.4, 3.8, -4, 0, EARTH), block(3.5, 90, 1.4, 3.8, -4, 0, EARTH), block(-4, 4, 1.4, 3.8, -4, -2.4, EARTH), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [side(-1, i), side(1, i)])],
+  const { lip, height } = dug({ bend: (a) => 2.6 + 0.16 * Math.sin(a * 0.9 + 1), half: 1.2, deep: 2.4, heap: 0.4 }),
+    beside = (a, b, up) => {
+      const at = a * 11 - 5.5,
+        near = lip(-1, at) - 0.1 - 1.6 * b;
+      return [at, near, height(at, near) + up];
+    };
+  const front = [field([-9, 9], [-3, 2.8], [-2.6, 1.2], (a, b) => (b < lip(-1, a) ? height(a, b) : -9), EARTH), block(-90, 90, -90, -3, -4, 0, EARTH), ...clods(45, 21, beside, 0.12)],
+    behind = [field([-9, 9], [1, 7], [-2.6, 1.2], (a, b) => (b < 2.6 ? -2.4 : height(a, b)), EARTH), block(-90, 90, 7, 160, -4, 0, EARTH), block(-90, -9, -3, 7, -4, 0, EARTH), block(9, 90, -3, 7, -4, 0, EARTH), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [side(-1, i), side(1, i)])],
     view = {
       eye: [-0.5, -6.6, 4.2],
       at: [0.1, 8, 1.1],

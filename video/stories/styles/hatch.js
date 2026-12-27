@@ -25,7 +25,46 @@ const hatch = (() => {
     return { centre: plus(from, plus(to, from, -1), 0.5), axes: [across, cross(along, across), along], half: [radius, radius, Math.hypot(...plus(to, from, -1)) / 2], material, tone, casts: true, radius };
   };
 
-  function distance({ centre, axes, half, radius }, from, ray) {
+  const field = ([x0, x1], [y0, y1], [low, top], height, material, cell = 0.05) => {
+    const across = Math.round((x1 - x0) / cell) + 1,
+      along = Math.round((y1 - y0) / cell) + 1,
+      grid = Float32Array.from({ length: across * along }, (_, i) => height(x0 + (i % across) * cell, y0 + Math.floor(i / across) * cell));
+    const at = (x, y) => {
+      const a = cl((x - x0) / cell, 0, across - 1.001),
+        b = cl((y - y0) / cell, 0, along - 1.001),
+        i = Math.floor(b) * across + Math.floor(a);
+      return L(L(grid[i], grid[i + 1], a % 1), L(grid[i + across], grid[i + across + 1], a % 1), b % 1);
+    };
+    return { ...block(x0, x1, y0, y1, low, top, material), at };
+  };
+
+  function landing({ at, centre, half }, from, ray) {
+    let [t, end] = [0.03, Infinity];
+    for (let i = 0; i < 3; i++) {
+      const turn = 1 / (ray[i] || 1e-9),
+        middle = (centre[i] - from[i]) * turn,
+        reach = Math.abs(half[i] * turn);
+      t = Math.max(t, middle - reach);
+      end = Math.min(end, middle + reach);
+    }
+    const under = (d) => from[2] + ray[2] * d < at(from[0] + ray[0] * d, from[1] + ray[1] * d);
+    if (t > end || under(t)) return Infinity;
+    for (let last = t; t < end; last = t) {
+      t += 0.03 + t * 0.004;
+      if (!under(t)) continue;
+      for (let i = 0; i < 7; i++) {
+        const middle = (last + t) / 2;
+        if (under(middle)) t = middle;
+        else last = middle;
+      }
+      return t;
+    }
+    return Infinity;
+  }
+
+  function distance(part, from, ray) {
+    if (part.at) return landing(part, from, ray);
+    const { centre, axes, half, radius } = part;
     const o = plus(from, centre, -1);
     if (!radius) {
       let near = -Infinity,
@@ -52,7 +91,14 @@ const hatch = (() => {
     return flat < 1e-4 || Math.hypot(x + u * flat, y + v * flat) > radius ? Infinity : flat;
   }
 
-  function surface({ centre, axes, half, radius }, point) {
+  function surface({ centre, axes, half, radius, at: height }, point) {
+    if (height) {
+      const [x, y, z] = point,
+        normal = unit([height(x - 0.04, y) - height(x + 0.04, y), height(x, y - 0.04) - height(x, y + 0.04), 0.08]),
+        steep = normal[2] < 0.5,
+        along = steep ? unit([-normal[1], normal[0], 0]) : axes[0];
+      return { normal, along, u: steep ? dot(point, along) : x, v: steep ? z : y, edge: 1, face: 5 };
+    }
     const o = plus(point, centre, -1),
       at = axes.map((axis) => dot(o, axis));
     if (radius) {
@@ -224,6 +270,7 @@ const hatch = (() => {
       return put(i, colours[inLight ? (level > 0.8 ? 4 : level > 0.42 ? 3 : level > 0.2 ? 2 : 1) : dim > 0.62 ? 2 : dim > 0.3 ? 1 : 0]);
     }
 
+    const level = (i, j) => (parts[part[i] >> 3].at || parts[part[j] >> 3].at) && normals[i * 3 + 2] > 0.9999 && normals[j * 3 + 2] > 0.9999;
     const OUTLINE = 1;
     const RIM = 2;
     function edgeAt(i, px, py) {
@@ -236,6 +283,7 @@ const hatch = (() => {
           const j = ay * w + ax;
           if (part[i] === part[j]) continue;
           if (part[i] < 0 !== part[j] < 0) return part[i] >= 0 && fbm(px / FINE / 26, py / FINE / 26, seed + 140, 3) < rim ? RIM : OUTLINE;
+          if (level(i, j)) continue;
           if (Math.abs(deep[i] - deep[j]) > 0.012 * deep[i]) return OUTLINE;
           if (dot(three(normals, i), three(normals, j)) < 0.8) return OUTLINE;
         }
@@ -480,5 +528,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, ground, land, massif, painted, tent, draw, onto, flames, blaze, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, tent, draw, onto, flames, blaze, gusts, sparks, bands };
 })();
