@@ -178,7 +178,7 @@ const hatch = (() => {
   const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
 
   function draw(pieces, view) {
-    const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.001 }));
+    const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.3 }));
     const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
     const w = W * FINE,
       h = TALL * FINE,
