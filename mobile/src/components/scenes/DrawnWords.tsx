@@ -6,7 +6,7 @@ import { SADI, sadiPage } from '@shared/quran/tafsirSadi';
 import { surahName } from '@shared/quran/surahNames';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import { bookPlace, bookSource, ofBook, ofSurah, pageAyat, pageKeys, shownRange, type AyatScene, type BookPage, type BookScene, type DrawnPage, type DrawnScene } from '@shared/scenes/drawn';
-import { bookMeanings, bookMeaningSources, toldPassages } from '@shared/scenes/drawn/words';
+import { bookMeanings, bookMeaningSources, cutAfter, toldPassages } from '@shared/scenes/drawn/words';
 import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { drawnText } from '@/lib/drawnText';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -96,7 +96,7 @@ function BookWords({ scene, page, last, cited, room }: { scene: BookScene; page:
           {words ? <Preserved passage={words} quran={ink} selectable={false} /> : null}
         </Text>
         <BookMeanings scene={scene} page={page} size={Math.max(SMALLEST / UI_SCALE, size * OF_REPORT)} />
-        {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
+        {cutAfter(scene, page) ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>
       {last && cited ? <Sources sources={drawnSourceList(scene)} darkInk={page.darkInk} /> : null}
     </View>

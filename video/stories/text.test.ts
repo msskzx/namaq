@@ -20,7 +20,7 @@ it('every video has the words of its ayat or its report, and explains only words
     for (const [page, list] of Object.entries(meanings))
       for (const [phrase] of list) expect(` ${spaced([pages[Number(page)]])} `, `${story}, page ${page}`).toContain(` ${phrase} `);
   }
-  for (const [story, [book, number]] of Object.entries(HADITH)) {
+  for (const [story, [book, number, skip]] of Object.entries(HADITH)) {
     const { pages, meanings } = textOf(story);
     for (const [page, list] of Object.entries(meanings))
       for (const [phrase] of list) expect(spaced([pages[Number(page)]]), `${story}, page ${page}`).toContain(phrase);
@@ -29,13 +29,17 @@ it('every video has the words of its ayat or its report, and explains only words
       expect(printed.split(copied), `${story}: the app's copy no longer has «${copied}»`).toHaveLength(2);
       printed = printed.replace(copied, print);
     }
+    if (skip) {
+      const words = printed.split(' ');
+      printed = spaced([...words.slice(0, skip.after), ...words.slice(skip.from)]);
+    }
     const told = spaced(pages);
     expect(STOPS_EARLY.includes(story) ? printed.slice(0, told.length) : printed, story).toBe(told);
   }
-  for (const [story, { person, printed: [from, to], first }] of Object.entries(SIYAR)) {
+  for (const [story, { person, printed: [from, to], first, skip }] of Object.entries(SIYAR)) {
     const entry = phoneDb.prepare('SELECT siyar FROM app_biography WHERE person = ?').get(JSON.stringify(['PERSON', person]))!;
     const { pages } = JSON.parse(String(entry.siyar)) as { pages: [number, string][] };
     const words = spaced(pages.filter(([page]) => page >= from && page <= to).map(([, text]) => text)).split(' '), told = spaced(textOf(story).pages);
-    expect(words.slice(first, first + told.split(' ').length).join(' '), story).toBe(told);
+    expect([...words.slice(first, skip?.after), ...(skip ? words.slice(skip.from) : [])].slice(0, told.split(' ').length).join(' '), story).toBe(told);
   }
 });

@@ -59,6 +59,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `farsh` | al-Dhariyat 47 to 49 | pointillist dots |
 | `sabeel` | al-Bukhari 6416 | aquatint |
 | `salman` | Siyar 1/506 to 509 | manhwa panels |
+| `itq` | Siyar 1/506 to 511 | manhwa panels |
 | `jiwar` | al-Bukhari 3905 | manhwa panels |
 | `sargh` | al-Bukhari 5729 | manhwa panels |
 | `haya` | Muslim 2401 | manhwa panels |
@@ -99,7 +100,7 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 A scene of a whole surah mixes ayat, hadith and scholars' words, so it has no `text.js`. Its pages are written by hand in `shared/scenes/drawn/<story>.json`, in the shape of `shared/scenes/drawn/surah.ts`. `CHROMIUM=… node surah.mjs subh 1` then writes its three files, the places of its layers, and each page's sound times and veil colour.
 
-A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner can compare it with the scenes that move. A shot with `below` lies under the one before it. The app pulls the two up together through the black between them, where other scenes fade. In `salman` only the fire and the door move.
+A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner can compare it with the scenes that move. A shot with `below` lies under the one before it. The app pulls the two up together through the black between them, where other scenes fade. In `salman` only the fire and the door move, and in `itq` only the scale.
 
 Four stories of the caliphs use the same look (owner, 2026-12-24). In the first three one thing moves: the courtyard lamp in `jiwar`, the grass in `sargh`, the door in `haya`. In `tasbih` everything moves, so that the owner can compare.
 
@@ -117,7 +118,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 
 - The words are the book's, whole and in order. `text.test.ts` compares them with the mushaf data and with the app's copies of al-Bukhari, Muslim and the Siyar, and `make.sh` runs it before filming. `texts.mjs` names the source of every story.
 - `dimad` follows the print of Muslim (ed. Abd al-Baqi, 2/593 to 594, [scan](https://archive.org/details/sahih_moslim_abdelbaki)). The app's copy writes "…" and a colon where the print has «…», and `AS_PRINTED` in `texts.mjs` lists those three places. Its two meanings are from «الكوكب الوهاج» 10/343 and 344; a hadith meaning that names its page in `text.js` is shown in the app's scene too. The app tells the whole hadith on 11 pages, and so does the video, in 52 seconds (owner, 2026-12-26). It is painted at full size: `Under` at a quarter of the size made it blurry.
-- `suraqah`, `salman` and `jiwar` stop early. `jiwar` ends where Abu Bakr gives back the protection of Ibn al-Daghinah, and al-Bukhari 3905 goes on to the hijra. `salman` opens at Ibn Ishaq, where al-Dhahabi's chains to the report meet, and leaves out the chains before him. It ends where Salman knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
+- `suraqah`, `salman`, `jiwar` and `itq` stop early. `jiwar` ends where Abu Bakr gives back the protection of Ibn al-Daghinah, and al-Bukhari 3905 goes on to the hijra. `salman` opens at Ibn Ishaq, where al-Dhahabi's chains to the report meet, and leaves out the chains before him. It ends where Salman knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
 - The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
@@ -127,6 +128,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
 - Ibrahim 24 to 26 draws a date palm and an uprooted colocynth because Ibn Qutaybah names them («يقال: هي النخلة», and the colocynth from Anas ibn Malik). The dam and houses of Saba 15 to 17 are imagined.
 - `salman` shows places and things only. The look of its cities, the church and the fire hall is imagined. The seven jars are the «سبع قلال» of the text. The palms between two lava fields appear dark where they are foretold, and in daylight where he arrives.
+- `itq` carries on `salman` from the same report: after the chain it goes on at «فأقمت في رقي» and stops at «ثم لم يفتني معه مشهد», with «…» at both cuts. `skip` in `texts.mjs` says which words it leaves out. It shows places and things only. The food is under a woven lid, because the report doesn't say what it was. The three pages of the seal show a bare wall and nothing else. The holes, the planted palms and the gold come from the report; how they looked is imagined, and so is the last picture, of the palms grown tall. Each meaning was compared between «مختار الصحاح» and a commentary where both explain the word. «الفقير» here is a hole dug for a young palm (al-Harari 18/315), which the dictionary doesn't give.
 - `jiwar`, `sargh`, `haya` and `tasbih` show places and things only, and how those looked is imagined. The knotted rope in `jiwar` stands for the pact («عقدت له»).
 - `haya` stays outside the door of 'A'ishah's room. The open door shows darkness and nothing of the room. The light changes from one visit to the next, because the narrator says that he doesn't place them on one day.
 - `castle` shows places and things only. Nothing is drawn of the killing or of the healed leg: the pages of the killing keep one dark doorway, and the last pages the road home. How the castle, its keys and its doors looked is imagined. The hadith gives the setting sun, the keys on a peg, the doors shut from inside, the dark room, the steps, the moonlit night and the wall. Its meanings are from Fath al-Bari 7/343 to 345, and from «مختار الصحاح» for «دهش» and «أثخنته». `book` on a meaning names its book, and `drawn.test.ts` finds the words there.
