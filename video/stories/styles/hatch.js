@@ -166,7 +166,11 @@ const hatch = (() => {
         const t = distance(each, eye, look);
         if (t < far) [far, n] = [t, j];
       });
-      if (n < 0) return put(i, sky(X, Y));
+      if (n < 0) {
+        const above = sky(X, Y);
+        if (!above) data[i * 4 + 3] = 0;
+        return above && put(i, above);
+      }
       const { material, tone: own, half } = parts[n],
         point = plus(eye, look, far),
         { normal, along, u, v, edge, face } = surface(parts[n], point),
@@ -304,7 +308,10 @@ const hatch = (() => {
     everyPixel((i, px, py) => {
       edges[i] = edgeAt(i, px, py);
       if (marks[i]) put(i, lit[i] > 0.02 || tone[i] >= 0.2 ? ink : colours[1]);
-      if (edges[i]) put(i, edges[i] === RIM ? bright : ink);
+      if (edges[i]) {
+        put(i, edges[i] === RIM ? bright : ink);
+        data[i * 4 + 3] = 255;
+      }
     });
     penStrokes();
     everyPixel((i, px, py) => {
@@ -366,21 +373,21 @@ const hatch = (() => {
     own.putImageData(page, 0, 0);
     x.drawImage(own.c, left, b - h);
   };
-  const blaze = (x, walls, { lean = 0.25, s = 1, colours, wide: [w, h] = [1080, 1300] }) => {
+  const blaze = (x, walls, { lean = 0.25, curls = 0.6, s = 1, colours, wide: [w, h] = [1080, 1300] }) => {
     const shown = colours.map(hex),
       own = cv(w, h),
       page = own.createImageData(w, h);
-    walls.forEach(({ from = 0, base, high }, r) => {
+    walls.forEach(({ from = 0, to = w, base, high }, r) => {
       const spots = new Float32Array(w + 400);
       for (let i = 1; i < spots.length; i++) spots[i] = spots[i - 1] + (i - 200 < from ? 0 : (1 + Math.abs(base(i - 200) - base(i - 201)) * 0.5) / high(i - 200));
       const tongues = Float32Array.from({ length: Math.ceil(spots[spots.length - 1] * 240) + 800 }, (_, i) => 0.5 + 0.85 * Math.pow(1 - Math.abs(fbm(i / 104, r * 7.1, s, 3) * 2 - 1), 3));
-      for (let a = from; a < w; a++) {
+      for (let a = from; a < to; a++) {
         const [foot, tall] = [base(a), high(a)];
         for (let y = Math.max(0, Math.floor(foot - tall * 1.5)); y < Math.min(h, foot); y++) {
           const up = (foot - y) / tall,
             along = spots[a + 200],
             curl = fbm(along * 3.4, up * 2.8 + r * 5, s + 9, 3) - 0.5,
-            heat = 1 - up / tongues[Math.max(0, Math.round((along - lean * up * up + curl * 0.6 * Math.min(1, up * 3)) * 240) + 240)];
+            heat = 1 - up / tongues[Math.max(0, Math.round((along - lean * up * up + curl * curls * Math.min(1, up * 3)) * 240) + 240)];
           if (heat <= 0) continue;
           const lick = fbm(along * 4.5 - up * 1.2, up * 1.3 + r * 3, s + 40, 4) - 0.5,
             n = Math.max(heat > 0.14 ? 1 : 0, Math.min(3, Math.floor(heat * 3.6 + lick * 6)));
