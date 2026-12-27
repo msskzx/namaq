@@ -5,7 +5,9 @@ its website. The other pinned files still come from their own hosts, through `.c
 
 Source: [Quranpedia, الموسوعة القرآنية](https://quranpedia.net), run by OsoulCenter, from
 [its data page](https://quranpedia.net/dumps). [Its licence](https://quranpedia.net/dumps/LICENSE.md) allows
-republishing with its name, a link and the version of each file.
+republishing with its name, a link and the version of each file. It also asks whoever publishes a copy to keep it
+current: «فمَن نشر نسخةً، فعليه تحديثها». We do that by hand. A person checks Quranpedia for a newer version and brings
+it in through a pull request, as described under "Taking a new version".
 
 | File | Content | Version | Full file or cut |
 | --- | --- | --- | --- |
@@ -27,6 +29,9 @@ The licence leaves modern works to their authors, so three files are kept withou
   `surahTopics.json` takes its headings from them.
 - `quranpedia-tafsir-book-3`: only the printed pages 39 to 937 stay, without the editor's footnotes. The introductions by
   the author's sons, Ibn 'Aqil, Ibn 'Uthaymin and the editor are out.
+  This is not the whole book. Some of al-Sa'di's own words are out too, because no builder reads them: pages 27 to 38 (his
+  note, introduction and «فوائد»), everything after page 937 («أصول وكليات» and the passages that differ between his two
+  manuscripts), and the margin notes of his that the editor quotes.
 - `quranpedia-tafsir-book-346`: the notes printed under the text are out. Some are older works, others are the edition's own.
 
 Never commit the full version of these files. The repo is public and keeps its history.
