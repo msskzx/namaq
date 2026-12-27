@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { surahName } from '../../shared/quran/surahNames';
 import { drawnScene } from '../../shared/scenes/drawn';
 import { expect, named, open, test } from './fixtures';
 
@@ -96,5 +97,5 @@ test('a drawn scene saves every page as a 9:16 picture, shares one page alone, a
   }
   await pick('انسخ النص');
   await expect(page.getByText('نُسخ النص')).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('الحشر');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(surahName(59));
 });
