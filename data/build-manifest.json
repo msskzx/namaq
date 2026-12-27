@@ -123,7 +123,7 @@
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
-   "quranpedia-tafsir-book-346": "d349a8bd871399e83affe58cbb36157741ce639c0a625633b357164bc81f5199"
+   "quranpedia-tafsir-book-346": "ba0cca53f40b3b01bdbc22aff31775f406809093b4f1ff2f7a52ba3184acd32c"
   },
   "files": {
    "scripts/quran/kashshafExclusions.json": "3e47a492e0991d598c522d4521ccd69c17e0783c200f4ec3a3fc20ea21e68696",
@@ -206,7 +206,7 @@
  "quran:topics": {
   "command": "npm run graph:build -- --artifact=quran:topics",
   "pinned": {
-   "quranpedia-surahs": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b"
+   "quranpedia-surahs": "fa1b92a832ec38a6ea9ea17441cec78d9632c00971476ae3fddfb58a3abf7de1"
   },
   "files": {
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"

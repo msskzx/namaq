@@ -35,7 +35,7 @@ export async function readsOf<T>(run: () => T | Promise<T>): Promise<{ result: T
   const seen = (path: unknown) => {
     const inRepo = typeof path === 'string' ? relative(ROOT, path) : '';
     const code = /\.(ts|tsx|mts|cts)$/.test(inRepo) && !inRepo.startsWith('data/');
-    if (inRepo && !inRepo.startsWith('..') && !/^(\.cache|node_modules)\//.test(inRepo) && inRepo !== LOCK_FILE && !code) reads.add(inRepo);
+    if (inRepo && !inRepo.startsWith('..') && !/^(\.cache|node_modules|data\/inputs)\//.test(inRepo) && inRepo !== LOCK_FILE && !code) reads.add(inRepo);
   };
   const { readFileSync: readFile, readdirSync: readDir } = fs;
   fs.readFileSync = ((path: unknown, ...rest: unknown[]) => (seen(path), (readFile as (...args: unknown[]) => unknown)(path, ...rest))) as typeof readFile;

@@ -9,7 +9,7 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 | Operation | When to use it |
 | --- | --- |
 | `glossary` | Inspect definitions, compare `--diff --base=origin/main`, or explicitly regenerate types with `--generate`. |
-| `ingest` | Prepare the cache, fetch one pinned source with `--source=ID`, verify a stored work, or capture pages with `--shamela`. Only `--pin ID` changes a pin. |
+| `ingest` | Prepare the cache, fetch one pinned source with `--source=ID`, verify a stored work, or capture pages with `--shamela`. Only `--pin ID` changes a pin, and the copy of a file kept in [data/inputs](../../data/inputs/README.md). |
 | `extract` | Plan readings by source, unit, domain or predicate. Use `--discover` to find candidates and `--people` to replay a scan. |
 | `validate` | Check the model, catalog, SQLite integrity and glossary. Use `--only=phone` for the local generation. |
 | `review` | Read the vocabulary queue or the revision of a pending editorial log with `--type=...`. Use `--cards` to prepare a packet and `--proposals DIR` to import proposals. |

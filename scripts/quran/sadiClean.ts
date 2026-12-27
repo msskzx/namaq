@@ -6,7 +6,7 @@ export const LAST_PAGE = 937;
 const NEXT_HEADING = /(?:^|<br\s*\/?>|<\/p>)\s*(?:<p class="text-center">بسم الله الرحمن الرحيم<\/p>)?\s*(?:<strong>)?تفسير (?:سورة|الفاتحة)(?:(?!\{|﴿|<span)[\s\S])*$/;
 const OWN_HEADING = /^\s*(?:<strong>)?تفسير (?:سورة|الفاتحة)[^{﴿]*(?=\{)/;
 
-const FOOTNOTES = /<div class="foot-notes">[\s\S]*?(?:<\/div>|$)/g;
+export const FOOTNOTES = /<div class="foot-notes">[\s\S]*?(?:<\/div>|$)/g;
 const MARKS = /(?<!<br \/>\s*)[ \u00a0]*\([٠-٩]+\)/g;
 
 export function cleanPiece(html: string): string {

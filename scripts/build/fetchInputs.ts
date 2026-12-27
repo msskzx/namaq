@@ -9,7 +9,7 @@ export function prepareInputs() {
   for (const name of names) servedBytes(name);
   const shas = Object.values(readLock()).map(input => input.sha256);
   const pruned = pruneCache(new Set(shas.flatMap(sha => [sha, `${sha}.d`])));
-  console.log(`${names.length} pinned inputs in .cache/inputs${pruned.length ? `, ${pruned.length} files no pin names removed` : ''}`);
+  console.log(`${names.length} pinned inputs ready${pruned.length ? `, ${pruned.length} files no pin names removed from .cache/inputs` : ''}`);
 }
 
 if (process.argv[1]?.endsWith('/fetchInputs.ts')) prepareInputs();
