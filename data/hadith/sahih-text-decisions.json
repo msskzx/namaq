@@ -137,5 +137,15 @@
   "right": "يَا نَوْمَانُ!",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٥ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1788,
+  "route": "٩٩",
+  "decision": "fix",
+  "wrong": "جَرِيرٌ عَنْ الْأَعْمَشِ",
+  "right": "جَرِيرٌ عَنِ الْأَعْمَشِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤١٤ (shamela.ws/book/1727/4581); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «عَنْ» for the print's «عَنِ»"
  }
 ]
