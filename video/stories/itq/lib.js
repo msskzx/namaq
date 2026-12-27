@@ -909,7 +909,7 @@ function plain() {
     [0.8, '#94877d'],
     [1, '#d3bf9f'],
   ]);
-  field(0, TALL, (a, y) => dusk(stepped(cl((a * 0.5 + y > 760 ? 0.22 : 0.66) + (fbm(a / 150, y / 90, 11, 5) - 0.5) * 0.42), 6)));
+  field(0, TALL, (a, y) => dusk(stepped(cl((a * 0.5 + y > 760 ? 0.22 : 0.66) + (fbm(a / 520, y / 15, 11, 4) - 0.5) * 0.4), 6)));
   seed(14);
   courses(-20, W + 20, 30, TALL, 82, 176, (a, y) => (a * 0.5 + y > 760 ? K : '#2a2c3a'), 0.25);
 }
