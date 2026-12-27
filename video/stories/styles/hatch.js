@@ -175,11 +175,11 @@ const hatch = (() => {
     };
   }
 
-  const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
+  const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, spots: 0.74, black: 0, shade: () => 0.35, through: () => 1 };
 
   function draw(pieces, view) {
     const parts = pieces.map((each) => ({ ...each, bound: Math.hypot(...each.half) * 1.3 }));
-    const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
+    const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, spots, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
     const w = W * FINE,
       h = TALL * FINE,
       size = w * h,
@@ -246,7 +246,7 @@ const hatch = (() => {
         shine *= 0.86 + 0.3 * grain;
       } else if (material === EARTH) {
         shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
-        mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+        mark = fbm(u * 9, v * 16, seed + 44, 3) > spots;
       } else if (material === WATER) {
         const wave = fbm(u * 0.5, v * 1.7, seed + 51, 4);
         mark = wave > 0.56 && wave < 0.6;
@@ -573,5 +573,26 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, dwelling, scaled, tent, draw, onto, flames, blaze, gusts, sparks, bands };
+  const strata = (colours, s, { wide = 440, tall = 46, tilt = 0.05, deep = 760 } = {}) => {
+    const steps = bands(colours, colours.slice(1).map((_, i) => 0.16 + (i * 0.7) / (colours.length - 2)));
+    return (x, y) => {
+      const w = fbm(x / wide, y / (tall * 2.4), s, 3),
+        c = fbm(x / (wide * 0.8) + w * 2.2, y / tall + w * 1.5, s + 4, 5);
+      return steps((y + x * tilt) / deep + (c - 0.5) * 0.7);
+    };
+  };
+  const stones = (n, s, [x0, x1, y0, y1], size) => Array.from({ length: n }, (_, i) => boulder([x0 + (x1 - x0) * random(i, 1, s), y0 + (y1 - y0) * random(i, 2, s)], size * (0.5 + random(i, 3, s)), s * 7 + i)).flat();
+  const worn = (scale, much = 0.8) => ([x, y, z = 0]) => (z > 0.02 ? 0.95 : 1 - much * smooth(0.42, 0.62, fbm(x / scale, y / scale, 33, 3)));
+  const folded = ([x, y], turn, s) => {
+    const u = [Math.cos(turn), Math.sin(turn), 0],
+      v = [-u[1], u[0], 0];
+    return [0, 1, 2].map((i) => slab([x + (random(s, i, 3) - 0.5) * 0.08, y, 0.04 + i * 0.07], [u, v, [0, 0, 1]], [0.44 - i * 0.05, 0.3 - i * 0.03, 0.035], CLOTH, 0.85 + 0.15 * i));
+  };
+  const view = (objects, o) => (x) => {
+    o.behind?.(x);
+    onto(x, draw(objects(), { fov: 50, sun: true, seed: 5, rim: 0.5, line: 1.1, through: worn(5), shade: (p, n) => (n[2] > 0.8 ? 0.36 : 0.32), ...(o.behind && { sky: () => null }), ...o }));
+    o.after?.(x);
+  };
+
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, dwelling, scaled, tent, draw, onto, flames, blaze, gusts, sparks, bands, strata, stones, worn, folded, view, TALL };
 })();

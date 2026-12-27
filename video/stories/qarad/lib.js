@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land, boulder, tent, field, dwelling, scaled } = hatch;
+const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land, boulder, tent, field, dwelling, scaled, strata: sky, stones, worn, folded, view } = hatch;
 const { fbm, smooth } = manhwa;
 
 const EARLY = ['#090d14', '#1a2433', '#3f4d5e', '#b99a78', '#f6e2bd'];
@@ -11,17 +11,6 @@ const VIOLET = ['#0a0a15', '#1d1d38', '#444270', '#9c8fbf', '#ece0f4'];
 const AMBER = ['#0e0a07', '#2b1d12', '#614323', '#d89a42', '#fbe3a6'];
 const NIGHT = ['#06080e', '#131a2a', '#2c3850', '#d9622c', '#ffc98a'];
 const FLAMES = ['#8f1f12', '#e2521f', '#ff9a3c', '#ffe9b0'];
-
-const sky = (colours, s, { wide = 440, tall = 46, tilt = 0.05, deep = 760 } = {}) => {
-  const bands = hatch.bands(colours, colours.slice(1).map((_, i) => 0.16 + (i * 0.7) / (colours.length - 2)));
-  return (x, y) => {
-    const w = fbm(x / wide, y / (tall * 2.4), s, 3),
-      c = fbm(x / (wide * 0.8) + w * 2.2, y / tall + w * 1.5, s + 4, 5);
-    return bands((y + x * tilt) / deep + (c - 0.5) * 0.7);
-  };
-};
-const stones = (n, s, [x0, x1, y0, y1], size) => Array.from({ length: n }, (_, i) => boulder([x0 + (x1 - x0) * random(i, 1, s), y0 + (y1 - y0) * random(i, 2, s)], size * (0.5 + random(i, 3, s)), s * 7 + i)).flat();
-const worn = (scale, much = 0.8) => ([x, y, z = 0]) => (z > 0.02 ? 0.95 : 1 - much * smooth(0.42, 0.62, fbm(x / scale, y / scale, 33, 3)));
 
 const acacia = ([x, y], high, s, wide = 2.2) => {
   const top = [x + (random(s, 1, 4) - 0.5) * 0.6, y, high * 0.56],
@@ -43,11 +32,6 @@ const spearLying = ([x, y], turn, long = 2.2, z = 0.05) => {
     side = [-way[1], way[0], 0];
   return [rod([x, y, z], plus([x, y, z], way, long), 0.02, WOOD, 1.1), slab(plus([x, y, z], way, long + 0.1), [way, side, [0, 0, 1]], [0.13, 0.035, 0.012], IRON, 1.2)];
 };
-const folded = ([x, y], turn, s) => {
-  const u = [Math.cos(turn), Math.sin(turn), 0],
-    v = [-u[1], u[0], 0];
-  return [0, 1, 2].map((i) => slab([x + (random(s, i, 3) - 0.5) * 0.08, y, 0.04 + i * 0.07], [u, v, [0, 0, 1]], [0.44 - i * 0.05, 0.3 - i * 0.03, 0.035], CLOTH, 0.85 + 0.15 * i));
-};
 const cairn = ([x, y], r, s) =>
   Array.from({ length: 16 }, (_, i) => {
     const level = i < 7 ? 0 : i < 12 ? 1 : i < 15 ? 2 : 3,
@@ -65,11 +49,6 @@ const bow = ([x, y, z], r, lean) => {
 const quiver = (from, to) => {
   const way = unit(plus(to, from, -1));
   return [rod(from, to, 0.11, CLOTH), rod(plus(to, way, -0.03), plus(to, way, 0.04), 0.125, IRON), ...[0, 1, 2, 3, 4].map((i) => rod(to, plus(plus(to, way, 0.34 + 0.05 * (i % 3)), [(i - 2) * 0.035, 0.02 * (i % 2), 0]), 0.012, WOOD, 1.2))];
-};
-
-const view = (objects, o) => (x) => {
-  hatch.onto(x, hatch.draw(objects(), { fov: 50, sun: true, seed: 5, rim: 0.5, line: 1.1, through: worn(5), shade: (p, n) => (n[2] > 0.8 ? 0.36 : 0.32), ...o }));
-  o.after?.(x);
 };
 
 const pasture = view(
@@ -129,7 +108,7 @@ const hill = view(
       return scaled(dwelling(0, 3.4 + random(i, 1, 9) * 1.4, 0, 3.2 + random(i, 2, 9), 2.7 + random(i, 3, 9) * 0.9, i + 7, side, true), 0.6, [-4.3 + (i % 4) * 3.1 + row * 0.9 + random(i, 4, 9) * 0.4, 17.5 + row * 3.4 + random(i, 5, 9) * 0.6, -5]);
     }).flat(),
   ],
-  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.3, 0.15, 0.012], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 77, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
+  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.3, 0.15, 0.012], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 181, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
 );
 
 const tree = view(

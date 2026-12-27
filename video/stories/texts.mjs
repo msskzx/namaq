@@ -49,6 +49,7 @@ export const HADITH = {
   hudhayfah: ['muslim', 1788],
   ukhdud: ['muslim', 3005],
   qarad: ['muslim', 1807, { after: 55, from: 441 }],
+  tabuk: ['bukhari', 1481],
 };
 
 export const SIYAR = {
