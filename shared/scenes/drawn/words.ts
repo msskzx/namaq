@@ -35,6 +35,7 @@ export function toldPassages(scene: BookScene, { words: [from, until], isnad }: 
 const EXPLAINERS = {
   wahhaj: { book: 'الكوكب الوهاج للهرري', edition: 'دار المنهاج' },
   fath: BOOKS.fath,
+  siyar: { book: 'سير أعلام النبلاء', author: 'الذهبي' },
   mukhtar: { book: MUKHTAR_BOOK, edition: MUKHTAR_EDITION },
 };
 export type Explainer = keyof typeof EXPLAINERS;

@@ -69,6 +69,7 @@ const TOLD_BY: Record<string, [person: string, prayer: string]> = {
   river: ['abu-hurayrah', HIM],
   sabeel: ['abdullah-ibn-umar', BOTH],
   salman: ['salman-al-farisi', HIM],
+  itq: ['salman-al-farisi', HIM],
   sargh: ['abdullah-ibn-abbas', BOTH],
   ship: ['an-numan-ibn-bashir', BOTH],
   suraqah: ['سراقة بن مالك', HIM],

@@ -62,7 +62,7 @@ test('every word meaning explains a word of its own page, in the words of the bo
 });
 
 const UNDER_THE_HADITH = '\nــ\n';
-const COMMENTARIES = { wahhaj: 'kawkab-wahhaj', fath: 'fath-al-bari' };
+const COMMENTARIES: Partial<Record<string, string>> = { wahhaj: 'kawkab-wahhaj', fath: 'fath-al-bari' };
 
 test('a word of a report is explained on its own page, in the words of the commentary it names', () => {
   for (const scene of BOOK_SCENES) for (const page of scene.pages) for (const { phrase, meaning, book, at, url } of page.meanings ?? []) {
@@ -70,6 +70,11 @@ test('a word of a report is explained on its own page, in the words of the comme
     if (book === 'mukhtar') {
       const entries = Array.from({ length: mukhtarSize() }, (_, i) => mukhtarEntry(i).entry).filter(entry => mukhtarPage(entry) === url && mukhtarPlace(entry) === at);
       expect(entries.map(({ raw }) => raw).join('\n'), `${scene.id}: ${phrase}`).toContain(meaning);
+      continue;
+    }
+    if (scene.book === 'siyar' && book === 'siyar') {
+      const page = Number(at.split('/')[1].replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));
+      expect(drawnText({ ...scene, printed: [page, page] }), `${scene.id}: ${phrase}`).toContain(meaning);
       continue;
     }
     const [volume, ...printed] = at.split(/[/-]/).map(part => part.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));

@@ -1,0 +1,498 @@
+{
+ "id": "itq",
+ "title": "إسلام سلمان وعتقه",
+ "book": "siyar",
+ "person": "salman-al-farisi",
+ "volume": 4,
+ "printed": [
+  506,
+  511
+ ],
+ "whole": false,
+ "pages": [
+  {
+   "words": [
+    157,
+    178
+   ],
+   "isnad": 21,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    894,
+    917
+   ],
+   "isnad": 0,
+   "start": 8.5,
+   "stop": 16.41,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "رِقِّي",
+     "meaning": "الْعُبُودِيَّةُ",
+     "book": "mukhtar",
+     "at": "ص ١٢٧",
+     "url": "https://shamela.ws/book/23193/1357"
+    }
+   ]
+  },
+  {
+   "words": [
+    917,
+    941
+   ],
+   "isnad": 0,
+   "start": 17.13,
+   "stop": 22.9,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    941,
+    961
+   ],
+   "isnad": 0,
+   "start": 22.9,
+   "stop": 32.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بَنِي قَيْلَةَ",
+     "meaning": "الأَنْصَارُ",
+     "book": "siyar",
+     "at": "١/٥١٢",
+     "url": "https://shamela.ws/book/10906/1938"
+    }
+   ]
+  },
+  {
+   "words": [
+    961,
+    983
+   ],
+   "isnad": 0,
+   "start": 32.5,
+   "stop": 38.11,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    983,
+    1005
+   ],
+   "isnad": 0,
+   "start": 38.7,
+   "stop": 44.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1005,
+    1025
+   ],
+   "isnad": 0,
+   "start": 44.7,
+   "stop": 50.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1025,
+    1049
+   ],
+   "isnad": 0,
+   "start": 50.5,
+   "stop": 56.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1049,
+    1064
+   ],
+   "isnad": 0,
+   "start": 56.5,
+   "stop": 63.54,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "خَلَّةٌ",
+     "meaning": "الْخَصْلَةُ",
+     "book": "mukhtar",
+     "at": "ص ٩٦",
+     "url": "https://shamela.ws/book/23193/1006"
+    }
+   ]
+  },
+  {
+   "words": [
+    1064,
+    1087
+   ],
+   "isnad": 0,
+   "start": 64.22,
+   "stop": 70,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1087,
+    1099
+   ],
+   "isnad": 0,
+   "start": 70,
+   "stop": 75.54,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1099,
+    1125
+   ],
+   "isnad": 0,
+   "start": 76.24,
+   "stop": 84.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "شَمْلَتَانِ",
+     "meaning": "كِسَاءٌ يُشْتَمَلُ بِهِ",
+     "book": "mukhtar",
+     "at": "ص ١٦٩",
+     "url": "https://shamela.ws/book/23193/1822"
+    }
+   ]
+  },
+  {
+   "words": [
+    1125,
+    1147
+   ],
+   "isnad": 0,
+   "start": 84.1,
+   "stop": 90.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1147,
+    1170
+   ],
+   "isnad": 0,
+   "start": 90.1,
+   "stop": 95.7,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1170,
+    1185
+   ],
+   "isnad": 0,
+   "start": 96.3,
+   "stop": 102.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1185,
+    1197
+   ],
+   "isnad": 0,
+   "start": 102.1,
+   "stop": 112,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "كَاتِبْ",
+     "meaning": "الْعَبْدُ يُكَاتِبُ عَلَى نَفْسِهِ بِثَمَنِهِ فَإِذَا سَعَى وَأَدَّاهُ عَتَقَ",
+     "book": "mukhtar",
+     "at": "ص ٢٦٦",
+     "url": "https://shamela.ws/book/23193/2785"
+    }
+   ]
+  },
+  {
+   "words": [
+    1197,
+    1208
+   ],
+   "isnad": 0,
+   "start": 112,
+   "stop": 123.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "بِالفَقِيْرِ",
+     "meaning": "الحُفْرَةُ",
+     "book": "siyar",
+     "at": "١/٥١٢",
+     "url": "https://shamela.ws/book/10906/1938"
+    },
+    {
+     "phrase": "أُوْقِيَّةً",
+     "meaning": "أَرْبَعُونَ دِرْهَمًا",
+     "book": "fath",
+     "at": "٥/١٩٣",
+     "url": "https://shamela.ws/book/1673/2975"
+    }
+   ]
+  },
+  {
+   "words": [
+    1208,
+    1219
+   ],
+   "isnad": 0,
+   "start": 123.1,
+   "stop": 128.66,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1219,
+    1235
+   ],
+   "isnad": 0,
+   "start": 129.33,
+   "stop": 136.24,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "وَدِيَّةً",
+     "meaning": "صِغَارُ الْفَسِيلِ",
+     "book": "mukhtar",
+     "at": "ص ٣٣٥",
+     "url": "https://shamela.ws/book/23193/3621"
+    }
+   ]
+  },
+  {
+   "words": [
+    1235,
+    1249
+   ],
+   "isnad": 0,
+   "start": 137.25,
+   "stop": 149.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
+    {
+     "phrase": "فَفَقِّرْ لَهَا",
+     "meaning": "الفَقِيْرُ: الحُفْرَةُ",
+     "book": "siyar",
+     "at": "١/٥١٢",
+     "url": "https://shamela.ws/book/10906/1938"
+    }
+   ]
+  },
+  {
+   "words": [
+    1249,
+    1267
+   ],
+   "isnad": 0,
+   "start": 149.5,
+   "stop": 155.11,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1267,
+    1276
+   ],
+   "isnad": 0,
+   "start": 155.7,
+   "stop": 161.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1276,
+    1296
+   ],
+   "isnad": 0,
+   "start": 161.7,
+   "stop": 167.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1296,
+    1311
+   ],
+   "isnad": 0,
+   "start": 167.5,
+   "stop": 173.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1311,
+    1328
+   ],
+   "isnad": 0,
+   "start": 173.5,
+   "stop": 179.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1328,
+    1337
+   ],
+   "isnad": 0,
+   "start": 179.5,
+   "stop": 185.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    1337,
+    1353
+   ],
+   "isnad": 0,
+   "start": 185.7,
+   "stop": 193.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
