@@ -1,3 +1,8 @@
+const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
+if (FILM && !Array.isArray(FILM)) {
+  Object.assign(STORY, { silent: 1 }, FILM);
+  if (FILM.explains) for (const page in MEANINGS) MEANINGS[page] = MEANINGS[page].filter(([word]) => FILM.explains.some((one) => one.normalize() === word.normalize()));
+}
 const RIGHT = 888,
   LEFT = 96,
   TOP = 236,
@@ -10,8 +15,12 @@ const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || [
 const READ = (s, o, i) =>
   meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
   (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : STORY.beat ?? 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
-const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
-if (FILM) STORY.pages = TEXT.map((_, i) => ({ ...STORY.pages[i], d: FILM[i] }));
+/** Long enough for someone who has never read the story. */
+const calmly = (s, i) => {
+  const chain = STORY.pages?.[i]?.chain ?? 0;
+  return Math.max(4.5, 1.2 + chain * 0.1 + (words(s) - chain) * 0.33 + meanings(i).reduce((sum, [word, meaning]) => sum + 0.6 + words(`${word} ${meaning}`) * 0.33, 0));
+};
+if (FILM) STORY.pages = TEXT.map((s, i) => ({ ...STORY.pages?.[i], d: Array.isArray(FILM) ? FILM[i] : calmly(s, i) }));
 {
   let t = COVER,
     T = COVER;
@@ -296,7 +305,14 @@ function picture(t) {
       c = k < 1 ? TMP : x;
     c.save();
     c.globalAlpha = 1;
+    if (STORY.push) {
+      const size = 1 + STORY.push * ((t - s.a) / (s.b - s.a));
+      c.translate(W / 2, 1260);
+      c.scale(size, size);
+      c.translate(-W / 2, -1260);
+    }
     S[s.n]?.(c, t - s.a, s.d, t);
+    STORY.over?.[s.n]?.(c, t - s.a);
     c.restore();
     c.globalAlpha = 1;
     shade(c, s.shade ?? 1);
