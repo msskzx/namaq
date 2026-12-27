@@ -206,7 +206,7 @@
   "wrong": "حدثنا أبو بكر بن أبي شيبة. حدثنا",
   "right": "حَدَّثَنَا أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ. حَدَّثَنَا",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٣ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
-  "note": "the export drops the vowels"
+  "note": "the export drops the vowels; the print puts both a damma and a fatha on «وَالْيَوْمُ» (in the verse), «فَأَنْتَخِبُ» and «فَأَتَّبِعُ», and the damma alone is kept"
  },
  {
   "book": "muslim",
@@ -467,6 +467,56 @@
   "right": "الْحَدِيثِ بِطُولِهِ.",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٤١ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the export drops the vowels"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "مِنْ الْعَبَلَاتِ",
+  "right": "مِنَ الْعَبَلَاتِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٤ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «مِنْ» for the print's «مِنَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "مِنْ هَذَا الْبَرْحَ",
+  "right": "مِنْ هَذَا، الْبَرْحَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٧ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops the print's second comma"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "أَوَّلُهُمْ الْأَخْرَمُ",
+  "right": "أَوَّلُهُمُ الْأَخْرَمُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٧ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «أَوَّلُهُمْ» for the print's «أَوَّلُهُمُ»"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "مِنْ الْأَنْصَارِ لَا يُسْبَقُ",
+  "right": "مِنَ الْأَنْصَارِ لَا يُسْبَقُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «مِنْ» for the print's «مِنَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 1807,
+  "route": "١٣٢",
+  "decision": "fix",
+  "wrong": "بِأَبِي أَنْتَ وَأُمِّي",
+  "right": "بِأَبِي وَأُمِّي",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٣/١٤٣٩ (shamela.ws/book/1727/4618); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export has «أَنْتَ», which is not in the print"
  },
  {
   "book": "muslim",

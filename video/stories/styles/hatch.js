@@ -393,6 +393,39 @@ const hatch = (() => {
       return slab([x + pick(5) * r * 0.7, y + pick(6) * r * 0.5, r * (0.28 + 0.1 * i)], [u, v, cross(u, v)], [r * (0.95 - 0.13 * i), r * (0.7 - 0.08 * i), r * 0.42], EARTH, 0.85 + 0.1 * i);
     });
 
+  const dwelling = (x0, x1, y0, y1, high, s, side, entered) => {
+    const wall = side < 0 ? x0 : x1,
+      own = (k) => random(s, k, 91),
+      onWall = (a, b, z0, z1, thick, material, tone) => block(wall - thick, wall + thick, a, b, z0, z1, material, tone),
+      onFront = (a, b, z0, z1, thick, material, tone) => block(a, b, y0 - thick, y0 + thick, z0, z1, material, tone),
+      door = (put, at) => [
+        put(at - 0.5, at + 0.5, 0, 1.95, 0.03, WOOD, 0.2),
+        put(at - 0.62, at - 0.5, 0, 1.95, 0.09, WOOD, 0.8),
+        put(at + 0.5, at + 0.62, 0, 1.95, 0.09, WOOD, 0.8),
+        put(at - 0.8, at + 0.8, 1.95, 2.17, 0.14, WOOD),
+      ],
+      window = (put, at, z) => [put(at - 0.24, at + 0.24, z, z + 0.55, 0.03, WOOD, 0.2), put(at - 0.38, at + 0.38, z + 0.55, z + 0.68, 0.1, WOOD), put(at - 0.32, at + 0.32, z - 0.08, z, 0.08, STONE)],
+      rim = (from, to, put, k) =>
+        Array.from({ length: 4 }, (_, i) => {
+          const long = (to - from) / 4;
+          return put(from + i * long, from + (i + 1) * long, high, high + 0.18 + 0.32 * own(k + i), 0.12, STONE);
+        }),
+      beams = (from, to, rodAt) => Array.from({ length: Math.floor((to - from) / 0.8) }, (_, i) => rodAt(from + 0.5 + i * 0.8, high - 0.32 - 0.05 * own(i + 30))),
+      upper = own(1) > 0.5 ? [block(x0 + (side < 0 ? 1.5 : 0.2), x1 - (side < 0 ? 0.2 : 1.5), y0 + 1, y1 - 0.3, high, high + 1.9, STONE), block(x0 + (side < 0 ? 1.4 : 0.1), x1 - (side < 0 ? 0.1 : 1.4), y0 + 0.9, y1 - 0.2, high + 1.9, high + 2.05, WOOD)] : [];
+    return [
+      block(x0, x1, y0, y1, 0, high, STONE, 0.88 + 0.2 * own(2)),
+      ...rim(y0, y1, onWall, 10),
+      ...rim(x0, x1, onFront, 20),
+      ...beams(y0, y1, (at, z) => rod([wall - side * 0.1, at, z], [wall + side * 0.38, at, z], 0.075, WOOD)),
+      ...door(onWall, y0 + (y1 - y0) * 0.36),
+      ...window(onWall, y0 + (y1 - y0) * 0.8, 1.7),
+      ...window(onFront, wall - side * (x1 - x0) * (entered ? 0.13 : 0.3), entered ? 1.5 : high - 1.5),
+      ...(entered ? door(onFront, wall - side * (x1 - x0) * 0.47) : []),
+      ...upper,
+    ];
+  };
+  const scaled = (parts, k, by) => parts.map((each) => ({ ...each, centre: plus(by, each.centre, k), half: each.half.map((v) => v * k), radius: each.radius * k }));
+
   const tent = ([x, y], turn, { long = 3, deep = 1.7, high = 2, open = true, s = 1, ropes = true }) => {
     const u = [Math.cos(turn), Math.sin(turn), 0],
       v = [-u[1], u[0], 0],
@@ -540,5 +573,5 @@ const hatch = (() => {
     };
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, tent, draw, onto, flames, blaze, gusts, sparks, bands };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, dwelling, scaled, tent, draw, onto, flames, blaze, gusts, sparks, bands };
 })();

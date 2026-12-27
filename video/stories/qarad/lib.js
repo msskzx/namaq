@@ -1,4 +1,4 @@
-const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land, boulder, tent } = hatch;
+const { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, block, slab, rod, random, ground, land, boulder, tent, field, dwelling, scaled } = hatch;
 const { fbm, smooth } = manhwa;
 
 const EARLY = ['#090d14', '#1a2433', '#3f4d5e', '#b99a78', '#f6e2bd'];
@@ -106,16 +106,30 @@ const empty = view(
     seed: 73,
     sky: (x, y) => {
       const swell = fbm(x / 170, y / 120, 14, 5),
-        plume = smooth(330, 40, Math.hypot((x - 700) * 0.62, (y - 690) * 1.25)) + (swell - 0.5) * 0.9;
-      if (y < 740 && plume > 0.42) return hex(plume > 0.7 ? '#8a6a3c' : '#9a7743');
+        torn = fbm(x / 26 + y / 60, y / 17, 18, 4) - 0.5,
+        plume = smooth(430, 40, Math.hypot((x - 680) * (x < 680 ? 0.62 : 1.05), (y - 725) * 2)) + (swell - 0.5) * 0.95 + torn * 0.5;
+      if (y < 740 && plume > 0.4) return hex(plume > 0.86 ? '#6e5535' : plume > 0.62 ? '#8a6a3c' : '#a98453');
       return land(sky(['#4a3a28', '#6e5535', '#a98453', '#d9b374', '#f7e2b0'], 9), [{ at: 690, high: 130, wide: 380, colour: '#33261a', scratch: '#6e5535', s: 8 }])(x, y);
     },
   },
 );
 
+const ROCKS = [[-2.5, 0.5, 0.62], [-1.75, 0.1, 0.36], [-3.3, 1.6, 0.7], [2.5, 0.3, 0.55], [3.2, 1.5, 0.75], [1.75, -0.7, 0.3], [-0.5, -1.6, 0.24]];
+const crag = (x, y) => {
+  const [dx, dy] = [0.5 * (fbm(x * 1.9, y * 1.9, 41, 3) - 0.5), 0.5 * (fbm(x * 1.9, y * 1.9, 42, 3) - 0.5)],
+    rock = Math.max(...ROCKS.map(([a, b, r]) => r * 1.25 * Math.sqrt(Math.max(0, 1 - ((x + dx - a) ** 2 + ((y + dy - b) * 1.25) ** 2) / (r * r)))));
+  return -5 * smooth(1.6, 8, y + 2 * (fbm(x * 0.5, 2, 43, 2) - 0.5)) + rock * (0.55 + 1.5 * Math.abs(fbm(x * 2.6 + y, y * 2.6, 44, 4) - 0.5) * 2) + 0.3 * (fbm(x * 0.9, y * 0.9, 45, 4) - 0.5) + 0.1 * (fbm(x * 5, y * 5, 46, 2) - 0.5);
+};
 const hill = view(
-  () => [...Array.from({ length: 9 }, (_, i) => slab([-0.2 + (random(i, 1, 9) - 0.5) * 0.7, -1.8 + i * 0.55, -0.5 - i * 0.12], [unit([1, (random(i, 2, 9) - 0.5) * 0.7, 0.1]), unit([(0.5 - random(i, 2, 9)) * 0.7, 1, 0]), [0, 0, 1]], [2.6 - i * 0.12, 0.7, 0.5], EARTH, 0.9 + 0.2 * random(i, 3, 9))), ...stones(6, 11, [-2, 1.8, -1.8, 1.6], 0.24), block(-90, 90, 9, 160, -6, -5, EARTH), ...Array.from({ length: 30 }, (_, i) => { const row = Math.floor(i / 10), a = -2.6 + (i % 10) * 1.05 + random(i, 1, 12) * 0.3 + row * 0.4, b = 20 + row * 2.2; return block(a, a + 0.75 + random(i, 2, 12) * 0.35, b, b + 1.1, -5, -4.3 + row * 0.12 + random(i, 3, 12) * 0.5, STONE, 1.15); })],
-  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.4, 0.2, 0.02], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 77, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
+  () => [
+    field([-9, 9], [-5, 9], [-5.6, 1.4], crag, EARTH),
+    block(-90, 90, 9, 160, -6, -5, EARTH),
+    ...Array.from({ length: 12 }, (_, i) => {
+      const [row, side] = [Math.floor(i / 4), i % 2 ? 1 : -1];
+      return scaled(dwelling(0, 3.4 + random(i, 1, 9) * 1.4, 0, 3.2 + random(i, 2, 9), 2.7 + random(i, 3, 9) * 0.9, i + 7, side, true), 0.6, [-4.3 + (i % 4) * 3.1 + row * 0.9 + random(i, 4, 9) * 0.4, 17.5 + row * 3.4 + random(i, 5, 9) * 0.6, -5]);
+    }).flat(),
+  ],
+  { eye: [-0.6, -5.2, 2], at: [0.6, 12, -0.4], roll: 0.05, stone: [0.3, 0.15, 0.012], light: unit([0.78, -0.4, 0.4]), palette: DUST, seed: 77, sky: land(sky(['#2d3440', '#5b5a5c', '#9b7f63', '#dba763', '#f5d48c', '#fff1c9'], 15), [{ at: 520, high: 190, wide: 460, colour: '#6e5535', scratch: '#33261a', s: 17 }]) },
 );
 
 const tree = view(
@@ -168,8 +182,20 @@ const grove = view(() => [ground(), ...[[-2.4, 1, 3.6], [2.7, 2.6, 3.9], [-1.1, 
   },
 });
 
+const shield = (at, way, r) => {
+  const u = unit(cross(way, [0, 0, 1])),
+    v = cross(way, u),
+    disc = (off, back, front, radius, material, tone) => rod(plus(off, way, back), plus(off, way, front), radius, material, tone);
+  return [
+    disc(at, -0.05, 0, r, CLOTH, 0.7),
+    disc(at, 0, 0.03, r * 0.9, CLOTH, 1.05),
+    disc(at, 0.03, 0.1, r * 0.24, IRON, 1.1),
+    disc(at, 0.1, 0.15, r * 0.13, IRON, 1.2),
+    ...Array.from({ length: 11 }, (_, i) => disc(plus(plus(at, u, Math.cos(i * 0.571) * r * 0.76), v, Math.sin(i * 0.571) * r * 0.76), 0.03, 0.06, r * 0.05, IRON, 1.2)),
+  ];
+};
 const spear = view(
-  () => [ground(), rod([0.55, 0.2, -0.2], [0.95, 0.5, 3.15], 0.028, WOOD, 1.1), slab([0.976, 0.52, 3.36], [unit([0.12, 0.09, 1]), unit([1, 0, -0.12]), unit(cross([0.12, 0.09, 1], [1, 0, -0.12]))], [0.2, 0.06, 0.016], IRON, 1.2), slab([1.005, 0.542, 3.6], [unit([0.12, 0.09, 1]), unit([1, 0, -0.12]), unit(cross([0.12, 0.09, 1], [1, 0, -0.12]))], [0.12, 0.026, 0.012], IRON, 1.2), rod([-1.05, -0.3, 0.02], [-1.02, -0.26, 0.12], 0.6, CLOTH), rod([-1.05, -0.3, 0.1], [-1.02, -0.26, 0.16], 0.45, WOOD, 1.1), rod([-1.05, -0.3, 0.15], [-1.02, -0.26, 0.25], 0.14, IRON, 1.2), ...stones(5, 47, [-2.6, 2.7, 0.8, 6], 0.3)],
+  () => [ground(), rod([0.55, 0.2, -0.2], [0.95, 0.5, 3.15], 0.028, WOOD, 1.1), slab([0.976, 0.52, 3.36], [unit([0.12, 0.09, 1]), unit([1, 0, -0.12]), unit(cross([0.12, 0.09, 1], [1, 0, -0.12]))], [0.2, 0.06, 0.016], IRON, 1.2), slab([1.005, 0.542, 3.6], [unit([0.12, 0.09, 1]), unit([1, 0, -0.12]), unit(cross([0.12, 0.09, 1], [1, 0, -0.12]))], [0.12, 0.026, 0.012], IRON, 1.2), ...shield([-0.95, 0.35, 0.57], unit([-0.66, -0.62, 0.42]), 0.62), ...boulder([-0.62, 0.8], 0.55, 8), ...stones(5, 47, [-2.6, 2.7, 0.8, 6], 0.3)],
   { eye: [-0.5, -5.4, 1.1], at: [0.25, 3, 2], roll: -0.05, light: unit([-0.7, 0.36, 0.42]), palette: RUST, seed: 93, sky: land(sky(['#331b12', '#73402a', '#a9623f', '#cf8a5c', '#edbb8a', '#f8dcb8'], 45), [{ at: 700, high: 170, wide: 400, colour: '#331b12', scratch: '#73402a', s: 22 }]) },
 );
 
@@ -187,11 +213,18 @@ const pass = (x) => {
   ]);
 };
 
-const skin = ([x, y], turn, long, r, s) => {
-  const u = [Math.cos(turn), Math.sin(turn), 0];
-  return [rod(plus([x, y, r * 0.72], u, -long * 0.34), plus([x, y, r * 0.78], u, long * 0.34), r, CLOTH, 0.9 + 0.1 * random(1, s, 4)), rod(plus([x, y, r * 0.66], u, -long * 0.48), plus([x, y, r * 0.7], u, -long * 0.3), r * 0.74, CLOTH, 0.9), rod(plus([x, y, r * 0.8], u, long * 0.3), plus([x, y, r * 0.92], u, long * 0.52), r * 0.62, CLOTH), rod(plus([x, y, r * 0.75], u, long * 0.55), plus([x, y, r * 1.15], u, long * 0.8), r * 0.26, CLOTH, 1.1), rod(plus([x, y, r * 1.0], u, long * 0.7), plus([x, y, r * 1.04], u, long * 0.74), r * 0.33, IRON)];
+const skin = ([x, y, z], wide, long, s) => {
+  const bend = (k) => [x + wide * 0.14 * Math.sin(k * 2.6 + s), y, z - k * long],
+    girth = (k) => wide * (k < 0.16 ? 0.17 + 0.5 * k : 0.25 + 0.75 * Math.sin(smooth(0.16, 0.74, k) * 1.57)) * Math.sqrt(Math.max(0.02, 1 - smooth(0.74, 1, k) ** 2.4)) * (1 + 0.05 * Math.sin(k * 11 + s));
+  return [
+    ...Array.from({ length: 60 }, (_, i) => rod(bend(i / 60), bend((i + 1.05) / 60), girth((i + 0.5) / 60), CLOTH)),
+    ...[0.1, 0.125, 0.15].map((k) => rod(bend(k), bend(k + 0.018), girth(k) + 0.022, WOOD, 0.8)),
+    rod(bend(0.02), [x - 0.05, y, z + 0.34], 0.018, WOOD, 0.8),
+    rod(bend(0.02), [x + 0.05, y, z + 0.34], 0.018, WOOD, 0.8),
+  ];
 };
-const skins = view(() => [ground(), ...skin([-0.75, 0.1], 0.35, 1.7, 0.42, 2), ...skin([1.15, 0.9], -0.35, 1.5, 0.38, 5), rod([0.35, -1, 0.02], [0.35, -1, 0.2], 0.26, WOOD), rod([0.35, -1, 0.19], [0.35, -1, 0.205], 0.21, WATER, 1.3), ...boulder([-2.3, 1.9], 0.6, 3), ...boulder([2.6, 3], 0.7, 8)], {
+const post = ([x, y], high, s) => [rod([x - 0.08, y + 0.05, -0.1], [x, y, high], 0.05, WOOD), rod([x, y, high - 0.06], [x - 0.13, y, high + 0.2], 0.035, WOOD), rod([x, y, high - 0.06], [x + 0.12, y, high + 0.2], 0.035, WOOD), ...stones(5, s, [x - 0.25, x + 0.25, y - 0.2, y + 0.2], 0.13)];
+const skins = view(() => [ground(), ...post([-1.55, 1.1], 2.15, 3), ...post([1.6, 1.3], 2.02, 6), rod([-1.8, 1.1, 2.24], [1.85, 1.3, 2.1], 0.045, WOOD, 1.1), ...skin([-0.6, 1.14, 1.86], 0.44, 1.25, 1), ...skin([0.72, 1.23, 1.82], 0.33, 0.95, 4), rod([0.35, -0.6, 0.02], [0.35, -0.6, 0.2], 0.26, WOOD), rod([0.35, -0.6, 0.19], [0.35, -0.6, 0.205], 0.21, WATER, 1.3), ...stones(9, 58, [-2.6, 2.8, 1.9, 4], 0.26)], {
   eye: [0.1, -4.3, 1.7],
   at: [0.15, 1, 0.95],
   roll: -0.04,
