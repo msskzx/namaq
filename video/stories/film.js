@@ -1,7 +1,6 @@
 const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
 if (FILM && !Array.isArray(FILM)) {
   Object.assign(STORY, { silent: 1, leading: 2, meaningLeading: 96 }, FILM);
-  if (FILM.explains) for (const page in MEANINGS) MEANINGS[page] = MEANINGS[page].filter(([word]) => FILM.explains.some((one) => one.normalize() === word.normalize()));
 }
 const RIGHT = 888,
   LEFT = 96,
