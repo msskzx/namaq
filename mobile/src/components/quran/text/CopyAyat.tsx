@@ -1,18 +1,23 @@
 import { Fragment } from 'react';
 import { num } from '@shared/quran/arabicNumber';
 import { ayahRuns } from '@shared/quran/ayahRuns';
+import type { CopyPiece } from '@shared/copyText';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { ayahText } from '@/lib/mushaf';
 import { useCopied } from '@/ui/copySlot';
 
+const placePiece = (keys: string[]): CopyPiece => ({ kind: 'place', text: placesLabel(keys, SURAH_NAMES) });
+const wordsPiece = (keys: string[]): CopyPiece => ({ kind: 'ayah', text: keys.map(key => `${ayahText(key)} ${num(Number(key.split(':')[1]))}`).join(' ') });
+export const ayatPieces = (keys: string[]) => ayahRuns(keys, key => key).flatMap(run => [placePiece(run), wordsPiece(run)]);
+
 export function CopyPlace({ keys }: { keys: string[] }) {
-  useCopied(() => ({ kind: 'place', text: placesLabel(keys, SURAH_NAMES) }));
+  useCopied(() => placePiece(keys));
   return null;
 }
 
 function RunWords({ keys }: { keys: string[] }) {
-  useCopied(() => ({ kind: 'ayah', text: keys.map(key => `${ayahText(key)} ${num(Number(key.split(':')[1]))}`).join(' ') }));
+  useCopied(() => wordsPiece(keys));
   return null;
 }
 

@@ -62,13 +62,13 @@ function Block({ scene, block, darkInk, scale, onOpen }: { scene: SurahScene; bl
   );
 }
 
-export default function SurahWords({ scene, page, room, onOpen }: { scene: SurahScene; page: SurahPage; room: number; onOpen: (at: AyahSheetOpen) => void }) {
+export default function SurahWords({ scene, page, room, cited = true, onOpen }: { scene: SurahScene; page: SurahPage; room: number; cited?: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const [scale, setScale] = useState(1);
   const { darkInk, blocks } = page;
   return (
     <View style={{ gap: 12 }} onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room && scale > LEAST) setScale(Math.max(LEAST, scale * Math.sqrt(room / layout.height) * SAFE)); }}>
       {blocks.map((block, i) => <Block key={i} scene={scene} block={block} darkInk={darkInk} scale={scale} onOpen={onOpen} />)}
-      <SourceLine sources={surahSourceList(scene, [page])} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} small />
+      {cited ? <SourceLine sources={surahSourceList(scene, [page])} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} small /> : null}
     </View>
   );
 }

@@ -7,8 +7,9 @@ flowchart RL
   me["الترجمة"]
   style me stroke-width:3px
   me -.-> sheet0{{"LifeSheet"}}
-  me -.-> sheet1{{"NameSheet"}}
-  me -.-> sheet2{{"TieSheet"}}
+  me -.-> sheet1{{"MoreMenu"}}
+  me -.-> sheet2{{"NameSheet"}}
+  me -.-> sheet3{{"TieSheet"}}
 ```
 
 ## Ways in
@@ -71,5 +72,6 @@ flowchart RL
 ## Sheets
 
 - `LifeSheet`
+- `MoreMenu`
 - `NameSheet`
 - `TieSheet`

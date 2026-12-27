@@ -12,13 +12,17 @@ export function useSceneSize() {
   return { width: framed ?? width, height };
 }
 
+export function SceneSize({ width, children }: { width: number; children: ReactNode }) {
+  return <SceneWidth.Provider value={width}><PageWidthProvider value={Math.min(width, COLUMN)}>{children}</PageWidthProvider></SceneWidth.Provider>;
+}
+
 export default function SceneFrame({ children, phoneShaped = false }: { children: ReactNode; phoneShaped?: boolean }) {
   const { width: screen, height } = useWindowDimensions();
   const width = screen > height || (phoneShaped && isTablet(screen, height)) ? Math.round(height * WIDTH / HEIGHT) : screen;
   return (
     <View style={{ flex: 1, alignItems: 'center', backgroundColor: dark.paper }}>
       <View style={{ flex: 1, width, overflow: 'hidden' }}>
-        <SceneWidth.Provider value={width}><PageWidthProvider value={Math.min(width, COLUMN)}>{children}</PageWidthProvider></SceneWidth.Provider>
+        <SceneSize width={width}>{children}</SceneSize>
       </View>
     </View>
   );

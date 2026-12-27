@@ -1,4 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { surahName } from '../../shared/quran/surahNames';
+import { drawnScene } from '../../shared/scenes/drawn';
 import { expect, named, open, test } from './fixtures';
 
 // The picture is drawn off the page only until it is captured, so its words are kept as they appear.
@@ -68,4 +71,32 @@ test('«انسخ» on a life in the Siyar marks where it is cut and cites only t
   const [, words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
   expect(words.endsWith('…')).toBe(true);
   expect(books).toMatch(/٧–٨$/);
+});
+
+const pngSize = (file: Buffer) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
+
+// Owner, 2026-12-27: a shared scene was its cover without the story. Now every page is saved, once even if asked twice, or the page being read is shared alone.
+test('a drawn scene saves every page as a 9:16 picture, shares one page alone, and copies its text', async ({ page }) => {
+  const files: Promise<Buffer>[] = [];
+  page.on('download', download => files.push(download.path().then(path => readFile(path))));
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/scene?id=hashr');
+  const pages = drawnScene('hashr')!.pages.length;
+  const pick = async (choice: string) => {
+    await page.getByRole('button', { name: /^شارك مشهد/ }).last().click();
+    await page.getByRole('button', { name: choice, exact: true }).click();
+  };
+  await pick('احفظ المشهد كله صورًا في الجهاز');
+  await pick('احفظ المشهد كله صورًا في الجهاز');
+  await expect(page.getByText(/^حُفظت الصور في الجهاز/)).toBeVisible({ timeout: 40_000 });
+  expect(files).toHaveLength(pages);
+  await pick('شارك هذه الصفحة صورةً');
+  await expect.poll(() => files.length, { timeout: 20_000 }).toBe(pages + 1);
+  for (const file of await Promise.all(files)) {
+    const { width, height } = pngSize(file);
+    expect(Math.abs(width / height - 9 / 16)).toBeLessThan(0.005);
+  }
+  await pick('انسخ النص');
+  await expect(page.getByText('نُسخ النص')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(surahName(59));
 });

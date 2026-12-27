@@ -6,8 +6,9 @@
 flowchart RL
   me["صفحة الآية"]
   style me stroke-width:3px
-  me -.-> sheet0{{"NoteSheet"}}
-  me -.-> sheet1{{"TopicSheet"}}
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"NoteSheet"}}
+  me -.-> sheet2{{"TopicSheet"}}
 ```
 
 ## Ways in
@@ -63,5 +64,6 @@ flowchart RL
 
 ## Sheets
 
+- `MoreMenu`
 - `NoteSheet`
 - `TopicSheet`
