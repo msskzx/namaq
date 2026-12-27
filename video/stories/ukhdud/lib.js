@@ -365,7 +365,44 @@ const city = (x) => {
   );
 };
 
-const ditch = (x) => {
+const redSky = (a, y) => hex(['#0b0709', '#170d12', '#241318', '#3a181a'][Math.min(3, Math.floor(cl(fbm(a / 420 + y / 700, y / 90, 3, 5) * 1.3 - 0.28 + y / 3200) * 5))]);
+const trench = (x, burning) => {
+  const clods = Array.from({ length: 60 }, (_, i) => {
+    const pick = (n) => random(i, n, 21) - 0.5,
+      u = unit([1, pick(1) * 2, pick(2)]),
+      v = unit(cross([pick(3), pick(4), 1], u)),
+      r = 0.08 + 0.16 * random(i, 5, 21);
+    return slab([-1.75 + pick(6) * 0.5, -2.5 + 26 * Math.pow(random(i, 7, 21), 1.6), r * 0.5], [u, v, cross(u, v)], [r, r * 0.8, r * 0.6], EARTH);
+  });
+  const homes = [[-1, 3.2], [7.6, 11.6], [16.4, 21], [26, 31], [36, 42]].flatMap(([a, b], i) => [0, 1, 2].map((k) => block(4.2 + random(i, 2, 5) * 0.4 + k * 4.3, 8.4 + k * 4.3, a, b, 0, 3.2 + random(i, 5 + k, 9) * 2.2, STONE)));
+  const front = [block(-90, -1.4, -90, 160, -9, 0, EARTH), ...clods],
+    behind = [block(1.4, 90, -90, 160, -9, 0, EARTH), block(-1.6, 1.6, 60, 160, -9, 0, EARTH), block(-3, 3, -90, 160, -9, -2.6, EARTH), ...homes],
+    view = {
+      eye: [-3.4, -5.2, 3.6],
+      at: [0.5, 8, 1],
+      fov: 60,
+      roll: 0.05,
+      stone: [0.8, 0.4, 0.022],
+      seed: 61,
+      line: 1.2,
+      ...(burning
+        ? { light: [0, 4, 1.4], reach: 7, palette: FIRE, rim: 0.2, shade: () => 0.28, sky: redSky }
+        : { sun: true, light: unit([0.72, -0.42, 1.25]), palette: DAWN, rim: 0.5, shade: (p, n) => (n[2] > 0.5 ? 0.4 : 0.3), sky: land(dawnSky, [{ at: 500, high: 90, wide: 420, colour: '#6d5f7a', scratch: '#4a4560', s: 31 }]) }),
+    };
+  hatch.onto(x, hatch.draw([...front, ...behind], view));
+  if (!burning) return;
+  const walls = [0.3, 0.44, 0.58, 0.72, 0.86, 1].map((t) => {
+    const [a, b, slope] = [340 - 36 * t, 525 + 31 * t, 1 / (1.287 - 0.754 * t)],
+      base = (q) => b + (q - a) * slope;
+    return { from: Math.round(a), base, high: (q) => 34 + (base(q) - b) * 0.42 };
+  });
+  hatch.blaze(x, walls, { s: 88, curls: 0.3, colours: FLAMES });
+  hatch.onto(x, hatch.draw(front, { ...view, sky: () => null }));
+  hatch.sparks(120, 31, [200, 80, 960, 800], 30, ['#e2521f', '#ffc685']);
+};
+const ditch = (x) => trench(x, false);
+const blazing = (x) => trench(x, true);
+const mouth = (x) => {
   const side = (sign, i) => {
     const near = 4.4 + i * 4.2,
       [a, b] = [sign * (3.3 + random(i, sign + 2, 5) * 0.7), sign * 9];
@@ -393,7 +430,7 @@ const ditch = (x) => {
       rim: 0.2,
       line: 1.2,
       shade: () => 0.28,
-      sky: (a, y) => hex(['#0b0709', '#170d12', '#241318', '#3a181a'][Math.min(3, Math.floor(cl(fbm(a / 420 + y / 700, y / 90, 3, 5) * 1.3 - 0.28 + y / 3200) * 5))]),
+      sky: redSky,
     };
   hatch.onto(x, hatch.draw([...front, ...behind], view));
   const walls = [0, 0.33, 0.66, 1].map((t) => {

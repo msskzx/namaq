@@ -610,7 +610,7 @@
    ],
    "isnad": 0,
    "start": 216.1,
-   "stop": 224.75,
+   "stop": 224.82,
    "darkInk": false,
    "veil": [
     6,
@@ -630,11 +630,11 @@
   {
    "words": [
     520,
-    528
+    522
    ],
    "isnad": 0,
-   "start": 225.72,
-   "stop": 235.3,
+   "start": 225.68,
+   "stop": 232.53,
    "darkInk": false,
    "veil": [
     6,
@@ -648,10 +648,27 @@
      "book": "wahhaj",
      "at": "٢٦/٤٥٨",
      "url": "https://shamela.ws/book/18268/11879"
-    },
+    }
+   ]
+  },
+  {
+   "words": [
+    522,
+    528
+   ],
+   "isnad": 0,
+   "start": 233.57,
+   "stop": 246.19,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ],
+   "meanings": [
     {
      "phrase": "أَفْوَاهِ السِّكَكِ",
-     "meaning": "أبواب الطرق ومداخلها",
+     "meaning": "شق الأخدود على مداخل الطريق لئلا يتمكن الناس من الهروب",
      "book": "wahhaj",
      "at": "٢٦/٤٥٨",
      "url": "https://shamela.ws/book/18268/11879"
@@ -678,8 +695,8 @@
     540
    ],
    "isnad": 0,
-   "start": 235.3,
-   "stop": 244.56,
+   "start": 247.39,
+   "stop": 256.27,
    "darkInk": false,
    "veil": [
     6,
@@ -709,8 +726,8 @@
     560
    ],
    "isnad": 0,
-   "start": 245.52,
-   "stop": 257.4,
+   "start": 257.22,
+   "stop": 269.1,
    "darkInk": false,
    "veil": [
     6,
