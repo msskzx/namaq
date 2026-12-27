@@ -8,7 +8,7 @@ import { reportError } from '@shared/errors';
 import { num } from '@shared/quran/arabicNumber';
 import { ofBook, sceneKeys, topicOf, type DrawnScene } from '@shared/scenes/drawn';
 import { HEIGHT, WIDTH } from '@shared/scenes/live/pen';
-import { scenePassage } from '@shared/scenes/drawn/words';
+import { cutAfter, scenePassage } from '@shared/scenes/drawn/words';
 import { drawnText } from '@/lib/drawnText';
 import { useLater } from '@/lib/hooks/useLater';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
@@ -32,7 +32,7 @@ const NOTE_MS = 3000;
 const OVER_BARS = 100;
 
 function sceneText(scene: DrawnScene) {
-  if (ofBook(scene)) return copyText([passagesPiece(scene.pages.map(page => scenePassage(scene, page, drawnText)), !scene.whole), { kind: 'refs', lines: refLines([sceneSources(scene)[0]]) }]);
+  if (ofBook(scene)) return copyText([passagesPiece(scene.pages.map(page => scenePassage(scene, page, drawnText)), scene.pages.map(page => cutAfter(scene, page))), { kind: 'refs', lines: refLines([sceneSources(scene)[0]]) }]);
   const topic = topicOf(scene);
   return copyText([...ayatPieces(sceneKeys(topic)), { kind: 'refs', lines: refLines(drawnSourceList(topic)) }]);
 }

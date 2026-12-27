@@ -863,7 +863,7 @@ function gift(x) {
   field(0, 720, (a, y) => {
     const u = a + y * 0.62,
       inlet = u > 420 && u < 960,
-      n = fbm(a / 130, y / 90, 5, 5) - 0.5;
+      n = fbm(a / 520, y / 15, 5, 4) - 0.5;
     return warm(stepped(cl((inlet ? 0.92 : 0.4) + n * 0.34), 6));
   });
   seed(4);
@@ -1150,12 +1150,15 @@ function planted(x) {
   const tones = EARTHS.green;
   plot(x, tones, 53);
   spots((a, y, k, i) => {
+    if (k > 1) return;
     const r = 120 * k;
     oval(a, y, r * 1.15, r * 0.36, tones.K);
     oval(a, y - r * 0.03, r, r * 0.29, tones.soil[1]);
     oval(a - r * 0.1, y - r * 0.05, r * 0.7, r * 0.17, tones.K);
     pen(a, y, a + r * 2.1, y + r * 0.36, r * 0.13, tones.K);
-    sprout(a, y + r * 0.02, 330 * k, 300 + i, [tones.K, '#3f7a36', '#d2dd74', tones.K]);
+    sprout(a, y + r * 0.36, 330 * k, 300 + i, [tones.K, '#3f7a36', '#d2dd74', tones.K]);
+    oval(a, y + r * 0.1, r * 0.4, r * 0.13, tones.soil[1]);
+    oval(a - r * 0.06, y + r * 0.07, r * 0.28, r * 0.08, tones.soil[3]);
   });
 }
 
