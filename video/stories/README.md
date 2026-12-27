@@ -43,7 +43,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `wadi` | al-Ra'd 16 and 17 | one valley in brush strokes, for the app only |
 | `fulk` | Hud 42 to 44 | oil painting |
 | `falaq` | al-An'am 95 to 99 | cyanotype sun print |
-| `rabwah` | al-Baqarah 265 and 266 | geometric shapes |
+| `rabwah` | al-Baqarah 265 and 266 | ink and watercolour |
 | `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
@@ -147,7 +147,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `wadi` follows Ibn Qutaybah: a wide and a narrow valley each fill to their own size, the foam rides above the water, and it ends on the two banks («ما رمى به الوادي إلى جنباته»). Its valley keeps one place and size on every page (owner, 2026-12-26), and only the light, the water, the foam and the fire change. It opens with ayah 16 and four places of it in al-Sa'di's words, because ﴿أَنزَلَ﴾ names no doer, and the scene stays about ayah 17 (`topic`). Its last three pages hold all that al-Sa'di says of ayah 17, a paragraph a page (`explains`). It has no film: `wadi/scene.sh` paints it (`paint.py`), makes its sound and writes the app's files. The words of its pages are in `shared/scenes/drawn/wadi.json`, and the two beds, which the painting and the moving water share, are in `shared/scenes/live/wadiRivers.json`.
 - `fulk` shows the ship, the waves and the mountains only, and nobody in or near them. The shape of the ship is imagined.
 - `falaq` draws nothing for al-An'am 98, on the creation of man: the night sky of ayah 97 stays.
-- `rabwah` draws the garden and the fire only, never the old man or his children. Its whirlwind is a column because Ibn Qutaybah describes it so («كأنه عمود»).
+- `rabwah` draws the garden and the fire only, never the old man or his children. Its whirlwind is a column because Ibn Qutaybah describes it so («كأنه عمود»). The owner chose the style on 2026-12-27: thin ink lines over dull washes, landscape only. `styles/wash.js` has the brushes and `rabwah/lib.js` the drawings. The hill's fruit comes out in two halves for «ضعفين», and no stream runs on the hill. Page 5 has five steps (owner, 2026-12-27): the wind, the storm that fills the page, the strike in black and white with only the fire in colour, the fire over the whole garden, and the storm leaving. The strike darkens over half a second and stays for more than a second, so nothing flashes. The three hill pages share one sheet, and page 5 ends on the burnt garden of page 6.
 - A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
 - `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.

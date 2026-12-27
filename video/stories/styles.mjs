@@ -32,7 +32,7 @@ export const STYLES = {
   falak: 'quill',
   fulk: 'oil',
   falaq: 'cyan',
-  rabwah: 'shapes',
+  rabwah: 'wash',
   saba: 'miniature',
   maeen: 'sand',
   mahd: 'quilt',

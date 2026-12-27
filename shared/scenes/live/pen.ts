@@ -1,5 +1,5 @@
 export type Rgb = readonly [number, number, number];
-export type Tint = 'none' | 'withered' | 'dusk';
+export type Tint = 'none' | 'withered' | 'dusk' | 'storm' | 'ink';
 export type Moment = { grown: number; length: number; clock: number; wind: number };
 export type Pen = {
   layer: (name: string, alpha?: number, dx?: number, dy?: number, tint?: Tint) => void;
@@ -73,4 +73,6 @@ const graded = (sepia: number, saturate: number, brightness: number): number[] =
 export const TINTS: Record<Exclude<Tint, 'none'>, { filter: string; matrix: number[] }> = {
   withered: { filter: 'sepia(.75) saturate(.62) brightness(.7)', matrix: graded(0.75, 0.62, 0.7) },
   dusk: { filter: 'saturate(.6) brightness(.34)', matrix: graded(0, 0.6, 0.34) },
+  storm: { filter: 'sepia(.4) saturate(.7) brightness(.46)', matrix: graded(0.4, 0.7, 0.46) },
+  ink: { filter: 'saturate(.4) brightness(.07)', matrix: graded(0, 0.4, 0.07) },
 };
