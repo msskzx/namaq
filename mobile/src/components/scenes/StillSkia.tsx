@@ -16,7 +16,11 @@ function painted({ frame, begin, length, picture }: Shot, assets: SceneAssets, s
   frame(drawnPen(canvas, sheets, assets.places[picture]), { grown: begin + length, length, clock: 0, wind: 0 });
   if (sheets[PAPER]) grainOver(canvas, sheets[PAPER]);
   surface.flush();
-  return `data:image/jpeg;base64,${surface.makeImageSnapshot().encodeToBase64(ImageFormat.JPEG, QUALITY)}`;
+  const snapshot = surface.makeImageSnapshot();
+  const encoded = snapshot.encodeToBase64(ImageFormat.JPEG, QUALITY);
+  snapshot.dispose();
+  surface.dispose();
+  return `data:image/jpeg;base64,${encoded}`;
 }
 
 export default function StillSkia({ assets, shot, page, width, height, onDrawn }: { assets: SceneAssets; shot: Shot; page: number; width: number; height: number; onDrawn: () => void }) {
