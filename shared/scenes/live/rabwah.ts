@@ -360,8 +360,8 @@ export const frames = { hill, downpour, dew, garden, whirl, after };
 export const rabwahShots = [
   ...overPages(0, hill, ['hill'], [8]),
   ...overPages(1, downpour, ['hill', 'downpour'], [9]),
-  ...overPages(2, dew, ['hill', 'downpour', 'dew'], [5]),
+  ...overPages(2, dew, ['hill', 'dew'], [5]),
   ...overPages(3, garden, ['garden'], [7]),
-  ...overPages(4, whirl, ['garden', 'whirl', 'after'], [15]),
-  ...overPages(5, after, ['after'], [7]),
+  ...overPages(4, whirl, ['garden', 'whirl'], [15]),
+  ...overPages(5, after, ['whirl', 'after'], [7]),
 ];
