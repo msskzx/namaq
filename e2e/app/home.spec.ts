@@ -932,6 +932,18 @@ test.describe('a returning user', () => {
     await expect.poll(async () => (await stored<Record<string, unknown>>(page, 'ayah-forgot'))?.['18:10']).toBeUndefined();
   });
 
+  test('no name of a section at the top of Home breaks onto a second line on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, '/');
+    const names = ['القرآن', 'الحديث', 'التراجم', 'المشاهد', 'الاختبارات', 'الأدوات'];
+    const lines = await Promise.all(names.map(name => page.getByRole('button', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
+    })));
+    expect(lines).toEqual(names.map(() => 1));
+  });
+
   test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {
     // Owner, 2026-12-04 (option ج): under the card only the row every card has, «افتح» first and «شارك» last; the card's own buttons sit at its foot.
     await page.setViewportSize({ width: 360, height: 800 });

@@ -11,7 +11,6 @@ import Preserved from '@/ui/Preserved';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import Sheet from '@/ui/Sheet';
 import SwipeCards from '@/ui/SwipeCards';
-import { sceneTitle } from '@/lib/prophets';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import AyahPlace from '@/components/quran/text/AyahPlace';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -72,7 +71,7 @@ export function explainName(scene: ToldScene) {
 export function SceneSheet({ scene, open, only, onClose, palette }: { scene: ToldScene; open: boolean; only?: 'others'; onClose: () => void; palette: Palette }) {
   const { same, other } = othersOf(scene);
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} title={sceneTitle(scene)}>
+    <Sheet open={open} onClose={onClose} palette={palette} title={placeName(scene.ayat)}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 28, gap: 18 }}>
         {only || !scene.explain.length ? null : (
           <View style={{ gap: 6 }}>

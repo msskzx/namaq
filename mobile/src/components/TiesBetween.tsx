@@ -96,7 +96,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
       {filming && <TiesVideo picked={picked.filter(slug => !apart.includes(slug))} options={options} onClose={() => setFilming(false)} palette={palette} />}
       <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
-          <Group title="اعرض" palette={palette}>
+          <Group palette={palette}>
             {SHOWN.map(group => (
               <Chip check key={group.label} label={group.label} tint={kindColor(palette, group.kinds[0])} on={on.includes(group.label)} palette={palette}
                 onPress={() => { setOn(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label]); setLit([]); }} />
