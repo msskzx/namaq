@@ -15,7 +15,7 @@ export default function PersonPickerSheet({ open, onClose, picked, onPick, palet
   const more = useMoreOnScroll(found.length, `${open}|${query}`);
   const pick = (slug: string) => { onPick(slug); onClose(); setQuery(''); };
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} tall>
+    <Sheet open={open} onClose={onClose} palette={palette} tall title="اختر من التراجم">
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <SearchField palette={palette} label="ابحث في التراجم" placeholder="ابحث باسم أو كنية أو لقب" value={query} onChangeText={setQuery} />
       </View>

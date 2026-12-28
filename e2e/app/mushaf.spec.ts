@@ -267,7 +267,8 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await open(page, '/read');
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: 'تفسير السعدي' }).click();
-  await expect(page.getByRole('heading', { name: `${S(1)} ١–٧` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${S(1)} ٢`, exact: true })).toBeVisible();
+  await expect(page.getByText('الآيات ١–٧', { exact: true })).toBeVisible();
   await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();

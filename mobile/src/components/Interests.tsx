@@ -1,11 +1,10 @@
 import RowScroll from '@/ui/RowScroll';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Check, CheckCheck, Pencil, RotateCcw, Shuffle, Sparkles } from 'lucide-react-native';
+import { CheckCheck, Pencil, RotateCcw, Shuffle, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
-import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import Toggle from '@/ui/Toggle';
 import Sheet from '@/ui/Sheet';
@@ -66,12 +65,8 @@ export function InterestsSheet({ open, onClose, palette }: { open: boolean; onCl
   if (open && before === null) setBefore(JSON.stringify(pickedItems.read()));
   const close = () => { onClose(); if (JSON.stringify(pickedItems.read()) !== before) newVisit(); setBefore(null); };
   return (
-    <Sheet open={open} onClose={close} palette={palette}>
+    <Sheet open={open} onClose={close} palette={palette} title="اهتماماتي">
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>اهتماماتي</Text>
-          <Button variant="primary" Icon={Check} label="تم" onPress={close} />
-        </View>
         <InterestPicker palette={palette} />
         <SurpriseToggle palette={palette} />
       </ScrollView>

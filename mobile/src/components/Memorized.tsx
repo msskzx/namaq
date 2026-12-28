@@ -154,15 +154,8 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
           <Text style={{ color: palette.onAccent, fontSize: 16 }}>اختر</Text>
         </Tap>
       </Card>
-      <Sheet open={picking} onClose={() => { setPicking(false); setMemorizedAsked(); }} palette={palette}>
+      <Sheet open={picking} onClose={() => { setPicking(false); setMemorizedAsked(); }} palette={palette} title="ما أحفظه">
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>ما أحفظه</Text>
-            <Tap onPress={() => { setPicking(false); setMemorizedAsked(); }} accessibilityRole="button" accessibilityLabel="تم"
-              style={{ paddingHorizontal: 16, minHeight: 38, justifyContent: 'center', borderRadius: 10, ...fillStyle(palette, true) }}>
-              <Text style={{ color: palette.onAccent, fontSize: 16 }}>تم</Text>
-            </Tap>
-          </View>
           <MemorizedPicker palette={palette} />
         </ScrollView>
       </Sheet>

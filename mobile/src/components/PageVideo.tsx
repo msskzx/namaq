@@ -31,14 +31,12 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
   const summary = !lengths.length ? '' : lengths.length > 1 ? `الأجزاء ${num(lengths.length)} · ${clock(total)}` : clock(total);
   return (
     <>
-      <Sheet open={open} onClose={onClose} palette={palette}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 4 }}>
-          <Text style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600' }}>مشاركة الصفحة كفيديو</Text>
+      <Sheet open={open} onClose={onClose} palette={palette} title="مشاركة الصفحة كفيديو" end={<>
           <Pressable onPress={nextSpeed} accessibilityRole="button" accessibilityLabel={`السرعة ${speed}×`} style={{ minWidth: 44, padding: 8, alignItems: 'center' }}>
             <Text style={{ color: palette.muted, fontSize: 15 }}>{speed}×</Text>
           </Pressable>
           <IconButton name="الكل" label={all ? 'إلغاء تحديد الكل' : 'تحديد الكل'} onPress={() => setOff(all ? cards.map(card => card.id) : [])} Icon={CheckCheck} on={all} tone="ink" />
-        </View>
+      </>}>
         <FlatList data={plans} keyExtractor={({ card }) => card.id} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 4 }}
           renderItem={({ item: { card }, index }) => {
             const on = !off.includes(card.id);

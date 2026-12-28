@@ -5,6 +5,7 @@ import land from '@shared/data/battles/land.json';
 import { coastFrame, homeView, projector, worldOf, type Box, type LonLat, type MapSize, type MapView, type MapWorld } from '@shared/battles/map';
 import { tileRect, tilesToDraw } from '@shared/battles/reliefTiles';
 import { RELIEF_TILE_FILES } from './reliefTileFiles';
+import TapLayer from '@/ui/TapLayer';
 import type { Palette } from '@/lib/theme';
 import MapMarks, { placeMarks, useNearCities, type MapPlace } from './MapMarks';
 
@@ -38,8 +39,8 @@ export function MapFrame({ places, children }: { places: readonly MapPlace[]; ch
   return <View accessibilityRole="image" accessibilityLabel={mapLabel(places)} style={{ width: '100%' }}>{children}</View>;
 }
 
-export default function BattleMap({ places: given, palette, box: fixed, squeeze, frame, onPin, aspect = MAP_ASPECT }: {
-  places: readonly MapPlace[]; palette: Palette; box?: Box; squeeze?: number; frame?: readonly LonLat[]; onPin?: (names: string[]) => void; aspect?: number;
+export default function BattleMap({ places: given, palette, box: fixed, squeeze, frame, onPin, open, aspect = MAP_ASPECT }: {
+  places: readonly MapPlace[]; palette: Palette; box?: Box; squeeze?: number; frame?: readonly LonLat[]; onPin?: (names: string[]) => void; open?: { onPress: () => void; label: string }; aspect?: number;
 }) {
   const [width, setWidth] = useState(0);
   const key = given.map(place => `${place.name}@${place.at.join(',')}@${place.look ?? ''}`).join('|');
@@ -65,6 +66,7 @@ export default function BattleMap({ places: given, palette, box: fixed, squeeze,
             <View style={{ position: 'absolute', left: still.x, top: still.y, width: drawing.world.width, height: drawing.world.height }}>
               <Relief world={drawing.world} view={still} size={{ width, height: drawing.height }} palette={palette} />
             </View>
+            {open && <TapLayer label={open.label} onPress={open.onPress} />}
             <MapMarks marks={drawing.marks} camera={camera} palette={palette} onPin={onPin} places={places} />
           </View>
         )}

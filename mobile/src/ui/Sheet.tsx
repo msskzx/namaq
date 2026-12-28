@@ -33,14 +33,16 @@ export function FullScreen({ open, onClose, title, end, loses = null, onDismiss,
   return <Presented open={open} onClose={onClose} title={title} task={{ end, loses }} onDismiss={onDismiss} palette={palette}>{children}</Presented>;
 }
 
-export default function Sheet({ open, onClose, palette, tall, title, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
-  title?: string; onDismiss?: () => void; children: React.ReactNode }) {
-  return <Presented open={open} onClose={onClose} palette={palette} tall={tall} title={title} onDismiss={onDismiss}>{children}</Presented>;
+export default function Sheet({ open, onClose, palette, tall, title, lead, end, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
+  title: string | undefined; lead?: React.ReactNode; end?: React.ReactNode; onDismiss?: () => void; children: React.ReactNode }) {
+  return <Presented open={open} onClose={onClose} palette={palette} tall={tall} title={title} lead={lead} end={end} onDismiss={onDismiss}>{children}</Presented>;
 }
 
-function Presented({ open, onClose, palette, tall, task, title, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
-  task?: Task; title?: string; onDismiss?: () => void; children: React.ReactNode }) {
+function Presented({ open, onClose, palette, tall, task, title: named, lead, end, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
+  task?: Task; title?: string; lead?: React.ReactNode; end?: React.ReactNode; onDismiss?: () => void; children: React.ReactNode }) {
   const full = !!task;
+  const [title, setTitle] = useState(named);
+  if (named && named !== title) setTitle(named);
   const leaving = useLeave(onClose, task?.loses ?? null);
   const insets = useSafeAreaInsets();
   const { height: screen } = useWindowDimensions();
@@ -76,7 +78,9 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: palette.rule }} />
         </View>
         {title && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
+          {lead}
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8, textAlign: 'right' }} numberOfLines={1}>{title}</Text>
+          {end}
           <StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" />
         </View>}
       </View>
@@ -96,7 +100,7 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
       <BarOnPicture.Provider value={false}>
       <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>
         {!full && <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }, dim]}>
-          <Pressable accessibilityLabel="إغلاق" onPress={onClose} style={{ flex: 1 }} />
+          <Pressable accessible={!title} accessibilityLabel={title ? undefined : 'إغلاق'} onPress={onClose} style={{ flex: 1 }} />
         </Animated.View>}
         {!full && <View pointerEvents="none" style={{ flex: 1 }} />}
         <Animated.View style={[{ direction: 'rtl', ...size, backgroundColor: palette.paper, ...edge, paddingBottom: (keyboard ? 0 : insets.bottom) + 8 }, moved]}>

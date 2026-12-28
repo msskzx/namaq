@@ -29,10 +29,10 @@ const UNITS: { value: FilterUnit; label: string }[] = [
 const CATEGORIES: Record<string, string> = { mutashabeh: 'في كتب المتشابهات', pondering: 'تدبّر', tanasub: 'في كتب تناسب السور', words: 'أشجار الكلمات' };
 const SORT_LABELS = ['ترتيب المصحف', 'الأقرب', 'الأكثر مواضع', 'الأقل اختلافًا'];
 
-export function Group({ title, children, palette }: { title: string; children: React.ReactNode; palette: Palette }) {
+export function Group({ title, children, palette }: { title?: string; children: React.ReactNode; palette: Palette }) {
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>{title}</Text>
+      {title && <Text style={{ color: palette.muted, fontSize: 14 }}>{title}</Text>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 8 }}>{children}</View>
     </View>
   );

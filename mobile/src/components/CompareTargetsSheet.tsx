@@ -8,9 +8,8 @@ import Sheet from '@/ui/Sheet';
 
 export default function CompareTargetsSheet({ targets, onPick, onClose, palette }: { targets: CompareTarget[] | null; onPick: (target: CompareTarget) => void; onClose: () => void; palette: Palette }) {
   return (
-    <Sheet open={!!targets} onClose={onClose} palette={palette}>
+    <Sheet open={!!targets} onClose={onClose} palette={palette} title="افتح في المقارنة">
       {targets && <View style={{ paddingHorizontal: 16, paddingBottom: 20, gap: 8 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right', marginBottom: 4 }}>افتح في المقارنة</Text>
         {targets.map(target => {
           const label = target.lead === target.other ? `${surahName(target.lead)} مع نفسها` : `${surahName(target.lead)} مع ${surahName(target.other)}`;
           const ayat = `${num(target.ayat[0])} · ${num(target.ayat[1])}`;

@@ -18,7 +18,7 @@ test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
+import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, stored, swipePager, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -101,16 +101,14 @@ test('the quizzes search finds questions by their words, narrows them by kind, a
   await expect(page.getByRole('button', { name: /شارك/ }).first()).toBeVisible();
 });
 
-// Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
-test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
+// Owner, 2026-12-28: each science is a wide card with its picture, one to a row, all of one size.
+test('the quizzes tab gives each science a card as wide as the page', async ({ page }) => {
   await open(page, '/quizzes');
-  const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];
-  await expect(page.getByRole('link', { name: new RegExp(`^${sciences[0]}`) })).toBeVisible();
-  const boxes = await Promise.all(sciences.map(name => page.getByRole('link', { name: new RegExp(`^${name}`) }).boundingBox()));
-  const rows = new Map<number, number[]>();
-  for (const box of boxes) rows.set(Math.round(box!.y), [...(rows.get(Math.round(box!.y)) ?? []), Math.round(box!.height)]);
-  expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
-  for (const heights of rows.values()) expect(new Set(heights).size).toBe(1);
+  const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'].map(name => page.getByRole('link', { name: new RegExp(`^${name}`) }));
+  await expect(sciences[0]).toBeVisible();
+  const boxes = await Promise.all(sciences.map(science => science.boundingBox()));
+  for (const box of boxes) expect(box!.width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
+  expect(new Set(boxes.map(box => Math.round(box!.height))).size).toBe(1);
 });
 
 // Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
@@ -152,7 +150,7 @@ test('the solo setup shows every kind in the full science tree, open at first, e
   await open(page, '/quiz/solo');
   const science = page.getByRole('button', { name: 'علوم القرآن', exact: true });
   await expect(science).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('المتشابه اللفظي', { exact: true })).toBeVisible();
+  await expect(page.getByText('المتشابه اللفظي', { exact: true }).first()).toBeVisible();
   const kind = page.getByRole('checkbox', { name: 'قارن الموضعين', exact: true });
   await kind.click();
   await expect(kind).toBeChecked();

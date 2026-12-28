@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { CALIPHS } from '@shared/quiz/groups';
 import { personArt } from './personArt';
-import { allPeople, findPerson, inDispute } from './tarajim';
+import { allPeople, findPerson, inDispute, PROPHET } from './tarajim';
 
 const artOf = (slug: string) => personArt(findPerson(slug)!);
 
@@ -11,6 +11,10 @@ it('gives a person in several groups the picture of the first one (owner, 2026-1
     && ['the-ten-promised-paradise', 'al-sabiqoon'].every(group => titles.some(({ title }) => title === group)));
   expect(tenAndEarly.length).toBeGreaterThan(0);
   expect(new Set(tenAndEarly.map(personArt))).toEqual(new Set(['the_ten']));
+});
+
+it('gives the Prophet ﷺ the picture made for him (owner, 2026-12-28)', () => {
+  expect(personArt(findPerson(PROPHET)!)).toBe('prophet');
 });
 
 it('keeps the star for a person whose place in the group is disputed', () => {

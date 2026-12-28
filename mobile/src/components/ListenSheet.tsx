@@ -130,16 +130,12 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
   const allKeys = useMemo(() => (view === 'reciters' ? ayatOf(ALL, ayahCounts) : []), [view]);
 
   return (
-    <Sheet open={open} onClose={close} palette={palette}>
+    <Sheet open={open} onClose={close} palette={palette} title={view === 'repeat' ? 'الاستماع' : 'القارئ'}
+      lead={view === 'repeat' ? undefined : <StandardButton kind="back" label="عد إلى الاستماع" tone="ink" onPress={() => setView('repeat')} />}
+      end={view === 'repeat' && range ? <IconButton name="استمع" Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round /> : undefined}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 14 }}>
         {view === 'repeat' ? (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>الاستماع</Text>
-              {range && (
-                <IconButton name="استمع" Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
-              )}
-            </View>
             {range && <RangePicker range={range} onPick={setPicked} palette={palette} />}
             <Group title="كرّر كل آية" palette={palette}>
               {EACH_AYAH.map(n => <Chip check key={n} label={timesLabel(n)} on={plan.eachAyah === n} onPress={() => change({ eachAyah: n })} palette={palette} />)}
@@ -165,10 +161,6 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
           </>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginStart: -8 }}>
-              <StandardButton kind="back" label="عد إلى الاستماع" tone="ink" onPress={() => setView('repeat')} />
-              <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>القارئ</Text>
-            </View>
             {RECITERS.map(item => {
               const chosen = item.id === reciter;
               const held = bytesOf(item.id);

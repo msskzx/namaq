@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Gem } from 'lucide-react-native';
-import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
@@ -25,10 +24,9 @@ export default function TermChips({ names, palette }: { names: string[]; palette
           <Chip key={name} small label={`تعريف ${plainName(name)}`} on={false} palette={palette} onPress={() => setOpen(name)} />
         ))}
       </View>
-      <Sheet open={!!open} onClose={() => setOpen(null)} palette={palette}>
+      <Sheet open={!!open} onClose={() => setOpen(null)} palette={palette} title={term && plainName(term.name)}>
         {term && (
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{plainName(term.name)}</Text>
             <NoShare.Provider value><TermQuotes term={term} palette={palette} /></NoShare.Provider>
             <View style={{ alignItems: 'flex-start' }}>
               <Button Icon={Gem} label="أمثلته في مصطلحات البلاغة" onPress={() => { setOpen(null); goTo({ pathname: '/term', params: { name: term.name } }); }} />

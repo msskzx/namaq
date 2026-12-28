@@ -1,5 +1,5 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useDrawingWidth } from '@/ui/column';
 import { BookOpen, CalendarDays, MapPin } from 'lucide-react-native';
 import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
@@ -14,15 +14,8 @@ import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import SectionBar from '@/ui/SectionBar';
 import Button from '@/ui/Button';
-import BattleMap from '@/components/battles/BattleMap';
-import { mapCities } from '@/components/battles/MapMarks';
-import { openBookPage, goTo, openBattle, openPlace } from '@/lib/ways';
+import { openBookPage, goTo, openBattle } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
-import { placeSources } from '@shared/drawingCards';
-import type { AppBattle } from '@shared/battles/battle';
-import { leadName, type LonLat } from '@shared/battles/map';
-import { placeOf, placeTies } from '@shared/history';
-import { HER_PLACES, PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
@@ -34,7 +27,6 @@ import { battleOf } from '@/lib/battles';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import LifeTimeline from '@/components/LifeTimeline';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import Tabs from '@/ui/Tabs';
 import type { FactCell } from '@/ui/FactCells';
 import FactPairs, { type PairedFact } from '@/ui/FactPairs';
 import TitleCells from '@/ui/TitleCells';
@@ -49,9 +41,10 @@ import Reference from '@/ui/Reference';
 import { bookState, useBooks } from '@/lib/books';
 import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon/mukhtar';
 import { traitWords } from '@shared/tarajimTraits';
-import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
-import { citeSource, type QuizSource } from '@shared/quiz/sources';
+import type { DrawingOrText } from '@shared/drawingText';
+import DrawingSwap from '@/ui/DrawingSwap';
+import { lifeSources } from '@shared/events/lifeTimeline';
+import { type QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieGroups, tieName, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
@@ -63,6 +56,7 @@ import { AyatCards, itemSources, personAyat } from '@/components/tarajim/PersonA
 import SectionHead from '@/components/SectionHead';
 import PictureTitle from '@/ui/SectionHead';
 import type { HeadArt } from '@/ui/headArt';
+import PersonPlaces, { personPlaces, personPlacesSources, pinsOf } from '@/components/tarajim/PersonPlaces';
 import NameChips from '@/components/tarajim/NameChips';
 
 const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
@@ -372,9 +366,10 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
   const life = [...battles, ...person.absentFrom];
-  const fought = mapBattles(person, lifeItems);
-  const lived = placesOfPerson(placeTies(), person.slug);
+  const places = personPlaces(person, lifeItems);
   const [placeKind, setPlaceKind] = useState('all');
+  const mapped = pinsOf(places).length > 0;
+  const openMap = () => goTo({ pathname: '/person-map', params: { slug: person.slug, show: placeKind } });
   const ayahItems = personAyat(person);
   const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
   const openVirtues = () => goTo({ pathname: '/virtues', params: { slug: person.slug } });
@@ -389,7 +384,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     person.virtues.length > 0 && (f ? 'مناقبها' : 'مناقبه'),
     person.appearance.length > 0 && (f ? 'صفتها' : 'صفته'),
     hasLife && (f ? 'حياتها' : 'حياته'),
-    (fought.length > 0 || lived.length > 0) && (f ? 'أماكنها' : 'أماكنه'),
+    (places.fought.length > 0 || places.lived.length > 0) && (f ? 'أماكنها' : 'أماكنه'),
     tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
     ayahItems.items.length > 0 && ayahItems.title,
     hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
@@ -422,16 +417,17 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
 
-    {(fought.length > 0 || lived.length > 0) && (
+    {(places.fought.length > 0 || places.lived.length > 0) && (
       <Part head={head} big={!!jump} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot}
-        source={[...lived.flatMap(({ rows }) => rows.flatMap(row => row.refs.map(citeSource))), ...placesSources(fought, person, lifeItems)]}>
-        <Places fought={fought} lived={lived} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} />
+        source={personPlacesSources(places, person, lifeItems)}
+        lead={linked && mapped && <OpenButton label={f ? 'افتح خريطة أماكنها' : 'افتح خريطة أماكنه'} onPress={openMap} />}>
+        <PersonPlaces places={places} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} onMap={openMap} />
       </Part>
     )}
 
     {tieList.length > 0 && (
       <Part head={head} big={!!jump} picture={PICTURES.ties} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined ? undefined : 'opened'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
-        above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} fill />}
+        row={<DrawingSwap value={tiesView} onChange={setTiesView} />}
         lead={linked && <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />}>
         {tiesView === 'drawing'
           ? <TiesRing slug={person.slug} width={width - 2 * PAGE_GUTTER} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
@@ -468,86 +464,6 @@ function heroSources(person: AppPerson) {
     ...person.titles, ...person.islamAge, ...person.died.year, ...person.died.month, ...person.died.place, ...person.died.age];
   return sourcesOf([entry, ...factSources(facts, true)]);
 }
-
-type Lived = ReturnType<typeof placesOfPerson>;
-
-function Places({ fought, lived, f, linked: asked, picked, onPick, palette }: { fought: AppBattle[]; lived: Lived; f: boolean; linked: boolean; picked: string; onPick: (kind: string) => void; palette: Palette }) {
-  const linked = useLinked(asked);
-  const kinds = [
-    { key: 'all', label: 'الكل' },
-    ...lived.map(({ kind }) => ({ key: kind as string, label: (f ? HER_PLACES : PERSON_AT)[kind] })),
-    ...(fought.length > 0 ? [{ key: 'battles', label: 'الغزوات والمعارك' }] : []),
-  ];
-  const told = lived.find(({ kind }) => kind === picked);
-  const all = pinsOf(fought, lived);
-  const battles = told ? [] : fought;
-  const shown = told ? [told] : picked === 'battles' ? [] : lived;
-  const names = [...new Set(shown.flatMap(({ rows }) => rows.map(({ place }) => placeOf(place)!.name)))];
-  const doubted = new Set(told && !told.disputed ? told.rows.filter(row => row.disputed).map(row => placeOf(row.place)!.name) : []);
-  const open = (pin: string[]) => {
-    const pinned = leadName(pin, mapCities());
-    const battle = !names.includes(pinned) && battles.find(each => each.place!.name === pinned);
-    if (battle) openBattle(battle.slug); else openPlace(pinned);
-  };
-  const row = { gap: 8, paddingVertical: 10, paddingHorizontal: PAGE_GUTTER, alignItems: 'center' } as const;
-  const chips = <>
-    {told?.disputed && <Chip role="text" label="على خلاف" on={false} small solid muted palette={palette} />}
-    {names.map(name => (
-      <Chip key={name} solid label={doubted.has(name) ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} />
-    ))}
-    {battles.map(battle => <Chip key={battle.slug} solid label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
-  </>;
-  const map = all.length > 0 && <BattleMap places={pinsOf(battles, shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={linked ? open : undefined} />;
-  if (!linked) return (
-    <View>
-      {map}
-      <View style={{ ...row, flexDirection: 'row', flexWrap: 'wrap' }}>
-        {picked !== 'all' && <Text style={muted(palette)}>{kinds.find(({ key }) => key === picked)?.label}</Text>}
-        {chips}
-      </View>
-    </View>
-  );
-  return (
-    <View>
-      {map}
-      {lived.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="ما يظهر من الأماكن" contentContainerStyle={row}
-          style={all.length > 0 && { position: 'absolute', top: 0, left: 0, right: 0 }}>
-          {kinds.map(({ key, label }) => <Chip key={key} solid role="radio" label={label} on={key === picked} small palette={palette} onPress={() => onPick(key)} />)}
-        </ScrollView>
-      )}
-      <ScrollView key={picked} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={row} style={all.length > 0 && { position: 'absolute', bottom: 0, left: 0, right: 0 }}>
-        {chips}
-      </ScrollView>
-    </View>
-  );
-}
-
-const ROOM_FOR_ROWS = 0.3;
-const LEAST_ROOM = 3;
-
-function roomAround(points: LonLat[]): LonLat[] {
-  const lats = points.map(([, lat]) => lat);
-  const [south, north] = [Math.min(...lats), Math.max(...lats)];
-  const room = Math.max(LEAST_ROOM, (north - south) * ROOM_FOR_ROWS);
-  return [...points, [points[0][0], north + room], [points[0][0], south - room]];
-}
-
-function pinsOf(fought: AppBattle[], lived: Lived) {
-  const all = [...fought.map(battle => battle.place!), ...lived.flatMap(({ rows }) => rows.map(row => placeOf(row.place)!))];
-  return [...new Map(all.flatMap(({ name, at }) => (at ? [[name, { name, at }] as const] : []))).values()];
-}
-
-function mapBattles(person: AppPerson, life: LifeItem[]) {
-  const slugs = [...person.battles.map(link => link.slug), ...life.flatMap(item => (item.open?.to === 'battle' ? [item.open.slug] : []))];
-  return [...new Set(slugs)].flatMap(slug => battleOf(slug) ?? []).filter(battle => battle.place)
-    .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity));
-}
-const placesSources = (places: AppBattle[], person: AppPerson, life: LifeItem[]): QuizSource[] => [
-  ...factSources(person.battles.filter(link => places.some(battle => battle.slug === link.slug)), true),
-  ...lifeSources(life.filter(item => places.some(battle => battle.slug === item.open?.slug))),
-  ...placeSources(places),
-];
 
 function uniq(links: PersonLink[]) {
   return links.filter((link, i) => links.findIndex(other => other.slug === link.slug) === i);

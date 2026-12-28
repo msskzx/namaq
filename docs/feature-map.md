@@ -129,11 +129,11 @@ flowchart TB
   s36["مدونتي"]
   s37["المكتبة"]
   s38["الكتاب"]
-  s66["الإعدادات"]
-  s67["عن نمق"]
-  s68["سياسة الخصوصية"]
-  s69["المصادر والتراخيص"]
-  s70["زمن الفتح"]
+  s67["الإعدادات"]
+  s68["عن نمق"]
+  s69["سياسة الخصوصية"]
+  s70["المصادر والتراخيص"]
+  s71["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "الأدوات" --> s33
@@ -148,11 +148,11 @@ flowchart TB
   s33 -- "المكتبة" --> s37
   s37 -- "‹اسم الكتاب›" --> s38
   s31 -- "افتح تفسير السعدي" --> s38
-  s31 -- "الإعدادات" --> s66
-  s66 -- "عن نمق" --> s67
-  s66 -- "سياسة الخصوصية" --> s68
-  s66 -- "المصادر والتراخيص" --> s69
-  s66 -- "زمن الفتح" --> s70
+  s31 -- "الإعدادات" --> s67
+  s67 -- "عن نمق" --> s68
+  s67 -- "سياسة الخصوصية" --> s69
+  s67 -- "المصادر والتراخيص" --> s70
+  s67 -- "زمن الفتح" --> s71
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -174,7 +174,8 @@ flowchart TB
   s50["الغزوات والمعارك"]
   s51["النسب"]
   s52["شبكة الصلات"]
-  s53["حياتهم معًا"]
+  s53["خريطة أماكنه"]
+  s54["حياتهم معًا"]
   bars39{{"شريط التبويب: التراجم"}} --> s39
   s39 -- "كل التراجم" --> s40
   s39 -- "‹اسم المجموعة›" --> s40
@@ -199,8 +200,9 @@ flowchart TB
   s49 -- "‹الخريطة أعلى الصفحة›" --> s50
   s39 -- "النسب" --> s51
   s39 -- "شبكة الصلات" --> s52
-  s39 -- "حياتهم معًا" --> s53
-  s41 -- "افتح حياته" --> s53
+  s41 -- "افتح خريطة أماكنه" --> s53
+  s39 -- "حياتهم معًا" --> s54
+  s41 -- "افتح حياته" --> s54
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -208,22 +210,22 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s54["المشاهد"]
-  s55["المشهد"]
-  s56["لعبة الأطفال"]
-  bars54{{"شريط التبويب: المشاهد"}} --> s54
-  s54 -- "‹غلاف المشهد›" --> s55
+  s55["المشاهد"]
+  s56["المشهد"]
+  s57["لعبة الأطفال"]
+  bars55{{"شريط التبويب: المشاهد"}} --> s55
+  s55 -- "‹غلاف المشهد›" --> s56
   s5(["صفحة الآية"])
   class s5 elsewhere
-  s5 -- "‹غلاف المشهد›" --> s55
+  s5 -- "‹غلاف المشهد›" --> s56
   s25(["حديث الصحيح"])
   class s25 elsewhere
-  s25 -- "‹غلاف المشهد›" --> s55
+  s25 -- "‹غلاف المشهد›" --> s56
   s9(["قصة النبي"])
   class s9 elsewhere
-  s9 -- "شاهد القصة" --> s55
-  s9 -- "‹مشهد من القصة›" --> s55
-  s54 -- "‹غلاف اللعبة›" --> s56
+  s9 -- "شاهد القصة" --> s56
+  s9 -- "‹مشهد من القصة›" --> s56
+  s55 -- "‹غلاف اللعبة›" --> s57
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -231,27 +233,27 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s57["الاختبارات"]
-  s58["العلم"]
-  s59["عادت إليك"]
-  s60["سؤال من البحث"]
-  s61["جواب السؤال"]
-  s62["اختبار فردي"]
-  s63["الاختبار"]
-  s64["اختبار جماعي"]
-  s65["غرفة الاختبار الجماعي"]
+  s58["الاختبارات"]
+  s59["العلم"]
+  s60["عادت إليك"]
+  s61["سؤال من البحث"]
+  s62["جواب السؤال"]
+  s63["اختبار فردي"]
+  s64["الاختبار"]
+  s65["اختبار جماعي"]
+  s66["غرفة الاختبار الجماعي"]
   s31(["الرئيسية"])
   class s31 elsewhere
-  s31 -- "الاختبارات" --> s57
-  s57 -- "‹اسم العلم›" --> s58
-  s57 -- "عادت إليك" --> s59
-  s57 -- "ابحث في الاختبارات ← ‹سؤال›" --> s60
-  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s61
-  s57 -- "اختبار فردي" --> s62
-  s62 -- "ابدأ الاختبار" --> s63
-  s57 -- "اختبار جماعي" --> s64
-  s64 -- "ابدأ" --> s65
-  s64 -- "انضم" --> s65
+  s31 -- "الاختبارات" --> s58
+  s58 -- "‹اسم العلم›" --> s59
+  s58 -- "عادت إليك" --> s60
+  s58 -- "ابحث في الاختبارات ← ‹سؤال›" --> s61
+  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s62
+  s58 -- "اختبار فردي" --> s63
+  s63 -- "ابدأ الاختبار" --> s64
+  s58 -- "اختبار جماعي" --> s65
+  s65 -- "ابدأ" --> s66
+  s65 -- "انضم" --> s66
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -259,8 +261,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s71["صفحة غير موجودة"]
-  s72["مقاسات الأشجار"]
+  s72["صفحة غير موجودة"]
+  s73["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -321,6 +323,7 @@ flowchart TB
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
+| [خريطة أماكنه](feature-map/person-map.md) | `/person-map?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-map.tsx` |
 | [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
@@ -382,7 +385,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
 | `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:317](../mobile/src/components/CompareCard.tsx#L317) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
-| `ListenSheet` |  | sheet `AskSheet` | [components/ListenSheet.tsx:211](../mobile/src/components/ListenSheet.tsx#L211) |
+| `ListenSheet` |  | sheet `AskSheet` | [components/ListenSheet.tsx:203](../mobile/src/components/ListenSheet.tsx#L203) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:335](../mobile/src/components/TreePager.tsx#L335) |

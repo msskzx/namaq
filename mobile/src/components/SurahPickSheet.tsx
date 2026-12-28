@@ -17,7 +17,7 @@ export default function SurahPickSheet({ open, counts, picked, onPick, onClose, 
   const surahs = (counts ?? []).map((count, at) => ({ surah: at + 1, count }));
   const row = picked ? Math.floor((picked - 1) / COLUMNS) : 0;
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} tall>
+    <Sheet open={open} onClose={onClose} palette={palette} tall title="اختر السورة">
       {counts ? <FlatList data={surahs} numColumns={COLUMNS} keyExtractor={each => String(each.surah)} initialNumToRender={15}
         getItemLayout={(_, at) => ({ length: CELL + 6, offset: (CELL + 6) * at, index: at })}
         initialScrollIndex={Math.max(0, row - 2)} onScrollToIndexFailed={() => {}}

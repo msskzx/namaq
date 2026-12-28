@@ -184,7 +184,7 @@ export async function onScreen(page: Page, target: Locator): Promise<number[]> {
 /** From home, through the tools page. */
 export async function openTool(page: Page, name: 'مدونتي' | 'المكتبة' | 'الأذكار' | 'القبلة والصلاة') {
   await page.getByRole('button', { name: 'الأدوات', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+  await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
 }
 
 /** The tab bar at the bottom (mobile/src/ui/TabBar.tsx). */
@@ -257,7 +257,7 @@ export async function tapOutside(page: Page) {
   const modals = page.locator('[aria-modal]');
   const open = await modals.count();
   // Above every sheet and menu: the screen's top bar, under the shade.
-  await modals.last().getByLabel(/^(إغلاق|أغلق)$/).first().click({ position: { x: page.viewportSize()!.width / 2, y: 40 } });
+  await page.mouse.click(page.viewportSize()!.width / 2, 40);
   await expect(modals).toHaveCount(open - 1);
 }
 

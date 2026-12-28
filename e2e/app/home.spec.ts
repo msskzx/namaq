@@ -317,7 +317,7 @@ test.describe('a new user', () => {
     await expect(page).toHaveURL(/\/books$/);
     for (const [name, url] of [['الأذكار', /\/utilities$/], ['مدونتي', /\/library$/], ['القبلة والصلاة', /\/utilities$/]] as const) {
       await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
-      await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+      await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
     }
     await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
@@ -930,6 +930,18 @@ test.describe('a returning user', () => {
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
     await expect.poll(async () => (await stored<Record<string, unknown>>(page, 'ayah-forgot'))?.['18:10']).toBeUndefined();
+  });
+
+  test('no name of a section at the top of Home breaks onto a second line on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, '/');
+    const names = ['القرآن', 'الحديث', 'التراجم', 'المشاهد', 'الاختبارات', 'الأدوات'];
+    const lines = await Promise.all(names.map(name => page.getByRole('button', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
+    })));
+    expect(lines).toEqual(names.map(() => 1));
   });
 
   test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {

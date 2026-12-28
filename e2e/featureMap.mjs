@@ -60,6 +60,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك'], ['الغزوة', '‹خريطة سنة الغزوة›'], ['صفحة الموضع', '‹الخريطة أعلى الصفحة›']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
+  { file: `${IN_EVERY_TAB}/person-map`, name: 'خريطة أماكنه', section: 'التراجم', from: [['الترجمة', 'افتح خريطة أماكنه']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم معًا', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },

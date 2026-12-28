@@ -84,7 +84,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
   const go = (jump: Jump) => { onJump(jump); onClose(); };
   const button = { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: palette.rule, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 } as const;
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} tall>
+    <Sheet open={open} onClose={onClose} palette={palette} tall title={recite ? 'اختر ما تسمّعه' : 'الفهرس'}>
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         {recite && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>اختر سورة أو جزءًا أو آية. تُخفى الآيات في مواضعها من الصفحة، وتُظهر كل لمسة الآية التالية.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { NotebookPen, Send, Trash2 } from 'lucide-react-native';
+import { Send, Trash2 } from 'lucide-react-native';
 import { shareAyah } from './AyahShare';
 import { readAyahNotes, writeAyahNote } from '@shared/ayahNotes';
 import { num } from '@shared/quran/arabicNumber';
 import Sheet from '@/ui/Sheet';
-import { Text } from '@/ui/Text';
 import { ayahText } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
@@ -44,18 +43,15 @@ export default function NoteSheet({ ayah, onClose, palette }: { ayah: string | n
     if (now) flush();
   };
   return (
-    <Sheet open={!!ayah} onClose={onClose} palette={palette} tall>
-      <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <NotebookPen size={18} color={palette.ink} />
-          <Text style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'right' }}>{surahName(surah)} {num(number)}</Text>
+    <Sheet open={!!ayah} onClose={onClose} palette={palette} tall title={shown ? `تأملك في ${surahName(surah)} ${num(number)}` : undefined} end={<>
           {!!text.trim() && (
             <IconButton name="احذف" Icon={Trash2} label="احذف التأمل" onPress={() => { edit('', true); onClose(); }} />
           )}
           {!!text.trim() && shown && (
             <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => { flush(); onClose(); shareAyah(shown, palette, text.trim(), true); }} />
           )}
-        </View>
+    </>}>
+      <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
         {shown && <AyahFlow lines={2} color={palette.muted} menu={false}><AyahWords>{ayahText(shown)}</AyahWords></AyahFlow>}
         <Field value={text} onChangeText={edit} multiline autoFocus={!!shown && !readAyahNotes()[shown]} placeholder="تأملك في هذه الآية" label="تأملك في هذه الآية" palette={palette} style={{ flex: 1 }} />
       </View>

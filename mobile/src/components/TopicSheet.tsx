@@ -1,5 +1,4 @@
 import { ScrollView, View } from 'react-native';
-import { List } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import ExternalLink from '@/ui/ExternalLink';
 import { num } from '@shared/quran/arabicNumber';
@@ -18,12 +17,8 @@ export default function TopicSheet({ open, onClose, onJump, palette }: { open: T
   const topics = open ? surahTopicsOf(open.surah) : null;
   const aim = open ? surahAim(open.surah) : undefined;
   return (
-    <Sheet open={!!topics} onClose={onClose} palette={palette}>
+    <Sheet open={!!topics} onClose={onClose} palette={palette} title={open ? `موضوعات سورة ${surahNames[open.surah] ?? num(open.surah)}` : undefined}>
       {open && topics && <View style={{ flexShrink: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
-          <List size={20} color={palette.muted} />
-          <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`موضوعات سورة ${surahNames[open.surah] ?? num(open.surah)}`}</Text>
-        </View>
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 4 }}>
           {aim && (
             <View style={{ paddingBottom: 10, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: palette.rule, gap: 2 }}>

@@ -34,12 +34,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:33](../../mobile/src/components/prophets/ProphetPage.tsx#L33) |
+| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:35](../../mobile/src/components/prophets/ProphetPage.tsx#L35) |
 |  | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:59](../../mobile/src/components/prophets/ProphetPage.tsx#L59) |
-|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:59](../../mobile/src/components/prophets/ProphetPage.tsx#L59) |
-|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:68](../../mobile/src/components/prophets/ProphetPage.tsx#L68) |
-|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:69](../../mobile/src/components/prophets/ProphetPage.tsx#L69) |
+| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
+|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:72](../../mobile/src/components/prophets/ProphetPage.tsx#L72) |
+|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:73](../../mobile/src/components/prophets/ProphetPage.tsx#L73) |
 | `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:15](../../mobile/src/components/prophets/SceneCards.tsx#L15) |
 | `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |

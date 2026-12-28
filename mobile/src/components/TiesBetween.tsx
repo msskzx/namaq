@@ -10,8 +10,8 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import Sheet from '@/ui/Sheet';
-import Tabs from '@/ui/Tabs';
-import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
+import type { DrawingOrText } from '@shared/drawingText';
+import DrawingSwap from '@/ui/DrawingSwap';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
 import { findPerson, tiesGraph, sentenceName, PROPHET } from '@/lib/tarajim';
@@ -78,8 +78,8 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {clauses.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
-          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={next => { setShown(next); setTurnedAway(true); }} options={DRAWING_OR_TEXT} fill />}
           {clauses.length > 0 && <CardWithRow uncapped="home" palette={palette} bleed={shown === 'drawing'} row={<>
+            <DrawingSwap value={shown} onChange={next => { setShown(next); setTurnedAway(true); }} />
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={tiesGraph().nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
             <CardShare label="شارك الصلة" onVideo={() => setFilming(true)} head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
@@ -96,7 +96,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
       {filming && <TiesVideo picked={picked.filter(slug => !apart.includes(slug))} options={options} onClose={() => setFilming(false)} palette={palette} />}
       <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
-          <Group title="اعرض" palette={palette}>
+          <Group palette={palette}>
             {SHOWN.map(group => (
               <Chip check key={group.label} label={group.label} tint={kindColor(palette, group.kinds[0])} on={on.includes(group.label)} palette={palette}
                 onPress={() => { setOn(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label]); setLit([]); }} />

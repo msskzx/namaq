@@ -21,10 +21,9 @@ import AyahPlace from '@/components/quran/text/AyahPlace';
 import IconButton from '@/ui/IconButton';
 import { CARD_PAD } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
-import Tabs from '@/ui/Tabs';
+import SectionBar from '@/ui/SectionBar';
 import SectionHead from '@/ui/SectionHead';
 import type { HeadArt } from '@/ui/headArt';
-import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -63,6 +62,8 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
 }
 
 // see docs/plans/quran-oaths-full.md
+const ALL = 'الكل';
+
 export default function OathsScreen() {
   const { palette, onScroll, atHead } = usePicturePage('oaths');
   const bottom = useTabBarSpace();
@@ -84,7 +85,6 @@ export default function OathsScreen() {
     later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: topSpace + 8 }), false));
   });
   const pick = (next: OathKind) => { setKind(next); setBy(null); list.current?.scrollToOffset({ offset: 0, animated: false }); };
-  const chip = (label: string, value: OathBy | null) => <Chip key={label} label={label} on={by === value} onPress={() => setBy(value)} palette={palette} />;
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأقسام', label: 'ابحث في الأقسام' }} />
@@ -98,14 +98,13 @@ export default function OathsScreen() {
         ListHeaderComponent={
           <View style={{ gap: 4 }}>
             <PageHead art="oaths" title="الأقسام" palette={palette} />
-            <Tabs options={KINDS.map(option => ({ key: option.kind, label: option.label }))} value={kind} onChange={pick} palette={palette} fill />
+            <SectionBar titles={KINDS.map(option => option.label)} on={KINDS.find(option => option.kind === kind)!.label} label="أنواع الأقسام" palette={palette} onPress={title => pick(KINDS.find(option => option.label === title)!.kind)} />
             <SourceLine key={kind} sources={[{ line: citesOf(kindQuotes(kind)), quotes: kindQuotes(kind) }]} palette={palette} />
             {kind === 'allah' && (
               <>
-                <View style={{ direction: 'ltr', marginHorizontal: -16 }}>
-                  <FlatList data={[null, ...OATH_BY.map(b => b.by)]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => value ?? 'all'}
-                    style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 6 }}
-                    renderItem={({ item }) => chip(item ? OATH_BY.find(b => b.by === item)!.label : 'الكل', item)} />
+                <View style={{ paddingTop: 8, paddingBottom: 4 }}>
+                  <SectionBar titles={[ALL, ...OATH_BY.map(option => option.label)]} on={OATH_BY.find(option => option.by === by)?.label ?? ALL} label="المُقسَم به" palette={palette}
+                    onPress={title => setBy(OATH_BY.find(option => option.label === title)?.by ?? null)} />
                 </View>
                 <SourceLine sources={[{ line: citesOf(BY_QUOTES), quotes: BY_QUOTES }]} palette={palette} />
               </>

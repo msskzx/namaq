@@ -51,7 +51,7 @@ export default function WordSheet({ lemmas, onClose, palette }: { lemmas: number
   const [kept, setKept] = useState({ lemmas, opened: 0 });
   if (lemmas?.length && lemmas !== kept.lemmas) setKept({ lemmas, opened: kept.opened + 1 });
   return (
-    <Sheet open={!!lemmas?.length} onClose={onClose} palette={palette}>
+    <Sheet open={!!lemmas?.length} onClose={onClose} palette={palette} title="الكلمة في القرآن">
       <NoShare.Provider value>{kept.lemmas?.length ? <SheetWord key={kept.opened} lemmas={kept.lemmas} onOpen={onClose} palette={palette} /> : null}</NoShare.Provider>
     </Sheet>
   );

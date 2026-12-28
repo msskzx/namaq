@@ -11,6 +11,8 @@ import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { CountField, Names, PROSE_INSET, Readings, Refs } from '@/components/battles/BattleParts';
 import { BattleHero } from '@/components/Hero';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import BarShade from '@/ui/BarShade';
+import { useTopBarSpace } from '@/ui/TopBar';
 import PictureTitle from '@/components/stories/PictureTitle';
 import { askedNow } from '@/lib/openOnce';
 import { useLinked } from '@/lib/linksOff';
@@ -64,10 +66,14 @@ function PlaceWords({ battle, palette }: { battle: AppBattle; palette: Palette }
 }
 
 function Opening({ battle, bleed, palette }: { battle: AppBattle; bleed: number; palette: Palette }) {
-  const aspect = useStripAspect();
   const chapter = battleChapter(battle.slug);
-  const map = battle.place ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null;
-  if (!chapter) return <>{map}<Title battle={battle} palette={palette} /><PlaceWords battle={battle} palette={palette} /></>;
+  const top = useTopBarSpace();
+  const width = usePageWidth();
+  const strip = useStripAspect();
+  const underBar = bleed > 0 && !chapter;
+  const aspect = strip + (underBar ? top / width : 0);
+  const map = battle.place ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} />{underBar ? <BarShade /> : null}</View> : null;
+  if (!chapter) return <>{map ?? (underBar ? <View style={{ height: top }} /> : null)}<Title battle={battle} palette={palette} /><PlaceWords battle={battle} palette={palette} /></>;
   return <><View style={{ marginHorizontal: -bleed }}><PictureTitle chapter={chapter} shape={PICTURE_SHAPE} inset={bleed} palette={palette}><Title battle={battle} palette={palette} /></PictureTitle></View><PlaceWords battle={battle} palette={palette} />{map}</>;
 }
 
@@ -153,7 +159,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
   const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
   return (
     <View style={{ gap: PART_GAP }}>
-      <View style={{ gap: 18, ...(page ? { marginTop: -PAGE_GUTTER } : null) }}>
+      <View style={{ gap: 18 }}>
         <Opening battle={battle} bleed={bleed} palette={palette} />
         {page && (battle.place || year) ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: PROSE_INSET }}>

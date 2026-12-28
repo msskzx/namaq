@@ -23,9 +23,9 @@ flowchart RL
 | --- | --- | --- | --- |
 | `TOOLS` | مدونتي | [مدونتي](library.md) | [screens/tools.tsx:13](../../mobile/src/screens/tools.tsx#L13) |
 |  | المكتبة | [المكتبة](books.md) | [screens/tools.tsx:14](../../mobile/src/screens/tools.tsx#L14) |
-|  | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:17](../../mobile/src/screens/tools.tsx#L17) |
-|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:18](../../mobile/src/screens/tools.tsx#L18) |
-| `ToolsScreen` | (back) | [الرئيسية](home.md) | [screens/tools.tsx:29](../../mobile/src/screens/tools.tsx#L29) |
+|  | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:15](../../mobile/src/screens/tools.tsx#L15) |
+|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:16](../../mobile/src/screens/tools.tsx#L16) |
+| `ToolsScreen` | (back) | [الرئيسية](home.md) | [screens/tools.tsx:26](../../mobile/src/screens/tools.tsx#L26) |
 
 ## Sheets
 

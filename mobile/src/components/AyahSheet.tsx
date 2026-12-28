@@ -46,13 +46,18 @@ export default function AyahSheet({ open, onClose, palette }: { open: AyahSheetO
   const [kept, setKept] = useState(open);
   if (open && open !== kept) setKept(open);
   return (
-    <Sheet open={!!open} onClose={onClose} palette={palette} tall>
+    <Sheet open={!!open} onClose={onClose} palette={palette} tall title={kept ? ayahName(kept.key) : undefined}>
       <NoShare.Provider value>
         {kept && <AyahParts key={`${kept.key}/${kept.part}/${kept.word}`} start={kept} onClose={onClose} palette={palette} />}
       </NoShare.Provider>
     </Sheet>
   );
 }
+
+const ayahName = (key: string) => {
+  const [surah, ayah] = key.split(':').map(Number);
+  return `${surahNames[surah] ?? num(surah)} ${num(ayah)}`;
+};
 
 function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose: () => void; palette: Palette }) {
   const { key } = start;
@@ -64,15 +69,14 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
   const progress = useSharedValue(at);
   const words = useMemo(() => ayahMushafWords(key), [key]);
   const [word, setWord] = useState(Math.min(start.word ?? 0, Math.max(0, words.length - 1)));
-  const [surah, ayah] = key.split(':').map(Number);
   useBooks();
   const sadi = bookState('sadi') === 'on';
   const run = useMemo(() => (sadi ? tafsirSadiOf(key) : null), [sadi, key]);
   const headOf = (page: AyahPart) => (
     <>
-      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 2, paddingTop: 8, textAlign: 'right' }}>
-        {`${surahNames[surah] ?? num(surah)} ${page === 'tafsir' && run && run.from !== run.to ? `${num(run.from)}–${num(run.to)}` : num(ayah)}`}
-      </Text>
+      {page === 'tafsir' && run && run.from !== run.to ? (
+        <Text style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 2, paddingTop: 8, textAlign: 'right' }}>{`الآيات ${num(run.from)}–${num(run.to)}`}</Text>
+      ) : null}
       {WORD_PARTS.has(page) && words.length > 0 && (
         <WordChips words={words} picked={word} onPick={setWord} dashed={page === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
       )}

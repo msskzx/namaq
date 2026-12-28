@@ -14,6 +14,7 @@ import Button from '@/ui/Button';
 import { CARD_PAD, CardWithRow } from '@/ui/Card';
 import PageTitle from '@/ui/PageTitle';
 import PictureCard from '@/ui/PictureCard';
+import { OpenCards } from '@/ui/cardContext';
 import Preserved from '@/ui/Preserved';
 import QuoteBar from '@/ui/QuoteBar';
 import Reference from '@/ui/Reference';
@@ -91,6 +92,7 @@ export default function PlaceBody({ name, onOpening, palette }: { name: string; 
   const plain = battles.filter(battle => !battleChapter(battle.slug));
   const quote = placeQuote(place.refs);
   return (
+    <OpenCards.Provider value>
     <View style={{ padding: PAGE_GUTTER, gap: 20 }}>
       <View style={{ gap: 8 }} onLayout={event => onOpening?.(event.nativeEvent.layout.height)}>
         <PageTitle text={name} />
@@ -144,5 +146,6 @@ export default function PlaceBody({ name, onOpening, palette }: { name: string; 
       )}
       {battles.map(battle => <BattleParts key={battle.slug} battle={battle} palette={palette} />)}
     </View>
+    </OpenCards.Provider>
   );
 }

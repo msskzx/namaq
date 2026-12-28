@@ -45,6 +45,7 @@ export const HEAD_ART = {
   praise: require('../../assets/heads/praise.webp') as number,
   prayer: require('../../assets/heads/prayer.webp') as number,
   prayer_against: require('../../assets/heads/prayer_against.webp') as number,
+  prophet: require('../../assets/heads/prophet.webp') as number,
   prophets: require('../../assets/heads/prophets.webp') as number,
   qiraat: require('../../assets/heads/qiraat.webp') as number,
   question: require('../../assets/heads/question.webp') as number,

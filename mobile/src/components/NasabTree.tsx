@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { ChevronDown, ChevronUp, Network, Plus, TextAlignEnd } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native';
 import { plainSpelling } from '@shared/quran/searchText';
 import { FadeEdge } from '@/ui/FadeCut';
 import { addedFacts, chainOf, foldTop, lineOf, meetingOf, nasabNote, nasabTree, type NasabNode } from '@shared/tarajimLine';
-import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
+import type { DrawingOrText } from '@shared/drawingText';
+import DrawingSwap from '@/ui/DrawingSwap';
 import { Text } from '@/ui/Text';
 import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
-import Tabs from '@/ui/Tabs';
 import Button from '@/ui/Button';
 import { StandardButton } from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -192,11 +192,11 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   </>;
   const body = bodyOf(true);
   return <>
-    {inside && withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
+    {inside && withText && !single && <View style={{ alignItems: 'flex-start' }}><DrawingSwap value={shown} onChange={setShown} /></View>}
     {inside ? body : (
       <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={<>
         {onAdd && <Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} />}
-        {withText && !single && <Button pill iconFirst label={drawing ? 'النص' : 'الرسم'} Icon={drawing ? TextAlignEnd : Network} onPress={() => setShown(drawing ? 'text' : 'drawing')} />}
+        {withText && !single && <DrawingSwap value={shown} onChange={setShown} />}
         <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>
       </>}>
         {body}

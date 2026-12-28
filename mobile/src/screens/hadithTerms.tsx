@@ -3,10 +3,11 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { hereRow } from '@/ui/hereRow';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
+import { appScroll } from '@/lib/chrome';
 import { back } from '@/lib/ways';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { TermCard } from '@/components/Bayquniyya';
@@ -19,8 +20,7 @@ const TITLE_SIDE = 0.55;
 const ONE_WORD = 12;
 
 export default function HadithTermsScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('mustalah');
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -48,10 +48,11 @@ export default function HadithTermsScreen() {
   });
   const here = (name: string) => hereRow(palette, name === arrived, { padding: 8, label: name });
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في مصطلحات الحديث', label: 'ابحث عن مصطلح' }} />
-      <ScrollView ref={scroll} onScroll={shrink} onContentSizeChange={toTerm} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 8, paddingBottom: bottom, gap: 40 }}>
+      <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toTerm} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 40 }}>
+        <PageHead art="mustalah" title="مصطلحات الحديث" palette={palette} />
         {!terms.length && <Empty text="لا مصطلح بهذا الاسم. جرّب كلمة أقصر." palette={palette} />}
         {terms.map(each => (
           <View key={each.name} style={{ gap: 8 }} onLayout={event => { tops.current[each.name] = event.nativeEvent.layout.y; toTerm(); }}>
@@ -60,6 +61,6 @@ export default function HadithTermsScreen() {
           </View>
         ))}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }

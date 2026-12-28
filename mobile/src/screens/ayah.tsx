@@ -1,3 +1,4 @@
+import { storyItem } from '@shared/feedItems';
 import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -160,14 +161,15 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, flush = false, what, row, children }: { Icon: Icon; title: string; flush?: boolean; what?: string; row?: React.ReactNode; sub?: string; open?: () => void; label: string;
-  more?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
-  const button = open && <OpenButton label={label} what={what} onPress={open} />;
-  const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : row;
+function Part({ Icon, title, sub, open, label, press = false, source, saves, onAt, palette, flush = false, row, children }: { Icon: Icon; title: string; flush?: boolean; row?: React.ReactNode; sub?: string; open?: () => void; label: string;
+  press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+  const button = open && <OpenButton label={label} onPress={open} />;
+  const saved = saves && savable(saves.kind, saves.item);
+  const buttons = saved || row ? <>{saved ? <SaveButton saves={saves} /> : null}{row}</> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} bleed={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} bleed={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={button} row={buttons} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -208,7 +210,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       return <BalaghaPart {...common} section={section} ayah={ayah} />;
     case 'qiraat':
       return (
-        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}
+        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" open={() => goTo({ pathname: '/qiraat', params: { ayah } })}
           saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات: ${ayahName(ayah)}` }}>
           <QiraatPlace ayah={ayah} named={false} palette={palette} onOpen={() => goTo({ pathname: '/qiraat', params: { ayah } })} hint="يفتح القراءات في صفحتها" />
         </Part>
@@ -338,7 +340,7 @@ function ProphetPart({ section: { slug, at, scene }, palette, onAt }: { section:
   const title = storyName(findProphet(slug)!);
   const told = scene.explain.length > 0;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} what="المشهد" press flush open={() => openProphetScene(slug, at)} source={sceneSources(scene)}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} press flush open={() => openProphetScene(slug, at)} saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء · ${title}` }} source={sceneSources(scene)}
       row={<IconButton tone="ink" Icon={BookOpenText} name="القصة كاملة" label={`${title} كاملة`} onPress={() => openProphetStory(slug)} />}>
       {scene.drawn ? <PictureBand picture={scenePicture(slug, scene)} shape={PICTURE_SHAPE} /> : null}
       {told ? <View style={{ paddingVertical: 10, paddingHorizontal: 14 }}><QuoteBar palette={palette}><Explained scene={scene} palette={palette} /></QuoteBar></View> : null}
@@ -357,7 +359,7 @@ function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSe
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')}
       label={inItqan && term ? `${plainName(term)}: تعريفه وأمثلته` : 'الكشاف في الكتاب'}
       open={inItqan ? (term ? () => goTo({ pathname: '/term', params: { name: term } }) : undefined) : kashshafOn ? () => openBookAt('kashshaf', ayah) : undefined}
-      saves={itqanOn && shown === 'itqan' ? { kind: 'note-balagha', item: ayah, text: `البلاغة: ${ayahName(ayah)}` } : undefined}>
+      saves={itqanOn ? { kind: 'note-balagha', item: ayah, text: `البلاغة: ${ayahName(ayah)}` } : undefined}>
       <BalaghaBody inline both={itqanOn && kashshafOn} ayah={ayah} palette={palette} onClose={stay} onShown={setShown} onTerm={setTerm} />
     </Part>
   );

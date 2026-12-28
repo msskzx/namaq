@@ -212,7 +212,7 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
           <Text style={{ color: palette.muted, fontSize: 15 }}>التنبيهات موقوفة، فاسمح بها من إعدادات الجوال</Text>
         </Tap>
       )}
-      <Sheet open={open} onClose={() => setOpen(false)} palette={palette}>
+      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} title="مواقيت الصلاة">
         <View style={{ paddingHorizontal: 16, paddingBottom: 20, gap: 8 }}>
           <Text style={{ color: palette.muted, fontSize: 14 }}>المكان</Text>
           <PlaceChip place={place} palette={palette} onPress={() => { setOpen(false); onPlace(); }} />
@@ -236,7 +236,7 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
           </View>
         </View>
       </Sheet>
-      <Sheet open={methods} onClose={() => setMethods(false)} palette={palette}>
+      <Sheet open={methods} onClose={() => setMethods(false)} palette={palette} title="طريقة الحساب">
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}>
           {METHODS.map(item => (
             <Radio key={item.id} label={item.label} on={item.id === settings.method} palette={palette}
@@ -284,7 +284,7 @@ export function PlaceSheet({ open, onClose, palette }: { open: boolean; onClose:
     if (found) { prayerPlace.set(found); onClose(); } else setRefused(true);
   };
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} tall>
+    <Sheet open={open} onClose={onClose} palette={palette} tall title="المكان">
       <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
         <Wide Icon={LocateFixed} label="موقعي الحالي" onPress={here} palette={palette} primary disabled={busy} />
         {refused && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>تعذّر معرفة الموقع، فاختر مدينة.</Text>}
@@ -391,7 +391,7 @@ function Month({ palette }: { palette: Palette }) {
       <MonthMoons days={month.days.length} today={today} palette={palette} />
       {juz && <View style={{ alignItems: 'center' }}><Button Icon={FEATURE_ICON.mushaf} label={`اقرأ جزء اليوم: ${juzLabel(juz)}`} onPress={() => openJuz(juz[0])} /></View>}
       <Text style={{ color: palette.muted, fontSize: 13, borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 8 }}>تقويم أم القرى</Text>
-      <Sheet open={open} onClose={() => setOpen(false)} palette={palette}>
+      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} title="التقويم الهجري">
         <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}><Calendar palette={palette} /></View>
       </Sheet>
     </Card>

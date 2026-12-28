@@ -9,7 +9,7 @@ import { nameSearch } from '@shared/search/names';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
-import StripTabs from '@/ui/StripTabs';
+import SectionBar from '@/ui/SectionBar';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import Card from '@/ui/Card';
@@ -94,12 +94,9 @@ function YearPage({ page, width, height, top, bottom, palette }: { page: Stories
 
 function Contents({ open, onClose, palette }: { open: boolean; onClose: () => void; palette: Palette }) {
   return (
-    <Sheet open={open} onClose={onClose} palette={palette} tall>
+    <Sheet open={open} onClose={onClose} palette={palette} tall title="الفهرس">
       <ScrollView contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 24 }}>
-        <View style={{ gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>الفهرس</Text>
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>أبواب صحيح البخاري، بترتيبه</Text>
-        </View>
+        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>أبواب صحيح البخاري، بترتيبه</Text>
         {storyChapterList().map(chapter => <FoldedChapterCard key={chapter.name} chapter={chapter} palette={palette} onLeave={onClose} />)}
       </ScrollView>
     </Sheet>
@@ -165,8 +162,8 @@ export default function StoriesScreen() {
           <Found query={typed} palette={palette} />
         </ScrollView>
       ) : <>
-      <UnderBar onHeight={setUnder}>
-      <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} progress={progress} palette={palette} />
+      <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+        <SectionBar titles={pages.map(page => page.label)} names={pages.map(page => page.title)} on={pages[at].label} progress={progress} label="السنوات" palette={palette} onPress={label => go(pages.findIndex(page => page.label === label))} />
       </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
         {width > 0 && (

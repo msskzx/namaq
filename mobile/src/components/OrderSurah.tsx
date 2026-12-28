@@ -78,9 +78,9 @@ export function SurahSheet({ surah, onClose, palette, top, hint = false, index =
   index?: readonly number[] }) {
   const s = surah === null ? undefined : orderSurahList().find(each => each.surah === surah);
   return (
-    <Sheet open={!!s} onClose={onClose} palette={palette} tall>
+    <Sheet open={!!s} onClose={onClose} palette={palette} tall title={hint ? 'تلميح' : s && `سورة ${s.name}`}>
       {top && <View style={{ paddingTop: 8 }}>{top}</View>}
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
         {s && hint && <SurahCard surah={s.surah} palette={palette} hint />}
         {s && hint && index.length > 0 && (
           <View style={{ marginHorizontal: -16, marginTop: 12 }}>
