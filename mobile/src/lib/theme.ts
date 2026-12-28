@@ -9,7 +9,7 @@ export const CARD = { borderRadius: 14 } as const;
 
 export const PAGE_GUTTER = 16;
 
-export { QURAN_FONT, UI_FONT, UI_FONT_BOLD } from './fonts';
+export { POSTER_FONT, QURAN_FONT, UI_FONT, UI_FONT_BOLD } from './fonts';
 
 const Forced = createContext<Palette | null>(null);
 export const ForcePalette = Forced.Provider;

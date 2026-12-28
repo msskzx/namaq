@@ -4,7 +4,7 @@ import { prophetName, PROPHETS, type Prophet } from '@shared/quran/prophets';
 import { surahName } from '@shared/quran/surahNames';
 import { drawnScene, ofBook, ofSurah, shownRange, topicOf, type AyatScene, type DrawnMeaning } from '@shared/scenes/drawn';
 import type { SurahScene } from '@shared/scenes/drawn/surah';
-import type { CoverWords } from '@/ui/CoverName';
+import type { CoverWords, Honorific } from '@/ui/CoverName';
 import { findPerson, sentenceName } from './tarajim';
 
 type Meant = { phrase: string; word?: string };
@@ -79,6 +79,25 @@ const TOLD_BY: Record<string, [person: string, prayer: string]> = {
   zawra: ['anas-ibn-malik', HIM],
 };
 
+const HIS = { sign: '﵁', said: HIM };
+const THEIRS = { sign: '﵄', said: BOTH };
+const HERO: Record<string, { name: string; honorific: Honorific; story: string; tellsIt?: true }> = {
+  castle: { name: 'عبد الله بن عتيك', honorific: HIS, story: 'في حصن أبي رافع' },
+  hudhayfah: { name: 'حذيفة بن اليمان', honorific: THEIRS, story: 'ليلة الأحزاب', tellsIt: true },
+  qarad: { name: 'سلمة بن الأكوع', honorific: HIS, story: 'يوم ذي قرد', tellsIt: true },
+  dimad: { name: 'ضماد الأزدي', honorific: HIS, story: 'قصة إسلامه' },
+  salman: { name: 'سلمان الفارسي', honorific: HIS, story: 'رحلته إلى المدينة', tellsIt: true },
+  itq: { name: 'سلمان الفارسي', honorific: HIS, story: 'إسلامه وعتقه', tellsIt: true },
+  suraqah: { name: 'سراقة بن مالك', honorific: HIS, story: 'كتاب الأمان', tellsIt: true },
+  haya: { name: 'عثمان بن عفان', honorific: HIS, story: 'حياؤه' },
+  sargh: { name: 'عمر بن الخطاب', honorific: HIS, story: 'حين وقع الوباء' },
+  jiwar: { name: 'أبو بكر الصديق', honorific: HIS, story: 'في جوار ابن الدغنة' },
+  night: { name: 'أبو هريرة', honorific: HIS, story: 'يا ليلةً من طولها', tellsIt: true },
+};
+const HIMSELF = 'يرويه بنفسه';
+
+export const heroWords = (id: string) => (HERO[id] ? `${HERO[id].name} ${HERO[id].story}` : '');
+
 const meaningsOf = (scene: AyatScene | SurahScene): DrawnMeaning[] =>
   (ofSurah(scene) ? scene.pages.flatMap(page => page.blocks.flatMap(block => (block.kind === 'meanings' ? block.meanings : []))) : scene.pages.flatMap(page => page.meanings));
 
@@ -105,7 +124,10 @@ export function sceneCover(id: string): CoverWords | undefined {
   }
   const scene = drawnScene(id);
   if (!scene) return undefined;
-  if (ofBook(scene)) return { name: scene.title, main: toldBy(id), small: TOLD_BY[id]?.[1] };
+  if (ofBook(scene)) {
+    const { tellsIt, ...hero } = HERO[id] ?? { name: scene.title };
+    return { ...hero, ...(tellsIt ? { main: HIMSELF } : { main: toldBy(id), small: TOLD_BY[id]?.[1] }), poster: true };
+  }
   return { over: SURAH, name: surahName(scene.surah), main: INSIDE[id]?.main ?? meaningOf(scene), small: INSIDE[id]?.small ?? ayatIn(scene) };
 }
 

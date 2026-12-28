@@ -11,6 +11,7 @@ import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { GAMES, type Game, type GameId } from '@shared/play/games';
 import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
+import { heroWords } from './coverWords';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
 import { prophetsNamed, shownProphets, isTold } from './prophets';
@@ -28,7 +29,7 @@ const namedScenes = once((): NamedScene[] => [
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
   ...DRAWN_SCENES.map(scene => (ofBook(scene)
-    ? { id: scene.id, name: scene.title, text: plainSpelling(shownText(scene, drawnText)) }
+    ? { id: scene.id, name: scene.title, text: plainSpelling(`${heroWords(scene.id)} ${shownText(scene, drawnText)}`) }
     : { id: scene.id, name: drawnName(scene), text: wordsOf(sceneKeys(scene)), ...(ofSurah(scene) ? {} : { ofSurah: true as const }) })),
 ]);
 

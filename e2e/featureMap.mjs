@@ -184,7 +184,8 @@ screen above with its sample, on a fixed day, scrolls it, finds each text that i
 a sira story (\`e2e/featureCrawl.mjs\`), and taps it, or the control in its card that names it (a card's
 «افتح ترجمة …»). Breaks known today are in \`e2e/featureCrawl.baseline.json\`, which only shrinks.
 
-- A person's name opens their page wherever it shows.
+- A person's name opens their page wherever it shows. One exception: the hero's name at the top of a scene's poster
+  («سلمان الفارسي» on «إسلام سلمان وعتقه») is the card's title, and a tap on it opens that same scene.
 - A battle or a story opens its own page, never a sheet or a page built for the place. Two
   exceptions: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
   page leads to the battle, and a card with a scene's own title («بئر الحديبية») opens that scene.
