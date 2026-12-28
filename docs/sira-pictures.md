@@ -10,6 +10,7 @@ Each chapter of «قصص السيرة» has one picture. The chapter's card, its
 - Every picture has dignity (وقار): a calm sky, real scale, nothing playful.
 - Mountains are rugged ridges, never pyramids.
 - The picture is not composed around the circle. Each picture has its own crop.
+- «انشقاق القمر» shows the two halves at the same height, close to the mountain, with Hira between them (Sahih al-Bukhari 3868; owner, 2026-12-28). The gold threads run on the outer side of each half only. Full rings around two level halves made the picture look like a face.
 
 ## Rules we added
 
