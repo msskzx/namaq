@@ -50,74 +50,312 @@ const castle = [
   ...battlement(-4.6, -1.8, 5, 5.5, 8.2, 0.5, 0.7),
 ];
 
-const far = (x) => {
+const onPage = ({ eye, at, fov, roll = 0 }, p) => {
+  const ahead = unit(plus(at, eye, -1)),
+    side = unit(cross(ahead, [0, 0, 1])),
+    over = cross(side, ahead),
+    c = Math.cos(roll),
+    n = Math.sin(roll);
+  const right = side.map((v, i) => v * c + over[i] * n),
+    up = over.map((v, i) => v * c - side[i] * n),
+    k = (Math.tan((fov * Math.PI) / 360) * 2) / manhwa.TALL;
+  const d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    q = plus(p, eye, -1),
+    z = d3(q, ahead);
+  return [d3(q, right) / z / k + W / 2, manhwa.TALL / 2 - d3(q, up) / z / k];
+};
+const trail = (stops) => (y) => {
+  let i = 0;
+  while (i < stops.length - 2 && y > stops[i + 1][0]) i++;
+  const [a, b] = [stops[i], stops[i + 1]],
+    t = cl((y - a[0]) / (b[0] - a[0])),
+    s = t * t * (3 - 2 * t);
+  return a[1] + (b[1] - a[1]) * s;
+};
+const plain = (view, way, wide, back, extra = {}) => {
+  const on = (a, b) => smooth(wide, wide * 0.8, Math.abs(a - way(b)) + (fbm(a * 0.45, b * 0.45, 61, 3) - 0.5) * wide * 0.8);
+  return (x) =>
+    hatch.onto(
+      x,
+      hatch.draw([block(-300, 300, -300, 300, -1, 0, EARTH), ...castle], {
+        ...view,
+        sun: true,
+        light: unit([0.75, 0.62, 0.34]),
+        palette: DUSK,
+        stone: [0.95, 0.5, 0.034],
+        line: 0.9,
+        rim: 0.7,
+        dense: 1.1,
+        scratches: 0.02,
+        through: ([a, b, z]) => (z > 0.01 ? 1 : 0.04 + 0.5 * on(a, b) * (0.45 + 0.75 * fbm(a * 0.25, b * 0.12, 77, 3)) - 0.06 * on(a, b)),
+        shade: ([a, b, z], n) => (z < 0.01 ? 0.2 + 0.34 * on(a, b) : 0.24 + 0.1 * n[0] + (n[1] < -0.5 ? 0.04 : 0)),
+        sky: land(duskSky(-60, 860), back),
+        ...extra,
+      }),
+    );
+};
+const HILLS = [
+  { at: 655, high: 110, wide: 260, colour: '#3a1e33', scratch: '#1c0f20', s: 14 },
+  { at: 668, high: 70, wide: 380, colour: '#241628', scratch: '#0f0a14', s: 5 },
+];
+const FAR_ROAD = { eye: [-3, -150, 9], at: [4, 0, 4], fov: 40, roll: -0.02, seed: 23 };
+const afar = plain(
+  FAR_ROAD,
+  trail([
+    [-150, -6],
+    [-134, -4],
+    [-118, 3],
+    [-98, 9],
+    [-74, -7],
+    [-46, 6],
+    [-20, -2],
+    [-2, 0.5],
+  ]),
+  1.9,
+  HILLS,
+);
+const ROCKS = { eye: [6, -78, 7.5], at: [-1.5, 0, 3.6], fov: 44, roll: 0.02, seed: 29 };
+const crag = (x) => {
+  const big = [
+    [-20, 90],
+    [70, 40],
+    [190, 95],
+    [262, 200],
+    [246, 330],
+    [352, 470],
+    [372, 640],
+    [470, 790],
+    [498, 960],
+    [590, 1090],
+    [640, 1320],
+    [-20, 1320],
+  ];
+  const small = [
+    [1100, 960],
+    [1010, 905],
+    [930, 960],
+    [890, 1060],
+    [846, 1110],
+    [838, 1320],
+    [1100, 1320],
+  ];
+  const facets = [
+    [
+      [190, 95],
+      [150, 320],
+      [246, 330],
+    ],
+    [
+      [150, 320],
+      [210, 560],
+      [120, 860],
+    ],
+    [
+      [352, 470],
+      [210, 560],
+      [300, 780],
+      [260, 1010],
+    ],
+    [
+      [470, 790],
+      [300, 780],
+    ],
+    [
+      [498, 960],
+      [380, 1090],
+      [400, 1290],
+    ],
+    [
+      [1010, 905],
+      [1000, 1080],
+      [930, 1230],
+    ],
+  ];
+  manhwa.seed(17);
+  const rough = (q) =>
+    q.flatMap(([a, b], i) => {
+      const [c, d] = q[(i + 1) % q.length],
+        n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 34));
+      return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n + (j ? manhwa.rr(-9, 9) : 0), b + ((d - b) * j) / n + (j ? manhwa.rr(-7, 7) : 0)]);
+    });
+  for (const q of [big, small]) {
+    const p = rough(q);
+    manhwa.poly(p, '#120f1b');
+    manhwa.hatch(p, 2.1, 17, 90, 3.4, '#2c2440', 0.85, 0.5);
+    manhwa.hatch(p, 2.35, 26, 120, 5, '#08070d', 0.9, 0.5);
+    const e = p.filter(([a, b]) => b < 1310 && a > -10 && a < 1090);
+    manhwa.ink(
+      e.filter((_, i) => i > 3 || q === small).map(([a, b]) => [a + (q === big ? -2 : 2), b + 1]),
+      6,
+      '#f0552a',
+      1,
+    );
+  }
+  for (const raw of facets) {
+    const f = raw.flatMap(([a, b], i) => {
+      if (!raw[i + 1]) return [[a, b]];
+      const [c, d] = raw[i + 1],
+        n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 45));
+      return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n + (j ? manhwa.rr(-9, 9) : 0), b + ((d - b) * j) / n + (j ? manhwa.rr(-6, 6) : 0)]);
+    });
+    manhwa.ink(f, 5, '#08070d', 1);
+    manhwa.ink(
+      f.map(([a, b]) => [a + 5, b + 2]),
+      2.4,
+      '#5a4a7a',
+      0.85,
+    );
+  }
+};
+const waiting = (x) => {
+  plain(
+    ROCKS,
+    trail([
+      [-78, 5],
+      [-70, 8.5],
+      [-60, 9.5],
+      [-48, 2.5],
+      [-36, 0.5],
+      [-24, 7],
+      [-12, 5.5],
+      [-1, 0.6],
+    ]),
+    1.15,
+    HILLS,
+    { sky: land(duskSky(120, 700), HILLS) },
+  )(x);
+  const [gx, gy] = onPage(ROCKS, [0.6, -0.05, 0]),
+    [, ty] = onPage(ROCKS, [0.6, -0.05, 2.6]),
+    s = gy - ty;
+  manhwa.seed(4);
+  manhwa.poly(
+    [
+      [gx - s * 0.32, gy],
+      [gx - s * 0.3, ty + s * 0.12],
+      [gx, ty],
+      [gx + s * 0.3, ty + s * 0.12],
+      [gx + s * 0.32, gy],
+    ],
+    '#ffc48a',
+  );
+  manhwa.ink(
+    [
+      [gx - s * 0.36, gy],
+      [gx - s * 0.34, ty + s * 0.1],
+      [gx, ty - 4],
+      [gx + s * 0.34, ty + s * 0.1],
+      [gx + s * 0.36, gy],
+    ],
+    4,
+    '#0b0a12',
+  );
+  crag(x);
+};
+const beneath = (x) =>
   hatch.onto(
     x,
-    hatch.draw(castle, {
-      eye: [-9, -42, -4.6],
-      at: [1.2, 0, 2.6],
-      fov: 34,
-      roll: -0.03,
-      light: unit([0.75, 0.62, 0.34]),
-      sun: true,
-      palette: DUSK,
-      stone: [0.95, 0.5, 0.034],
-      seed: 12,
-      rim: 0.7,
-      line: 1.1,
-      shade: (p, n) => 0.32 + 0.1 * n[0] + (n[1] < -0.5 ? 0.06 : 0),
-      sky: duskSky(-60, 900),
-    }),
+    hatch.draw(
+      [
+        block(-14, 14, 0, 2, 0, 15, STONE),
+        ...battlement(-3, 3.6, -0.3, 0.6, 15, 0.9, 1.3),
+        ...tower(-8.4, -3.4, -3.2, 2.6, 18.5, 0.85),
+        ...tower(3.2, 9.6, -4.4, 2, 25, 0.95),
+        ground(),
+      ],
+      {
+        eye: [-0.9, -9.5, 0.7],
+        at: [0.7, 0, 13.2],
+        fov: 78,
+        roll: -0.09,
+        sun: true,
+        light: unit([0.8, 0.3, 0.5]),
+        palette: DUSK,
+        stone: [0.95, 0.5, 0.03],
+        seed: 41,
+        line: 1.2,
+        rim: 0.75,
+        dense: 1.1,
+        black: 0.03,
+        shade: ([, , z], n) => 0.2 + 0.12 * cl(n[0]) + (n[1] < -0.5 ? 0.07 : 0) + cl(z / 26) * 0.16,
+        sky: duskSky(-120, 1100, 0.18),
+      },
+    ),
   );
-  manhwa.field(
-    0,
-    manhwa.TALL,
-    land(() => [0, 0, 0, 0], [
-      { at: 1190, high: 200, wide: 260, colour: '#0b0a12', scratch: '#2c2440', s: 27 },
-      { at: 1040, high: 210, wide: 340, colour: '#201c30', scratch: '#0b0a12', s: 21 },
-      { at: 880, high: 200, wide: 420, colour: '#362b48', scratch: '#150f22', s: 14 },
-    ]),
-  );
+const FORM = [
+  [0, 0.25],
+  [0.3, 0.235],
+  [0.62, 0.21],
+  [0.95, 0.195],
+  [1.12, 0.22],
+  [1.26, 0.245],
+  [1.34, 0.235],
+  [1.4, 0.185],
+  [1.44, 0.115],
+  [1.48, 0.075],
+  [1.54, 0.066],
+  [1.58, 0.088],
+  [1.64, 0.1],
+  [1.69, 0.124],
+  [1.76, 0.126],
+  [1.81, 0.095],
+  [1.84, 0.03],
+];
+const wideAt = (z) => {
+  const n = Math.max(
+      1,
+      FORM.findIndex(([h]) => h >= z),
+    ),
+    [[a, p], [b, q]] = [FORM[n - 1], FORM[n]];
+  return p + ((q - p) * (z - a)) / (b - a);
 };
-
-const gate = (x) => {
-  const [wide, high] = [1.7, 4.6];
+const person = ([a, b], light, k = 1) => {
+  const face = unit([light[0] - a, light[1] - b, 0]),
+    side = [-face[1], face[0], 0],
+    [low, high] = [16, 20];
+  const part = (z0, z1) => slab([a, b, (k * (z0 + z1)) / 2], [side, face, [0, 0, 1]], [wideAt((z0 + z1) / 2), 0.1, (k * (z1 - z0)) / 2 + 0.002], WOOD);
+  return [
+    ...Array.from({ length: low }, (_, i) => part((i * 1.12) / low, ((i + 1) * 1.12) / low)),
+    ...Array.from({ length: high }, (_, i) => part(1.12 + (i * 0.73) / high, 1.12 + ((i + 1) * 0.73) / high)),
+  ];
+};
+const DOOR = { eye: [0.35, -8.2, 3.5], at: [0.1, 0, 1.45], fov: 60, roll: -0.03 };
+const LAMP = [2.2, 6.6, 2.4];
+const keeper = (x) => {
+  const [wide, w, high] = [0.8, 2.1, 5.2],
+    spot = [1.25, 4.3],
+    turn = Math.acos(1 - wide / w);
   hatch.onto(
     x,
     hatch.draw(
       [
         ground(),
-        ...pierced(-9, 9, 0, 1.6, wide, high, 8.2),
-        ...battlement(-9, 9, 0, 0.6, 8.2, 0.75, 0.95),
-        block(-wide - 0.5, wide + 0.5, -0.14, 0.4, high - 0.05, high + 0.5, WOOD),
-        ...tower(-6.05, -2.55, -2.6, 2, 9.4),
-        ...tower(2.55, 6.05, -2.6, 2, 10.6),
-        block(-11, 11, 14, 15, 0, 9, STONE),
-        block(-2.2, 3.4, 9, 14, 0, 15.5, STONE),
-        ...battlement(-2.2, 3.4, 9, 9.6, 15.5, 0.7, 1),
-        ...doorLeaf([-wide, 0.9], wide, high, -1.25, 1),
-        ...doorLeaf([wide, 0.9], wide, high, -0.62, -1),
+        ...pierced(-9, 9, 0, 1.4, w, high, 9),
+        block(-w - 0.5, w + 0.5, -0.14, 0.4, high - 0.05, high + 0.6, WOOD),
+        ...doorLeaf([-w, 0.5], w, high, -turn, 1),
+        ...doorLeaf([w, 0.5], w, high, -turn, -1),
+        block(-9, 9, 9, 10, 0, 9, STONE),
+        ...person(spot, LAMP, 0.97),
       ],
       {
-        eye: [-2.4, -11.5, 0.8],
-        at: [0.25, 0, 4.7],
-        fov: 62,
-        roll: -0.06,
-        light: [0.7, 7.4, 3.3],
-        reach: 15,
+        ...DOOR,
+        light: LAMP,
+        reach: 26,
         palette: DUSK,
         stone: [0.95, 0.5, 0.034],
-        seed: 11,
-        rim: 0.6,
+        seed: 47,
         line: 1.2,
+        rim: 0.6,
         dense: 1.1,
         black: 0.02,
-        shade: ([, , z], n) => (z < 0.01 ? 0.26 : 0.3 + 0.1 * n[0] + (n[1] < -0.5 ? 0.12 : 0) + cl(z / 16) * 0.28 - cl(-n[0]) * 0.18),
+        through: ([a, b, z]) => {
+          const inner = 0.5 + w * Math.sin(turn);
+          return b < 0 && Math.abs(a + ((LAMP[0] - a) * (inner - b)) / (LAMP[1] - b)) > wide + 0.12 ? 0 : z < 0.02 ? 1.7 : 1;
+        },
+        shade: ([a, b, z], n) => (Math.hypot(a - spot[0], b - spot[1]) < 0.45 && z > 0.01 ? 0 : z < 0.02 ? 0.14 : 0.3 + (n[1] < -0.5 ? 0.06 : 0)),
         sky: duskSky(-40, 760),
       },
     ),
   );
-  hatch.sparks(60, 4, [150, 420, 930, 1180], 24, ['#f0552a', '#ffc48a']);
 };
 
 const key = (top, angle, lean, long, teeth) => {
@@ -176,56 +414,10 @@ const keys = (x) => {
   hatch.sparks(40, 9, [0, 200, 900, 1100], 18, ['#e39a1c', '#ffe08a']);
 };
 
-const FLAME = [1.9, -1.1];
-const HIDER = (() => {
-  const x = cv(1300, 1200),
-    P = (a, z) => [500 + a * 200, 1100 - z * 200],
-    go = (...n) => x.bezierCurveTo(...P(n[0], n[1]), ...P(n[2], n[3]), ...P(n[4], n[5]));
-  x.fillStyle = '#fff';
-  x.beginPath();
-  x.moveTo(...P(1.55, -0.6));
-  go(1.42, 0.3, 1.2, 0.9, 0.9, 1.4);
-  go(0.62, 1.85, 0.2, 2.2, -0.02, 2.62);
-  go(-0.12, 2.9, 0.12, 3.1, 0.42, 3.24);
-  go(0.5, 3.3, 0.46, 3.4, 0.38, 3.5);
-  go(0.22, 3.8, 0.34, 4.3, 0.72, 4.3);
-  go(1.1, 4.3, 1.22, 3.92, 1.1, 3.6);
-  go(1.06, 3.46, 1.1, 3.36, 1.24, 3.3);
-  go(1.66, 3.2, 1.96, 2.9, 2.08, 2.55);
-  go(2.34, 2.1, 2.5, 1.7, 2.62, 1.2);
-  go(2.72, 0.8, 2.8, 0.4, 2.86, 0.1);
-  x.lineTo(...P(2.95, -0.6));
-  x.closePath();
-  x.fill();
-  const { data } = x.getImageData(0, 0, 1300, 1200);
-  return (a, z) => {
-    const [u, v] = P(a, z).map(Math.round);
-    return u >= 0 && v >= 0 && u < 1300 && v < 1200 && data[(v * 1300 + u) * 4 + 3] > 127;
-  };
-})();
-const hider = ([px, , pz]) => {
-  const dx = px - FLAME[0],
-    dz = pz - FLAME[1],
-    r = Math.hypot(dx, dz),
-    a = Math.atan2(dz, dx),
-    n = fbm(a * 30, r * 0.35, 71, 3),
-    m = fbm(a * 95, r * 0.6, 73, 2),
-    out = (0.55 * Math.pow(cl((n - 0.45) * 2.6), 1.5) + 0.16 * cl((m - 0.45) * 2.5)) * (pz > 2.6 && px < 1.05 ? 0.35 : 0.5);
-  for (let i = 0; i <= 4; i++) {
-    const q = 1 - (out * i) / 4 / r;
-    if (HIDER((FLAME[0] + dx * q - 0.02) / 0.8, (FLAME[1] + dz * q) / 0.82)) return 0;
-  }
-  return 1;
-};
-const firelit = ([px, , pz]) => {
-  const dx = px - FLAME[0],
-    dz = pz - FLAME[1],
-    a = Math.atan2(dz, dx);
-  return smooth(6.1, 3.9, Math.hypot(dx * 1.25, dz) + (fbm(a * 26, 1, 77, 3) - 0.5) * 2.6);
-};
 const hiding = (x) => {
-  const light = [4.2, -5.6, 0.4],
-    peg = [-0.42, 0, 1.95],
+  const light = [2.75, -6.7, 1.5],
+    spot = [1.7, -3.7];
+  const peg = [-0.42, 0, 1.95],
     on = (t) => [peg[0] + Math.sin(t) * 0.13, -0.13, peg[2] - 0.13 + Math.cos(t) * 0.13];
   const hung = (a, lean, long) => {
     const top = on(a),
@@ -250,9 +442,7 @@ const hiding = (x) => {
     hatch.draw(
       [
         ground(),
-        ...pierced(-9, 9, 0, 1.2, 0, 0, 7)
-          .slice(2)
-          .map((b) => block(-9, 9, 0, 1.2, 3.7, 7, STONE)),
+        block(-9, 9, 0, 1.2, 3.7, 7, STONE),
         block(-0.95, 9, 0, 1.2, 0, 3.7, STONE),
         block(-9, -3.6, 0, 1.2, 0, 3.7, STONE),
         block(-3.9, -0.7, -0.1, 0.3, 3.45, 3.9, WOOD),
@@ -273,22 +463,26 @@ const hiding = (x) => {
         ...hung(3.5, -0.2, 0.36),
         ...hung(3.1, 0.04, 0.44),
         ...hung(2.7, 0.26, 0.34),
+        ...person(spot, light),
       ],
       {
-        eye: [-0.9, -6.9, 0.75],
-        at: [-0.12, 0, 2.05],
+        eye: [-0.9, -7.2, 2.6],
+        at: [-0.3, 0, 1.1],
         fov: 45,
-        roll: -0.1,
+        roll: -0.05,
         light,
-        reach: 7.5,
+        reach: 9,
         palette: EMBER,
         stone: [0.8, 0.4, 0.022],
         seed: 15,
         line: 1.2,
         dense: 0.9,
-        black: 0.12,
-        through: (p) => hider(p) * (0.1 + 1.05 * firelit(p)),
-        shade: (p, n) => (hider(p) ? 0.08 + (n[2] > 0.5 ? 0.05 : 0) : -0.1),
+        black: 0.08,
+        through: ([a, b, z]) => {
+          const off = Math.hypot((a - 0.15) / 2.3, (b + 0.6) / 3.4, (z - 0.9) / 2.2);
+          return (z < 0.02 ? 1.15 : 0.95) * (0.1 + 0.9 * smooth(1.25, 0.55, off + (fbm(a * 2.2 + z, b * 2 + z * 2.4, 77, 3) - 0.5) * 0.5));
+        },
+        shade: (p, n) => (n[2] > 0.5 ? 0.1 : 0.06),
       },
     ),
   );
@@ -568,18 +762,20 @@ const inside = (x) =>
 
 const dawnBands = hatch.bands(['#1b2430', '#33414e', '#5d6a70', '#a98f7c', '#e0b78c', '#f6dfb8'], [0.14, 0.28, 0.44, 0.62, 0.86]);
 
-const caller = (x) => {
-  const eye = [-8, -11, 1.1],
-    at = [-0.7, 0, 9.9],
-    fov = 36,
-    roll = -0.09;
-  const seen = (sky) =>
+const wall = (x) => {
+  const dawn = (a, y) => {
+    const w = fbm(a / 380, y / 150, 5, 3),
+      c = fbm(a / 300 + w * 2, y / 56 + w, 19, 5);
+    return dawnBands((y + a * 0.05 + 60) / 760 + (c - 0.5) * 0.6);
+  };
+  hatch.onto(
+    x,
     hatch.draw([ground(), block(-30, 40, 0, 3, 0, 9, STONE), ...battlement(-30, 40, 0, 0.7, 9, 1, 1.25), ...tower(3.6, 8.6, -3, 3, 11.4, 0.85)], {
-      eye,
-      at,
-      fov,
-      roll,
-      sky,
+      eye: [-8, -11, 1.1],
+      at: [-0.7, 0, 9.9],
+      fov: 36,
+      roll: -0.09,
+      sky: dawn,
       sun: true,
       light: unit([1, -0.32, 0.42]),
       palette: DAWN,
@@ -590,80 +786,9 @@ const caller = (x) => {
       rim: 0.65,
       black: 0.06,
       shade: ([, , z], n) => 0.2 + 0.1 * (n[1] < -0.5 ? 1 : 0) + cl(z / 14) * 0.12,
-    });
-  const dawn = (a, y) => {
-    const w = fbm(a / 380, y / 150, 5, 3),
-      c = fbm(a / 300 + w * 2, y / 56 + w, 19, 5);
-    return dawnBands((y + a * 0.05 + 60) / 760 + (c - 0.5) * 0.6);
-  };
-  hatch.onto(x, seen(dawn));
-  const ahead = unit(plus(at, eye, -1)),
-    side = unit(cross(ahead, [0, 0, 1])),
-    over = cross(side, ahead),
-    [c, n] = [Math.cos(roll), Math.sin(roll)],
-    right = side.map((v, i) => v * c + over[i] * n),
-    up = over.map((v, i) => v * c - side[i] * n),
-    k = (Math.tan((fov * Math.PI) / 360) * 2) / manhwa.TALL,
-    d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const page = (p) => {
-    const q = plus(p, eye, -1),
-      z = d3(q, ahead);
-    return [d3(q, right) / z / k + W / 2, manhwa.TALL / 2 - d3(q, up) / z / k];
-  };
-  const [px, py] = page([-1.19, 0.12, 10.25]),
-    [hx, hy] = page([-1.19, 0.12, 12.35]),
-    s = Math.hypot(hx - px, hy - py) / 104;
-  const canvas = x;
-  x = cv(W, manhwa.TALL);
-  x.save();
-  x.translate(px, py);
-  x.rotate(Math.atan2(hx - px, py - hy));
-  x.scale(s, s);
-  x.fillStyle = '#07090c';
-  manhwa.seed(5);
-  const pts = [
-    [-17, 6],
-    [-15, -30],
-    [-20, -34],
-    [-23, -46],
-    [-19, -66],
-    [-13, -78],
-    [-4, -82],
-    [-4, -85],
-    [-8, -88],
-    [-8, -95],
-    [-3, -99],
-    [5, -99],
-    [9, -95],
-    [9, -88],
-    [5, -85],
-    [5, -82],
-    [14, -78],
-    [20, -66],
-    [25, -46],
-    [23, -34],
-    [18, -30],
-    [21, 6],
-  ];
-  x.beginPath();
-  pts.forEach(([a, b], i) => {
-    const [e, f] = pts[(i + 1) % pts.length];
-    for (let j = 0; j < 5; j++) x.lineTo(a + ((e - a) * j) / 5 + manhwa.rr(-0.8, 0.8), b + ((f - b) * j) / 5 + manhwa.rr(-0.8, 0.8));
-  });
-  x.closePath();
-  x.fill();
-  x.restore();
-  x.globalCompositeOperation = 'destination-out';
-  x.drawImage(
-    seen(() => null),
-    0,
-    0,
-    W,
-    manhwa.TALL,
+    }),
   );
-  canvas.drawImage(x.c, 0, 0);
 };
-
 const road = (x) => {
   const bend = (py) => -0.4 + Math.sin(py * 0.11) * 2.6;
   hatch.onto(
