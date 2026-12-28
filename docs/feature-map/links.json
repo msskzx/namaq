@@ -4012,7 +4012,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 297,
+  "line": 296,
   "owner": "UmarScene",
   "key": "leave",
   "label": null,

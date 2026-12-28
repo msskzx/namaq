@@ -14,7 +14,7 @@ const OPEN_MARGIN = 4;
 
 export default function CardStrip({ label, children }: { label?: string; children: React.ReactNode }) {
   const palette = usePalette();
-  if (useContext(SharedPicture)) return null;
+  if (useContext(SharedPicture)) return <View style={{ height: PAGE_GUTTER }} />;
   return (
     <View accessibilityRole={label ? 'toolbar' : undefined} accessibilityLabel={label}
       style={{ flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-around', minHeight: CARD_STRIP, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.rule }}>

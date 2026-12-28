@@ -89,7 +89,7 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
       onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize({ width, height }); }}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: SHADE.menuScrim }]} />
       {size.height > 0 && <>
-        <View accessible={!label} accessibilityLabel={label ? undefined : spoken} style={{ position: 'absolute', left: beside ? x - BESIDE_HAND / 2 : x, top: y }}>
+        <View accessible={!label} accessibilityLabel={label ? undefined : spoken} style={{ position: 'absolute', left: beside ? x - BESIDE_HAND / 2 : x, top: y, width: PALM, height: PALM }}>
           {move === 'words' && <Band beat={beat} />}
           {(move === 'up' || move === 'down') && <View style={{ position: 'absolute', ...chevrons, transform: [{ rotate: move === 'up' ? '0deg' : '180deg' }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
           <Hand move={move} beat={beat} />

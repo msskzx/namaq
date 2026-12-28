@@ -61,8 +61,10 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
   };
 }
 
+const CITED_BY_HADITH = new Set(['صحيح البخاري', 'صحيح مسلم', 'سنن أبي داود', 'سنن الترمذي', 'سنن النسائي', 'سنن ابن ماجه', 'مسند أحمد', 'مسند الإمام أحمد']);
+
 export const numbered = (place: string, book: string) =>
-  (/^[٠-٩][٠-٩،–\- ]*$/.test(place) ? `${book.startsWith('صحيح ') ? 'رقم' : 'ص'} ${place}` : place);
+  (/^[٠-٩][٠-٩،–\- ]*$/.test(place) ? `${CITED_BY_HADITH.has(book) ? 'رقم' : 'ص'} ${place}` : place);
 
 export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]; cited?: string; cite?: string; url?: string; read?: InBook };
 

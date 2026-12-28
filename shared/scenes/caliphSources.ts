@@ -1,7 +1,7 @@
 import type { QuizSource } from '../quiz/sources';
 import { num } from '../quran/arabicNumber';
 import { CALIPH_TEXTS, type Caliph } from './caliphs';
-import { siyarBooks } from './umar';
+import { SIYAR_PAGES, siyarBooks } from './umar';
 
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } } as const;
 const SIYAR_VOLUME = 3;
@@ -15,3 +15,10 @@ export const caliphSources = (caliph: Caliph): QuizSource[] => {
     ...siyarBooks([...caliph.siyar, ...siyar]).map(book => ({ ...book, author: 'الذهبي' })),
   ];
 };
+
+export const umarSources = (): QuizSource[] => [
+  ...siyarBooks([...SIYAR_PAGES.kunya, ...SIYAR_PAGES.khalifa, ...SIYAR_PAGES.nasab]).map(book => ({ ...book, author: 'الذهبي' })),
+  { book: 'الطبقات الكبرى', author: 'ابن سعد', at: '٣/٢٤٥' },
+  { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٦٢، ٣٦٨٥' },
+  { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },
+];

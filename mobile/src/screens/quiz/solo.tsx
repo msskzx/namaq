@@ -4,7 +4,7 @@ import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { pushPage } from '@/lib/ways';
 import { ArrowLeft, Play } from 'lucide-react-native';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
@@ -107,7 +107,7 @@ export default function SoloSetup() {
           <QuizPenSetting palette={palette} />
         </Section>}
         <Section uncapped="task" title="عدد الأسئلة" palette={palette}>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${num(available)} سؤالًا متاحًا`}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{counted(available, ['سؤال متاح', 'سؤالان متاحان', 'أسئلة متاحة', 'سؤالًا متاحًا'])}</Text>
           {available > 0
             ? <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
             : <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>لا أسئلة لهذا الاختيار. وسّع التصفية.</Text>}
