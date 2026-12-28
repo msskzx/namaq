@@ -17,6 +17,9 @@ const STORY = {
     ['upper', 6],
     ['doors', 7],
     ['room', 8],
+    ['dark', 9],
+    ['corridor', 10],
+    ['ajar', 11],
     ['stairs', 12],
     ['inside', 13],
     ['wall', 14],
@@ -28,5 +31,5 @@ const once = (make) => {
   return () => (made ??= make());
 };
 const drawn = (paint) => once(() => ({ still: { ...manhwa.panel(paint), scale: 0.85 } }));
-const LAYERS = Object.fromEntries(Object.entries({ far, gate, keys, upper, doors, room, stairs, inside, wall, road }).map(([name, paint]) => [name, drawn(paint)]));
+const LAYERS = Object.fromEntries(Object.entries({ far, gate, keys, upper, doors, room, dark, corridor, ajar, stairs, inside, wall, road }).map(([name, paint]) => [name, drawn(paint)]));
 const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.castle);

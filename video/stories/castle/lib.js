@@ -274,6 +274,107 @@ const room = (x) =>
     ),
   );
 
+const EMBER = ['#080604', '#1a110b', '#4a3217', '#e2951a', '#ffe08a'];
+const COLD = ['#05070a', '#0d1319', '#2f4350', '#86a3b4', '#e2eff5'];
+const CRIMSON = ['#060304', '#16070a', '#3d0d14', '#c4202a', '#ffb08a'];
+
+const dark = (x) =>
+  hatch.onto(
+    x,
+    hatch.draw(
+      [
+        ground(),
+        ...pierced(-8, 8, 0, 0.45, 0.62, 2.15, 6),
+        block(-0.84, 0.84, -0.06, 0.2, 2.15, 2.35, WOOD),
+        ...doorLeaf([-0.6, 0.1], 1.2, 2.06, 0, 1, 0.07).map((part) => ({ ...part, centre: plus(part.centre, [0, 0, 0.075]) })),
+        block(-8, 8, 5, 5.3, 0, 6, STONE),
+      ],
+      {
+        eye: [1.5, -4.3, 0.62],
+        at: [0.12, 0, 1.12],
+        fov: 44,
+        roll: 0.07,
+        light: [0.15, 2.4, 0.1],
+        reach: 6,
+        palette: EMBER,
+        stone: [0.62, 0.3, 0.012],
+        seed: 33,
+        line: 1.2,
+        dense: 0.7,
+        black: 0,
+        through: ([px, py]) => (py > 0 ? 1 : smooth(0.62, 0.3, -py + (fbm(px * 6, py * 2, 7, 3) - 0.5) * 0.5)),
+        shade: ([px, py, z], n) => (py > 0.3 ? 0.1 : n[2] > 0.5 ? 0.4 * smooth(2.4, 0.2, Math.hypot(px, py)) : 0.36 * smooth(1.5, 0.1, Math.hypot(px * 0.8, z))),
+      },
+    ),
+  );
+
+const corridor = (x) => {
+  const slits = [2.9, 7, 11.4],
+    wide = 0.95,
+    edges = [-3, ...slits.flatMap((a) => [a, a + wide]), 17];
+  hatch.onto(
+    x,
+    hatch.draw(
+      [
+        ground(),
+        ...[0, 2, 4, 6].map((i) => block(-1.7, -1.15, edges[i], edges[i + 1], 0, 3.1, STONE)),
+        ...slits.flatMap((a) => [block(-1.7, -1.15, a, a + wide, 0, 1.05, STONE), block(-1.7, -1.15, a, a + wide, 2.6, 3.1, STONE)]),
+        block(1.15, 1.7, -3, 17, 0, 3.1, STONE),
+        block(-2, 2, -3, 17, 3.1, 3.4, WOOD, 0.7),
+        ...[0.5, 2.6, 4.7, 6.8, 8.9, 11, 13.1].map((a) => block(-1.2, 1.2, a, a + 0.28, 2.82, 3.12, WOOD)),
+        ...pierced(-2, 2, 16, 16.4, 0.55, 2.05, 3.2),
+        ...doorLeaf([-0.55, 15.95], 1.1, 2.05, -0.75, 1, 0.07),
+        block(-2, 2, 18, 18.3, 0, 3, STONE, 0.1),
+      ],
+      {
+        eye: [-0.5, 0.2, 0.75],
+        at: [0.1, 9, 1.45],
+        fov: 47,
+        roll: -0.09,
+        sun: true,
+        light: unit([-1, 0.1, 0.8]),
+        palette: COLD,
+        stone: [0.7, 0.34, 0.016],
+        seed: 44,
+        line: 1.1,
+        dense: 0.9,
+        black: 0.05,
+        through: ([, py]) => (py > 16.5 || py < 0 ? 0 : 1),
+        shade: ([, py]) => (py > 16.35 ? 0 : py > 13.4 ? 0.95 : 0.08 + 0.3 * smooth(2.6, 0.3, Math.min(...slits.map((a) => Math.abs(py - a - 0.5))))),
+      },
+    ),
+  );
+};
+
+const ajar = (x) =>
+  hatch.onto(
+    x,
+    hatch.draw(
+      [
+        ground(),
+        ...pierced(-9, 9, 0, 0.45, 0.62, 2.15, 7),
+        block(-0.84, 0.84, -0.05, 0.2, 2.15, 2.35, WOOD),
+        ...doorLeaf([-0.62, 0.02], 1.2, 2.13, 0.62, 1, 0.07),
+        block(-9, 9, 6, 6.3, 0, 6, STONE),
+      ],
+      {
+        eye: [-1.3, -5.6, 0.34],
+        at: [0.55, 0, 1.45],
+        fov: 46,
+        roll: 0.13,
+        light: [-0.5, 3.4, 1.9],
+        reach: 9,
+        palette: CRIMSON,
+        stone: [0.62, 0.3, 0.012],
+        seed: 58,
+        line: 1.2,
+        dense: 0.5,
+        black: 0,
+        shade: ([px, py, z], n) => (py > 0.3 ? 0.35 : 0.4 * smooth(1.7, 0.3, Math.hypot(px - 0.4, (z - 1) * 0.7)) * (n[2] > 0.5 ? 0.6 : 1)),
+      },
+    ),
+  );
+
 const stairs = (x) => {
   const n = 15,
     [rise, run] = [0.25, 0.4];

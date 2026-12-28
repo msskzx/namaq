@@ -7,7 +7,7 @@ export const castle: SceneAssets = {
   coverPage: 2,
   sheets: {
     file: require('../../../../assets/scenes/castle.pack') as number,
-    places: { far: [0, 92238], gate: [92238, 183486], keys: [275724, 277012], upper: [552736, 121724], doors: [674460, 170642], room: [845102, 105370], stairs: [950472, 228694], inside: [1179166, 251014], wall: [1430180, 200556], road: [1630736, 194286] },
+    places: { far: [0, 92238], gate: [92238, 183486], keys: [275724, 277012], upper: [552736, 121724], doors: [674460, 170642], room: [845102, 105370], dark: [950472, 65116], corridor: [1015588, 107908], ajar: [1123496, 43048], stairs: [1166544, 228694], inside: [1395238, 251014], wall: [1646252, 200556], road: [1846808, 194286] },
   },
   places: places as unknown as SceneAssets['places'],
 };
