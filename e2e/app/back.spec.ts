@@ -162,7 +162,7 @@ test('an ayah found from home opens the mushaf with the searched word picked, an
   await expect(page).toHaveURL(/\/mushaf\?at=49(%3A|:)7&word=\d+$/);
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(page).toHaveURL(/\/search/);
-  await page.getByRole('link', { name: /، ١ مرة$/ }).first().click();
+  await page.getByRole('link', { name: /، مرة$/ }).first().click();
   await expect(page).toHaveURL(/\/word\?ids=/);
 });
 
