@@ -707,6 +707,12 @@ export const SOURCES: Source[] = [
     licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
+    id: 'aref-ruqaa', group: 'fonts', files: ['mobile/assets/fonts/ArefRuqaa-Bold.ttf'],
+    title: { ar: 'خط عارف رقعة', en: 'Aref Ruqaa' }, author: { ar: 'عبد الله عارف وخالد حسني وهيرمان تسابف', en: 'Abdullah Aref, Khaled Hosny, Hermann Zapf' },
+    link: { url: 'https://github.com/aliftype/aref-ruqaa', label: 'aliftype/aref-ruqaa' },
+    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [{ ar: 'أسماء القصص على بطاقاتها في «المشاهد»', en: 'the names on the story cards in «المشاهد»' }],
+  },
+  {
     id: 'gulzar', group: 'fonts', files: ['scripts/covers/Gulzar-Regular.ttf'],
     title: { ar: 'خط گلزار', en: 'Gulzar' }, author: { ar: 'برنا إيزدبناه وفيونا روس وأليس سافوا وسايمون كوزنز', en: 'Borna Izadpanah, Fiona Ross, Alice Savoie, Simon Cozens' },
     link: { url: 'https://github.com/simoncozens/Gulzar', label: 'simoncozens/Gulzar' },

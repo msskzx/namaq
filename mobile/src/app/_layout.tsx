@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
-import { QURAN_FONT, UI_FONT, UI_FONT_BOLD, usePalette } from '@/lib/theme';
+import { POSTER_FONT, QURAN_FONT, UI_FONT, UI_FONT_BOLD, usePalette } from '@/lib/theme';
 import '@/lib/storage';
 import LoadingScreen from '@/ui/LoadingScreen';
 import { loadFirstScreen } from '@/lib/appData';
@@ -33,6 +33,7 @@ export default function RootLayout() {
     [QURAN_FONT]: require('../../assets/fonts/UthmanicHafs1Ver18.ttf'),
     [UI_FONT]: require('../../assets/fonts/Amiri-Regular.ttf'),
     [UI_FONT_BOLD]: require('../../assets/fonts/Amiri-Bold.ttf'),
+    [POSTER_FONT]: require('../../assets/fonts/ArefRuqaa-Bold.ttf'),
   });
   const fonts = fontsLoaded || !!fontError;
   const [data, setData] = useState<true | Error>();
