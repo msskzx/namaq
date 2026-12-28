@@ -40,6 +40,26 @@ test.describe('a new user', () => {
     expect(await readerPage(page)).toBe(300);
   });
 
+  // Owner, 2026-12-28 (screenshot): back from reading, the card showed the new page at the old page's widths and cut its words.
+  test('the reading card shows whole lines after the reader moves to another page', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('reader-place')) localStorage.setItem('reader-place', JSON.stringify({ page: 1, position: null })); });
+    await open(page, '/');
+    const card = (at: number) => page.getByRole('button', { name: `الصفحة ${num(at)} من المصحف`, exact: true });
+    await expect(card(1)).toBeVisible();
+    await tab(page, 'القرآن').click();
+    await page.evaluate(() => localStorage.setItem('reader-place', JSON.stringify({ page: 559, position: null })));
+    await tab(page, 'الرئيسية').click();
+    await expect(card(559)).toBeVisible();
+    const { width } = page.viewportSize()!;
+    const edges = () => card(559).evaluate(element => {
+      const words = [...element.querySelectorAll('*')].filter(word => !word.children.length && word.textContent?.trim()).map(word => word.getBoundingClientRect());
+      return { words: words.length, left: Math.min(...words.map(word => word.left)), right: Math.max(...words.map(word => word.right)) };
+    });
+    await expect.poll(async () => (await edges()).words).toBeGreaterThan(20);
+    await expect.poll(async () => (await edges()).left).toBeGreaterThanOrEqual(15);
+    await expect.poll(async () => (await edges()).right).toBeLessThanOrEqual(width - 15);
+  });
+
   // The فاصلة wins over the page last open (owner, 2026-11-17).
   test('the reading card opens the mushaf at the فاصلة when one is set', async ({ page }) => {
     await page.addInitScript(() => {

@@ -2,7 +2,7 @@ import { mushafBand } from '@shared/quran/quranText/bands';
 import { keptSign } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import Svg, { Ellipse } from 'react-native-svg';
-import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { Pressable, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { wordPlaces, type MushafPage, type WordGroup } from '@shared/quran/readerPage';
 import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
@@ -32,7 +32,7 @@ const STRETCH = 1.15;
 const SLICE_LINE = 1.9;
 const TEXT_HEIGHT = 0.55;
 
-const naturals = new Map<number, Record<number, number[]>>();
+const naturals = new Map<string, Record<number, number[]>>();
 const lineWidth = (groups: number[] | undefined) => (groups ? groups.reduce((sum, w) => sum + w, 0) + Math.max(0, groups.length - 1) * GAP * BASE : 0);
 
 export type Touch = 'tap' | 'long';
@@ -118,7 +118,7 @@ function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: nu
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props) {
+function MeasuredPage({ measureKey, page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props & { measureKey: string }) {
   const flowing = zoom > 1;
   const printed = mushafLook.use()[0] === 'printed' && !slice;
   const rule = printed ? 'transparent' : palette.rule;
@@ -128,7 +128,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const fresh = (one?: Body) => (one && one.of === `${width}x${height}` && (!estimate || Math.abs(one.width - estimate.width) < 2) ? one : undefined);
   const laid = (flowing ? fresh(bodies.flow) ?? fresh(bodies.page) : fresh(bodies.page)) ?? estimate ?? bodies.page ?? null;
   const body = useMemo(() => (laid && slice ? { width: laid.width, height } : laid), [laid, slice, height]);
-  const [measured, setMeasured] = useState(() => naturals.get(page));
+  const [measured, setMeasured] = useState(() => naturals.get(measureKey));
   const lineAt = useMemo(() => data.items.flatMap((item, at) => ('line' in item ? [at] : [])), [data]);
   const pending = useMemo<{ widths: Record<number, number[]>; count: number }>(() => ({ widths: {}, count: 0 }), []);
   const groupCount = useMemo(() => lineAt.reduce((sum, at) => sum + (model.lines[at]?.length ?? 0), 0), [lineAt, model]);
@@ -137,10 +137,10 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     if (row[i] === undefined) pending.count += 1;
     row[i] = event.nativeEvent.layout.width;
     if (pending.count === groupCount) {
-      naturals.set(page, { ...pending.widths });
-      setMeasured(naturals.get(page));
+      naturals.set(measureKey, { ...pending.widths });
+      setMeasured(naturals.get(measureKey));
     }
-  }, [page, pending, groupCount]);
+  }, [measureKey, pending, groupCount]);
 
   useOnChange([measured, onDrawn, page], () => { if (measured) onDrawn?.(page); });
 
@@ -413,6 +413,12 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       </View>
     </View>
   );
+}
+
+function MushafPageView(props: Props) {
+  const { fontScale } = useWindowDimensions();
+  const measureKey = `${props.page}/${fontScale}`;
+  return <MeasuredPage key={measureKey} measureKey={measureKey} {...props} />;
 }
 
 export default memo(MushafPageView);
