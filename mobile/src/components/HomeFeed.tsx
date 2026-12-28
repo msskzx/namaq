@@ -129,7 +129,7 @@ import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { allScenes } from '@/lib/links';
 import { ScenePicture, sceneOf as listedScene } from './scenes/SceneCard';
-import { SharedStory, StoryCover } from './prophets/StoryCard';
+import { StoryCover } from './prophets/StoryCard';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
 import { HeadPictures, usePictured, type PostArt } from '@/ui/headArt';
@@ -246,7 +246,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
-  picture?: { head: React.ReactNode; body: React.ReactNode };
+  picture?: { head: React.ReactNode; body: React.ReactNode | ((inner: number) => React.ReactNode) };
   video?: () => void;
   source?: Source[];
   saves?: Omit<Saves, 'text'>;
@@ -1137,7 +1137,7 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   const open = () => openProphetStory(slug);
   const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
   return (
-    <Post palette={palette} bleed head={head} picture={{ head, body: <SharedStory slug={slug} palette={palette} /> }}
+    <Post palette={palette} bleed head={head} picture={{ head, body: inner => <StoryCover slug={slug} width={inner} /> }}
       open={<OpenButton label={`افتح ${storyName(told.prophet)}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
       <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} underHead /></View>

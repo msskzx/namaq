@@ -88,7 +88,7 @@ export function MemorizedPicker({ palette, whole: given }: { palette: Palette; w
               const on = picked.includes(n);
               return (
                 <Tap key={n} onPress={() => toggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`الجزء ${num(n)}`}
-                  style={{ width: '14.5%', height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', ...cell(on) }}>
+                  style={{ flexBasis: '14.5%', flexGrow: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', ...cell(on) }}>
                   <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 17 }}>{num(n)}</Text>
                 </Tap>
               );

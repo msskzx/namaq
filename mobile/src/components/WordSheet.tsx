@@ -1,7 +1,7 @@
 import { Fragment, useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
-import { num } from '@shared/quran/arabicNumber';
+import { ayatCount, counted, num } from '@shared/quran/arabicNumber';
 import { countsBySurah, lemmasAtMushafWord, mushafPlacesOf, placesOf } from '@shared/quran/words';
 import type { GharibPlaced } from '@shared/quran/gharib';
 import { ayahOf, surahNames } from '@/lib/branches';
@@ -139,7 +139,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
             ? lemmaTabs
             : <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>}
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-            {`ترد في القرآن ${num(count)} مرة في ${num(places.length)} آية${root ? `، وجذرها «${root}»` : ''}`}
+            {`ترد في القرآن ${counted(count, ['مرة', 'مرتين', 'مرات'])} في ${counted(places.length, ['آية', 'آيتين', 'آيات'])}${root ? `، وجذرها «${root}»` : ''}`}
             {showing === 'places' && surah !== null && <Text style={{ color: palette.ink, fontSize: 15 }}>{`، منها ${num(counts[surah])} في ${surahNames[surah + 1]}`}</Text>}
           </Text>
           {sectionTabs}
@@ -151,7 +151,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
           <WordFace name={name} root={root || undefined} count={count} ayat={places.length} counts={counts} entries={entries} article={articles[0]}
             onOpen={open} onWhole={() => { setSection('mufradat'); setShown(PLACES_STEP); jump(faceAt.current + sectionsAt.current - under); }} palette={palette} />
           <View style={{ gap: 8 }} onLayout={event => { sectionsAt.current = event.nativeEvent.layout.y; }}>
-            <PostHead Icon={FEATURE_ICON.mushaf} title="مواضعها" sub={`${num(places.length)} آية`} palette={palette} />
+            <PostHead Icon={FEATURE_ICON.mushaf} title="مواضعها" sub={ayatCount(places.length)} palette={palette} />
             {sectionTabs}
           </View>
         </View>}

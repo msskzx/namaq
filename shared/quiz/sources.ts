@@ -1,6 +1,6 @@
 import type { AppCite } from '../battles/battle';
 import type { Citation } from '../quran/mutashabih/types';
-import { num } from '../quran/arabicNumber';
+import { digitsOf, num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { citationInBook } from '../readerBooks';
 import type { ReaderBookId } from '../bookReader';
@@ -43,8 +43,6 @@ export function uniqueSources(sources: QuizSource[]): QuizSource[] {
   });
 }
 
-const digits = (text: string) => text.replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
-
 const MUTASHABIH_SHORT: Record<string, string> = { K: 'أسرار التكرار', I: 'درة التنزيل', G: 'ملاك التأويل', Z: 'البرهان في علوم القرآن' };
 
 export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator' | 'quote' | 'url'> & Partial<Pick<Citation, 'edition'>>): QuizSource {
@@ -54,7 +52,7 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
   return {
     book: MUTASHABIH_SHORT[citation.id[0]] ?? title,
     ...(comma >= 0 && { author: citation.book.slice(0, comma) }),
-    at: digits(citation.locator.replace(/^§\s*/, '')),
+    at: digitsOf(citation.locator.replace(/^§\s*/, '')),
     quote: citation.quote,
     cited: citation.id,
     url: citation.url,
@@ -62,6 +60,9 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
     ...(read && { read }),
   };
 }
+
+export const numbered = (place: string, book: string) =>
+  (/^[٠-٩][٠-٩،–\- ]*$/.test(place) ? `${book.startsWith('صحيح ') ? 'رقم' : 'ص'} ${place}` : place);
 
 export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]; cited?: string; cite?: string; url?: string; read?: InBook };
 
@@ -102,7 +103,7 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
   for (const source of sources) {
     if (source.book === MUSHAF_BOOK) continue;
     const title = byLine(source.book, source.author);
-    const at = source.at ?? '';
+    const at = numbered(source.at ?? '', source.book);
     const lines = groups.get(title) ?? [];
     const cited = placesOf.get(title) ?? [];
     if (at && !cited.includes(at)) cited.push(at);

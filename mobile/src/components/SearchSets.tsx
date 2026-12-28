@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { mukhtarHead } from '@shared/lexicon/mukhtar';
-import { num } from '@shared/quran/arabicNumber';
+import { num, timesCount } from '@shared/quran/arabicNumber';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterCard from '@/components/stories/ChapterCard';
 import PersonCards from '@/components/tarajim/PersonCards';
@@ -41,7 +41,7 @@ function Surahs({ hits, onPick, palette }: Found) {
 function Words({ hits, onPick, palette }: Found) {
   return (
     <Chips>
-      {only('word', hits).map(hit => <Chip key={hit.id} role="link" quran label={hit.name} count={hit.count} accessibilityLabel={`${hit.name}، ${num(hit.count)} مرة`} on={false}
+      {only('word', hits).map(hit => <Chip key={hit.id} role="link" quran label={hit.name} count={hit.count} accessibilityLabel={`${hit.name}، ${timesCount(hit.count)}`} on={false}
         onPress={() => { onPick?.(); goTo({ pathname: '/word', params: { ids: String(hit.id) } }); }} palette={palette} />)}
     </Chips>
   );

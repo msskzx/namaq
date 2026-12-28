@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { LucideProps } from 'lucide-react-native';
 import { CARD, PAGE_GUTTER, usePalette } from '@/lib/theme';
-import { OpenCards } from '@/ui/cardContext';
+import { OpenCards, SharedPicture } from '@/ui/cardContext';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
 import { fillStyle } from '@/ui/fillStyle';
@@ -14,6 +14,7 @@ const OPEN_MARGIN = 4;
 
 export default function CardStrip({ label, children }: { label?: string; children: React.ReactNode }) {
   const palette = usePalette();
+  if (useContext(SharedPicture)) return null;
   return (
     <View accessibilityRole={label ? 'toolbar' : undefined} accessibilityLabel={label}
       style={{ flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-around', minHeight: CARD_STRIP, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.rule }}>

@@ -88,6 +88,13 @@ describe('how a reference is written', () => {
     expect(mushaf.places).toEqual([MUSHAF_BOOK, 'ص ٦٠٤']);
   });
 
+  it('says what a bare number is: a page, or a hadith in the Sahih books', () => {
+    const place = (book: string, at: string) => referenceGroups([{ book, at }])[0].places[0];
+    expect(place('سيرة الخلفاء الراشدين', '٧')).toBe('ص ٧');
+    expect(place('صحيح مسلم', '٢٣٨١')).toBe('رقم ٢٣٨١');
+    expect(place('الإتقان', '٣/٣٦١')).toBe('٣/٣٦١');
+  });
+
   it('reads the book apart from the place in a sira reference, so the collapsed line shows the book alone', () => {
     expect(citeSource({ text: 'خرج رسول الله', cite: 'سير أعلام النبلاء، السيرة ١، ص ٢٩٧', url: 'https://shamela.ws/book/10906/1' }))
       .toEqual({ book: 'سير أعلام النبلاء', at: 'السيرة ١، ص ٢٩٧', quote: 'خرج رسول الله', url: 'https://shamela.ws/book/10906/1' });

@@ -5,7 +5,7 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
 import { Group } from './FilterFields';
-import { num } from '@shared/quran/arabicNumber';
+import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { ayatOf, EACH_AYAH, LISTEN_REFERENCE, PAUSES, RANGE_TIMES, RECITERS, RIWAYA, SPEEDS, pauseLabel, reciterName, sizeLabel, speedLabel, surahEnd, timesLabel, type Range, type RepeatPlan } from '@shared/quran/recitation';
 import { packBytes } from '@shared/quran/recitationSizes';
 import { isMemorized, readMemorized, serverMemorized, subscribeMemorized } from '@shared/memorized';
@@ -187,7 +187,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
                       {memorizedKeys.length > 0 && (
                         <PackRow reciter={item.id} kind="memorized" title="ما أحفظه" detail="من إعداد «ما أحفظه»" keys={memorizedKeys} bytes={packBytes(item.id, { memorized })} onRemove={setRemoving} palette={palette} />
                       )}
-                      <PackRow reciter={item.id} kind={`surah:${surah}`} title={`سورة ${surahName(surah)}`} detail={`${num(ayahCounts.get(surah) ?? 0)} آية`} keys={ayatOf({ from: `${surah}:1`, to: surahEnd(`${surah}:1`, ayahCounts) }, ayahCounts)} bytes={packBytes(item.id, { surah })} onRemove={setRemoving} palette={palette} />
+                      <PackRow reciter={item.id} kind={`surah:${surah}`} title={`سورة ${surahName(surah)}`} detail={ayatCount(ayahCounts.get(surah) ?? 0)} keys={ayatOf({ from: `${surah}:1`, to: surahEnd(`${surah}:1`, ayahCounts) }, ayahCounts)} bytes={packBytes(item.id, { surah })} onRemove={setRemoving} palette={palette} />
                       <PackRow reciter={item.id} kind="all" title="المصحف كله" detail="من الفاتحة إلى الناس" keys={allKeys} bytes={packBytes(item.id, {})} onRemove={setRemoving} palette={palette} />
                       {held > 0 && (
                         <Pressable onPress={() => setRemoving({ name: `كل تلاوات ${reciterName(item)}`, bytes: held, run: () => removeReciter(item.id) })} accessibilityRole="button" accessibilityLabel="احذف تنزيلات القارئ"

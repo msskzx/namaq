@@ -572,7 +572,7 @@ test('a word\'s chart starts folded and grows at the first touch, and a word of 
   await expect.poll(async () => (await strip.boundingBox())?.height ?? 0).toBeGreaterThan(folded.height * 2);
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('الراشدون');
-  await page.getByRole('button', { name: /، ١ مرة$/ }).first().click();
+  await page.getByRole('button', { name: /، مرة$/ }).first().click();
   await expect(page.getByRole('button', { name: /^افتح .* في المصحف$/ }).first()).toBeVisible();
   await expect(page.getByLabel('عدد مرات ورودها في كل سورة')).toHaveCount(0);
 });

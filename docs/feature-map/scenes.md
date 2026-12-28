@@ -29,7 +29,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `GameCard` | افتح لعبة ‹› | [لعبة الأطفال](play.md) | [components/play/GameCard.tsx:27](../../mobile/src/components/play/GameCard.tsx#L27) |
-| `StoryCard` | شاهد ‹› | [المشهد](scene.md) | [components/prophets/StoryCard.tsx:55](../../mobile/src/components/prophets/StoryCard.tsx#L55) |
+| `StoryCard` | شاهد ‹› | [المشهد](scene.md) | [components/prophets/StoryCard.tsx:41](../../mobile/src/components/prophets/StoryCard.tsx#L41) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 

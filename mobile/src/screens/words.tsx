@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { num } from '@shared/quran/arabicNumber';
+import { num, timesCount } from '@shared/quran/arabicNumber';
 import { searchWords, WORDS_COUNTING, WORDS_SOURCE } from '@shared/quran/words';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
 import { gharibRows, gharibWordPassage } from '@shared/quran/gharibWordsList';
@@ -70,12 +70,12 @@ function WordRow({ lemma, at, palette }: { lemma: number; at?: number; palette: 
   const [name, count, root] = words.lemmas[lemma];
   const book = at !== undefined;
   return (
-    <TapRow onPress={() => openWord(lemma)} label={book ? undefined : `${name}، ${num(count)} مرة`} hint="يفتح الكلمة"
+    <TapRow onPress={() => openWord(lemma)} label={book ? undefined : `${name}، ${timesCount(count)}`} hint="يفتح الكلمة"
       style={{ flexDirection: 'column', minHeight: 52, justifyContent: 'center', paddingHorizontal: 6, paddingVertical: book ? 8 : 0, borderBottomWidth: 1, borderColor: `${palette.rule}60` }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <QuranWord look={{ color: palette.ink }}>{name}</QuranWord>
         <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{book ? '' : root}</Text>
-        <Text style={{ color: palette.muted, fontSize: 16 }}>{num(count)}</Text>
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{timesCount(count)}</Text>
       </View>
       {book && <Preserved passage={gharibWordPassage(at)} lines={2} quran={palette.quote} style={{ color: palette.ink, fontSize: 16.5, lineHeight: 28, textAlign: 'right', writingDirection: 'rtl' }} />}
     </TapRow>

@@ -13,7 +13,7 @@ import { SourceSlotContext } from '@/ui/sourceSlot';
 import type { Source } from '@/ui/sourceSlot';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { shareCard } from '@/lib/shareImage';
-import { mergeSources } from '@shared/quiz/sources';
+import { mergeSources, numbered } from '@shared/quiz/sources';
 
 const NO_ROW: Slot = { set: () => {} };
 
@@ -45,7 +45,7 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, bleed
 const bookOf = (line: string) => line.split(' · ')[0];
 const unnamed = (place: string, book: string) => (place.startsWith(`${book}، `) ? place.slice(book.length + 2)
   : /^ [٠-٩]/.test(place.slice(book.length)) && place.startsWith(book) ? `رقم${place.slice(book.length)}`
-  : /^[٠-٩، ]+$/.test(place) ? `ص ${place}` : place);
+  : numbered(place, book));
 const lineOf = (book: Source) => [book.line, ...(book.places ?? []).map(place => unnamed(place, bookOf(book.line)))].join('، ');
 
 function citedBooks(sources: Source[]): Source[] {
