@@ -12,7 +12,6 @@ import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import CardShare, { ShareHead } from '@/ui/CardShare';
-import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { appScroll } from '@/lib/chrome';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -74,9 +73,10 @@ export default function TuhfaScreen() {
         <SourceLine palette={palette} sources={[{ line: poem.title, quotes: [{ text: '', cite: `الضبط: ${poem.edition.name}`, url: poem.edition.url }, { text: '', cite: 'قوبل به كل بيت من نسخة رقمية', url: poem.transcription }] }]} />
         {chapters.map((part, i) => (
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-              <View style={{ width: ICON_BUTTON.bar.box * 2 }} />
-              <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{part.title}</Text>
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{part.title}</Text>
+            <TuhfaVerses verses={part.verses} marked={marked ?? undefined} palette={palette}
+              onLayout={(verse, event) => { verseY.current[verse] = event.nativeEvent.layout.y; }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <SaveButton saves={{ kind: 'tuhfa-part', item: tuhfaPartItem(part.verses), text: `${poem.title}: ${part.title}` }} />
               <CardShare label={`شارك ${part.title}`} palette={palette} pad={[8, 14]}
                 head={<ShareHead title={poem.title} sub={part.title} palette={palette} />}
@@ -85,12 +85,10 @@ export default function TuhfaScreen() {
                 <TuhfaVerses verses={part.verses} palette={palette} />
               </CardShare>
             </View>
-            <TuhfaVerses verses={part.verses} marked={marked ?? undefined} palette={palette}
-              onLayout={(verse, event) => { verseY.current[verse] = event.nativeEvent.layout.y; }} />
           </View>
         ))}
       </ScrollView>
-      <Sheet open={picking} onClose={() => setPicking(false)} palette={palette}>
+      <Sheet open={picking} onClose={() => setPicking(false)} palette={palette} title="الأبواب">
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}>
           {chapters.map((part, i) => {
             const mark = hereRow(palette, i === chapter, { padding: 12, label: `${part.title}، ${num(part.verses[0].number)}` });

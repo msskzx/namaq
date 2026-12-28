@@ -4,7 +4,7 @@ import { AppState, Dimensions, View } from 'react-native';
 import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
@@ -32,7 +32,8 @@ import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan
 import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
-import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
+import type { DrawingOrText } from '@shared/drawingText';
+import DrawingSwap from '@/ui/DrawingSwap';
 import Chip from '@/ui/Chip';
 import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, tiePairs, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
@@ -227,13 +228,6 @@ function Action({ Icon, name, label, on, onPress, tone, disabled }: { Icon: Icon
   return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} on={on} disabled={disabled} tone={tone} />;
 }
 
-function SwapButton<K extends string>({ options, value, onChange, Icons }: { options: readonly { key: K; label: string }[]; value: K;
-  onChange: (key: K) => void; Icons: Record<K, IconType> }) {
-  const other = options.find(option => option.key !== value) ?? options[0];
-  return <Button pill label={other.label} Icon={Icons[other.key]} onPress={() => onChange(other.key)} />;
-}
-
-const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
 const HEAD_GAP = 4;
@@ -637,7 +631,7 @@ function TiePost({ id, palette: base }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title="صلة" sub={`${name(pair.a)} و${name(pair.b)}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`ارسم الصلة بين ${name(pair.a)} و${name(pair.b)}`} onPress={open} palette={palette} />}
       press={shown === 'text' ? { onPress: open, hint: `يرسم الصلة بين ${name(pair.a)} و${name(pair.b)}` } : undefined}
-      actions={<SwapButton options={DRAWING_OR_TEXT} value={shown} onChange={setShown} Icons={DRAWING_ICONS} />}
+      actions={<DrawingSwap value={shown} onChange={setShown} />}
       source={sourcesOf(pageSources(pair.steps.flatMap(step => step.link.refs)))} bleed={shown === 'drawing'}>
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
@@ -761,7 +755,7 @@ function GroupPost({ id, palette: base }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title={title} sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="ارسم الصلة بينهم" onPress={open} palette={palette} />}
       press={shown === 'text' ? { onPress: open, hint: 'يرسم الصلة بينهم' } : undefined}
-      actions={<SwapButton options={DRAWING_OR_TEXT} value={shown} onChange={setShown} Icons={DRAWING_ICONS} />}
+      actions={<DrawingSwap value={shown} onChange={setShown} />}
       source={sourcesOf(stepSources(group.steps))} bleed={shown === 'drawing'}>
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'

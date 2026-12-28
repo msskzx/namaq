@@ -120,7 +120,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
   };
 
   return (
-    <Sheet open={open} onClose={onClose} tall palette={palette}>
+    <Sheet open={open} onClose={onClose} tall palette={palette} title="اختر سورتين">
       <View style={{ flex: 1, paddingHorizontal: 12, gap: 8 }}>
           <SearchField value={query} onChangeText={setQuery} placeholder="ابحث عن سورة: الطور، ٥٢…" label="ابحث عن سورة" palette={palette} />
           <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: palette.rule, borderRadius: 10, padding: 2 }} accessibilityLabel="ترتيب القائمة">

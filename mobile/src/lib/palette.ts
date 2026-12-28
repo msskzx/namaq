@@ -221,6 +221,7 @@ export const PICTURE_GROUND = {
   party: { dark: '#0f111e', light: '#e5e7f1' },
   person: { dark: '#0d121c', light: '#e3e7f0' },
   prayer: { dark: '#0d121d', light: '#e3e7f1' },
+  prophet: { dark: '#0a1317', light: '#dfe9ee' },
   prophets: { dark: '#0f111e', light: '#e5e7f1' },
   qiraat: { dark: '#0e121d', light: '#e4e7f0' },
   sabiqun: { dark: '#160f1a', light: '#ebe5ef' },

@@ -24,8 +24,8 @@ export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette })
 
 export default function TieSheet({ tie, onClose, palette }: { tie?: ShownTie; onClose: () => void; palette: Palette }) {
   return (
-    <Sheet open={!!tie} onClose={onClose} palette={palette}>
-      {tie && <View style={{ padding: 16 }}><TieSaying tie={tie} palette={palette} /></View>}
+    <Sheet open={!!tie} onClose={onClose} palette={palette} title="الصلة">
+      {tie && <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><TieSaying tie={tie} palette={palette} /></View>}
     </Sheet>
   );
 }
@@ -33,8 +33,8 @@ export default function TieSheet({ tie, onClose, palette }: { tie?: ShownTie; on
 export function DoubtedSheet({ ties, open, onClose, palette }: { ties: readonly ShownTie[]; open: boolean; onClose: () => void; palette: Palette }) {
   const once = ties.filter((tie, i) => !tie.link.text || ties.findIndex(other => other.link.text === tie.link.text) === i);
   return (
-    <Sheet open={open} onClose={onClose} palette={palette}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 18 }}>
+    <Sheet open={open} onClose={onClose} palette={palette} title="ما اختُلف فيه">
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 18 }}>
         {once.map(tie => <TieSaying key={tie.to} tie={tie} palette={palette} />)}
       </ScrollView>
     </Sheet>

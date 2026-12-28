@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookOpenText, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -5,7 +6,9 @@ import { pageName, type Prophet } from '@shared/quran/prophets';
 import type { ToldStory } from '@shared/quran/prophets/told';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { Text } from '@/ui/Text';
+import BarShade from '@/ui/BarShade';
 import Button from '@/ui/Button';
+import { usePageWidth } from '@/ui/column';
 import { ShareHead, SharedCard } from '@/ui/CardShare';
 import OpenButton from '@/ui/OpenButton';
 import PageTitle from '@/ui/PageTitle';
@@ -14,11 +17,10 @@ import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { SahihHadithView } from '@/components/Sahih';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
-import { useShrinkOnScroll } from '@/lib/chrome';
 import { scenesTelling } from '@/lib/links';
 import { LAST_PROPHET, prophetLabel, shownProphets } from '@/lib/prophets';
 import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
-import { usePalette, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { goTo, openProphetScene, openProphetText, openSahih, prophetWay, replaceInTab } from '@/lib/ways';
 import PictureBand from './PictureBand';
 import { coverPicture } from './pictures';
@@ -46,9 +48,8 @@ const Part = ({ title, palette, children }: { title: string; palette: Palette; c
   </View>
 );
 
-export default function ProphetPage({ prophet, story }: { prophet: Prophet; story: ToldStory }) {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+export default function ProphetPage({ prophet, story, onScroll, palette }: { prophet: Prophet; story: ToldStory; onScroll: ComponentProps<typeof ScrollView>['onScroll']; palette: Palette }) {
+  const width = usePageWidth();
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
   const { slug } = prophet;
@@ -59,8 +60,11 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
     return other ? { name, label: prophetLabel(other), onPress: () => (other.slug === LAST_PROPHET ? goTo('/stories') : replaceInTab(prophetWay(other.slug))) } : undefined;
   };
   return (
-    <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}>
-      <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} />
+    <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: bottom }}>
+      <View>
+        <PictureBand picture={coverPicture(slug)} shape={width / (width / PICTURE_SHAPE + top)} />
+        <BarShade />
+      </View>
       <View style={{ padding: 16, gap: 28 }}>
         <View style={{ gap: 12 }}>
           <PageTitle text={pageName(prophet)} />

@@ -117,7 +117,7 @@ test('a relative with no page opens the sentence that names him', async ({ page 
   await tapOutside(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await page.getByRole('tab', { name: 'النص' }).last().click();
+  await page.getByRole('button', { name: 'النص', exact: true }).last().click();
   await page.getByRole('button', { name: 'عتيك', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
 });
@@ -257,10 +257,10 @@ test('between two people shows the chain that joins them, with its pages', async
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam,hamzah-ibn-abd-al-muttalib');
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
   await expect(page.getByRole('button', { name: named('حمزة بن عبد المطلب') })).toBeVisible();
-  await page.getByRole('tab', { name: 'النص' }).click();
+  await page.getByRole('button', { name: 'النص', exact: true }).click();
   // Named from the child, as every father or mother and child in the drawing is (owner, 2026-12-05).
   await expect(page.getByText(loose(new RegExp(drawn('الزبير بن العوام ابنُ صفية'))))).toBeVisible();
-  await page.getByRole('tab', { name: 'الرسم' }).click();
+  await page.getByRole('button', { name: 'الرسم', exact: true }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('العباس');
   await page.getByRole('dialog').getByRole('button', { name: loose(/^العباس/) }).first().click();
@@ -273,7 +273,7 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   // His full name as the book gives it, with no drawing of it (owner, 2026-11-23).
   await expect(page.getByText(drawn('الزُّبَيْرُ بنُ العَوَّامِ'), { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'النص', exact: true })).toHaveCount(1);
   // The card's «النسب» opens his tree, and «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
   await page.getByRole('button', { name: 'شجرة نسبه، وقارنه بغيره' }).click();
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
@@ -645,4 +645,12 @@ test('a pin on the map of a person opens the place it is named after', async ({ 
   await open(page, '/person?slug=bilal-ibn-rabah');
   await page.getByRole('button', { name: /المدينة، |، المدينة/ }).click();
   await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'المدينة');
+});
+
+test('a tap on the map of a person, away from its pins, opens the map on its own page', async ({ page }) => {
+  await open(page, '/person?slug=abu-bakr-as-siddiq&part=places');
+  const map = page.getByRole('button', { name: 'افتح خريطة أماكنه' }).first();
+  await map.scrollIntoViewIfNeeded();
+  await map.click({ position: { x: 12, y: 150 } });
+  await expect(page).toHaveURL(/person-map\?slug=abu-bakr-as-siddiq/);
 });

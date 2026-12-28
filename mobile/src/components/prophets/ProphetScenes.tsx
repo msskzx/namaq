@@ -23,7 +23,8 @@ import { useSceneSize } from '../scenes/SceneFrame';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { filmPicture } from './pictures';
-import { Explained, explainName, explainSources, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
+import { sceneTitle } from '@/lib/prophets';
+import { Explained, explainName, explainSources, placeName, SceneAyat, SceneSheet } from './SceneText';
 
 const HEAD = 56;
 const SIDE = 44;

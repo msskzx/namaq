@@ -44,7 +44,7 @@ test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed
 test('the surah order narrows to a juz and cites its books', async ({ page }) => {
   await open(page, '/order');
   await expect(page.getByRole('heading', { name: S(1), exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: '١', exact: true }).click();
+  await page.getByRole('checkbox', { name: '١', exact: true }).click();
   await expect(page.getByRole('heading', { name: S(2), exact: true }).first()).toBeVisible();
   // Our headings stand outside the book's quote, as the app's (owner, 2026-12-12).
   await expect(page.getByRole('heading', { name: `الصلة بين ${S(1)} و${S(2)}` })).toBeVisible();
@@ -57,12 +57,12 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
   await expect.poll(() => page.evaluate(() => (window as unknown as { externalUrl: string }).externalUrl)).toBe('https://shamela.ws/book/9992/51');
   await closeSource(page);
   // The strip is an inverted list (mirrored), so its far end is the largest scrollLeft; scrollTo() does not move it.
-  await page.getByRole('button', { name: '١', exact: true }).evaluate(element => {
+  await page.getByRole('checkbox', { name: '١', exact: true }).evaluate(element => {
     let strip = element.parentElement;
     while (strip && strip.scrollWidth <= strip.clientWidth) strip = strip.parentElement;
     if (strip) strip.scrollLeft = strip.scrollWidth;
   });
-  await page.getByRole('button', { name: '٣٠', exact: true }).click();
+  await page.getByRole('checkbox', { name: '٣٠', exact: true }).click();
   await expect(page.getByRole('heading', { name: drawn(S(78)), exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });

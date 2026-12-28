@@ -90,14 +90,12 @@ export default function SoloSetup() {
           <KindPicker kinds={SOLO_KINDS} chosen={settings.kinds} onToggle={toggleKind} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اختر نوعًا أو أكثر، فتأتي أسئلتها مخلوطة في اختبار واحد.</Text>
         </Section>
-        {ranged && <Section uncapped="task" title={trees ? 'الأشجار' : 'النطاق'} palette={palette}>
+        {ranged && <Section uncapped="task" title={trees ? 'المتشابه اللفظي' : 'النطاق'} palette={palette}>
           <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
+          {trees && <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />}
         </Section>}
         {usesDifficulty(settings.kinds) && <Section uncapped="task" title="الصعوبة" palette={palette}>
           <DifficultyPicker value={settings.difficulty} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.kinds} />
-        </Section>}
-        {trees && <Section uncapped="task" title="متشابهات" palette={palette}>
-          <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
         </Section>}
         {settings.kinds.includes('ORDER') && <Section uncapped="task" title="رتّب السور" palette={palette}>
           <Toggle on={!!settings.apart} onChange={apart => change({ apart })} label="سور متباعدة" palette={palette} />

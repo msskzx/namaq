@@ -23,10 +23,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:67](../../mobile/src/screens/hadithUnit.tsx#L67) |
-|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:72](../../mobile/src/screens/hadithUnit.tsx#L72) |
-|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:75](../../mobile/src/screens/hadithUnit.tsx#L75) |
-|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:92](../../mobile/src/screens/hadithUnit.tsx#L92) |
+| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:69](../../mobile/src/screens/hadithUnit.tsx#L69) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:74](../../mobile/src/screens/hadithUnit.tsx#L74) |
+|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:77](../../mobile/src/screens/hadithUnit.tsx#L77) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:94](../../mobile/src/screens/hadithUnit.tsx#L94) |
 
 ## Sheets
 

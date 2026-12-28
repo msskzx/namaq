@@ -10,7 +10,7 @@ import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import Chip from '@/ui/Chip';
+import SectionBar from '@/ui/SectionBar';
 import { SurahSeam, orderSurahList } from '@/components/OrderSurah';
 import type { OrderSurah } from '@shared/quran/surahOrder';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
@@ -20,6 +20,8 @@ const SURAH_GAP = 28;
 const CHIPS_GAP = 10;
 
 const Gap = () => <View style={{ height: SURAH_GAP }} />;
+
+const ALL = 'الكل';
 
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
@@ -40,12 +42,9 @@ export default function OrderScreen() {
     return Number.isInteger(number) ? inJuz.filter(s => s.surah === number) : searchSurahs(inJuz.map(shown => ({ number: shown.surah, name: shown.name, shown })), typed).map(({ shown }) => shown);
   }, [juz, typed]);
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollToOffset({ offset: 0, animated: false }); };
-  const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;
-  const juzChips = (
-    <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP }}>
-      <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
-        extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingVertical: CHIPS_GAP, gap: 6 }}
-        renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
+  const juzBar = (
+    <View style={{ paddingTop: 4, paddingBottom: CHIPS_GAP }}>
+      <SectionBar titles={[ALL, ...ORDER_JUZ.map(num)]} on={juz.length ? juz.map(num) : [ALL]} label="الأجزاء" palette={palette} onPress={title => pick(ORDER_JUZ.find(each => num(each) === title) ?? null)} />
     </View>
   );
 
@@ -55,7 +54,7 @@ export default function OrderScreen() {
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahSeam s={item} palette={palette} />} ItemSeparatorComponent={Gap}
-        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzChips}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
+        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         onScroll={shrink} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom }} />
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />

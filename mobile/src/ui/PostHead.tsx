@@ -17,6 +17,7 @@ const ART_WIDEST = 640;
 export const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
 const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
+const SUB_GAP = 6;
 const BESIDE_FROM = 360;
 export const useBeside = () => usePageWidth() / useWindowDimensions().fontScale >= BESIDE_FROM;
 export const UNDER_PICTURE = 6;
@@ -75,7 +76,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const words = (color: string, subColor: string, large = false) => (
     <>
       <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, textAlign: 'right' }}>{sub}</Text> : null}
+      {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, marginTop: large ? 0 : SUB_GAP, textAlign: 'right' }}>{sub}</Text> : null}
     </>
   );
   if (pictures && over) return <OverPicture open={open}>{color => words(color, color, true)}</OverPicture>;

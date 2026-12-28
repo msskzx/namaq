@@ -367,8 +367,8 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   const found = useMemo(() => ({ ...searchBook(entries, pages, settled), query: settled }), [settled, entries, pages]);
   const row = { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: `${palette.rule}66` } as const;
   return (
-    <Sheet open={!!open} onClose={onClose} palette={palette} tall>
-      <View style={{ paddingBottom: 10 }}>
+    <Sheet open={!!open} onClose={onClose} palette={palette} tall title={bookOf(id).title}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
       <Animated.View key={kept} entering={switchIn} style={{ flex: 1 }}>

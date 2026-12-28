@@ -131,7 +131,7 @@ test('the library opens from the tools and goes back to them', async ({ page }) 
   await openTool(page, 'المكتبة');
   await expect(page).toHaveURL(/\/books/);
   await page.getByRole('button', { name: 'رجوع' }).click();
-  await expect(page.getByRole('button', { name: 'مدونتي', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مدونتي', exact: true })).toBeVisible();
 });
 
 test('the bar is Quran, hadith, home, tarajim and scenes, and the mushaf opens from the Quran hub with the Quran button lit', async ({ page }) => {

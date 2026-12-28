@@ -77,7 +77,7 @@ export default function HomeScreen() {
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
         <HeadPictures.Provider value>
         <View style={{ gap: 20 }}>
-        {!listed && <HomeSections palette={palette} />}
+        {!listed && <HomeSections />}
         <InterestChips lead={listed ? undefined : <SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>

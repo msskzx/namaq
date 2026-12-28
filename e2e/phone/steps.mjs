@@ -47,16 +47,16 @@ const SHOWN = ':not([aria-hidden="true"], [aria-hidden="true"] *)';
 /** The whole of `name`, with or without the vowels the app may write on it: «أبو بكر» finds «أَبُو بَكْرٍ». */
 const spoken = name => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/([ء-ي])(?![ً-ْٰ])/gu, '$1[ً-ْٰ]*')}$`);
 
-/** What a person would call `name`, in this order: a button, link, tab or field by its label, or else text on the screen. */
+/** What a person would call `name`, in this order: a button, link, tab or field by its label, or else text on the screen; in the open sheet first. */
 async function find(page, name) {
   const said = spoken(name);
-  const kinds = [
-    page.getByRole('button', { name: said }),
-    page.getByRole('link', { name: said }),
-    page.getByRole('tab', { name: said }),
-    page.getByRole('textbox', { name: said }),
-    page.getByText(said).and(page.locator(SHOWN)),
-  ].map(found => found.filter({ visible: true }).first());
+  const kinds = [page.locator('[aria-modal]').last(), page].flatMap(on => [
+    on.getByRole('button', { name: said }),
+    on.getByRole('link', { name: said }),
+    on.getByRole('tab', { name: said }),
+    on.getByRole('textbox', { name: said }),
+    on.getByText(said).and(page.locator(SHOWN)),
+  ]).map(found => found.filter({ visible: true }).first());
   for (let tries = 0; tries < 25; tries++) {
     for (const found of kinds) if (await found.count()) return found;
     await page.waitForTimeout(200);

@@ -1,7 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
-import { History } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { goTo, pageWay, pushPage } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
@@ -9,9 +8,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useBooks } from '@/lib/books';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
-import ZoomOpen from '@/ui/ZoomOpen';
-import PictureLink from '@/ui/PictureLink';
-import SectionCards from '@/ui/SectionCards';
+import SectionDoors from '@/ui/SectionDoors';
 import { freshSeed, Heading, SCIENCE_ART, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -74,12 +71,12 @@ export default function QuizzesScreen() {
           {asked ? <QuestionResults typed={asked} found={questions} kinds={counts} picked={kind} onPick={next => setPicked({ asked, kind: next })}
             count={count} building={building} palette={palette} /> : null}
         </> : <>
-          <SectionCards palette={palette} rows={[[
+          <SectionDoors palette={palette} links={[
             { label: 'اختبار فردي', art: 'solo', way: pageWay('/quiz/solo') },
-            { label: 'اختبار جماعي', art: 'party', way: pageWay('/quiz/party') }]]} />
-          {due.length > 0 && <ZoomOpen way={pageWay('/quiz/missed')} bleed>{go => <PictureLink Icon={History} art="missed" title="عادت إليك" onPress={go} palette={palette} />}</ZoomOpen>}
+            { label: 'اختبار جماعي', art: 'party', way: pageWay('/quiz/party') },
+            ...(due.length > 0 ? [{ label: 'عادت إليك', art: 'missed' as const, way: pageWay('/quiz/missed') }] : [])]} />
           <Heading title="العلوم" palette={palette} />
-          <SectionCards palette={palette} rows={[SECTIONS.slice(0, 2), SECTIONS.slice(2)].map(row => row.map(each => ({ label: each.name, art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } })))} />
+          <SectionDoors palette={palette} links={SECTIONS.map(each => ({ label: each.name, art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } }))} />
         </>}
       </ScrollView>
     </View>

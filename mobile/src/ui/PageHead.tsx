@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { dark, ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { SEAL_ON_RAIN } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, type PostArt } from '@/ui/headArt';
 import { JOIN, PictureBlend, useBeside } from '@/ui/PostHead';
@@ -36,7 +37,7 @@ export default function PageHead({ art, title, sub, seal, palette }: { art: Post
         <PictureBlend tone={palette.paper} />
         {beside || seal ? (
           <View style={{ width: width * (seal ? SEALED_SHARE : WORDS_SHARE) - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingBottom: seal ? SEAL_FOOT : WORDS_FOOT, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {seal ? <TitleSeal written={seal} size={SEAL} palette={dark} /> : null}
+            {seal ? <View style={art === 'prophet' ? { borderRadius: SEAL, backgroundColor: SEAL_ON_RAIN.ground } : undefined}><TitleSeal written={seal} size={SEAL} palette={art === 'prophet' ? { ...dark, amber: SEAL_ON_RAIN.ink } : dark} /></View> : null}
             {beside ? <View style={{ flex: 1 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
           </View>
         ) : null}

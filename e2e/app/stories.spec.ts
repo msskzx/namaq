@@ -146,21 +146,21 @@ test('a story swipes to the next one in the list, and the address follows it (ow
   await expect(page.getByRole('heading', { name: next.name })).toBeInViewport();
 });
 
-// Owner, 2026-12-23: the line under the year moves with the finger, not after the page has settled, and the years go away
+// Owner, 2026-12-23: the mark of the open year moves with the finger, not after the page has settled, and the years go away
 // as the page is read down and come back on the way up, as the top bar does.
-test('the years\' line moves with the swipe, and the years hide on the way down', async ({ page }) => {
+test('the open year\'s mark moves with the swipe, and the years hide on the way down', async ({ page }) => {
   await open(page, '/stories');
   const years = page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: 'بمكة قبل الهجرة' }) });
-  const line = () => years.evaluate(row => [...row.querySelectorAll('div')].find(div => getComputedStyle(div).height === '2px')!.getBoundingClientRect().x);
+  const line = async () => (await years.getByTestId('sliding-pill').boundingBox())!.x;
   const from = async (tab: number) => (await years.getByRole('tab').nth(tab).boundingBox())!.x;
-  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
+  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(5);
   const pager = await page.waitForFunction(() => [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.clientWidth > 0 && div.scrollWidth > div.clientWidth * 1.5 && !div.closest('[aria-hidden="true"]')) ?? null);
   // The finger holds the page halfway: the first year is still the open one.
   await pager.evaluate(div => { const held = div as HTMLElement; held.style.scrollSnapType = 'none'; held.scrollLeft += held.clientWidth / 2; });
-  await expect.poll(async () => Math.abs(await line() - (await from(0) + await from(1)) / 2)).toBeLessThan(2);
+  await expect.poll(async () => Math.abs(await line() - (await from(0) + await from(1)) / 2)).toBeLessThan(5);
   await expect(years.getByRole('tab').nth(0)).toHaveAttribute('aria-selected', 'true');
   await pager.evaluate(div => { const held = div as HTMLElement; held.scrollLeft -= held.clientWidth / 2; });
-  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
+  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(5);
 
   const read = (by: number) => page.getByText(allPage(stories).chapters[0].name).filter({ visible: true }).first().evaluate((row, step) => {
     let scroller = row.parentElement!;

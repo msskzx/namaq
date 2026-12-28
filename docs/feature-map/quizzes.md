@@ -17,7 +17,7 @@ flowchart RL
   me -- "…" --> out2["العلم"]
   me -- "اختبار فردي" --> out3["اختبار فردي"]
   me -- "اختبار جماعي" --> out4["اختبار جماعي"]
-  me -- "…" --> out5["عادت إليك"]
+  me -- "عادت إليك" --> out5["عادت إليك"]
 ```
 
 ## Ways in
@@ -34,11 +34,11 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `QuestionCard` | (onPress) | [سؤال من البحث](quiz-found.md) | [components/QuestionResults.tsx:28](../../mobile/src/components/QuestionResults.tsx#L28) |
-| `QuizzesScreen` | (back) | [الرئيسية](home.md) | [screens/quizzes.tsx:64](../../mobile/src/screens/quizzes.tsx#L64) |
-|  | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:71](../../mobile/src/screens/quizzes.tsx#L71) |
-|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:78](../../mobile/src/screens/quizzes.tsx#L78) |
-|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:79](../../mobile/src/screens/quizzes.tsx#L79) |
-|  | (way) | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:80](../../mobile/src/screens/quizzes.tsx#L80) |
+| `QuizzesScreen` | (back) | [الرئيسية](home.md) | [screens/quizzes.tsx:61](../../mobile/src/screens/quizzes.tsx#L61) |
+|  | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:68](../../mobile/src/screens/quizzes.tsx#L68) |
+|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:75](../../mobile/src/screens/quizzes.tsx#L75) |
+|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:76](../../mobile/src/screens/quizzes.tsx#L76) |
+|  | عادت إليك | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:77](../../mobile/src/screens/quizzes.tsx#L77) |
 
 ## Sheets
 

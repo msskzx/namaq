@@ -31,9 +31,8 @@ const TITLES: Record<HelpTopic, string> = { branches: 'قواعد المطابق
 export default function HelpSheet({ topic, onClose, palette }: { topic: HelpTopic | null; onClose: () => void; palette: Palette }) {
   const paragraph = { color: palette.ink, fontSize: 15, lineHeight: 25, textAlign: 'right' as const };
   return (
-    <Sheet open={!!topic} onClose={onClose} palette={palette}>
+    <Sheet open={!!topic} onClose={onClose} palette={palette} title={topic ? TITLES[topic] : undefined}>
       {topic && <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{TITLES[topic]}</Text>
         {topic === 'order' ? <>
           {ORDER_HELP.map((text, i) => <Text key={i} style={i === ORDER_HELP.length - 1 ? [paragraph, { color: palette.muted }] : paragraph}>{text}</Text>)}
           {Object.values(BOOKS).map(book => <ExternalLink key={book.shamela} url={`https://shamela.ws/book/${book.shamela}`} color={palette.muted} size={paragraph.fontSize} style={[paragraph, { color: palette.muted, textDecorationLine: 'underline' }]}>{book.title}</ExternalLink>)}

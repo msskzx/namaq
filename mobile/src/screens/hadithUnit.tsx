@@ -7,6 +7,7 @@ import { unitSharh, unitWords, type UnitReport, type UnitSharh } from '@shared/h
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import Parted from '@/ui/Parted';
+import { SAHIH_SLUGS, sahihIndex } from '@/lib/sahih';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
@@ -57,11 +58,12 @@ function UnitWords({ unit, report, palette }: UnitReport & { palette: Palette })
 }
 
 export default function HadithUnitScreen() {
-  const { palette, onScroll, atHead } = usePicturePage('hadith');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const bottom = useTabBarSpace();
   const { unit: id = '' } = useLocalSearchParams<{ unit?: string }>();
   const view = hadithUnit(id);
+  const art = SAHIH_SLUGS.find(slug => sahihIndex(slug).title === view?.book) ?? 'hadith';
+  const { palette, onScroll, atHead } = usePicturePage(art);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
@@ -87,7 +89,7 @@ export default function HadithUnitScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>
-        <PageHead art="hadith" title={view.book} palette={palette} />
+        <PageHead art={art} title={view.book} palette={palette} />
         {view.kitab ? <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{view.kitab}، {view.bab}</Text> : null}
         {drawnReports.length > 0 && <HadithModes mode={mode} onMode={setMode} onWatch={() => watchUnit(view.id, drawnReports[0].id)} />}
         {!isSharh && hadith.map(report => {

@@ -236,9 +236,9 @@ export function LookSpot({ look, palette }: { look: QuizLook; palette: Palette }
 
 export function PersonSheet({ slug, onClose, top, palette }: { slug: string | undefined; onClose: () => void; top?: React.ReactNode; palette: Palette }) {
   return (
-    <Sheet open={!!slug} onClose={onClose} palette={palette} tall>
+    <Sheet open={!!slug} onClose={onClose} palette={palette} tall title="الترجمة">
       {top && <View style={{ paddingTop: 8 }}>{top}</View>}
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
         {slug && <LinksOff.Provider value><LookView look={{ view: 'person', slug }} shown={false} palette={palette} /></LinksOff.Provider>}
         <View style={{ alignItems: 'flex-start' }}><Button label="رجوع" onPress={onClose} /></View>
       </ScrollView>
@@ -267,9 +267,9 @@ export function LookButton({ look, onLook, costs = false, palette, top, half = f
       {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.ink} on={false} onPress={press} />
         : inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <LookCost palette={palette} />}
-      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
+      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall title="تلميح">
         {top && <View style={{ paddingTop: 8 }}>{top}</View>}
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <LinksOff.Provider value><LookView look={look} shown={false} palette={palette} /></LinksOff.Provider>
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
@@ -289,8 +289,8 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
   return (
     <Wrap>
       {inRow ? <UnderCard>{button}</UnderCard> : button}
-      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall title="مصدر الجواب">
+        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <LookView look={look} shown palette={palette} />
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
@@ -316,8 +316,8 @@ export function usePageSheet() {
 export function PageSheet({ sheet, palette }: { sheet: ReturnType<typeof usePageSheet>; palette: Palette }) {
   const page = sheet.at ? pageOfAyah(sheet.at) : undefined;
   return (
-    <Sheet open={sheet.open} onClose={sheet.close} palette={palette} tall>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <Sheet open={sheet.open} onClose={sheet.close} palette={palette} tall title="الموضع في المصحف">
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
         {page && sheet.at && <LookView look={{ view: 'page', page, mark: sheet.at }} shown palette={palette} />}
         <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={sheet.close} /></View>
       </ScrollView>

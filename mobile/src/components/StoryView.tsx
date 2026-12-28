@@ -58,7 +58,7 @@ export function StoryView({ story, palette, textOnly, toTop }: { story: AppStory
   const people = story.people.length + more.length > 0;
   return <>
     {textOnly ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text> : (
-      <View style={{ marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}>
+      <View style={{ marginHorizontal: -PAGE_GUTTER }}>
         <PictureTitle chapter={story.chapter} shape={PICTURE_SHAPE} inset={PAGE_GUTTER} palette={palette}>
           <Text accessibilityRole="header" style={{ color: palette.ink, ...(story.name.length > ONE_LINE_TITLE ? { fontSize: 30, lineHeight: 44 } : { fontSize: 38, lineHeight: 56 }), textAlign: 'right' }}>{story.name}</Text>
         </PictureTitle>

@@ -4,9 +4,9 @@ import TallPictureCard, { TALL_SHAPE } from '@/ui/TallPictureCard';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { DRAWN_ART } from '@/lib/theme';
 import { openProphetScene } from '@/lib/ways';
+import { sceneTitle } from '@/lib/prophets';
 import PictureBand from './PictureBand';
 import { scenePicture } from './pictures';
-import { sceneTitle } from './SceneText';
 
 export default function SceneCards({ slug, scenes }: { slug: string; scenes: ToldScene[] }) {
   return (
