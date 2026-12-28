@@ -5,7 +5,7 @@ import { Text } from '@/ui/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Circle, CircleCheck, Crown, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
-import { num } from '@shared/quran/arabicNumber';
+import { digitsOf, num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
@@ -167,8 +167,8 @@ function Invite({ code, palette }: { code: string; palette: Palette }) {
   return (
     <Section uncapped="task" title="رقم الاختبار" palette={palette}>
       <View style={{ gap: 10, alignItems: 'flex-start' }}>
-        <Text style={{ color: palette.ink, fontSize: 34, fontWeight: '700', letterSpacing: 6, writingDirection: 'ltr' }}>{code}</Text>
-        <Button Icon={Send} label="شارك الرقم" onPress={() => void Share.share({ message: `اختبار جماعي في نمق، رقمه: ${code}` })} />
+        <Text style={{ color: palette.ink, fontSize: 34, fontWeight: '700', letterSpacing: 6, writingDirection: 'ltr' }}>{digitsOf(code)}</Text>
+        <Button Icon={Send} label="شارك الرقم" onPress={() => void Share.share({ message: `اختبار جماعي في نمق، رقمه: ${digitsOf(code)}` })} />
       </View>
     </Section>
   );

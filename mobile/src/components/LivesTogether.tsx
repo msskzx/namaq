@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChevronDown, ChevronLeft, ChevronUp, Plus } from 'lucide-react-native';
 import { lifeLabel, lifeStop, yearsTogether, type LifeItem, type SharedItem } from '@shared/events/lifeTimeline';
-import { counted, num } from '@shared/quran/arabicNumber';
+import { counted } from '@shared/quran/arabicNumber';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { holdsTitle, personSeal } from '@shared/titleSeals';
 import { byChapter, personLife } from '@/lib/life';
@@ -115,17 +115,18 @@ function OwnItems({ slug, items, show, palette }: { slug: string; items: LifeIte
   const name = nameOf(slug);
   const titled = holdsTitle(personSeal(findPerson(slug)!).seal);
   const Arrow = only ? ChevronLeft : open ? ChevronUp : ChevronDown;
+  const eventsCount = counted(items.length, ['حدث', 'حدثان', 'أحداث', 'حدثًا']);
   const words = items.map(item => doubted(lifeLabel(item), item.disputed)).join('، ');
   return (
     <View>
-      <TapRow role={only?.open ? 'link' : 'button'} expanded={only ? undefined : open} label={`${name}: ${only ? words : counted(items.length, ['حدث', 'حدثان', 'أحداث', 'حدثًا'])}`}
+      <TapRow role={only?.open ? 'link' : 'button'} expanded={only ? undefined : open} label={`${name}: ${only ? words : eventsCount}`}
         onPress={() => (only ? openItem(only, show) : setOpen(was => !was))} onLongPress={only && (() => show(only))} style={{ alignItems: 'center', gap: 10, minHeight: 52 }}>
         <Seal slug={slug} size={ROW_SEAL} palette={palette} />
         <Text numberOfLines={only ? undefined : 1} style={{ ...NAME, flex: 1, fontSize: 16, color: palette.muted }}>
           {titled && !open ? null : <Text style={{ color: palette.ink }}>{open ? name : `${name}  `}</Text>}
           {open ? null : words}
         </Text>
-        {only ? null : <Text style={{ color: palette.muted, fontSize: 16 }}>{num(items.length)}</Text>}
+        {only ? null : <Text style={{ color: palette.muted, fontSize: 14 }}>{eventsCount}</Text>}
         <Arrow size={18} color={palette.muted} />
       </TapRow>
       {only ? null : <SizeEase>{open && <View>{items.map((item, i) => <ItemRow key={item.key} first={i === 0} item={item} line={item.disputed && DOUBT} show={show} palette={palette} />)}</View>}</SizeEase>}

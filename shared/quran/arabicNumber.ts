@@ -8,4 +8,7 @@ export const counted = (n: number, [one, two, few, many = one]: [string, string,
   return `${num(n)} ${last >= 3 && last <= 10 ? few : last >= 11 ? many : one}`;
 };
 
+export const digitsOf = (text: string) => text.replace(/\d/g, digit => num(Number(digit)));
+
 export const ayatCount = (n: number) => counted(n, ['آية', 'آيتان', 'آيات']);
+export const timesCount = (n: number) => counted(n, ['مرة', 'مرتان', 'مرات']);

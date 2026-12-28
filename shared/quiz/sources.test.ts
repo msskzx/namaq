@@ -4,6 +4,11 @@ import { seededRandom } from './feedQuiz';
 import { branchQuestions } from './branchQuestions';
 import { quizTrees } from './treeScope';
 import { ayahPlace, citeSource, editionsOf, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, withNote, type QuizSource } from './sources';
+import { caliphSources, umarSources } from '../scenes/caliphSources';
+import { CALIPHS } from '../scenes/caliphs';
+import { BOOK_SCENES, bookSource, SURAH_SCENES } from '../scenes/drawn';
+import { quotedSources } from '../scenes/drawn/surah';
+import { bookMeaningSources } from '../scenes/drawn/words';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { SOURCES } from '../sources';
@@ -86,6 +91,21 @@ describe('how a reference is written', () => {
     expect(group.editions).toEqual(['الطبعة السلطانية']);
     const [mushaf] = sourceEntries([mushafSource('112:3', 604)]);
     expect(mushaf.places).toEqual([MUSHAF_BOOK, 'ص ٦٠٤']);
+  });
+
+  it('says what a bare number is: a page, or a hadith in the collections cited by hadith', () => {
+    const place = (book: string, at: string) => referenceGroups([{ book, at }])[0].places[0];
+    expect(place('سيرة الخلفاء الراشدين', '٧')).toBe('ص ٧');
+    expect(place('صحيح مسلم', '٢٣٨١')).toBe('رقم ٢٣٨١');
+    expect(place('سنن الترمذي', '٢٦٧٦، ٣٧٤٨')).toBe('رقم ٢٦٧٦، ٣٧٤٨');
+    expect(place('الإتقان', '٣/٣٦١')).toBe('٣/٣٦١');
+  });
+
+  it('never calls a hadith number a page in the sources of a scene', () => {
+    const sources = [...umarSources(), ...CALIPHS.flatMap(caliphSources), ...SURAH_SCENES.flatMap(scene => scene.pages.flatMap(quotedSources)), ...BOOK_SCENES.flatMap(scene => [bookSource(scene), ...bookMeaningSources(scene)])];
+    const cited = referenceGroups(sources).filter(({ title }) => /^(صحيح|سنن|مسند|موطأ|مصنف) /.test(title));
+    expect(cited.map(({ title }) => title)).toEqual(expect.arrayContaining(['صحيح البخاري', 'سنن الترمذي']));
+    for (const { title, places } of cited) expect(places.filter(place => /^ص /.test(place)), title).toEqual([]);
   });
 
   it('reads the book apart from the place in a sira reference, so the collapsed line shows the book alone', () => {

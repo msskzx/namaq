@@ -37,7 +37,7 @@ flowchart RL
 | `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:219](../../mobile/src/components/DarkSea.tsx#L219) |
 | `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:126](../../mobile/src/components/DrawnScene.tsx#L126) |
 | `RahmanScene` | (leave) | [المشاهد](scenes.md) | [components/RahmanScene.tsx:159](../../mobile/src/components/RahmanScene.tsx#L159) |
-| `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:297](../../mobile/src/components/UmarScene.tsx#L297) |
+| `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:296](../../mobile/src/components/UmarScene.tsx#L296) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:87](../../mobile/src/components/prophets/ProphetScenes.tsx#L87) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:18](../../mobile/src/components/scenes/SceneWay.tsx#L18) |

@@ -52,6 +52,7 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
   const { slug } = prophet;
+  const told = scenesTelling(story.places);
   const place = shownProphets.findIndex(each => each.slug === slug);
   const step = (to: number, name: string) => {
     const other = shownProphets[to];
@@ -69,7 +70,7 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
           </View>
         </View>
         {story.scenes.some(({ drawn }) => drawn) ? <Part title="المشاهد" palette={palette}><SceneCards slug={slug} scenes={story.scenes} /></Part> : null}
-        {scenesTelling(story.places).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
+        {told.length ? <Part title="مشاهد في السور" palette={palette}>{told.map(id => <SceneLinkCard key={id} id={id} palette={palette} headed={false} />)}</Part> : null}
         <Part title="القصة في سور القرآن" palette={palette}><SurahParts slug={slug} story={story} palette={palette} /></Part>
         {story.hadith.length ? <Part title="مما قاله النبي ﷺ عنه" palette={palette}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</Part> : null}
         <PrevNext before={step(place - 1, 'القصة السابقة')} after={step(place + 1, 'القصة التالية')} />

@@ -3,7 +3,7 @@ import { Text } from '@/ui/Text';
 import { FadeEdge } from '@/ui/FadeCut';
 import { DRAWN_ART, PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { POSTER_FONT } from '@/lib/fonts';
-import { marksOver } from '@shared/quran/nameMarks';
+import { marksOver, markUnder } from '@shared/quran/nameMarks';
 import { plainName } from '@shared/quran/normalize';
 import { useInsideCard } from '@/ui/cardContext';
 
@@ -24,6 +24,7 @@ const POSTER_LETTER = 0.42;
 const FOOT = 60;
 const SON = 'بن';
 
+const ROOM_UNDER = 14;
 const ROOM_OVER = { stacked: 30, one: 18, none: -8 };
 
 export function nameLines(name: string): string[] {
@@ -109,7 +110,7 @@ function Named({ words: { over, name, main, small }, title, look: { tone, darkIn
         <View style={{ marginTop: over ? ROOM_OVER[marksOver(name)] * k : 0 }}>
           {lines.map(each => <Text key={each} allowFontScaling={false} style={{ color, fontSize: size, lineHeight: size * (lines.length > 1 ? 1.4 : 1.6), textAlign: 'center' }}>{each}</Text>)}
         </View>
-        {main || small ? <View style={{ width: 48 * k, height: 2, backgroundColor: line, marginBottom: 8 * k }} /> : null}
+        {main || small ? <View style={{ width: 48 * k, height: 2, backgroundColor: line, marginTop: markUnder(name) ? ROOM_UNDER * k : 0, marginBottom: 8 * k }} /> : null}
         {main ? words(main, 22) : null}
         {small ? words(small, 17) : null}
       </View>

@@ -4,7 +4,7 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, sceneLine } from './umar/parts';
 import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
@@ -23,7 +23,6 @@ import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { umarPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
-import type { QuizSource } from '@shared/quiz/sources';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { dark, ForcePalette, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
@@ -317,13 +316,6 @@ export default function UmarScene() {
     </ForcePalette>
   );
 }
-
-export const umarSources = (): QuizSource[] => [
-  ...siyarBooks([...SIYAR_PAGES.kunya, ...SIYAR_PAGES.khalifa, ...SIYAR_PAGES.nasab]).map(book => ({ ...book, author: 'الذهبي' })),
-  { book: 'الطبقات الكبرى', author: 'ابن سعد', at: '٣/٢٤٥' },
-  { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٦٢، ٣٦٨٥' },
-  { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },
-];
 
 const COVER_PAD = 16;
 const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ · أَبُو حَفْصٍ · صَاحِبُ رَسُولِ اللهِ ﷺ';

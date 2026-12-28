@@ -15,7 +15,7 @@ import MukhtarCard from '@/components/MukhtarCard';
 import MaqayisCard from '@/components/MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
-import { num } from '@shared/quran/arabicNumber';
+import { timesCount } from '@shared/quran/arabicNumber';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHead, mukhtarPointsAt, mukhtarRootOf, mukhtarSize } from '@shared/lexicon/mukhtar';
 import { People } from '@/components/battles/BattleParts';
 import { peopleDescribedWith } from '@/lib/links';
@@ -68,7 +68,7 @@ export default function LexiconEntryScreen() {
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>ألفاظ هذا الجذر في القرآن</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {lemmas.map(({ id, name, count }) => (
-              <Chip key={id} quran label={name} on={false} role="button" accessibilityLabel={`${name}، ${num(count)} مرة`} palette={palette}
+              <Chip key={id} quran label={name} on={false} role="button" accessibilityLabel={`${name}، ${timesCount(count)}`} palette={palette}
                 onPress={() => goTo({ pathname: '/word', params: { ids: String(id) } })} />
             ))}
           </View>

@@ -21,10 +21,12 @@ const CHEVRONS = [0, 1, 2];
 const CHEVRON_STEP = 20;
 const PILL = 50;
 const LOW = 0.7;
+const LOW_ALONE = 0.66;
 const EDGE = 110;
 const NEAR_EDGE = 30;
 const HIGH = 0.3;
 const ABOVE_HAND = 60;
+const BESIDE_HAND = 76;
 
 const RingPath = Animated.createAnimatedComponent(Circle);
 
@@ -69,7 +71,7 @@ function Band({ beat }: { beat: SharedValue<number> }) {
   return <Animated.View style={[{ position: 'absolute', top: -17, height: 34, borderRadius: 6, backgroundColor: dark.ink }, style]} />;
 }
 
-export default function GestureHint({ move, label, spoken, at, beat }: { move: Move; label: string; spoken: string; at?: { x: number; y: number }; beat: SharedValue<number> }) {
+export default function GestureHint({ move, label, spoken, at, beat }: { move: Move; label?: string; spoken: string; at?: { x: number; y: number }; beat: SharedValue<number> }) {
   const still = useReducedMotion();
   const [size, setSize] = useState({ width: 0, height: 0 });
   useOnChange([move, still, beat], () => {
@@ -79,22 +81,24 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
   useOnLeave(() => cancelAnimation(beat));
   const edge = move === 'tap' ? NEAR_EDGE : EDGE;
   const x = Math.max(edge, Math.min(size.width - edge, at?.x ?? size.width / 2));
-  const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * (move === 'down' ? HIGH : LOW));
+  const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * (move === 'down' ? HIGH : label ? LOW : LOW_ALONE));
+  const beside = !label && move === 'up';
+  const chevrons = beside ? { left: BESIDE_HAND, top: CHEVRON_STEP - RISE / 2 } : { left: 0, top: move === 'up' ? -RISE - ABOVE_HAND : RISE + PALM + ABOVE_HAND };
   return (
     <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)} style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }]}
       onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize({ width, height }); }}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: SHADE.menuScrim }]} />
       {size.height > 0 && <>
-        <View style={{ position: 'absolute', left: x, top: y }}>
+        <View accessible={!label} accessibilityLabel={label ? undefined : spoken} style={{ position: 'absolute', left: beside ? x - BESIDE_HAND / 2 : x, top: y, width: PALM, height: PALM }}>
           {move === 'words' && <Band beat={beat} />}
-          {(move === 'up' || move === 'down') && <View style={{ position: 'absolute', left: 0, top: move === 'up' ? -RISE - ABOVE_HAND : RISE + PALM + ABOVE_HAND, transform: [{ rotate: move === 'up' ? '0deg' : '180deg' }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
+          {(move === 'up' || move === 'down') && <View style={{ position: 'absolute', ...chevrons, transform: [{ rotate: move === 'up' ? '0deg' : '180deg' }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
           <Hand move={move} beat={beat} />
         </View>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: y + PALM + (move === 'down' ? RISE + 2 * ABOVE_HAND : 0), alignItems: 'center' }}>
+        {label ? <View style={{ position: 'absolute', left: 0, right: 0, top: y + PALM + (move === 'down' ? RISE + 2 * ABOVE_HAND : 0), alignItems: 'center' }}>
           <View accessible accessibilityLabel={spoken} style={{ minHeight: PILL, justifyContent: 'center', paddingHorizontal: 22, borderRadius: PILL / 2, borderWidth: 1, borderColor: dark.rule, backgroundColor: dark.paperDeep }}>
             <Text style={{ color: dark.ink, fontSize: 20, fontWeight: '600', textAlign: 'center' }}>{label}</Text>
           </View>
-        </View>
+        </View> : null}
       </>}
     </Animated.View>
   );

@@ -8,13 +8,13 @@ import PostHead from '@/ui/PostHead';
 import { openScene } from '@/lib/ways';
 import { ScenePicture, sceneOf } from './SceneCard';
 
-export default function SceneLinkCard({ id, palette, onAt }: { id: string; palette: Palette; onAt?: (y: number) => void }) {
+export default function SceneLinkCard({ id, palette, onAt, headed = true }: { id: string; palette: Palette; onAt?: (y: number) => void; headed?: boolean }) {
   const width = usePageWidth();
   const { name, sources } = sceneOf(id);
   const open = () => openScene(id);
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
-      <PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" palette={palette} />
+      {headed && <PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" palette={palette} />}
       <CardWithRow palette={palette} pad={0} clip lead={<OpenButton label={`افتح مشهد ${name}`} onPress={open} />} source={sources}>
         <View style={{ paddingBottom: 12 }}><ScenePicture id={id} palette={palette} width={width} onPress={open} /></View>
       </CardWithRow>

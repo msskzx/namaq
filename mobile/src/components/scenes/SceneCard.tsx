@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
-import { caliphSources } from '@shared/scenes/caliphSources';
+import { caliphSources, umarSources } from '@shared/scenes/caliphSources';
 import { caliphOf } from '@shared/scenes/caliphs';
 import { drawnName, drawnScene } from '@shared/scenes/drawn';
 import { RADI, UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
@@ -9,7 +9,7 @@ import { CaliphCard } from '@/components/CaliphScene';
 import { DarkSeaCard, DarkSeaShare, darkSeaName, darkSeaSourceList } from '@/components/DarkSea';
 import { DrawnCard, DrawnShare } from '@/components/DrawnScene';
 import { RahmanCard, RahmanShare, rahmanSourceList } from '@/components/RahmanScene';
-import { UmarCard, umarSources } from '@/components/UmarScene';
+import { UmarCard } from '@/components/UmarScene';
 import type { Palette } from '@/lib/theme';
 import type { Source } from '@/ui/sourceSlot';
 import { openScene } from '@/lib/ways';
