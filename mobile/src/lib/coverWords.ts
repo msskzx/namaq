@@ -4,7 +4,7 @@ import { prophetName, PROPHETS, type Prophet } from '@shared/quran/prophets';
 import { surahName } from '@shared/quran/surahNames';
 import { drawnScene, ofBook, ofSurah, shownRange, topicOf, type AyatScene, type DrawnMeaning } from '@shared/scenes/drawn';
 import type { SurahScene } from '@shared/scenes/drawn/surah';
-import type { CoverWords } from '@/ui/CoverName';
+import type { CoverWords, Honorific } from '@/ui/CoverName';
 import { findPerson, sentenceName } from './tarajim';
 
 type Meant = { phrase: string; word?: string };
@@ -79,9 +79,9 @@ const TOLD_BY: Record<string, [person: string, prayer: string]> = {
   zawra: ['anas-ibn-malik', HIM],
 };
 
-const HIS = '﵁';
-const THEIRS = '﵄';
-const HERO: Record<string, { name: string; honorific: string; story: string; tellsIt?: true }> = {
+const HIS = { sign: '﵁', said: HIM };
+const THEIRS = { sign: '﵄', said: BOTH };
+const HERO: Record<string, { name: string; honorific: Honorific; story: string; tellsIt?: true }> = {
   castle: { name: 'عبد الله بن عتيك', honorific: HIS, story: 'في حصن أبي رافع' },
   hudhayfah: { name: 'حذيفة بن اليمان', honorific: THEIRS, story: 'ليلة الأحزاب', tellsIt: true },
   qarad: { name: 'سلمة بن الأكوع', honorific: HIS, story: 'يوم ذي قرد', tellsIt: true },
@@ -95,6 +95,8 @@ const HERO: Record<string, { name: string; honorific: string; story: string; tel
   night: { name: 'أبو هريرة', honorific: HIS, story: 'يا ليلةً من طولها', tellsIt: true },
 };
 const HIMSELF = 'يرويه بنفسه';
+
+export const heroWords = (id: string) => (HERO[id] ? `${HERO[id].name} ${HERO[id].story}` : '');
 
 const meaningsOf = (scene: AyatScene | SurahScene): DrawnMeaning[] =>
   (ofSurah(scene) ? scene.pages.flatMap(page => page.blocks.flatMap(block => (block.kind === 'meanings' ? block.meanings : []))) : scene.pages.flatMap(page => page.meanings));

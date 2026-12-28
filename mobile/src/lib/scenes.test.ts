@@ -10,6 +10,7 @@ import { BOOK_SCENES } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
 import { UMAR_KEY } from '@shared/scenes/umar';
 import { ayahOf } from './branches';
+import { sceneCover } from './coverWords';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
 import { isTold, shownProphets } from './prophets';
@@ -54,9 +55,10 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownScenes('وآية لهم الليل')).toHaveLength(1);
   });
 
-  it('finds every scene told from a book by its title and by the words it shows, under its own section', () => {
+  it('finds every scene told from a book by its title, by the name and story on its card and by the words it shows, under its own section', () => {
     for (const scene of BOOK_SCENES) {
-      for (const typed of [scene.title, shownText(scene, drawnText).split(' ', 6).join(' ')]) expect(shownScenes(typed, 'person' in scene ? 'people' : 'hadith'), typed).toContain(scene.id);
+      const { name, story } = sceneCover(scene.id)!;
+      for (const typed of [scene.title, name, ...(story ? [story] : []), shownText(scene, drawnText).split(' ', 6).join(' ')]) expect(shownScenes(typed, 'person' in scene ? 'people' : 'hadith'), typed).toContain(scene.id);
     }
   });
 
