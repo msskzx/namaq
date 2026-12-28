@@ -41,10 +41,11 @@ test('a first-visit hint leaves with the first scroll, and does not come back', 
 
 test('a question opened from search keeps the page margin', async ({ page }) => {
   await open(page, '/quiz/found?kind=TARAJIM_KUNYA&at=0');
-  const right = (await page.getByRole('button', { name: /^تلميح/ }).filter({ visible: true }).first().boundingBox())!;
-  const left = (await page.getByRole('button', { name: 'أظهر الجواب' }).filter({ visible: true }).first().boundingBox())!;
-  expect(left.x).toBeGreaterThanOrEqual(16);
-  expect(right.x + right.width).toBeLessThanOrEqual(page.viewportSize()!.width - 16);
+  const choices = page.getByRole('button', { name: /^أبو / }).filter({ visible: true });
+  await expect(choices.first()).toBeVisible();
+  const edges = await choices.evaluateAll(all => all.map(choice => choice.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+  expect(Math.min(...edges.map(({ left }) => left))).toBeGreaterThanOrEqual(16);
+  expect(Math.max(...edges.map(({ right }) => right))).toBeLessThanOrEqual(page.viewportSize()!.width - 16);
 });
 
 test('a name longer than the card stays inside it', async ({ page }) => {
