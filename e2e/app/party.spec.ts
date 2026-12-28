@@ -1,6 +1,6 @@
 import { openContent } from '../phoneContent';
 import type { Locator, Page } from '@playwright/test';
-import { num } from '../../shared/quran/arabicNumber';
+import { digitsOf, num } from '../../shared/quran/arabicNumber';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import { backToQuestion, expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
 import { PartyServer } from './partyServer';
@@ -38,7 +38,7 @@ test('a party quiz: host and guest join, answer each question and see the final 
   // Release 1 shares no website link (owner, 2026-12-07): the invite is the number a guest types.
   await page.evaluate(() => { navigator.share = async data => { document.body.dataset.shared = JSON.stringify(data); }; });
   await page.getByRole('button', { name: 'شارك الرقم' }).click();
-  await expect.poll(() => page.evaluate(() => document.body.dataset.shared ?? '')).toContain(server.code);
+  await expect.poll(() => page.evaluate(() => document.body.dataset.shared ?? '')).toContain(digitsOf(server.code));
   expect(await page.evaluate(() => document.body.dataset.shared)).not.toMatch(/https?:/);
 
   await open(guest, '/quiz/party');
