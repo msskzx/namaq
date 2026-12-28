@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
-import { CRAWLED, broken, crawlScreen, itemNames } from '../featureCrawl.mjs';
+import { CRAWLED, broken, crawlScreen, itemNames, sceneTitles } from '../featureCrawl.mjs';
 import { tallCards } from '../longCards.mjs';
 
 // The two rules of docs/feature-map.md that only the running app can show: every screen is opened with its sample, every
@@ -12,6 +12,7 @@ import { tallCards } from '../longCards.mjs';
 const BASELINE = path.join(__dirname, '../featureCrawl.baseline.json');
 const known: Record<string, string[]> = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const names = itemNames(path.join(__dirname, '../..'));
+const titles = sceneTitles(path.join(__dirname, '../..'));
 
 test.describe.configure({ timeout: 180_000, mode: process.env.UPDATE_BASELINE ? 'serial' : 'parallel' });
 
@@ -25,7 +26,7 @@ for (const screen of CRAWLED) {
     const cap = Math.round(page.viewportSize()!.height * CARD_CAP_SHARE);
     const tall = new Set<string>();
     const look = async () => { for (const words of await tallCards(page, cap)) tall.add(words); };
-    const found: Record<string, string[]> = broken(screen.name, await crawlScreen(page, screen, { names, look }));
+    const found: Record<string, string[]> = broken(screen.name, await crawlScreen(page, screen, { names, titles, look }));
     const mine = (line: string) => line.startsWith(`${screen.name}: `);
     if (process.env.UPDATE_BASELINE) {
       const now: Record<string, string[]> = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));

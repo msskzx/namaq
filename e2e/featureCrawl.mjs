@@ -51,19 +51,33 @@ export function itemNames(repo) {
   } finally {
     db.close();
   }
-  const scenes = path.join(repo, 'shared/scenes/drawn');
-  for (const file of fs.readdirSync(scenes).filter(each => each.endsWith('.json'))) {
-    const { id, title } = JSON.parse(fs.readFileSync(path.join(scenes, file), 'utf8'));
-    if (title) names.get(bare(title))?.push({ kind: 'scene', slug: id });
-  }
+  for (const [title, slug] of sceneTitles(repo)) names.get(title)?.push({ kind: 'scene', slug });
   return names;
 }
+
+/** The drawn scenes that have a title of their own, each by its title. */
+export function sceneTitles(repo) {
+  const scenes = path.join(repo, 'shared/scenes/drawn');
+  return new Map(fs.readdirSync(scenes).filter(each => each.endsWith('.json'))
+    .map(file => JSON.parse(fs.readFileSync(path.join(scenes, file), 'utf8')))
+    .filter(({ title }) => title).map(({ id, title }) => [bare(title), id]));
+}
+
+/**
+ * What a name may open. The hero's name on a scene's poster is that card's title, so it may open that same scene and no
+ * other (owner, 2026-12-28); anywhere else the name opens its own page.
+ */
+export const mayOpen = ({ key, poster }, { names, titles }) => {
+  const own = names.get(key);
+  return poster && titles.has(poster) ? [...own, { kind: 'scene', slug: titles.get(poster) }] : own;
+};
 
 /**
  * The texts on the screen that are a whole name, each with what a finger can do about it: the control it sits in, or the
  * control nearby that names it: within six levels up, or anywhere in the name's card and the row under that card (a feed
  * card's «افتح ترجمة …», however deep the card draws the name). A choice in a question, a row to put in order (a tap opens its hint)
- * and a picked name in a field are marked.
+ * and a picked name in a field are marked. A name that starts the heading of a scene's poster carries the title of the one
+ * scene that the poster's own link opens.
  */
 const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   const bareOf = new Function(`return ${bareSource}`)();
@@ -75,6 +89,13 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
     if (at === -1) return false;
     const before = label.slice(0, at).trim();
     return !before || /^افتح( ترجمة)?$/.test(before) || before.split(' ').length <= 2;
+  };
+  const OPENS_SCENE = bareOf('افتح مشهد');
+  const posterLink = (el, key) => {
+    const heading = el.closest('[role="heading"][aria-label], :is(h1, h2, h3)[aria-label]');
+    if (!heading || !`${labelOf(heading)} `.startsWith(`${key} `)) return null;
+    const links = [...heading.parentElement.querySelectorAll(TAPPABLE)];
+    return links.length === 1 && labelOf(links[0]).startsWith(`${OPENS_SCENE} `) ? links[0] : null;
   };
   let next = Number(document.body.dataset.crawlNext ?? 0);
   const mark = el => {
@@ -104,7 +125,9 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
     }
     const field = el.parentElement && [...el.parentElement.querySelectorAll(TAPPABLE)].some(control => labelOf(control) === bareOf(`إزالة ${el.textContent}`));
     if (field) continue;
-    let via = null;
+    const opens = posterLink(el, key);
+    if (opens) item.poster = labelOf(opens).slice(OPENS_SCENE.length + 1);
+    let via = opens;
     const post = el.closest('[data-testid="card"], [data-testid="feed-card"], [data-testid="inner-card"]')?.parentElement;
     const near = (up, depth) => depth < 6 || (post?.contains(up) ?? false);
     for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && near(up, depth) && !via; up = up.parentElement, depth++) {
@@ -185,7 +208,7 @@ async function tapAndSee(page, id) {
  * Opens one screen of the map with its sample on the given day, finds every name of a thing with a page, and taps them.
  * `look` runs at each step of the first scroll down the screen, before any tap.
  */
-export async function crawlScreen(page, screen, { names, day = DAY, look }) {
+export async function crawlScreen(page, screen, { names, titles, day = DAY, look }) {
   const keys = [...names.keys()];
   const url = urlNamed(screen.name);
   await page.clock.setFixedTime(new Date(day));
@@ -196,7 +219,7 @@ export async function crawlScreen(page, screen, { names, day = DAY, look }) {
   const findings = [];
   const tries = new Map();
   for (const item of seen.values()) {
-    const things = names.get(item.key);
+    const things = mayOpen(item, { names, titles });
     if (item.choice || item.action || things.some(thing => thing.slug === own)) continue;
     if (!item.id) { findings.push({ ...item, things, went: null }); continue; }
     const shape = `${things[0].kind}|${item.shape}`;
@@ -207,7 +230,7 @@ export async function crawlScreen(page, screen, { names, day = DAY, look }) {
       await openScreen(page, url);
       if (attempt) await page.waitForTimeout(1500);
       let again = null;
-      for await (const found of scrolled(page, keys)) if ((again = found.find(each => each.key === item.key && each.shape === item.shape && each.id))) break;
+      for await (const found of scrolled(page, keys)) if ((again = found.find(each => each.key === item.key && each.shape === item.shape && each.poster === item.poster && each.id))) break;
       if (again) went = await tapAndSee(page, again.id);
     }
     findings.push({ ...item, things, went });
