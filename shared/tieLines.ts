@@ -43,12 +43,13 @@ function directed(steps: readonly JoinStep[]): Said[] {
   return [...said.values()];
 }
 
-function ofBothParents(said: readonly Said[]): Said[] {
+function ofBothParents(said: readonly Said[], sexOf: (slug: string) => Sex): Said[] {
   const lines: Said[] = [];
+  const parents = (a: Said, b: Said) => [a, b].every(line => line.kind === 'child' && !line.doubt && line.of.length === 1) && [a, b].map(line => sexOf(line.of[0])).sort().join() === 'FEMALE,MALE';
   for (const each of said) {
-    const same = each.kind === 'child' && lines.find(line => line.kind === 'child' && line.doubt === each.doubt && line.who.length === each.who.length && line.who.every(slug => each.who.includes(slug)));
-    if (same) same.of.push(...each.of);
-    else lines.push(each);
+    const other = lines.findIndex(line => parents(line, each) && line.who.length === each.who.length && line.who.every(slug => each.who.includes(slug)));
+    if (other < 0) lines.push(each);
+    else lines[other] = { ...each, of: [...lines[other].of, ...each.of].sort((a, b) => Number(sexOf(b) === 'MALE') - Number(sexOf(a) === 'MALE')) };
   }
   return lines;
 }
@@ -86,7 +87,7 @@ export function tieLines(graph: PeopleGraph, steps: readonly JoinStep[], nameOf:
   const sexOf = (slug: string) => graph.nodes.get(slug)!.sex;
   const fullName = (slug: string) => nameOf(graph.nodes.get(slug)!);
   const faced = steps.map(step => facing(graph, step));
-  const others = ofBothParents(directed(faced.filter(step => step.kind !== 'sibling')));
+  const others = ofBothParents(directed(faced.filter(step => step.kind !== 'sibling')), sexOf);
   const children = others.filter(line => line.kind === 'child' && !line.doubt);
   const apart = faced.filter(step => step.kind === 'sibling' && (doubtOf(step) || !children.some(line => line.who.includes(step.from) && line.who.includes(step.to))));
   const lines = [...others, ...siblings(apart)].flatMap(line => split(line, sexOf));

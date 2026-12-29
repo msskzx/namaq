@@ -37,4 +37,18 @@ describe('tieLines', () => {
     expect(lines.filter(line => line.endsWith('على خلاف'))).toHaveLength(1);
     expect(lines).toHaveLength(2);
   });
+
+  it('joins a father and a mother, and never two men the books differ on', () => {
+    const parentsOf = (slug: string) => (graph.ties.get(slug) ?? []).filter(tie => tie.kind === 'parent');
+    const people = [...graph.nodes.keys()];
+    const sexOf = (slug: string) => graph.nodes.get(slug)?.sex;
+    const child = people.find(slug => { const parents = parentsOf(slug); return parents.length === 2 && parents.every(tie => !tie.link.disputed && !tie.link.anonymous) && sexOf(parents[0].to) !== sexOf(parents[1].to); })!;
+    expect(linesOf([child, ...parentsOf(child).map(tie => tie.to)]).filter(line => /(?:ابن|بنت)ُ .* و/u.test(line))).toHaveLength(1);
+    const doubted = people.map(slug => parentsOf(slug).filter(tie => tie.link.disputed && sexOf(tie.to) === 'MALE').map(tie => [slug, tie.to])).filter(fathers => fathers.length > 1);
+    expect(doubted.length).toBeGreaterThan(0);
+    for (const fathers of doubted) {
+      const lines = linesOf([fathers[0][0], ...fathers.map(([, father]) => father)]);
+      expect(lines.filter(line => line.endsWith('على خلاف')).length).toBeGreaterThanOrEqual(fathers.length);
+    }
+  });
 });
