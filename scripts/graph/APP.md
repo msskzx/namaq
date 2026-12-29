@@ -79,3 +79,29 @@ A lock failure reports the mismatched keys. Differences between completed snapsh
 `manifest.json`, `review.json` and `answers.json`. Keep them local. They include source text.
 Remove the printed temporary directory after review. This check only compares the same
 revision with itself. Changes to the glossary still need a comparison against prior answers.
+## Compare glossary queries
+
+Run `node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts .cache/graph/phone/namaq.db`.
+Pass both generated database paths to compare two runs. The reader opens each database read-only.
+The comparison checks each family against the original predicates and locates the verse independently by entity kind. It reports
+the number of readings by family and compares the normalized lookups, original records and
+stored evidence hashes across runs. It trusts those hashes. Use the frozen build checks above to verify source contents.
+
+Only existing phone predicates enter this comparison. The separate experiments test proposed
+forms such as the disputed NAME readings of «بكة» and the EVENT_DATE drawn from a heading.
+Pending readings and publication decisions remain outside these queries.
+
+### Which lookups to share
+
+| Reader question | Decision | What the original record still supplies |
+| --- | --- | --- |
+| Which names identify this person or place? | Search full names and variants together. | The name role and evidence. A search match alone cannot resolve a disputed name. |
+| What descriptions does this event or place have? | Use TYPE for browsing only. Keep the entity kind. | An expedition label and its principal action answer different questions even when both read «سرية». |
+| When did this happen? | Group components by birth, death or event. | Each year, month and day has its own evidence. Joining unrelated components can invent a date. |
+| How many people were on each side? | Keep the side on each reading and separate force, killed and captured counts. | At Badr two accounts give 313. Both references matter. The view retains the event as owner until a sourced army exists. |
+| Who or what was a verse revealed about? | Start at the verse for both subject lookups. | Person links run toward the verse and event links run from it. Keep both original edge IDs, endpoints and qualifiers. Recitation alone establishes neither. |
+
+Keep these queries in research while the readers use the existing glossary. The experiments
+also preserve independent report judgments, verification, scoped groups, competing ties,
+revelation opinions, place names, chronology and causation. Those distinctions require
+evidence of their own. A shared lookup cannot supply missing evidence or make a reading publishable.
