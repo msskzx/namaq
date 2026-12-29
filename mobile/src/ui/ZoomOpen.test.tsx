@@ -8,6 +8,7 @@ import { personWay } from '../lib/ways';
 
 const place = vi.hoisted(() => ({ reduced: false, os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[], source: undefined as unknown }));
 vi.mock('react-native', () => ({
+  Keyboard: { dismiss: () => {} },
   Platform: { get OS() { return place.os; } },
   View: ({ children }: { children: ReactNode }) => children,
 }));

@@ -1,3 +1,4 @@
+import { Keyboard } from 'react-native';
 import type { Href } from 'expo-router';
 
 export const SLIDE_MS = 500;
@@ -27,6 +28,7 @@ export function openOnce(href: Href, open: () => void) {
   opening = page;
   shown = false;
   releaseIn(NEVER_SHOWN_MS);
+  Keyboard.dismiss();
   open();
 }
 

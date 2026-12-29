@@ -43,7 +43,6 @@ export { runsLabel };
 export const sideLabel = (side: CardSide) => sideTitle({ surah: side.surah, numbers: side.ayat.map(ayah => ayah.number) }, surahName);
 
 export const silentNote = (surah: number) => `لا تذكر سورة ${surahName(surah)} هذا الجزء`;
-export const partLabel = (surah: number, numbers: number[], note = '') => `${surahName(surah)}${note} ${runsLabel(numbers)}`.trim();
 
 export const opensBeside = (sides: [CardSide, CardSide]) => sides.some(side => side.ayat.length > 1);
 

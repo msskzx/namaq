@@ -44,22 +44,24 @@ export function Gap({ label, palette }: { label?: string; palette: Palette }) {
 }
 
 export function PartRule({ label, folded, onToggle, name, palette }: { label?: string; folded: boolean; onToggle: () => void; name: string; palette: Palette }) {
-  const action = folded ? `افتح ${name}` : `اطوِ ${name}`;
   return (
     <View style={{ justifyContent: 'center', minHeight: 26 }}>
       <Gap label={label} palette={palette} />
       <View style={{ position: 'absolute', right: 0, backgroundColor: palette.card }}>
-        <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />
+        <FoldButton folded={folded} name={name} onToggle={onToggle} />
       </View>
     </View>
   );
 }
 
-export function StartRule({ label, folded = false, onToggle, palette }: { label: string; folded?: boolean; onToggle?: () => void; palette: Palette }) {
-  const action = folded ? `افتح ${label}` : `اطوِ ${label}`;
+export function FoldButton({ folded, name, iconLast, onToggle }: { folded: boolean; name: string; iconLast?: boolean; onToggle: () => void }) {
+  return <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={`${folded ? 'افتح' : 'اطوِ'} ${name}`} onPress={onToggle} size="small" iconLast={iconLast} expanded={!folded} />;
+}
+
+export function StartRule({ label, name, folded = false, onToggle, palette }: { label: string; name: string; folded?: boolean; onToggle?: () => void; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 26 }}>
-      {onToggle && <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />}
+      {onToggle && <FoldButton folded={folded} name={name} onToggle={onToggle} />}
       <Text style={{ color: palette.muted, fontSize: 12 }}>{label}</Text>
       <Dotted color={palette.rule} />
     </View>
