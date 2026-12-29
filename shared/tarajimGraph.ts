@@ -153,7 +153,7 @@ export function joining(graph: PeopleGraph, picked: readonly string[]): { steps:
 }
 
 const UNCLE: Record<CousinSide, string> = { amm: 'عم', amma: 'عمت', khal: 'خال' };
-const UNCLE_OF: Record<CousinSide, string> = { amm: 'عمِّ', amma: 'عمةِ', khal: 'خالِ' };
+export const UNCLE_OF: Record<CousinSide, string> = { amm: 'عمِّ', amma: 'عمةِ', khal: 'خالِ' };
 const UNCLE_NAME: Record<CousinSide, string> = { amm: 'عم', amma: 'عمة', khal: 'خال' };
 
 export const uncleWord = (toSex: GraphNode['sex'], fromSex: GraphNode['sex']) => `${UNCLE[toSex === 'FEMALE' ? 'amma' : 'amm']}${fromSex === 'FEMALE' ? 'ها' : 'ه'}`;

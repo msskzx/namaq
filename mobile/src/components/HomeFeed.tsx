@@ -39,7 +39,9 @@ import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, tie
 import { useSettledMemorized } from './Memorized';
 import TieLine from './TieLine';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
-import { chainSentence, groupWord } from '@shared/tarajimGraph';
+import { groupWord } from '@shared/tarajimGraph';
+import { tieLines } from '@shared/tieLines';
+import TieText from '@/components/TieText';
 import TiesChain from './TiesChain';
 import { kindColor } from '@/lib/tieColours';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
@@ -636,7 +638,7 @@ function TiePost({ id, palette: base }: { id: string; palette: Palette }) {
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(tiesGraph(), pair.steps, sentenceName)}.</Text>}
+          : <TieText lines={tieLines(tiesGraph(), pair.steps, sentenceName)} palette={palette} />}
       </View>
     </Post>
   );
@@ -760,7 +762,7 @@ function GroupPost({ id, palette: base }: { id: string; palette: Palette }) {
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(tiesGraph(), group.steps, sentenceName)}.</Text>}
+          : <TieText lines={tieLines(tiesGraph(), group.steps, sentenceName)} palette={palette} />}
       </View>
     </Post>
   );
