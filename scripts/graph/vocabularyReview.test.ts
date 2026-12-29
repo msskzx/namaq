@@ -1,4 +1,5 @@
-import { loadGlossary } from '../../src/lib/glossary/registry';
+import { graphGlossary } from '../../shared/graphGlossary';
+import { loadGlossary, sourceValues } from '../../src/lib/glossary/registry';
 import { expect,it } from 'vitest';
 import { keyOf } from '../../src/lib/knowledge/evidence';
 import { classifications,classifier } from './extraction/vocabulary';
@@ -81,4 +82,14 @@ it('binds approvals to the property revision while allowing label corrections',(
   property.revision++;
   const stale=reviewQueue(groups,values,entries);
   expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]})).toThrow(/stale/);
+});
+
+it('keeps derived person types out of the approved vocabulary file',()=>{
+  const entries=loadGlossary();
+  const current=sourceValues(entries,values,()=>graphGlossary);
+  const {groups}=classifications(graph,current,rows);
+  const {revision}=reviewQueue(groups,current);
+  const saved=approveValues(current,groups,{revision,approve:[{predicate,value:'PLEDGE'}]});
+  expect(saved).not.toHaveProperty('TYPE');
+  expect(sourceValues(entries,saved,()=>graphGlossary)).toEqual({...current,[predicate]:['MARRIAGE','PLEDGE']});
 });

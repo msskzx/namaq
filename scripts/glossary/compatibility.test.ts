@@ -5,7 +5,7 @@ import type { Definition } from '../../src/lib/glossary/schema';
 const original = [
   'name.full','name.kunya','name.laqab','name.variant','appearance','virtue','born.year','born.month','born.day',
   'died.year','died.month','died.day','died.place','died.age','islam.age','CHILD_OF','MARRIED','PARTICIPATED_IN',
-  'ABSENT_FROM','title','EXPLAINS_AYAH','is-sahabi','sex','PATERNAL_COUSIN','SIBLING_OF','COMPANION_OF',
+  'ABSENT_FROM','title','EXPLAINS_AYAH','TYPE','sex','PATERNAL_COUSIN','SIBLING_OF','COMPANION_OF',
   'ABOUT_AYAH','REVEALED_ABOUT','office',
 ];
 const entities = ['PERSON','TITLE','BATTLE','EVENT','PLACE','UTTERANCE','HADITH','COMMENTARY','AYAH',

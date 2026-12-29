@@ -29,11 +29,12 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown){
   if(reviewQueue(groups,values).revision!==revision)throw Error('stale vocabulary review');
   const next=structuredClone(values);
   for(const {predicate,value} of approve){
-    if(!groups.some(g=>g.predicate===predicate&&g.value===value)||next[predicate].includes(value))
+    if(predicate==='TYPE'||!groups.some(g=>g.predicate===predicate&&g.value===value)||next[predicate].includes(value))
       throw Error('unexpected approval '+predicate+' '+value);
     next[predicate].push(value);
     next[predicate].sort();
   }
+  delete next.TYPE;
   return controlledValues(loadGlossary(),next).values;
 }
 

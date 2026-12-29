@@ -4,9 +4,7 @@ import type { Entity, Fact, Relation } from '../../../src/lib/knowledge/types';
 import type { Graph } from './records';
 
 function projectFact(fact: Fact): Fact {
-  const shape = graphFact(fact.predicate);
-  if (fact.predicate === 'is-sahabi' && fact.value !== true) throw Error('Unresolved companion status ' + fact.id);
-  return { ...fact, ...shape, value: fact.predicate === 'is-sahabi' ? 'SAHABI' : fact.value };
+  return { ...fact, ...graphFact(fact.predicate) };
 }
 
 function projectEntity(entity: Entity): Entity {

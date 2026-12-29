@@ -5,7 +5,7 @@ import { projectGraph, validateProjection } from './projection';
 import { type Graph, ordered } from './records';
 import { publicationInput, withResearchReadings } from './researchReadings';
 import { sourcedReadings } from '../extraction/sourcedReadings';
-import { roundTrip } from '../experiments/roundTrip';
+import { roundTrip } from '../writers/roundTrip';
 
 function entity(kind: string, key: string): Entity {
   return { id: keyOf(kind, key), kind, attestations: ['a'], facts: [] };
@@ -77,4 +77,20 @@ it('isolates pending evidence even when it shares an entity with a selected acco
   expect(publicationInput(enriched)).toEqual(graph);
   city.facts.find(f => f.value === 'بَكَّةُ')!.value = 'مكة';
   expect(() => publicationInput(enriched)).toThrow();
+});
+
+it('keeps each sourced person classification without a companion flag or role', async () => {
+  const witnesses = sourcedReadings().witnesses!.slice(0, 2);
+  const [first, second] = witnesses.map(w => w.id);
+  const person = entity('PERSON', 'classified');
+  person.attestations = [first, second];
+  person.facts = [
+    { id: 'one', predicate: 'TYPE', value: 'SAHABI', evidence: [first] },
+    { id: 'two', predicate: 'TYPE', value: 'SCHOLAR', evidence: [second] },
+  ];
+  const graph = { ...example([person]), witnesses };
+  const saved = await roundTrip(projectGraph(graph));
+  expect(saved.entities).toEqual([person]);
+  person.facts[0].value = 'SARIYYAH';
+  expect(() => projectGraph(graph)).toThrow('Invalid graph fact one');
 });

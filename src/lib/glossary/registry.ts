@@ -62,6 +62,12 @@ export function registry(input: unknown[]): Definition[] {
   return entries;
 }
 
+export function sourceValues(entries: Definition[], values: Record<string, string[]>, readGraph: () => { kinds: { PERSON: { types: object } } }) {
+  if (!entries.some(row => row.id === 'TYPE')) return values;
+  if (Object.hasOwn(values, 'TYPE')) throw Error('Define person types in graph.json only');
+  return { ...values, TYPE: Object.keys(readGraph().kinds.PERSON.types) };
+}
+
 const valuesFile = 'values.json';
 export const vocabularyPath = join('data/glossary',valuesFile);
 export function loadRegistry(root = 'data/glossary') {
@@ -82,7 +88,9 @@ export function loadRegistry(root = 'data/glossary') {
     }
   }
   const entries = registry(records);
-  const values = registryValues(entries, JSON.parse(readFileSync(join(root,valuesFile),'utf8')));
+  const terms = JSON.parse(readFileSync(join(root,valuesFile),'utf8'));
+  const graph = () => JSON.parse(readFileSync(join(root,'graph.json'),'utf8'));
+  const values = registryValues(entries, sourceValues(entries, terms, graph));
   return {entries,values};
 }
 

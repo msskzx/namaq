@@ -43,6 +43,93 @@
       "4/76-p1": "fd663c232486bdd0948cab5127d831e17c5a7ad9cfe17f42bcc4f25846aa7fd0",
       "4/76-p2": "ce64b873b7fc1f28b082949aaf192a10c7f48944957b89f9e575994cbc4180d5"
     },
+    "personNames": {
+      "abdullah-ibn-jubayr": [
+        "عبد الله بن جبير"
+      ],
+      "abdur-rahman-ibn-awf": [
+        "عَبْدَ الرَّحْمَنِ بنَ عَوْفٍ",
+        "عبد الرحمن بن عوف"
+      ],
+      "abu-bakr-as-siddiq": [
+        "أبو بكر"
+      ],
+      "abu-hudhayfah": [
+        "أَبِي حُذَيْفَةَ"
+      ],
+      "abu-salamah": [
+        "أبا سلمة بن عبد الأسد"
+      ],
+      "hamzah-ibn-abd-al-muttalib": [
+        "حمزة بن عبد المطلب",
+        "حَمْزَةُ بنُ عَبْدِ المُطَّلِبِ",
+        "حليف حمزة"
+      ],
+      "jaafar-ibn-abi-talib": [
+        "جَعْفَرِ بنِ أَبِي طَالِبٍ"
+      ],
+      "khadijah-bint-khuwaylid": [
+        "وكانت خديجة",
+        "نفس خديجة"
+      ],
+      "local-marthad": [
+        "مرثد بن أبي مرثد الغنوي"
+      ],
+      "local-thuwaybah": [
+        "ثويبة"
+      ],
+      "local-uthman": [
+        "عُثْمَانَ"
+      ],
+      "muadh-ibn-jabal": [
+        "مُعَاذِ بنِ جَبَلٍ"
+      ],
+      "prophet-muhammad": [
+        "النبي صلى الله عليه وسلم قبل حليمة",
+        "رَسُوْلِ اللهِ",
+        "رسول الله"
+      ],
+      "salim-mawla-abi-hudhayfah": [
+        "سَالِمٌ"
+      ],
+      "waraqah-ibn-nawfal": [
+        "ورقة بن نوفل"
+      ]
+    },
+    "eventActors": {
+      "local-banu-lihyan": {
+        "riders": {
+          "kind": "GROUP",
+          "names": [
+            "فارسين من أصحابه"
+          ]
+        }
+      },
+      "the-killing-of-abu-rafi": {
+        "ansar-party": {
+          "kind": "GROUP",
+          "names": [
+            "رهطًا من الأنصار",
+            "رجالًا من الأنصار"
+          ]
+        },
+        "ibn-atik": {
+          "kind": "PERSON",
+          "names": [
+            "عبد الله -يعني ابن عتيك"
+          ]
+        }
+      },
+      "uhud": {
+        "archers": {
+          "kind": "GROUP",
+          "names": [
+            "الرماة",
+            "أصحاب عبد الله بن جبير"
+          ]
+        }
+      }
+    },
     "readings": [
       {
         "kind": "PACT_BROTHER",
@@ -108,7 +195,8 @@
         "context": [
           "1/105-p2",
           "1/105-p3",
-          "1/105-p4"
+          "1/105-p4",
+          "1/106-p1"
         ],
         "alternative": "waraqah-kinship",
         "from": [
@@ -175,7 +263,10 @@
           "prophet-muhammad",
           "رَسُوْلِ اللهِ"
         ],
-        "basis": "وَأَخُوْهُ مِنَ (١) الرَّضَاعَةِ"
+        "basis": "وَأَخُوْهُ مِنَ (١) الرَّضَاعَةِ",
+        "context": [
+          "4/171-p19"
+        ]
       },
       {
         "kind": "MAWLA_OF",

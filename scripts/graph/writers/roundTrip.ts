@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { canonical, digest, type Graph } from '../assembly/records';
-import { sqliteWriter } from '../writers/sqlite';
+import { sqliteWriter } from './sqlite';
 
 export async function roundTrip(graph: Graph) {
   const dir = mkdtempSync(join(tmpdir(), 'namaq-graph-'));

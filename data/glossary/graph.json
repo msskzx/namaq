@@ -157,7 +157,7 @@
     "event.killed.muslims": {"predicate":"KILLED_COUNT","role":"muslims"},
     "event.killed.others": {"predicate":"KILLED_COUNT","role":"others"},
     "event.captives.others": {"predicate":"CAPTURED_COUNT","role":"others"},
-    "is-sahabi": {"predicate":"TYPE","role":"companion"}
+    "TYPE": {"predicate":"TYPE"}
   },
   "relationSources": {
     "event.place": {"kind":"HAPPENED_AT"},

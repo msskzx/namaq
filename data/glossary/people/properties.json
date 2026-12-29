@@ -297,11 +297,11 @@
     "projectsTo": "name.laqab"
   },
   {
-    "id": "is-sahabi",
+    "id": "TYPE",
     "kind": "property",
     "domain": "people",
-    "label": "الصحبة",
-    "definition": "Status as a Companion",
+    "label": "نوع الشخص",
+    "definition": "A classification of a person supported by a statement",
     "adr": "0025",
     "revision": 1,
     "status": "active",

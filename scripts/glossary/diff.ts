@@ -1,6 +1,6 @@
 import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadRegistry,registry,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
+import { loadRegistry,registry,sourceValues,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
 import { predicateSources } from './references';
@@ -62,7 +62,10 @@ export function compareRegistry(ref:string) {
     .split('\n').filter(p=>p.endsWith('.json')&&!p.includes('/proposals/'));
   const read = (path:string)=>JSON.parse(git('show',base+':'+path));
   const terms = paths.find(p=>p===vocabularyPath || p.startsWith('data/graph/'));
-  const before = registry(paths.filter(p=>p!==terms).flatMap(read));
+  const graph = 'data/glossary/graph.json';
+  const before = registry(paths.filter(p=>p!==terms && p!==graph).flatMap(read));
+  const dictionary = terms ? read(terms) : {};
+  const previous = paths.includes(graph) ? sourceValues(before,dictionary,()=>read(graph)) : dictionary;
   const {entries,values} = loadRegistry();
-  return diff(before,entries,terms?read(terms):{},values,predicateSources());
+  return diff(before,entries,previous,values,predicateSources());
 }

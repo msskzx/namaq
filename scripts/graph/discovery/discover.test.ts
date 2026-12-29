@@ -20,8 +20,9 @@ it('finds alternative revelation wording once per position without matching part
 
 it('keeps explicit doubts and marriage denials visible to the reader',()=>{
   const text='مُخْتَلَفٌ فِي صُحْبَتِهِ، وَلَمْ يَتَزَوَّجْهَا';
+  expect(scan('له صحبة').some(h=>h.predicate==='TYPE' && h.kind==='include')).toBe(true);
   const exclusions=scan(text).filter(h=>h.kind==='exclude').map(h=>h.predicate);
-  expect(exclusions).toEqual(expect.arrayContaining(['is-sahabi','MARRIED']));
+  expect(exclusions).toEqual(expect.arrayContaining(['TYPE','MARRIED']));
 });
 
 it('finds personal revelation wording without classifying a recitation as revelation',()=>{

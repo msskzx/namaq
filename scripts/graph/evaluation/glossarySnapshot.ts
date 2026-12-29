@@ -14,10 +14,6 @@ function originalFact(fact: Fact): Fact {
   const { source } = graphGlossary;
   ok(Object.hasOwn(source, fact.predicate), 'Unknown original predicate ' + fact.predicate);
   const shape = source[fact.predicate as keyof typeof source];
-  if (fact.predicate === 'is-sahabi') {
-    strictEqual(fact.value, true);
-    return { ...fact, ...shape, value: 'SAHABI' };
-  }
   const prefix = components.get(shape.predicate);
   if (prefix) strictEqual(prefix + '.' + ('role' in shape && shape.role), fact.predicate);
   return { ...fact, ...shape };

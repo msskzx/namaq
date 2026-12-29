@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import { roundTrip } from '../experiments/roundTrip';
+import { roundTrip } from '../writers/roundTrip';
 import { sourcedReadings, type ReadingEvidence } from './sourcedReadings';
 
 const saved = roundTrip(sourcedReadings());
@@ -28,6 +28,7 @@ it('keeps the command on the route that names the leader and the party within it
   expect(command.qualifiers).toMatchObject([{ predicate: 'context', value: event }]);
   expect(JSON.parse(sent.to)).toEqual(['GROUP', 'local', event, 'ansar-party']);
   expect(graph.relations.filter(edge => edge.from === sent.to)).toEqual([]);
+  expect(relations('PARTICIPATED_IN').filter(edge => edge.to === event)).toEqual([]);
   const uhud = keyOf('EVENT', 'uhud');
   const leader = relations('COMMANDED').find(edge => edge.qualifiers.some(q => q.value === uhud))!;
   expect(relations('PARTICIPATED_IN').filter(r => r.to === uhud).map(r => r.from).sort()).toEqual([leader.to, leader.from].sort());
@@ -43,6 +44,10 @@ it('keeps the critic distinct from the holder and preserves both kinships and ro
   expect(accounts('KIN_OF')).toMatchObject([{ alternative: 'waraqah-kinship', basis: 'لعمها ورقة بن نوفل' }]);
   expect(accounts('PATERNAL_COUSIN')).toMatchObject([{ alternative: 'waraqah-kinship', basis: 'وهو ابن عمها' }]);
   expect(accounts('ALLIED_WITH')).toMatchObject([{ anchor: '1/346-p3' }, { anchor: '1/446-p9', cue: 'ويقال' }]);
+  for (const kind of ['KIN_OF', 'PATERNAL_COUSIN']) {
+    expect(relations(kind)).toMatchObject([{ from: keyOf('PERSON', 'waraqah-ibn-nawfal'),
+      to: keyOf('PERSON', 'khadijah-bint-khuwaylid') }]);
+  }
   const nurse = relations('NURSED').find(e => e.to === keyOf('PERSON', 'abu-salamah'))!.from;
   expect(relations('NURSED').filter(r => r.from === nurse).map(r => r.to).sort()).toEqual(
     ['abu-salamah', 'prophet-muhammad', 'hamzah-ibn-abd-al-muttalib'].map(id => keyOf('PERSON', id)).sort());
@@ -78,13 +83,24 @@ it('preserves heading context, relative dates, different durations and opposing 
   const dates = facts('EVENT_DATE');
   expect(dates.map(f => f.value)).toEqual(expect.arrayContaining([6, 'على رأس خمس وعشرين سنة من الفيل']));
   expect(source(dates.find(f => f.value === 6)!.evidence[0]).spans.map(s => s.anchor)).toEqual(['2/21-p2', '2/20-p3', '2/5-p2']);
-  expect(facts('DURATION').map(f => f.value).sort()).toEqual(['بضع عشرة ليلة', 'عشرين يوما'].sort());
+  for (const [value, holder, route] of [
+    ['بضع عشرة ليلة', 'ابن شهاب', 'موسى بن عقبة'],
+    ['عشرين يوما', 'جابر', 'يحيى بن أبي كثير، عن محمد بن عبد الرحمن بن ثوبان'],
+  ]) {
+    const stay = facts('DURATION').find(f => f.value === value)!;
+    expect(source(stay.evidence[0]).reading).toMatchObject({ event: 'local-stay-at-tabuk', holder, route });
+  }
+  const order = relations('BEFORE').find(edge => edge.from === keyOf('EVENT', 'rebuilding-of-the-kaaba'))!;
+  expect(order.qualifiers).toMatchObject([{ predicate: 'DURATION', value: 'خمس عشرة سنة', evidence: order.evidence }]);
   const nadir = keyOf('EVENT', 'expulsion-of-banu-nadir');
   const uhud = keyOf('EVENT', 'uhud');
   const before = (from: string, to: string) => relations('BEFORE').find(e => e.from === from && e.to === to)!;
   expect(source(before(nadir, uhud).evidence[0]).reading).toMatchObject({ holder: 'الزهري' });
   expect(source(before(uhud, nadir).evidence[0]).reading).toMatchObject({ holder: 'غير واحد' });
-  expect(relations('CAUSED').map(e => source(e.evidence[0]).reading)).toMatchObject([{ anchor: '2/119-p2' }]);
+  expect(relations('CAUSED').map(e => source(e.evidence[0]))).toMatchObject([{
+    reading: { holder: 'عمر بن الحكم', event: 'local-envoy-killing-and-response', to: 'local-departure-for-mutah' },
+    spans: [{ anchor: '2/119-p2' }, { anchor: '2/118-p5' }, { anchor: '2/119-p1' }],
+  }]);
   expect(facts('CAUSE').map(f => f.value)).toEqual(['استحر القتل بقراء القرآن يوم اليمامة']);
   expect(facts('OUTCOME').map(f => f.value)).toEqual(['فنفاهم عن فحل']);
 });
@@ -100,6 +116,13 @@ it('rejects source drift, invented attributions, unknown shared actors and incom
   const unknown = data();
   unknown.siyar.readings.find((r: { kind: string }) => r.kind === 'ACTION').actions[0].from.key = 'unknown-person';
   expect(() => sourcedReadings(unknown)).toThrow(/Unknown shared/);
+  const conflict = data();
+  const dispatch = conflict.siyar.readings.find((r: { kind: string; anchor: string }) =>
+    r.kind === 'ACTION' && r.anchor === '2/14-p3');
+  const actors = conflict.siyar.eventActors[dispatch.event];
+  actors['another-party'] = actors['ansar-party'];
+  dispatch.actions[0].to.key = 'another-party';
+  expect(() => sourcedReadings(conflict)).toThrow(/Conflicting occurrence/);
   const swapped = data();
   const parts = swapped.itqan.readings.find((r: { extent: string }) => r.extent === 'halves').parts;
   [parts[0][0], parts[1][0]] = [parts[1][0], parts[0][0]];

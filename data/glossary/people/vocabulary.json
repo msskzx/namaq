@@ -591,7 +591,7 @@
     "exclude": []
   },
   {
-    "id": "prompt.is-sahabi",
+    "id": "prompt.companion",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الصحبة",
@@ -600,7 +600,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "is-sahabi",
+    "predicate": "TYPE",
     "evidence": "reading only",
     "include": [
       "له صحبة",
@@ -617,7 +617,7 @@
       "مختلف في صحبته",
       "كبار التابعين"
     ],
-    "context": "Check the author’s classification, heading and any qualification. Preserve disputes about meeting the Prophet. Distinguish companionship with another person."
+    "context": "For SAHABI, check the author’s classification, heading and any qualification. Preserve disputes about meeting the Prophet. Distinguish companionship with another person."
   },
   {
     "id": "prompt.sex",
