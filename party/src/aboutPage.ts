@@ -8,6 +8,7 @@ const REPO = 'https://github.com/msskzx/namaq';
 const PEOPLE = [
   { name: 'محمد خطاب', role: 'الفكرة والتطوير والتصميم والبيانات' },
   { name: 'محمد عزب', role: 'البيانات والبحث' },
+  { name: 'مريم', role: 'المشورة في اختيار التصميم' },
 ];
 
 const BOOKS = ['sahih-bukhari', 'sahih-muslim', 'siyar', 'itqan', 'mufradat-raghib', 'arbain-nawawi'];
