@@ -19,8 +19,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:34](../../mobile/src/screens/info.tsx#L34) |
-| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:116](../../mobile/src/screens/info.tsx#L116) |
+| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:35](../../mobile/src/screens/info.tsx#L35) |
+| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:118](../../mobile/src/screens/info.tsx#L118) |
 
 ## Sheets
 

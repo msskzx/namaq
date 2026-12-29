@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { searchApp, type AppHit } from './searchAll';
+
+vi.mock('./storeBuild', () => ({ STORE_BUILD: false }));
 
 const group = async (query: string, kind: string) => (await searchApp(query)).find(found => found.kind === kind)?.hits ?? [];
 
