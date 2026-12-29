@@ -15,20 +15,13 @@ const STYLE = `
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.85 Amiri, serif; }
 a { color: inherit; text-decoration: none; }
-main a { color: var(--accent); }
+main a { text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 0.35em; }
 a:hover { color: var(--accent); }
-h1, h2, h3, p { margin: 0; }
+h1, h2, p, ul { margin: 0; }
 h1 { font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1.4; }
-h2 { font-size: 1.75rem; line-height: 1.5; }
-h3 { font-size: 1.4rem; line-height: 1.6; }
 .soft { color: var(--soft); }
-.wide { max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
-.text { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-.text section { margin-top: 2.5rem; }
-.text h3 { margin-top: 1.25rem; }
-.text li { margin: 0.5rem 0; }
-[lang=en]:not(bdi) { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
-article + article { margin-top: 3rem; padding-top: 3rem; border-top: 1px solid var(--edge); }
+.wide { max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+[lang=en]:not(bdi) { font-family: system-ui, sans-serif; }
 .top { display: flex; align-items: center; justify-content: space-between; padding-block: 0.75rem; }
 .top a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .brand { gap: 0.5rem; font-size: 1.75rem; font-weight: 700; }
@@ -57,11 +50,11 @@ export const sitePage = ({ path, title, description, body, style = '' }: Page) =
 <style>${STYLE}${style}</style>
 </head>
 <body>
-<header class="top wide"><a class="brand" href="/">${nib}${WORDMARK}</a><nav><a href="/about">عن نمق</a><a href="/privacy">الخصوصية</a></nav></header>
+<header class="top wide"><a class="brand" href="/">${nib}${WORDMARK}</a><nav><a href="/about">عن ${WORDMARK}</a><a href="/privacy">الخصوصية</a></nav></header>
 <main>
 ${body}
 </main>
-<footer><div class="wide"><span>${SLOGAN}</span><a href="mailto:${CONTACT_EMAIL}">راسلنا <bdi lang="en">(Contact)</bdi>: <bdi>${CONTACT_EMAIL}</bdi></a></div></footer>
+<footer><div class="wide"><span>${SLOGAN}</span><a href="mailto:${CONTACT_EMAIL}">راسلنا: <bdi>${CONTACT_EMAIL}</bdi></a></div></footer>
 </body>
 </html>
 `;
