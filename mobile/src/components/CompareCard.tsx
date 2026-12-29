@@ -8,7 +8,7 @@ import { ayahStarts, isRefrain, type ReadStep } from '@shared/quran/readPlan';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { buzz } from '@/lib/haptics';
 import { num } from '@shared/quran/arabicNumber';
-import { aroundOf, besideRows, opensBeside, rowSides, runsLabel, savedIdsOf, shownAyat, sideKeys, sideLabel, silentNote, surahName, toggleCardSaved, type AroundAyah } from '@/lib/compare';
+import { EARLIER, aroundOf, besideRows, opensBeside, rowSides, runsLabel, savedIdsOf, shownAyat, sideKeys, sideLabel, silentNote, stripNote, surahName, toggleCardSaved, type AroundAyah } from '@/lib/compare';
 import { around as aroundSetting, besideLayout, type BranchView } from '@/lib/settings';
 import CompareTree from './CompareTree';
 import { FoldButton, Gap, PartRule, StartRule } from './StoryParts';
@@ -161,10 +161,10 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
     return <AyahPlace keys={keysOf(name)} at={readAt(name, sides[i], selected)} read={still ? 'none' : 'tap'} pad={10} aside={end} style={{ flex: 1 }} palette={palette} />;
   };
   const halves = (still: boolean, end?: ReactNode) => <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still)}{place(1, still, end)}</View>;
-  const backs = ([0, 1] as const).map(i => (sideView(card, i, selected, []).back ? 'قبلُ في السورة' : undefined));
+  const backs = ([0, 1] as const).map(i => (sideView(card, i, selected, []).back ? EARLIER : undefined));
   const refrain = card.many && isRefrain(card.many.options) ? card.many.side : undefined;
   const band = (side: CardSide, i: 0 | 1, still: boolean, more: { note?: string; tool?: ReactNode; style?: { flex: number } } = {}) => (
-    <AyahPlace keys={refrain === i ? keysOf(sideView(card, i, selected, []).name) : sideKeys(side)} at={sideKeys(side)[0]} read={still ? 'none' : 'tap'} note={backs[i]} pad={COMPARE_CARD.padding} palette={palette} {...more} />
+    <AyahPlace keys={refrain === i ? keysOf(sideView(card, i, selected, []).name) : sideKeys(side)} at={sideKeys(side)[0]} read={still ? 'none' : 'tap'} pad={COMPARE_CARD.padding} palette={palette} {...more} />
   );
 
   const rowsBody = (still: boolean) => {
@@ -194,15 +194,16 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
     );
     if (!lanes) {
       const text = (side: CardSide, i: 0 | 1) => <View style={{ paddingHorizontal: COMPARE_CARD.padding, paddingVertical: 8, gap: COMPARE_CARD.gap }}>{card.many?.side === i && pickers}{lane(side, i, true)}</View>;
-      return besideRows(sides).map((row, r) => {
+      const rows = besideRows(sides);
+      return rows.map((row, r) => {
         const shut = !!parts && folded.includes(r);
         const told = 'alone' in row ? [{ side: row.alone, i: row.side }] : ([0, 1] as const).map(i => ({ side: row.lanes[i], i }));
         const tool = parts && !still && <FoldButton iconLast folded={shut} name={told.map(({ side }) => sideLabel(side)).join('، ')} onToggle={() => toggle(r)} />;
         return (
           <View key={r} style={{ borderTopWidth: r > 0 ? 1 : 0, borderTopColor: palette.rule, ...(shut ? { flexDirection: 'row', gap: 2 } : {}) }}>
             {told.map(({ side, i }, k) => shut
-              ? <Fragment key={i}>{band(side, i, true, { style: { flex: 1 }, tool: k === told.length - 1 && tool })}</Fragment>
-              : <Fragment key={i}>{band(side, i, still, { ...('alone' in row ? { note: 'وحدها' } : {}), tool: k === 0 && tool })}{text(side, i)}</Fragment>)}
+              ? <Fragment key={i}>{band(side, i, true, { note: stripNote(rows, r, i, !!backs[i]), style: { flex: 1 }, tool: k === told.length - 1 && tool })}</Fragment>
+              : <Fragment key={i}>{band(side, i, still, { note: stripNote(rows, r, i, !!backs[i]), tool: k === 0 && tool })}{text(side, i)}</Fragment>)}
           </View>
         );
       });
