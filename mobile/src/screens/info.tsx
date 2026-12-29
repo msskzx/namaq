@@ -8,6 +8,7 @@ import PageTitle from '@/ui/PageTitle';
 import Card from '@/ui/Card';
 import ExternalLink from '@/ui/ExternalLink';
 import Button from '@/ui/Button';
+import { shownUses } from '@/lib/games';
 import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { ABOUT_CONTENTS, ABOUT_INTRO, ABOUT_REFERENCES, ATTRIBUTIONS_INTRO, NAMAQ_FORMS, NAMAQ_NAME, SOURCE_EXTRAS } from '@shared/infoPages';
@@ -69,6 +70,7 @@ const appUse = (use: string) => use.replace(/،? في تطبيق الهاتف$/,
 
 function SourceCard({ source, palette }: { source: Source; palette: Palette }) {
   const extra = SOURCE_EXTRAS[source.id];
+  const uses = shownUses(source.uses);
   return (
     <Card uncapped="home" palette={palette} gap={2}>
       <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right', marginBottom: 4 }}>{source.title.ar}</Text>
@@ -79,7 +81,7 @@ function SourceCard({ source, palette }: { source: Source; palette: Palette }) {
         <ExternalLink url={source.link.url} color={palette.ink} size={17}>{source.link.label}</ExternalLink>
       </View>
       <Line label="الترخيص: " palette={palette}>{source.licence.ar}</Line>
-      <Line label="يُستعمل في: " palette={palette}>{source.uses.map(use => appUse(use.ar)).join('، ')}</Line>
+      {uses.length > 0 && <Line label="يُستعمل في: " palette={palette}>{uses.map(use => appUse(use.ar)).join('، ')}</Line>}
       {extra?.links?.flat().map(link => (
         <View key={link.url} style={{ alignItems: 'flex-start' }}>
           {link.prefix.ar ? <Text style={paragraph(palette, true)}>{link.prefix.ar}</Text> : null}

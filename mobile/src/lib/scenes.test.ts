@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import eas from '../../eas.json';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { GAMES } from '@shared/play/games';
@@ -17,6 +16,9 @@ import { allScenes } from './links';
 import { isTold, shownProphets } from './prophets';
 import { heldSections, noteSceneOpened, shownItems, shownScenes, unopenedFirst } from './scenes';
 import { openedScenes } from './settings';
+
+const build = vi.hoisted(() => ({ store: false }));
+vi.mock('./storeBuild', () => ({ get STORE_BUILD() { return build.store; } }));
 
 describe('the search and filter of «المشاهد»', () => {
   it('puts every scene the page lists in one section, and shows them all with no filter', () => {
@@ -88,10 +90,10 @@ describe('the search and filter of «المشاهد»', () => {
 
   it('leaves the children\'s games out of store builds', () => {
     const everywhere = heldSections().map(({ id }) => id);
-    vi.stubEnv('EXPO_PUBLIC_KIDS_GAMES', eas.build.production.env.EXPO_PUBLIC_KIDS_GAMES);
+    build.store = true;
     expect(heldSections().map(({ id }) => id)).toEqual(everywhere.filter(id => id !== 'kids'));
     for (const typed of ['', ...GAMES.map(({ name }) => name)]) expect(shownItems(typed).filter(item => 'game' in item), typed).toEqual([]);
-    vi.unstubAllEnvs();
+    build.store = false;
   });
 
   it('names in the games only things that the ayah shown with them mentions', () => {

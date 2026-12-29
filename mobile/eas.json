@@ -22,9 +22,6 @@
     "production": {
       "channel": "production",
       "autoIncrement": true,
-      "env": {
-        "EXPO_PUBLIC_KIDS_GAMES": "off"
-      },
       "android": {
         "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --max-workers=1"
       }

@@ -32,7 +32,7 @@ const PUBLIC_DOMAIN: Bi = {
   en: 'The author’s text is in the public domain. We quote it and link to the digital edition; we do not publish the book or its editor’s apparatus.',
 };
 
-const USE = {
+export const USE = {
   order: { ar: 'ترتيب السور ومقاصدها', en: 'surah order and aims', href: '/quran/order' },
   openings: { ar: 'فواتح السور', en: 'surah openings', href: '/quran/openings' },
   oaths: { ar: 'الأقسام في القرآن', en: 'oaths in the Quran', href: '/quran/oaths' },
