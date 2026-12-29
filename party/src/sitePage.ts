@@ -42,7 +42,7 @@ export const sitePage = ({ path, title, description, body, style = '' }: Page) =
 <meta name="description" content="${escape(description)}">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${ADDRESS}/share.png">
+<meta property="og:image" content="${ADDRESS}/share.jpg">
 <meta property="og:url" content="${ADDRESS}${path}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#15191b">

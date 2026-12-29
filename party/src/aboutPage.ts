@@ -13,7 +13,6 @@ const PEOPLE = [
 
 const BOOKS = ['sahih-bukhari', 'sahih-muslim', 'siyar', 'itqan', 'mufradat-raghib', 'arbain-nawawi'];
 
-/** The word's entry in Ibn Faris's Maqayis al-Lugha, as printed; the app's lexicon carries the same book. */
 const MEANING = {
   text: 'النون والميم والقاف أُصَيْلٌ يدلُّ على تحسينِ شيءٍ وتجويده. ونَمَقْتُ الكتاب ونَمَّقْتُه: نقَشتُه وصَوَّرْتُه.',
   source: 'ابن فارس، مقاييس اللغة، ج ٥، ص ٤٨٢',
