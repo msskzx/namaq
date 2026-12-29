@@ -1,4 +1,4 @@
-import { WORDMARK } from '../../shared/brand';
+import { SLOGAN, WORDMARK } from '../../shared/brand';
 import { sitePage } from './sitePage';
 
 const HEADLINE = ['تدبّر القرآن،', 'وتعلّم الحديث والتراجم'];
@@ -11,6 +11,18 @@ const POSTERS = [
   { file: 'castle', name: 'عبد الله بن عتيك رضي الله عنه في حصن أبي رافع' },
 ];
 
+type Story = { file: string; name: string; narrow?: true };
+
+const UTHMAN: Story = { file: 'haya', name: 'عثمان بن عفان رضي الله عنه، حياؤه' };
+const ALI: Story = { file: 'tasbih', name: 'علي بن أبي طالب رضي الله عنه، خير من خادم' };
+const WALL: Story[][] = [
+  [{ file: 'hira', name: 'مبعثه ﷺ' }, { ...UTHMAN, narrow: true }, { file: 'castle', name: 'عبد الله بن عتيك رضي الله عنه، في حصن أبي رافع' }, { file: 'dimad', name: 'ضماد الأزدي رضي الله عنه، قصة إسلامه' }],
+  [{ file: 'jiwar', name: 'أبو بكر الصديق رضي الله عنه، في جوار ابن الدغنة' }, { ...ALI, narrow: true }, { file: 'hudhayfah', name: 'حذيفة بن اليمان رضي الله عنهما، ليلة الأحزاب' }, { file: 'qiblah', name: 'قِبَلَ البيت' }],
+  [{ file: 'sargh', name: 'عمر بن الخطاب رضي الله عنه، حين وقع الوباء' }, { file: 'ukhdud', name: 'أصحاب الأخدود' }, { file: 'night', name: 'أبو هريرة رضي الله عنه، يا ليلةً من طولها' }],
+  [UTHMAN, { file: 'qarad', name: 'سلمة بن الأكوع رضي الله عنه، يوم ذي قرد' }, { file: 'khaybar', name: 'غزوة خيبر' }],
+  [ALI, { file: 'tabuk', name: 'ريح تبوك' }, { file: 'salman', name: 'سلمان الفارسي رضي الله عنه، رحلته إلى المدينة' }],
+];
+
 const QUESTION = {
   ask: 'في أي سنة كانت غزوة بدر؟',
   years: ['٤', '٢', '٧', '٩'],
@@ -20,9 +32,25 @@ const QUESTION = {
 
 const STYLE = `
 h1 span { display: block; }
-.hero { display: grid; gap: 3rem; padding-block: 2.5rem 0; overflow: hidden; }
-.hero h1 { font-size: clamp(2.6rem, 10.5vw, 6.25rem); line-height: 1.35; }
-.soon { display: inline-block; margin-top: 2.25rem; padding: 0.4rem 1.75rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 1.35rem; font-weight: 700; }
+.hero { display: grid; gap: 2.5rem; padding-top: 2rem; overflow: hidden; }
+.hero > :not(.stories) { padding-inline: 1.25rem; }
+.stories { position: relative; }
+.drift { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; height: min(34rem, 120vw); padding-inline: 0.6rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 3rem), transparent); }
+.drift > div { align-self: start; transform: translateY(calc(-25% + 2.5rem)); animation: drift 70s linear 5s infinite; }
+.drift > div:nth-child(even) { animation-direction: reverse; animation-duration: 85s; }
+.drift > div:nth-child(n + 4) { display: none; }
+.drift img { display: block; width: 100%; height: auto; margin-bottom: 0.6rem; border-radius: 0.6rem; }
+@keyframes drift { from { transform: translateY(calc(-25% + 2.5rem)); } to { transform: translateY(calc(-50% + 2.5rem)); } }
+.pause { position: relative; display: grid; place-items: center; width: 6rem; margin: 0.75rem auto 0; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #fcfbf84d; border-radius: 999px; background: var(--paper); font-size: 1.2rem; line-height: 1.5; cursor: pointer; }
+.pause input { position: absolute; opacity: 0; }
+.pause:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.pause::after { content: 'إيقاف'; }
+.pause:has(:checked)::after { content: 'تحريك'; }
+.stories:has(:checked) .drift > div { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .drift > div { animation: none; } .pause { display: none; } }
+.hero h1 { font-size: clamp(2.1rem, 8vw, 4rem); line-height: 1.4; }
+.slogan { margin-top: 1rem; color: var(--soft); font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.6; }
+.soon { margin-top: 1.75rem; font-size: 1.5rem; font-weight: 700; }
 .device { display: block; width: min(100%, 24rem); margin-inline: auto; height: auto; border: 6px solid #30363a; border-bottom: 0; border-radius: 3rem 3rem 0 0; }
 .part { padding-block: 5rem; }
 h2 { font-size: clamp(3.25rem, 9vw, 6rem); line-height: 1.6; }
@@ -59,9 +87,18 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 .end { padding-block: 6rem; border-top: 1px solid var(--edge); }
 .end p:first-child { font-size: clamp(2.25rem, 6vw, 4rem); font-weight: 700; line-height: 1.5; }
 @media (min-width: 64rem) {
-  .hero { grid-template-columns: 1fr 26rem; align-items: center; gap: 4rem; height: calc(100vh - 5rem); min-height: 34rem; padding-top: 1.5rem; }
-  .hero h1 { font-size: min(6.4vw, 6.25rem); }
-  .hero .device { align-self: start; width: 26rem; }
+  .hero { grid-template: auto 1fr / calc(max(1.25rem, 50vw - 38.75rem) + 24rem) 1fr; gap: 2rem 2.5rem; height: calc(100vh - 5rem); min-height: 34rem; max-height: 72rem; padding-top: 0; }
+  .hero > :not(.stories) { padding-inline: max(1.25rem, calc(50vw - 38.75rem)) 0; }
+  .hero h1 { font-size: 3.1rem; }
+  .hero .app { min-height: 0; }
+  .hero .device { width: min(100%, 24rem); margin-inline: 0; }
+  .hero > :first-child { padding-top: 2rem; }
+  .stories { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
+  .pause { position: absolute; bottom: 1rem; left: 1rem; }
+  .drift { height: 100%; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; padding-inline: 0 0.75rem; }
+  .drift > div:nth-child(n + 4) { display: block; }
+  .drift .narrow { display: none; }
+  .drift img { margin-bottom: 0.75rem; }
   .part { padding-block: 7rem; }
   .ayat .wide, .talk .wide { display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, 46rem); gap: 4rem; }
   .ayat .show, .talk .show { margin-top: 0; }
@@ -77,19 +114,22 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 }
 `;
 
-const soon = '<p class="soon">قريبًا على App Store، مجانًا</p>';
+const soon = '<p class="soon">قريبًا على App Store وGoogle Play</p>';
 
-/** A picture taken from the app itself, at three times a phone's size. */
 const shown = (file: string, alt: string, width: number, height: number, look = 'show') =>
   `<img class="${look}" src="/${file}.webp" width="${width}" height="${height}" alt="${alt}"${file === 'home' ? '' : ' loading="lazy"'}>`;
+
+const column = (stories: Story[]) => `<div>${[1, 0, 2, 3].map(copy => stories.map(({ file, name, narrow }, place) =>
+  `<img${narrow ? ' class="narrow"' : ''} src="/story-${file}.webp" width="480" height="853" alt="${copy ? '' : name}"${copy || place ? ' loading="lazy"' : ''}>`).join('')).join('')}</div>`;
 
 export const homePage = () => sitePage({
   path: '/',
   title: `${WORDMARK}: ${DESCRIPTION}`,
   description: DESCRIPTION,
   style: STYLE,
-  body: `<div class="hero wide"><div><h1>${HEADLINE.map(part => `<span>${part}</span>`).join(' ')}</h1>${soon}</div>
-${shown('home', 'الصفحة الرئيسية في نمّق: القرآن والحديث والتراجم والمشاهد والاختبارات والأدوات', 1080, 2347, 'device')}</div>
+  body: `<div class="hero"><div><h1>${HEADLINE.map(part => `<span>${part}</span>`).join(' ')}</h1><p class="slogan">${SLOGAN}</p>${soon}</div>
+<div class="stories"><div class="drift">${WALL.map(column).join('')}</div><label class="pause"><input type="checkbox" aria-label="إيقاف حركة القصص"></label></div>
+<div class="app">${shown('home', 'الصفحة الرئيسية في نمّق: القرآن والحديث والتراجم والمشاهد والاختبارات والأدوات', 1080, 2347, 'device')}</div></div>
 <section class="part ayat"><div class="wide"><header><h2>القرآن</h2><p>الآيات المتشابهة بعضها تحت بعض، ما اتفق من كلماتها بلون وما اختلف بلون.</p></header>
 ${shown('ayat', 'آيات متشابهة: الفاتحة ٢، والأنعام ١، والكهف ١، وكلماتها المتفقة والمختلفة ملوّنة', 1219, 1156)}</div></section>
 <section class="part talk"><div class="wide"><header><h2>الحديث</h2><p>الحديث حوارًا كما جرى، لكل متكلم لونه، والنص كما هو في كتابه.</p></header>
