@@ -106,7 +106,8 @@ export function splitParagraph(text: string, at: number, end: number, count: num
   return [...parts, { at: from, end }];
 }
 
-const CLOSED = /[.؟?!:"»)\]﴾}*]\s*$/;
+const CLOSED = /[.؟?!"»)\]﴾}*]\s*$/;
+const INTRODUCES = /:\s*$/;
 const VERSE = /\S \.\.\.\s*\S/;
 const FULL_LINE = 60;
 
@@ -117,7 +118,7 @@ function goesOn(entry: BookEntry, breaks: ReadonlySet<number>, stop: number): bo
   const after = text.indexOf('\n', stop + 1);
   const next = text.slice(stop + 1, after < 0 ? text.length : after);
   if (!line || !next || CLOSED.test(line) || VERSE.test(line) || VERSE.test(next) || head?.endsWith(line)) return false;
-  return breaks.has(stop + 1) || line.length > FULL_LINE;
+  return breaks.has(stop + 1) || (line.length > FULL_LINE && !INTRODUCES.test(line));
 }
 
 export function paragraphAt(book: ReaderBookId, entries: readonly BookEntry[], pages: readonly BookPage[], spot: Spot): { at: number; end: number } {

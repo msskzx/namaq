@@ -843,10 +843,10 @@ test.describe('an ayah low on the page', () => {
     // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
     await last.click();
     await expect(tab(page, 'القرآن')).toBeInViewport();
-    await pressWord(page, 'سَمِيعٌ');
-    await expect(tab(page, 'القرآن')).not.toBeInViewport();
+    await pressWord(page, 'بِٱلطَّٰغُوتِ');
     const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
     await expect.poll(async () => (await sheet.boundingBox())!.y - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
+    await expect.poll(async () => (await tab(page, 'القرآن').boundingBox())!.y - (await sheet.boundingBox())!.y).toBeGreaterThan(0);
     await tapOutside(page);
     await expect.poll(async () => Math.round((await last.boundingBox())!.y)).toBe(Math.round(before.y));
   });

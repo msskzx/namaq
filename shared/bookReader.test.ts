@@ -30,13 +30,13 @@ describe('book pages', () => {
   });
 
   it('carries a paragraph of the Siyar over the printed page when its sentence goes on, and not a verse or a finished one', () => {
-    const lines = ['عن مسروق، عن', 'عبد الله، قال: لما رأى رسول الله.', 'قال آخر.', 'فشركما ... لخيركما الفداء', 'عمارة بن غزية'];
+    const lines = ['عن مسروق، عن', 'عبد الله، قال: لما رأى رسول الله.', 'وقال أبو جهل:', 'أدركوا عيركم.', 'فشركما ... لخيركما الفداء', 'عمارة بن غزية'];
     const text = lines.join('\n');
     const starts = lines.map((_, i) => lines.slice(0, i).join('\n').length + (i ? 1 : 0));
     const siyar: BookEntry[] = [{ surah: 1, from: 1, to: 1, text }];
     const printed = bookPagesOf(siyar, starts.map((at, i): PageBreak => [0, at, 1, i + 184]));
     const shared = starts.map(at => { const whole = paragraphAt('siyar', siyar, printed, { entry: 0, at }); return text.slice(whole.at, whole.end); });
-    expect(shared).toEqual([`${lines[0]}\n${lines[1]}`, `${lines[0]}\n${lines[1]}`, ...lines.slice(2)]);
+    expect(shared).toEqual([`${lines[0]}\n${lines[1]}`, `${lines[0]}\n${lines[1]}`, `${lines[2]}\n${lines[3]}`, `${lines[2]}\n${lines[3]}`, ...lines.slice(4)]);
     expect(printedPlace('siyar', siyar, printed, { entry: 0, at: starts[1] })).toMatchObject({ from: { page: 184 }, to: { page: 185 } });
   });
 
