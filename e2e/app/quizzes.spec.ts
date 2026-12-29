@@ -615,11 +615,11 @@ test.describe('«مجموعات الصحابة»', () => {
 });
 
 // Juz 30's 37 surahs (owner, 2026-11-28 and 2026-12-15): the list is longer than the screen; a surah held at the bottom edge scrolls the list
-// down to the last place.
+// down to the last place. Owner, 2026-12-29: the list must also scroll with the finger, he could not see what came after الشمس.
 test.describe('«رتّب سور الجزء» in a long juz', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
 
-  test('drags a surah down past the screen to the last place', async ({ page }) => {
+  test('scrolls to its last surah and back, and a surah dragged by its grip, or held first, goes down past the screen to the last place', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     await turnTo(page, `رتّب سور الجزء ${num(30)}`);
@@ -627,8 +627,25 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
     const lifted = (await row(78).getAttribute('aria-label'))!.split('، ')[1];
     const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
     const first = (await row(78).boundingBox())!;
+    const endsAboveCheck = async (surah: number) => { const box = (await row(surah).boundingBox())!; return box.y > first.y - 1 && box.y + box.height <= check.y; };
+    expect(await endsAboveCheck(114)).toBe(false);
+    // The tabs' own swipe takes every finger from the browser's scroll, so the test moves the nearest box a finger may scroll.
+    const scrollTo = (end: 'top' | 'bottom') => row(78).evaluate((from, end) => {
+      for (let box = from.parentElement; box; box = box.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) { box.scrollTop = end === 'top' ? 0 : box.scrollHeight; return; }
+      }
+    }, end);
+    await scrollTo('bottom');
+    await expect.poll(() => endsAboveCheck(114)).toBe(true);
+    await scrollTo('top');
+    await expect.poll(() => endsAboveCheck(78)).toBe(true);
     await drag(page, row(78), { x: first.x + first.width / 2, y: check.y - 30 }, 6000);
     await expect(row(114)).toHaveAccessibleName(`${num(114)}، ${lifted}`);
+    const grip = (surah: number) => row(surah).getByTestId('order-grip');
+    const last = await middle(grip(114));
+    const above = await middle(row(112));
+    await drag(page, grip(114), { x: last.x, y: above.y }, 200, 0);
+    await expect(row(112)).toHaveAccessibleName(`${num(112)}، ${lifted}`);
   });
 });
 
