@@ -27,7 +27,7 @@ type EventRow = {
   id: string; record: string | null; label: string; category: 'event' | 'story' | 'battle';
   pin: string | null; pinEdge: string | null; presentation: string;
 };
-type Property = { id: string; predicate: string; value: string | number | boolean; evidence: string[] };
+type Property = { id: string; predicate: string; role: string | null; value: string | number | boolean; evidence: string[] };
 type Link = { id: string; kind: string; source: string; target: string; evidence: string[]; qualifiers: Property[] };
 type Reading = { id: string; facts: Property[]; attestations: string[]; links: Link[] };
 
@@ -41,7 +41,7 @@ const eventSql = `
   WHERE e.kind = 'EVENT'`;
 
 const properties = `
-  SELECT json_group_array(json_object('id', f.id, 'predicate', f.predicate, 'value', json(f.value),
+  SELECT json_group_array(json_object('id', f.id, 'predicate', f.predicate, 'role', f.role, 'value', json(f.value),
     'evidence', json((SELECT json_group_array(ref) FROM (
       SELECT ref FROM citation WHERE property = f.id ORDER BY ordinal
     )))))
@@ -109,7 +109,7 @@ export function graphEvents(db: GraphDb) {
     const { id } = data;
     const index = eventIndex(row);
     for (const year of index.years) {
-      if (!data.facts.some(f => f.predicate === 'event.year' && f.value === year.year && f.evidence.includes(year.ref))) {
+      if (!data.facts.some(f => f.predicate === 'EVENT_DATE' && f.role === 'year' && f.value === year.year && f.evidence.includes(year.ref))) {
         throw Error('Missing event year ' + year.ref);
       }
     }

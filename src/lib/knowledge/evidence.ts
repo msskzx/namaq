@@ -2,6 +2,7 @@ import { sahih,sahihVolume } from './domains/hadith';
 import { matchForm } from '../model/span';
 import { createHash } from 'node:crypto';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
+import { supportedStatements } from '../model/reportJudgment';
 import { standingAgent } from '../model/referents';
 import { splitRef } from '../model/refs';
 import { locateSpanRecord } from '../model/render';
@@ -97,8 +98,11 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
     if (!statement.spans.length || report.unit !== unit) throw new Error('invalid statement '+path+' '+id);
     return { statement, report, quotes:statement.spans.map(quote) };
   };
-  const statements = assertion.restsOn.map(statementOf);
   const closure = closureOf(file,assertion,[],lookup);
+  const judgments = closure.reportJudgments;
+  const supported = supportedStatements(assertion, judgments ?? []);
+  const statements = (supported.length ? supported : assertion.restsOn).map(statementOf);
+  const withheld = supported.length ? assertion.restsOn.filter(id => !supported.includes(id)) : [];
   const refs = new Set(closure.spans.map(s => s.id));
   if ('parsed' in value && value.decadeFrom) refs.add(value.decadeFrom);
   if ('object' in value && value.word) refs.add(value.word.span);
@@ -106,6 +110,9 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   const citations = [...refs].map(quote);
   for (const link of closure.foreign) for (const span of link.linkSpans) citations.push(citation(lookup,link.unit,span.id,root));
   return { id:keyOf('assertion',unit,assertion.id), unit:file.unit, assertion, subject, object, statements,
+    ...(withheld.length && { withheldStatements: withheld.map(statementOf) }),
+    ...(judgments && { reportJudgments: judgments.map(j => ({ ...j, verdict: statementOf(j.judgment),
+      affected: j.matched.map(statementOf) })) }),
     ...(assertion.rejectedBy && { judgments:assertion.rejectedBy.map(statementOf) }),
     mentions:closure.mentions, identifications:closure.identifications, standing:closure.standing,
     foreignLinks:closure.foreign.map(f => ({unit:f.unit,links:f.links})), citations };

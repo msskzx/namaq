@@ -61,7 +61,7 @@ export function storyAyatOf(slug: string, given: readonly string[] = []): { stor
     for (const ayat of story.ayat) {
       if (ayat.about?.slug !== slug) continue;
       const keys = ayatOf(ayat.from, ayat.to).filter(each => !given.includes(each));
-      if (keys.length) sets.set(JSON.stringify([story.slug, ayat.from, ayat.to, ayat.label]), { story, ayat, keys });
+      if (keys.length) sets.set(JSON.stringify([story.slug, ayat.from, ayat.to, ayat.kind, ayat.label]), { story, ayat, keys });
     }
   }
   return [...sets.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));

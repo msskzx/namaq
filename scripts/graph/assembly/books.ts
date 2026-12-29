@@ -1,3 +1,4 @@
+import type { ReadingEvidence } from '../extraction/sourcedReadings';
 import type { EventSupport } from '../extraction/eventLinks';
 import type { Transmission } from '../extraction/isnad';
 import { ayahIndex,canonicalAyah,type readingAt } from '../../../src/lib/knowledge/domains/quran';
@@ -16,7 +17,7 @@ import type { Utterance } from '../extraction/utterances';
 import type { PlaceEvidence } from '../extraction/places';
 import type { EventReading } from '../extraction/eventReadings';
 import type { HistoryLink } from '../extraction/historyLinks';
-export type Payload = HistoryLink | EventReading | PlaceEvidence | Utterance | PersonMention | EventRole | Speech | CatalogStory | EventSupport | Transmission | ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
+export type Payload = ReadingEvidence | HistoryLink | EventReading | PlaceEvidence | Utterance | PersonMention | EventRole | Speech | CatalogStory | EventSupport | Transmission | ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
   ReturnType<typeof lexicon>['entries'][number];
 export type Witness = {id:string;hash:string;payload:Payload};
 

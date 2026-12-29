@@ -46,7 +46,7 @@ function rosterNames(db: DatabaseSync, graph: Graph) {
     .find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
   if (!chapter) throw Error('Missing Bukhari roster chapter');
   const identities = loadIdentities();
-  const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='name.full'");
+  const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='NAME' AND role='full'");
   const people = db.prepare("SELECT id, biography FROM entity LEFT JOIN app_biography ON person=id WHERE kind='PERSON'").all().flatMap(row => {
     const slug = JSON.parse(String(row.id))[1];
     const label = identities.get(slug)?.name;

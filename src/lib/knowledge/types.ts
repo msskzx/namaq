@@ -11,6 +11,7 @@ export interface EvidenceRef {
 export interface Fact {
   id: Ref;
   predicate: string;
+  role?: string;
   value: string | number | boolean;
   evidence: Some<Ref>;
 }

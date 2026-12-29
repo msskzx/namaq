@@ -1,4 +1,5 @@
 import { eventSlugs, placeSlugs } from '../../src/lib/catalog/loadCatalog';
+import { verifyReadings } from '../../src/lib/model/verification';
 import { checkModel } from '../../src/lib/model/check';
 import { checkInferences, loadInferences } from '../../src/lib/model/inference';
 import { loadModel, ModelShapeError } from '../../src/lib/model/load';
@@ -19,6 +20,7 @@ async function main() {
   const issues = [...checkModel(folders, root, events, await placeSlugs(root)), ...checkInferences(folders, inferences)];
   for (const issue of issues) console.error(`FAIL ${issue}`);
   if (issues.length === 0) {
+    verifyReadings(folders, root);
     for (const review of lapsedReviews(folders, loadReviews(root), root, inferences)) {
       console.warn(
         `LAPSED review of ${review.record} by ${review.reviewer}: it changed since, or is gone`,

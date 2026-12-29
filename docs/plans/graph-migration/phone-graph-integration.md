@@ -40,16 +40,17 @@ The measured baseline has 59 PERSON → AYAH links and 86 AYAH → EVENT links f
 - For events, follow [the SQLite story writer](../../../scripts/graph/writers/sqlite.ts) and [history writer](../../../scripts/app/history.ts) through [stories](../../../mobile/src/lib/graph/stories.ts), [events](../../../mobile/src/lib/graph/events.ts), [readHistory](../../../mobile/src/lib/graph/history.ts) and [storyView](../../../mobile/src/lib/graph/historyStories.ts). Check that pooled citations still point to each contributing report.
 - Follow [storiesOfAyah](../../../mobile/src/lib/links.ts) and personAyat into [the ayah page](../../../mobile/src/lib/ayahPage.ts). Verify that a person named in a revelation story appears once, that revelation takes precedence over a general mention, and that recitation stays visible separately. The [current helper](../../../shared/stories/story.ts) reads «نزل فيه» from a label. Use the explicit meaning for this decision and test that changing the label cannot change the answer.
 
-## What the branch proves
+## Integrated candidate
 
-The [experiments](../../../scripts/graph/experiments/) run against selected passages and source units. The baseline phone still uses the existing build and readers.
+The phone build now selects source assertions, then projects one graph with the [generated glossary](../../../shared/graphGlossary.ts). Authored records keep their source spellings and existing IDs. The phone reads the new schema directly. The [database comparison](../../../scripts/graph/APP.md#compare-glossary-queries) translates the old database for evaluation only.
 
-| Working code | Evidence from the pilot | Remaining work |
+| Area | What the build does | Verification |
 | --- | --- | --- |
-| reportJudgment and verification | Rebuilt Bilal’s existing rejection references from a report judgment. Tested scoped and independent support and changes to checked assertions. | Encode scope and review decisions in authored inputs. Apply them during selection, publication and quiz generation. |
-| groupActions and personalTies | Read dispatch and command in event context, and kept a reported tie separate from a critic’s denial through SQLite. | Register supported meanings and endpoint rules, validate identities and integrate both reader directions. |
-| surahRevelation and placeReadings | Kept two parts of one revelation opinion together, kept four readings of «بكة» unresolved and retained unlinked death wording. | Connect grouped opinions, alias eligibility and place lookups to actual readers. |
-| timeReadings and consequenceReadings | Preserved conflicting orders, a heading-based year, durations and the distinction between «قبل» and «أدّى إلى». | Define authoring and validation for the reviewed readings. The examples use manually selected events. |
-| glossaryViews and [comparison](../../../scripts/graph/APP.md#compare-glossary-queries) | Across two frozen builds of the current phone selection, 1,783 facts, 145 revelation links and 2,039 citation occurrences matched. | Run the same questions through both matched builds. |
+| Evidence | A report judgment can cover a report, selected statements or an attribution. The build checks each independent support route and holds unsupported wording. Verification stays separate from dispute status. | [Judgment and verification tests](../../../scripts/graph/assembly/reportJudgment.test.ts) |
+| Identities and facts | Keep the entity kind. Store each report format as a sourced TYPE. Preserve name roles, separate date components, counts by side and unlinked place wording. | [Projection tests](../../../scripts/graph/assembly/projection.test.ts) |
+| Relations | Read REVEALED_ABOUT from a verse to a person or event. Preserve the direction of the displayed citation and keep recitation separate. | [Biography tests](../../../scripts/app/biographies.test.ts) and [story tests](../../../mobile/src/lib/graph/historyStories.test.ts) |
+| Research | Bind group actions, ties, revelation opinions, names, dates and consequences to pinned passages. Keep these readings out of the phone selection pending review. | [Source tests](../../../scripts/graph/extraction/sourcedReadings.test.ts) |
 
-The comparison ran at `172932085` against the frozen phone selection `ca42eba501e473a12a647517a58a777c535a327a623f0741a09557d3c48cd3a6`. Its comparison digest was `5d7152a4490758547a4200ff9de46d87de85e612428bb5f2b04c60ebe8c4e12b`. The comparison uses stored evidence hashes. Both databases use the current format. The measurements exclude proposed pilot-only predicates and do not establish parity with a newly generated glossary.
+The frozen phone selection at `48f090457` was `ca42eba501e473a12a647517a58a777c535a327a623f0741a09557d3c48cd3a6`. The comparison matched 33,236 entities, 3,520 entity facts, 7,260 relations, 90 qualifiers and 37,911 evidence hashes. It checked 145 revelation links. The new report format facts add 12,292 rows and 12,292 citations. The comparison digest was `6a86a7cdeea911419093ee9e27e365f696d9b7ccb6356c88f2e7e089e328df05`.
+
+Publication of the pending passages still needs editorial decisions. The phone database, asset metadata and application code must travel together in a release or rollback.

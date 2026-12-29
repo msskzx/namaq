@@ -9,7 +9,7 @@ import { tieQualifiers } from '../../../src/lib/knowledge/domains/history';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
 import { keyOf,resolveEvidence,UnresolvedMention } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
-import { select,type Policy } from '../../../src/lib/knowledge/publication';
+import { evidenceHold,select,type Policy } from '../../../src/lib/knowledge/publication';
 import type { Entity,Relation } from '../../../src/lib/knowledge/types';
 import { canonical,digest,type Graph } from './records';
 import { bookFixture } from './books';
@@ -63,11 +63,14 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     const records = file.assertions.flatMap(a=>{
       const skip = (reason:string)=>{excluded.push({unit,assertion:a.id,reason});return [];};
       if (a.status==='LEGACY' || a.status==='REJECTED') return skip(a.status);
+      if (a.verification==='AS_PRINTED') return skip('AS_PRINTED');
       const definition = predicateMetadata[a.predicate];
       if (definition.shape==='reserved') return skip('reserved');
       if (policy && definition.domain==='quran') return skip('canonical witness research only');
       try {
         const claim = resolveEvidence({unit,assertion:a.id,predicate:a.predicate},lookup);
+        const hold = evidenceHold(claim);
+        if (hold) return skip(hold);
         if (!policy) return [{evidence:claim,hash:revision(claim)}];
         const result = select([claim],policy);
         if (!result.selected.length) return skip(result.excluded[0].reason);

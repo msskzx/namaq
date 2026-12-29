@@ -10,7 +10,7 @@ import {sqliteWriter} from '../graph/writers/sqlite';
 import {writeBiographies} from './biographies';
 import type {AppPerson} from '../../shared/tarajim';
 
-it('reads one cited parent edge both ways and rejects an incomplete directory when its display disappears',async()=>{
+it('reads both sides of parenthood and the incoming revelation, rejecting detached displays',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'phone-people-'));
   try{
     await sqliteWriter.write(dir,{schema:1,projection:'people',target:'preview'},'fixture',[]);
@@ -32,9 +32,9 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       for(const {slug} of people){
         db.prepare("INSERT INTO entity VALUES (?,'PERSON')").run(id(slug));
         db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(proof(slug));
-        db.prepare("INSERT INTO fact VALUES (?,?,NULL,1,'name.full',?)").run(slug+'-name',id(slug),JSON.stringify(slug));
+        db.prepare("INSERT INTO fact(id,subject,ordinal,predicate,role,value) VALUES (?,?,1,'NAME','full',?)").run(slug+'-name',id(slug),JSON.stringify(slug));
         db.prepare("INSERT INTO citation VALUES (NULL,NULL,?,1,?)").run(slug+'-name',proof(slug));
-        db.prepare("INSERT INTO fact VALUES (?,?,NULL,0,'sex',?)").run(slug,id(slug),JSON.stringify('MALE'));
+        db.prepare("INSERT INTO fact(id,subject,ordinal,predicate,value) VALUES (?,?,0,'SEX',?)").run(slug,id(slug),JSON.stringify('MALE'));
       }
       db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(tie);
       db.prepare("INSERT INTO relation VALUES ('edge','CHILD_OF',?,?)").run(id('child'),id('parent'));
@@ -42,6 +42,13 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       db.exec('PRAGMA foreign_keys=ON');
       const pages={page:()=>undefined,last:()=>0,skipped:()=>[]};
       const child=people[1];
+      const ayah=keyOf('AYAH','33:23');
+      db.prepare("INSERT INTO entity VALUES (?,'AYAH')").run(ayah);
+      const revelation=keyOf('assertion','child','revelation');
+      db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(revelation);
+      db.prepare("INSERT INTO relation VALUES ('verse','REVEALED_ABOUT',?,?)").run(ayah,id('child'));
+      db.prepare("INSERT INTO citation VALUES (NULL,'verse',NULL,0,?)").run(revelation);
+      child.ayat.push({id:'child#revelation',kind:'REVEALED_ABOUT',value:'33:23',text:'نزلت فيه',by:[],refs:[{volume:1,page:'1'}]});
       people[0].fullName={...child.fullName!,text:'parent'};
       people[0].otherNames=[{...people[0].fullName,id:'parent#name'}];
       db.prepare("INSERT INTO entity VALUES (?,'PERSON')").run(id('unprofiled'));
@@ -50,7 +57,19 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       db.prepare("INSERT INTO relation VALUES ('reverse','CHILD_OF',?,?)").run(id('unprofiled'),id('parent'));
       db.prepare("INSERT INTO citation VALUES (NULL,'reverse',NULL,0,?)").run(reverse);
       people[0].children.push({...link(child),slug:'unprofiled',name:'unprofiled',inApp:false,id:'unprofiled#parent'});
+      for (const [ordinal,role] of (['year','month'] as const).entries()){
+        const ref=keyOf('assertion','child',role);
+        const value=role==='year'?10:4;
+        db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(ref);
+        db.prepare("INSERT INTO fact(id,subject,ordinal,predicate,role,value) VALUES (?,?,?,'DEATH_DATE',?,?)")
+          .run(role,id('child'),ordinal+2,role,JSON.stringify(value));
+        db.prepare("INSERT INTO citation VALUES (NULL,NULL,?,0,?)").run(role,ref);
+        child.died[role].push({id:'child#'+role,value,text:String(value),by:[],refs:[{volume:1,page:'1'}]});
+      }
       db.exec('SAVEPOINT wrong');
+      db.exec("UPDATE fact SET role='month' WHERE id='year'");
+      expect(()=>writeBiographies(db,people,pages)).toThrow(/unresolved display/);
+      db.exec('ROLLBACK TO wrong');
       child.parents[0].id='parent#name';
       expect(()=>writeBiographies(db,people,pages)).toThrow(/unresolved display/);
       db.exec('ROLLBACK TO wrong; RELEASE wrong');
@@ -58,6 +77,9 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       writeBiographies(db,people,pages);
       const read=()=>readDirectory(nodeGraphDb(db));
       expect(await read()).toEqual(people);
+      db.exec("UPDATE relation SET source=target,target=source WHERE id='verse'");
+      await expect(read()).rejects.toThrow(/Incomplete biography/);
+      db.exec("UPDATE relation SET source=target,target=source WHERE id='verse'");
       expect(()=>db.exec("INSERT INTO app_citation SELECT * FROM app_citation")).toThrow(/UNIQUE/);
       expect(()=>db.exec("DELETE FROM citation WHERE edge='edge'")).toThrow(/FOREIGN KEY/);
       db.exec("DELETE FROM app_citation WHERE edge='edge'");

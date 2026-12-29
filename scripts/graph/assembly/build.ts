@@ -1,3 +1,4 @@
+import { withResearchReadings } from './researchReadings';
 import { mushafLayout } from '../../../src/lib/knowledge/domains/quran';
 import { sahihChapters } from './sahih';
 import { eventIndex } from './events';
@@ -42,7 +43,7 @@ export function enrich(base:Graph,pages:boolean){
     const names=relationshipNames(graph);
     for(const e of graph.entities)e.facts.push(...names.get(e.id)?.facts??[]);
   }
-  return graph;
+  return pages ? withResearchReadings(graph) : graph;
 }
 
 export async function publishGraph(base:Graph,pages:boolean){

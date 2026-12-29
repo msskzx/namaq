@@ -70,7 +70,7 @@ export function loadRegistry(root = 'data/glossary') {
     'entities.json':'entity', 'relations.json':'relation', 'properties.json':'property', 'vocabulary.json':'vocabulary',
   };
   for (const domain of readdirSync(root).sort()) {
-    if (domain === 'proposals' || domain === valuesFile) continue;
+    if (domain === 'proposals' || domain === valuesFile || domain === 'graph.json') continue;
     for (const file of readdirSync(join(root,domain)).sort()) {
       const path = join(root,domain,file);
       const rows = JSON.parse(readFileSync(path,'utf8'));

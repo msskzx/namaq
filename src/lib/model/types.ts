@@ -202,16 +202,33 @@ export const AssertionValueSchema = z.xor(
   { error: 'a value is one of { spans }, { object, word?, with?, said? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
 );
 
+const ReportJudgmentSchema = z.strictObject({
+  report: z.string(),
+  judgment: z.string(),
+  effect: z.enum(['AFFIRM', 'WEAK', 'REJECT', 'DOUBT']),
+  target: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('report') }),
+    z.strictObject({ kind: z.literal('statements'), ids: ids.min(1) }),
+    z.strictObject({ kind: z.literal('attribution'), mention: z.string() }),
+  ]),
+});
+
 export const AssertionSchema = z.strictObject({
   id: z.string(),
   subject: z.string(),
   predicate: z.enum(predicates),
   value: AssertionValueSchema,
   restsOn: ids,
+  supportRoutes: z.array(ids.min(1)).min(1).optional(),
+  verification: z.enum(['AS_PRINTED', 'CHECKED']).optional(),
+  checkedRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   status: z.enum(assertionStatuses),
   /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
   rejectedBy: ids.optional(),
-});
+}).refine(row => (row.verification === 'CHECKED') === (row.checkedRevision !== undefined),
+  'Only CHECKED readings require a checkedRevision')
+  .refine(row => !row.verification || (row.status !== 'REJECTED' && row.status !== 'LEGACY'),
+    'Inactive assertions cannot be marked');
 
 export const SharhLinkSchema = z.strictObject({ id: z.string(), explains: z.string(), basis: ids });
 export const EventLinkSchema = z.strictObject({ id: z.string(), units: ids, basis: ids });
@@ -219,6 +236,7 @@ export const EventLinkSchema = z.strictObject({ id: z.string(), units: ids, basi
 export const UnitFileSchema = z.strictObject({
   unit: UnitSchema,
   spans: z.array(SpanRecordSchema).default([]),
+  reportJudgments: z.array(ReportJudgmentSchema).optional(),
   reports: z.array(ReportSchema).default([]),
   statements: z.array(StatementSchema).default([]),
   mentions: z.array(MentionSchema).default([]),

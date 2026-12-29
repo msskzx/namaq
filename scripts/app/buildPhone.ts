@@ -1,3 +1,4 @@
+import { publicationInput } from '../graph/assembly/researchReadings';
 import { execFileSync } from 'node:child_process';
 import { checksum, graphTables, graphState, poolChecksums, type PhoneChecks } from './checks';
 import {writePools} from './pools';
@@ -28,7 +29,8 @@ async function inputGraph(snapshot?:string){
 }
 
 export async function buildPhone(snapshot?:string, finish?:(file:string,graph:string,selection:string)=>string|undefined){
-  const {graph,build}=await inputGraph(snapshot);
+  const {graph:research,build}=await inputGraph(snapshot);
+  const graph=publicationInput(research);
   const selection=readerSelection(graph,previewDecisions(graph));
   const subset=previewSubset(graph,selection);
   const {entities,relations,evidence,...header}=subset;

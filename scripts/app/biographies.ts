@@ -1,3 +1,5 @@
+import {predicateMetadata} from '../../src/lib/glossary/generated';
+import {graphFact} from '../../shared/graphGlossary';
 import {researchReading,readAnnotations} from '../graph/extraction/historyRecovery';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
 import {loadModel} from '../../src/lib/model/load';
@@ -34,7 +36,7 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       return quote.rendered;
     });
     const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
-      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:assertion.restsOn,
+      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),
       status:assertion.status,identification:owner.identification?.status??'PROPOSED',origins:[],
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
       ...target&&{object:slug(target),objectMention:record.object?.mention.exact},
@@ -46,10 +48,18 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
   }
   for(const e of graph.entities)if(e.kind==='PERSON')for(const fact of e.facts)for(const ref of fact.evidence){
     const predicate=claims.get(ref)?.assertion.predicate;
-    if(predicate===fact.predicate||predicate==='title'&&fact.predicate==='name.laqab')add(ref,e.id);
+    if(!predicate||predicateMetadata[predicate].kind!=='property')continue;
+    const expected=graphFact(predicate);
+    if(expected.predicate===fact.predicate&&expected.role===fact.role)add(ref,e.id);
   }
-  const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH']);
-  for(const edge of graph.relations)if(shown.has(edge.kind))for(const ref of edge.evidence)add(ref,edge.from,edge.to);
+  const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','ABOUT_AYAH']);
+  for(const edge of graph.relations){
+    if(edge.kind==='REVEALED_ABOUT'&&JSON.parse(edge.to)[0]==='PERSON'){
+      for(const ref of edge.evidence)add(ref,edge.to,edge.from);
+    }else if(shown.has(edge.kind)){
+      for(const ref of edge.evidence)add(ref,edge.from,edge.to);
+    }
+  }
   const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));
   ties.sort((a,b)=>order.get(a.unit+'#'+a.assertion)!-order.get(b.unit+'#'+b.assertion)!);
   const profiles=new Map<string,ProfileEntry[]>();
@@ -86,11 +96,11 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
   const header=db.prepare(`INSERT INTO app_biography(person,biography,heading,siyar)
     SELECT p.id, ?, ?, ? FROM entity p WHERE p.id=? AND p.kind='PERSON'
     AND EXISTS(SELECT 1 FROM citation c JOIN fact f ON f.id=c.property
-      WHERE c.ref=? AND f.predicate='name.full' AND (f.subject=p.id OR EXISTS(
+      WHERE c.ref=? AND f.predicate='NAME' AND f.role='full' AND (f.subject=p.id OR EXISTS(
         SELECT 1 FROM relation r WHERE r.kind='CHILD_OF' AND r.source=f.subject AND r.target=p.id)))`);
   const property=db.prepare(`INSERT INTO app_citation(property,ordinal,display)
     SELECT c.property,c.ordinal,? FROM citation c JOIN fact f ON f.id=c.property
-    WHERE c.ref=? AND f.subject=? AND f.predicate=?`);
+    WHERE c.ref=? AND f.subject=? AND f.predicate=? AND f.role IS ?`);
   function direction(owner:'source'|'target',column:'display'|'reverse_display'){
     return db.prepare(`INSERT INTO app_citation(edge,ordinal,${column})
       SELECT c.edge,c.ordinal,? FROM citation c JOIN relation r ON r.id=c.edge
@@ -107,7 +117,7 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
     const id=keyOf('PERSON',p.slug);
     const {entry,name,vowelled,nasab,fullName}=p;
     let accounts=0;
-    function show(items:PersonFact[],predicate?:string){
+    function show(items:PersonFact[],predicate?:string,role:string|null=null){
       items.forEach((item,position)=>{
         const ref=refOf(item);
         accounts++;
@@ -116,20 +126,23 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
         delete reading.slug;
         delete reading.inApp;
         const display=JSON.stringify({position,reading});
-        const writes=predicate?property.run(display,ref,id,predicate).changes:
+        const writes=predicate?property.run(display,ref,id,predicate,role).changes:
           forward.run(display,ref,id).changes||reverse.run(display,ref,id).changes;
         if(writes!==1)throw Error('unresolved display '+id+' '+ref+' '+predicate+' '+writes);
       });
     }
-    show(p.otherNames??[],'name.full');
-    show(p.nameVariants,'name.variant');
-    show(p.kunya,'name.kunya');
-    show(p.laqab,'name.laqab');
-    show(p.titles,'name.laqab');
-    show(p.appearance,'appearance');
-    show(p.virtues,'virtue');
-    show(p.islamAge,'islam.age');
-    for(const [field,items] of Object.entries(p.died))show(items,'died.'+field);
+    show(p.otherNames??[],'NAME','full');
+    show(p.nameVariants,'NAME','variant');
+    show(p.kunya,'KUNYA');
+    show(p.laqab,'LAQAB');
+    show(p.titles,'LAQAB');
+    show(p.appearance,'APPEARANCE');
+    show(p.virtues,'VIRTUE');
+    show(p.islamAge,'ISLAM_AGE');
+    show(p.died.year,'DEATH_DATE','year');
+    show(p.died.month,'DEATH_DATE','month');
+    show(p.died.age,'DEATH_AGE');
+    show(p.died.place,'DEATH_PLACE_WORDING');
     for(const links of [p.parents,p.children,p.siblings,p.spouses,p.cousins,p.companionOf,p.battles,p.absentFrom,p.ayat])show(links);
     if(!fullName)throw Error('missing full name '+id);
     const heading=refOf(fullName);

@@ -10,6 +10,7 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
+import { validateJudgments } from './reportJudgment';
 import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
@@ -660,7 +661,14 @@ export function checkModel(folders: WorkFolder[], root: string, events?: Readonl
     if (new Set(editions).size !== editions.length) {
       issues.push(`${slug}: an edition has more than one witness`);
     }
-    for (const file of folder.units) checkUnit(folder, file, root, issues, units, events, places);
+    for (const file of folder.units) {
+      checkUnit(folder, file, root, issues, units, events, places);
+      try {
+        validateJudgments(file);
+      } catch (error) {
+        issues.push(`${slug}/${file.unit.id}: ${String(error)}`);
+      }
+    }
   }
   return issues;
 }

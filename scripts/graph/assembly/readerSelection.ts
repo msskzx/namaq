@@ -1,3 +1,4 @@
+import { projectGraph } from './projection';
 import { deepStrictEqual as equal,ok } from 'node:assert';
 import { namePools } from './namePools';
 import { quranPools } from './quranPools';
@@ -127,6 +128,6 @@ export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelecti
   const witnesses=graph.witnesses!.filter(w=>refs.has(w.id));
   const evidence=graph.evidence.filter(r=>refs.has(r.evidence.id));
   equal(witnesses.length+evidence.length,refs.size);
-  return {...graph,target:'preview' as const,entities,relations,witnesses,evidence,
-    events:eventRows,stories:graph.stories!.filter(s=>events.has(s.event))};
+  return projectGraph({...graph,target:'preview' as const,entities,relations,witnesses,evidence,
+    events:eventRows,stories:graph.stories!.filter(s=>events.has(s.event))});
 }

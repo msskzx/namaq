@@ -1,3 +1,4 @@
+import { verifyReadings } from '../model/verification';
 import { checkModel } from '../model/check';
 import { withModelDatabase } from './database';
 import { checkInferences, loadInferences } from '../model/inference';
@@ -15,6 +16,7 @@ export async function validated<T>(project: (records: ReturnType<typeof loadMode
   if (loadInferences('.').some(i => i.status === 'APPROVED')) throw new Error('approved inference closure required before export');
   const issues = [...checkModel(folders,'.',events,places), ...checkInferences(folders,loadInferences('.'))];
   if (issues.length) throw new Error(issues.join('\n'));
+  verifyReadings(folders, '.');
   const people = new Set(folders.flatMap(f => f.units.flatMap(u => u.identifications.flatMap(i => i.agent ? [i.agent] : []))));
   return withModelDatabase(folders,{agents:Array.from(people, slug => ({slug})), events, places, titles:inputs?.titles ?? (await import('../catalog/identity')).loadTitles().keys()},
     ({folders:checked,db}) => project(checked,db));

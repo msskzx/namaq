@@ -7,6 +7,7 @@ import { checkModel } from '../../../src/lib/model/check';
 import { UnitFileSchema,type WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
+import { evidenceHold } from '../../../src/lib/knowledge/publication';
 import { revision } from '../../../src/lib/knowledge/closure';
 import { loadStorePage,pageAnchors } from '../../../src/lib/history/sourceStore';
 import type { ClaimRecord } from '../evaluation/historicalClaims';
@@ -22,7 +23,8 @@ export function readAnnotations(){
 }
 
 export async function recoverEvidence(original:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
-  return (await researchReading(original,rows)).added;
+  const { added } = await researchReading(original,rows);
+  return new Map([...added].filter(([, record]) => !evidenceHold(record.evidence)));
 }
 
 export async function researchReading(original:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
@@ -42,7 +44,7 @@ export async function researchReading(original:WorkFolder[],rows:ReturnType<type
     file.assertions.push(...row.assertions);
     UnitFileSchema.parse(file);
     return row.assertions.map(a=>{
-      if(a.predicate!==job.predicate||a.status!=='PROPOSED') throw Error('unexpected finding '+a.id);
+      if(a.predicate!==job.predicate||a.status!=='PROPOSED'||a.verification!==undefined||a.checkedRevision!==undefined) throw Error('unexpected finding '+a.id);
       return {unit:row.unit,assertion:a.id,predicate:a.predicate};
     });
   });

@@ -79,17 +79,31 @@ A lock failure reports the mismatched keys. Differences between completed snapsh
 `manifest.json`, `review.json` and `answers.json`. Keep them local. They include source text.
 Remove the printed temporary directory after review. This check only compares the same
 revision with itself. Changes to the glossary still need a comparison against prior answers.
+
 ## Compare glossary queries
 
-Run `node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts .cache/graph/phone/namaq.db`.
-Pass both generated database paths to compare two runs. The reader opens each database read-only.
-The comparison checks each family against the original predicates and locates the verse independently by entity kind. It reports
-the number of readings by family and compares the normalized lookups, original records and
-stored evidence hashes across runs. It trusts those hashes. Use the frozen build checks above to verify source contents.
+Run the comparison with the previous database first and the new one second.
 
-Only existing phone predicates enter this comparison. The separate experiments test proposed
-forms such as the disputed NAME readings of «بكة» and the EVENT_DATE drawn from a heading.
-Pending readings and publication decisions remain outside these queries.
+```sh
+node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts /path/to/previous/namaq.db .cache/graph/phone/namaq.db
+```
+
+The tool opens both files read-only. It uses the fact role column to recognize the new schema.
+It translates the previous records independently, including report formats and reversed links.
+It compares entity and relation IDs, roles, values, endpoints, qualifiers and evidence references
+against the generated graph. It trusts stored evidence hashes. Use the frozen builds above to
+verify the source contents. Compare the two revisions’ answers and review files separately.
+
+[Graph definitions](../../data/glossary/graph.json) specify the output kinds, fact roles and relation directions.
+The generator writes [the shared glossary](../../shared/graphGlossary.ts). The source units keep
+their original vocabulary. [Projection](assembly/projection.ts) converts selected records once before the SQLite write.
+For example, a verse now points to either a person or an event through REVEALED_ABOUT.
+The phone reads that direction for both subjects.
+
+[Pending readings](../../data/graph/readings/sourced-readings.json) enter the research graph with their
+source passages. [Publication selection](assembly/researchReadings.ts) checks their contents and removes
+their contributions before selecting phone records, including on shared entities.
+The comparison therefore excludes pending readings such as the competing names for «بكة».
 
 ### Which lookups to share
 

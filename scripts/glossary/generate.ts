@@ -1,3 +1,4 @@
+import { generateGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -45,12 +46,15 @@ export function generate(input: Definition[], values: Vocabulary) {
 }
 
 export function checkGenerated({entries,values}=loadRegistry()) {
+  if (generateGraphGlossary() !== readFileSync('shared/graphGlossary.ts','utf8'))
+    throw new Error('stale graph glossary, run npm run graph:glossary -- --generate');
   if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
     throw new Error('stale predicates, run npm run graph:glossary -- --generate');
 }
 
 export function generateGlossary() {
   const {entries,values} = loadRegistry();
+  writeFileSync('shared/graphGlossary.ts',generateGraphGlossary());
   writeFileSync('src/lib/glossary/generated.ts',generate(entries,values));
 }
 

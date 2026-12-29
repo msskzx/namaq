@@ -49,7 +49,7 @@ CREATE INDEX commentary_range ON evidence(
  WHERE json_extract(record,'$.witness.payload.first') IS NOT NULL;
 ${sahihSchema}
 CREATE TABLE fact(id TEXT PRIMARY KEY, subject TEXT REFERENCES entity, edge TEXT REFERENCES relation, ordinal INTEGER NOT NULL,
- predicate TEXT NOT NULL, value TEXT NOT NULL CHECK(json_valid(value)), CHECK((subject IS NULL) <> (edge IS NULL))) STRICT;
+ predicate TEXT NOT NULL, role TEXT, value TEXT NOT NULL CHECK(json_valid(value)), CHECK((subject IS NULL) <> (edge IS NULL))) STRICT;
 CREATE INDEX by_entity ON fact(subject,ordinal);
 CREATE INDEX by_edge ON fact(edge,ordinal);
 CREATE INDEX by_predicate ON fact(predicate);
@@ -103,12 +103,12 @@ export const sqliteWriter:Writer = {
       }
       const entity = db.prepare('INSERT INTO entity VALUES (?,?)');
       const relation = db.prepare('INSERT INTO relation VALUES (?,?,?,?)');
-      const fact = db.prepare('INSERT INTO fact VALUES (?,?,?,?,?,?)');
+      const fact = db.prepare('INSERT INTO fact VALUES (?,?,?,?,?,?,?)');
       const cite = db.prepare('INSERT INTO citation VALUES (?,?,?,?,?)');
       function support(subject:string|null, edge:string|null, refs:Some<string>, facts:Fact[]) {
         refs.forEach((ref,i)=>cite.run(subject,edge,null,i,ref));
         facts.forEach((f,i)=>{
-          fact.run(f.id,subject,edge,i,f.predicate,canonical(f.value));
+          fact.run(f.id,subject,edge,i,f.predicate,f.role??null,canonical(f.value));
           f.evidence.forEach((ref,j)=>cite.run(null,null,f.id,j,ref));
         });
       }
@@ -139,7 +139,7 @@ export const sqliteWriter:Writer = {
       };
       const facts = (column:'subject'|'edge',id:string) =>
         db.prepare('SELECT * FROM fact WHERE '+column+'=? ORDER BY ordinal').all(id).map(row=>({
-          id:String(row.id),predicate:String(row.predicate),value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
+          id:String(row.id),predicate:String(row.predicate),...row.role!=null&&{role:String(row.role)},value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
         }));
       const resolve = resolvePassages(db.prepare('SELECT * FROM source_passage').all() as PassageRow[]);
       const records = db.prepare('SELECT record FROM source_record ORDER BY id').all().map(e=>resolve<{ witness: Witness } | Graph['evidence'][number]>(JSON.parse(String(e.record))));

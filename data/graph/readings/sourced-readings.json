@@ -1,0 +1,721 @@
+{
+  "siyar": {
+    "pins": {
+      "1/100-p2": "acec73aa2fc55a011da80f4086fd27c992aec5e5cd26e29096d64b9f3ccec578",
+      "1/105-p2": "d070d108ae1fc887a6d090b9c6e54063c9bed7ac6a2f14fd4af877cf43383785",
+      "1/105-p3": "d322c86b4b33ad13f992c5b81b5c022c2be71d58a25e8c9f7ef32ca232982d0d",
+      "1/105-p4": "e1cdf9fb6f131777fd3ed71a01fa6396ee298df532a869b984c7ffff04d1f206",
+      "1/106-p1": "df75cb752b7c30161d77f6ca2c7c023ef0f62e4958c59bc78f3827fb0ef8cf91",
+      "1/106-p2": "b8691785f3c2d871b869c4d57d1113c195cf372e1385f055c3f3d7fa92186549",
+      "1/112-p1": "44b8e10aa67a4516975237e980fc063d6b6955a1090a5bcfbe8d48da07cf6526",
+      "1/33-p4": "b9e454a49de79ebb8552ad0806db90b3511e96ff2eafc203c969db969511d0e6",
+      "1/344-p3": "30a4b1ed4b6ddefe5013c950802277c5b569fe64e1eaf4b93581a96d4ef05847",
+      "1/346-p3": "0af3431e267c4a9d9b5bece01f1bd34f9a10a8366d981134cd9aaa2c53ef182e",
+      "1/397-p5": "7d6a887e82fb4a629e45b3f450bb2218167fdb83ffb7fd5e4ea55414a33b6cd3",
+      "1/398-p1": "8333a3d9ec7a569ebcb4aadd87b0b04c94d3d04f057055944deb9b93bca553f2",
+      "1/446-p8": "a7a2bfdae0a2883cc652a0c9df0afedec9deed2b796a15023ee38b56f5f8f5f0",
+      "1/446-p9": "fc301157cad89eb86be481b9a10ef434546e35c03dcd3ba5a959849e401c9b41",
+      "1/454-p5": "d8909544a264cf9cc1365984b5366bb4e6fa8fb5d03d21254927a7045bcf0cdb",
+      "1/454-p6": "a01fe7869921d05d3af5c65459d63b1e70811029bc0c8ab8134b3addad6a5cd1",
+      "1/65-p2": "1931a32eece247d969fb4f6cd4af5c123b03ff33fd3222a4635296e405395ced",
+      "2/118-p5": "f072c3b2505999fc14af4f24126b827f55fadc6d6d155d7934f08616142bc277",
+      "2/119-p1": "4612b5092c8bb2b53ec45dd6af6af2bc721a9bf77208c018e7eea87deab06d00",
+      "2/119-p2": "f9fcafb42c61ce6bf044a0e33591df57cd66458c78eeb9e4c0551722553f075a",
+      "2/12-p2": "58d0447f236d1dcec412e11cc1b504f6ddddee33e1c0c74ac7d1b47802bf51ba",
+      "2/12-p3": "16ae97566e1a37bcb16a97746d248914fe634a2c3e872aea3a23c86e4aee3ef0",
+      "2/14-p2": "981d0b0cef616475f55ea161c8dc4336dda8bf1af9a7c3115001fd26638377c7",
+      "2/14-p3": "e1a2e44501bf47c516021b51e3e33c206a3637ee0734bd43aec3cab895a71c87",
+      "2/16-p2": "3aa2796879329579f476a9051bb98cbff5259b194c2666d5c9830486ddb1cc1f",
+      "2/20-p3": "faf8422a99a5f7a7c90532090e2e8798bb6d8e2d96acc68fc4430c57ac1cd3b2",
+      "2/21-p2": "bcb8df25106e5929d0730f4ee3749cba7d59fc81b9f4fba92078ca151af4a603",
+      "2/246-p3": "5f87edc106cdf48bc0e5e7a835783d3dc1d991b00fc07e38220fc17f8402aa50",
+      "2/246-p4": "afe98edb03b2b80abd5aa18390ff50e393d61c457f3f0540c13cc1c559c25daa",
+      "2/5-p2": "057217f410d67982aa3027c0c8457b4b2faf8c658c0a490e9bf91cd0851cb5b6",
+      "2/5-p3": "540386516688899f6662f83f7e89420812f9eea9912734e9af76d7f874037de5",
+      "2/93-p5": "9c68b437aff2d6d0a3a0ff2e1aa579d49ad1a090a87b8c886b8c68e09df48fb7",
+      "3/63-p2": "b86e18c9d86127c14693f4893e4a50e5cd1bed2cb2c5943bc8b2fe16b35a32be",
+      "3/67-p4": "1bd6730db9d124f86fe13be155c5c1d61a1ee8f2e32eb97b0ae9eb8d925f3b70",
+      "4/167-p3": "96a7f4742645a2ef8ee8296a96623297e7f9973299fadccd17ae060385b7438a",
+      "4/171-p19": "b34ef41624af6a181e62222bb46b00185954aacf8a617f08b69d24f64c214156",
+      "4/172-p2": "3b7cd37b503decc7c47ccf9a796e4be5c2c462bb65f782b204cf5aa077b696a5",
+      "4/213-p5": "ccd4dc0a94aa31155831986105af91484eaae24f69c4976f19b2144e3f0cc0d2",
+      "4/213-p6": "7e9c5c101faa34400fb257275562128c5abc17ff4c9d26a46d74dda403173ce3",
+      "4/76-p1": "fd663c232486bdd0948cab5127d831e17c5a7ad9cfe17f42bcc4f25846aa7fd0",
+      "4/76-p2": "ce64b873b7fc1f28b082949aaf192a10c7f48944957b89f9e575994cbc4180d5"
+    },
+    "readings": [
+      {
+        "kind": "PACT_BROTHER",
+        "anchor": "4/76-p2",
+        "context": [
+          "4/76-p1"
+        ],
+        "from": [
+          "abdur-rahman-ibn-awf",
+          "عَبْدَ الرَّحْمَنِ بنَ عَوْفٍ"
+        ],
+        "to": [
+          "local-uthman",
+          "عُثْمَانَ"
+        ],
+        "basis": "آخَى بَيْنَهُ وَبَيْنَ عُثْمَانَ",
+        "holder": "أنس",
+        "response": {
+          "stance": "doubt",
+          "holder": "الذهبي",
+          "anchor": "4/76-p2",
+          "wording": "كَذَا هَذَا"
+        }
+      },
+      {
+        "kind": "PACT_BROTHER",
+        "anchor": "4/213-p5",
+        "from": [
+          "jaafar-ibn-abi-talib",
+          "جَعْفَرِ بنِ أَبِي طَالِبٍ"
+        ],
+        "to": [
+          "muadh-ibn-jabal",
+          "مُعَاذِ بنِ جَبَلٍ"
+        ],
+        "basis": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَ جَعْفَرِ بنِ أَبِي طَالِبٍ، وَمُعَاذِ بنِ جَبَلٍ",
+        "holder": "ابن إسحاق",
+        "response": {
+          "stance": "denial",
+          "holder": "الواقدي",
+          "anchor": "4/213-p6",
+          "wording": "فَأَنْكَرَ هَذَا الوَاقِدِيُّ"
+        }
+      },
+      {
+        "kind": "KIN_OF",
+        "anchor": "1/100-p2",
+        "alternative": "waraqah-kinship",
+        "from": [
+          "waraqah-ibn-nawfal",
+          "ورقة بن نوفل"
+        ],
+        "to": [
+          "khadijah-bint-khuwaylid",
+          "وكانت خديجة"
+        ],
+        "basis": "لعمها ورقة بن نوفل",
+        "holder": "ابن إسحاق"
+      },
+      {
+        "kind": "PATERNAL_COUSIN",
+        "anchor": "1/106-p2",
+        "context": [
+          "1/105-p2",
+          "1/105-p3",
+          "1/105-p4"
+        ],
+        "alternative": "waraqah-kinship",
+        "from": [
+          "waraqah-ibn-nawfal",
+          "ورقة بن نوفل"
+        ],
+        "to": [
+          "khadijah-bint-khuwaylid",
+          "نفس خديجة",
+          "1/106-p1"
+        ],
+        "basis": "وهو ابن عمها",
+        "route": "ابن إسحاق: حدثني وهب بن كيسان"
+      },
+      {
+        "kind": "NURSED",
+        "anchor": "2/93-p5",
+        "from": [
+          "local-thuwaybah",
+          "ثويبة"
+        ],
+        "to": [
+          "prophet-muhammad",
+          "النبي صلى الله عليه وسلم قبل حليمة"
+        ],
+        "basis": "أرضعت النبي صلى الله عليه وسلم قبل حليمة أياما، وأرضعت أيضا حمزة بن عبد المطلب، وأبا سلمة بن عبد الأسد"
+      },
+      {
+        "kind": "NURSED",
+        "anchor": "2/93-p5",
+        "from": [
+          "local-thuwaybah",
+          "ثويبة"
+        ],
+        "to": [
+          "hamzah-ibn-abd-al-muttalib",
+          "حمزة بن عبد المطلب"
+        ],
+        "basis": "أرضعت النبي صلى الله عليه وسلم قبل حليمة أياما، وأرضعت أيضا حمزة بن عبد المطلب، وأبا سلمة بن عبد الأسد"
+      },
+      {
+        "kind": "NURSED",
+        "anchor": "2/93-p5",
+        "from": [
+          "local-thuwaybah",
+          "ثويبة"
+        ],
+        "to": [
+          "abu-salamah",
+          "أبا سلمة بن عبد الأسد"
+        ],
+        "basis": "أرضعت النبي صلى الله عليه وسلم قبل حليمة أياما، وأرضعت أيضا حمزة بن عبد المطلب، وأبا سلمة بن عبد الأسد"
+      },
+      {
+        "kind": "MILK_SIBLING_OF",
+        "anchor": "4/172-p2",
+        "holder": "الذهبي",
+        "from": [
+          "hamzah-ibn-abd-al-muttalib",
+          "حَمْزَةُ بنُ عَبْدِ المُطَّلِبِ",
+          "4/171-p19"
+        ],
+        "to": [
+          "prophet-muhammad",
+          "رَسُوْلِ اللهِ"
+        ],
+        "basis": "وَأَخُوْهُ مِنَ (١) الرَّضَاعَةِ"
+      },
+      {
+        "kind": "MAWLA_OF",
+        "anchor": "4/167-p3",
+        "from": [
+          "salim-mawla-abi-hudhayfah",
+          "سَالِمٌ"
+        ],
+        "to": [
+          "abu-hudhayfah",
+          "أَبِي حُذَيْفَةَ"
+        ],
+        "basis": "مَوْلَى"
+      },
+      {
+        "kind": "CALLED_TO_ISLAM",
+        "anchor": "1/112-p1",
+        "holder": "ابن إسحاق",
+        "from": [
+          "abu-bakr-as-siddiq",
+          "أبو بكر"
+        ],
+        "to": [
+          "abdur-rahman-ibn-awf",
+          "عبد الرحمن بن عوف"
+        ],
+        "basis": "فأسلم بدعائه: عثمان، والزبير، وعبد الرحمن بن عوف"
+      },
+      {
+        "kind": "ALLIED_WITH",
+        "anchor": "1/346-p3",
+        "route": "موسى بن عقبة",
+        "context": [
+          "1/344-p3"
+        ],
+        "from": [
+          "local-marthad",
+          "مرثد بن أبي مرثد الغنوي"
+        ],
+        "to": [
+          "hamzah-ibn-abd-al-muttalib",
+          "حليف حمزة"
+        ],
+        "basis": "حليف حمزة"
+      },
+      {
+        "kind": "ALLIED_WITH",
+        "anchor": "1/446-p9",
+        "route": "موسى بن عقبة",
+        "context": [
+          "1/446-p8"
+        ],
+        "cue": "ويقال",
+        "from": [
+          "local-marthad",
+          "مرثد بن أبي مرثد الغنوي"
+        ],
+        "to": [
+          "hamzah-ibn-abd-al-muttalib",
+          "حليف حمزة"
+        ],
+        "basis": "حليف حمزة"
+      },
+      {
+        "event": "local-stay-at-tabuk",
+        "name": "تبوك",
+        "anchor": "2/246-p3",
+        "holder": "ابن شهاب",
+        "route": "موسى بن عقبة",
+        "basis": "وأقام بضع عشرة ليلة؛ يعني بتبوك",
+        "kind": "DURATION",
+        "wording": "بضع عشرة ليلة",
+        "alternative": "stay-at-tabuk"
+      },
+      {
+        "event": "local-stay-at-tabuk",
+        "name": "تبوك",
+        "anchor": "2/246-p4",
+        "holder": "جابر",
+        "route": "يحيى بن أبي كثير، عن محمد بن عبد الرحمن بن ثوبان",
+        "basis": "أقام رسول الله صلى الله عليه وسلم بتبوك عشرين يوما",
+        "kind": "DURATION",
+        "wording": "عشرين يوما",
+        "alternative": "stay-at-tabuk"
+      },
+      {
+        "event": "expulsion-of-banu-nadir",
+        "name": "غزوة بني النضير",
+        "anchor": "1/454-p6",
+        "context": [
+          "1/454-p5"
+        ],
+        "basis": "ذهب الزهري إلى أنها كانت قبل أحد",
+        "holder": "الزهري",
+        "kind": "BEFORE",
+        "later": "uhud",
+        "alternative": "nadir-order"
+      },
+      {
+        "event": "expulsion-of-banu-nadir",
+        "name": "غزوة بني النضير",
+        "anchor": "1/454-p6",
+        "context": [
+          "1/454-p5"
+        ],
+        "basis": "وقال غير واحد: كانت بعد أحد، وبعد بئر معونة",
+        "holder": "غير واحد",
+        "kind": "BEFORE",
+        "earlier": [
+          "uhud",
+          "the-day-of-bir-maunah"
+        ],
+        "alternative": "nadir-order"
+      },
+      {
+        "event": "rebuilding-of-the-kaaba",
+        "name": "بني البيت",
+        "anchor": "1/33-p4",
+        "holder": "محمد بن جبير بن مطعم",
+        "basis": "وبني البيت على رأس خمس وعشرين سنة من الفيل",
+        "kind": "EVENT_DATE",
+        "wording": "على رأس خمس وعشرين سنة من الفيل"
+      },
+      {
+        "event": "rebuilding-of-the-kaaba",
+        "name": "البيت بني",
+        "anchor": "1/65-p2",
+        "holder": "عروة ومجاهد وغيرهما",
+        "basis": "ويروى عن عروة ومجاهد وغيرهما: أن البيت بني قبل المبعث بخمس عشرة سنة",
+        "kind": "BEFORE",
+        "later": "local-mabath",
+        "interval": "خمس عشرة سنة"
+      },
+      {
+        "event": "local-zayd-taraf",
+        "name": "سرية زيد بن حارثة إلى الطرف",
+        "anchor": "2/21-p2",
+        "context": [
+          "2/20-p3"
+        ],
+        "basis": "وفيها سرية زيد بن حارثة إلى الطرف",
+        "kind": "EVENT_DATE",
+        "heading": "2/5-p2",
+        "calendar": "AH",
+        "holder": "الواقدي",
+        "attribution": "على ما زعم الواقدي"
+      },
+      {
+        "event": "local-order-to-collect-quran",
+        "name": "أمر أبو بكر بكتابة القرآن زيد بن ثابت",
+        "anchor": "3/63-p2",
+        "basis": "لما استحر القتل بقراء القرآن يوم اليمامة أمر أبو بكر بكتابة القرآن زيد بن ثابت",
+        "kind": "CAUSE",
+        "wording": "استحر القتل بقراء القرآن يوم اليمامة"
+      },
+      {
+        "event": "fihl",
+        "name": "فحل",
+        "anchor": "3/67-p4",
+        "holder": "عبد الله بن عمرو",
+        "basis": "فسار إليهم عمرو في الجيش فنفاهم عن فحل",
+        "kind": "OUTCOME",
+        "wording": "فنفاهم عن فحل"
+      },
+      {
+        "event": "ajnadayn",
+        "name": "أجنادين",
+        "anchor": "3/67-p4",
+        "holder": "عبد الله بن عمرو",
+        "basis": "شهدنا أجنادين ونحن يومئذ عشرون ألفا، وعلينا عمرو بن العاص، فهزمهم الله، ففاءت فئة إلى فحل في خلافة عمر، فسار إليهم عمرو في الجيش فنفاهم عن فحل",
+        "kind": "BEFORE",
+        "to": "fihl",
+        "target": "فحل"
+      },
+      {
+        "event": "local-envoy-killing-and-response",
+        "name": "فأمر به فضربت عنقه … وبلغ رسول الله صلى الله عليه وسلم الخبر، فاشتد عليه، وندب الناس فأسرعوا",
+        "anchor": "2/119-p2",
+        "context": [
+          "2/118-p5",
+          "2/119-p1"
+        ],
+        "holder": "عمر بن الحكم",
+        "route": "قال محمد بن سعد: أخبرنا محمد بن عمر، قال: حدثني ربيعة بن عثمان",
+        "basis": "وبلغ رسول الله صلى الله عليه وسلم الخبر، فاشتد عليه، وندب الناس فأسرعوا. وكان ذلك سبب خروجهم إلى غزوة مؤتة",
+        "kind": "CAUSED",
+        "to": "local-departure-for-mutah",
+        "target": "خروجهم إلى غزوة مؤتة"
+      },
+      {
+        "event": "the-killing-of-abu-rafi",
+        "name": "مقتل أبي رافع",
+        "anchor": "2/14-p3",
+        "context": [
+          "2/12-p2"
+        ],
+        "holder": "البراء",
+        "route": "إسرائيل، عن أبي إسحاق",
+        "kind": "description",
+        "basis": "وكان أبو رافع يؤذي رسول الله -صلى الله عليه وسلم- ويعين عليه"
+      },
+      {
+        "event": "the-killing-of-abu-rafi",
+        "name": "مقتل أبي رافع",
+        "anchor": "2/16-p2",
+        "context": [
+          "2/12-p2",
+          "2/12-p3"
+        ],
+        "holder": "عروة",
+        "route": "ابن لهيعة: حدثنا أبو الأسود",
+        "kind": "description",
+        "basis": "كان سلام بن أبي الحُقيق قد أجلب في غطفان ومن حوله من مشركي العرب يدعوهم إلى قتال رسول الله -صلى الله عليه وسلم- ويجعل لهم الجعل العظيم"
+      },
+      {
+        "event": "local-banu-lihyan",
+        "name": "بني لحيان",
+        "anchor": "2/5-p3",
+        "holder": "ابن إسحاق",
+        "route": "البكائي",
+        "kind": "purpose",
+        "basis": "وأظهر أنه يريد الشام ليصيب من القوم غرة"
+      },
+      {
+        "event": "the-killing-of-abu-rafi",
+        "name": "مقتل أبي رافع",
+        "anchor": "2/14-p2",
+        "actions": [
+          {
+            "kind": "SENT",
+            "occurrence": "dispatch",
+            "from": {
+              "kind": "PERSON",
+              "key": "prophet-muhammad",
+              "scope": "shared",
+              "wording": "رسول الله"
+            },
+            "to": {
+              "kind": "GROUP",
+              "key": "ansar-party",
+              "scope": "event",
+              "wording": "رهطًا من الأنصار"
+            }
+          }
+        ],
+        "context": [
+          "2/12-p2"
+        ],
+        "kind": "ACTION",
+        "basis": "وقال زكريا بن أبي زائدة، عن أبي إسحاق، عن البراء، قال: بعث رسول الله -صلى الله عليه وسلم- رهطًا من الأنصار إلى أبي رافع",
+        "holder": "البراء",
+        "route": "زكريا بن أبي زائدة، عن أبي إسحاق"
+      },
+      {
+        "event": "the-killing-of-abu-rafi",
+        "name": "مقتل أبي رافع",
+        "anchor": "2/14-p3",
+        "actions": [
+          {
+            "kind": "SENT",
+            "occurrence": "dispatch",
+            "from": {
+              "kind": "PERSON",
+              "key": "prophet-muhammad",
+              "scope": "shared",
+              "wording": "رسول الله"
+            },
+            "to": {
+              "kind": "GROUP",
+              "key": "ansar-party",
+              "scope": "event",
+              "wording": "رجالًا من الأنصار"
+            }
+          },
+          {
+            "kind": "COMMANDED",
+            "occurrence": "leader",
+            "from": {
+              "kind": "PERSON",
+              "key": "ibn-atik",
+              "scope": "event",
+              "wording": "عبد الله -يعني ابن عتيك"
+            },
+            "to": {
+              "kind": "GROUP",
+              "key": "ansar-party",
+              "scope": "event",
+              "wording": "رجالًا من الأنصار"
+            }
+          }
+        ],
+        "context": [
+          "2/12-p2"
+        ],
+        "kind": "ACTION",
+        "basis": "وقال إسرائيل، عن أبي إسحاق، عن البراء: بعث رسول الله -صلى الله عليه وسلم- إلى أبي رافع رجالًا من الأنصار، عليهم عبد الله -يعني ابن عتيك",
+        "holder": "البراء",
+        "route": "إسرائيل، عن أبي إسحاق"
+      },
+      {
+        "event": "uhud",
+        "name": "أحد",
+        "anchor": "1/397-p5",
+        "actions": [
+          {
+            "kind": "COMMANDED",
+            "occurrence": "leader",
+            "from": {
+              "kind": "PERSON",
+              "key": "abdullah-ibn-jubayr",
+              "scope": "shared",
+              "wording": "عبد الله بن جبير"
+            },
+            "to": {
+              "kind": "GROUP",
+              "key": "archers",
+              "scope": "event",
+              "wording": "الرماة"
+            }
+          }
+        ],
+        "kind": "ACTION",
+        "basis": "وقال زهير بن معاوية: حدثنا أبو إسحاق، قال: سمعت البراء يحدث قال: جعل رسول الله صلى الله عليه وسلم على الرماة يوم أحد, وكانوا خمسين, عبد الله بن جبير",
+        "holder": "البراء",
+        "route": "زهير بن معاوية: حدثنا أبو إسحاق"
+      },
+      {
+        "event": "uhud",
+        "name": "أحد",
+        "anchor": "1/398-p1",
+        "actions": [
+          {
+            "kind": "PARTICIPATED_IN",
+            "occurrence": "archers",
+            "from": {
+              "kind": "GROUP",
+              "key": "archers",
+              "scope": "event",
+              "wording": "أصحاب عبد الله بن جبير"
+            }
+          },
+          {
+            "kind": "PARTICIPATED_IN",
+            "occurrence": "commander",
+            "from": {
+              "kind": "PERSON",
+              "key": "abdullah-ibn-jubayr",
+              "scope": "shared",
+              "wording": "عبد الله بن جبير"
+            }
+          }
+        ],
+        "context": [
+          "1/397-p5"
+        ],
+        "kind": "ACTION",
+        "basis": "فقال أصحاب عبد الله بن جبير: الغنيمة، أي قوم، الغنيمة ظهر أصحابكم فما تنتظرون؟ فقال عبد الله لهم: أنسيتم ما قال لكم",
+        "holder": "البراء",
+        "route": "زهير بن معاوية: حدثنا أبو إسحاق"
+      },
+      {
+        "event": "local-banu-lihyan",
+        "name": "بني لحيان",
+        "anchor": "2/5-p3",
+        "actions": [
+          {
+            "kind": "SENT",
+            "occurrence": "dispatch",
+            "from": {
+              "kind": "PERSON",
+              "key": "prophet-muhammad",
+              "scope": "shared",
+              "wording": "رسول الله"
+            },
+            "to": {
+              "kind": "GROUP",
+              "key": "riders",
+              "scope": "event",
+              "wording": "فارسين من أصحابه"
+            }
+          }
+        ],
+        "kind": "ACTION",
+        "basis": "ثم أقام رسول الله -صلى الله عليه وسلم- بالمدينة ذا الحجة والمحرم وصفرًا وشهري ربيع، وخرج في جمادى الأولى إلى بني لحيان يطلب بأصحاب الرجيع: خبيب بن عدي وأصحابه، وأظهر أنه يريد الشام ليصيب من القوم غرة، فوجدهم قد حذروا وتمنعوا في رؤوس الجبال، فقال: لو أنا هبطنا عسفان لرأى أهل مكة أنا قد جئنا مكة. فهبط في مائتي راكب من أصحابه حتى نزل عسفان. ثم بعث فارسين من أصحابه",
+        "holder": "ابن إسحاق",
+        "route": "البكائي"
+      }
+    ],
+    "eventNames": {
+      "local-stay-at-tabuk": [
+        "تبوك"
+      ],
+      "expulsion-of-banu-nadir": [
+        "غزوة بني النضير"
+      ],
+      "rebuilding-of-the-kaaba": [
+        "بني البيت",
+        "البيت بني"
+      ],
+      "local-zayd-taraf": [
+        "سرية زيد بن حارثة إلى الطرف"
+      ],
+      "local-order-to-collect-quran": [
+        "أمر أبو بكر بكتابة القرآن زيد بن ثابت"
+      ],
+      "fihl": [
+        "فحل"
+      ],
+      "ajnadayn": [
+        "أجنادين"
+      ],
+      "local-envoy-killing-and-response": [
+        "فأمر به فضربت عنقه … وبلغ رسول الله صلى الله عليه وسلم الخبر، فاشتد عليه، وندب الناس فأسرعوا"
+      ],
+      "the-killing-of-abu-rafi": [
+        "مقتل أبي رافع"
+      ],
+      "local-banu-lihyan": [
+        "بني لحيان"
+      ],
+      "uhud": [
+        "أحد"
+      ],
+      "local-mabath": [
+        "المبعث"
+      ],
+      "the-day-of-bir-maunah": [
+        "بئر معونة"
+      ],
+      "local-departure-for-mutah": [
+        "خروجهم إلى غزوة مؤتة"
+      ]
+    }
+  },
+  "itqan": {
+    "edition": {
+      "book": 11728,
+      "sha": "56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9"
+    },
+    "pins": {
+      "1": "c1a38d3f30b68fd61c208df1f5ba724bb354696d96df314e0262fb1f7b3c4302",
+      "64": "539a0324351ebb3c91bad2a9f8f1a8f34fff1f39a00851b8a9128d54c9065b08"
+    },
+    "readings": [
+      {
+        "kind": "REVEALED_AT",
+        "surah": 1,
+        "heading": "سُورَةُ الْفَاتِحَةِ:",
+        "entry": 1,
+        "alternative": "fatihah",
+        "basis": "وَذَهَبَ بَعْضُهُمْ إِلَى أَنَّهَا نَزَلَتْ مَرَّتَيْنِ مَرَّةً بِمَكَّةَ وَمَرَّةً بِالْمَدِينَةِ مُبَالَغَةً فِي تَشْرِيفِهَا.",
+        "extent": "twice",
+        "holder": "بَعْضُهُمْ",
+        "parts": [
+          [
+            "makkah",
+            "مَرَّةً بِمَكَّةَ"
+          ],
+          [
+            "madinah",
+            "مَرَّةً بِالْمَدِينَةِ"
+          ]
+        ]
+      },
+      {
+        "kind": "REVEALED_AT",
+        "surah": 1,
+        "heading": "سُورَةُ الْفَاتِحَةِ:",
+        "entry": 1,
+        "alternative": "fatihah",
+        "basis": "وَفِيهَا قَوْلٌ رَابِعٌ أَنَّهَا نَزَلَتْ نِصْفَيْنِ نِصْفُهَا بِمَكَّةَ وَنِصْفُهَا بِالْمَدِينَةِ حكاه أبو الليث السَّمَرْقَنْدِيُّ.",
+        "extent": "halves",
+        "transmitter": "أبو الليث السَّمَرْقَنْدِيُّ",
+        "parts": [
+          [
+            "makkah",
+            "نِصْفُهَا بِمَكَّةَ"
+          ],
+          [
+            "madinah",
+            "نِصْفُهَا بِالْمَدِينَةِ"
+          ]
+        ]
+      },
+      {
+        "kind": "NAME",
+        "entry": 64,
+        "alternative": "bakkah",
+        "basis": "بَكَّةُ اسْمٌ لِمَكَّةَ",
+        "name": "بَكَّةُ",
+        "place": "makkah",
+        "context": "بَكَّةُ اسْمٌ لِمَكَّةَ"
+      },
+      {
+        "kind": "NAME",
+        "entry": 64,
+        "alternative": "bakkah",
+        "basis": "وَقِيلَ مَكَّةُ الْحَرَمُ وَبَكَّةُ الْمَسْجِدُ خَاصَّةً",
+        "name": "بَكَّةُ",
+        "place": "local-mosque",
+        "context": "بَكَّةُ اسْمٌ لِمَكَّةَ"
+      },
+      {
+        "kind": "NAME",
+        "entry": 64,
+        "alternative": "bakkah",
+        "basis": "وَقِيلَ مَكَّةُ الْبَلَدُ وَبَكَّةُ الْبَيْتُ وَمَوْضِعُ الطَّوَافُ",
+        "name": "بَكَّةُ",
+        "place": "local-house-and-tawaf",
+        "context": "بَكَّةُ اسْمٌ لِمَكَّةَ"
+      },
+      {
+        "kind": "NAME",
+        "entry": 64,
+        "alternative": "bakkah",
+        "basis": "وَقِيلَ الْبَيْتُ خَاصَّةً",
+        "name": "بَكَّةُ",
+        "place": "local-house",
+        "context": "بَكَّةُ اسْمٌ لِمَكَّةَ"
+      },
+      {
+        "kind": "MAKKI_MADANI",
+        "surah": 1,
+        "heading": "سُورَةُ الْفَاتِحَةِ:",
+        "entry": 1,
+        "alternative": "fatihah",
+        "basis": "الْأَكْثَرُونَ عَلَى أَنَّهَا مَكِّيَّةٌ",
+        "holder": "الْأَكْثَرُونَ",
+        "wording": "مَكِّيَّةٌ"
+      },
+      {
+        "kind": "MAKKI_MADANI",
+        "surah": 1,
+        "heading": "سُورَةُ الْفَاتِحَةِ:",
+        "entry": 1,
+        "alternative": "fatihah",
+        "basis": "وَاشْتُهِرَ عَنْ مُجَاهِدٍ الْقَوْلُ بِأَنَّهَا مَدَنِيَّةٌ",
+        "holder": "مُجَاهِدٍ",
+        "wording": "مَدَنِيَّةٌ"
+      }
+    ]
+  }
+}

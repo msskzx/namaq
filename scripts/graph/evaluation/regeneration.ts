@@ -1,3 +1,4 @@
+import { publicationInput } from '../assembly/researchReadings';
 import { strictEqual } from 'node:assert';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { closureOf, unitLookup } from '../../../src/lib/model/review';
@@ -22,8 +23,9 @@ async function snapshot() {
   const lock = baseline();
   const initial = await assemble();
   const recovered = await recoverEvidence(initial.folders, readAnnotations());
-  const graph = ordered(enrich(append(initial.graph, recovered), true));
-  strictEqual(checksum(graph), lock.graph);
+  const research = ordered(enrich(append(initial.graph, recovered), true));
+  strictEqual(checksum(research), lock.graph);
+  const graph = publicationInput(research);
   const selection = readerSelection(graph, previewDecisions(graph));
   strictEqual(checksum(previewSubset(graph, selection)), lock.phone.selection);
   const { history, stories, references, roster, links } = selection;

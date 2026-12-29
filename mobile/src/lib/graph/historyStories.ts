@@ -47,9 +47,9 @@ export function storyView(story: GraphStory, event: GraphEvent, person: (slug: s
     const { cite, url } = reportSource(report);
     for (const verse of report.verses) {
       const { kind, from, to, attribution, about, others } = verse;
-      const relation = kind === 'RECITED' ? 'RECITED_IN' : 'REVEALED_ABOUT_EVENT';
+      const relation = kind === 'RECITED' ? 'RECITED_IN' : 'REVEALED_ABOUT';
       for (const address of ayatOf(from, to)) {
-        if (!event.links.some(e => e.kind === relation && e.source === JSON.stringify(['AYAH', address]))) {
+        if (!event.links.some(e => e.kind === relation && e.target === event.id && e.source === JSON.stringify(['AYAH', address]))) {
           throw Error('Missing story verse ' + address + ' ' + event.id);
         }
       }
@@ -62,7 +62,7 @@ export function storyView(story: GraphStory, event: GraphEvent, person: (slug: s
       }
       const label = kind === 'RECITED' ? 'ما قرأه' : 'نزل فيه';
       ranges.set(key, {
-        label: attribution ? label + ' ' + attribution : label, from, to, refs,
+        kind, label: attribution ? label + ' ' + attribution : label, from, to, refs,
         about: about ? person(about) : undefined,
         others: others?.map(o => ({ text: o.label + ': «' + o.evidence[0].quote + '»', refs: o.evidence.map(citation) })),
       });

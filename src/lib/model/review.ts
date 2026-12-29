@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Inference } from './inference';
+import { judgmentsFor } from './reportJudgment';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
 import { renderSpanRecord } from './render';
@@ -74,7 +75,9 @@ export function closureOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) || assertion.rejectedBy?.includes(s.id));
+  const judgments = judgmentsFor(file, assertion);
+  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
+    assertion.rejectedBy?.includes(s.id) || judgments.some(j => j.judgment === s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);
@@ -150,6 +153,7 @@ export function closureOf(
   return {
     foreign,
     standing,
+    ...(judgments.length && { reportJudgments: judgments }),
     inferences: approved,
     assertion,
     statements,

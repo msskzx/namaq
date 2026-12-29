@@ -1,3 +1,4 @@
+import { publicationInput } from './researchReadings';
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { sahihChapters } from './sahih';
 import { ayatIn } from '../../../src/lib/model/ayat';
@@ -30,7 +31,7 @@ import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { tieQualifiers,eventValue } from '../../../src/lib/knowledge/domains/history';
 import { propertyValue } from '../../../src/lib/knowledge/domains/people';
-import { select } from '../../../src/lib/knowledge/publication';
+import { evidenceHold, select } from '../../../src/lib/knowledge/publication';
 import { checkGenerated } from '../../glossary/generate';
 import { glossaryHashes } from '../../../src/lib/glossary/generated';
 
@@ -44,9 +45,13 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-export function verify(expected: Graph, snapshot: Graph = expected) {
+const formatRevision = 12;
+
+export function verify(expected: Graph, snapshot: Graph = expected): void {
   const records = canonical(ordered(snapshot));
   if (snapshot.schema !== 1 || (snapshot !== expected && records !== canonical(ordered(expected)))) throw new Error('record mismatch');
+  if (snapshot.evidence.some(r => evidenceHold(r.evidence))) throw Error('Unverified graph evidence');
+  if (snapshot.projection === 'research-readings') return verify(publicationInput(snapshot));
   const {stories,events:timeline,chapters,mushaf,...actual}=snapshot;
   if(chapters&&(actual.target!=='research'||canonical(chapters)!==canonical(sahihChapters(actual))))throw Error('invalid Sahih chapters');
   if(timeline&&(!stories||canonical(eventIndex(snapshot))!==canonical(timeline)))throw Error('event index mismatch');
@@ -278,7 +283,7 @@ export function packageIdentity(graph:Graph,writers:Writer[],researchHashes?:Rec
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
     evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
   const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
-  return {formatRevision:11,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
+  return {formatRevision,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
 }
 
@@ -323,7 +328,7 @@ export function openPackage(root:string,writer:Writer,target:Graph['target'],bui
   const dir = join(root,build);
   const {artifacts,counts,build:recorded,...identity} = JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
   const names = Object.keys(artifacts).sort();
-  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 11 ||
+  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== formatRevision ||
       !names.includes(writer.name) || canonical(identity.writers) !== canonical(names) || identity.target !== target)
     throw new Error('package mismatch');
   for (const name of names) {
