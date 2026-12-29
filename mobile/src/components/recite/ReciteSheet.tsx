@@ -51,17 +51,19 @@ function StartRow({ on, onPress, Icon, title, line, palette }: { on: boolean; on
   );
 }
 
-function MemorizePlace({ place, here, onPlace, onGo, palette }: { place: number | null; here: boolean; onPlace: (on: boolean) => void; onGo: () => void; palette: Palette }) {
+function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place: number | null; here: boolean; onPlace: (on: boolean) => void; onUndo: (() => void) | null; onGo: () => void; palette: Palette }) {
   const away = !!place && !here;
+  const button = onUndo ? <Button label="تراجع" accessibilityLabel="أعِد موضع الحفظ كما كان" onPress={onUndo} />
+    : !away && <Button label={here ? 'أزله' : 'اجعله هنا'} accessibilityLabel={here ? 'أزل موضع الحفظ' : 'اجعل هذه الصفحة موضع الحفظ'} onPress={() => onPlace(!here)} />;
   return (
     <View style={{ gap: 10, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <House size={20} color={palette.ink} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{place ? `موضع حفظك: ${surahName(parseKey(firstAyahOfPage(place)).surah)}، ص ${num(place)}` : 'اجعلها موضع الحفظ'}</Text>
+          <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{place ? `موضع حفظك: ${surahName(parseKey(firstAyahOfPage(place)).surah)}، ص ${num(place)}` : 'موضع الحفظ'}</Text>
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>تجده في الرئيسية</Text>
         </View>
-        {!away && <Button label={here ? 'أزله' : 'اجعلها'} accessibilityLabel={here ? 'أزل موضع الحفظ' : 'اجعل هذه الصفحة موضع الحفظ'} onPress={() => onPlace(!here)} />}
+        {button}
       </View>
       {away && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -73,8 +75,8 @@ function MemorizePlace({ place, here, onPlace, onGo, palette }: { place: number 
   );
 }
 
-export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
-  memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onGoMemorize: () => void;
+export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
+  memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
   open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
   writing: boolean; onWriting: (on: boolean) => void; onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
 }) {
@@ -139,7 +141,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onGoMe
           ))}
         </Group>
         <Button variant="primary" big pill label={reviewing ? reviewLabel(chosen) : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={start} />
-        <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onGo={onGoMemorize} palette={palette} />
+        <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />
       </ScrollView>
     </Sheet>
   );

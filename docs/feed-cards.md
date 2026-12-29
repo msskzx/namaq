@@ -189,7 +189,7 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   are never capped: a question shows all its choices, a recall card its whole ayah.
 - The reading card, the daily hadith, books, the prayer card and saved items stay outside the rounds.
 - One reading card opens Home (owner, 2026-12-25, after three or four cards in a row were about reading): «تابع القراءة» with
-  the first rows of its page, which stay first because a reader who sees the ayah is drawn to go on (owner, 2026-12-29). Under
+  the first rows of its page (three, or two on a screen under 900 points, so the cells clear the tab bar), which stay first because a reader who sees the ayah is drawn to go on (owner, 2026-12-29). Under
   them, side by side (`ReadingCard`, `ui/CellRow`): «تابع الحفظ» while a memorizing place is set, Surat al-Kahf on Fridays, and
   today's juz with «قرأته». The last two keep their own switches.
 - «هل تذكرها؟» counts as a question. It takes the first question place in the rounds (`recall` in `shared/feedPlan.ts`), so it

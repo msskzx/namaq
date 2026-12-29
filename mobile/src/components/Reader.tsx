@@ -76,7 +76,7 @@ import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 
 const PLACE = 'reader-place';
 const INDICATOR = 20;
-const UNDO_FASILA = 5000;
+const UNDO_PLACE = 5000;
 const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 const BARS_IDLE = 4000;
@@ -294,6 +294,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const popAt = (x: number, y: number, kind: Pop['kind'], on: boolean) => setPop(was => ({ id: (was?.id ?? 0) + 1, x, y: y - origin.current, kind, on }));
   const [undo, setUndo] = useState<{ from: QuranFasila; to: QuranFasila } | null>(null);
   const undoLater = useLater();
+  const [memorizeUndo, setMemorizeUndo] = useState<{ page: number; memorizing: boolean } | null>(null);
+  const memorizeLater = useLater();
   const placeFasila = (next: QuranFasila | null) => {
     buzz();
     const was = readFasilas().quran;
@@ -302,7 +304,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (next && was?.page === next.page) return;
     undoLater.cancel();
     setUndo(next && was ? { from: was, to: next } : null);
-    if (next && was) undoLater.after(UNDO_FASILA, () => setUndo(null));
+    if (next && was) undoLater.after(UNDO_PLACE, () => setUndo(null));
   };
   const putFasilaBack = () => {
     if (undo && readFasilas().quran?.page === undo.to.page) { buzz(); setQuranFasila(undo.from); }
@@ -503,7 +505,21 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const actionKey = actions?.key;
   const fasilaHere = !!fasila && (spread ? spreadOf(page).includes(fasila.page) : fasila.page === page);
   const memorizeHere = memorize !== null && (spread ? spreadOf(page).includes(memorize) : memorize === page);
-  const placeMemorize = (on: boolean) => { buzz(); setMemorizing(on); setMemorizePage(on ? page : null); };
+  const placeMemorize = (on: boolean) => {
+    buzz();
+    memorizeLater.cancel();
+    setMemorizeUndo(memorize === null ? null : { page: memorize, memorizing });
+    memorizeLater.after(UNDO_PLACE, () => setMemorizeUndo(null));
+    setMemorizing(on);
+    setMemorizePage(on ? page : null);
+  };
+  const undoMemorize = memorizeUndo && (() => {
+    buzz();
+    memorizeLater.cancel();
+    setMemorizing(memorizeUndo.memorizing && memorizeUndo.page === page);
+    setMemorizePage(memorizeUndo.page);
+    setMemorizeUndo(null);
+  });
   const goMemorize = () => {
     if (memorize === null) return;
     setReciteSheet(null);
@@ -558,7 +574,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
           </TopBar>
       </View>
-      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
+      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
         last={last?.position?.start ?? null} forgotten={forgotten} writing={writing} onWriting={on => { if (on !== writing) toggleWriting(); }}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       {actions && (

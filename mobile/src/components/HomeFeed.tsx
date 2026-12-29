@@ -1,6 +1,6 @@
 import { once } from '@shared/once';
 import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Dimensions, View } from 'react-native';
+import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
@@ -318,7 +318,8 @@ function useToday() {
 }
 
 
-const CONTINUE_LINES = 3;
+const TALL_SCREEN = 900;
+const continueLines = (height: number) => (height >= TALL_SCREEN ? 3 : 2);
 
 const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
@@ -331,7 +332,7 @@ function MemorizeCell({ page, palette }: { page: number; palette: Palette }) {
 }
 
 function KahfCell({ palette }: { palette: Palette }) {
-  return <Cell title="الكهف" line={`الجمعة · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={() => openIntent({ tab: 'read', at: KAHF_START })} palette={palette} />;
+  return <Cell title="الكهف" line={`اليوم · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={() => openIntent({ tab: 'read', at: KAHF_START })} palette={palette} />;
 }
 
 function JuzCell({ juz, day, palette }: { juz: number[]; day: number; palette: Palette }) {
@@ -368,6 +369,7 @@ export function ReadingCard({ palette: base }: { palette: Palette }) {
 
 function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; date: string | null; palette: Palette }) {
   const { page, fasila } = useReadingPlace();
+  const { height } = useWindowDimensions();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
@@ -378,7 +380,7 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
       source={sourcesOf([mushafPage(surah, page)])} under={cells}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} opening={CONTINUE_LINES} /></View>
+      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} opening={continueLines(height)} /></View>
     </Post>
   );
 }
