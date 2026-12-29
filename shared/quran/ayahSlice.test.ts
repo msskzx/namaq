@@ -1,6 +1,6 @@
 import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
-import { ayahSlice, pageTop, pageEnd, rangeSlice } from './ayahSlice';
+import { ayahSlice, pageOpening, pageTop, pageEnd, rangeSlice } from './ayahSlice';
 import { pageGroups, type MushafPage } from './readerPage';
 
 const page293 = printedPages()[292];
@@ -28,6 +28,14 @@ describe('the rows that show an ayah with what comes before it', () => {
 
   it('finds no rows for an ayah not on the page', () => {
     expect(slice(page294 as MushafPage, '2:255', 18)).toBeNull();
+  });
+});
+
+describe('a page\'s opening rows', () => {
+  it('are always the same number of rows, without the surah\'s name band', () => {
+    const line = { line: [] };
+    expect(pageOpening([line, line, line, line], 3)).toEqual({ from: 0, to: 2 });
+    expect(pageOpening([{ surah: 73 }, { basmala: true }, line, line, line], 3)).toEqual({ from: 1, to: 3 });
   });
 });
 

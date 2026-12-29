@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { EyeOff, History, LightbulbOff, Pointer, type LucideProps } from 'lucide-react-native';
+import { EyeOff, History, House, LightbulbOff, Pointer, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import CheckRow from '@/ui/CheckRow';
 import { Group } from '../FilterFields';
+import { firstAyahOfPage } from '@/lib/mushaf';
 import { penRule } from '@/lib/settings';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { PEN_NAMES } from './PenSetting';
@@ -50,7 +51,32 @@ function StartRow({ on, onPress, Icon, title, line, palette }: { on: boolean; on
   );
 }
 
-export default function ReciteSheet({ open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
+function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place: number | null; here: boolean; onPlace: (on: boolean) => void; onUndo: (() => void) | null; onGo: () => void; palette: Palette }) {
+  const away = !!place && !here;
+  const button = onUndo ? <Button label="تراجع" accessibilityLabel="أعِد موضع الحفظ كما كان" onPress={onUndo} />
+    : !away && <Button label={here ? 'أزله' : 'اجعله هنا'} accessibilityLabel={here ? 'أزل موضع الحفظ' : 'اجعل هذه الصفحة موضع الحفظ'} onPress={() => onPlace(!here)} />;
+  return (
+    <View style={{ gap: 10, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <House size={20} color={palette.ink} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{place ? `موضع حفظك: ${surahName(parseKey(firstAyahOfPage(place)).surah)}، ص ${num(place)}` : 'موضع الحفظ'}</Text>
+          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>تجده في الرئيسية</Text>
+        </View>
+        {button}
+      </View>
+      {away && (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Button grow Icon={History} label="تابع الحفظ" onPress={onGo} />
+          <Button grow label="انقله هنا" accessibilityLabel="انقل موضع الحفظ إلى هذه الصفحة" onPress={() => onPlace(true)} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
+  memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
   open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
   writing: boolean; onWriting: (on: boolean) => void; onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
 }) {
@@ -115,6 +141,7 @@ export default function ReciteSheet({ open, first, page, here, picked, last, for
           ))}
         </Group>
         <Button variant="primary" big pill label={reviewing ? reviewLabel(chosen) : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={start} />
+        <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />
       </ScrollView>
     </Sheet>
   );

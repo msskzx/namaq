@@ -18,7 +18,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `MushafCard` | المصحف | [المصحف](read.md) | [components/MushafCard.tsx:27](../../mobile/src/components/MushafCard.tsx#L27) |
+| `MushafCard` | المصحف | [المصحف](read.md) | [components/MushafCard.tsx:31](../../mobile/src/components/MushafCard.tsx#L31) |
 | `HitRow` | (onOpen) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:84](../../mobile/src/components/SearchResults.tsx#L84) |
 |  | (onPress) | [متشابهات القرآن](branches.md) | [components/SearchResults.tsx:87](../../mobile/src/components/SearchResults.tsx#L87) |
 |  | (onPress) | [مقارنة السور](compare.md) | [components/SearchResults.tsx:93](../../mobile/src/components/SearchResults.tsx#L93) |

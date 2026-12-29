@@ -20,6 +20,15 @@ import { openContent } from '../phoneContent';
 
 test.beforeAll(async () => { await openContent(); });
 
+const turnPage = async (page: Page) => {
+  const { width, height } = page.viewportSize()!;
+  const cdp = await page.context().newCDPSession(page);
+  const at = (type: 'touchStart' | 'touchMove', x: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y: height / 2 }] });
+  await at('touchStart', width * 0.2);
+  for (let step = 1; step <= 12; step++) await at('touchMove', width * (0.2 + step * 0.05));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
+
 test.describe('a new user', () => {
 
   test('the reading card opens the mushaf where it was left', async ({ page }) => {
@@ -70,6 +79,38 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: new RegExp(`^افتح المصحف عند فاصلتك، سورة ${S(2)}`) }).click();
     await expect(page).toHaveURL(/\/read/);
     await expect.poll(() => readerPage(page)).toBe(3);
+  });
+
+  // Owner, 2026-12-29: he reads in one surah and memorizes in another, two or three times a day.
+  test('«تابع الحفظ» opens the memorizing page, follows the pages turned there, and leaves the reading place', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (localStorage.getItem('reader-place')) return;
+      localStorage.setItem('reader-place', JSON.stringify({ page: 574, position: null }));
+      localStorage.setItem('memorize-page', '485');
+    });
+    await open(page, '/');
+    await page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٥$/ }).click();
+    await expect(page).toHaveURL(/\/read/);
+    await expect.poll(() => readerPage(page)).toBe(485);
+    await turnPage(page);
+    await expect.poll(() => readerPage(page)).toBe(486);
+    const recite = page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' });
+    await expect(async () => {
+      if (!await recite.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
+      await recite.click({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'أزل موضع الحفظ' }).click();
+    await page.getByRole('button', { name: 'أعِد موضع الحفظ كما كان' }).click();
+    await expect(page.getByRole('button', { name: 'أزل موضع الحفظ' })).toBeVisible();
+    await open(page, '/');
+    await expect(page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٦$/ })).toBeVisible();
+    await page.getByRole('button', { name: 'الصفحة ٥٧٤ من المصحف', exact: true }).click();
+    await expect.poll(() => readerPage(page)).toBe(574);
+    await turnPage(page);
+    await expect.poll(() => readerPage(page)).toBe(575);
+    await open(page, '/');
+    await expect(page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٦$/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'الصفحة ٥٧٥ من المصحف', exact: true })).toBeVisible();
   });
 
   test.describe('with the mutashabih picked', () => {
@@ -334,7 +375,7 @@ test.describe('a new user', () => {
     await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
-  test('the reading card names the juz of its own page, and today\'s juz is a row that opens the mushaf', async ({ page }) => {
+  test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
@@ -346,14 +387,6 @@ test.describe('a new user', () => {
     await expect(page).toHaveURL(/\/read/);
     // The stored place starts at page 300, no juz's first page: wait for the juz's page.
     await expect.poll(() => readerPage(page)).not.toBe(300);
-    const opened = await readerPage(page);
-    // The row's open button opens the same place as a tap on the row (owner, 2026-11-23).
-    await open(page, '/');
-    const button = page.getByRole('button', { name: /^افتح الجزءا?ن? .*، جزء اليوم$/ });
-    await button.scrollIntoViewIfNeeded();
-    await button.click();
-    await expect(page).toHaveURL(/\/read/);
-    await expect.poll(() => readerPage(page)).toBe(opened);
   });
 
   // Owner, 2026-12-24: the chips follow the app's sections, so the scenes have their own. The books card stays outside

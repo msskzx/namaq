@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
-import { ayahSlice, pageEnd, pageTop, READING_LINES } from '@shared/quran/ayahSlice';
+import { ayahSlice, pageEnd, pageOpening, pageTop, READING_LINES } from '@shared/quran/ayahSlice';
 import MushafPageView, { type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import LitAyat from './quran/text/LitAyat';
@@ -64,12 +64,12 @@ export default memo(AyahLines);
 
 export const PAGE_LINES = 15;
 
-export const PageTop = memo(function PageTop({ page, palette, lines = READING_LINES, mark, whole = false }: { page: number; palette: Palette; lines?: number; mark?: string; whole?: boolean }) {
+export const PageTop = memo(function PageTop({ page, palette, lines = READING_LINES, opening, mark, whole = false }: { page: number; palette: Palette; lines?: number; opening?: number; mark?: string; whole?: boolean }) {
   const [width, setWidth] = useState(0);
   const parts = useMemo(() => {
     const data = pageData(page);
-    return { data, model: pageModel(data, surahBefore(page)), slice: pageTop(data.items, lines) };
-  }, [page, lines]);
+    return { data, model: pageModel(data, surahBefore(page)), slice: opening ? pageOpening(data.items, opening) : pageTop(data.items, lines) };
+  }, [page, lines, opening]);
   return (
     <View style={LINES_ROOM} onLayout={event => setWidth(event.nativeEvent.layout.width)} pointerEvents="none">
       {whole && <CopyAyat keys={[...new Set(parts.model.lines.flatMap(line => line?.filter(group => group.word).map(group => `${group.surah}:${group.ayah}`) ?? []))]} />}
