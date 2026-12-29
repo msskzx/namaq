@@ -78,11 +78,14 @@ export function judgmentsFor(file: UnitFile, assertion: Assertion) {
   });
 }
 
-export function supportedStatements(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
+export function supportedRoutes(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
   const challenged = new Set(judgments.filter(j => j.effect !== 'AFFIRM').flatMap(j => j.matched));
-  if (!challenged.size) return assertion.restsOn;
   const routes = assertion.supportRoutes ?? [assertion.restsOn];
-  const independent = new Set(routes.filter(route => !route.some(id => challenged.has(id))).flat());
+  return routes.filter(route => !route.some(id => challenged.has(id)));
+}
+
+export function supportedStatements(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
+  const independent = new Set(supportedRoutes(assertion, judgments).flat());
   return assertion.restsOn.filter(id => independent.has(id));
 }
 

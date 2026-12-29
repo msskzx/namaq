@@ -21,6 +21,18 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 
 To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- --artifact=quran:ayah-quizzes` after ingestion. Add `--candidates` to write the review list to `.cache/ayah-quiz-candidates.json`. This builder works without an installed phone database.
 
+## Approve an event or place type
+
+Run `npm run graph:review -- --type=vocabulary` and check the cited passages. Copy the revision into the approvals file. For a new type, include its Arabic label.
+
+```json
+{"revision":"<revision>","approve":[{"predicate":"event.type","value":"ILLNESS","label":"مرض"}]}
+```
+
+Run `npm run graph:approve -- --type=vocabulary --by=NAME --revision=REVISION --file=FILE --base=SHA`.
+The command checks the whole batch before updating [graph.json](../../data/glossary/graph.json).
+Types listed under `graphOnly` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
+
 ## Replay a build
 
 ```sh
@@ -62,3 +74,10 @@ When a work unit replaces a saved reading, compare the person, event, wording, a
 Use `npm run graph:extract -- --discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
 
 Two readers independently check the passage and its context in the same edition. Each records the wording, locator, identity, role, direction and any uncertainty. Compare both readings with the passage. Preserve competing accounts with their own references and hold unresolved differences for review.
+
+When a report is challenged, mark an assertion `CHECKED` only after verifying
+that each surviving support route states the claim and its qualifications.
+The graph checks that the route covers the subject, any other endpoints and
+the cited values. A passage can name a person and a place without saying the
+person lived there. The older whole-unit export withholds partially challenged
+claims because it cannot separate the routes.

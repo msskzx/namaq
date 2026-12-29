@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { supportedStatements } from '../model/reportJudgment';
+import { supportedRoutes } from '../model/reportJudgment';
 import { revision } from './closure';
 import type { Evidence } from './evidence';
 
@@ -45,28 +45,46 @@ export function evidenceHold(evidence: Evidence) {
   const { assertion, reportJudgments, withheldStatements } = evidence;
   if (assertion.verification === 'AS_PRINTED') return 'as printed';
   if (!reportJudgments) return;
-  if (!supportedStatements(assertion, reportJudgments).length) return 'challenged support';
+  const routes = supportedRoutes(assertion, reportJudgments);
+  if (!routes.length) return 'challenged support';
   if (!withheldStatements) return;
+  if (assertion.verification !== 'CHECKED') return 'challenged support';
   const { value } = assertion;
   const spans = 'spans' in value ? [...value.spans] : [];
   if ('parsed' in value && value.yearFrom) spans.push(value.yearFrom);
   if ('parsed' in value && value.decadeFrom) spans.push(value.decadeFrom);
-  if ('object' in value && value.with) {
-    const beside = evidence.mentions.find(m => m.id === value.with);
-    if (!beside) return 'challenged support';
-    spans.push(beside.parent);
-  }
   if ('object' in value && value.said) spans.push(value.said);
   if ('object' in value && value.word) spans.push(value.word.span);
-  const quotes = evidence.statements.flatMap(s => s.quotes);
-  for (const id of spans) {
-    const citation = evidence.citations.find(c => c.unit === evidence.unit.id && c.selector.id === id);
-    if (!citation) return 'challenged support';
-    const [page, start, end] = JSON.parse(citation.anchor);
-    if (!quotes.some(q => {
-      const [key, from, to] = JSON.parse(q.anchor);
-      return key === page && Number(from) <= Number(start) && Number(end) <= Number(to);
-    })) return 'challenged support';
+  const endpoints = 'object' in value ? [assertion.subject, value.object, ...(value.with ? [value.with] : [])] : [assertion.subject];
+  function identity(id: string) {
+    const matches = evidence.identifications.filter(i => i.mention === id);
+    if (matches.length !== 1) return;
+    const [match] = matches;
+    if (match.status !== 'PROPOSED' || !match.basis.length) return;
+    const keys = [match.agent, match.event, match.place, match.ayat];
+    if (keys.filter(Boolean).length === 1) return JSON.stringify(keys);
+  }
+  for (const route of routes) {
+    const quotes = evidence.statements.filter(s => route.includes(s.statement.id)).flatMap(s => s.quotes);
+    function covered(id: string) {
+      const citation = evidence.citations.find(c => c.unit === evidence.unit.id && c.selector.id === id);
+      if (!citation) return false;
+      const [page, start, end] = JSON.parse(citation.anchor);
+      return quotes.some(q => {
+        const [key, from, to] = JSON.parse(q.anchor);
+        return key === page && Number(from) <= Number(start) && Number(end) <= Number(to);
+      });
+    }
+    if (!spans.every(covered)) return 'challenged support';
+    for (const id of endpoints) {
+      const endpoint = evidence.mentions.find(m => m.id === id);
+      if (!endpoint) return 'challenged support';
+      if (covered(endpoint.parent)) continue;
+      const key = identity(id);
+      if (!key || !evidence.mentions.some(m => m.role === endpoint.role && identity(m.id) === key && covered(m.parent))) {
+        return 'challenged support';
+      }
+    }
   }
 }
 

@@ -62,10 +62,24 @@ export function registry(input: unknown[]): Definition[] {
   return entries;
 }
 
-export function sourceValues(entries: Definition[], values: Record<string, string[]>, readGraph: () => { kinds: { PERSON: { types: object } } }) {
-  if (!entries.some(row => row.id === 'TYPE')) return values;
-  if (Object.hasOwn(values, 'TYPE')) throw Error('Define person types in graph.json only');
-  return { ...values, TYPE: Object.keys(readGraph().kinds.PERSON.types) };
+export const typeOwners = { TYPE: 'PERSON', 'event.type': 'EVENT', 'place.type': 'PLACE' } as const;
+export type TypeDefinitions = { kinds: Record<typeof typeOwners[keyof typeof typeOwners], {
+  types: Record<string, string>; graphOnly?: readonly string[];
+}> };
+
+export function sourceValues(entries: Definition[], values: Record<string, string[]>, readGraph: () => TypeDefinitions) {
+  const result = { ...values };
+  let graph: TypeDefinitions | undefined;
+  for (const [predicate, owner] of Object.entries(typeOwners)) {
+    if (!entries.some(row => row.id === predicate)) continue;
+    if (Object.hasOwn(values, predicate)) throw Error('Define ' + predicate + ' in graph.json only');
+    graph ??= readGraph();
+    const { types, graphOnly = [] } = graph.kinds[owner];
+    if (graphOnly.some(value => !Object.hasOwn(types, value))) throw Error('Unknown graph-only type for ' + owner);
+    const terms = Object.keys(types).filter(value => !graphOnly.includes(value));
+    result[predicate] = predicate === 'TYPE' ? terms : terms.sort();
+  }
+  return result;
 }
 
 const valuesFile = 'values.json';

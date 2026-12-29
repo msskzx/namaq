@@ -7,7 +7,8 @@ import type { Graph } from './assembly/records';
 import { approveValues,reviewQueue } from './vocabularyReview';
 
 const predicate='event.type';
-const values={[predicate]:['MARRIAGE'],'place.type':[]};
+const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
+const values=sourceValues(loadGlossary(),{},()=>definitions);
 const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
   event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,value,quote:'passage '+i,
 }));
@@ -24,7 +25,8 @@ it('replays every saved use of an approved term with its own report and leaves o
   expect([...facts.values()].map(f=>f.fact.value)).toEqual(['MARRIAGE']);
   expect(groups.map(g=>[g.value,g.uses.length])).toEqual([['PLEDGE',2],['INJURY',1]]);
   const {revision}=reviewQueue(groups,values);
-  const next=approveValues(values,groups,{revision,approve:[{predicate,value:'PLEDGE'}]});
+  const approved=approveValues(values,groups,{revision,approve:[{predicate,value:'PLEDGE',label:'بيعة'}]},definitions);
+  const next=sourceValues(loadGlossary(),{},()=>approved);
   const replay=classifications(graph,next,input);
   expect(replay.groups.map(g=>g.value)).toEqual(['INJURY']);
   expect([...replay.facts.values()].filter(f=>f.fact.value==='PLEDGE').map(f=>[f.entity,f.fact.evidence]))
@@ -34,10 +36,10 @@ it('replays every saved use of an approved term with its own report and leaves o
 it('rejects stale, repeated and unproposed approvals',()=>{
   const {groups}=classifications(graph,values,rows);
   const {revision}=reviewQueue(groups,values);
-  const item={predicate,value:'PLEDGE'};
-  expect(()=>approveValues(values,groups.slice(1),{revision,approve:[item]})).toThrow(/stale/);
+  const item={predicate,value:'PLEDGE',label:'بيعة'};
+  expect(()=>approveValues(values,groups.slice(1),{revision,approve:[item]},definitions)).toThrow(/stale/);
   for(const approve of [[item,item],[{predicate,value:'UNSEEN'}],[{predicate:'place.type',value:item.value}]])
-    expect(()=>approveValues(values,groups,{revision,approve})).toThrow(/unexpected/);
+    expect(()=>approveValues(values,groups,{revision,approve},definitions)).toThrow(/unexpected/);
 });
 
 it('requires a cited passage attached to the right event and excludes fallback values',()=>{
@@ -81,15 +83,38 @@ it('binds approvals to the property revision while allowing label corrections',(
   expect(reviewQueue(groups,values,entries).revision).toBe(revision);
   property.revision++;
   const stale=reviewQueue(groups,values,entries);
-  expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]})).toThrow(/stale/);
+  expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]},definitions)).toThrow(/stale/);
 });
 
-it('keeps derived person types out of the approved vocabulary file',()=>{
-  const entries=loadGlossary();
-  const current=sourceValues(entries,values,()=>graphGlossary);
-  const {groups}=classifications(graph,current,rows);
+it('requires an Arabic label before approving new types and preserves existing labels',()=>{
+  const current=sourceValues(loadGlossary(),{},()=>graphGlossary);
+  const illness={predicate,value:'ILLNESS'};
+  const village={predicate:'place.type',value:'قرية'};
+  const groups=[illness,village].map(row=>({...row,uses:[]}));
   const {revision}=reviewQueue(groups,current);
-  const saved=approveValues(current,groups,{revision,approve:[{predicate,value:'PLEDGE'}]});
-  expect(saved).not.toHaveProperty('TYPE');
-  expect(sourceValues(entries,saved,()=>graphGlossary)).toEqual({...current,[predicate]:['MARRIAGE','PLEDGE']});
+  const apply=(approve:unknown[])=>approveValues(current,groups,{revision,approve},graphGlossary);
+  expect(current[village.predicate]).not.toContain(village.value);
+  expect(()=>apply([village,illness])).toThrow(/Missing Arabic label/);
+  expect(()=>apply([{...illness,label:'Illness'}])).toThrow();
+  expect(()=>apply([{...village,label:'مدينة'}])).toThrow(/Conflicting Arabic label/);
+  const approved=apply([village,{...illness,label:'مرض'}]);
+  expect(approved.kinds.EVENT.types.ILLNESS).toBe('مرض');
+  expect(approved.kinds.PLACE.types[village.value]).toBe('قرية');
+  const replay=sourceValues(loadGlossary(),{},()=>approved);
+  for(const row of groups)expect(replay[row.predicate]).toContain(row.value);
+  expect(replay.TYPE).toEqual(current.TYPE);
+  expect(()=>sourceValues(loadGlossary(),{[predicate]:[]},()=>approved)).toThrow(/graph.json only/);
+});
+
+it('promotes the existing graph type when a reading differs in case',()=>{
+  const current=sourceValues(loadGlossary(),{},()=>graphGlossary);
+  const input=[{...rows[0],value:'miracle'},{...rows[1],value:'MIRACLE'}];
+  const {groups}=classifications(graph,current,input);
+  const {revision}=reviewQueue(groups,current);
+  const apply=(label?:string)=>approveValues(current,groups,{revision,approve:[{predicate,value:'miracle',label}]},graphGlossary);
+  expect(()=>apply('علامة')).toThrow(/Conflicting Arabic label/);
+  const approved=apply();
+  expect(approved.kinds.EVENT.types).toEqual(graphGlossary.kinds.EVENT.types);
+  const replay=classifications(graph,sourceValues(loadGlossary(),{},()=>approved),input);
+  expect([...replay.facts.values()].map(f=>f.fact.value)).toEqual(['MIRACLE','MIRACLE']);
 });

@@ -2,8 +2,8 @@
   "kinds": {
     "PERSON": {"label":"شخص","types":{"SAHABI":"صحابي","PROPHET":"نبي","SCHOLAR":"عالم"}},
     "GROUP": {"label":"جماعة","types":{"TRIBE":"قبيلة","CLAN":"بطن","ARMY":"جيش","DELEGATION":"وفد","RAHT":"رهط","COLLECTIVE":"جماعة"}},
-    "EVENT": {"label":"واقعة","types":{"APPOINTMENT":"تولية","BATTLE":"معركة","CONSTRUCTION":"بناء","CORRESPONDENCE":"مراسلة","DELEGATION_ARRIVAL":"قدوم وفد","GHAZWAH":"غزوة","HIJRA":"هجرة","HIJRA_HABASHA":"هجرة الحبشة","INJURY":"إصابة","LIBERATED":"تحرير","MARRIAGE":"زواج","MET":"لقاء","PILGRIMAGE":"حج","PLEDGE":"بيعة","PRAYER":"صلاة","REVELATION":"نزول الوحي","SARIYYAH":"سرية","SERMON":"خطبة","SIEGE":"حصار","TRAVEL":"سفر أو رحلة","TREATY":"عهد أو صلح","VISIT":"زيارة","REMOVAL":"عزل","KILLING":"مقتل","MIRACLE":"معجزة","BIRTH":"ميلاد","GAVE_BIRTH":"وضع الأم مولودها","DEATH":"وفاة","EMBRACED_ISLAM":"إسلام"}},
-    "PLACE": {"label":"مكان","types":{"بلدة":"بلدة","بئر":"بئر","جزيرة":"جزيرة","جبل":"جبل","مدينة":"مدينة","واد":"واد","قرية":"قرية","إقليم":"إقليم","موضع":"موضع"}},
+    "EVENT": {"label":"واقعة","types":{"APPOINTMENT":"تولية","BATTLE":"معركة","CONSTRUCTION":"بناء","CORRESPONDENCE":"مراسلة","DELEGATION_ARRIVAL":"قدوم وفد","GHAZWAH":"غزوة","HIJRA":"هجرة","HIJRA_HABASHA":"هجرة الحبشة","INJURY":"إصابة","LIBERATED":"تحرير","MARRIAGE":"زواج","MET":"لقاء","PILGRIMAGE":"حج","PLEDGE":"بيعة","PRAYER":"صلاة","REVELATION":"نزول الوحي","SARIYYAH":"سرية","SERMON":"خطبة","SIEGE":"حصار","TRAVEL":"سفر أو رحلة","TREATY":"عهد أو صلح","VISIT":"زيارة","REMOVAL":"عزل","KILLING":"مقتل","MIRACLE":"معجزة","BIRTH":"ميلاد","GAVE_BIRTH":"وضع الأم مولودها","DEATH":"وفاة","EMBRACED_ISLAM":"إسلام"},"graphOnly":["REMOVAL","KILLING","MIRACLE"]},
+    "PLACE": {"label":"مكان","types":{"بلدة":"بلدة","بئر":"بئر","جزيرة":"جزيرة","جبل":"جبل","مدينة":"مدينة","واد":"واد","قرية":"قرية","إقليم":"إقليم","موضع":"موضع"},"graphOnly":["قرية","إقليم","موضع"]},
     "BOOK": {"label":"كتاب","types":{}},
     "REPORT": {"label":"رواية","types":{"HADITH":"حديث","ATHAR":"أثر","KHABAR":"خبر","UTTERANCE":"قول","TAFSIR":"تفسير","COMMENTARY":"شرح","JUDGMENT":"حكم"}},
     "SURAH": {"label":"سورة","types":{}},

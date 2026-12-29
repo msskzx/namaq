@@ -5,7 +5,7 @@ const text = z.string().min(1);
 const endpoints = z.array(text).nonempty();
 const rule = z.strictObject({ label: text, from: endpoints });
 const schema = z.strictObject({
-  kinds: z.record(text, z.strictObject({ label: text, types: z.record(text, text) })),
+  kinds: z.record(text, z.strictObject({ label: text, types: z.record(text, text), graphOnly: z.array(text).optional() })),
   facts: z.record(text, rule),
   relations: z.record(text, rule.extend({ to: endpoints, status: z.enum(['derived','deferred']).optional() })),
   source: z.record(text, z.strictObject({ predicate: text, role: text.optional() })),

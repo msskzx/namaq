@@ -3,7 +3,7 @@ import { resolveEvidence, keyOf } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
 import { select } from '../../../src/lib/knowledge/publication';
 import { loadModel } from '../../../src/lib/model/load';
-import { unitLookup } from '../../../src/lib/model/review';
+import { revisionOf, selectForProd, unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
 import { checkReadings, readingSnapshot } from '../../../src/lib/model/verification';
 import { projectRejection, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
@@ -25,6 +25,12 @@ function sample() {
 
 const folders = (source: UnitFile) => [{ ...folder, units: [source] }];
 function publication(source: UnitFile) {
+  if (source.assertions.some(a => a.verification === 'CHECKED')) {
+    const revisions = readingSnapshot(folders(source), '.');
+    for (const a of source.assertions) if (a.verification === 'CHECKED') {
+      a.checkedRevision = revisions.get(keyOf('assertion', unit, a.id))!.revision;
+    }
+  }
   const lookup = unitLookup(folders(UnitFileSchema.parse(source)));
   const records = source.assertions.map(a => resolveEvidence({ unit, assertion: a.id, predicate: a.predicate }, lookup));
   const publications = records.map(e => ({ id: e.id, record: e.id, revision: revision(e) }));
@@ -49,11 +55,13 @@ it('holds all five dependent readings despite explicit publication, and only the
 });
 
 it('retains disputed attribution and its judge while publishing only independent support', () => {
-  const source = sample();
-  source.reportJudgments = [{ ...scope, target: { kind: 'attribution', mention: 'm_bl_darda' } }];
+  const source = structuredClone(file);
+  source.assertions = source.assertions.filter(a => a.id === 'a_bl_mother2');
+  source.reportJudgments = [{ ...scope, report: 'r_bl_saad', target: { kind: 'attribution', mention: 'm_bl_saad' } }];
   const [claim] = source.assertions;
   const [first] = claim.restsOn;
-  const independent = 'st_bl_musayyab';
+  claim.verification = 'CHECKED';
+  const independent = 'st_bl_mother';
   claim.restsOn.push(independent);
   expect(publication(source).selected).toEqual([]);
   claim.supportRoutes = [[first, independent]];
@@ -68,6 +76,41 @@ it('retains disputed attribution and its judge while publishing only independent
   expect(selected[0].evidence.assertion.rejectedBy).toBeUndefined();
   claim.supportRoutes = [[independent]];
   expect(() => validateJudgments(source)).toThrow(/exactly/);
+});
+
+it('holds a relationship when a surviving route lacks either endpoint', () => {
+  const source = structuredClone(file);
+  source.assertions = source.assertions.filter(a => a.id === 'a_bl_mother2');
+  const [claim] = source.assertions;
+  source.reportJudgments = [{ ...scope, report: 'r_bl_saad' }];
+  source.assertions[0].verification = 'CHECKED';
+  for (const missing of ['m_bl_mo', 'm_bl_hamamah']) {
+    const changed = structuredClone(source);
+    changed.identifications = changed.identifications.filter(i => i.mention !== missing);
+    const [row] = changed.assertions;
+    row.restsOn.push('st_bl_mother');
+    row.supportRoutes = row.restsOn.map(id => [id]);
+    expect(publication(changed).selected).toHaveLength(0);
+  }
+  claim.restsOn.push('st_bl_musayyab');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  expect(publication(source).selected).toEqual([]);
+});
+
+it('keeps a matching review from releasing a challenged or as-printed claim in the model export', () => {
+  const source = sample();
+  const [claim] = source.assertions;
+  function selected() {
+    const revision = revisionOf(folder, source, claim, '.', [], unitLookup(folders(source)));
+    return selectForProd(folders(source), [{
+      record: claim.id, revision, reviewer: 'reader', qualification: 'test', date: '2026-12-25',
+    }], '.');
+  }
+  expect(selected()).toHaveLength(0);
+  source.reportJudgments = [];
+  expect(selected()).toHaveLength(1);
+  claim.verification = 'AS_PRINTED';
+  expect(selected()).toHaveLength(0);
 });
 
 it('expires verification when the scope changes even if the text and asserted value are unchanged', () => {
@@ -115,6 +158,7 @@ it('requires quoted values to come from a surviving route', () => {
   const source = sample();
   const [claim] = source.assertions;
   const [challenged] = claim.restsOn;
+  claim.verification = 'CHECKED';
   const surviving = 'st_bl_musayyab';
   claim.predicate = 'name.variant';
   claim.restsOn.push(surviving);
@@ -130,6 +174,7 @@ it('holds a year or a fighting side supplied only by the challenged account', ()
   const source = sample();
   const [claim] = source.assertions;
   const [challenged] = claim.restsOn;
+  claim.verification = 'CHECKED';
   const surviving = 'st_bl_musayyab';
   const quotes = (id: string) => source.statements.find(s => s.id === id)!.spans;
   claim.restsOn.push(surviving);
@@ -255,4 +300,27 @@ it('refuses to reject the whole claim on disputed attribution or independent sup
   expect(() => projectRejection(source, whole)).toThrow(/claim-wide/);
   claim.supportRoutes = [[first, 'st_bl_musayyab']];
   expect(traceJudgment(source, whole).impacts[0].reach).toBe('all');
+});
+
+it('holds a name when the surviving passage names someone else', () => {
+  const source = structuredClone(file);
+  source.reportJudgments = [{ ...scope, report: 'r_bl_saad' }];
+  source.assertions = source.assertions.filter(a => a.id === 'a_bl_mother2');
+  const [claim] = source.assertions;
+  claim.verification = 'CHECKED';
+  claim.subject = 'm_bl_hamamah2';
+  claim.predicate = 'name.variant';
+  claim.restsOn.push('st_bl_musayyab');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  claim.value = { spans: ['sp_bl_musayyab'] };
+  expect(publication(source).excluded.map(e => e.reason)).toEqual(['challenged support']);
+});
+
+it('requires a checked reading when a surviving route names both parties but the original report is weak', () => {
+  const source = sample();
+  source.assertions = source.assertions.filter(a => a.id === 'a_bl_li_sham');
+  const [claim] = source.assertions;
+  claim.restsOn.push('st_bl_musayyab');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  expect(publication(source).excluded.map(e => e.reason)).toEqual(['challenged support']);
 });

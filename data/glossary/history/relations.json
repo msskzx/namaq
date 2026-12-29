@@ -461,26 +461,5 @@
     "qualifiers": [
       "said"
     ]
-  },
-  {
-    "id": "SAME_PLACE_AS",
-    "kind": "relation",
-    "domain": "history",
-    "label": "هو نفسه",
-    "definition": "A scholar says the first name stands for the second place",
-    "adr": "0042",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 78,
-    "shape": "object",
-    "evidence": "statement+endpoints",
-    "from": [
-      "PLACE"
-    ],
-    "to": [
-      "PLACE"
-    ],
-    "qualifiers": []
   }
 ]

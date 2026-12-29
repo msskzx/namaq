@@ -65,7 +65,7 @@ export function compareRegistry(ref:string) {
   const graph = 'data/glossary/graph.json';
   const before = registry(paths.filter(p=>p!==terms && p!==graph).flatMap(read));
   const dictionary = terms ? read(terms) : {};
-  const previous = paths.includes(graph) ? sourceValues(before,dictionary,()=>read(graph)) : dictionary;
+  const previous = paths.includes(graph) ? sourceValues(before.filter(d=>!Object.hasOwn(dictionary,d.id)),dictionary,()=>read(graph)) : dictionary;
   const {entries,values} = loadRegistry();
   return diff(before,entries,previous,values,predicateSources());
 }

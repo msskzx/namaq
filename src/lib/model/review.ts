@@ -116,6 +116,10 @@ export function closureOf(
     spans(inference.premises.map((p) => ('span' in p ? p.span : undefined)));
     if (inference.value.kind === 'TURN_SPEAKER') mentions([inference.value.speaker]);
   }
+  if (judgments.some(j => j.effect !== 'AFFIRM')) {
+    const cited = new Set(statements.filter(s => assertion.restsOn.includes(s.id)).flatMap(s => s.spans));
+    for (const mention of file.mentions) if (cited.has(mention.parent)) mentionIds.add(mention.id);
+  }
   const mentionRecords = file.mentions.filter((m) => mentionIds.has(m.id));
   const identifications = file.identifications.filter(
     (i) => mentionIds.has(i.mention) && i.status !== 'REJECTED',
@@ -257,6 +261,8 @@ export function selectForProd(
           (a) =>
             a.status !== 'LEGACY' &&
             a.status !== 'REJECTED' &&
+            a.verification !== 'AS_PRINTED' &&
+            !judgmentsFor(file, a).some(j => j.effect !== 'AFFIRM') &&
             reviewed.get(a.id)?.has(revisionOf(folder, file, a, root, inferences, lookup)),
         );
         if (kept.length === 0) return [];
@@ -288,6 +294,14 @@ export function selectForProd(
         const spans = ids((c) => c.spans);
         const mentions = ids((c) => c.mentions);
         const statements = ids((c) => c.statements);
+        const reportJudgments = (file.reportJudgments ?? []).flatMap(scope => {
+          if (!statements.has(scope.judgment)) return [];
+          if (scope.target.kind === 'statements') {
+            const covered = scope.target.ids.filter(id => statements.has(id));
+            return covered.length ? [{ ...scope, target: { ...scope.target, ids: covered } }] : [];
+          }
+          return file.statements.some(s => s.report === scope.report && statements.has(s.id)) ? [scope] : [];
+        });
         const reports = ids((c) => c.reports);
         const identifications = ids((c) => c.identifications);
         return [
@@ -299,6 +313,7 @@ export function selectForProd(
             mentions: file.mentions.filter((r) => mentions.has(r.id)),
             identifications: file.identifications.filter((r) => identifications.has(r.id)),
             assertions: kept,
+            ...(reportJudgments.length && { reportJudgments }),
           },
         ];
       }),

@@ -457,7 +457,7 @@
     "context": "Keep a stated distance in said and attribute it to whoever states it. A distance never gives a map point. A distance used as a comparison is not a location."
   },
   {
-    "id": "prompt.SAME_PLACE_AS",
+    "id": "prompt.place.name.variant",
     "kind": "vocabulary",
     "domain": "history",
     "label": "هو نفسه",
@@ -466,7 +466,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "SAME_PLACE_AS",
+    "predicate": "name.variant",
     "evidence": "reading only",
     "include": [
       "هو موضع",
@@ -477,6 +477,6 @@
       "يشبه",
       "بجنب"
     ],
-    "context": "Keep the view under the scholar who holds it. Never merge the two records."
+    "context": "Record a sourced NAME on the place in graph readings. Keep disputed names attributed to each scholar. If the places may be distinct, leave their identity unresolved."
   }
 ]

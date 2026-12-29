@@ -43,3 +43,8 @@ it('keeps an address separate from an independent statement of kinship',()=>{
   expect(cues(address)).toEqual([['exclude',address]]);
   expect(cues(address+'، وزيد ابن عم خالد')).toEqual([['exclude',address],['include','ابن عم']]);
 });
+
+it('keeps alternate place names as reading cues and excludes proximity',()=>{
+  const cues=scan('هو موضع يقال له بكة بجنب مكة').filter(h=>h.predicate==='name.variant');
+  expect(cues.map(h=>h.kind)).toEqual(['include','include','exclude']);
+});

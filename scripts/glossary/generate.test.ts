@@ -61,3 +61,7 @@ it('distinguishes an empty classification dictionary from a missing one',()=>{
   delete values['event.type'];
   expect(()=>registryValues(entries,values)).toThrow(/event.type/);
 });
+
+it('rejects the retired place identity relation in authored units',()=>{
+  expect(model.AssertionSchema.shape.predicate.safeParse('SAME_PLACE_AS').success).toBe(false);
+});

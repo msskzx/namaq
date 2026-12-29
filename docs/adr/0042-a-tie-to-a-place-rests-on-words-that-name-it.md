@@ -8,7 +8,7 @@ Issue #1830. Until now only an event could be tied to a place (`event.place`). W
 was buried was kept as words, and one place could not be put inside another.
 
 A person is tied to a place by `BORN_AT`, `DIED_AT`, `BURIED_AT`, `LIVED_AT`, `WENT_TO`, `GOVERNED` and `ORIGIN`. A
-place is tied to a place by `PART_OF`, `NEAR` and `SAME_PLACE_AS`. Each scholar's view is its own assertion, resting on
+place is tied to a place by `PART_OF` and `NEAR`. Each scholar's view is its own assertion, resting on
 the statement that names the place. `model:check` fails a tie when:
 
 - an end is not a person or a place as the glossary asks
@@ -16,7 +16,9 @@ the statement that names the place. `model:check` fails a tie when:
 - places lie inside each other, unless the views are recorded as disputed
 
 `ORIGIN` keeps the book's own word («من مولدي السراة»), because a word for origin is not always a birthplace. `NEAR`
-keeps a stated distance the same way, and the distance never gives a map point. `SAME_PLACE_AS` never merges two places.
+keeps a stated distance the same way, and the distance never gives a map point. The graph now records alternate place names as sourced `NAME` facts on one place. The
+`name.variant` reading cues replace `SAME_PLACE_AS`. Attribute disputed names to their holders.
+When two places may be distinct, keep their records separate and leave the identification open.
 
 Choices that Azab can still change:
 
