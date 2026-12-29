@@ -12,6 +12,7 @@ on:
       - 'party/**'
       - 'data/books/**'
       - 'data/hadith/sahih/**'
+      - 'mobile/src/lib/nibMark.ts'
       - 'shared/party/**'
       - 'shared/quiz/**'
       - 'shared/*.ts'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PRIVACY } from './privacy';
-import { privacyPage } from './privacyPage';
+import { PRIVACY } from '../../shared/privacy';
+import { privacyPage } from '../src/privacyPage';
 
 describe('the public privacy page', () => {
   it('says in Arabic and in English everything the app’s own privacy page says', () => {

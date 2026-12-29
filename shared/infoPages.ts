@@ -2,7 +2,7 @@ import type { Bi } from './sources';
 
 
 export const ABOUT_INTRO: Bi = {
-  ar: 'نَمَق إطار يجمع الكتب الكبرى في علوم الشريعة لطلاب العلم ولكل مسلم يريد أن يتعلم دينه من مصادره، والعربية لغته. يعرض نصوصها بصريًا، ومعها أدوات تعين على الفهم والحفظ، وكل ما فيه منسوب إلى كتابه وصفحته.',
+  ar: 'نمّق إطار يجمع الكتب الكبرى في علوم الشريعة لطلاب العلم ولكل مسلم يريد أن يتعلم دينه من مصادره، والعربية لغته. يعرض نصوصها بصريًا، ومعها أدوات تعين على الفهم والحفظ، وكل ما فيه منسوب إلى كتابه وصفحته.',
   en: 'Namaq is a framework built on the great books of the Islamic sciences, for students of knowledge and every Muslim who wants to learn the religion from its sources, Arabic first. It shows their texts visually, with tools that help understanding and memorisation, and everything in it points to its book and page.',
 };
 

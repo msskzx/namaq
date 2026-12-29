@@ -1,8 +1,10 @@
 import type { Bi } from './sources';
 
+export const CONTACT_EMAIL = 'namaq.namariq@gmail.com';
+
 export const PRIVACY_TITLE: Bi = { ar: 'سياسة الخصوصية لتطبيق نمق', en: 'Privacy policy of the Namaq app' };
 
-export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٣ ديسمبر ٢٠٢٦', en: 'Last updated: 23 December 2026' };
+export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٩ ديسمبر ٢٠٢٦', en: 'Last updated: 29 December 2026' };
 
 export type PrivacySection = { title: Bi; body: Bi; points?: Bi[]; link?: { url: string; label: Bi } };
 
@@ -10,8 +12,8 @@ export const PRIVACY: PrivacySection[] = [
   {
     title: { ar: 'باختصار', en: 'In short' },
     body: {
-      ar: 'ليس في نمق حسابات ولا إعلانات ولا تتبّع. ما تحفظه وتكتبه فيه يبقى على جهازك. ولا نحتفظ بشيء عنك خارج جهازك إلا في حالتين: رقم عشوائي لنسختك من التطبيق مع طلب التحديث، وما ترسله في الاختبار الجماعي إن دخلته.',
-      en: 'Namaq has no accounts, no ads and no tracking. What you save and write in it stays on your device. We keep something about you outside your device in two cases only: a random number for your copy of the app, sent when it checks for an update, and what you send in a group quiz if you join one.',
+      ar: 'ليس في نمق حسابات ولا إعلانات ولا تتبّع. ما تحفظه وتكتبه فيه يبقى على جهازك. ولا نحتفظ بشيء عنك خارج جهازك إلا في ثلاث حالات: رقم عشوائي لنسختك من التطبيق مع طلب التحديث، وما ترسله في الاختبار الجماعي إن دخلته، ورسالتك وعنوان بريدك إن راسلتنا.',
+      en: 'Namaq has no accounts, no ads and no tracking. What you save and write in it stays on your device. We keep something about you outside your device in three cases only: a random number for your copy of the app, sent when it checks for an update, what you send in a group quiz if you join one, and your message and email address if you write to us.',
     },
   },
   {
@@ -82,24 +84,24 @@ export const PRIVACY: PrivacySection[] = [
   {
     title: { ar: 'من يعالج البيانات معنا', en: 'Who handles data for us' },
     body: {
-      ar: 'تعالج Expo بيانات التحديث، وتعالج Cloudflare بيانات الاختبار الجماعي، نيابةً عنا. وكلتاهما ملزمة بشروط عقدها معنا بأن تحميها حمايةً لا تقل عما في هذه السياسة. وقد تستعمل Expo أرقامًا مجمّعة لا تدل على أحد لتحسين خدماتها. ولا نشارك بيانات مع معلنين ولا مع وسطاء بيانات.',
-      en: 'Expo handles the update data and Cloudflare handles the group quiz data, on our behalf. Each is bound by the terms of its contract with us to protect it at least as well as this policy does. Expo may use combined figures that identify no one to improve its services. We share no data with advertisers or data brokers.',
+      ar: 'تعالج Expo بيانات التحديث، وتعالج Cloudflare بيانات الاختبار الجماعي، نيابةً عنا. وكلتاهما ملزمة بشروط عقدها معنا بأن تحميها حمايةً لا تقل عما في هذه السياسة. وقد تستعمل Expo أرقامًا مجمّعة لا تدل على أحد لتحسين خدماتها. وإذا راسلتنا حُفظت رسالتك في بريدنا على Gmail بحسب سياسة Google. ولا نشارك بيانات مع معلنين ولا مع وسطاء بيانات.',
+      en: 'Expo handles the update data and Cloudflare handles the group quiz data, on our behalf. Each is bound by the terms of its contract with us to protect it at least as well as this policy does. Expo may use combined figures that identify no one to improve its services. If you write to us, your message is kept in our Gmail mailbox under Google’s policy. We share no data with advertisers or data brokers.',
     },
   },
   {
     title: { ar: 'مدة الحفظ والحذف', en: 'How long data is kept, and deleting it' },
     body: {
-      ar: 'تُمحى جولة الاختبار الجماعي من الخادم، بما فيها من أسماء وإجابات، بعد ساعتين من آخر حركة فيها. وتحتفظ Expo برقم نسختك مع سجل طلبات التحديث بحسب سياستها، وتمحو نص العطل بعد ثلاثة أيام. وإذا حذفت التطبيق مُحي ما على جهازك وتوقف الإرسال. ولطلب حذف بياناتك أو السؤال عنها تواصل معنا كما في القسم التالي.',
-      en: 'A group quiz is deleted from the server, with its names and answers, two hours after the last activity in it. Expo keeps your copy’s number with its update request records under its own policy, and deletes the error text after three days. Deleting the app deletes what is on your device and stops the sending. To ask for your data to be deleted, or to ask about it, contact us as the next section says.',
+      ar: 'تُمحى جولة الاختبار الجماعي من الخادم، بما فيها من أسماء وإجابات، بعد ساعتين من آخر حركة فيها. وتحتفظ Expo برقم نسختك مع سجل طلبات التحديث بحسب سياستها، وتمحو نص العطل بعد ثلاثة أيام. ونستعمل رسالتك وعنوان بريدك للرد عليك وحده، ونحذفهما إذا طلبت. وإذا حذفت التطبيق مُحي ما على جهازك وتوقف الإرسال. ولطلب حذف بياناتك أو السؤال عنها تواصل معنا كما في القسم التالي.',
+      en: 'A group quiz is deleted from the server, with its names and answers, two hours after the last activity in it. Expo keeps your copy’s number with its update request records under its own policy, and deletes the error text after three days. We use your message and email address only to answer you, and delete them if you ask. Deleting the app deletes what is on your device and stops the sending. To ask for your data to be deleted, or to ask about it, contact us as the next section says.',
     },
   },
   {
     title: { ar: 'اتصل بنا', en: 'Contact us' },
     body: {
-      ar: 'لأي سؤال عن هذه السياسة أو عن بياناتك، افتح طلبًا في صفحة نمق على GitHub. الصفحة عامة يقرؤها الجميع، فلا تكتب فيها ما لا تريد نشره.',
-      en: 'For any question about this policy or your data, open an issue on Namaq’s GitHub page. The page is public, so do not write anything there that you want to keep private.',
+      ar: 'لأي سؤال عن هذه السياسة أو عن بياناتك، راسلنا على هذا البريد.',
+      en: 'For any question about this policy or your data, write to us at this address.',
     },
-    link: { url: 'https://github.com/msskzx/namaq/issues', label: { ar: 'صفحة نمق على GitHub', en: 'Namaq on GitHub' } },
+    link: { url: `mailto:${CONTACT_EMAIL}`, label: { ar: CONTACT_EMAIL, en: CONTACT_EMAIL } },
   },
   {
     title: { ar: 'تغيير هذه السياسة', en: 'Changes to this policy' },
