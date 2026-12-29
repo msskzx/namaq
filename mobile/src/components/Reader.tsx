@@ -155,7 +155,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [startedHere, setStartedHere] = useState(false);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
   useOnChange([listenPage, following, position, focused], () => { if (focused && listenPage && following && !position) setPage(listenPage); });
-  useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
+  useOnChange([listening?.range], () => {
+    if (listening) {
+      setFollowing(startedHere);
+      const [first, final] = [listening.range.from, listening.range.to].map(key => pageOfAyah(key) ?? page);
+      if (startedHere && (page < first || page > final)) setMemorizing(false);
+    }
+    setStartedHere(false);
+  });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
   const marks = useMemo(() => savedMarks(bookmarks), [bookmarks]);
   const { ayat: saved, words: savedWords } = marks;

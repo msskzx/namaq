@@ -3272,7 +3272,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 584,
+  "line": 591,
   "owner": "Reader",
   "key": "page",
   "label": null,

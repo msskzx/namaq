@@ -196,6 +196,16 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await recited.click();
     await expect.poll(() => readerPage(page)).not.toBe(485);
     expect(await stored<number>(page, 'memorize-page')).toBe(485);
+    await page.mouse.click(220, 500);
+    await page.getByRole('tab', { name: 'الرئيسية' }).click();
+    await page.getByRole('button', { name: /^تابع الحفظ، / }).click();
+    await expect.poll(() => readerPage(page)).toBe(485);
+    await page.getByRole('toolbar', { name: 'الاستماع' }).getByRole('button', { name: 'التكرار والقارئ' }).click();
+    await page.getByRole('button', { name: /^من: / }).click();
+    await page.getByLabel('سورة البداية').selectOption('112');
+    await page.getByRole('button', { name: 'استمع إلى المقطع' }).click();
+    await expect.poll(() => readerPage(page)).toBe(604);
+    expect(await stored<number>(page, 'memorize-page')).toBe(485);
   });
 
   // One sheet for the ayah's sections (owner, 2026-12-03): a strip of the menu's sections switches in place, and the word

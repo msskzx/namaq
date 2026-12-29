@@ -38,7 +38,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:25](../../mobile/src/components/MoveList.tsx#L25) |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:584](../../mobile/src/components/Reader.tsx#L584) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:591](../../mobile/src/components/Reader.tsx#L591) |
 
 ## Sheets
 
