@@ -57,3 +57,23 @@ entries in each quiz pool and the keys of the biographies, battles and stories. 
 If a key is removed or a count goes down, say why in the pull request.
 
 Restart Metro after rebuilding the database. Use `npm run phone -- start` to walk the app.
+
+## Compare two clean generations
+
+Run `bash scripts/graph/evaluation/regenerate.sh` from the repository root with Node 22 and
+dependencies installed by `npm ci` for the current commit. The check uses the committed
+HEAD, including the evaluation scripts. It ignores local edits. It prints the revision
+and a temporary directory containing both build logs and comparison files.
+
+Each run extracts a separate Git archive. It reuses installed packages and copies any
+cached source pins. Ingest verifies their checksums and downloads missing inputs.
+Neither run starts with a database or an extracted graph. Both run the frozen build,
+phone validation and phone tests. A lock mismatch fails the run without updating the lock.
+
+The comparison checks the locked graph, selection and logical table contents. It also
+compares excluded assertions, pending vocabulary, reader holds, ordered biographies,
+battle and place views, verse links, two search queries and a fixed draw of sira questions.
+A difference prints a unified diff. The files under each run’s `.cache/graph/` are
+`manifest.json`, `review.json` and `answers.json`. Keep them local. They include source text.
+Remove the printed temporary directory after review. This check only compares the same
+revision with itself. Changes to the glossary still need a comparison against prior answers.
