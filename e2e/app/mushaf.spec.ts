@@ -346,7 +346,7 @@ test('al-Suyuti\'s long paragraph is drawn whole when the fade would hide the ay
   await open(page, '/mushaf?at=37:86');
   await pressWord(page, 'أَئِفۡكًا');
   await menuTab(page, 'البلاغة').click();
-  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') });
+  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') }).filter({ hasText: drawn('فِي الْحَصْرِ وَالِاخْتِصَاصِ') });
   await expect(late).toHaveCount(1);
   expect((await late.boundingBox())!.height).toBeGreaterThan(page.viewportSize()!.height * CARD_CAP_SHARE);
 });
