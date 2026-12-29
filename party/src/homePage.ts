@@ -38,7 +38,7 @@ h3 { margin-top: 0.9rem; font-size: 1.5rem; line-height: 1.6; }
 .screens p { color: var(--soft); font-size: 1.1rem; line-height: 1.75; }
 .text { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem; }
 .text section + section { margin-top: 2.5rem; }
-[lang=en] { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
+section[lang=en] { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
 footer { background: #0d2633; padding: 1.5rem 1.25rem 2rem; text-align: center; }
 footer a { display: inline-block; padding: 0.35rem 0.75rem; }
 @media (min-width: 70rem) {
@@ -96,7 +96,7 @@ ${SCREENS.map(({ title, file }) => `<li><img src="/${file}.webp" width="880" hei
 <section lang="en" dir="ltr"><p>${ABOUT_INTRO.en}</p></section>
 </div>
 </main>
-<footer><a href="mailto:${CONTACT_EMAIL}">راسلنا: <bdi>${CONTACT_EMAIL}</bdi></a><a href="/privacy">${PRIVACY_TITLE.ar}</a></footer>
+<footer><a href="mailto:${CONTACT_EMAIL}">راسلنا <bdi lang="en">(Contact)</bdi>: <bdi>${CONTACT_EMAIL}</bdi></a><a href="/privacy">${PRIVACY_TITLE.ar}</a></footer>
 </body>
 </html>
 `;
