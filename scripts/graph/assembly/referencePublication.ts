@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { bookPublication } from './bookPublication';
@@ -11,7 +12,7 @@ export function referencePublication(graph:Graph,books:ReturnType<typeof bookPub
     if(!('roots' in payload||'first' in payload||'rawis' in payload||'utteranceKind' in payload))return [];
     const entity=entities.get(payload.id);
     const kind='roots' in payload?'LEXICON_ENTRY':'first' in payload?'COMMENTARY':'rawis' in payload?'READING':'UTTERANCE';
-    if(entity?.kind!==kind||!entity.attestations.includes(id)||id!==keyOf('canonical',payload.id)||
+    if(!entity||(kind==='UTTERANCE'||kind==='COMMENTARY'?!hasFormat(entity,kind):entity.kind!==kind)||!entity.attestations.includes(id)||id!==keyOf('canonical',payload.id)||
       digest(canonical(payload))!==hash)throw Error('invalid reference witness '+id);
     const requires:string[]=[];
     if('first' in payload){

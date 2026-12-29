@@ -13,7 +13,7 @@ const schema = z.strictObject({
   kindSources: z.record(text, text),
 });
 
-export function generateGraphGlossary() {
+export function readGraphGlossary() {
   const data = schema.parse(JSON.parse(readFileSync('data/glossary/graph.json', 'utf8')));
   function requireKind(kind: string) {
     if (!Object.hasOwn(data.kinds, kind)) throw Error('Unknown graph kind ' + kind);
@@ -30,7 +30,11 @@ export function generateGraphGlossary() {
   for (const { kind } of Object.values(data.relationSources)) {
     if (!Object.hasOwn(data.relations, kind)) throw Error('Unknown graph relation ' + kind);
   }
-  const sections = Object.entries(data).map(([name, entries]) => {
+  return data;
+}
+
+export function generateGraphGlossary() {
+  const sections = Object.entries(readGraphGlossary()).map(([name, entries]) => {
     const rows = Object.entries(entries).map(([key, value]) => '    ' + JSON.stringify(key) + ': ' + JSON.stringify(value));
     return '  ' + name + ': {\n' + rows.join(',\n') + '\n  }';
   });

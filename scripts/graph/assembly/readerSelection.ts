@@ -1,3 +1,4 @@
+import { publicationInput } from './researchReadings';
 import { projectGraph } from './projection';
 import { deepStrictEqual as equal,ok } from 'node:assert';
 import { namePools } from './namePools';
@@ -18,10 +19,16 @@ import { storyLinks } from './storyLinks';
 import { storyPublication } from './storyPublication';
 import { virtueQuiz } from './virtueQuiz';
 import { virtuePublication } from './virtuePublication';
-import { isAyahTie } from '../../../src/lib/model/types';
 import type { Graph } from './records';
 
-export function previewDecisions(graph:Graph){
+export function selectPreview(research:Graph){
+  const source=publicationInput(research);
+  const graph=projectGraph(source);
+  const selection=readerSelection(graph,previewDecisions(graph));
+  return {source,selection,subset:previewSubset(graph,selection)};
+}
+
+function previewDecisions(graph:Graph){
   const seen=new Set<string>();
   const policy:Policy={target:'preview',publications:[]};
   function add(rows:{record:string;revision:string}[]){
@@ -55,7 +62,9 @@ function eligiblePeople(history:ReturnType<typeof historyPublication>){
   return new Set([...history.reader.people].filter(([,p])=>!p.attributedOnly).map(([id])=>id));
 }
 
-export function readerSelection(graph:Graph,policy:Policy){
+export type { readerSelection };
+
+function readerSelection(graph:Graph,policy:Policy){
   const stories=storyPublication(graph,policy);
   const history=historyPublication(graph,stories,policy);
   const references=referencePublication(graph,stories.books,policy);
@@ -84,15 +93,17 @@ export function readerSelection(graph:Graph,policy:Policy){
   const visible=new Set([...endpoints,...references.destinations.keys()]);
   const revealed=new Set([...reader.places.keys(),...events.events.keys()]);
   for(const edge of graph.relations){
-    if(isAyahTie(edge.kind)&&visible.has(edge.from)&&revealed.has(edge.to)&&edge.evidence.every(ref=>claims.has(ref)))edges.add(edge.id);
-    if(edge.kind==='HAS_READING'&&visible.has(edge.from)&&visible.has(edge.to))edges.add(edge.id);
-    if((edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.from)&&visible.has(edge.to)&&
+    const revelation=edge.kind==='REVEALED_AT'||edge.kind==='REVEALED_DURING'||edge.kind==='REVEALED_ABOUT';
+    if(!visible.has(edge.from))continue;
+    if(edge.kind==='HAS_READING'&&visible.has(edge.to))edges.add(edge.id);
+    const subject=(edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.to);
+    if((subject||revelation&&revealed.has(edge.to))&&
       edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);
   }
   return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,()=>0.42),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
 }
 
-export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
+function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
   const {history:{reader},stories,references,roster,virtues,edges}=result;
   ok(stories.target==='preview'&&!stories.books.excluded.length&&!references.excluded.length);
   ok(!stories.excluded.length&&!stories.missing.length&&!roster.held.length&&!result.links.held.length);
@@ -114,7 +125,7 @@ export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelecti
   const reports=new Set(stories.reader.stories.flatMap(s=>s.reports.map(r=>r.witness)));
   for(const id of reports)refs.add(id);
   const entities=graph.entities.filter(e=>visible.has(e.id)).map(e=>{
-    const facts=e.kind==='PERSON'?reader.people.get(e.id)!.facts.filter(f=>f.predicate!=='virtue'||f.evidence.every(id=>allowed.has(id))):
+    const facts=e.kind==='PERSON'?reader.people.get(e.id)!.facts.filter(f=>f.predicate!=='VIRTUE'||f.evidence.every(id=>allowed.has(id))):
       e.kind==='EVENT'?result.events.events.get(e.id)??[]:e.facts;
     for(const f of facts)for(const ref of f.evidence)refs.add(ref);
     const eligible=e.attestations.filter(ref=>refs.has(ref)||result.claims.has(ref)||result.events.supports.has(ref)||
@@ -128,6 +139,6 @@ export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelecti
   const witnesses=graph.witnesses!.filter(w=>refs.has(w.id));
   const evidence=graph.evidence.filter(r=>refs.has(r.evidence.id));
   equal(witnesses.length+evidence.length,refs.size);
-  return projectGraph({...graph,target:'preview' as const,entities,relations,witnesses,evidence,
-    events:eventRows,stories:graph.stories!.filter(s=>events.has(s.event))});
+  return {...graph,target:'preview' as const,entities,relations,witnesses,evidence,
+    events:eventRows,stories:graph.stories!.filter(s=>events.has(s.event))};
 }

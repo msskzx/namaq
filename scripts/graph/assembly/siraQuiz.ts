@@ -79,7 +79,7 @@ export function revelationQuiz(selection:ReturnType<typeof storyPublication>,lin
     if(person.attributedOnly)return [];
     const [,slug]=JSON.parse(id);
     const name=person.profile?.name??person.quizName?.name;
-    const sex=person.facts.find(f=>f.predicate==='sex')?.value??person.quizName?.sex;
+    const sex=person.facts.find(f=>f.predicate==='SEX')?.value??person.quizName?.sex;
     if(!name||!sex||slug==='prophet-muhammad')return [];
     return [{slug,id,name,sex,support:person.quizName?.sources}];
   });

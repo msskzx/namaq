@@ -249,6 +249,15 @@
       "page": "44",
       "layer": "MAIN",
       "exact": "فَنَزَلْتُ، فَأَخَذْتُ رَأْسَهُ وَسَلَبَهُ وَفَرَسَهُ، وَجِئْتُ بِهِ إِلَى النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- فَسَلَّمَ ذَلِكَ إِلَيَّ"
+    },
+    {
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "43",
+      "layer": "MAIN",
+      "id": "sp_recovered_basis",
+      "exact": "عُمَيْرِ بنِ سَلَمَةَ اللَّخْمِيُّ",
+      "prefix": "عَمْرِو بنِ"
     }
   ],
   "reports": [
@@ -550,6 +559,13 @@
       "exact": "إِنَّهُ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_recovered",
+      "parent": "sp_ht_name",
+      "exact": "عُمَيْرِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -681,6 +697,18 @@
         {
           "span": "sp_ht_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_recovered",
+      "mention": "m_recovered",
+      "agent": "umayr-ibn-salamah-al-lakhmi",
+      "basis": [
+        {
+          "span": "sp_recovered_basis",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -876,6 +904,20 @@
         "at_st1"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_recovered",
+      "subject": "m_ht_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_recovered"
+      },
+      "restsOn": [
+        "st_ht_name"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "ed6092675352641cd81be89016e9396c0cfe7401c5b07ffe0cc0d4534a2351fa"
     }
   ]
 }

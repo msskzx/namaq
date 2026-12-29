@@ -1,3 +1,4 @@
+import { projectGraph } from './projection';
 import { expect,it } from 'vitest';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
@@ -21,7 +22,7 @@ it('keeps attribution with the selected report and withdraws incomplete ranges i
   }
   const index=ayahIndex();
   for(const [address] of index)known.add(keyOf('AYAH',address));
-  const graph=catalogLayer(readings,known);
+  let graph=catalogLayer(readings,known);
   graph.stories=storyIndex(readings);
   for(const id of known){
     const [kind,address,n]=JSON.parse(id);
@@ -31,6 +32,10 @@ it('keeps attribution with the selected report and withdraws incomplete ranges i
     graph.entities.push({id,kind,attestations:[ref],facts:[]});
   }
   const visible=new Set(graph.entities.map(e=>e.id));
+  const subjects=new Map(graph.relations.filter(r=>r.kind==='REVEALED_ABOUT'&&!visible.has(r.from))
+    .map(r=>[r.from,r.evidence]));
+  for(const [id,attestations] of subjects)graph.entities.push({id,kind:'PERSON',attestations,facts:[]});
+  graph=projectGraph(graph);
   const preview=(rows:{record:string;revision:string}[]):Policy=>({target:'preview',
     publications:rows.map(({record,revision})=>({id:keyOf('test',record),record,revision}))});
   const empty=storyPublication(graph,preview([]));
@@ -61,6 +66,9 @@ it('keeps attribution with the selected report and withdraws incomplete ranges i
   const links=[...result.reader.outgoing.values()].flat();
   expect(links.length).toBeGreaterThan(0);
   for(const link of links)expect(result.reader.incoming.get(link.to)).toContain(link);
+  const about=links.filter(e=>e.kind==='REVEALED_ABOUT');
+  expect(about.every(e=>JSON.parse(e.from)[0]==='AYAH')).toBe(true);
+  expect(new Set(about.map(e=>JSON.parse(e.to)[0]))).toEqual(new Set(['PERSON','EVENT']));
   const speaker=links.find(e=>e.kind==='SPEAKS_IN'&&e.proofs.some(p=>'commentary' in p.detail&&p.detail.commentary))!;
   const personOff=new Set(visible);
   personOff.delete(speaker.from);

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "0c7b3dea38ee61f61490be844eb8d6bd1d9f6d834a2d10b75271ca5dead5bd8d",
+    "dependenciesHash": "9ce8e40f69fa699753a1e7281759b454188cb2de2c83d25e8c84c3a37cbe4fc6",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -58,14 +58,14 @@
     "works": {
       "al-itqan": "c8ad21fdfcb98e5966446ca3573e0b6f470f03dc876dc1f1025794e65caae9df",
       "mujam-al-buldan": "d3812ee8f56ef44ce5956a7a508b9e66ee395653c16aa7637ebcbc5bb81661e0",
-      "siyar-alam-al-nubala": "47bae0ff82f0f6c268694336df02624c0e918603e7a21ebe583923b376ef71b7",
+      "siyar-alam-al-nubala": "95de2e9f2a4baa8605b6b557da37c11f9140fbc732c7cb10f6d9272f8bcc3b66",
       "sunan-al-tirmidhi": "f32f5331a5195a74310747e1b9668871b5e455a718997ef94da431221dad4145",
       "zad-al-maad": "f888ecb78cce0693bb384628e8ce8647cae18112364bb72996ce20482d35ac57"
     },
     "graph": {
-      "decisions": "51b8c18dd403e1253d2eecf1408a0ac6da1185b40a77242500d3c066840c388b",
+      "decisions": "86f124360068602a4ef40b6d7b06919dd68174f96b4e0e6bd3818a1e949c38c1",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
-      "readings": "e4a21084533d83fceb28d35f3cfa5384bb582cd89f76c69bfca56e2f11ea9837",
+      "readings": "2315225e72f82b3f65d77821ea72032b516db7d2649acda1ae0f458fe5a326c9",
       "vocabulary": "186d2a025d68cc3a9165468fb416d8fbae214ae38813ca1171818016633fff27"
     },
     "data": {
@@ -76,20 +76,20 @@
       "shared/data": "cded68271215facc4d92477bbf9a8fa52df9f6b2c306b99579aa33e95aa50fb5"
     },
     "tools": {
-      "scripts/graph/assembly": "19ce768ecd53c1400cac6f597063c658680d4621d4580501e656b3cfbbd576a1",
+      "scripts/graph/assembly": "5a98527e37b830f5389d368f9aea5f00e37fd59d4a9ce27ead57aa7883a1489c",
       "scripts/graph/discovery": "aeb554ba2707d2edcc4bc3ba67181a686590c7e59d8f07ccb80eb55e14d4422c",
-      "scripts/graph/extraction": "55d307f9f394eba37eb788062d668095b16e14e6fcb3d5934b529cd4f9f26df2",
+      "scripts/graph/extraction": "b1589f931e6c2fe64743222d52c1f04a03c3c43cc73867c0c91e97fad1982eb8",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "b7b2e0668d038b697223b27e5ab812854cb078a1308271e87f199e50d590ba32",
-      "scripts/app": "a910ca253af5aee6fd3347f1ed766e1305b30e1f4ef8b87f3ff5ac28e737a16e",
-      "src/lib/model": "5bcea3552b1d2fb78d1e56d01b854f2d25f65b8abe8b679fe61597a9e6285b20",
+      "scripts/app": "9555a010a475d06317f7163fb24f08571e5f86e8520f65c0fd5d877ab579aea9",
+      "src/lib/model": "967257defbd3c1b20c1f73dec1dce536b242ecd42224f34dc755aeea5623d2c7",
       "src/lib/knowledge": "2bfc89f3f80e5a1d1382731191c89b3a5997d0be31266df0efbdb3504ee83040"
     }
   },
-  "graph": "5cd0c31f138869f2ccc6719a8711ae3c247679e4d198ef23a1dedd5bd6b464b4",
+  "graph": "1e68b77aa1807879a0b8ca6b83a1c22a245eba35411969bfe37dd8b919414791",
   "phone": {
     "policy": "preview",
-    "selection": "e36e3ec76ddf005634c3b1d9940383d159f2649f10641469ea43054639402019",
+    "selection": "e29aee4d865e46c2583e49e164ab689413c46bc518ab133c7378b8125aa0da72",
     "content": {
       "schema": "9fd4ff1adb03aff692c132d247716d41d08c16799daf5b75935fff7490eeb2c9",
       "tables": {
@@ -97,13 +97,13 @@
         "app_biography": "9dbd38ac5ac9a8b93c46e0e9a822093d9a988e0ad7deca97fa166d73a2e1c576",
         "app_citation": "4a54f7a18a6fbfbb5f5ffbd863d794b03cbc82a4526b6cb0b8fc1a3be476e9c8",
         "ayah": "76bf4c4ae2f7e6fd16304c42903ad5e022afa455a9f7a4ded7c7ec202b4382dc",
-        "citation": "6fdb21ebe74235e9c9b1fe80830696f57d44c3f55cb38fbca12b06477d57f4b1",
+        "citation": "86467318fa72331ef83919364dab790c8b9708c297a74f9d44107f75a567e06a",
         "dictionary_entry": "a49509356a7442e7f4f1fe0c9f0a07872907136dfc9bc1b532c58e153721a93f",
         "dictionary_root": "9e4c8f91875fb7857abb730e1b87aa06d1b44f2655f37f7a0997eca6345bc229",
         "entity": "6944a937851eae30bcfa43eab763e7c661f5b49772dcd46daa7ad06f711e7ed0",
         "event_reader": "07989b1e5173d1e412472e1981bfcf5df0b19239989771a7964eebad67245ea2",
-        "evidence": "f98c7b6397ed638d31ae7638c69084117390750f8dabca5dce6cf02bd2333ee8",
-        "fact": "5cef9700c839b926a41efae393a248a209c9f8a774d9df36fda5ca1ccd94d7e3",
+        "evidence": "15ecc507bfb9e0d539964f8cd130b370940241fa0970c0b0f907550e37282bd6",
+        "fact": "4819b63a25c31cbeb8cc7924533f95e4c5dc3853b60f0325c2c576a7a3383ded",
         "forty_book": "47bc41b5baf27255974f761c048e26682ee79b9f6095f5ea94ac44d34d711a78",
         "forty_entry": "d8effb328b25c5aca4dc29b7d9446b3503252d81bdf200d5124d5e53c52a25f6",
         "forty_record": "a19828f8b447e5fc1f7ea3df22f7d2c17828e0e10fa7fd175d541ee4141f2c9e",
@@ -113,7 +113,7 @@
         "history_name": "aecb1a37d1f41564df9c2ce02d3319235dc2f5b5feeff5ed635bb81aaa8a453d",
         "history_quiz": "aabc1a09a8bf399b3e71cb89818ca0c75f364881258349a29dbdbfadc1a66a97",
         "kitab": "b02716814d669f32090f858dacd0b26d8572b5da4406b50edd28c9c3b2bdd4be",
-        "metadata": "da28c55613d14e3e3af5ccc875149c282a37f852247efcfd3ca9b852f6ce036c",
+        "metadata": "d06857585c007cf1e622ad98986e552cd9c10ee3803f7a6cca23e79d834c60ae",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "b080dad3c6d74261fdeed938b8ace745dde792eb9dccd2e8ead8ecd9b7f9b90b",
         "quiz_pool": "09a95be1765e3dffafe18642c27c092d897235062a7478e7cb43ec7a856541b3",

@@ -1,6 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadRegistry } from '../../src/lib/glossary/registry';
-import { diff } from './diff';
+import { readGraphGlossary } from './graphGlossary';
+import { diff,graphChanges } from './diff';
 import { predicateSources,validateReferences } from './references';
 
 const {entries,values} = loadRegistry();
@@ -51,4 +52,24 @@ it('reports implicit event and catalog links and blocks removal of their predica
     expect([...sources.get(id)??[]]).toContainEqual(expect.stringMatching(/^data\/entities\/events\/.*\.ts$/));
   }
   for (const id of ['INVOLVED_IN','REVEALED_ABOUT_EVENT']) expect(sources.get(id)).toContain(events);
+});
+
+it('shows graph-only changes with both definitions, including direction and fact role',()=>{
+  const before=readGraphGlossary();
+  const after=structuredClone(before);
+  after.kinds.EVENT.types.GHAZWAH+=' آخر';
+  after.facts.NAME.label+=' آخر';
+  delete after.relations.SENT;
+  after.relations.COMMANDED.to=['GROUP'];
+  after.source['event.type'].role='expedition';
+  after.relationSources.example={kind:'COMMANDED',reverse:true};
+  after.kindSources.example='REPORT';
+  const changed=graphChanges(before,after);
+  for(const [section,id] of [['kinds','EVENT'],['facts','NAME'],['relations','SENT'],['relations','COMMANDED'],
+    ['source','event.type'],['relationSources','example'],['kindSources','example']]){
+    const oldRows:Record<string,unknown>=before[section as keyof typeof before];
+    const newRows:Record<string,unknown>=after[section as keyof typeof after];
+    expect(changed).toContainEqual({section,id,before:oldRows[id]??null,after:newRows[id]??null});
+  }
+  expect(graphChanges(before,structuredClone(before))).toEqual([]);
 });

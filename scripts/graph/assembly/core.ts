@@ -1,12 +1,8 @@
 import { checkGenerated } from '../../glossary/generate';
-import { ofBattle } from '../../../src/lib/model/types';
 import names from '../../../data/graph/vocabulary/title-names.json';
 import { modelReferences } from '../extraction/modelReferences';
 import { eventLinks } from '../extraction/eventLinks';
 import { validated } from '../../../src/lib/knowledge/snapshot';
-import { historyRecords } from '../../../src/lib/knowledge/domains/history';
-import { peopleRecords } from '../../../src/lib/knowledge/domains/people';
-import { recoverEvidence,readAnnotations } from '../extraction/historyRecovery';
 import { corpus } from './corpus';
 import { library } from './library';
 import { canonical,ordered,type Graph } from './records';
@@ -36,16 +32,6 @@ export function combine(original:Graph,books:Graph):Graph {
     relations:[...original.relations,...books.relations],evidence:[...original.evidence,...books.evidence]});
 }
 
-export function append(graph:Graph,added:Awaited<ReturnType<typeof recoverEvidence>>) {
-  const records=[...added.values()];
-  const people=peopleRecords(records.filter(r=>r.evidence.assertion.predicate==='CHILD_OF'));
-  const attendance=historyRecords(records.filter(r=>ofBattle(r.evidence.assertion.predicate)));
-  const delta=combine({schema:1,projection:'people',target:'research',...people},
-    {schema:1,projection:'attendance',target:'research',...attendance});
-  if (delta.relations.length!==added.size) throw new Error('unsupported addition');
-  return combine(graph,delta);
-}
-
 export async function initialGraph() {
   checkGenerated();
   const {graph:prior,excluded,folders}=await validated(folders=>({
@@ -58,6 +44,5 @@ export async function initialGraph() {
 }
 
 export async function buildHistory(){
-  const {graph,folders}=await initialGraph();
-  return append(graph,await recoverEvidence(folders,readAnnotations()));
+  return (await initialGraph()).graph;
 }

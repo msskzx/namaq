@@ -1,6 +1,5 @@
 import {predicateMetadata} from '../../src/lib/glossary/generated';
 import {graphFact} from '../../shared/graphGlossary';
-import {researchReading,readAnnotations} from '../graph/extraction/historyRecovery';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
 import {loadModel} from '../../src/lib/model/load';
 import {joinName} from '../../src/lib/model/name';
@@ -10,14 +9,33 @@ import type {PersonTie} from '../../src/lib/model/buildDatabase';
 import type { Graph } from '../graph/assembly/records';
 import type { readerSelection } from '../graph/assembly/readerSelection';
 import {tarjamaOf, type Pages} from '../../src/lib/model/tarjama';
-import type {AppPerson,PersonFact} from '../../shared/tarajim';
+import {OTHER_WORKS,pageSources,type AppPerson,type PersonFact} from '../../shared/tarajim';
+import {citationStatements,judgmentScope} from '../../shared/citationStatements';
 import type {DatabaseSync} from 'node:sqlite';
 import {keyOf} from '../../src/lib/knowledge/evidence';
 
 const slug=(id:string):string=>JSON.parse(id)[1];
 
+export function biographyJudgments(record:Graph['evidence'][number]['evidence']){
+  function quotes(statement:typeof record.statements[number]){
+    return statement.quotes.flatMap(({volume,page,work,raw})=>{
+      if(work.slug!=='siyar-alam-al-nubala'&&!Object.hasOwn(OTHER_WORKS,work.slug))throw Error('Unknown judgment source '+work.slug);
+      const named=work.slug==='siyar-alam-al-nubala'?{}:{work:work.slug};
+      return pageSources([{volume,page,...named}],{text:raw});
+    });
+  }
+  return citationStatements(record).flatMap(({statement,scope,support})=>{
+    if(!scope)return [];
+    const targets=(support??[]).flatMap(quotes).map(source=>({...source,by:'موضع الحكم'}));
+    const verdict=quotes(statement).map(source=>({
+      ...source,...'workAuthor' in statement.report.origin&&{by:judgmentScope[scope].replace('المؤلف',source.author!)},
+    }));
+    return [...targets,...verdict];
+  });
+}
+
 export async function presentBiographies(graph:Graph,selection:ReturnType<typeof readerSelection>){
-  const {folders}=await researchReading(loadModel('.'),readAnnotations());
+  const folders=loadModel('.');
   const directory=new Map(selection.history.reader.directory.map(row=>[row.id,row]));
   const claims=new Map(graph.evidence.map(row=>[row.evidence.id,row.evidence]));
   const entries=new Map<string,{subject:string;entry:ProfileEntry}>();
@@ -35,7 +53,9 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       if(!quote)throw Error('missing span '+ref+' '+id);
       return quote.rendered;
     });
+    const judgments=record.judgments||record.reportJudgments?biographyJudgments(record):[];
     const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
+      ...judgments.length&&{judgments},
       text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),
       status:assertion.status,identification:owner.identification?.status??'PROPOSED',origins:[],
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},

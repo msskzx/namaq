@@ -1,3 +1,4 @@
+import { citationStatements, judgmentScope } from '../../../../shared/citationStatements';
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
@@ -30,10 +31,10 @@ export function hadith(book: string, number: number, text: string) {
 type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
 type Quote = { volume: number; page: string; raw: string; anchor: string; work: { slug: string } };
-type Statement = { quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
+type Statement = { statement: { id: string }; quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
 type Citation = { selector: { id: string }; raw: string };
 type HistorySource = {
-  evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[]; citations?: Citation[] };
+  evidence?: Parameters<typeof citationStatements<Statement>>[0] & { assertion: { status: string }; citations?: Citation[] };
   witness?: { id: string; payload: Printed & {
     story?: string; start: number; end: number; report?: string; quote?: string; passages?: { anchor: string; passage: string }[];
   } };
@@ -84,8 +85,9 @@ function quoted(statement: Statement, citations: Citation[]): AppCite[] {
 
 function citations(source: HistorySource, reports: Reports): AppCite[] {
   if (source.evidence) {
-    const { statements, judgments = [], citations: cited = [] } = source.evidence;
-    return [...statements, ...judgments].flatMap(each => quoted(each, cited));
+    const { citations: cited = [] } = source.evidence;
+    return citationStatements(source.evidence).flatMap(({ statement, scope }) =>
+      quoted(statement, cited).map(ref => scope && scope !== 'legacy' ? { ...ref, cite: ref.cite + '، ' + judgmentScope[scope] } : ref));
   }
   const p = source.witness?.payload;
   if (!p) return [];

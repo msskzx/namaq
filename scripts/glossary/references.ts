@@ -61,7 +61,10 @@ export function predicateSources(paths = [...['data/works','data/graph'].flatMap
         if (key === 'pins' && Object.keys(value).length) add('location.precision');
         if (key === 'name' || key === 'mentions') add('name.full');
       }
-      if (path.endsWith('/siyar-events.json') && key === 'type') add('event.type');
+      if (path.endsWith('/siyar-events.json')) {
+        if (key === 'type') add('event.type');
+        if (key === 'expedition') add('event.kind');
+      }
       return value;
     });
   }

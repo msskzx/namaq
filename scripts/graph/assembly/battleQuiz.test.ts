@@ -1,3 +1,4 @@
+import { projectGraph } from './projection';
 import { expect,it } from 'vitest';
 import { yearsName } from '../../../shared/quiz/yearsName';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -14,7 +15,7 @@ it('uses selected years for both answers and alternatives and withdraws question
   const stories={target:'preview' as const,revisions:[],reader:{stories:[]}};
   const publications=graph.evidence.map(({evidence,hash})=>({id:'test-'+evidence.id,record:evidence.id,revision:hash}));
   function generate(rows:typeof publications){
-    const {reader}=historyPublication(graph,stories,{target:'preview',publications:rows});
+    const {reader}=historyPublication(projectGraph(graph),stories,{target:'preview',publications:rows});
     const years=new Set([...reader.battleYears.values()].map(y=>yearsName([y.year])));
     const questions=battleQuiz(reader).filter(q=>q.key.startsWith('SIRA:year:'));
     expect(questions.length).toBeGreaterThan(0);

@@ -1,3 +1,4 @@
+import { eventKinds } from '../../../src/lib/model/types';
 import { z } from 'zod';
 import { readFileSync } from 'node:fs';
 import { eventPassages } from './entry';
@@ -8,6 +9,7 @@ const text=z.string().trim().min(1);
 export const references=z.array(z.object({anchor:text.regex(/^\d+\/\d+-p\d+$/),hash:text})).min(1);
 const reading=z.object({
   slug:text.regex(/^[a-z0-9-]+$/),name:text,basis:text,type:text.optional(),
+  expedition:z.enum(Object.keys(eventKinds)).optional(),
   passages:references,
 }).strict();
 
@@ -24,10 +26,10 @@ export function verifiedPassages(passages:z.infer<typeof references>){
 }
 
 function resolve(selection:z.infer<typeof reading>){
-  const {slug,name,basis,type,passages}=selection;
+  const {slug,name,basis,type,expedition,passages}=selection;
   const event=keyOf('EVENT',slug);
   const {source,paragraphs}=verifiedPassages(passages);
-  return {id:keyOf('EVENT_READING',event,...paragraphs.map(p=>p.anchor)),event,source,name,basis,paragraphs,...type?{type}:{}};
+  return {id:keyOf('EVENT_READING',event,...paragraphs.map(p=>p.anchor)),event,source,name,basis,paragraphs,...type?{type}:{},...expedition?{expedition}:{}};
 }
 
 export type EventReading=ReturnType<typeof resolve>;

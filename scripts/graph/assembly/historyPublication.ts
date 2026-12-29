@@ -4,7 +4,6 @@ import { quizPassages } from './quizPassages';
 import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
-import { isPlaceTie } from '../../../src/lib/model/types';
 import { canonical,digest,type Graph } from './records';
 
 
@@ -54,13 +53,13 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const passages=quizPassages(policy);
   const people=new Map(graph.entities.filter(e=>e.kind==='PERSON').flatMap(e=>{
     const facts=e.facts.filter(f=>f.evidence.every(id=>claims.has(id)||names.has(id)));
-    const usable=(predicate:string)=>facts.some(f=>f.predicate===predicate&&f.evidence.every(id=>
+    const usable=(predicate:string,role?:string)=>facts.some(f=>f.predicate===predicate&&f.role===role&&f.evidence.every(id=>
       claims.get(id)?.evidence.assertion.status!=='DISPUTED'));
-    const full=usable('name.full');
-    const attributedOnly=!full&&!usable('name.kunya');
-    if(!facts.some(f=>f.predicate==='name.full'||f.predicate==='name.kunya'))return [];
-    const sex=new Set(facts.filter(f=>f.predicate==='sex').map(f=>f.value));
-    const accounts=facts.filter(f=>f.predicate==='name.full').flatMap(f=>f.evidence.flatMap(ref=>{
+    const full=usable('NAME','full');
+    const attributedOnly=!full&&!usable('KUNYA');
+    if(!facts.some(f=>f.predicate==='NAME'&&f.role==='full'||f.predicate==='KUNYA'))return [];
+    const sex=new Set(facts.filter(f=>f.predicate==='SEX').map(f=>f.value));
+    const accounts=facts.filter(f=>f.predicate==='NAME'&&f.role==='full').flatMap(f=>f.evidence.flatMap(ref=>{
       const account=biographyEvidence(e.id,claims.get(ref)?.evidence);
       return account?[{...account,value:f.value}]:[];
     })).sort((a,b)=>{
@@ -77,7 +76,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     }
     const entry=accounts.find(a=>a.own);
     const name=identities.get(JSON.parse(e.id)[1])?.name.replace(/[ً-ْٰـ]/g,'');
-    const profile=entry&&name&&usable('sex')&&sex.size===1?
+    const profile=entry&&name&&usable('SEX')&&sex.size===1?
       {name,unit:entry.unit,number:entry.number,accounts}:undefined;
     for(const f of facts)for(const id of f.evidence)attached.add(id);
     const address=passages.selected.get(e.id);
@@ -93,13 +92,13 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const incoming=Map.groupBy(links,r=>r.to);
   const events=new Map(graph.events?.map(e=>[e.event,e]));
   const places=new Map(graph.entities.flatMap(e=>{
-    if(e.kind!=='PLACE'||!e.facts.some(f=>f.predicate==='name.full')||
+    if(e.kind!=='PLACE'||!e.facts.some(f=>f.predicate==='NAME'&&f.role==='full')||
       e.facts.some(f=>f.evidence.some(ref=>!names.has(ref))))return [];
     for(const fact of e.facts)for(const id of fact.evidence)attached.add(id);
     return [[e.id,e] as const];
   }));
   const battlePlaces=graph.relations.flatMap(r=>{
-    if(r.kind!=='event.place'||r.qualifiers.length||!r.evidence.every(ref=>{
+    if(r.kind!=='HAPPENED_AT'||r.qualifiers.length||!r.evidence.every(ref=>{
       const claim=claims.get(ref)?.evidence;
       return claim&&claim.assertion.status!=='DISPUTED'&&!claim.judgments?.length;
     }))return [];
@@ -108,7 +107,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     for(const ref of r.evidence)attached.add(ref);
     return [{event:r.from,place:r.to,edge:r.id,refs:r.evidence,facts}];
   });
-  const placeTies=graph.relations.filter(r=>isPlaceTie(r.kind)&&(people.has(r.from)||places.has(r.from))&&places.has(r.to)&&
+  const placeTies=graph.relations.filter(r=>(people.has(r.from)||places.has(r.from))&&places.has(r.to)&&
     r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
   for(const r of placeTies)for(const id of r.evidence)attached.add(id);
   const yearAccounts=new Map<string,NonNullable<Graph['events']>[number]['years']>();
@@ -145,7 +144,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   return {target:policy.target,held,passageRevisions:passages.revisions,revisions:candidates.map(c=>({record:c.id,revision:c.hash})),excluded:placements.excluded,
     reader:{passages:passages.selected,people,places,directory,timeline,yearAccounts,battleYears,battlePlaces,placeTies,source,
       properties(id:string){
-        return (people.get(id)?.facts??[]).flatMap(f=>f.evidence.map(ref=>({id:f.id,predicate:f.predicate,value:f.value,ref})));
+        return (people.get(id)?.facts??[]).flatMap(f=>f.evidence.map(ref=>({id:f.id,predicate:f.predicate,role:f.role,value:f.value,ref})));
       },
       links(id:string){
         return [...outgoing.get(id)??[],...incoming.get(id)??[]].flatMap(r=>r.evidence.map(ref=>({

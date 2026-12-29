@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { readGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
 import { loadRegistry,registry,sourceValues,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
@@ -54,6 +56,21 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
   return {display,extraction,meaning,controlled,revisions,removed,reading:[...reading].sort(),impact};
 }
 
+type GraphSections = Record<string, Record<string, unknown>>;
+
+export function graphChanges(before: GraphSections, after: GraphSections) {
+  const keys = (a: object, b: object) => [...new Set([...Object.keys(a),...Object.keys(b)])].sort();
+  return keys(before,after).flatMap(section => {
+    const previous = before[section] ?? {};
+    const current = after[section] ?? {};
+    return keys(previous,current).flatMap(id => {
+      const from = Object.hasOwn(previous,id) ? previous[id] : null;
+      const to = Object.hasOwn(current,id) ? current[id] : null;
+      return isDeepStrictEqual(from,to) ? [] : [{section,id,before:from,after:to}];
+    });
+  });
+}
+
 export function compareRegistry(ref:string) {
   if (!/^[a-zA-Z0-9_.~^/-]+$/.test(ref) || ref.startsWith('-')) throw new Error('expected --base=<revision>');
   const git = (...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim();
@@ -65,7 +82,8 @@ export function compareRegistry(ref:string) {
   const graph = 'data/glossary/graph.json';
   const before = registry(paths.filter(p=>p!==terms && p!==graph).flatMap(read));
   const dictionary = terms ? read(terms) : {};
-  const previous = paths.includes(graph) ? sourceValues(before.filter(d=>!Object.hasOwn(dictionary,d.id)),dictionary,()=>read(graph)) : dictionary;
+  const oldGraph = paths.includes(graph) ? read(graph) : undefined;
+  const previous = oldGraph ? sourceValues(before.filter(d=>!Object.hasOwn(dictionary,d.id)),dictionary,()=>oldGraph) : dictionary;
   const {entries,values} = loadRegistry();
-  return diff(before,entries,previous,values,predicateSources());
+  return {...diff(before,entries,previous,values,predicateSources()), graph:graphChanges(oldGraph ?? {},readGraphGlossary())};
 }

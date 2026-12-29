@@ -116,6 +116,15 @@
       "layer": "MAIN",
       "exact": "يَوْمَ أُحُدٍ شَهِيْداً",
       "prefix": "مَعَكَ "
+    },
+    {
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "318",
+      "layer": "MAIN",
+      "id": "sp_recovered_basis",
+      "exact": "عَمْرِو بنِ أَبِي زُهَيْرٍ",
+      "prefix": "الرَّبِيْعِ بنِ"
     }
   ],
   "reports": [
@@ -214,6 +223,13 @@
       "exact": "أُحُدٍ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_recovered",
+      "parent": "sp_sr1",
+      "exact": "عَمْرِو",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -273,6 +289,18 @@
         {
           "span": "sp_sr_day_uhud",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_recovered",
+      "mention": "m_recovered",
+      "agent": "amr-ibn-abi-zuhayr",
+      "basis": [
+        {
+          "span": "sp_recovered_basis",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -372,6 +400,20 @@
         "st_sr_uhud"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_recovered",
+      "subject": "m_sr_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_recovered"
+      },
+      "restsOn": [
+        "st_sr_name"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "12a5590d2b59a3873d561f4828316af8867ba33f93326b1b02b49eda811cdddd"
     }
   ]
 }

@@ -29,7 +29,7 @@ import { battleAssertions,rosterLinks,id,triple,verifyMain,relationKind,statedPl
 import { canonical,digest,openPackage,type Graph } from '../assembly/package';
 import { holds,roleIndex } from '../extraction/eventRoles';
 import { storyReferences } from '../extraction/catalogStories';
-import { initialGraph,append } from '../assembly/core';
+import { initialGraph } from '../assembly/core';
 import { enrich } from '../assembly/build';
 import { decisions as reviewDecisions,readAnnotations,recoverEvidence } from '../extraction/historyRecovery';
 import { reconciliation } from './reconcile';
@@ -701,7 +701,7 @@ async function run() {
   const {graph,folders,excluded,held}=await initialGraph();
   const added=await recoverEvidence(folders,readAnnotations());
   const review=reviewDecisions(await reconciliation(graph,folders),graph,added);
-  const base=comparisonBuild(append(graph,added));
+  const base=comparisonBuild(graph);
   const subset=comparisonBuild(enrich(base.graph,false));
   const {report:reuse}=await compareBuild('reuse',main,base,subset,review);
   const {report:pages,sources,decisions}=await compareBuild('pages',main,base,selected,review);

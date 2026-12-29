@@ -1,4 +1,3 @@
-import { publicationInput } from '../assembly/researchReadings';
 import { strictEqual } from 'node:assert';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { closureOf, unitLookup } from '../../../src/lib/model/review';
@@ -9,11 +8,9 @@ import { siraQuestions } from '../../../shared/quiz/sira';
 import { search } from '../../../shared/search/search';
 import { checksum } from '../../app/checks';
 import { enrich } from '../assembly/build';
-import { append } from '../assembly/core';
 import { assemble } from '../assembly/integrated';
-import { previewDecisions, previewSubset, readerSelection } from '../assembly/readerSelection';
+import { selectPreview } from '../assembly/readerSelection';
 import { canonical, ordered } from '../assembly/records';
-import { readAnnotations, recoverEvidence } from '../extraction/historyRecovery';
 import { classifications } from '../extraction/vocabulary';
 import { baseline, phonePath } from '../lock';
 import { nodeGraphDb } from '../nodeGraphDb';
@@ -22,12 +19,10 @@ import { openContent, phoneDb } from '../openContent';
 async function snapshot() {
   const lock = baseline();
   const initial = await assemble();
-  const recovered = await recoverEvidence(initial.folders, readAnnotations());
-  const research = ordered(enrich(append(initial.graph, recovered), true));
+  const research = ordered(enrich(initial.graph, true));
   strictEqual(checksum(research), lock.graph);
-  const graph = publicationInput(research);
-  const selection = readerSelection(graph, previewDecisions(graph));
-  strictEqual(checksum(previewSubset(graph, selection)), lock.phone.selection);
+  const { source: graph, selection, subset } = selectPreview(research);
+  strictEqual(checksum(subset), lock.phone.selection);
   const { history, stories, references, roster, links } = selection;
   const lookup = unitLookup(initial.folders);
   const review = {

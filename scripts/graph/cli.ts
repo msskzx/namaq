@@ -27,7 +27,8 @@ export async function run(command:string,args:string[]) {
       return (await import('../glossary/diff')).compareRegistry(v.base);
     }
     if (v.generate) return (await import('../glossary/generate')).generateGlossary();
-    return (await import('../../src/lib/glossary/registry')).loadRegistry();
+    const {readGraphGlossary} = await import('../glossary/graphGlossary');
+    return {...(await import('../../src/lib/glossary/registry')).loadRegistry(), graph:readGraphGlossary()};
   }
   if (command==='validate') {
     const only = first==='--only'?rest[0]:first?.startsWith('--only=')?first.slice(7):undefined;

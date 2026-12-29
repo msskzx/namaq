@@ -97,7 +97,7 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
     if (matches.length > 1) throw Error('Ambiguous map pin ' + event);
     const pin = matches[0]?.place ?? (battle?.place ? keyOf('PLACE', battle.place.value) : null);
     const engagement = battle?.fields?.engagement;
-    const grouping = engagement && !facts.some(f => f.predicate === 'event.kind')
+    const grouping = engagement && !facts.some(f => f.predicate === 'TYPE' && f.role === 'expedition')
       ? { value: engagement.value, sources: authoredSources(engagement.claims) } : undefined;
     const heading = reader.passages.get(event);
     const date = item.fields?.hijriYear;

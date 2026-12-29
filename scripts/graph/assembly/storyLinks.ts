@@ -1,3 +1,4 @@
+import { projectRelation } from './projection';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { CatalogTurn } from '../../../src/lib/catalog/types';
@@ -85,7 +86,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
       const [last,end]=v.to.split(':').map(Number);
       if(last!==surah||end<start||end-start>=entities.size)throw Error('invalid verse range');
       const person=v.about&&keyOf('PERSON',v.about);
-      const kind=v.kind==='RECITED'?'RECITED_IN':'REVEALED_ABOUT_EVENT';
+      const kind=v.kind==='RECITED'?'RECITED_IN':'REVEALED_ABOUT';
       const edges:Edge[]=[];
       const dependencies=person?[person]:[];
       const support=bySupport.get(witness)??[];
@@ -96,9 +97,11 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
         for(const {ref,edge} of byTriple.get(keyOf(kind,from,to))??[]){
           const w=byId.get(ref);
           const p=w?.payload;
-          if(w&&p&&'predicate' in p&&'report' in p&&p.predicate===kind&&p.report===source.report&&
+          if(w&&p&&'predicate' in p&&'report' in p&&p.report===source.report&&
             p.event===source.event&&p.route===reading.route&&p.sourceHash===reading.sourceHash&&
-            p.from===from&&p.to===to&&digest(canonical(p))===w.hash){
+            digest(canonical(p))===w.hash){
+            const link=projectRelation({kind:p.predicate,from:p.from,to:p.to});
+            if(link.kind!==kind||link.from!==from||link.to!==to)continue;
             additional.push(p);
             return edge;
           }
@@ -117,7 +120,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
         if(!event)return hold(id,'incomplete verse range');
         edges.push(event);
         if(person){
-          const about=existing('REVEALED_ABOUT',person,verse);
+          const about=existing('REVEALED_ABOUT',verse,person);
           if(!about)return hold(id,'missing verse subject');
           edges.push(about);
         }

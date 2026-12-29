@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { resolvePassages, type PassageRow } from '../../../mobile/src/lib/graph/passages';
-import { append } from './core';
 import { writers } from '../writers';
 import { assemble } from './integrated';
 import { baseline,control,checkReplay,inventory } from './recovery';
@@ -71,7 +70,7 @@ export async function recover(args:string[]) {
   const input='data/graph/route-identifications.json';
   const inputs:RouteInput[]=existsSync(input)?JSON.parse(readFileSync(input,'utf8')):[];
   const chains=isnad(inputs);
-  const history=append(graph,added);
+  const history=graph;
   const audit=canonical({control,findings,annotationHash,rows,routes,routeInputHash:digest(canonical(inputs))});
   const root='.cache/graph/research/recovered';
   const reviewHash=digest(audit);

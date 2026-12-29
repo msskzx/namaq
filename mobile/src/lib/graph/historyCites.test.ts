@@ -1,0 +1,79 @@
+import { expect, it } from 'vitest';
+import { historyCites } from './historyCites';
+import { mapPassages, resolvePassages } from './passages';
+
+const statement = (id: string, raw: string) => ({
+  statement: { id }, quotes: [{ raw, volume: 1, page: '2', work: { slug: 'siyar-alam-al-nubala' } }],
+});
+const first = statement('first', 'الخبر الأول');
+const other = statement('other', 'خبر مستقل');
+const withheld = statement('held', 'خبر متروك');
+const verdict = statement('verdict', 'وهذا صحيح');
+const weak = statement('weak', 'وهذا لا شيء');
+const legacy = statement('legacy', 'وفيه نظر');
+type Scope = { kind: 'attribution'; mention: string } | { kind: 'statements'; ids: string[] } | { kind: 'report' };
+const claim = {
+  id: 'claim', assertion: { status: 'DISPUTED' }, subject: { quote: first.quotes[0], basis: [] },
+  citations: [], statements: [first, other], withheldStatements: [withheld], judgments: [verdict, weak, legacy],
+  reportJudgments: [
+    { report: 'a', effect: 'AFFIRM', target: { kind: 'statements', ids: ['first'] } as Scope, matched: ['first'], verdict, affected: [first] },
+    { report: 'c', effect: 'WEAK', target: { kind: 'attribution', mention: 'speaker' } as Scope, matched: ['held'], verdict: weak, affected: [withheld] },
+  ],
+};
+
+function stored(input = claim) {
+  const rows: { id: number; record: string }[] = [];
+  const evidence = mapPassages(input, quote => {
+    const id = rows.length + 1;
+    rows.push({ id, record: JSON.stringify(quote) });
+    return id;
+  });
+  return { rows, evidence };
+}
+
+it('stores verdicts and affected and withheld passages as recoverable references', () => {
+  const { rows, evidence } = stored();
+  expect(evidence.reportJudgments?.[0].verdict.quotes[0]).toBeTypeOf('number');
+  expect(evidence.reportJudgments?.[0].affected[0].quotes[0]).toBeTypeOf('number');
+  expect(evidence.withheldStatements?.[0].quotes[0]).toBeTypeOf('number');
+  expect(resolvePassages(rows)({ evidence })).toEqual({ evidence: claim });
+});
+
+function read(input = claim) {
+  const { rows, evidence } = stored(input);
+  return historyCites({
+    async getAllAsync<T>(sql: string, ids: string) {
+      return (sql.includes('source_record') ? [{ id: claim.id, record: JSON.stringify({ evidence }) }]
+        : rows.filter(row => JSON.parse(ids).includes(row.id))) as T[];
+    },
+    async getFirstAsync() { return null; },
+  }, new Set([claim.id]), new Map());
+}
+
+it('cites judgments beside their own surviving support once and preserves independent legacy judgments', async () => {
+  const sources = await read();
+  expect(sources.refs([claim.id])[1].cite).toContain('حكم المؤلف على هذا الجزء من الرواية');
+  expect(sources.refs([claim.id]).map(ref => ref.text)).toEqual(['الخبر الأول', 'وهذا صحيح', 'خبر مستقل', 'وفيه نظر']);
+  expect(sources.disputed(claim.id)).toBe(true);
+});
+
+it('keeps a report judgment visible without a legacy copy and refuses challenged support', async () => {
+  const input = structuredClone(claim);
+  input.judgments = [];
+  input.reportJudgments[0].target = { kind: 'report' };
+  const sources = await read(input);
+  expect(sources.refs([input.id])[1].cite).toContain('حكم المؤلف على الرواية');
+  input.statements.push(withheld);
+  await expect(read(input)).rejects.toThrow('Challenged support');
+});
+
+it('preserves each scope when one verdict covers different reports and drops only repeated scopes', async () => {
+  const input = structuredClone(claim);
+  const whole = { report: 'a', target: { kind: 'report' } as const, effect: 'AFFIRM', matched: ['first'], verdict, affected: [first] };
+  const attribution = { ...whole, report: 'b', target: { kind: 'attribution', mention: 'speaker' } as const, matched: ['other'], affected: [other] };
+  input.reportJudgments = [whole, whole, attribution];
+  const sources = await read(input);
+  expect(sources.refs([input.id]).filter(ref => ref.text === 'وهذا صحيح').map(ref => ref.cite)).toEqual([
+    expect.stringContaining('حكم المؤلف على الرواية'), expect.stringContaining('حكم المؤلف على نسبة القول'),
+  ]);
+});

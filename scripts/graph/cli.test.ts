@@ -32,3 +32,8 @@ it('keeps report destinations away from the verified baseline',async()=>{
 it('rejects a candidate path before any artifact writer runs',async()=>{
   await expect(run('build',['--artifact=quran:ayah-quizzes','--candidates','data/graph.lock.json'])).rejects.toThrow(/artifact arguments/);
 });
+
+it('shows the graph definitions alongside the source vocabulary',async()=>{
+  const {readGraphGlossary}=await import('../glossary/graphGlossary');
+  expect(await run('glossary',[])).toMatchObject({graph:readGraphGlossary(),entries:expect.any(Array)});
+});

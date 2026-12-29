@@ -1,4 +1,3 @@
-import { publicationInput } from '../graph/assembly/researchReadings';
 import { execFileSync } from 'node:child_process';
 import { checksum, graphTables, graphState, poolChecksums, type PhoneChecks } from './checks';
 import {writePools} from './pools';
@@ -19,7 +18,7 @@ import {buildHistory} from '../graph/assembly/core';
 import {ordered} from '../graph/assembly/records';
 import {jsonWriter} from '../graph/writers/json';
 import {sqliteWriter} from '../graph/writers/sqlite';
-import {previewSubset,readerSelection,previewDecisions} from '../graph/assembly/readerSelection';
+import {selectPreview} from '../graph/assembly/readerSelection';
 
 async function inputGraph(snapshot?:string){
   if(snapshot)return openPackage('.cache/graph/research/pages',jsonWriter,'research',snapshot==='current'?undefined:snapshot);
@@ -30,9 +29,7 @@ async function inputGraph(snapshot?:string){
 
 export async function buildPhone(snapshot?:string, finish?:(file:string,graph:string,selection:string)=>string|undefined){
   const {graph:research,build}=await inputGraph(snapshot);
-  const graph=publicationInput(research);
-  const selection=readerSelection(graph,previewDecisions(graph));
-  const subset=previewSubset(graph,selection);
+  const {source:graph,selection,subset}=selectPreview(research);
   const {entities,relations,evidence,...header}=subset;
   equal(entities.map(e=>e.id),graph.entities.map(e=>e.id));
   equal(relations.map(e=>e.id),graph.relations.map(e=>e.id));

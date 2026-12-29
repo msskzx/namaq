@@ -761,6 +761,21 @@
         "st_mh_death"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_mh_harith_father",
+      "predicate": "CHILD_OF",
+      "subject": "m_mh_harith",
+      "value": {
+        "object": "m_mh_father"
+      },
+      "restsOn": [
+        "st_mh_name",
+        "st_mh_habasha"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "63a39d78a644a9b58aca640030c6ab854167ec0f62e3ab150e266153634f1fb1"
     }
   ]
 }

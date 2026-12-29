@@ -43,7 +43,7 @@ export function virtuePublication(history:ReturnType<typeof historyPublication>,
     return [];
   }
   const candidates=history.reader.directory.flatMap(({id:person})=>history.reader.properties(person).flatMap(f=>{
-    if(f.predicate!=='virtue'||typeof f.value!=='string')return [];
+    if(f.predicate!=='VIRTUE'||typeof f.value!=='string')return [];
     const e=history.reader.source(f.ref).evidence;
     if(!e||e.subject.key!==person||e.assertion.predicate!=='virtue'||!('spans' in e.assertion.value))throw Error('invalid virtue '+f.ref);
     const key=e.unit.id+'#'+e.assertion.id;

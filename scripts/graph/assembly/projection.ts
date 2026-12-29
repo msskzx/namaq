@@ -17,7 +17,12 @@ function projectEntity(entity: Entity): Entity {
   return { ...entity, kind, facts };
 }
 
-function projectRelation(edge: Relation): Relation {
+export function hasFormat(entity: Entity, format: string) {
+  return entity.kind === 'REPORT' && entity.facts.some(f =>
+    f.predicate === 'TYPE' && f.role === 'format' && f.value === format);
+}
+
+export function projectRelation<T extends Pick<Relation, 'kind' | 'from' | 'to'>>(edge: T) {
   const { relationSources } = graphGlossary;
   if (!Object.hasOwn(relationSources, edge.kind)) return edge;
   const mapping = relationSources[edge.kind as keyof typeof relationSources];

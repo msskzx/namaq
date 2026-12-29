@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { storyMatch } from '../../../shared/stories/storyMatch';
 import { bookPublication } from './bookPublication';
 import { holdsTerms } from '../../../shared/quran/searchAll';
@@ -33,7 +34,7 @@ export function storyPublication(graph:Graph,policy:Policy){
     const endpoint=entities.get(p.report);
     const book=verified(keyOf('canonical',p.report));
     const edge=edges.get(keyOf(event,p.report));
-    if(!book||endpoint?.kind!=='HADITH'||!endpoint.attestations.includes(book.id)||!edge?.evidence.length||edge.qualifiers.length)return;
+    if(!book||!endpoint||!hasFormat(endpoint,'HADITH')||!endpoint.attestations.includes(book.id)||!edge?.evidence.length||edge.qualifiers.length)return;
     const source=book.payload;
     if(!('hadith' in source)||source.id!==p.report||source.source.hash!==p.sourceHash||
       source.hadith.routes[p.route]?.text.slice(p.start,p.end)!==p.quote)return;

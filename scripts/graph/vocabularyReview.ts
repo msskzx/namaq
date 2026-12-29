@@ -88,7 +88,7 @@ export function checkReplay(before:Graph,after:Graph,approved:Group[]){
   }
   for(const {predicate,value,uses} of approved)for(const {entity,ref} of uses){
     const found=nodes.get(entity)?.facts.some(f=>
-      (f.predicate===predicate||(predicate==='event.type'&&f.predicate==='event.kind'))&&
+      f.predicate===predicate&&
       valueKey(predicate,String(f.value))===valueKey(predicate,value)&&f.evidence.includes(ref));
     if(!found)throw Error('Missing approved reading '+entity+' '+value+' '+ref);
   }

@@ -1,3 +1,4 @@
+import { eventKinds } from '../../../src/lib/model/types';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -10,7 +11,7 @@ export function vocabulary(){
   return loadRegistry().values;
 }
 
-const selection=z.object({event:z.string().min(1),report:z.array(z.string()).min(2),predicate:z.string(),value:term,quote:z.string().trim().min(1)}).strict();
+const selection=z.object({event:z.string().min(1),report:z.array(z.string()).min(2),predicate:z.enum(['event.type','event.kind']),value:term,quote:z.string().trim().min(1)}).strict();
 export type Use={entity:string;name:string;citation:string;quote:string;ref:string};
 export type Group={predicate:string;value:string;uses:Use[]};
 
@@ -37,24 +38,28 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
   const facts=new Map<string,{entity:string;fact:Fact}>();
   function classifyEvent(predicate:string,raw:string,use:Use){
     const {entity,ref}=use;
-    const value=resolve(predicate,raw,use);
+    const expedition=predicate==='event.kind';
+    if(expedition&&!Object.hasOwn(eventKinds,raw))throw Error('Unknown expedition '+raw);
+    const value=expedition?raw:resolve(predicate,raw,use);
     if(!value)return;
-    const kind=entities.get(entity)?.facts.find(f=>f.predicate==='event.kind' && f.value===value);
-    if(kind && predicate==='event.type'){
+    const id=keyOf('classification',entity,predicate,value);
+    const kind=expedition&&entities.get(entity)?.facts.find(f=>f.id!==id&&f.predicate===predicate&&f.value===value);
+    if(kind){
       const fact=facts.get(kind.id)?.fact??{...kind,evidence:[kind.evidence[0]] as Fact['evidence']};
       if(!fact.evidence.includes(ref))fact.evidence=[...fact.evidence,ref];
       facts.set(kind.id,{entity,fact});
       return;
     }
-    const id=keyOf('classification',entity,predicate,value);
     const prior=facts.get(id);
     if(!prior)facts.set(id,{entity,fact:{id,predicate,value,evidence:[ref]}});
     else if(!prior.fact.evidence.includes(ref))prior.fact.evidence=[...prior.fact.evidence,ref];
   }
   for(const {id:ref,payload:p} of graph.witnesses??[]){
-    if('paragraphs' in p&&p.type){
+    if('paragraphs' in p&&(p.type||p.expedition)){
       const citation='Siyar '+p.paragraphs.map(r=>r.anchor).join(', ');
-      classifyEvent('event.type',p.type,{entity:p.event,name:p.name,citation,quote:p.paragraphs.map(r=>r.passage).join('\n'),ref});
+      const use={entity:p.event,name:p.name,citation,quote:p.paragraphs.map(r=>r.passage).join('\n'),ref};
+      if(p.type)classifyEvent('event.type',p.type,use);
+      if(p.expedition)classifyEvent('event.kind',p.expedition,use);
     }
     if('origin' in p&&p.origin==='catalog')stories.set(p.id,{ref,name:p.name,quote:p.quote});
     if('place' in p&&p.classification){

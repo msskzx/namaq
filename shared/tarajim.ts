@@ -7,6 +7,7 @@ export interface PageRef {
   volume: number;
   page: string;
   work?: string;
+  judgments?: QuizSource[];
 }
 
 export const OTHER_WORKS: Record<string, { book: string; author: string; source: string }> = {
@@ -236,10 +237,11 @@ export function pageSources(refs: PageRef[], quote?: { text: string; by?: string
     if (!entry.pages.includes(at)) entry.pages.push(at);
     books.set(book, entry);
   }
-  return [...books].map(([book, { author, pages, url, edition }]) => ({
+  const sources: QuizSource[] = [...books].map(([book, { author, pages, url, edition }]) => ({
     book, author, at: pages.join('، '), ...(url && { url }), ...(edition && { edition }),
     ...(quote?.text && { quote: quote.text }), ...(quote?.by && { by: quote.by }),
   }));
+  return sources.concat(refs.flatMap(ref => ref.judgments ?? []));
 }
 
 export function pageLabel(refs: PageRef[]) {

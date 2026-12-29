@@ -59,14 +59,19 @@ it('keeps the same proposed label separate across controlled properties',()=>{
   expect([...pending.values()].map(g=>g.predicate)).toEqual(['place.type',predicate]);
 });
 
-it('retains the source of a matching expedition classification on the narrower event kind',()=>{
+it('keeps action evidence separate when the expedition has the same value',()=>{
   const event=graph.entities[0];
   const kind={id:'kind',predicate:'event.kind',value:'GHAZWAH',evidence:['assertion'] as const};
   const input={...graph,entities:[{...event,facts:[kind]}]};
   const terms={...values,[predicate]:['GHAZWAH','MARRIAGE']};
-  const {facts}=classifications(input,terms,[{...rows[0],value:'GHAZWAH'},rows[0]]);
+  const action={...rows[0],value:'GHAZWAH'};
+  const expedition={...action,predicate:'event.kind'};
+  const {facts}=classifications(input,terms,[action,expedition]);
   expect(facts.get(kind.id)?.fact.evidence).toEqual(['assertion',witnesses[0].id]);
-  expect([...facts.values()].map(r=>r.fact.predicate)).toEqual(['event.kind','event.type']);
+  expect([...facts.values()].map(r=>r.fact)).toContainEqual(expect.objectContaining({
+    predicate:'event.type',value:action.value,evidence:[witnesses[0].id],
+  }));
+  expect(()=>classifications(input,terms,[{...expedition,value:'MARRIAGE'}])).toThrow(/Unknown expedition/);
 });
 
 it('rejects unknown, non-classified and duplicate controlled values before a reading',()=>{
@@ -143,6 +148,9 @@ it('checks every replayed citation and keeps the earlier evidence',()=>{
     node.facts.push({id:entity,predicate,value:group.value,evidence:[ref]});
   }
   checkReplay(before,after,[group]);
+  const wrongRole=structuredClone(after);
+  wrongRole.entities[1].facts[0].predicate='event.kind';
+  expect(()=>checkReplay(before,wrongRole,[group])).toThrow(/Missing approved reading/);
   const changed=structuredClone(after);
   changed.entities[1].facts[0].evidence=[witnesses[0].id];
   expect(()=>checkReplay(before,changed,[group])).toThrow(/Missing approved reading/);

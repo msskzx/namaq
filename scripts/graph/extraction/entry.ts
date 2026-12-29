@@ -25,7 +25,7 @@ export function instructions(entity:string,cues:string[],glossary=readingDefinit
     task:entity==='EVENT'?[
       'Read historical passages even when there is no structured report. Record an identified event with its stable slug, name, basis and ordered paragraph anchors and hashes. Include context across page breaks. Reuse a matching event ID.',
       'Record only what the source reports. Keep disputed details, relationships and authenticity judgments separate. An event can stand without a type.',
-      'Choose the principal action in the report. A battle, journey or pilgrimage mentioned as context may be a different event.',
+      'Use type (event.type) for the principal action. Use expedition (event.kind) for an explicit غزوة (GHAZWAH) or سرية (SARIYYAH) label. A battle, journey or pilgrimage mentioned as context may be a different event.',
       'For structured reports return event slug, report key parts, predicate, value and a unique verbatim quote from this report. Keep the quote attached to this event.',
       'Suggest new event types in UPPER_SNAKE_CASE. A type proposal cannot approve the underlying reading.',
     ]:entity==='PLACE'?[

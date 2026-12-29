@@ -8,10 +8,10 @@ import type { virtuePublication } from './virtuePublication';
 export function virtueQuiz(reader:ReturnType<typeof historyPublication>['reader'],selected:ReturnType<typeof virtuePublication>,random:Random){
   const people=reader.directory.map(({id,name,accounts})=>{
     const facts=reader.people.get(id)!.facts;
-    const sex=String(facts.find(f=>f.predicate==='sex')!.value);
-    const aliases=facts.filter(f=>f.predicate==='name.kunya'||f.predicate==='name.laqab').map(f=>String(f.value));
+    const sex=String(facts.find(f=>f.predicate==='SEX')!.value);
+    const aliases=facts.filter(f=>f.predicate==='KUNYA'||f.predicate==='LAQAB').map(f=>String(f.value));
     const parents=reader.links(id).filter(l=>l.kind==='CHILD_OF'&&l.direction==='outgoing'&&!l.attributedOnly);
-    const father=parents.find(l=>reader.people.get(l.other)?.facts.some(f=>f.predicate==='sex'&&f.value==='MALE'));
+    const father=parents.find(l=>reader.people.get(l.other)?.facts.some(f=>f.predicate==='SEX'&&f.value==='MALE'));
     const lineage=nasabOf(String(accounts.find(a=>a.own)!.value));
     const family=father?.other??lineage.slice(1,3).map(bareName).join('/');
     return {id,slug:String(JSON.parse(id)[1]),sex,name,aliases,family,father:lineage[1]};
@@ -20,7 +20,7 @@ export function virtueQuiz(reader:ReturnType<typeof historyPublication>['reader'
     const subject=people.find(p=>p.id===person);
     if(!subject||attributed||sahih.length)return [];
     const e=reader.source(ref).evidence!;
-    const text=String(reader.properties(person).find(f=>f.ref===ref&&f.predicate==='virtue')!.value).replace(/,/g,'،');
+    const text=String(reader.properties(person).find(f=>f.ref===ref&&f.predicate==='VIRTUE')!.value).replace(/,/g,'،');
     const refs=passages.map(span=>{
       const q=e.citations.find(c=>c.id===span)!;
       return {volume:q.volume,page:q.page};

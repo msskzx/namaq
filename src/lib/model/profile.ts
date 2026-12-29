@@ -1,4 +1,5 @@
 // docs/plans/data-model/plan.md, sections 2.7 and 2.14
+import type { QuizSource } from '@shared/quiz/sources';
 import { joinName } from './name';
 import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
@@ -14,6 +15,7 @@ export interface ProfileEntry {
   text: string;
   spanIds: string[];
   statementIds: string[];
+  judgments?: QuizSource[];
   parsed?: number;
   classified?: string;
   object?: string;

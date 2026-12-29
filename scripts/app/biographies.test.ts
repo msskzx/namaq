@@ -5,10 +5,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {it,expect} from 'vitest';
 import {readDirectory} from '../../mobile/src/lib/graph/people';
-import {keyOf} from '../../src/lib/knowledge/evidence';
+import {loadModel} from '../../src/lib/model/load';
+import {unitLookup} from '../../src/lib/model/review';
+import {keyOf,resolveEvidence} from '../../src/lib/knowledge/evidence';
 import {sqliteWriter} from '../graph/writers/sqlite';
-import {writeBiographies} from './biographies';
-import type {AppPerson} from '../../shared/tarajim';
+import {sourceEntries} from '../../shared/quiz/sources';
+import {biographyJudgments,presentBiographies,writeBiographies} from './biographies';
+import {factSources,type AppPerson} from '../../shared/tarajim';
 
 it('reads both sides of parenthood and the incoming revelation, rejecting detached displays',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'phone-people-'));
@@ -86,4 +89,49 @@ it('reads both sides of parenthood and the incoming revelation, rejecting detach
       await expect(read()).rejects.toThrow(/Incomplete biography/);
     }finally{db.close();}
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+it('keeps the author’s verdict and page separate from the speaker and the words of a biographical account',()=>{
+  const record=resolveEvidence({unit:'siyar-v4-76-bilal',assertion:'a_bl_li_dar',predicate:'LIVED_AT'},unitLookup(loadModel('.')));
+  const {volume,page,raw}=record.statements[0].quotes[0];
+  const judgments=biographyJudgments(record);
+  const fact={text:raw,by:['أبو الدرداء'],refs:[{volume,page,judgments}]};
+  const sources=factSources([fact],true);
+  expect(sources).toMatchObject([
+    {by:'قال أبو الدرداء:',quote:raw},
+    {by:'حكم الذهبي',quote:'إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ',at:'١/٣٥٨'},
+  ]);
+  expect(factSources([fact])).toContainEqual(sources[1]);
+});
+
+it('shows which of two printed accounts a judgment covers in the biography source sheet',async()=>{
+  const unit='siyar-v4-76-bilal';
+  const lookup=unitLookup(loadModel('.'));
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
+  const kunya=resolveEvidence({unit,assertion:'a_bl_k1',predicate:'name.kunya'},lookup);
+  const id=name.subject.key;
+  const selection={history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}} as Parameters<typeof presentBiographies>[1];
+  const author=name.statements[0];
+  const verdict={...author,statement:{...author.statement,id:'test-verdict',role:'AUTHOR_SYNTHESIS' as const},
+    quotes:[{...author.quotes[0],raw:'حكم للاختبار'}]};
+  const [first,second]=kunya.statements;
+  for(const target of [first,second]){
+    const matched=[target.statement.id];
+    kunya.reportJudgments=[{report:target.report.id,judgment:verdict.statement.id,effect:'AFFIRM',
+      target:{kind:'statements',ids:matched},matched,affected:[target],verdict,reach:'unresolved'}];
+    const [person]=await presentBiographies({
+      schema:1,projection:'people',target:'preview',relations:[],
+      evidence:[name,kunya].map(evidence=>({evidence,hash:'test'})),
+      entities:[{id,kind:'PERSON',attestations:[name.id],facts:[
+        {id:'name',predicate:'NAME',role:'full',value:name.statements[0].quotes[0].raw,evidence:[name.id]},
+        {id:'kunya',predicate:'KUNYA',value:kunya.statements[0].quotes[0].raw,evidence:[kunya.id]},
+      ]}],
+    },selection);
+    const quotes=sourceEntries(factSources(person.kunya,true)).flatMap(group=>group.quotes);
+    const at=quotes.findIndex(q=>q.text==='موضع الحكم');
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(quotes.slice(at+1,at+4)).toMatchObject([
+      {text:target.quotes[0].raw},{text:'حكم الذهبي على هذا الجزء من الرواية'},{text:'حكم للاختبار'},
+    ]);
+  }
 });

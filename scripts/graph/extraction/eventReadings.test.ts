@@ -12,7 +12,15 @@ it('attests historical events without inventing a report, participant or type',(
   expect(sourceGraph(graph,'sahih').entities).toEqual([]);
   expect(sourceGraph(graph,'siyar').entities).toEqual(graph.entities);
   const {facts}=classifications(graph,vocabulary(),[]);
-  const untyped=readings.filter(r=>!r.type);
+  const expeditions=readings.filter(r=>r.expedition);
+  expect(expeditions.length).toBeGreaterThan(0);
+  for(const row of expeditions){
+    const event=graph.entities.find(e=>e.id===JSON.stringify(['EVENT',row.slug]))!;
+    expect([...facts.values()].filter(f=>f.entity===event.id).map(f=>f.fact)).toContainEqual(
+      expect.objectContaining({predicate:'event.kind',value:row.expedition,evidence:event.attestations}),
+    );
+  }
+  const untyped=readings.filter(r=>!r.type&&!r.expedition);
   expect(untyped.length).toBeGreaterThan(0);
   for(const {slug} of untyped){
     const event=graph.entities.find(e=>e.id===JSON.stringify(['EVENT',slug]));

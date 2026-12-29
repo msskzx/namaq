@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import { canonical,digest,type Graph } from './records';
@@ -8,7 +9,7 @@ export function bookPublication(graph:Graph,policy:Policy){
   const records=(graph.witnesses??[]).flatMap(({id,hash,payload})=>{
     if(!('hadith' in payload||'address' in payload&&'variants' in payload))return [];
     const entity=entities.get(payload.id);
-    if(entity?.kind!==('hadith' in payload?'HADITH':'AYAH')||!entity.attestations.includes(id)||
+    if(!entity||('hadith' in payload?!hasFormat(entity,'HADITH'):entity.kind!=='AYAH')||!entity.attestations.includes(id)||
       id!==keyOf('canonical',payload.id)||digest(canonical(payload))!==hash)throw Error('invalid book witness '+id);
     return [{id,hash,payload}];
   });

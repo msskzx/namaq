@@ -6,7 +6,7 @@ export function namePools(reader:ReturnType<typeof historyPublication>['reader']
   const bearers=new Map<string,Set<string>>();
   const rows=reader.directory.map(({id,name})=>{
     const readings=reader.properties(id).flatMap(f=>{
-      if(f.predicate!=='name.kunya'&&f.predicate!=='name.laqab')return [];
+      if(f.predicate!=='KUNYA'&&f.predicate!=='LAQAB')return [];
       const e=reader.source(f.ref).evidence;
       if(!e||e.subject.key!==id||!('spans' in e.assertion.value))return [];
       const {predicate,status}=e.assertion;

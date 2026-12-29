@@ -38,6 +38,19 @@ function attendance(battles: PersonLink[], absentFrom: PersonLink[]) {
 /** The same page of the same book. */
 const sameRef = (a: PageRef, b: PageRef) => a.volume === b.volume && a.page === b.page && a.work === b.work;
 
+function mergeRefs(first: PageRef[], second: PageRef[]) {
+  const refs = [...first];
+  for (const ref of second) {
+    const at = refs.findIndex(other => sameRef(other, ref));
+    if (at < 0) refs.push(ref);
+    else if (ref.judgments && refs[at].judgments !== ref.judgments) {
+      refs[at] = { ...refs[at], judgments: [...refs[at].judgments ?? [], ...ref.judgments] };
+    }
+  }
+  return refs;
+}
+
+
 export const NAME_VOWELS_FILE = 'data/graph/decisions/nameVowels.json';
 export const NAME_VOWELS = (JSON.parse(readFileSync(NAME_VOWELS_FILE, 'utf8')) as { names: Record<string, { text: string; printed?: string; volume: number; page: string }[]> }).names;
 
@@ -178,7 +191,9 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
       const work = folderOf.get(entry.unit)!.work.slug;
       const named = work in OTHER_WORKS ? { work } : {};
       const pages = ids.map((id) => spans.get(`${id}@${entry.unit}`)).filter((span) => span !== undefined).map((span) => ({ volume: span.volume, page: span.page, ...named }));
-      return pages.filter((ref, index) => pages.findIndex((other) => sameRef(other, ref)) === index);
+      const refs = mergeRefs([], pages);
+      if (entry.judgments && refs.length) refs[0] = { ...refs[0], judgments: entry.judgments };
+      return refs;
     };
     const fact = (entry: ProfileEntry): PersonFact => ({
       ...sahihOf(entry),
@@ -294,7 +309,7 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
         merged.set(link.slug, seen ? {
           ...seen,
           text: link.text && !seen.text.includes(link.text) ? `${seen.text}» «${link.text}` : seen.text,
-          refs: [...seen.refs, ...link.refs.filter((ref) => !seen.refs.some((r) => sameRef(r, ref)))],
+          refs: mergeRefs(seen.refs, link.refs),
           by,
           ...((seen.disputed || link.disputed) && { disputed: true as const }),
           ...(kinOf(seen, link) && { kin: kinOf(seen, link) }),
@@ -317,7 +332,7 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      const merged: PersonTitle = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const merged: PersonTitle = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: mergeRefs(kept.refs, title.refs), by: [...new Set([...kept.by, ...title.by])] };
       const { disputed, ...settled } = merged;
       titles[seen] = disputed && title.disputed ? merged : settled;
     }

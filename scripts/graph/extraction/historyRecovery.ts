@@ -2,8 +2,7 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import work from '../../../data/graph/decisions/history-work.json';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
-import { modelReferences } from '../extraction/modelReferences';
-import { checkModel } from '../../../src/lib/model/check';
+import { verifyReadings } from '../../../src/lib/model/verification';
 import { UnitFileSchema,type WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
@@ -27,30 +26,32 @@ export async function recoverEvidence(original:WorkFolder[],rows:ReturnType<type
   return new Map([...added].filter(([, record]) => !evidenceHold(record.evidence)));
 }
 
-export async function researchReading(original:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
-  const folders=structuredClone(original);
+export async function researchReading(folders:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
   const lookup=unitLookup(folders);
-  const prior=unitLookup(original);
   const jobs=new Map(work.map(j=>[j.work,j]));
   const refs=rows.flatMap(row=>{
     const job=jobs.get(row.work);
-    if(!job||job.unit!==row.unit||!row.assertions.length||!prior(row.unit)||digest(canonical(row))!==job.reading||
-      digest(canonical(prior(row.unit)!.file))!==job.context) throw Error('stale reading '+row.unit);
-    const file=lookup(row.unit)!.file;
-    file.spans.push(...row.spans);
-    file.statements.push(...row.statements);
-    file.mentions.push(...row.mentions);
-    file.identifications.push(...row.identifications);
-    file.assertions.push(...row.assertions);
-    UnitFileSchema.parse(file);
+    const file=lookup(row.unit)?.file;
+    if(!job||job.unit!==row.unit||!row.assertions.length||!file||digest(canonical(row))!==job.reading)
+      throw Error('stale reading '+row.unit);
+    for(const key of ['spans','statements','mentions','identifications'] as const){
+      for(const record of row[key]){
+        const match=file[key].find(item=>item.id===record.id);
+        if(!match||canonical(match)!==canonical(record))throw Error('Changed archived support '+record.id);
+      }
+    }
     return row.assertions.map(a=>{
-      if(a.predicate!==job.predicate||a.status!=='PROPOSED'||a.verification!==undefined||a.checkedRevision!==undefined) throw Error('unexpected finding '+a.id);
+      const current=file.assertions.find(assertion=>assertion.id===a.id);
+      if(!current||current.predicate!==job.predicate||current.verification!=='CHECKED')
+        throw Error('Missing checked finding '+row.unit+'#'+a.id);
+      const reading={...current};
+      delete reading.verification;
+      delete reading.checkedRevision;
+      if(canonical(reading)!==canonical(a))throw Error('Changed archived finding '+a.id);
       return {unit:row.unit,assertion:a.id,predicate:a.predicate};
     });
   });
-  const {events,places}=modelReferences();
-  const issues=checkModel(folders,'.',events,places);
-  if(issues.length) throw Error(issues.join('\n'));
+  verifyReadings(folders,'.');
   const added=new Map(refs.map(ref=>{
     const evidence=resolveEvidence(ref,lookup);
     return [evidence.id,{evidence,hash:revision(evidence)}];

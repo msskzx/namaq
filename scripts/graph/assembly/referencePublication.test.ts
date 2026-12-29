@@ -1,3 +1,4 @@
+import { projectGraph } from './projection';
 import { expect,it } from 'vitest';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
 import { tafsir } from '../../../src/lib/knowledge/domains/tafsir';
@@ -20,7 +21,8 @@ it('holds commentary when a verse in its range loses review, even if the passage
   const publications=graph.witnesses!.map(w=>({id:'publish-'+w.id,record:w.id,revision:w.hash}));
   const reviews=publications.map(p=>({...p,id:'review-'+p.id,reviewer:'fixture',qualification:'fixture',date:'2026-12-22'}));
   function selected(policy:Policy){
-    return referencePublication(graph,bookPublication(graph,policy),policy).destinations;
+    const projected=projectGraph(graph);
+    return referencePublication(projected,bookPublication(projected,policy),policy).destinations;
   }
   expect(selected({target:'prod',publications,reviews}).has(passage.id)).toBe(true);
   const verse=graph.witnesses!.find(w=>'address' in w.payload)!;
