@@ -362,7 +362,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:86](../mobile/src/components/AyahPreviewSheet.tsx#L86) |
 | `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:100](../mobile/src/components/BalaghaSheet.tsx#L100) |
 | `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:157](../mobile/src/components/BalaghaSheet.tsx#L157) |
-| `CompareCard` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:311](../mobile/src/components/CompareCard.tsx#L311) |
+| `CompareCard` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:309](../mobile/src/components/CompareCard.tsx#L309) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:50](../mobile/src/components/MutashabihFace.tsx#L50) |
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:20](../mobile/src/components/PairPost.tsx#L20) |
@@ -382,7 +382,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `AyahMenu` | [components/AyahMenuHost.tsx:50](../mobile/src/components/AyahMenuHost.tsx#L50) |
 | `AyahMenuHost` |  | sheet `IndexSheet` | [components/AyahMenuHost.tsx:55](../mobile/src/components/AyahMenuHost.tsx#L55) |
 | `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:56](../mobile/src/components/AyahMenuHost.tsx#L56) |
-| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:317](../mobile/src/components/CompareCard.tsx#L317) |
+| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:315](../mobile/src/components/CompareCard.tsx#L315) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `ListenSheet` |  | sheet `AskSheet` | [components/ListenSheet.tsx:203](../mobile/src/components/ListenSheet.tsx#L203) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |

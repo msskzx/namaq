@@ -488,9 +488,9 @@ test.describe('a long story compare', () => {
     await expect.poll(async () => (await onScreen(page, stripe)).length).toBe(1);
     const [at] = await onScreen(page, stripe);
     await stripe.nth(at).click();
-    const lone = page.getByText(`${S(2)} ٣٠–٣٣`, { exact: true });
-    const shared = page.getByText(`${S(2)} ٣٤`, { exact: true });
-    const other = page.getByText(`${S(7)} ١١`, { exact: true });
+    const lone = page.getByRole('button', { name: `اطوِ ${S(2)} ٣٠–٣٣`, exact: true });
+    const shared = page.getByRole('button', { name: `اطوِ ${S(2)} ٣٤`, exact: true });
+    const other = page.getByRole('button', { name: `اطوِ ${S(7)} ١١`, exact: true });
     await expect(lone).toHaveCount(1);
     const box = async (of: typeof lone) => (await of.boundingBox())!;
     const middle = page.viewportSize()!.width / 2;
@@ -502,8 +502,10 @@ test.describe('a long story compare', () => {
     const stack = page.getByRole('button', { name: 'السورتان بعضهما تحت بعض' });
     const rows = await onScreen(page, stack);
     await stack.nth(rows[rows.length - 1]).click();
-    await expect(page.getByText(`في ${S(2)} وحدها ٣٠–٣٣`, { exact: true })).toHaveCount(1);
-    expect((await box(other)).y).toBeGreaterThan((await box(shared)).y + 20);
+    // Stacked, each surah's ayat sit under a strip that names them (owner, 2026-12-29), a lone part's saying so.
+    await expect(page.getByRole('heading', { name: `${S(2)} ٣٠–٣٣ · وحدها`, exact: true })).toHaveCount(1);
+    const strip = (surah: number, ayat: string) => page.getByRole('button', { name: `اقرأ ${S(surah)} ${ayat} في المصحف`, exact: true });
+    expect((await box(strip(7, '١١'))).y).toBeGreaterThan((await box(strip(2, '٣٤'))).y + 44);
   });
 });
 
