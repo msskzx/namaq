@@ -108,13 +108,22 @@ export function timeReadings(): Graph {
     entities: [...entities.values()], relations, witnesses, evidence: [] });
 }
 
+export function eventPairSource(graph: Graph, edge: Relation) {
+  const ref = edge.evidence[0];
+  const witness = graph.witnesses?.find(w => w.id === ref);
+  if (!witness?.payload.id || edge.evidence.length !== 1 || digest(canonical(witness.payload)) !== witness.hash ||
+      ref !== keyOf('canonical', witness.payload.id) || edge.id !== keyOf('edge', witness.payload.id, edge.from, edge.to) ||
+      ![edge.from, edge.to].every(id => graph.entities.some(e => e.id === id && e.kind === 'EVENT' && e.attestations.includes(ref))) ||
+      !('reading' in witness.payload) || !('event' in witness.payload)) return;
+  const { reading } = witness.payload;
+  if (reading && typeof reading === 'object' && 'kind' in reading && reading.kind === edge.kind) return witness.payload;
+}
+
 export function chronologyFor(graph: Graph, event: string) {
-  const sources = new Map(graph.witnesses?.map(w => [w.id, w]));
   return graph.relations.filter(r => r.kind === 'BEFORE' && (r.from === event || r.to === event)).map(edge => {
-    const witness = sources.get(edge.evidence[0]);
-    if (!witness?.payload.id || edge.evidence.length !== 1 || digest(canonical(witness.payload)) !== witness.hash ||
-        edge.id !== keyOf('edge', witness.payload.id, edge.from, edge.to)) throw Error('Mismatched chronology evidence');
-    return { edge, source: witness.payload, direction: edge.from === event ? 'قبل' : 'بعد',
+    const source = eventPairSource(graph, edge);
+    if (!source) throw Error('Mismatched chronology evidence');
+    return { edge, source, direction: edge.from === event ? 'قبل' : 'بعد',
       other: edge.from === event ? edge.to : edge.from };
   });
 }
