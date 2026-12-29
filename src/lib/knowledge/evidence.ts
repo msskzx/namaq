@@ -98,7 +98,7 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
     if (!statement.spans.length || report.unit !== unit) throw new Error('invalid statement '+path+' '+id);
     return { statement, report, quotes:statement.spans.map(quote) };
   };
-  const closure = closureOf(file,assertion,[],lookup);
+  const closure = closureOf(file,assertion,[],lookup,root);
   const judgments = closure.reportJudgments;
   const supported = supportedStatements(assertion, judgments ?? []);
   const statements = (supported.length ? supported : assertion.restsOn).map(statementOf);

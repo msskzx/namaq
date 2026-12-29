@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveEvidence, keyOf } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
 import { select } from '../../../src/lib/knowledge/publication';
+import { checkModel } from '../../../src/lib/model/check';
 import { loadModel } from '../../../src/lib/model/load';
 import { revisionOf, selectForProd, unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
@@ -25,6 +26,7 @@ function sample() {
 
 const folders = (source: UnitFile) => [{ ...folder, units: [source] }];
 function publication(source: UnitFile) {
+  const unit = source.unit.id;
   if (source.assertions.some(a => a.verification === 'CHECKED')) {
     const revisions = readingSnapshot(folders(source), '.');
     for (const a of source.assertions) if (a.verification === 'CHECKED') {
@@ -76,6 +78,59 @@ it('retains disputed attribution and its judge while publishing only independent
   expect(selected[0].evidence.assertion.rejectedBy).toBeUndefined();
   claim.supportRoutes = [[independent]];
   expect(() => validateJudgments(source)).toThrow(/exactly/);
+});
+
+it('accepts independent mentions of the same place only with unambiguous support', () => {
+  const source = structuredClone(file);
+  const claim = source.assertions.find(a => a.id === 'a_bl_di_sham')!;
+  source.assertions = [claim];
+  source.reportJudgments = [{ ...scope, report: source.statements.find(s => s.id === claim.restsOn[0])!.report }];
+  claim.verification = 'CHECKED';
+  claim.restsOn.push('st_bl_musayyab');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  const result = publication(source);
+  const issues = () => checkModel(folders(source), '.').filter(issue => issue.includes('assertion ' + claim.id));
+  expect(issues()).toEqual([]);
+  expect(result.selected.map(s => s.evidence.statements.map(t => t.statement.id))).toEqual([['st_bl_musayyab']]);
+  const quoted = source.spans.find(s => s.id === 'sp_bl_musayyab')!;
+  source.spans.push({ ...quoted, id: 'place_excerpt', exact: 'فَذَهَبَ إِلَى الشَّامِ', suffix: '، فَمَاتَ' });
+  const mention = source.mentions.find(m => m.id === 'm_bl_sham2')!;
+  mention.parent = 'place_excerpt';
+  source.spans.push({ ...quoted, id: 'elsewhere', exact: 'الشَّامِ', prefix: 'أَذَانَ أَهْلِ ' });
+  source.mentions.push({ ...mention, id: 'other_place', parent: 'elsewhere' });
+  expect(publication(source).selected[0].evidence.mentions.some(m => m.id === 'other_place')).toBe(false);
+  expect(issues()).toEqual([]);
+  expect(publication(source).selected.map(s => s.evidence.assertion.id)).toEqual([claim.id]);
+  const place = source.identifications.find(i => i.mention === 'm_bl_sham2')!;
+  source.identifications.push({ ...place, id: 'alternative', place: 'damascus' });
+  expect(issues().join()).toMatch(/st_bl_musayyab, which does not say it/);
+  expect(publication(source).selected).toEqual([]);
+  source.identifications.pop();
+  place.status = 'REJECTED';
+  expect(issues().join()).toMatch(/st_bl_musayyab, which does not say it/);
+  expect(publication(source).selected).toEqual([]);
+});
+
+it('recognizes the Prophet in both accounts of Maymunah’s marriage unless identification was rejected', () => {
+  const source = structuredClone(lookup('siyar-v5-27-maymunah')!.file);
+  const claim = source.assertions.find(a => a.id === 'a_my_w_prophet')!;
+  source.assertions = [claim];
+  const verdict = source.statements.find(s => s.id === 'st_my_name')!;
+  verdict.role = 'AUTHOR_SYNTHESIS';
+  source.reportJudgments = [{
+    report: 'r_my0', judgment: verdict.id, effect: 'WEAK', target: { kind: 'statements', ids: ['st_my_zawj'] },
+  }];
+  claim.verification = 'CHECKED';
+  claim.restsOn.push('st_my_h3');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  const result = publication(source);
+  expect(checkModel(folders(source), '.')).toEqual([]);
+  expect(result.selected.map(s => s.evidence.statements.map(t => t.statement.id))).toEqual([['st_my_h3']]);
+  source.identifications.push({
+    id: 'rejected', mention: 'm_my_prophet2', agent: 'prophet-muhammad', status: 'REJECTED',
+    basis: source.identifications.find(i => i.mention === 'm_my_h3')!.basis,
+  });
+  expect(publication(source).selected).toEqual([]);
 });
 
 it('holds a relationship when a surviving route lacks either endpoint', () => {

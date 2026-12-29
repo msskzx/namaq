@@ -8,13 +8,13 @@ import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
 import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
-import { splitRef } from './refs';
+import { holds, splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
 import { validateJudgments } from './reportJudgment';
+import { endpointMentions } from './referents';
 import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
-const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
 const OPPONENTS = /مشرك|قريش|قومه/;
 const KILLED = /قتل|قتيل|استشهد|شهيد/;
 
@@ -407,10 +407,14 @@ function checkUnit(
   /** The statements a fact rests on that say none of it (or do not name this end of it), alone or run on with one of the same report. */
   const silentOn = (assertion: UnitFile['assertions'][number], end?: string) => {
     const { value } = assertion;
+    const endpoint = 'object' in value ? end ?? value.object : undefined;
+    const mentions = endpoint === undefined ? [] : (assertion.supportRoutes?.length ?? 0) > 1
+      ? endpointMentions(file, endpoint)
+      : file.mentions.filter(m => m.id === endpoint);
     const said = placesOf([
       ...('spans' in value ? value.spans : []),
       ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
-      ...('object' in value ? file.mentions.filter((each) => each.id === (end ?? value.object)).map((each) => each.parent) : []),
+      ...mentions.map(m => m.parent),
     ]);
     const held = file.statements
       .filter((statement) => assertion.restsOn.includes(statement.id))

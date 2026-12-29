@@ -1,10 +1,13 @@
+import { mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { graphGlossary } from '../../shared/graphGlossary';
 import { loadGlossary, sourceValues } from '../../src/lib/glossary/registry';
 import { expect,it } from 'vitest';
 import { keyOf } from '../../src/lib/knowledge/evidence';
 import { classifications,classifier } from './extraction/vocabulary';
 import type { Graph } from './assembly/records';
-import { approveValues,reviewQueue } from './vocabularyReview';
+import { approveValues,checkReplay,reviewQueue,withRollback } from './vocabularyReview';
 
 const predicate='event.type';
 const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
@@ -117,4 +120,68 @@ it('promotes the existing graph type when a reading differs in case',()=>{
   expect(approved.kinds.EVENT.types).toEqual(graphGlossary.kinds.EVENT.types);
   const replay=classifications(graph,sourceValues(loadGlossary(),{},()=>approved),input);
   expect([...replay.facts.values()].map(f=>f.fact.value)).toEqual(['MIRACLE','MIRACLE']);
+});
+
+it('expires a review if the pending Arabic label or canonical type changes',()=>{
+  const current=sourceValues(loadGlossary(),{},()=>graphGlossary);
+  const item={predicate,value:'miracle'};
+  const groups=[{...item,uses:[]}];
+  const {revision}=reviewQueue(groups,current);
+  const apply=(types:Record<string,string>,term:string)=>approveValues(current,groups,
+    {revision,approve:[item]},{kinds:{...graphGlossary.kinds,EVENT:{types,graphOnly:[term]}}});
+  expect(()=>apply({MIRACLE:'علامة'},'MIRACLE')).toThrow(/stale/);
+  expect(()=>apply({miracle:'معجزة'},'miracle')).toThrow(/stale/);
+});
+
+it('checks every replayed citation and keeps the earlier evidence',()=>{
+  const {groups}=classifications(graph,values,rows);
+  const [group]=groups;
+  const before={...graph,relations:[]};
+  const after=structuredClone(before);
+  for(const {entity,ref} of group.uses){
+    const node=after.entities.find(e=>e.id===entity)!;
+    node.facts.push({id:entity,predicate,value:group.value,evidence:[ref]});
+  }
+  checkReplay(before,after,[group]);
+  const changed=structuredClone(after);
+  changed.entities[1].facts[0].evidence=[witnesses[0].id];
+  expect(()=>checkReplay(before,changed,[group])).toThrow(/Missing approved reading/);
+  expect(()=>checkReplay(after,changed,[])).toThrow(/Lost fact or evidence/);
+});
+
+it('rejects changed qualifiers and missing citations under an unchanged relation ID',()=>{
+  const before:Graph={...graph,relations:[{
+    id:'edge',kind:'PARTICIPATED_IN',from:'person',to:'event',evidence:['a','b'],
+    qualifiers:[{id:'role',predicate:'role',value:'leader',evidence:['a']}],
+  }]};
+  const after=structuredClone(before);
+  const edge=after.relations[0];
+  edge.evidence=['a'];
+  expect(()=>checkReplay(before,after,[])).toThrow(/Lost relation/);
+  edge.evidence=['a','b','c'];
+  checkReplay(before,after,[]);
+  edge.qualifiers[0].value='other';
+  expect(()=>checkReplay(before,after,[])).toThrow(/Lost fact/);
+});
+
+it('restores the glossary, generated files and build pointer on a failed replay',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'namaq-approval-'));
+  try{
+    const files=['graph.json','generated.ts','graphGlossary.ts','current'].map(file=>join(dir,file));
+    for(const file of files)writeFileSync(file,file);
+    expect(()=>withRollback(files,()=>{
+      for(const file of files)writeFileSync(file,'updated');
+      throw Error('missing citation');
+    })).toThrow(/missing citation/);
+    for(const file of files)expect(readFileSync(file,'utf8')).toBe(file);
+    expect(()=>withRollback(files,()=>{
+      rmSync(files[0]);
+      mkdirSync(files[0]);
+      writeFileSync(files[3],'updated');
+      throw Error('failed build');
+    })).toThrow(AggregateError);
+    expect(readFileSync(files[3],'utf8')).toBe(files[3]);
+  }finally{
+    rmSync(dir,{recursive:true,force:true});
+  }
 });

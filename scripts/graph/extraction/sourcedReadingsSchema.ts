@@ -33,10 +33,12 @@ const siyar = z.union([
   z.strictObject({ ...event, kind: z.enum(['CAUSED', 'BEFORE']), to: slug, target: text }),
   z.strictObject({ ...event, kind: z.enum(['description', 'purpose']) }),
 ]);
-const address = { entry: z.number().int().nonnegative(), alternative: slug, basis: text };
+const address = {
+  entry: z.number().int().nonnegative(), alternative: slug, basis: text,
+  holder: text.optional(), transmitter: text.optional(),
+};
 const surah = {
   ...address, surah: z.number().int().min(1).max(114), heading: text,
-  holder: text.optional(), transmitter: text.optional(),
 };
 const part = z.tuple([slug, text]);
 const itqan = z.union([

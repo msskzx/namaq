@@ -29,7 +29,7 @@ export function readingSnapshot(folders: WorkFolder[], root: string) {
     }
     if (entries.has(id)) throw Error('Duplicate assertion ' + id);
     const model = revisionOf(folder, file, fact, root, inferences, lookup);
-    const closure = closureOf(file, fact, inferences, lookup);
+    const closure = closureOf(file, fact, inferences, lookup, root);
     const refs = new Set(closure.spans.map(span => span.id));
     if ('parsed' in fact.value && fact.value.decadeFrom) refs.add(fact.value.decadeFrom);
     if ('object' in fact.value && fact.value.word) refs.add(fact.value.word.span);

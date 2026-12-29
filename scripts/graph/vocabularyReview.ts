@@ -1,3 +1,4 @@
+import type { Fact } from '../../src/lib/knowledge/types';
 import { execFileSync } from 'node:child_process';
 import { readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -5,14 +6,24 @@ import { classifications,vocabulary,type Group } from './extraction/vocabulary';
 import { controlledValues,valueKey,type Vocabulary } from '../glossary/values';
 import { loadGlossary,typeOwners,type TypeDefinitions } from '../../src/lib/glossary/registry';
 import { canonical,digest,openPackage,type Graph } from './assembly/package';
-import { fingerprints } from '../glossary/generate';
+import { fingerprints,generateGlossary } from '../glossary/generate';
 import { jsonWriter } from './writers/json';
 
-export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary()){
+const path='data/glossary/graph.json';
+const pages='.cache/graph/research/pages';
+const definitions=():TypeDefinitions=>JSON.parse(readFileSync(path,'utf8'));
+
+export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary(),graph=definitions()){
   const properties=entries.filter(d=>d.kind==='property').filter(d=>Object.hasOwn(values,d.id));
   const endpoints=new Set(properties.flatMap(d=>d.from));
   const {meaning,revisions}=fingerprints([...properties,...entries.filter(d=>endpoints.has(d.id))]);
-  return {revision:digest(canonical({values,groups,meaning,revisions})),groups};
+  const pending=groups.flatMap(({predicate,value})=>{
+    if(predicate!=='event.type'&&predicate!=='place.type')return [];
+    const {types,graphOnly=[]}=graph.kinds[typeOwners[predicate]];
+    return graphOnly.filter(term=>valueKey(predicate,term)===valueKey(predicate,value))
+      .map(term=>({predicate,term,label:types[term]}));
+  });
+  return {revision:digest(canonical({values,groups,meaning,revisions,pending})),groups,pending};
 }
 
 export function vocabularyReview(graph:Graph){
@@ -26,13 +37,15 @@ const approval=z.object({revision:z.string(),approve:z.array(z.object({
 
 export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:TypeDefinitions){
   const {approve,revision}=approval.parse(input);
-  if(reviewQueue(groups,values).revision!==revision)throw Error('stale vocabulary review');
+  if(reviewQueue(groups,values,loadGlossary(),definitions).revision!==revision)throw Error('stale vocabulary review');
   const next=structuredClone(values);
   const updated=structuredClone(definitions);
   for(const {predicate,value:proposed,label} of approve){
     const kind=updated.kinds[typeOwners[predicate]];
     const key=valueKey(predicate,proposed);
-    const value=Object.keys(kind.types).find(term=>valueKey(predicate,term)===key)??proposed;
+    const matches=Object.keys(kind.types).filter(term=>valueKey(predicate,term)===key);
+    if(matches.length>1)throw Error('Ambiguous type '+proposed);
+    const value=matches[0]??proposed;
     if(!groups.some(g=>g.predicate===predicate&&g.value===proposed)||next[predicate].includes(value))
       throw Error('unexpected approval '+predicate+' '+value);
     const existing=Object.hasOwn(kind.types,value)?kind.types[value]:undefined;
@@ -49,24 +62,74 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown,def
   return updated;
 }
 
+export function checkReplay(before:Graph,after:Graph,approved:Group[]){
+  const nodes=new Map(after.entities.map(e=>[e.id,e]));
+  const links=new Map(after.relations.map(r=>[r.id,r]));
+  const retained=(before:readonly string[],after:readonly string[])=>before.every(id=>after.includes(id));
+  function checkFacts(original:Fact[],current:Fact[]){
+    const facts=new Map(current.map(f=>[f.id,f]));
+    for(const fact of original){
+      const next=facts.get(fact.id);
+      if(!next||fact.predicate!==next.predicate||fact.role!==next.role||fact.value!==next.value||
+        !retained(fact.evidence,next.evidence))throw Error('Lost fact or evidence '+fact.id);
+    }
+  }
+  for(const r of before.relations){
+    const next=links.get(r.id);
+    if(!next||next.kind!==r.kind||next.from!==r.from||next.to!==r.to||
+      !retained(r.evidence,next.evidence))throw Error('Lost relation or evidence '+r.id);
+    checkFacts(r.qualifiers,next.qualifiers);
+  }
+  for(const entity of before.entities){
+    const node=nodes.get(entity.id);
+    if(!node||node.kind!==entity.kind||!retained(entity.attestations,node.attestations))
+      throw Error('Lost entity or attestation '+entity.id);
+    checkFacts(entity.facts,node.facts);
+  }
+  for(const {predicate,value,uses} of approved)for(const {entity,ref} of uses){
+    const found=nodes.get(entity)?.facts.some(f=>
+      (f.predicate===predicate||(predicate==='event.type'&&f.predicate==='event.kind'))&&
+      valueKey(predicate,String(f.value))===valueKey(predicate,value)&&f.evidence.includes(ref));
+    if(!found)throw Error('Missing approved reading '+entity+' '+value+' '+ref);
+  }
+}
+
+export function withRollback(files:string[],update:()=>void){
+  const saved=files.map(file=>({file,original:readFileSync(file)}));
+  try{
+    update();
+  }catch(error){
+    const failures:unknown[]=[];
+    for(const {file,original} of saved){
+      try{writeFileSync(file,original);}
+      catch(failure){failures.push(failure);}
+    }
+    if(failures.length)throw new AggregateError([error,...failures],'Vocabulary update and rollback failed');
+    throw error;
+  }
+}
+
 export function applyVocabulary(file:string,base:string,revision:string) {
   if(!file||!/^[0-9a-f]{40}$/.test(base))throw Error('Pass the approvals JSON and baseline commit');
-  const {graph}=openPackage('.cache/graph/research/pages',jsonWriter,'research');
+  execFileSync('git',['diff','--quiet',base+'^{commit}','--','data/entities','data/catalog','data/graph','data/works','data/glossary']);
+  const {graph}=openPackage(pages,jsonWriter,'research');
   const values=vocabulary();
   const {groups}=classifications(graph,values);
-  if (reviewQueue(groups,values).revision!==revision) throw Error('stale vocabulary review');
-  const path='data/glossary/graph.json';
-  const definitions=JSON.parse(readFileSync(path,'utf8'));
-  const next=approveValues(values,groups,JSON.parse(readFileSync(file,'utf8')),definitions);
+  const input=approval.parse(JSON.parse(readFileSync(file,'utf8')));
+  if(input.revision!==revision)throw Error('stale vocabulary review');
+  const next=approveValues(values,groups,input,definitions());
+  const approved=groups.filter(g=>input.approve.some(a=>a.predicate===g.predicate&&a.value===g.value));
   const sections=Object.entries(next).map(([section,entries])=>{
     const rows=Object.entries(entries).map(([key,value])=>'    '+JSON.stringify(key)+': '+JSON.stringify(value));
     return '  '+JSON.stringify(section)+': {\n'+rows.join(',\n')+'\n  }';
   });
-  const tmp=path+'.'+process.pid;
-  writeFileSync(tmp,'{\n'+sections.join(',\n')+'\n}\n',{flag:'wx'});
-  renameSync(tmp,path);
-  const run=(...args:string[])=>execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx',...args],{stdio:'inherit'});
-  run('scripts/graph/cli.ts','glossary','--generate');
-  run('scripts/graph/cli.ts','build');
-  run('scripts/graph/cli.ts','coverage',base,readFileSync('.cache/graph/research/pages/current','utf8').trim());
+  withRollback([path,'shared/graphGlossary.ts','src/lib/glossary/generated.ts',pages+'/current'],()=>{
+    const tmp=path+'.'+process.pid;
+    writeFileSync(tmp,'{\n'+sections.join(',\n')+'\n}\n',{flag:'wx'});
+    renameSync(tmp,path);
+    generateGlossary();
+    execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx','scripts/graph/cli.ts','build'],{stdio:'inherit'});
+    const build=readFileSync(pages+'/current','utf8');
+    checkReplay(graph,jsonWriter.read(pages+'/'+build+'/json',build),approved);
+  });
 }

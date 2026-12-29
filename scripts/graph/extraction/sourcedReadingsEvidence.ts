@@ -50,11 +50,11 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
     if (!passage || digest(passage) !== hash) throw Error('Invalid Itqan entry ' + entry);
     const { start, end } = locate(passage, basis);
     const spans = spansFor(entry, start, end);
+    for (const word of [reading.holder, reading.transmitter]) if (word) locate(basis, word);
     if ('surah' in reading) {
       const heading = passage.lastIndexOf(reading.heading, start);
       if (heading < 0 || !letters(reading.heading).includes(letters(surahName(reading.surah))) ||
           /سُورَةُ [\p{L}\p{M} ]+:/u.test(passage.slice(heading + reading.heading.length, start))) throw Error('Wrong surah heading');
-      for (const word of [reading.holder, reading.transmitter]) if (word) locate(basis, word);
       if (reading.kind === 'REVEALED_AT') {
         const cue = reading.extent === 'halves' ? 'نصفها' : 'مرة';
         for (const [place, phrase] of reading.parts) {

@@ -63,3 +63,20 @@ it('retains context that starts at the quote and continues beyond it', () => {
   if (!saved || !('reading' in saved) || !('spans' in saved)) throw Error('Missing saved excerpt');
   expect(saved.spans.map(s => s.passage.slice(s.start, s.end)).join('')).toBe(name.basis + name.context);
 });
+
+it('keeps the holder and transmitter of a place name tied to its own Itqan quotation', () => {
+  const input = structuredClone(readings);
+  const basis = 'أَخْرَجَ ابْنُ جَرِيرٍ عَنِ الشَّعْبِيِّ قَالَ كَانَتْ بَدْرٌ لِرَجُلٍ مِنْ جُهَيْنَةَ يُسَمَّى بَدْرًا فَسُمِّيَتْ بِهِ';
+  const name = {
+    kind: 'NAME' as const, entry: 64, alternative: 'badr', basis, context: basis, place: 'badr', name: 'بَدْرٌ',
+    holder: 'الشَّعْبِيِّ', transmitter: 'ابْنُ جَرِيرٍ',
+  };
+  input.itqan.readings = [name];
+  const graph = sourcedReadings(input);
+  const fact = graph.entities.flatMap(e => e.facts).find(f => f.predicate === 'NAME' && f.value === name.name);
+  expect(graph.witnesses!.find(w => w.id === fact?.evidence[0])?.payload).toMatchObject({ reading: name });
+  for (const role of ['holder', 'transmitter'] as const) {
+    input.itqan.readings = [{ ...name, [role]: 'الْوَاقِدِيُّ' }];
+    expect(() => sourcedReadings(input)).toThrow(/Missing or ambiguous reading/);
+  }
+});

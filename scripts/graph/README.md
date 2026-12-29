@@ -23,14 +23,15 @@ To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- -
 
 ## Approve an event or place type
 
-Run `npm run graph:review -- --type=vocabulary` and check the cited passages. Copy the revision into the approvals file. For a new type, include its Arabic label.
+Run `npm run graph:build` first to create the research package. The phone build has a separate output. Then run `npm run graph:review -- --type=vocabulary` and check the cited passages. Copy the revision into the approvals file. For a new type, include its Arabic label.
 
 ```json
 {"revision":"<revision>","approve":[{"predicate":"event.type","value":"ILLNESS","label":"مرض"}]}
 ```
 
 Run `npm run graph:approve -- --type=vocabulary --by=NAME --revision=REVISION --file=FILE --base=SHA`.
-The command checks the whole batch before updating [graph.json](../../data/glossary/graph.json).
+Use the full commit SHA that matches the source data and glossary. The command checks the batch before updating [graph.json](../../data/glossary/graph.json).
+It rebuilds the research graph and checks each approved use against its evidence. If generation, the build or the comparison fails, it restores the glossary, generated files and previous research build pointer.
 Types listed under `graphOnly` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
 
 ## Replay a build
@@ -47,7 +48,7 @@ npm run graph:export -- --build="$id" --target=research --writer=all
 
 The build reads the source units and [saved decisions](../../data/graph/README.md), resolves identities, adds claims and their evidence, then validates the graph before writing it. Inspect the package under `.cache/graph/research/pages/`. Checking JSON, SQLite and Neo4j files does not exercise a running Neo4j server. Run `npm run graph:neo4j-test -- --pages` with Docker to import the full package twice in a disposable container.
 
-For a comparison, set `base` to the full Git commit whose production inputs match this checkout. Save any previous dashboard first. Running `npm run graph:coverage -- "$base" "$id"` replaces reports under `.cache/graph/evaluation/`. Open `coverage.html` there. A matched link measures coverage. Check its source and review status before drawing conclusions about accuracy.
+The historical coverage dashboard reads the former JSON catalog. Vocabulary approval compares research builds directly.
 
 For the small people fixture, run `npm run graph:build -- --mode=fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
 

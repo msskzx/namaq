@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import type { Inference } from './inference';
 import { judgmentsFor } from './reportJudgment';
 import { standingAgent } from './referents';
-import { splitRef } from './refs';
-import { renderSpanRecord } from './render';
+import { holds, splitRef } from './refs';
+import { locateSpanRecord, renderSpanRecord } from './render';
 import type { Assertion, Chain, SharhLink, SpanRecord, UnitFile, WorkFolder } from './types';
 
 export type UnitLookup = (unit: string) => { folder: WorkFolder; file: UnitFile } | undefined;
@@ -74,6 +74,8 @@ export function closureOf(
   assertion: Assertion,
   inferences: Inference[] = [],
   lookup?: UnitLookup,
+  root = '.',
+  folder = lookup?.(file.unit.id)?.folder,
 ) {
   const judgments = judgmentsFor(file, assertion);
   const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
@@ -118,6 +120,15 @@ export function closureOf(
   }
   if (judgments.some(j => j.effect !== 'AFFIRM')) {
     const cited = new Set(statements.filter(s => assertion.restsOn.includes(s.id)).flatMap(s => s.spans));
+    if (folder) {
+      const parents = new Set(file.mentions.map(m => m.parent));
+      const quotes = file.spans.filter(s => cited.has(s.id)).map(s => locateSpanRecord(folder, s, root));
+      for (const span of file.spans) {
+        if (!parents.has(span.id) || cited.has(span.id)) continue;
+        const part = locateSpanRecord(folder, span, root);
+        if (quotes.some(quote => holds(quote, part))) cited.add(span.id);
+      }
+    }
     for (const mention of file.mentions) if (cited.has(mention.parent)) mentionIds.add(mention.id);
   }
   const mentionRecords = file.mentions.filter((m) => mentionIds.has(m.id));
@@ -176,7 +187,7 @@ export function revisionOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const closure = closureOf(file, assertion, inferences, lookup);
+  const closure = closureOf(file, assertion, inferences, lookup, root, folder);
   const editions = new Set(closure.spans.map((span) => span.edition));
   const spans = closure.spans.map(({ exact, prefix, suffix, ...place }) => ({
     ...place,
@@ -266,7 +277,7 @@ export function selectForProd(
             reviewed.get(a.id)?.has(revisionOf(folder, file, a, root, inferences, lookup)),
         );
         if (kept.length === 0) return [];
-        const closures = kept.map((a) => closureOf(file, a, inferences, lookup));
+        const closures = kept.map((a) => closureOf(file, a, inferences, lookup, root));
         for (const { unit, span, links, linkSpans } of closures.flatMap((c) => c.foreign)) {
           const target = lookup(unit)!;
           const slices = extra.get(target.folder.work.slug) ?? new Map<string, UnitFile>();

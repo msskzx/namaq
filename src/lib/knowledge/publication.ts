@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { supportedRoutes } from '../model/reportJudgment';
+import { endpointMentions } from '../model/referents';
 import { revision } from './closure';
 import type { Evidence } from './evidence';
 
@@ -56,14 +57,7 @@ export function evidenceHold(evidence: Evidence) {
   if ('object' in value && value.said) spans.push(value.said);
   if ('object' in value && value.word) spans.push(value.word.span);
   const endpoints = 'object' in value ? [assertion.subject, value.object, ...(value.with ? [value.with] : [])] : [assertion.subject];
-  function identity(id: string) {
-    const matches = evidence.identifications.filter(i => i.mention === id);
-    if (matches.length !== 1) return;
-    const [match] = matches;
-    if (match.status !== 'PROPOSED' || !match.basis.length) return;
-    const keys = [match.agent, match.event, match.place, match.ayat];
-    if (keys.filter(Boolean).length === 1) return JSON.stringify(keys);
-  }
+  const mentions = endpoints.map(id => endpointMentions(evidence, id));
   for (const route of routes) {
     const quotes = evidence.statements.filter(s => route.includes(s.statement.id)).flatMap(s => s.quotes);
     function covered(id: string) {
@@ -76,15 +70,7 @@ export function evidenceHold(evidence: Evidence) {
       });
     }
     if (!spans.every(covered)) return 'challenged support';
-    for (const id of endpoints) {
-      const endpoint = evidence.mentions.find(m => m.id === id);
-      if (!endpoint) return 'challenged support';
-      if (covered(endpoint.parent)) continue;
-      const key = identity(id);
-      if (!key || !evidence.mentions.some(m => m.role === endpoint.role && identity(m.id) === key && covered(m.parent))) {
-        return 'challenged support';
-      }
-    }
+    if (!mentions.every(group => group.some(m => covered(m.parent)))) return 'challenged support';
   }
 }
 
