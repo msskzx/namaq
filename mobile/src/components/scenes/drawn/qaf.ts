@@ -6,7 +6,7 @@ export const qaf: SceneAssets = {
   cover: require('../../../../assets/scenes/qaf.jpg') as number,
   coverPage: 1,
   sheets: {
-    file: require('../../../../assets/scenes/qaf.pack') as number,
+    file: require('../../../../assets/scenes/layers/qaf.pack') as number,
     places: { earth: [0, 470012], rain: [470012, 695240], palms: [1165252, 754272], town: [1919524, 648996] },
   },
   places: places as unknown as SceneAssets['places'],

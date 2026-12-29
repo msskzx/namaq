@@ -28,9 +28,10 @@ test('every page of every scene has a picture, drawn only from the sheets the pa
 test('a scene adds three files to the app, and its pack holds every sheet its pages load', () => {
   const app = join(__dirname, '../../../../assets/scenes');
   const ids = DRAWN_SCENES.map(({ id }) => id);
-  expect(readdirSync(app).sort()).toEqual(ids.flatMap(id => [`${id}.jpg`, `${id}.m4a`, `${id}.pack`]).sort());
+  expect(readdirSync(app).sort()).toEqual([...ids.flatMap(id => [`${id}.jpg`, `${id}.m4a`]), 'layers'].sort());
+  expect(readdirSync(join(app, 'layers')).sort()).toEqual(ids.map(id => `${id}.pack`).sort());
   for (const id of ids) {
-    const packed = readFileSync(join(app, `${id}.pack`));
+    const packed = readFileSync(join(app, `layers/${id}.pack`));
     const listed = [...readFileSync(join(__dirname, `${id}.ts`), 'utf8').matchAll(/(\w+): \[(\d+), (\d+)\]/g)];
     const sheets = listed.map(([, name, from, length]) => ({ name, start: packed.toString('latin1', Number(from), Number(from) + 4), size: packed.readUInt32LE(Number(from) + 4) + 8, length: Number(length) }));
     for (const { name, start, size, length } of sheets) expect({ start, size }, `${id} ${name}`).toEqual({ start: 'RIFF', size: length });

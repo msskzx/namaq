@@ -6,7 +6,7 @@ export const farsh: SceneAssets = {
   cover: require('../../../../assets/scenes/farsh.jpg') as number,
   coverPage: 1,
   sheets: {
-    file: require('../../../../assets/scenes/farsh.pack') as number,
+    file: require('../../../../assets/scenes/layers/farsh.pack') as number,
     places: { sky: [0, 255600], plain: [255600, 234168], pairs: [489768, 349802] },
   },
   places: places as unknown as SceneAssets['places'],

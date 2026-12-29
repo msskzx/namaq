@@ -6,7 +6,7 @@ export const ikhlas: SceneAssets = {
   cover: require('../../../../assets/scenes/ikhlas.jpg') as number,
   coverPage: 0,
   sheets: {
-    file: require('../../../../assets/scenes/ikhlas.pack') as number,
+    file: require('../../../../assets/scenes/layers/ikhlas.pack') as number,
     places: { shelf: [0, 34388] },
   },
   places: places as unknown as SceneAssets['places'],
