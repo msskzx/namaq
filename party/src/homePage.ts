@@ -13,7 +13,6 @@ const POSTERS = [
 
 type Story = { file: string; name: string; narrow?: true };
 
-/** Right to left: the Prophet's mission ﷺ, then the four caliphs. A phone shows three columns, so there the last two caliphs come second in the first columns. */
 const UTHMAN: Story = { file: 'haya', name: 'عثمان بن عفان رضي الله عنه، حياؤه' };
 const ALI: Story = { file: 'tasbih', name: 'علي بن أبي طالب رضي الله عنه، خير من خادم' };
 const WALL: Story[][] = [
@@ -117,11 +116,9 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 
 const soon = '<p class="soon">قريبًا على App Store وGoogle Play</p>';
 
-/** A picture taken from the app itself, at three times a phone's size. */
 const shown = (file: string, alt: string, width: number, height: number, look = 'show') =>
   `<img class="${look}" src="/${file}.webp" width="${width}" height="${height}" alt="${alt}"${file === 'home' ? '' : ' loading="lazy"'}>`;
 
-/** Each column is drawn four times: the drift moves by one copy, and the others fill the space above and below. Only one is read aloud. */
 const column = (stories: Story[]) => `<div>${[1, 0, 2, 3].map(copy => stories.map(({ file, name, narrow }, place) =>
   `<img${narrow ? ' class="narrow"' : ''} src="/story-${file}.webp" width="480" height="853" alt="${copy ? '' : name}"${copy || place ? ' loading="lazy"' : ''}>`).join('')).join('')}</div>`;
 
