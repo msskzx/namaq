@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readBookmarks, setBookmarkStorage } from './bookmarks';
 import { setKeyStorage } from './storage';
-import { continuePage, readSavedParagraphs, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
+import { continuePage, placeAfter, readingPage, readSavedParagraphs, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
 
 describe('reading marks', () => {
   beforeEach(() => {
@@ -32,6 +32,13 @@ describe('reading marks', () => {
     expect(continuePage(readFasilas(), 120)).toEqual({ page: 120, fasila: false });
     setQuranFasila({ key: '18:1', page: 293 });
     expect(continuePage(readFasilas(), 120)).toEqual({ page: 293, fasila: true });
+  });
+
+  it('keeps the reading place while the reader memorizes elsewhere, and lets it move again after', () => {
+    const memorizing = placeAfter(placeAfter({ page: 574 }, 485, true), 486, true);
+    expect(memorizing.page).toBe(486);
+    expect(readingPage(memorizing)).toBe(574);
+    expect(readingPage(placeAfter(memorizing, 575, false))).toBe(575);
   });
 
   it('saves a paragraph and lets it go', () => {

@@ -12,7 +12,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
-import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
+import { placeAfter, readFasilas, readMemorizePage, serverFasilas, serverMemorizePage, setMemorizePage, setQuranFasila, subscribeFasilas, subscribeMemorizePage, type QuranFasila, type ReaderPlace } from '@shared/readingMarks';
 import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
 import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type HeldLines, type Selection } from '@shared/quran/selection';
 import { ALL_FORGOTTEN, forgottenAyat, isKey, isReviewScope, nextInReview, reviewAyatIn, reviewedBefore, reviewPosition, reviewStart, type RecitePosition, type ReviewScope } from '@shared/quran/recite';
@@ -81,11 +81,11 @@ const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 const BARS_IDLE = 4000;
 const TURNS_BEFORE_HINT = 3;
-type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; reviewScope?: ReviewScope; y?: number };
+type Place = ReaderPlace & { position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; reviewScope?: ReviewScope; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
   isRecord(value) && isKey(value.start as string) && (value.shown === null || isKey(value.shown as string)) && isNumberIn(0, Infinity)(value.words) && (value.gaps === undefined || (Array.isArray(value.gaps) && value.gaps.every(isNumberIn(0, Infinity))));
 const isPlace = (value: unknown): value is Place =>
-  isRecord(value) && isNumberIn(1, PAGES)(value.page) && (value.position == null || isPosition(value.position)) && (value.reviewing === undefined || isBoolean(value.reviewing)) && (value.reviewFrom === undefined || isKey(value.reviewFrom as string)) && (value.reviewScope === undefined || isReviewScope(value.reviewScope)) && (value.y === undefined || isNumberIn(-Infinity, Infinity)(value.y));
+  isRecord(value) && isNumberIn(1, PAGES)(value.page) && (value.reading === undefined || isNumberIn(1, PAGES)(value.reading)) && (value.position == null || isPosition(value.position)) && (value.reviewing === undefined || isBoolean(value.reviewing)) && (value.reviewFrom === undefined || isKey(value.reviewFrom as string)) && (value.reviewScope === undefined || isReviewScope(value.reviewScope)) && (value.y === undefined || isNumberIn(-Infinity, Infinity)(value.y));
 const ZOOM = 'reader-zoom';
 const WRITE = 'reader-write';
 
@@ -116,6 +116,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
+  const [memorizing, setMemorizing] = useState(place?.reading !== undefined);
+  const memorize = useSyncExternalStore(subscribeMemorizePage, readMemorizePage, serverMemorizePage);
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
   const [reviewing, setReviewing] = useState(!!place?.reviewing && !!place?.position);
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
@@ -192,6 +194,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   });
   const jump = useCallback((to: Jump, recite?: 'review') => {
     setFollowing(false);
+    setMemorizing(false);
     setPage(to.page);
     setActions(null);
     setTools(false);
@@ -225,8 +228,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const scrollY = useRef(place?.y ?? 0);
   const scrolled = useRef(0);
   const [scrollTop, setScrollTop] = useState(0);
-  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing || fitsWidth(size.width, size.height) ? Math.round(scrollY.current) : 0 } satisfies Place);
-  useOnChange([page, position, reviewing, reviewFrom, reviewScope], () => {
+  const keep = () => own && writeJson(PLACE, { ...placeAfter(readJson(PLACE, isPlace), page, memorizing), position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing || fitsWidth(size.width, size.height) ? Math.round(scrollY.current) : 0 } satisfies Place);
+  useOnChange([page, memorizing], () => { if (memorizing) setMemorizePage(page); });
+  useOnChange([page, memorizing, position, reviewing, reviewFrom, reviewScope], () => {
     if (!own) return;
     keep();
     if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
@@ -240,6 +244,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (intent.show) { setSheet(null); setPosition(null); setMark(null); play(intent.show); return; }
     const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
     setPage(to);
+    setMemorizing(!!intent.memorize);
     setReviewing(false);
     setMark(intent.at && !intent.recite ? { key: intent.at, page: to } : null);
     setPosition(!intent.recite ? null : intent.at ? reviewPosition(intent.at) : { start: modelOf(to).order[0], shown: null, words: 0 });
@@ -270,7 +275,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setReciteSheet(null);
     if (start.kind === 'page') startRecite();
     else if (start.kind === 'ayah' && mark) startRecite(mark.key);
-    else if (start.kind === 'continue' && last?.position) { setReviewing(false); setPosition(last.position); setPage(last.page); }
+    else if (start.kind === 'continue' && last?.position) { setReviewing(false); setPosition(last.position); if (last.page !== page) setMemorizing(false); setPage(last.page); }
     else if (start.kind === 'forgotten') beginReview(start.scope, start.fromPage);
   };
 
@@ -497,6 +502,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
 
   const actionKey = actions?.key;
   const fasilaHere = !!fasila && (spread ? spreadOf(page).includes(fasila.page) : fasila.page === page);
+  const memorizeHere = memorize !== null && (spread ? spreadOf(page).includes(memorize) : memorize === page);
+  const placeMemorize = (on: boolean) => { buzz(); setMemorizing(on); setMemorizePage(on ? page : null); };
+  const goMemorize = () => {
+    if (memorize === null) return;
+    setReciteSheet(null);
+    jump({ page: memorize, key: firstAyahOfPage(memorize), mark: false });
+    setMemorizing(true);
+  };
   const lit = actions?.words;
   const litKeys = lit ? wordKeys(lit) : [];
   const litText = actions && lit ? selectedText(ayahWords(actions.key), lit) : '';
@@ -545,7 +558,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
           </TopBar>
       </View>
-      <ReciteSheet open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
+      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
         last={last?.position?.start ?? null} forgotten={forgotten} writing={writing} onWriting={on => { if (on !== writing) toggleWriting(); }}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       {actions && (

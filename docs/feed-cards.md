@@ -188,9 +188,10 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   (owner 2026-12-19, app `CardWithRow` `cap`, website `common/CappedCard`). Every feed card is capped the same way, saved cards and the compare pair included. Nothing scrolls inside a card. Question cards and recall cards
   are never capped: a question shows all its choices, a recall card its whole ayah.
 - The reading card, the daily hadith, books, the prayer card and saved items stay outside the rounds.
-- One reading card opens Home (owner, 2026-12-25, after three or four cards in a row were about reading): «تابع القراءة», then
-  a row for Surat al-Kahf on Fridays and a row for today's juz with «قرأته» (`ReadingCard`, `ui/TileRow`). Each keeps its own
-  switch, and the card shows while any of the three is on.
+- One reading card opens Home (owner, 2026-12-25, after three or four cards in a row were about reading): «تابع القراءة» with
+  the first rows of its page, which stay first because a reader who sees the ayah is drawn to go on (owner, 2026-12-29). Under
+  them, side by side (`ReadingCard`, `ui/CellRow`): «تابع الحفظ» while a memorizing place is set, Surat al-Kahf on Fridays, and
+  today's juz with «قرأته». The last two keep their own switches.
 - «هل تذكرها؟» counts as a question. It takes the first question place in the rounds (`recall` in `shared/feedPlan.ts`), so it
   never stands beside another question. It comes even when no picked interest has questions.
 - «فضائل القرآن» (owner, 2026-12-25) is one hadith a day from the book of that name in al-Bukhari, with the chapter's name under the

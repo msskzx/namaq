@@ -60,7 +60,7 @@ import { dayNumber } from '@shared/dailyPick';
 import type { PairCard } from '@shared/quran/compareCards';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { pageStart } from '@shared/quran/readerPage';
-import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
+import { readFasilas, readMemorizePage, serverFasilas, serverMemorizePage, subscribeFasilas, subscribeMemorizePage } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
 import type { AppMomentBattle } from '@shared/battles/battle';
 import { battleLine, CountRow, Counts, People, Readings, SidesHead } from './battles/BattleParts';
@@ -124,7 +124,7 @@ import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
-import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
@@ -149,7 +149,7 @@ import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/Boo
 import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
-import TileRow from '@/ui/TileRow';
+import CellRow, { Cell } from '@/ui/CellRow';
 import RootLetters from '@/ui/RootLetters';
 import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
@@ -200,7 +200,6 @@ import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type Qu
 import { lineOf, nasabNote } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
-import { juzName } from '@shared/quran/mushafMarks';
 import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@shared/quran/surahTopics';
 import SurahTopics from './SurahTopics';
 import { METHODS } from '@shared/prayer';
@@ -234,7 +233,7 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 const HEAD_GAP = 4;
 
-function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, after, children }: { head: React.ReactNode;
+function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, under, after, children }: { head: React.ReactNode;
   place?: string;
   way?: React.ReactNode;
   open?: React.ReactNode;
@@ -249,6 +248,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
   whole?: boolean;
   bleed?: boolean;
   foot?: React.ReactNode;
+  under?: React.ReactNode;
   after?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
   const over = isValidElement<{ over?: boolean }>(head) && !!head.props.over;
@@ -262,7 +262,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={way ? <>{way}{lead}</> : lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
-          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
+          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot} under={under}>{body(openIt)}</CardWithRow>
   );
   const shown = opens ? <ZoomOpen way={opens.way} bleed={bleed}>{go => {
       const openIt = () => { opens.first?.(); go(); };
@@ -324,26 +324,23 @@ const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
 const KAHF_START = '18:1';
 
-function KahfRow({ palette }: { palette: Palette }) {
-  const read = () => openIntent({ tab: 'read', at: KAHF_START });
-  return <TileRow art="kahf" title="سورة الكهف" line={`اليوم الجمعة · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={read} palette={palette}
-    actions={<OpenButton label="افتح سورة الكهف" onPress={read} palette={palette} />} />;
+function MemorizeCell({ page, palette }: { page: number; palette: Palette }) {
+  const { surah } = pageStart(pageData(page), surahBefore(page));
+  const line = `${shortNames[surah] ?? ''} · ص ${num(page)}`;
+  return <Cell title="تابع الحفظ" line={line} label={`تابع الحفظ، سورة ${line}`} onPress={() => openIntent({ tab: 'read', page, memorize: true })} palette={palette} />;
 }
 
-function JuzRow({ juz, day, palette }: { juz: number[]; day: number; palette: Palette }) {
+function KahfCell({ palette }: { palette: Palette }) {
+  return <Cell title="الكهف" line={`الجمعة · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={() => openIntent({ tab: 'read', at: KAHF_START })} palette={palette} />;
+}
+
+function JuzCell({ juz, day, palette }: { juz: number[]; day: number; palette: Palette }) {
   const [read, setRead] = useState(() => juzRead(day));
   const start = JUZ_INDEX[juz[0] - 1];
-  const after = JUZ_INDEX[juz[juz.length - 1]];
   const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
-  const last = after ? (pageOfAyah(`${after.surah}:${after.ayah}`) ?? MUSHAF_PAGES + 1) - 1 : MUSHAF_PAGES;
-  const open = () => openJuz(juz[0]);
   const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
-  return <TileRow mark={juz.map(num).join('–')} title={juz.length > 1 ? `اليوم: ${juzLabel(juz)}` : `جزء اليوم: ${juzName(juz[0])}`}
-    line={`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)} · ص ${num(page)} – ${num(last)}`} label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette}
-    actions={<>
-      <Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />
-      <OpenButton label={`افتح ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />
-    </>} />;
+  return <Cell title={`جزء ${juz.map(num).join('–')}`} line={`اليوم · ص ${num(page)}`} label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={() => openJuz(juz[0])} palette={palette}
+    action={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />} />;
 }
 
 export function ReadingCard({ palette: base }: { palette: Palette }) {
@@ -351,23 +348,25 @@ export function ReadingCard({ palette: base }: { palette: Palette }) {
   const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
   const visit = useSyncExternalStore(subscribeVisit, visitStart, serverVisit);
   const { day, date, juz } = useToday();
+  const memorize = useSyncExternalStore(subscribeMemorizePage, readMemorizePage, serverMemorizePage);
   const unread = useMemo(() => !juzRead(day), [visit, day]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const friday = isKahfDay(useMinute());
   const kahf = friday && dailyOn(picked, 'kahf');
   const today = dailyOn(picked, 'juz') && unread ? juz : null;
-  const rows = kahf || today ? <View>
-    {kahf && <KahfRow palette={palette} />}
-    {today && <JuzRow key={day} juz={today} day={day} palette={palette} />}
-  </View> : null;
-  if (dailyOn(picked, 'continue')) return <ContinueReading rows={rows} date={date} palette={palette} />;
-  if (!rows) return null;
+  const cells = memorize || kahf || today ? <CellRow>
+    {memorize && <MemorizeCell page={memorize} palette={palette} />}
+    {kahf && <KahfCell palette={palette} />}
+    {today && <JuzCell key={day} juz={today} day={day} palette={palette} />}
+  </CellRow> : null;
+  if (dailyOn(picked, 'continue')) return <ContinueReading cells={cells} date={date} palette={palette} />;
+  if (!cells) return null;
   return (
-    <Post palette={palette} share={false} head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title="قراءة اليوم" sub={date?.replace(/ هـ$/, '')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}>{rows}</Post>
+    <Post palette={palette} share={false} head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title="قراءة اليوم" sub={date?.replace(/ هـ$/, '')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}>{cells}</Post>
   );
 }
 
 
-function ContinueReading({ rows, date, palette }: { rows: React.ReactNode; date: string | null; palette: Palette }) {
+function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; date: string | null; palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const juz = pageData(page).juz;
@@ -376,10 +375,10 @@ function ContinueReading({ rows, date, palette }: { rows: React.ReactNode; date:
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة'} sub={where} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
-      source={sourcesOf([mushafPage(surah, page)])} after={rows}
+      source={sourcesOf([mushafPage(surah, page)])} under={cells}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} lines={CONTINUE_LINES} /></View>
+      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} opening={CONTINUE_LINES} /></View>
     </Post>
   );
 }

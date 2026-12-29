@@ -38,13 +38,14 @@ export type CardEnd =
   | { uncapped?: Uncapped; lead?: React.ReactNode; whole: React.ReactNode; bare?: false }
   | { uncapped?: undefined; lead?: React.ReactNode; whole?: React.ReactNode; bare: true };
 
-export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, over, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children' | 'uncapped'> & CardEnd & {
+export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, over, foot, under, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children' | 'uncapped'> & CardEnd & {
   row?: React.ReactNode;
   menu?: MoreItem[];
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
   over?: React.ReactNode;
   foot?: React.ReactNode;
+  under?: React.ReactNode;
   children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
   const [handed, setHanded] = useState<[string, Source[]][]>([]);
@@ -83,6 +84,7 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
           </Card>}
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
+      {under}
       {buttonRow(lifted, menu, capped && !lead ? cut : lead)}
       {sources}
     </View>

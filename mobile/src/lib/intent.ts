@@ -4,7 +4,7 @@ import type { MoveHintId } from '@shared/tabHints';
 export type Intent =
   | { tab: 'branches'; open?: string; query?: string; saved?: boolean; surah?: number; juz?: number; ayah?: string; view?: 'tree' }
   | { tab: 'compare'; lead: number; other?: number; ayat?: string[] }
-  | { tab: 'read'; at?: string; page?: number; recite?: boolean; setup?: 'forgotten'; show?: MoveHintId };
+  | { tab: 'read'; at?: string; page?: number; memorize?: boolean; recite?: boolean; setup?: 'forgotten'; show?: MoveHintId };
 
 let pending: Intent | null = null;
 const listeners = new Set<() => void>();
