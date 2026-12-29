@@ -35,14 +35,14 @@ const STYLE = `
 h1 span { display: block; }
 .hero { display: grid; gap: 2.5rem; padding-top: 2rem; overflow: hidden; }
 .hero > :not(.stories) { padding-inline: 1.25rem; }
-.stories { position: relative; height: min(34rem, 120vw); }
-.drift { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; height: 100%; padding-inline: 0.6rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 3rem), transparent); }
-.drift > div { align-self: start; transform: translateY(calc(-25% + 1.5rem)); animation: drift 70s linear infinite; }
+.stories { position: relative; }
+.drift { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; height: min(34rem, 120vw); padding-inline: 0.6rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 3rem), transparent); }
+.drift > div { align-self: start; transform: translateY(calc(-25% + 2.5rem)); animation: drift 70s linear 5s infinite; }
 .drift > div:nth-child(even) { animation-direction: reverse; animation-duration: 85s; }
 .drift > div:nth-child(n + 4) { display: none; }
 .drift img { display: block; width: 100%; height: auto; margin-bottom: 0.6rem; border-radius: 0.6rem; }
-@keyframes drift { from { transform: translateY(calc(-25% + 1.5rem)); } to { transform: translateY(calc(-50% + 1.5rem)); } }
-.pause { position: absolute; bottom: 1rem; left: 1rem; display: grid; place-items: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #fcfbf84d; border-radius: 999px; background: #15191be6; font-size: 1.2rem; line-height: 1.5; cursor: pointer; }
+@keyframes drift { from { transform: translateY(calc(-25% + 2.5rem)); } to { transform: translateY(calc(-50% + 2.5rem)); } }
+.pause { position: relative; display: grid; place-items: center; width: 6rem; margin: 0.75rem auto 0; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #fcfbf84d; border-radius: 999px; background: var(--paper); font-size: 1.2rem; line-height: 1.5; cursor: pointer; }
 .pause input { position: absolute; opacity: 0; }
 .pause:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 .pause::after { content: 'إيقاف'; }
@@ -93,8 +93,10 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
   .hero h1 { font-size: 3.1rem; }
   .hero .app { min-height: 0; }
   .hero .device { width: min(100%, 24rem); margin-inline: 0; }
-  .stories { grid-area: 1 / 2 / 3 / 3; height: auto; min-height: 0; }
-  .drift { grid-template-columns: repeat(5, 1fr); gap: 0.75rem; padding-inline: 0 0.75rem; }
+  .hero > :first-child { padding-top: 2rem; }
+  .stories { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
+  .pause { position: absolute; bottom: 1rem; left: 1rem; }
+  .drift { height: 100%; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; padding-inline: 0 0.75rem; }
   .drift > div:nth-child(n + 4) { display: block; }
   .drift .narrow { display: none; }
   .drift img { margin-bottom: 0.75rem; }
