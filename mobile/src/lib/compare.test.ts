@@ -4,7 +4,7 @@ import { ALL_KINDS_LIST, applyDraft, branchList, draftOf, EMPTY_LIST, listShowin
 import { compareLinkFor } from '@/lib/quran/compare/pairCards';
 import { treeList } from './branches';
 import type { Branch } from '@shared/quran/branches';
-import { besideRows, cardsFor, shownAyat, compareTargetsFor, partLabel, filteredPairs, filterOfList, landingIndex, listedPairs, listOfFilter, opensBeside, pairMatches, savedIdsOf, toggleCardSaved, visitsOf, type PairFilter } from './compare';
+import { besideRows, stripNote, cardsFor, shownAyat, compareTargetsFor, filteredPairs, filterOfList, landingIndex, listedPairs, listOfFilter, opensBeside, pairMatches, savedIdsOf, toggleCardSaved, visitsOf, type PairFilter } from './compare';
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -26,9 +26,13 @@ describe('compare cards side by side', () => {
     expect(besideRows(card.sides)).toEqual([{ lanes: [expect.objectContaining({ surah: 2 }), expect.objectContaining({ surah: 7 })] }]);
   });
 
-  it('names a part by its surah and ayat, and says when one surah alone tells it', () => {
-    expect(partLabel(2, [30, 31, 32, 33])).toBe('البَقَرَةْ ٣٠–٣٣');
-    expect(partLabel(7, [11], ' وحدها')).toBe('الأَعْرَافْ وحدها ١١');
+  it('says a side starts earlier in its surah once, on the first ayat it shows, also where only it tells the part', () => {
+    const card = cardsFor(2, 7).find(card => card.sides[1].back && card.sides[1].rows)!;
+    const rows = besideRows(card.sides);
+    const notes = rows.map((_, r) => stripNote(rows, r, 1, true));
+    expect('alone' in rows[0] && rows[0].side).toBe(1);
+    expect(notes[0]).toBe('قبلُ في السورة · وحدها');
+    expect(notes.slice(1).some(note => note?.includes('قبلُ'))).toBe(false);
   });
 
   it('opens a story side by side and one ayah against one, one under the other', () => {

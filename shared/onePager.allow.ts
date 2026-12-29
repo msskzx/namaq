@@ -25,7 +25,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/DrawnScene.tsx': { counts: { snapToOffsets: 1, 'Gesture.Pan(': 1 }, reason: 'a drawn scene scrolls down through its ayat, each a full screen, and a sideways drag moves the picture of the page back and forth; neither is a sideways page turn' },
   'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'a swipe down closes the sheet, a pull on a half sheet sizes it, a swipe up on the page above it marks the ayah' },
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
-  'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },
+  'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'drags a surah to its place: at once in a list that fits, after a hold or from its grip in a list that scrolls' },
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
   'mobile/src/components/play/LetterTrace.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a child follows a letter with a finger; not a page turn' },
   'mobile/src/components/play/PlantGame.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a child digs, drags the date stone and covers it with a finger; not a page turn' },

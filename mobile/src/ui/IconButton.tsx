@@ -44,6 +44,7 @@ type Props = Look & {
   big?: boolean;
   render?: (icon: { size: number; color: string; fill: string }) => React.ReactNode;
   centre?: number;
+  iconLast?: boolean;
 };
 
 function FillGlyph({ Icon, on, size, color, tint }: { Icon: IconType; on: boolean; size: number; color: string; tint: string }) {
@@ -56,7 +57,7 @@ function FillGlyph({ Icon, on, size, color, tint }: { Icon: IconType; on: boolea
   );
 }
 
-export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone: given, on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
+export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone: given, on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE, iconLast = false }: Props) {
   const palette = usePalette();
   const inRow = useContext(InCardRow);
   const tone = given ?? (inRow ? 'ink' : 'muted');
@@ -75,7 +76,7 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
       accessibilityState={{ ...(on === undefined ? {} : { selected: on }), ...(expanded === undefined ? {} : { expanded }), ...(disabled ? { disabled } : {}) }}
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,
-        flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: 4,
+        flexDirection: small ? (iconLast ? 'row-reverse' : 'row') : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: 4,
         paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2),
         opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>

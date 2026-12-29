@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Href } from 'expo-router';
 import { NEVER_SHOWN_MS, SLIDE_MS, askedNow, openOnce, pageShown } from './openOnce';
 
+const steps = vi.hoisted(() => [] as string[]);
+vi.mock('react-native', () => ({ Keyboard: { dismiss: () => steps.push('keyboard closed') } }));
+
 const person = (slug: string) => ({ pathname: '/person', params: { slug } }) as unknown as Href;
 const question = (kind: string, seed: string) => ({ pathname: '/quiz/science', params: { id: 'quran', kind, seed } }) as unknown as Href;
 
@@ -52,6 +55,12 @@ describe('opening a page', () => {
     press(year('5'));
     press(year('6'));
     expect(opened).toHaveLength(2);
+  });
+
+  it('closes the keyboard first, or the iPhone opens it again on the way back to a search', () => {
+    steps.length = 0;
+    openOnce(person('umar'), () => steps.push('page opened'));
+    expect(steps).toEqual(['keyboard closed', 'page opened']);
   });
 
   it('opens another page at once, also on the same screen', () => {

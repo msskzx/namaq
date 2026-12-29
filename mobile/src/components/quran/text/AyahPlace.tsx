@@ -35,10 +35,10 @@ export function PlaceBand({ children, edge = 0, style, palette }: { children: Re
 
 const ROW = { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: PLACE_HEIGHT, paddingVertical: 6 } as const;
 
-function BandRow({ pad, onPress, role, label, children }: { pad: number; onPress?: () => void; role?: 'button' | 'link'; label?: string; children: React.ReactNode }) {
-  const row = { ...ROW, paddingHorizontal: pad };
+function BandRow({ pad, onPress, role, label, again = false, children }: { pad: number; onPress?: () => void; role?: 'button' | 'link'; label?: string; again?: boolean; children: React.ReactNode }) {
+  const row = { ...ROW, paddingHorizontal: pad, ...(again ? { flexGrow: 0, flexShrink: 0 } : {}) };
   if (!onPress) return <View style={row}>{children}</View>;
-  return <Tap onPress={onPress} accessibilityRole={role} accessibilityLabel={label} style={({ pressed }) => ({ ...row, opacity: pressed ? 0.6 : 1 })}>{children}</Tap>;
+  return <Tap onPress={onPress} accessible={!again} aria-hidden={again} accessibilityRole={again ? undefined : role} accessibilityLabel={label} style={({ pressed }) => ({ ...row, opacity: pressed ? 0.6 : 1 })}>{children}</Tap>;
 }
 
 export function PlaceHead({ label, open, pad = 12, palette }: { label: string; open?: { onPress: () => void; label: string }; pad?: number; palette: Palette }) {
@@ -65,7 +65,7 @@ export function SurahBand({ surah, says, ring = true, edge, palette }: { surah: 
   );
 }
 
-export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = readAyah, label, role = 'button', note, mark, aside, edge = 0, pad = 14, style, palette }: {
+export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = readAyah, label, role = 'button', note, mark, tool, aside, edge = 0, pad = 14, style, palette }: {
   keys: string[];
   at?: string;
   read?: 'tap' | 'cue' | 'none';
@@ -74,6 +74,7 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
   role?: 'button' | 'link';
   note?: string;
   mark?: React.ReactNode;
+  tool?: React.ReactNode;
   aside?: React.ReactNode;
   edge?: number;
   pad?: number;
@@ -82,20 +83,23 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
 }) {
   const linked = useLinked();
   const shown = linked ? read : 'none';
+  const cue = shown !== 'none' && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <Text style={{ color: palette.muted, fontSize: 13 }}>اقرأ</Text>
+    <FEATURE_ICON.mushaf size={18} color={palette.muted} />
+  </View>;
   const inside = <>
     <PlaceName keys={keys} note={note} palette={palette} />
     {mark}
     <View style={{ flex: 1 }} />
-    {shown !== 'none' && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Text style={{ color: palette.muted, fontSize: 13 }}>اقرأ</Text>
-      <FEATURE_ICON.mushaf size={18} color={palette.muted} />
-    </View>}
+    {!tool && cue}
   </>;
   return (
     <PlaceBand edge={edge} style={style} palette={palette}>
       {shown === 'tap'
         ? <BandRow pad={pad} onPress={() => onRead(at)} role={role} label={label ?? `اقرأ ${placesLabel(keys, SURAH_NAMES)} في المصحف`}>{inside}</BandRow>
         : <BandRow pad={pad}>{inside}</BandRow>}
+      {tool && <View style={{ justifyContent: 'center', paddingEnd: cue ? 0 : pad }}>{tool}</View>}
+      {tool && cue && <BandRow pad={pad} again onPress={shown === 'tap' ? () => onRead(at) : undefined}>{cue}</BandRow>}
       {aside}
     </PlaceBand>
   );

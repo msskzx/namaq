@@ -43,7 +43,6 @@ export { runsLabel };
 export const sideLabel = (side: CardSide) => sideTitle({ surah: side.surah, numbers: side.ayat.map(ayah => ayah.number) }, surahName);
 
 export const silentNote = (surah: number) => `لا تذكر سورة ${surahName(surah)} هذا الجزء`;
-export const partLabel = (surah: number, numbers: number[], note = '') => `${surahName(surah)}${note} ${runsLabel(numbers)}`.trim();
 
 export const opensBeside = (sides: [CardSide, CardSide]) => sides.some(side => side.ayat.length > 1);
 
@@ -56,6 +55,13 @@ export function besideRows(sides: [CardSide, CardSide]): BesideRow[] {
     const side = told[0] ? 0 : 1;
     return { alone: row[side], side };
   });
+}
+
+export const EARLIER = 'قبلُ في السورة';
+
+export function stripNote(rows: BesideRow[], row: number, side: 0 | 1, back?: boolean) {
+  const tells = (at: BesideRow) => 'lanes' in at || at.side === side;
+  return [back && rows.findIndex(tells) === row && EARLIER, 'alone' in rows[row] && 'وحدها'].filter(Boolean).join(' · ') || undefined;
 }
 
 export function rowSides(sides: [CardSide, CardSide]): [CardSide, CardSide][] {
