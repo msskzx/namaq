@@ -1,8 +1,9 @@
 // docs/adr/0031-a-live-party-runs-in-one-durable-object.md
 import { DurableObject } from 'cloudflare:workers';
 import { act, createParty, expired, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState, type PlayerAction } from '../../shared/party/rules';
+import { aboutPage } from './aboutPage';
 import { homePage } from './homePage';
-import { privacyPage } from '../../shared/privacyPage';
+import { privacyPage } from './privacyPage';
 
 interface Env {
   PARTY: DurableObjectNamespace<Party>;
@@ -12,6 +13,7 @@ interface Env {
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 const html = (page: string) => new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+const PAGES = new Map([['', homePage], ['about', aboutPage], ['privacy', privacyPage]]);
 const CODE = /^\d{6}$/;
 
 export class Party extends DurableObject<Env> {
@@ -129,9 +131,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
     const [, root, code] = url.pathname.split('/');
-    const reads = request.method === 'GET' || request.method === 'HEAD';
-    if (reads && url.pathname === '/') return html(homePage());
-    if (reads && root === 'privacy') return html(privacyPage());
+    const page = PAGES.get(root);
+    if (page && !code && (request.method === 'GET' || request.method === 'HEAD')) return html(page());
     if (root !== 'parties') return json({ error: 'Not found' }, 404);
     if (!code && request.method === 'POST') {
       const { playerId, name } = await request.json<{ playerId?: string; name?: string }>().catch(() => ({ playerId: undefined, name: undefined }));
