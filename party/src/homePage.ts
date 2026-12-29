@@ -1,4 +1,4 @@
-import { WORDMARK } from '../../shared/brand';
+import { SLOGAN, WORDMARK } from '../../shared/brand';
 import { sitePage } from './sitePage';
 
 const HEADLINE = ['تدبّر القرآن،', 'وتعلّم الحديث والتراجم'];
@@ -21,8 +21,9 @@ const QUESTION = {
 const STYLE = `
 h1 span { display: block; }
 .hero { display: grid; gap: 3rem; padding-block: 2.5rem 0; overflow: hidden; }
-.hero h1 { font-size: clamp(2.6rem, 10.5vw, 6.25rem); line-height: 1.35; }
-.soon { display: inline-block; margin-top: 2.25rem; padding: 0.4rem 1.75rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 1.35rem; font-weight: 700; }
+.hero h1 { font-size: clamp(2.1rem, 8vw, 4rem); line-height: 1.4; }
+.slogan { margin-top: 1rem; color: var(--soft); font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.6; }
+.soon { margin-top: 1.75rem; font-size: 1.5rem; font-weight: 700; }
 .device { display: block; width: min(100%, 24rem); margin-inline: auto; height: auto; border: 6px solid #30363a; border-bottom: 0; border-radius: 3rem 3rem 0 0; }
 .part { padding-block: 5rem; }
 h2 { font-size: clamp(3.25rem, 9vw, 6rem); line-height: 1.6; }
@@ -60,7 +61,7 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 .end p:first-child { font-size: clamp(2.25rem, 6vw, 4rem); font-weight: 700; line-height: 1.5; }
 @media (min-width: 64rem) {
   .hero { grid-template-columns: 1fr 26rem; align-items: center; gap: 4rem; height: calc(100vh - 5rem); min-height: 34rem; padding-top: 1.5rem; }
-  .hero h1 { font-size: min(6.4vw, 6.25rem); }
+  .hero h1 { font-size: min(4.6vw, 4.25rem); }
   .hero .device { align-self: start; width: 26rem; }
   .part { padding-block: 7rem; }
   .ayat .wide, .talk .wide { display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, 46rem); gap: 4rem; }
@@ -77,7 +78,7 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 }
 `;
 
-const soon = '<p class="soon">قريبًا على App Store، مجانًا</p>';
+const soon = '<p class="soon">قريبًا على App Store وGoogle Play</p>';
 
 /** A picture taken from the app itself, at three times a phone's size. */
 const shown = (file: string, alt: string, width: number, height: number, look = 'show') =>
@@ -88,7 +89,7 @@ export const homePage = () => sitePage({
   title: `${WORDMARK}: ${DESCRIPTION}`,
   description: DESCRIPTION,
   style: STYLE,
-  body: `<div class="hero wide"><div><h1>${HEADLINE.map(part => `<span>${part}</span>`).join(' ')}</h1>${soon}</div>
+  body: `<div class="hero wide"><div><h1>${HEADLINE.map(part => `<span>${part}</span>`).join(' ')}</h1><p class="slogan">${SLOGAN}</p>${soon}</div>
 ${shown('home', 'الصفحة الرئيسية في نمّق: القرآن والحديث والتراجم والمشاهد والاختبارات والأدوات', 1080, 2347, 'device')}</div>
 <section class="part ayat"><div class="wide"><header><h2>القرآن</h2><p>الآيات المتشابهة بعضها تحت بعض، ما اتفق من كلماتها بلون وما اختلف بلون.</p></header>
 ${shown('ayat', 'آيات متشابهة: الفاتحة ٢، والأنعام ١، والكهف ١، وكلماتها المتفقة والمختلفة ملوّنة', 1219, 1156)}</div></section>
