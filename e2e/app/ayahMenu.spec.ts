@@ -174,6 +174,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
       if (sessionStorage.getItem('place-seeded')) return;
       sessionStorage.setItem('place-seeded', '1');
       localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null }));
+      localStorage.setItem('memorize-page', '485');
       localStorage.setItem('listen-plan', JSON.stringify({ eachAyah: 1, rangeTimes: 0, pause: 'none', speed: 1 }));
     });
     const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
@@ -183,9 +184,18 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
     await page.getByRole('tab', { name: 'القرآن' }).click();
     await page.getByRole('link', { name: 'المصحف', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^عُد إلى الآية التي تُتلى/ })).toBeVisible();
+    const recited = page.getByRole('button', { name: /^عُد إلى الآية التي تُتلى/ });
+    await expect(recited).toBeVisible();
     await expect.poll(() => readerPage(page)).toBe(300);
     await expect(page.getByRole('toolbar', { name: 'الاستماع' })).toHaveCount(1);
+    // Going to the ayah being read is a look elsewhere: the memorizing place stays (review of #2136).
+    await page.mouse.click(220, 500);
+    await page.getByRole('tab', { name: 'الرئيسية' }).click();
+    await page.getByRole('button', { name: /^تابع الحفظ، / }).click();
+    await expect.poll(() => readerPage(page)).toBe(485);
+    await recited.click();
+    await expect.poll(() => readerPage(page)).not.toBe(485);
+    expect(await stored<number>(page, 'memorize-page')).toBe(485);
   });
 
   // One sheet for the ayah's sections (owner, 2026-12-03): a strip of the menu's sections switches in place, and the word

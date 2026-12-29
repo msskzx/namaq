@@ -116,7 +116,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
-  const [memorizing, setMemorizing] = useState(place?.reading !== undefined);
+  const [memorizing, setMemorizing] = useState(() => place?.reading !== undefined && readMemorizePage() !== null);
   const memorize = useSyncExternalStore(subscribeMemorizePage, readMemorizePage, serverMemorizePage);
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
   const [reviewing, setReviewing] = useState(!!place?.reviewing && !!place?.position);
@@ -635,7 +635,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
           onRepeat={() => { setStartedHere(true); setListenFrom(listening.key); setListenOpen(true); }} />
       )}
       {listening && listenPage && listenPage !== page && (
-        <GlassPill small onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
+        <GlassPill small onPress={() => { setFollowing(true); setMemorizing(false); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
           text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top + (fasilaAway && tools ? FASILA_PILL : 0) }} />
       )}
       {undo && (

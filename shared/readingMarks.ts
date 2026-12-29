@@ -33,8 +33,10 @@ export const continuePage = (fasilas: Fasilas, lastPage: number): { page: number
 
 export type ReaderPlace = { page: number; reading?: number };
 export const readingPage = ({ page, reading }: ReaderPlace) => reading ?? page;
-export const placeAfter = (before: ReaderPlace | undefined, page: number, memorizing: boolean): ReaderPlace =>
-  memorizing ? { page, reading: before ? readingPage(before) : page } : { page };
+export const placeAfter = (before: ReaderPlace | undefined, page: number, memorizing: boolean): ReaderPlace => {
+  if (memorizing) return { page, reading: before ? readingPage(before) : page };
+  return before?.reading !== undefined && before.page === page ? { page, reading: before.reading } : { page };
+};
 
 const memorizeStore = keyStore<number | null>('memorize-page', raw => { const page = Number(raw); return Number.isInteger(page) && page >= 1 && page <= 604 ? page : null; });
 export const readMemorizePage = memorizeStore.read;

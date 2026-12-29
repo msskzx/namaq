@@ -94,6 +94,14 @@ test.describe('a new user', () => {
     await expect.poll(() => readerPage(page)).toBe(485);
     await turnPage(page);
     await expect.poll(() => readerPage(page)).toBe(486);
+    const recite = page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' });
+    await expect(async () => {
+      if (!await recite.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
+      await recite.click({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'أزل موضع الحفظ' }).click();
+    await page.getByRole('button', { name: 'أعِد موضع الحفظ كما كان' }).click();
+    await expect(page.getByRole('button', { name: 'أزل موضع الحفظ' })).toBeVisible();
     await open(page, '/');
     await expect(page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٦$/ })).toBeVisible();
     await page.getByRole('button', { name: 'الصفحة ٥٧٤ من المصحف', exact: true }).click();

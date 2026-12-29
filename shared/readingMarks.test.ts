@@ -41,6 +41,13 @@ describe('reading marks', () => {
     expect(readingPage(placeAfter(memorizing, 575, false))).toBe(575);
   });
 
+  it('keeps the reading place when the memorizing place is removed, until the page turns', () => {
+    const removed = placeAfter({ page: 485, reading: 574 }, 485, false);
+    expect(readingPage(removed)).toBe(574);
+    expect(readingPage(placeAfter(removed, 485, true))).toBe(574);
+    expect(readingPage(placeAfter(removed, 486, false))).toBe(486);
+  });
+
   it('saves a paragraph and lets it go', () => {
     const item = { book: 'sadi' as const, entry: 2, at: 14, part: 1, page: 41, text: 'يخبر تعالى' };
     expect(toggleSavedParagraph(item)).toBe(true);
