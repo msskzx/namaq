@@ -3,9 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ZoomOpen from './ZoomOpen';
 import { NEVER_SHOWN_MS } from '../lib/openOnce';
+import { PAGE_GUTTER } from '../lib/theme';
 import { personWay } from '../lib/ways';
 
-const place = vi.hoisted(() => ({ reduced: false, os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[] }));
+const place = vi.hoisted(() => ({ reduced: false, os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[], source: undefined as unknown }));
 vi.mock('react-native', () => ({
   Platform: { get OS() { return place.os; } },
   View: ({ children }: { children: ReactNode }) => children,
@@ -16,7 +17,10 @@ vi.mock('expo-router', () => {
     place.links.push({ href, push });
     return cloneElement(children, { onPress: () => place.pushed.push(href) });
   };
-  Link.AppleZoom = ({ children }: { children: ReactNode }) => children;
+  Link.AppleZoom = ({ children }: { children: ReactElement<{ style: object }> }) => {
+    place.source = { ...children.props.style };
+    return children;
+  };
   return {
     Link,
     useSegments: () => place.segments,
@@ -37,10 +41,10 @@ afterEach(() => {
   place.reduced = false;
 });
 
-function show() {
+function show(card: { bleed?: boolean; fill?: boolean } = {}) {
   const root = createRoot(document.createElement('div'));
   let open = () => {};
-  act(() => root.render(<ZoomOpen way={personWay('umar')}>{go => { open = go; return null; }}</ZoomOpen>));
+  act(() => root.render(<ZoomOpen way={personWay('umar')} {...card}>{go => { open = go; return null; }}</ZoomOpen>));
   roots.push(() => act(() => root.unmount()));
   return () => open();
 }
@@ -51,6 +55,13 @@ describe('ZoomOpen', () => {
     place.segments = ['(tabs)', '(tarajim)'];
     show();
     expect(place.links).toEqual([{ href: { pathname: '/(tabs)/(tarajim)/person', params: { slug: 'umar' } }, push: true }]);
+  });
+
+  it('gives the zoom a card as wide as the page, so the closing page does not land on a narrower one', () => {
+    place.os = 'ios';
+    place.segments = ['(tabs)', '(tarajim)'];
+    show({ bleed: true, fill: true });
+    expect(place.source).toEqual({ flexGrow: 1, marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER });
   });
 
   it('opens a card pressed twice quickly once', () => {

@@ -20,7 +20,7 @@ export default function ZoomOpen({ way, fill = false, bleed = false, children }:
     <Link href={href} push asChild>
       <Opener way={way}>{open => (
         <Link.AppleZoom>
-          <View collapsable={false} style={[fill && { flexGrow: 1 }, bleed && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER }]}>{children(open)}</View>
+          <View collapsable={false} style={{ ...(fill && { flexGrow: 1 }), ...(bleed && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER }) }}>{children(open)}</View>
         </Link.AppleZoom>
       )}</Opener>
     </Link>
