@@ -68,7 +68,7 @@ export function paragraphsOf(text: string, slice: Slice): { at: number; end: num
 export function paragraphWords(book: ReaderBookId, entries: readonly BookEntry[], entry: number, at: number, end: number): { words: Passage; open: boolean } {
   const text = entries[entry].text;
   const quote = at > 0 ? text.lastIndexOf('﴿', at - 1) : -1;
-  return { words: passage(book, entry, text.slice(at, end).trimEnd().replaceAll('\n', ' '), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
+  return { words: passage(book, entry, text.slice(at, end).replaceAll('\n', ' '), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
 }
 
 const SENTENCE_ENDS = /[.،؛؟!]\s/g;

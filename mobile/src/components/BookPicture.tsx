@@ -40,7 +40,7 @@ function passageFlow(shared: Passage, palette: Palette): ShareFlow {
     words: (piece, of, size) => {
       const part = splitParagraph(text, at, end, of)[piece];
       if (!part) return null;
-      const { words, open } = paragraphWords(id, entries, spot.entry, part.at, part.end);
+      const { words, open } = paragraphWords(id, entries, spot.entry, part.at, part.at + text.slice(part.at, part.end).trimEnd().length);
       return <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} cut={part.end < end} style={{ color: palette.ink, fontSize: size, lineHeight: size * LINE, textAlign: 'right', writingDirection: 'rtl' }} />;
     },
     picture: words => (
