@@ -20,6 +20,7 @@ import TreeIcon from './TreeIcon';
 import TreePost from './TreePost';
 import OpenInBook from '@/ui/OpenInBook';
 import { CardWithRow } from '@/ui/Card';
+import { FadeEdge } from '@/ui/FadeCut';
 import QuoteBar from '@/ui/QuoteBar';
 import { useSheetHead } from '@/ui/SheetHead';
 import QiraatPlace from './QiraatPlace';
@@ -32,6 +33,7 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
   const frame = useRef<Seen>(null);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const started = useRef(false);
+  const [under, setUnder] = useState(false);
   const passQuote = (quote: Seen) => {
     if (started.current) return;
     started.current = true;
@@ -55,7 +57,7 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
   ) : null;
   return (
     <View ref={frame} collapsable={false} style={{ flexShrink: 1 }}>
-    <ScrollView ref={scroller} style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
+    <ScrollView ref={scroller} style={{ flexShrink: 1 }} onScroll={event => setUnder(event.nativeEvent.contentOffset.y > 1)} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
       {sheetHead}
       {preview.kind === 'tafsir' && !tafsir && <>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
@@ -68,6 +70,7 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
         head={trees.length > 1 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`${num(treeAt + 1)} / ${num(trees.length)}`}</Text> : null} />}
       {preview.kind === 'compare' && open}
     </ScrollView>
+    {fromWords && under && <FadeEdge height={SADI_LINE * 0.7} side="top" palette={palette} />}
     </View>
   );
 }

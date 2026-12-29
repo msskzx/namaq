@@ -4,7 +4,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
 import { useCopied } from '@/ui/copySlot';
-import { QURAN_FONT, usePalette, type Palette } from '@/lib/theme';
+import { QURAN_FONT, tajweedBands, usePalette, type Palette } from '@/lib/theme';
 import { markTone, type WordMark } from '@/lib/marks';
 import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
@@ -50,6 +50,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const palette = usePalette();
   const [coloured] = tajweedColours.use();
   const tajweed = coloured && color === palette.ink;
+  const bands = tajweed ? tajweedBands(palette) : palette;
   const from = useId();
   const store = useContext(HeldAyahContext);
   const mine = useSyncExternalStore(store?.subscribe ?? unheld, () => { const now = store?.read(); return now?.from === from ? now : null; });
@@ -62,7 +63,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
       <InItem.Provider value={false}>
       <FlowSize.Provider value={{ size, color, row, tajweed }}>
         {row
-          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children, holds)}</View>
+          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(bands, children, holds)}</View>
           : <FlowText size={size} color={color} center={center} lines={lines} fades={fades} ground={ground} guess={width} holds={holds} sweep={sweep}>{children}</FlowText>}
       </FlowSize.Provider>
       </InItem.Provider>
@@ -116,7 +117,8 @@ function markedRuns(pieces: ReturnType<typeof piecesOf>): [number, number][] {
 
 function FlowText({ children, size, color, center, lines, fades, ground, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; fades: boolean; ground?: string; guess: number;
   holds?: Holds; sweep?: SharedValue<number> }) {
-  const palette = usePalette();
+  const plain = usePalette();
+  const palette = useContext(FlowSize).tajweed ? tajweedBands(plain) : plain;
   const runs = runsOf(children);
   const pieces = piecesOf(runs.map(run => held(run, holds)).map(run => ({ ...run, look: wordLook(palette, run) })));
   const marked = fades ? markedRuns(piecesOf(runs)) : undefined;
@@ -130,7 +132,7 @@ function FlowText({ children, size, color, center, lines, fades, ground, guess, 
         const place = piece.words.find(run => run.place)?.place;
         const words = (part: string, runs: Run[], ref?: ReturnType<NonNullable<typeof hold>>) => (
           <Text key={part} style={style} ref={ref}>
-            {runs.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} place={run.place} onPress={run.onPress}>{run.text}</AyahWords>)}
+            {runs.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} banded={onBand(run)} place={run.place} onPress={run.onPress}>{run.text}</AyahWords>)}
           </Text>
         );
         const ref = place && hold ? hold(place.key, place.word) : undefined;
@@ -150,6 +152,8 @@ function FlowText({ children, size, color, center, lines, fades, ground, guess, 
   );
 }
 
+const onBand = ({ lit, chosen, forgot }: { lit?: boolean; chosen?: boolean; forgot?: boolean }) => !!(lit || chosen || forgot);
+
 const runBand = (run: Run) => run.look?.backgroundColor as string | undefined;
 const bandOf = (piece: Piece<Run>) => {
   const runs = piece.words.filter(run => !signsOnly(run.text) || ayahNumberIn(run.text));
@@ -168,24 +172,26 @@ export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationL
 export type SwatchLook = WordLook & { backgroundColor?: string };
 type Shown = SwatchLook;
 
-export function AyahWords({ children, look, mark, lit = false, chosen = false, forgot = false, saved = false, join, box, onPress, place }: { children: string; look?: WordLook;
+export function AyahWords({ children, look, mark, lit = false, chosen = false, forgot = false, saved = false, banded = onBand({ lit, chosen, forgot }), join, box, onPress, place }: { children: string; look?: WordLook;
   mark?: WordMark;
   lit?: boolean;
   chosen?: boolean;
   forgot?: boolean;
   saved?: boolean;
+  banded?: boolean;
   join?: BandJoin;
   box?: (word: ReactElement) => ReactElement;
   onPress?: () => void;
   place?: WordAddress }) {
   const { size, color, row, tajweed } = useContext(FlowSize);
   if (useContext(InItem)) throw new Error('A word in a row of AyahFlow is its own child of the row, never inside a RowItem, so its band joins its neighbours');
-  const palette = usePalette();
+  const plain = usePalette();
+  const palette = tajweed ? tajweedBands(plain) : plain;
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   const shown = wordLook(palette, { look, mark, lit, chosen, forgot });
   const { backgroundColor, ...rest } = shown;
   const words = mushafText(children);
-  const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{tajweed && place && !shown.color ? <TajweedLetters text={words} place={place} palette={palette} /> : words}</Text>;
+  const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{tajweed && place && (!shown.color || (banded && shown.color === palette.ink)) ? <TajweedLetters text={words} place={place} palette={banded ? palette : plain} /> : words}</Text>;
   const pressable = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
   if (!row) return pressable;
   const word = saved ? <View style={{ alignItems: 'center', justifyContent: 'center' }}><SavedCircle size={size} palette={palette} />{pressable}</View> : pressable;

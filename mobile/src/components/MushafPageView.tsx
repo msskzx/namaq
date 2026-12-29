@@ -11,7 +11,7 @@ import { heldLines, inAyahRun, wordAtPoint, type HeldLines } from '@shared/quran
 import { useWordViews, type WordBox } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
-import { QURAN_FONT, type Palette } from '@/lib/theme';
+import { QURAN_FONT, tajweedBands, type Palette } from '@/lib/theme';
 import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
@@ -277,6 +277,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
 
   const [boxes] = useState(wordBoxes);
   const [tajweed] = tajweedColours.use();
+  const banded = tajweed ? tajweedBands(palette) : palette;
   const places = useMemo(() => wordPlaces(model.lines), [model]);
   const place = (line: string, at: number) => (event: LayoutChangeEvent) => {
     const { x, y, width: w, height: h } = event.nativeEvent.layout;
@@ -370,7 +371,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                 <View key={row.id} ref={holdsFocus ? focusRow : undefined} onLayout={holdsFocus ? findFocus : undefined}
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
                   <QuranLine spread={!centred} width={width} scale={scale} gap={GAP * size} origin={oval ? 'center' : 'right'}>
-                    {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={palette} />}
+                    {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={banded} />}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
                       const tone = (end: number) => (!band && !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.ink);
@@ -390,7 +391,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !band && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={palette} /> : group.word}
+                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={band ? banded : palette} /> : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}

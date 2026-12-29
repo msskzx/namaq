@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { pageOfAyah } from '@/lib/mushaf';
 import { openIntent, openMushaf } from '@/lib/ways';
-import { usePalette, type Palette } from '@/lib/theme';
+import { raised, usePalette, type Palette } from '@/lib/theme';
 import { listen } from '@/lib/listen';
 import { holdImmersive } from '@/lib/chrome';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -34,7 +34,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const [noting, setNoting] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<{ text: string; key: string } | null>(null);
   const openers = useMemo<AyahMenuOpeners>(() => ({
-    open: (keys, at, word, from, holding, lines, on) => setMenu({ keys, key: word?.key ?? keys[0], at, lines, from, holding, palette: on, anchor: word?.word, words: word && selectionOf(word.key, word.word) }),
+    open: (keys, at, word, from, holding, lines, on) => setMenu({ keys, key: word?.key ?? keys[0], at, lines, from, holding, palette: on && raised(on), anchor: word?.word, words: word && selectionOf(word.key, word.word) }),
     drag: (from, now, at, done) => {
       const was = current.get();
       if (!was || was.from !== from || was.anchor === undefined) return;

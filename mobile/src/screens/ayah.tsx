@@ -124,7 +124,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
     <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
       <PageHead art="mushaf" title={title} palette={palette} />
       <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip bleed source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
-        lead={<IconButton tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
+        lead={<IconButton tone="ink" name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
         row={<>
           <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
           <IconButton name="نسيت" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />

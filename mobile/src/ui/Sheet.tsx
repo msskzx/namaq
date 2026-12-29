@@ -128,7 +128,7 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
           : <View style={{ alignItems: 'center', paddingVertical: 10 }}>{grabber}</View>}
         {title && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
           {half ? <View style={{ flex: 1, alignItems: 'flex-start' }}>{lead}</View> : lead}
-          <Text accessibilityRole="header" style={{ ...(half ? { flexShrink: 1 } : { flex: 1 }), color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8, textAlign: half ? 'center' : 'right' }} numberOfLines={1}>{title}</Text>
+          <Text accessibilityRole="header" style={{ ...(half ? { flexShrink: 1 } : { flex: 1 }), color: palette.ink, fontSize: 16, lineHeight: 36, fontWeight: '600', paddingHorizontal: 8, textAlign: half ? 'center' : 'right' }} numberOfLines={1}>{title}</Text>
           {end}
           <View style={half ? { flex: 1, alignItems: 'flex-end' } : undefined}><StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" /></View>
         </View>}

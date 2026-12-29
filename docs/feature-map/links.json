@@ -65,10 +65,10 @@
  },
  {
   "file": "mobile/src/components/AyahMenu.tsx",
-  "line": 87,
+  "line": 84,
   "owner": "AyahMenu",
   "key": "onPress",
-  "label": "صفحة الآية",
+  "label": null,
   "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
@@ -120,7 +120,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 49,
+  "line": 51,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -131,7 +131,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 49,
+  "line": 51,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -142,7 +142,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 83,
+  "line": 86,
   "owner": "TafsirPassage",
   "key": "onPress",
   "label": null,

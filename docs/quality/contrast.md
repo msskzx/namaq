@@ -51,7 +51,8 @@ one colour for things you can tap and not to give one colour several meanings, s
 
 Owner, 2026-12-25. With the tajweed switch on, single letters take a colour of `palette.tajweed`, each at least 4.5:1 on
 every surface. Colour is the only sign here, as in printed tajweed mushafs, so the switch is off by default and the settings
-hold the key. A word on a band goes back to ink. See [tajweed-colours.md](../tajweed-colours.md).
+hold the key. A word on a band keeps its colours (owner, 2026-12-29): while the switch is on, `tajweedBands` draws the bands
+quieter and a picked word as a darker shade of the same band, so each colour stays at least 4.5:1. See [tajweed-colours.md](../tajweed-colours.md).
 
 ## Marked words are bands
 

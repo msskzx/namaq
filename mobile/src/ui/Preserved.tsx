@@ -45,12 +45,20 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
       {whole}
       <View ref={quote} collapsable={false} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={HIDDEN}
         onLayout={() => { if (quote.current) onOpening?.(quote.current); }}>
-        <Text style={style}>{body([[opening]], false)}</Text>
+        <Text style={style}>{body(pastQuote(texts, opening, quranOpen), false)}</Text>
       </View>
     </View>
   );
   if (!lines) return whole;
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
+}
+
+function pastQuote(texts: readonly string[], first: Run, open: boolean): Run[][] {
+  const total = wordCount(texts, open);
+  const reads = (kept: Run[][]) => kept.flat().slice(1).some(run => /\p{L}/u.test(run.text));
+  let words = first.text.trim().split(/\s+/).length + 1;
+  while (words < total && !reads(keepRuns(texts, words, open))) words += 1;
+  return keepRuns(texts, words, open);
 }
 
 export const passagesPiece = (passages: readonly Passage[], cuts: readonly boolean[]): CopyPiece => ({ kind: 'words', text: passages.map((piece, i) => `${bookText(piece.text)}${cuts[i] ? MORE : ''}`).join(' ') });

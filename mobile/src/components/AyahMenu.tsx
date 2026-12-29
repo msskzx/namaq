@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { Bookmark, Copy, EyeOff, FileText, Lightbulb, LightbulbOff, NotebookPen, Play, Send } from 'lucide-react-native';
@@ -20,9 +20,7 @@ import Chip from '@/ui/Chip';
 import FloatingMenu from '@/ui/FloatingMenu';
 import type { InSight } from '@/ui/pageLift';
 import RowScroll from '@/ui/RowScroll';
-import { Tap } from '@/ui/Tap';
-import { MIN_TAP } from '@/ui/tapSize';
-import { Text } from '@/ui/Text';
+import SheetLink from '@/ui/SheetLink';
 import { shareAyah } from './AyahShare';
 import AyahSheet from './AyahSheet';
 import { FEATURE_ICON } from './featureIcons';
@@ -83,19 +81,13 @@ export default function AyahMenu({ open, ayat, onClose, onMushaf, onListen, onRe
   };
 
   const onItsPage = path === '/ayah' && params.key === key;
-  const page = onItsPage ? null : (
-    <Tap onPress={then(() => openAyahPage(key))} accessibilityRole="button" accessibilityLabel="صفحة الآية"
-      style={{ minHeight: MIN_TAP, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <FileText size={20} color={palette.ink} />
-      <Text style={{ color: palette.ink, fontSize: 16 }}>صفحة الآية</Text>
-    </Tap>
-  );
+  const page = onItsPage ? null : <SheetLink Icon={FileText} name="صفحة الآية" onPress={then(() => openAyahPage(key))} palette={palette} />;
   const surahs = new Set(ayat?.keys.map(each => each.split(':')[0]));
   const nameOf = (each: string) => { const [at, number] = each.split(':').map(Number); return surahs.size > 1 ? `${surahName(at)} ${num(number)}` : num(number); };
   const head = (
-    <View style={{ paddingHorizontal: 10, paddingBottom: 4, gap: 8 }}>
+    <View style={{ paddingHorizontal: 6, paddingBottom: 4, gap: 8 }}>
       {ayat && ayat.keys.length > 1 && (
-        <RowScroll bleed={10} gap={6}>
+        <RowScroll bleed={6} gap={6}>
           {ayat.keys.map(each => <Chip key={each} role="radio" label={nameOf(each)} accessibilityLabel={`الآية ${nameOf(each)}`} on={each === key} onPress={() => ayat.onPick(each)} palette={palette} />)}
         </RowScroll>
       )}
@@ -114,7 +106,7 @@ export default function AyahMenu({ open, ayat, onClose, onMushaf, onListen, onRe
   const phrase = words && isPhrase(words) ? { label: `مواضع «${part}» في القرآن`, onOpen: afterClose(() => onPhrase(part)) } : undefined;
   return (
     <AyahSheet open={open && { key, part: phrase ? 'places' : 'tafsir', word: words?.from }} onClose={onClose} palette={palette}
-      menu={{ lead: page, head, phrase, onJump, onDismiss: dismissed, onSwipeUp, sight: kept.sight,
+      actions={{ lead: page, head, phrase, onJump, onDismiss: dismissed, onSwipeUp, sight: kept.sight,
         over: bubble && <PartChoice {...bubble} {...marks[bubble.kind]} part={part} onMark={toggle => mark(bubble.kind, toggle)} onClose={() => setBubble(null)} palette={palette} /> }} />
   );
 }
@@ -123,12 +115,9 @@ function PartChoice({ box, kind, ayahOn, partOn, part, onAyah, onPart, onMark, o
   onAyah: () => boolean; onPart: () => boolean; onMark: (toggle: () => boolean) => Act; onClose: Act; palette: Palette }) {
   const look = PART_LOOK[kind];
   return (
-    <>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="أغلق" />
-      <FloatingMenu bubble at={{ x: box.x + box.width / 2, y: box.y }} span={box.height} label={look.title} onClose={onClose} palette={palette}>
-        <ActButton wide Icon={markIcon(kind, ayahOn)} label={look.ayah(ayahOn)} name="الآية" palette={palette} on={ayahOn} onPress={onMark(onAyah)} {...markTint(kind, palette)} />
-        <ActButton wide Icon={markIcon(kind, partOn)} label={look.part(partOn, part)} name={part.trim().includes(' ') ? 'الكلمات المختارة' : 'الكلمة المختارة'} palette={palette} on={partOn} onPress={onMark(onPart)} {...markTint(kind, palette)} />
-      </FloatingMenu>
-    </>
+    <FloatingMenu bubble at={{ x: box.x + box.width / 2, y: box.y }} span={box.height} label={look.title} onClose={onClose} palette={palette}>
+      <ActButton wide Icon={markIcon(kind, ayahOn)} label={look.ayah(ayahOn)} name="الآية" palette={palette} on={ayahOn} onPress={onMark(onAyah)} {...markTint(kind, palette)} />
+      <ActButton wide Icon={markIcon(kind, partOn)} label={look.part(partOn, part)} name={part.trim().includes(' ') ? 'الكلمات المختارة' : 'الكلمة المختارة'} palette={palette} on={partOn} onPress={onMark(onPart)} {...markTint(kind, palette)} />
+    </FloatingMenu>
   );
 }
