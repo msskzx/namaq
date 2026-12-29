@@ -72,5 +72,5 @@ ${nib}
 <p class="soon">قريبًا على App Store، مجانًا</p>
 </header>`,
   body: `<div class="sections">${strip(SECTIONS, 'أقسام التطبيق')}</div>
-<section class="features"><h2>المس وتعلّم</h2>${strip(FEATURES, 'أهم ما تتفاعل معه', true)}</section>`,
+<section class="features"><h2>من داخل التطبيق</h2>${strip(FEATURES, 'أهم ما تتفاعل معه', true)}</section>`,
 });
