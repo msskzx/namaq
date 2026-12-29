@@ -4,7 +4,7 @@ import { gestureDone } from '@/lib/moveHints';
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -20,6 +20,7 @@ import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import GlassPill from '@/ui/GlassPill';
 import Sheet from '@/ui/Sheet';
+import { passageCite, passageText, sharePassage } from '@/components/BookPicture';
 import ReaderPager from '@/components/ReaderPager';
 import ActButton from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
@@ -80,6 +81,8 @@ export default function BookScreen() {
 const keyOf = (spot: Spot) => `${spot.entry}:${spot.at}`;
 const nameOf = (surah: number | undefined) => (surah ? surahNames[surah] ?? num(surah) : surah === 0 ? 'المقدمة' : '');
 const labelOf = (entry: BookEntry | undefined) => entry?.head ?? entryLabel(entry ?? { from: 0, to: 0 }, nameOf(entry?.surah));
+
+const SAVED_WORDS = 160;
 
 function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }) {
   const { entries, pages } = book;
@@ -181,13 +184,9 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
     setLit(null);
   }, []);
 
-  const paragraphText = (spot: Spot) => {
-    const text = entries[spot.entry].text;
-    const end = text.indexOf('\n', spot.at);
-    return text.slice(spot.at, end < 0 ? text.length : end).trim();
-  };
+  const openingWords = (spot: Spot) => entries[spot.entry].text.slice(spot.at, spot.at + SAVED_WORDS).split('\n')[0].trim();
   const where = (spot: Spot) => { const p = pages[pageOfSpot(pages, spot)]; return { part: p.part, page: p.page }; };
-  const citedParagraph = (spot: Spot) => `${paragraphText(spot)}\n\n${bookOf(id).title}، ${pageName(id, where(spot).part, where(spot).page)}`;
+  const citedParagraph = (spot: Spot) => `${passageText({ id, entries, pages, spot })}\n\n${passageCite({ id, entries, pages, spot })}`;
   const height = size ? size.height - insets.top : 0;
   const shownPages = spread ? [spreadStart(page), spreadStart(page) + 1].filter(at => at < pages.length) : [page];
   const pagerHeight = Math.max(height, ...shownPages.map(at => heights[at + 1] ?? 0));
@@ -247,12 +246,12 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
       {actions && spot && (
         <FloatingMenu at={actionsAt} label="أزرار الفقرة" onClose={() => setActions(null)} top={insets.top + 52} palette={palette}>
           <ActButton Icon={Bookmark} label={isSaved ? 'أزلها من المحفوظات' : 'احفظ الفقرة'} name="احفظ" palette={palette} on={isSaved} tint={palette.root} filled
-            onPress={() => { toggleSavedParagraph({ book: id, ...spot, ...where(spot), text: paragraphText(spot).slice(0, 160) }); setActions(null); setLit(null); }} />
+            onPress={() => { toggleSavedParagraph({ book: id, ...spot, ...where(spot), text: openingWords(spot) }); setActions(null); setLit(null); }} />
           {entries[spot.entry].surah > 0 && <ActButton Icon={BookOpenText} label="افتح الآية في المصحف" name="المصحف" palette={palette}
             onPress={() => { const { surah, from } = entries[spot.entry]; setActions(null); openAyah(surah, from || 1); }} />}
           <ActButton Icon={Copy} label="انسخ الفقرة" name="انسخ" palette={palette} onPress={() => { const text = citedParagraph(spot); setActions(null); void Clipboard.setStringAsync(text); }} />
           <ActButton Icon={Send} label="شارك" name="شارك" palette={palette}
-            onPress={() => { const message = citedParagraph(spot); setActions(null); void Share.share({ message }); }} />
+            onPress={() => { setActions(null); setLit(null); sharePassage({ id, entries, pages, spot }, palette); }} />
         </FloatingMenu>
       )}
       <MoveHint hint={hint} hidden={!!sheet || !!actions} />

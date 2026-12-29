@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { surahName } from '../../shared/quran/surahNames';
 import { drawnScene } from '../../shared/scenes/drawn';
-import { expect, named, open, test } from './fixtures';
+import { expect, longPress, named, open, test } from './fixtures';
 
 // The picture is drawn off the page only until it is captured, so its words are kept as they appear.
 async function sharedText(page: Page, label: string) {
@@ -71,6 +71,30 @@ test('«انسخ» on a life in the Siyar marks where it is cut and cites only t
   const [, words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
   expect(words.endsWith('…')).toBe(true);
   expect(books).toMatch(/٧–٨$/);
+});
+
+// Owner, 2026-12-28: a paragraph of a book was shared as bare text. It is a picture of its book now, and its words are copied once, with their page.
+test('a paragraph held in the book reader is shared as a 4:5 picture and copied whole with its page', async ({ page }) => {
+  await open(page, '/book?id=sadi&entry=1&at=0');
+  const paragraph = page.getByText(/^تقدم الكلام/).first();
+  const shown = (await paragraph.innerText()).trim();
+  const tools = page.getByRole('toolbar', { name: 'أزرار الفقرة' });
+  await expect(async () => {
+    await longPress(page, paragraph);
+    await expect(tools).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await tools.getByRole('button', { name: 'شارك' }).click();
+  await expect(page.getByRole('button', { name: 'شارك هذه الصورة' })).toBeEnabled({ timeout: 20_000 });
+  const picture = page.getByRole('img', { name: /^الصورة ١ من/ });
+  const box = (await picture.boundingBox())!;
+  expect(box.height / box.width).toBeCloseTo(5 / 4, 1);
+  await page.getByRole('button', { name: 'انسخ النص', exact: true }).click();
+  await expect(page.getByText('نُسخ النص')).toBeVisible();
+  const [words, place, ...rest] = (await page.evaluate(() => navigator.clipboard.readText())).split('\n\n');
+  expect(words).toBe(shown);
+  expect(place).toMatch(/^تيسير الكريم الرحمن، ص [٠-٩]+$/);
+  expect(rest).toEqual([]);
 });
 
 const pngSize = (file: Buffer) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });

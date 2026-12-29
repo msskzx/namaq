@@ -6,7 +6,10 @@ export type ShareRequest = { content: (width: number) => ReactNode; palette?: Pa
   paged?: (width: number) => SharePaged };
 
 export type SharePaged = { head: ReactNode; blocks: ReactNode[]; tailFrom?: number; foot?: ReactNode;
-  pictures?: ReactNode[]; ratio?: number };
+  pictures?: ReactNode[]; ratio?: number; flow?: ShareFlow };
+
+export type ShareFlow = { sizes: readonly number[]; words: (at: number, of: number, size: number) => ReactNode; foot: ReactNode; copied: ReactNode;
+  space: { side: number; top: number; bottom: number }; picture: (words: ReactNode) => ReactNode };
 
 export const MODAL_GAP = 350;
 

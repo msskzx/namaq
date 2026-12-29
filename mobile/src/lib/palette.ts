@@ -87,6 +87,9 @@ export const SEA_ART = {
   black: '#000',
 } as const;
 
+export const BOOK_ART = { cloth: '#215a76', edge: '#6f9db3', page: '#d6c9ac', leaf: '#a8997c', leafDark: '#8f8165', gold: '#dcc5a0', goldFaint: '#dcc5a066', ink: '#fff9f0', soft: '#f0e0c4',
+  shadow: { dark: '0 -2px 11px rgba(0, 0, 0, 0.67)', light: '0 -2px 11px rgba(107, 86, 52, 0.33)' } } as const;
+
 export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', onDarkQuiet: '#d9d5cb', onLightQuiet: '#4a3d38', onDarkAnswer: '#c9dfb4', boxOnDark: 'rgba(10,13,24,0.66)', black: '#000', cream: '#f4ecdc' } as const;
 
 export const CHAPTER_VEIL: Record<string, string> = {
