@@ -46,7 +46,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - CARD_MARGINS;
   const size = flowFontSize(Math.min(fromScreen ? screen - CARD_MARGINS : width, READING_WIDTH)) * zoom;
-  const { hold, wordAt, boxesOf } = useWordViews();
+  const { hold, wordAt, boxesOf, linesOf } = useWordViews();
   const palette = usePalette();
   const [coloured] = tajweedColours.use();
   const tajweed = coloured && color === palette.ink;
@@ -56,7 +56,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const holds = mine ? heldIn(mine.key, mine.words, menu) : undefined;
   useCopied(() => ({ kind: 'ayah', text: row ? rowText(children) : mushafText(runsOf(children).map(run => run.text).join('')) }));
   return (
-    <AyahMenuPress menu={menu} from={from} wordAt={wordAt} boxesOf={boxesOf}>
+    <AyahMenuPress menu={menu} palette={palette} from={from} wordAt={wordAt} boxesOf={boxesOf} linesOf={linesOf}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <HoldWord.Provider value={hold}>
       <InItem.Provider value={false}>

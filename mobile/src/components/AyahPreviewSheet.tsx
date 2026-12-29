@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { ArrowLeftRight, ChevronLeft } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -26,7 +26,17 @@ import QiraatPlace from './QiraatPlace';
 
 export type Preview = { kind: 'trees' | 'compare' | 'readings' | 'tafsir'; key: string };
 
-export function PreviewBody({ preview, onClose, palette }: { preview: Preview; onClose: () => void; palette: Palette }) {
+type Seen = ComponentRef<typeof View>;
+
+export function PreviewBody({ preview, onClose, fromWords = false, palette }: { preview: Preview; onClose: () => void; fromWords?: boolean; palette: Palette }) {
+  const frame = useRef<Seen>(null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const started = useRef(false);
+  const passQuote = (quote: Seen) => {
+    if (started.current) return;
+    started.current = true;
+    quote.measureInWindow((_, y, _w, height) => frame.current?.measureInWindow((_x, top) => scroller.current?.scrollTo({ y: Math.max(0, y + height - top - SADI_LINE), animated: false })));
+  };
   const trees = useMemo(() => (preview.kind === 'trees' ? treePiecesOfAyah(preview.key) : []), [preview]);
   const [treeAt, setTreeAt] = useState(0);
   useBooks();
@@ -44,25 +54,27 @@ export function PreviewBody({ preview, onClose, palette }: { preview: Preview; o
     </Pressable>
   ) : null;
   return (
-    <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
+    <View ref={frame} collapsable={false} style={{ flexShrink: 1 }}>
+    <ScrollView ref={scroller} style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
       {sheetHead}
       {preview.kind === 'tafsir' && !tafsir && <>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
         <BookList kind="tafsir" palette={palette} />
       </>}
-      {tafsir && <TafsirPassage ayah={preview.key} palette={palette} onClose={onClose} />}
+      {tafsir && <TafsirPassage ayah={preview.key} palette={palette} onClose={onClose} onOpening={fromWords ? passQuote : undefined} />}
       {preview.kind === 'readings' && <QiraatPlace ayah={preview.key} palette={palette} />}
       {preview.kind === 'compare' && <CompareBody ayah={preview.key} palette={palette} onClose={onClose} />}
       {trees.length > 0 && <TreePost key={preview.key} pieces={trees} list={BOTH_KINDS_LIST} lit={preview.key} onLeave={onClose} onIndex={setTreeAt} below={open} palette={palette}
         head={trees.length > 1 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`${num(treeAt + 1)} / ${num(trees.length)}`}</Text> : null} />}
       {preview.kind === 'compare' && open}
     </ScrollView>
+    </View>
   );
 }
 
 export const tafsirSources = (passage: TafsirPassageData) => sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }]);
 
-export function TafsirPassage({ ayah, palette, onClose, inline = false, selectable = true }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; selectable?: boolean }) {
+export function TafsirPassage({ ayah, palette, onClose, onOpening, inline = false, selectable = true }: { ayah: string; palette: Palette; onClose?: () => void; onOpening?: (quote: Seen) => void; inline?: boolean; selectable?: boolean }) {
   const passage = useMemo(() => tafsirSadiOf(ayah), [ayah]);
   if (!passage) return null;
   if (inline) return <SadiText ayah={ayah} palette={palette} selectable={selectable} />;
@@ -70,7 +82,7 @@ export function TafsirPassage({ ayah, palette, onClose, inline = false, selectab
     <CardWithRow palette={palette} pad={[10, 14]} lead={onClose && <OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       onPress={onClose ? () => { onClose(); openBookAt('sadi', ayah); } : undefined} accessibilityHint={onClose ? 'يقرأ التفسير في الكتاب' : undefined}
       source={tafsirSources(passage)}>
-      <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} selectable={!onClose} /></QuoteBar>
+      <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} selectable={!onClose} onOpening={onOpening} /></QuoteBar>
     </CardWithRow>
   );
 }
@@ -80,6 +92,8 @@ export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette:
   return <View style={{ gap: 14 }}>{pairs.map(pair => <PairPost key={pair.id} pair={pair} onLeave={onClose} palette={palette} />)}</View>;
 }
 
-function SadiText({ ayah, palette, selectable = true }: { ayah: string; palette: Palette; selectable?: boolean }) {
-  return <Preserved passage={sadiPassages(ayah)} between={'\n'} quran={palette.quote} selectable={selectable} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
+const SADI_LINE = 36;
+
+function SadiText({ ayah, palette, selectable = true, onOpening }: { ayah: string; palette: Palette; selectable?: boolean; onOpening?: (quote: Seen) => void }) {
+  return <Preserved passage={sadiPassages(ayah)} between={'\n'} quran={palette.quote} selectable={selectable} onOpening={onOpening} style={{ color: palette.ink, fontSize: 19, lineHeight: SADI_LINE, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
 }

@@ -44,7 +44,7 @@ function AyahLines({ ayah, menu, palette, write, checked, shown, words = 0, whol
   if (!page || !parts) return null;
   const height = width * PAGE_TEXT_RATIO;
   return (
-    <AyahMenuPress menu={menu}>
+    <AyahMenuPress menu={menu} palette={palette}>
     <View style={LINES_ROOM} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {shown && <CopyAyat keys={[ayah]} />}
       {width > 0 && parts.previous && (

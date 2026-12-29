@@ -64,11 +64,11 @@
   ]
  },
  {
-  "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 93,
-  "owner": "AyahMenuHost",
-  "key": "page",
-  "label": null,
+  "file": "mobile/src/components/AyahMenu.tsx",
+  "line": 87,
+  "owner": "AyahMenu",
+  "key": "onPress",
+  "label": "صفحة الآية",
   "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
@@ -76,9 +76,9 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 94,
+  "line": 56,
   "owner": "AyahMenuHost",
-  "key": "mushaf",
+  "key": "onMushaf",
   "label": null,
   "how": "inTab",
   "route": "/mushaf",
@@ -87,9 +87,9 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 95,
+  "line": 56,
   "owner": "AyahMenuHost",
-  "key": "recite",
+  "key": "onRecite",
   "label": null,
   "how": "goTo",
   "route": "/read",
@@ -98,18 +98,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 124,
-  "owner": "AyahMenuHost",
-  "key": "onJump",
-  "label": null,
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": "every screen"
- },
- {
-  "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 127,
+  "line": 58,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -119,8 +108,19 @@
   "on": "every screen"
  },
  {
+  "file": "mobile/src/components/AyahMenuHost.tsx",
+  "line": 59,
+  "owner": "AyahMenuHost",
+  "key": "onJump",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": "every screen"
+ },
+ {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 39,
+  "line": 49,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -131,7 +131,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 39,
+  "line": 49,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -142,7 +142,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 71,
+  "line": 83,
   "owner": "TafsirPassage",
   "key": "onPress",
   "label": null,
@@ -3255,20 +3255,6 @@
   "opens": "المشاهد",
   "on": [
    "المشهد"
-  ]
- },
- {
-  "file": "mobile/src/components/Reader.tsx",
-  "line": 555,
-  "owner": "Reader",
-  "key": "page",
-  "label": null,
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
-  "on": [
-   "المصحف عند آية",
-   "المصحف"
   ]
  },
  {

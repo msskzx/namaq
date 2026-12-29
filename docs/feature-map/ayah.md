@@ -23,8 +23,6 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [فواتح السور](openings.md)
-- [المصحف عند آية](mushaf.md)
-- [المصحف](read.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
 - [آيات في الشخص](person-ayat.md)

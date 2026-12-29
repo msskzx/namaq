@@ -88,6 +88,7 @@ type Body = { width: number; height: number; of?: string };
 
 const smallOf = (width: number) => Math.max(11, width * 0.026);
 const PAGE_MARGIN = 0.02;
+const NUMBER_GAP = 0.013;
 const RULES = 4;
 const HEADER_ABOVE = 0.01;
 const HEADER_BELOW = 0.02;
@@ -252,7 +253,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
     onLongPress: (event: GestureResponderEvent) => {
       if (key && word !== undefined && onSelect) startDrag(key, word);
       const { pageX, pageY } = event.nativeEvent;
-      if (key && word !== undefined) void linesOf(key, word, word).then(lines => onTouch('long', key, pageX, pageY, word, lines));
+      if (key && word !== undefined) void linesOf(key).then(lines => onTouch('long', key, pageX, pageY, word, lines));
       else onTouch('long', key, pageX, pageY, word);
     },
     onPressMove: (event: GestureResponderEvent) => {
@@ -268,7 +269,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
       if (!session) return;
       dragging.current = null;
       setSelecting(null);
-      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true, heldLines(session.boxes, Math.min(session.anchor, session.now), Math.max(session.anchor, session.now)));
+      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true, heldLines(session.boxes, 0, Infinity));
     },
     delayLongPress: 500,
     ...(key && selecting === key ? { pressRetentionOffset: HOLD } : {}),
@@ -289,7 +290,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
   return (
     // see R0058
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
-      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02, paddingBottom: width * 0.02 }}>
+      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02 }}>
       {!slice && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
         <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
@@ -406,11 +407,11 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
               );
             })}
           </Pressable>
-          {!slice && <View style={{ height: footerOf(width), justifyContent: 'center' }}>
-            <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small }}>{anonymous ? ' ' : num(page)}</Text>
-          </View>}
         </View>
       </View>
+      {!slice && <View style={{ height: footerOf(width), marginTop: width * (printed ? PAGE_MARGIN : NUMBER_GAP), marginBottom: width * (printed ? 0 : PAGE_MARGIN - NUMBER_GAP) }}>
+        <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{anonymous ? ' ' : num(page)}</Text>
+      </View>}
     </View>
   );
 }

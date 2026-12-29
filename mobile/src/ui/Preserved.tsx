@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 import { bookText, type Passage } from '@shared/bookText';
 import type { CopyPiece } from '@shared/copyText';
@@ -16,9 +16,9 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, cut = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
+export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, cut = false, onQuran, onOpening }: { passage: Passage | readonly Passage[]; quran: string;
   inline?: boolean; style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
-  quranOpen?: boolean; cut?: boolean; onQuran?: () => void }) {
+  quranOpen?: boolean; cut?: boolean; onQuran?: () => void; onOpening?: (quote: ComponentRef<typeof View>) => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
     if (!marks) return text;
@@ -37,7 +37,19 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
       {short && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));
-  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), cut)}</Text>;
+  const quote = useRef<ComponentRef<typeof View>>(null);
+  const opening = onOpening && textRuns(texts, quranOpen)[0]?.[0];
+  const whole = <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), cut)}</Text>;
+  if (!lines && opening?.quran) return (
+    <View>
+      {whole}
+      <View ref={quote} collapsable={false} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={HIDDEN}
+        onLayout={() => { if (quote.current) onOpening?.(quote.current); }}>
+        <Text style={style}>{body([[opening]], false)}</Text>
+      </View>
+    </View>
+  );
+  if (!lines) return whole;
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 

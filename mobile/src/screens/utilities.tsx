@@ -12,6 +12,8 @@ import { utilityView, type UtilityView } from '@/lib/settings';
 import { ForcePalette, onPicture, usePalette, type Palette } from '@/lib/theme';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { showAdhkar } from '@/lib/adhkar';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
@@ -42,6 +44,7 @@ function Page({ view, width, height, palette, on, current, pages, progress, bott
 }
 
 export default function UtilitiesTab() {
+  useOnLeave(() => showAdhkar(null));
   const plain = usePalette();
   const bottom = useTabBarSpace();
   const focused = useIsFocused();

@@ -10,13 +10,14 @@ import { MIN_TAP } from '@/ui/tapSize';
 
 export type ButtonBox = { x: number; y: number; width: number; height: number };
 
-export default function ActButton({ Icon, label, name, onPress, onPressAt, expanded, quran = false, palette, on = false, color, tint, filled = false, wide = false, shrink = false, disabled = false }: { Icon: (props: LucideProps) => React.ReactNode; label: string; name: string; palette: Palette; on?: boolean; color?: string;
+export default function ActButton({ Icon, label, name, onPress, onPressAt, expanded, quran = false, palette, on = false, color, tint, filled = false, wide = false, shrink = false, large = false, disabled = false }: { Icon: (props: LucideProps) => React.ReactNode; label: string; name: string; palette: Palette; on?: boolean; color?: string;
   onPress?: () => void;
   onPressAt?: (box: ButtonBox) => void;
   expanded?: boolean;
   quran?: boolean;
   wide?: boolean;
   shrink?: boolean;
+  large?: boolean;
   tint?: string;
   filled?: boolean;
   disabled?: boolean }) {
@@ -28,7 +29,7 @@ export default function ActButton({ Icon, label, name, onPress, onPressAt, expan
       <Icon size={22} color={on ? onColor : color ?? palette.ink} fill={on && filled ? onColor : 'none'} strokeWidth={on ? 2.25 : 2} />
       {quran
         ? <QuranWords style={{ fontSize: 15, color: on ? palette.ink : palette.muted }}>{name}</QuranWords>
-        : <Text numberOfLines={1} style={{ fontSize: 11, color: on ? palette.ink : palette.muted }}>{name}</Text>}
+        : <Text numberOfLines={1} style={{ fontSize: large ? 13 : 11, color: on ? palette.ink : palette.muted }}>{name}</Text>}
     </Tap>
   );
 }

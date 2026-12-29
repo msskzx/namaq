@@ -14,22 +14,29 @@ export type TopicOpen = { surah: number; section: number; ayah?: number };
 
 // see docs/plans/surah-topics.md
 export default function TopicSheet({ open, onClose, onJump, palette }: { open: TopicOpen | null; onClose: () => void; onJump: (surah: number, from: number, to: number) => void; palette: Palette }) {
-  const topics = open ? surahTopicsOf(open.surah) : null;
-  const aim = open ? surahAim(open.surah) : undefined;
   return (
-    <Sheet open={!!topics} onClose={onClose} palette={palette} title={open ? `موضوعات سورة ${surahNames[open.surah] ?? num(open.surah)}` : undefined}>
-      {open && topics && <View style={{ flexShrink: 1 }}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 4 }}>
-          {aim && (
-            <View style={{ paddingBottom: 10, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: palette.rule, gap: 2 }}>
-              <Text selectable style={{ fontSize: 17, lineHeight: 30, textAlign: 'right', color: palette.ink }}>{aim.text}</Text>
-              <ExternalLink url={citeUrl(aim.src)} color={palette.muted} size={13} style={{ textAlign: 'right', fontSize: 13 }}>{citeLabel(aim.src, num)}</ExternalLink>
-            </View>
-          )}
-          <SurahTopics surah={open.surah} section={open.section} ayah={open.ayah} surface={palette.paper} palette={palette} onJump={(from, to) => { onClose(); onJump(open.surah, from, to); }} />
-        </ScrollView>
-        <Text style={{ marginHorizontal: 18, marginTop: 8, marginBottom: 10, textAlign: 'right', fontSize: 13, lineHeight: 22, color: palette.muted }}>{surahTopicsCredit(topics)}</Text>
-      </View>}
+    <Sheet open={!!open && !!surahTopicsOf(open.surah)} onClose={onClose} palette={palette} title={open ? `موضوعات سورة ${surahNames[open.surah] ?? num(open.surah)}` : undefined}>
+      {open && <TopicBody topic={open} onJump={(surah, from, to) => { onClose(); onJump(surah, from, to); }} palette={palette} />}
     </Sheet>
+  );
+}
+
+export function TopicBody({ topic: { surah, section, ayah }, onJump, palette }: { topic: TopicOpen; onJump: (surah: number, from: number, to: number) => void; palette: Palette }) {
+  const topics = surahTopicsOf(surah);
+  const aim = surahAim(surah);
+  if (!topics) return null;
+  return (
+    <View style={{ flexShrink: 1 }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 4 }}>
+        {aim && (
+          <View style={{ paddingBottom: 10, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: palette.rule, gap: 2 }}>
+            <Text selectable style={{ fontSize: 17, lineHeight: 30, textAlign: 'right', color: palette.ink }}>{aim.text}</Text>
+            <ExternalLink url={citeUrl(aim.src)} color={palette.muted} size={13} style={{ textAlign: 'right', fontSize: 13 }}>{citeLabel(aim.src, num)}</ExternalLink>
+          </View>
+        )}
+        <SurahTopics surah={surah} section={section} ayah={ayah} surface={palette.paper} palette={palette} onJump={(from, to) => onJump(surah, from, to)} />
+      </ScrollView>
+      <Text style={{ marginHorizontal: 18, marginTop: 8, marginBottom: 10, textAlign: 'right', fontSize: 13, lineHeight: 22, color: palette.muted }}>{surahTopicsCredit(topics)}</Text>
+    </View>
   );
 }
