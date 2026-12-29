@@ -119,15 +119,15 @@ export async function longPress(page: Page, target: Locator, ms = 900) {
 /** A section of the long-press menu: the sheet over the ayah opens on its tafsir, and each tab shows another in place. */
 export const menuTab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).filter({ visible: true }).last();
 
-/** A finger held on `from` until it lifts, then moved in small steps to `to` (a point on the page), held there `ms`, and let go. */
-export async function drag(page: Page, from: Locator, to: { x: number; y: number }, ms = 200) {
+/** A finger held on `from` (`hold` ms) until it lifts, then moved in small steps to `to` (a point on the page), held there `ms`, and let go. */
+export async function drag(page: Page, from: Locator, to: { x: number; y: number }, ms = 200, hold = 400) {
   const box = (await from.boundingBox())!;
   const touch = await page.context().newCDPSession(page);
   const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
     touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await at('touchStart', start.x, start.y);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(hold);
   for (let step = 1; step <= 12; step++) {
     await at('touchMove', start.x + ((to.x - start.x) * step) / 12, start.y + ((to.y - start.y) * step) / 12);
     await page.waitForTimeout(16);

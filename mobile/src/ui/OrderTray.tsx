@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { measure, useAnimatedProps, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Check, GripVertical } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import { FadeEdge } from '@/ui/FadeCut';
 import OrderResult, { GAP, NUMBER, ROW, useOrderClock } from '@/ui/OrderResult';
 import { useHoldPager } from '@/ui/Pager';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
@@ -17,29 +18,35 @@ import { sentOrder } from '@shared/quiz/orderAnswer';
 import { CARD, type Palette } from '@/lib/theme';
 import { holdTabSwipe } from '@/lib/tabSwipe';
 
+type Hand = 'row' | 'grip';
 type Choice = { value: string; labelArabic: string };
 const GRIP = 16;
 const GRIP_AT = 10;
 const GRIP_ROOM = GRIP_AT + GRIP + 6;
+const GRIP_TOUCH = 48;
 const STEP = ROW + GAP;
 const EDGE = 56;
+const EDGE_FADE = 40;
 const SCROLL_PER_FRAME = 7;
 const MOVE_FROM = 2;
+const TAP_SLIP = 10;
 const LIFT_AFTER = 180;
 const NONE = -1;
 
-function Row({ id, at, open, instant, lifted, from, target, palette, onTap, grab, follow, release, abandon, label, accessibilityLabel, onUp, onDown }: {
-  id: number; at: number; open: boolean; instant: boolean; lifted: SharedValue<number>; from: SharedValue<number>; target: SharedValue<number>; palette: Palette; onTap?: () => void;
+function Row({ id, at, open, instant, gripped, lifted, from, target, palette, onTap, grab, follow, release, abandon, label, accessibilityLabel, onUp, onDown }: {
+  id: number; at: number; open: boolean; instant: boolean; gripped: boolean; lifted: SharedValue<number>; from: SharedValue<number>; target: SharedValue<number>; palette: Palette; onTap?: () => void;
   grab: (id: number, at: number, x: number, y: number) => void; follow: (id: number, x: number, y: number) => void; release: (id: number) => void;
   abandon: (id: number) => void; label: string; accessibilityLabel: string; onUp?: () => void; onDown?: () => void;
 }) {
   useOnLeave(() => abandon(id));
-  const pan = Gesture.Pan().enabled(open);
-  const lift = (instant ? pan.minDistance(MOVE_FROM) : pan.activateAfterLongPress(LIFT_AFTER))
-    .onStart(event => { 'worklet'; holdTabSwipe(true); grab(id, at, event.absoluteX, event.absoluteY); })
+  const heldBy = useSharedValue<Hand | null>(null);
+  const dragged = (pan: ReturnType<typeof Gesture.Pan>, hand: Hand) => pan.enabled(open)
+    .onStart(event => { 'worklet'; heldBy.set(hand); holdTabSwipe(true); grab(id, at, event.absoluteX, event.absoluteY); })
     .onUpdate(event => { 'worklet'; follow(id, event.absoluteX, event.absoluteY); })
-    .onFinalize(() => { 'worklet'; holdTabSwipe(false); release(id); });
-  const tap = Gesture.Tap().maxDistance(MOVE_FROM).onEnd(() => { 'worklet'; if (onTap) scheduleOnRN(onTap); });
+    .onFinalize(() => { 'worklet'; if (heldBy.get() !== hand) return; heldBy.set(null); holdTabSwipe(false); release(id); });
+  const lift = dragged(instant ? Gesture.Pan().minDistance(MOVE_FROM) : Gesture.Pan().activateAfterLongPress(LIFT_AFTER), 'row');
+  const gripLift = dragged(Gesture.Pan().minDistance(MOVE_FROM), 'grip');
+  const tap = Gesture.Tap().maxDistance(instant ? MOVE_FROM : TAP_SLIP).onEnd(() => { 'worklet'; if (onTap) scheduleOnRN(onTap); });
   const look = useAnimatedStyle(() => {
     const up = lifted.get() === id;
     const f = from.get();
@@ -58,6 +65,7 @@ function Row({ id, at, open, instant, lifted, from, target, palette, onTap, grab
           <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
         </Animated.View>
         {open && <Grip palette={palette} />}
+        {open && gripped && <GestureDetector gesture={gripLift}><View testID="order-grip" collapsable={false} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: GRIP_TOUCH }} /></GestureDetector>}
       </Animated.View>
     </GestureDetector>
   );
@@ -104,7 +112,11 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const fingerY = useSharedValue(0);
   const tall = useSharedValue(0);
   const grabbedY = useSharedValue(0);
-  const still = useAnimatedProps(() => ({ scrollEnabled: false }));
+  const [room, setRoom] = useState(0);
+  const [rowsTall, setRowsTall] = useState(0);
+  const long = pinned && room > 0 && rowsTall > room + 1;
+  const above = useAnimatedStyle(() => ({ opacity: long && scrolled.get() > 1 ? 1 : 0 }));
+  const below = useAnimatedStyle(() => ({ opacity: long && scrolled.get() < rowsTall - room - 1 ? 1 : 0 }));
   const answered = picked !== undefined && !!question.order?.length;
   const clock = useOrderClock(answered, question.order ?? [], picked);
 
@@ -214,7 +226,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
 
   const open = !!onPick;
   const row = (value: string, i: number) => (
-    <Row key={value} id={values.indexOf(value)} at={i} open={open} instant={pinned} lifted={lifted} from={from} target={target} palette={palette} grab={grab} follow={follow} release={release} abandon={abandon}
+    <Row key={value} id={values.indexOf(value)} at={i} open={open} instant={pinned && !long} gripped={long} lifted={lifted} from={from} target={target} palette={palette} grab={grab} follow={follow} release={release} abandon={abandon}
       label={label(value)} accessibilityLabel={`${num(numbers[i])}، ${label(value)}`} onTap={onLook ? () => onLook(Number(value)) : undefined}
       onUp={open && i > 0 ? () => change(moveTo(latest.current, value, i - 1)) : undefined}
       onDown={open && i < count - 1 ? () => change(moveTo(latest.current, value, i + 1)) : undefined} />
@@ -224,9 +236,10 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     <Animated.View ref={root} style={{ flex: pinned ? 1 : undefined, gap: 10 }}>
       <View style={{ paddingHorizontal: 16, gap: 10 }}>
         {header}
-        {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{onLook ? `${moves}، واضغط لترى البطاقة.` : `${moves}.`}</Text>}
+        {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${onLook ? `${moves}، واضغط لترى البطاقة.` : `${moves}.`}${long ? ' القائمة طويلة: مرّرها بإصبعك، واسحب من النقاط.' : ''}`}</Text>}
       </View>
-      <Animated.ScrollView ref={scroller} animatedProps={still} onContentSizeChange={(_, height) => tall.set(height)}
+      <View style={{ flex: pinned ? 1 : undefined }}>
+      <Animated.ScrollView ref={scroller} scrollEnabled={long && held === null} onLayout={event => setRoom(event.nativeEvent.layout.height)} onContentSizeChange={(_, height) => { tall.set(height); setRowsTall(height); }}
         style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', gap: GAP }}>
           <View style={{ width: NUMBER, gap: GAP }}>
@@ -235,6 +248,9 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
           <Animated.View ref={rowsRef} style={{ flex: 1, gap: GAP }}>{list.map(row)}</Animated.View>
         </View>
       </Animated.ScrollView>
+      {long && <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: EDGE_FADE }, above]}><FadeEdge height={EDGE_FADE} side="top" tone={palette.paper} palette={palette} /></Animated.View>}
+      {long && <Animated.View pointerEvents="none" style={[{ position: 'absolute', bottom: 0, left: 0, right: 0, height: EDGE_FADE }, below]}><FadeEdge height={EDGE_FADE} tone={palette.paper} palette={palette} /></Animated.View>}
+      </View>
       {open && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: pinned ? 10 : 0 }}>
           <Button variant="primary" Icon={Check} label={done} onPress={() => onPick(sentList(list))} />
