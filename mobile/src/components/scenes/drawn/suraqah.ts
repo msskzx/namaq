@@ -6,7 +6,7 @@ export const suraqah: SceneAssets = {
   cover: require('../../../../assets/scenes/suraqah.jpg') as number,
   coverPage: 12,
   sheets: {
-    file: require('../../../../assets/scenes/suraqah.pack') as number,
+    file: require('../../../../assets/scenes/layers/suraqah.pack') as number,
     places: { scroll: [0, 492686] },
   },
   places: places as unknown as SceneAssets['places'],

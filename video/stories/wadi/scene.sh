@@ -14,4 +14,4 @@ if [ ! -f "$app/wadi.m4a" ]; then
 fi
 node scene.mjs "$work"
 rm -rf "$work"
-ls -l "$app"/wadi.*
+ls -l "$app"/wadi.* "$app/layers/wadi.pack"

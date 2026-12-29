@@ -5,7 +5,7 @@ story=$1 cover=$2
 app=$PWD/../../mobile/assets/scenes
 work=$PWD/../.work/$story-scene
 rm -rf "$work"
-mkdir -p "$work" "$app"
+mkdir -p "$work" "$app/layers"
 
 node film.mjs "$story" scene "$work"
 node pages.mjs "$story" "$work.json"
@@ -17,4 +17,4 @@ if [ ! -f "$app/$story.m4a" ]; then
   ffmpeg -v error -y -i "$work.wav" -c:a aac -b:a 64k -ac 1 "$app/$story.m4a"
 fi
 rm -rf "$work"
-ls -l "$app/$story".*
+ls -l "$app/$story".* "$app/layers/$story.pack"

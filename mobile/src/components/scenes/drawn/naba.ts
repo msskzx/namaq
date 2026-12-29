@@ -6,7 +6,7 @@ export const naba: SceneAssets = {
   cover: require('../../../../assets/scenes/naba.jpg') as number,
   coverPage: 10,
   sheets: {
-    file: require('../../../../assets/scenes/naba.pack') as number,
+    file: require('../../../../assets/scenes/layers/naba.pack') as number,
     places: { land: [0, 729840] },
   },
   places: places as unknown as SceneAssets['places'],

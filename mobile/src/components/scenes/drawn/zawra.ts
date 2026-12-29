@@ -6,7 +6,7 @@ export const zawra: SceneAssets = {
   cover: require('../../../../assets/scenes/zawra.jpg') as number,
   coverPage: 4,
   sheets: {
-    file: require('../../../../assets/scenes/zawra.pack') as number,
+    file: require('../../../../assets/scenes/layers/zawra.pack') as number,
     places: { vessel: [0, 31032] },
   },
   places: places as unknown as SceneAssets['places'],

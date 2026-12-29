@@ -18,7 +18,7 @@ const roadOf = (light) => `road${light[0].toUpperCase()}${light.slice(1)}`;
 const walked = lights.slice(1);
 const places = pack(
   Object.fromEntries([...lights.map((light) => [light, path.join(work, `land-${light}.webp`)]), ...walked.map((light) => [roadOf(light), path.join(work, `road-${light}.webp`)])]),
-  path.join(root, 'mobile/assets/scenes/fatiha.pack'),
+  path.join(root, 'mobile/assets/scenes/layers/fatiha.pack'),
 );
 const layers = Object.fromEntries([
   ...lights.map((light) => [light, [light, 0, 0, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT]]),
@@ -29,18 +29,18 @@ const layers = Object.fromEntries([
 ]);
 fs.writeFileSync(path.join(phone, 'fatiha.places.json'), `[\n${JSON.stringify(layers)}\n]\n`);
 
-const asset = (ending) => `require('../../../../assets/scenes/fatiha.${ending}') as number`;
+const asset = (file) => `require('../../../../assets/scenes/${file}') as number`;
 fs.writeFileSync(
   path.join(phone, 'fatiha.ts'),
   `import type { SceneAssets } from './assets';
 import places from './fatiha.places.json';
 
 export const fatiha: SceneAssets = {
-  sound: ${asset('m4a')},
-  cover: ${asset('jpg')},
+  sound: ${asset('fatiha.m4a')},
+  cover: ${asset('fatiha.jpg')},
   coverPage: ${scene.pages.length - 1},
   sheets: {
-    file: ${asset('pack')},
+    file: ${asset('layers/fatiha.pack')},
     places: { ${Object.entries(places).map(([name, place]) => `${name}: [${place.join(', ')}]`).join(', ')} },
   },
   places: places as unknown as SceneAssets['places'],

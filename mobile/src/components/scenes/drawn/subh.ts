@@ -6,7 +6,7 @@ export const subh: SceneAssets = {
   cover: require('../../../../assets/scenes/subh.jpg') as number,
   coverPage: 0,
   sheets: {
-    file: require('../../../../assets/scenes/subh.pack') as number,
+    file: require('../../../../assets/scenes/layers/subh.pack') as number,
     places: { pass: [0, 205000] },
   },
   places: places as unknown as SceneAssets['places'],

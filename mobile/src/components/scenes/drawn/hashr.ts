@@ -6,7 +6,7 @@ export const hashr: SceneAssets = {
   cover: require('../../../../assets/scenes/hashr.jpg') as number,
   coverPage: 0,
   sheets: {
-    file: require('../../../../assets/scenes/hashr.pack') as number,
+    file: require('../../../../assets/scenes/layers/hashr.pack') as number,
     places: { near: [0, 76126], far: [76126, 34632] },
   },
   places: places as unknown as SceneAssets['places'],

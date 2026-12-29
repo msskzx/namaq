@@ -6,7 +6,7 @@ export const qamar: SceneAssets = {
   cover: require('../../../../assets/scenes/qamar.jpg') as number,
   coverPage: 3,
   sheets: {
-    file: require('../../../../assets/scenes/qamar.pack') as number,
+    file: require('../../../../assets/scenes/layers/qamar.pack') as number,
     places: { flood: [0, 481572] },
   },
   places: places as unknown as SceneAssets['places'],

@@ -16,4 +16,4 @@ if [ ! -f "$app/fatiha.m4a" ]; then
 fi
 node scene.mjs "$work"
 rm -rf "$work"
-ls -l "$app"/fatiha.*
+ls -l "$app"/fatiha.* "$app/layers/fatiha.pack"

@@ -6,7 +6,7 @@ export const river: SceneAssets = {
   cover: require('../../../../assets/scenes/river.jpg') as number,
   coverPage: 1,
   sheets: {
-    file: require('../../../../assets/scenes/river.pack') as number,
+    file: require('../../../../assets/scenes/layers/river.pack') as number,
     places: { door: [0, 634250], cloth: [634250, 171006], five: [805256, 20274] },
   },
   places: places as unknown as SceneAssets['places'],
