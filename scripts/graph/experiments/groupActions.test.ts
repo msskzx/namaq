@@ -1,10 +1,6 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import { canonical, digest } from '../assembly/records';
-import { sqliteWriter } from '../writers/sqlite';
+import { roundTrip } from './roundTrip';
 import { actionsAt, groupActions } from './groupActions';
 
 const sender = { kind: 'PERSON', key: 'prophet-muhammad', scope: 'shared', wording: 'رسول الله' };
@@ -55,22 +51,6 @@ it('keeps an unnamed party without inferring command, members, killing or sender
   expect(graph.entities.filter(row => row.kind === 'PERSON').map(row => row.id)).toEqual([keyOf('PERSON', sender.key)]);
   expect(graph.entities.find(row => row.id === graph.relations[0].to)?.kind).toBe('GROUP');
 });
-
-async function roundTrip(graph: ReturnType<typeof groupActions>) {
-  const dir = mkdtempSync(join(tmpdir(), 'namaq-actions-'));
-  try {
-    const { entities, relations, evidence, ...header } = graph;
-    const build = digest(canonical(graph));
-    await sqliteWriter.write(dir, header, build, [
-      { kind: 'entities', records: entities }, { kind: 'relations', records: relations }, { kind: 'evidence', records: evidence },
-    ]);
-    const saved = sqliteWriter.read(dir, build);
-    expect(saved).toEqual(graph);
-    return saved;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
 
 it('retrieves the same event-specific action in both directions after SQLite and preserves the two routes', async () => {
   const graph = groupActions([mission, secondRoute, uhud, attendance, riders]);
