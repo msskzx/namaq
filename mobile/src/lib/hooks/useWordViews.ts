@@ -49,7 +49,7 @@ function wordViews() {
       resolve(at === null || !inside(boxes[at], x, y) ? undefined : places[at]);
     });
   });
-  const linesOf = (key: string, from: number, to: number) => new Promise<HeldLines | undefined>(resolve => {
+  const linesOf = (key: string, from = 0, to = Infinity) => new Promise<HeldLines | undefined>(resolve => {
     const boxes: (WordBox | null)[] = [];
     const late = setTimeout(() => resolve(heldLines(boxes, from, to)), MEASURE_WAIT_MS);
     measureAll(place => place.key === key && place.word >= from && place.word <= to, (place, box) => { boxes[place.word] = box; }, () => {

@@ -1,4 +1,4 @@
-import { expect, longPress, open, mushafAt, readerPage, stored, swipePager, tapOutside, test } from './fixtures';
+import { expect, longPress, menuTab, open, mushafAt, readerPage, stored, swipePager, tab, tapOutside, test } from './fixtures';
 import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 
@@ -16,24 +16,25 @@ test.describe('a long press on an ayah off the mushaf', () => {
     // The ayah's first word, in the card above its row of buttons (each word is its own run).
     const ayah = firstWord(page);
     await longPress(page, ayah);
-    await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+    await expect(menuTab(page, 'التفسير')).toBeVisible();
+    await expect(tab(page, 'القرآن')).not.toBeInViewport();
     // On its own page, the menu does not offer the page again.
     await expect(page.getByRole('button', { name: 'صفحة الآية', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته' }).filter({ visible: true }).last().click();
     await page.getByRole('toolbar', { name: 'ما تحفظه' }).getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
     await longPress(page, ayah);
-    await page.getByRole('button', { name: 'تفسير السعدي' }).click();
+    await menuTab(page, 'التفسير').click();
     await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(1);
   });
 
   test('finds the pressed word the mushaf\'s way, and offers its i\'rab, meaning and places', async ({ page }) => {
     await open(page, '/ayah?key=43:79');
     await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
-    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'مواضع «مُبۡرِمُون» في القرآن' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'نسيت: الآية أو ما أضاءته' })).toBeVisible();
+    await expect(menuTab(page, 'المواضع')).toBeVisible();
     const roots = await page.getByText('[برم]').count();
-    await page.getByRole('button', { name: 'معنى الكلمة' }).click();
+    await menuTab(page, 'المعنى').click();
     await expect(page.getByText('[برم]')).toHaveCount(roots + 1);
   });
 
@@ -46,8 +47,8 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.mouse.down();
     await page.waitForTimeout(900);
     await page.mouse.up();
-    await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toHaveCount(0);
+    await expect(menuTab(page, 'التفسير')).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: /^الآية ٧٩ من/ }).getByRole('button', { name: 'نسيت الآية' })).toBeVisible();
   });
 
   test('opens the mushaf at the ayah from the menu', async ({ page }) => {
@@ -67,6 +68,10 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.waitForTimeout(900);
     await page.mouse.up();
     await page.getByRole('radio', { name: 'الآية ٣' }).click();
+    // The page moves again for the ayah picked, so it stays above the sheet.
+    const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
+    const picked = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
+    await expect.poll(async () => { const word = (await picked.boundingBox())!; return (await sheet.boundingBox())!.y - word.y - word.height; }).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toContain('ayah:37:3');
   });
@@ -76,7 +81,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     const word = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
     await expect(word).toBeVisible();
     await longPress(page, word);
-    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'نسيت: الآية أو ما أضاءته' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'الآية ٣' })).toBeChecked();
   });
 
@@ -108,7 +113,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     expect(await banded(held.ayah)).toBe(0);
     expect(await banded(held.word)).toBe(0);
     await longPress(page, firstWord(page));
-    await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+    await expect(menuTab(page, 'التفسير')).toBeVisible();
     await expect.poll(() => banded(held.ayah)).toBeGreaterThan(0);
     await expect.poll(() => banded(held.word)).toBeGreaterThan(0);
     await tapOutside(page);
@@ -213,7 +218,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
   test('the sheet switches between sections in place, keeping the picked word, by tab or by a sideways drag', async ({ page }) => {
     await open(page, '/ayah?key=43:79');
     await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
-    await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
+    await menuTab(page, 'الإعراب').click();
     const strip = page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: 'المعنى', exact: true }) });
     await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
     const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
@@ -224,9 +229,9 @@ test.describe('a long press on an ayah off the mushaf', () => {
     // A sideways swipe on the sheet (the next section in RTL) moves on as a tap on the strip does, and comes back.
     await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeInViewport({ ratio: 1 });
     await swipePager(page, 0.6);
-    await expect(strip.getByRole('tab', { name: 'البلاغة', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await swipePager(page, -2);
     await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await swipePager(page, -2);
+    await expect(strip.getByRole('tab', { name: 'الموضوعات', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
 });
 
@@ -235,10 +240,10 @@ test.describe('a long press on an ayah off the mushaf', () => {
 test('on the ayah page, a held word opens its menu and stays, and a short tap on the ayah opens the mushaf at it', async ({ page }) => {
   await open(page, '/ayah?key=93:3');
   await longPress(page, firstWord(page));
-  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+  await expect(menuTab(page, 'التفسير')).toBeVisible();
   await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
   await tapOutside(page);
-  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toHaveCount(0);
+  await expect(menuTab(page, 'التفسير')).toHaveCount(0);
   await firstWord(page).click();
   await expect(page).toHaveURL(/\/mushaf\?at=93(%3A|:)3/);
 });

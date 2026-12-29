@@ -258,6 +258,27 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
   return on;
 }
 
+export function raised(palette: Palette): Palette {
+  if (palette.card !== palette.paper) return palette;
+  const over = palette.scheme === 'light' ? blend('#ffffff', palette.paper, 0.5) : palette.paperDeep;
+  return { ...palette, paper: over, card: over, paperDeep: palette.paper, glass: `${over}${palette.glass.slice(-2)}` };
+}
+
+const QUIET_BANDS = {
+  light: { mark: '#f6dc9a', word: '#ecbd4e', forgot: '#f2d3d7', playing: '#f6dc9a', saved: '#cae1c2' },
+  dark: { mark: '#573f00', word: '#2e2100', forgot: '#762734', playing: '#573f00', saved: '#2d4426' },
+} as const;
+const ON_BAND = { light: 0.3, dark: 0.25 };
+const banded = new WeakMap<Palette, Palette>();
+export function tajweedBands(palette: Palette): Palette {
+  const made = banded.get(palette);
+  if (made) return made;
+  const tones = Object.entries<string>((palette.scheme === 'dark' ? dark : light).tajweed).map(([rule, tone]) => [rule, blend(palette.ink, tone, ON_BAND[palette.scheme])]);
+  const on: Palette = { ...palette, bands: { ...palette.bands, ...QUIET_BANDS[palette.scheme] }, tajweed: Object.fromEntries(tones) as Palette['tajweed'] };
+  banded.set(palette, on);
+  return on;
+}
+
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
 
 export const MUSHAF_FRAME = {

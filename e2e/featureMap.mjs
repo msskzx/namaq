@@ -10,7 +10,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/ayat`, name: 'الآيات', section: 'القرآن', from: [['القرآن', 'الآيات']] },
   { file: `${IN_EVERY_TAB}/ayat-surah`, name: 'آيات السورة', section: 'القرآن', from: [['الآيات', '‹اسم السورة›']], sample: '?surah=2' },
   { file: `${IN_EVERY_TAB}/ayah`, name: 'صفحة الآية', section: 'القرآن', from: [['آيات السورة', '‹الآية›'], ['المصحف', '‹اضغط مطولًا على آية›', 'صفحة الآية'], ['الرئيسية', 'افتح صفحة الآية']], sample: '?key=1:1' },
-  { file: `${IN_EVERY_TAB}/branches`, name: 'متشابهات القرآن', section: 'القرآن', from: [['القرآن', 'متشابهات القرآن'], ['صفحة الآية', 'متشابهات الآية', 'افتح في المتشابهات']] },
+  { file: `${IN_EVERY_TAB}/branches`, name: 'متشابهات القرآن', section: 'القرآن', from: [['القرآن', 'متشابهات القرآن'], ['صفحة الآية', 'المتشابهات', 'افتح في المتشابهات']] },
   { file: `${IN_EVERY_TAB}/compare`, name: 'مقارنة السور', section: 'القرآن', from: [['القرآن', 'مقارنة السور'], ['الرئيسية', 'افتح الآيات المتشابهة']] },
   { file: `${IN_EVERY_TAB}/prophets`, name: 'قصص الأنبياء', section: 'القرآن', from: [['القرآن', 'قصص الأنبياء']] },
   { file: `${IN_EVERY_TAB}/prophets/[slug]`, name: 'قصة النبي', section: 'القرآن', from: [['قصص الأنبياء', '‹اسم النبي›']], sample: '/nuh' },

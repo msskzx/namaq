@@ -116,6 +116,9 @@ export async function longPress(page: Page, target: Locator, ms = 900) {
   await page.mouse.up();
 }
 
+/** A section of the long-press menu: the sheet over the ayah opens on its tafsir, and each tab shows another in place. */
+export const menuTab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).filter({ visible: true }).last();
+
 /** A finger held on `from` until it lifts, then moved in small steps to `to` (a point on the page), held there `ms`, and let go. */
 export async function drag(page: Page, from: Locator, to: { x: number; y: number }, ms = 200) {
   const box = (await from.boundingBox())!;

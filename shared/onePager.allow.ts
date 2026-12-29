@@ -23,7 +23,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/MatrixCard.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides a matrix\'s columns; its lane swipe serves TreePager only (see LANE)' },
   'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen; not a sideways page turn' },
   'mobile/src/components/DrawnScene.tsx': { counts: { snapToOffsets: 1, 'Gesture.Pan(': 1 }, reason: 'a drawn scene scrolls down through its ayat, each a full screen, and a sideways drag moves the picture of the page back and forth; neither is a sideways page turn' },
-  'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a swipe down closes the sheet' },
+  'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'a swipe down closes the sheet, a pull on a half sheet sizes it, a swipe up on the page above it marks the ayah' },
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
   'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },

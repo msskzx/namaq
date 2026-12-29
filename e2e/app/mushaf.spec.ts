@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
+import { closeSource, expect, longPress, menuTab, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tab, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -22,11 +22,11 @@ const RABB = 'رَبِّ';
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 /** A one-finger swipe up the page, as touch events: the web export's pan gestures follow touches, not the mouse wheel. */
-const swipeUp = async (page: Page) => {
+const swipeUp = async (page: Page, start = 0.75) => {
   const cdp = await page.context().newCDPSession(page);
   const { width, height } = page.viewportSize()!;
   const x = width / 2;
-  const from = height * 0.75;
+  const from = height * start;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
   for (let step = 1; step <= 12; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from - step * height * 0.03 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -243,7 +243,7 @@ test('a reflection note is written from the long-press menu', async ({ page }) =
 test('the trees sheet holds the branches cards, opening as the matrix with their own tree switch, and opens the ayah\'s trees', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'متشابهات الآية' }).click();
+  await menuTab(page, 'المتشابهات').click();
   await page.getByRole('button', { name: 'عرض الشجرة' }).first().click();
   await expect(page.getByRole('button', { name: 'عرض المصفوفة' }).first()).toBeVisible();
   await page.getByRole('button', { name: /افتح في المتشابهات/ }).click();
@@ -256,7 +256,7 @@ test('the trees sheet holds the branches cards, opening as the matrix with their
 test('the compare preview sheet opens the compare card', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, IHDINA);
-  await page.getByRole('button', { name: /المقارن/ }).first().click();
+  await menuTab(page, 'المقارنة').click();
   // The sheet draws the compare page's own card (owner, 2026-12-03), opened by its «افتح».
   await expect(page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first().click();
@@ -266,7 +266,7 @@ test('the compare preview sheet opens the compare card', async ({ page }) => {
 test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its page', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'تفسير السعدي' }).click();
+  await menuTab(page, 'التفسير').click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢`, exact: true })).toBeVisible();
   await expect(page.getByText('الآيات ١–٧', { exact: true })).toBeVisible();
   await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
@@ -281,7 +281,7 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   }));
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
+  await menuTab(page, 'الإعراب').click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢` })).toBeVisible();
   await expect(page.getByRole('tab', { name: HAMD })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/اسم مرفوع/).first()).toBeVisible();
@@ -298,7 +298,7 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
 test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word picked in the ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'معنى الكلمة' }).click();
+  await menuTab(page, 'المعنى').click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢` })).toBeVisible();
   // Ibn Qutaybah explains «ٱلۡعَٰلَمِينَ» in this ayah, not the pressed word, so only al-Raghib's root article shows under it.
   await expect(page.getByText(/الثناء عليه بالفضيلة/).first()).toBeVisible();
@@ -319,7 +319,7 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   }));
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  await menuTab(page, 'البلاغة').click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢` })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'الإتقان للسيوطي' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first()).toBeVisible();
@@ -345,8 +345,8 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
 test('al-Suyuti\'s long paragraph is drawn whole when the fade would hide the ayah it is shown for', async ({ page }) => {
   await open(page, '/mushaf?at=37:86');
   await pressWord(page, 'أَئِفۡكًا');
-  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
-  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') });
+  await menuTab(page, 'البلاغة').click();
+  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') }).filter({ hasText: drawn('فِي الْحَصْرِ وَالِاخْتِصَاصِ') });
   await expect(late).toHaveCount(1);
   expect((await late.boundingBox())!.height).toBeGreaterThan(page.viewportSize()!.height * CARD_CAP_SHARE);
 });
@@ -356,7 +356,7 @@ test('al-Suyuti\'s paragraph opens his book: the library offers it, and once dow
   await page.route(bookUrl('itqan'), route => route.fulfill({ path: 'data/books/itqan.json' }));
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  await menuTab(page, 'البلاغة').click();
   await page.getByRole('link', { name: 'اقرأ في الكتاب' }).first().click();
   await expect(page).toHaveURL(/\/book/);
   await page.getByRole('button', { name: 'نزّل الإتقان في علوم القرآن' }).click();
@@ -373,7 +373,7 @@ test('al-Suyuti\'s paragraph opens his book: the library offers it, and once dow
 test('a place al-Suyuti\'s quote fits opens in the mushaf', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  await menuTab(page, 'البلاغة').click();
   await page.getByRole('button', { name: 'مواضع الشاهد في القرآن: ٦، ولم يعيّن السيوطي أحدها' }).click();
   await page.getByRole('button', { name: `افتح ${S(6)} ٤٥ في المصحف` }).click();
   await mushafAt(page, '6:45', 133);
@@ -385,7 +385,7 @@ test.describe('a removed default tafsir', () => {
   test('the tafsir sheet offers it back, and it works at once', async ({ page }) => {
     await open(page, '/read');
     await pressWord(page, HAMD);
-    await page.getByRole('button', { name: 'تفسير السعدي' }).click();
+    await menuTab(page, 'التفسير').click();
     await expect(page.getByText('لم تبقِ تفسيرًا على هاتفك', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'أعد تيسير الكريم الرحمن' }).click();
     await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
@@ -399,8 +399,7 @@ test.describe('surah topics', () => {
   test('an ayah\'s buttons open the surah\'s topics with al-Biqa\'i\'s aim, and a section jumps there', async ({ page }) => {
     await open(page, '/read');
     await pressWord(page, 'عَنِ');
-    await page.getByRole('button', { name: 'موضوع الآية في السورة' }).click();
-    await expect(page.getByRole('heading', { name: drawn(`موضوعات سورة ${S(78)}`) })).toBeVisible();
+    await menuTab(page, 'الموضوعات').click();
     await expect(page.getByText(/^مقصودها الدلالة على أن يوم القيامة/)).toBeVisible();
     await expect(page.getByText('التفسير الموضوعي لسور القرآن الكريم، جامعة الشارقة، ج ٩ ص ٤')).toBeVisible();
     await page.getByRole('button', { name: /^٤\. جزاء المتقين/ }).click();
@@ -410,7 +409,7 @@ test.describe('surah topics', () => {
   test('a piece of the strip over the sections jumps to its section, as its row does (owner, 2026-12-04: it looks like a button)', async ({ page }) => {
     await open(page, '/read');
     await pressWord(page, 'عَنِ');
-    await page.getByRole('button', { name: 'موضوع الآية في السورة' }).click();
+    await menuTab(page, 'الموضوعات').click();
     await page.getByTestId('piece-strip').getByText('٤', { exact: true }).click();
     await expect.poll(() => readerPage(page)).toBe(583);
   });
@@ -419,7 +418,7 @@ test.describe('surah topics', () => {
 test('a word long press shows where else it comes', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: /^مواضع «/ }).click();
+  await menuTab(page, 'المواضع').click();
   await expect(page.getByRole('button', { name: /^افتح .* في المصحف$/ }).first()).toBeVisible();
 });
 
@@ -427,7 +426,7 @@ test('a word long press shows where else it comes', async ({ page }) => {
 test('a word\'s places scroll with everything over them, and only the sheet\'s row of sections stays', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
-  await page.getByRole('button', { name: /^مواضع «/ }).click();
+  await menuTab(page, 'المواضع').click();
   const count = page.getByText(/^ترد في القرآن /).filter({ visible: true }).first();
   const sections = page.getByRole('tab', { name: 'المواضع', exact: true }).filter({ visible: true }).first();
   await expect(count).toBeInViewport();
@@ -833,6 +832,26 @@ for (const word of [HAMD, IHDINA]) {
   });
 }
 
+// Owner, 2026-12-29: the menu is a sheet over half the page, and the page moves up so the ayah stays above it.
+test.describe('an ayah low on the page', () => {
+  test.use({ seed: { 'reader-place': { page: 42 } } });
+  test('moves up whole above the menu, and back down when the menu closes', async ({ page }) => {
+    await open(page, '/read');
+    const last = page.getByText('سَمِيعٌ', { exact: true }).first();
+    await expect(last).toBeVisible();
+    const before = (await last.boundingBox())!;
+    // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
+    await last.click();
+    await expect(tab(page, 'القرآن')).toBeInViewport();
+    await pressWord(page, 'بِٱلطَّٰغُوتِ');
+    const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
+    await expect.poll(async () => (await sheet.boundingBox())!.y - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
+    await expect.poll(async () => (await tab(page, 'القرآن').boundingBox())!.y - (await sheet.boundingBox())!.y).toBeGreaterThan(0);
+    await tapOutside(page);
+    await expect.poll(async () => Math.round((await last.boundingBox())!.y)).toBe(Math.round(before.y));
+  });
+});
+
 const LONG_REVIEWS = [
   { surahs: [2], shown: 'مراجعة ١ من ٢٨٦' },
   { surahs: [2, 3, 4, 5, 6, 7], shown: 'مراجعة ١ من ١١٥٣' },
@@ -973,7 +992,8 @@ test.describe('moving the فاصلة', () => {
   test('a swipe up on a pressed word marks that word forgotten when the double tap saves', async ({ page }) => {
     await open(page, '/read');
     await pressWord(page, HAMD);
-    await swipeUp(page);
+    // The page above the menu's sheet.
+    await swipeUp(page, 0.38);
     await expect.poll(() => forgot(page)).toEqual(['1:2:0']);
     await expect(page.getByRole('toolbar')).toHaveCount(0);
     expect(await fasilaPage(page)).toBe(2);

@@ -15,8 +15,7 @@ export function brokenRules({ links, sheets, shared, uses, unresolved, routes })
   const opens = (screen, target) => links.some(item => own(screen)(item) && item.target === target)
     || (target === ayahPage && longPressMenu(screen));
 
-  const ayahMenu = sheets.filter(item => item.label?.startsWith('الآية'))
-    .filter(menu => !links.some(item => item.file === menu.file && item.owner === menu.owner && item.target === ayahPage))
+  const ayahMenu = links.some(item => item.owner === 'AyahMenu' && item.target === ayahPage) ? [] : sheets.filter(item => item.sheet === 'AyahMenu')
     .flatMap(menu => (menu.everywhere ? ['every screen'] : menu.in.filter(screen => screen !== ayahPage).map(screen => screen.name))
       .map(on => `${on}: ${where(menu)}`));
 

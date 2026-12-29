@@ -2,8 +2,9 @@ import { useContext, useMemo, useState, type ReactElement } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { AyahMenuContext } from './ayahMenuContext';
 import type { WordAddress, WordBox } from '@/lib/hooks/useWordViews';
-import { wordAtPoint } from '@shared/quran/selection';
+import { wordAtPoint, type HeldLines } from '@shared/quran/selection';
 import { buzz } from '@/lib/haptics';
+import type { Palette } from '@/lib/theme';
 import { holdTabSwipe } from '@/lib/tabSwipe';
 import { useHoldPager } from '@/ui/Pager';
 
@@ -22,9 +23,9 @@ function pressState() {
   return { get: () => state, set: (next: Partial<Pressing>) => { state = { ...state, ...next }; } };
 }
 
-export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu: AyahMenuKeys; from?: string;
+export function AyahMenuPress({ menu, from, wordAt, boxesOf, linesOf, palette, children }: { menu: AyahMenuKeys; from?: string; palette: Palette;
   wordAt?: (x: number, y: number, keys: readonly string[]) => Promise<WordAddress | undefined>;
-  boxesOf?: (key: string, into: (WordBox | null)[]) => void; children: ReactElement }) {
+  boxesOf?: (key: string, into: (WordBox | null)[]) => void; linesOf?: (key: string) => Promise<HeldLines | undefined>; children: ReactElement }) {
   const menuOf = useContext(AyahMenuContext);
   const keys = useMemo(() => menuKeys(menu), [menu]);
   const [pressing] = useState(pressState);
@@ -46,10 +47,11 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu:
         buzz();
         pressing.set({ down: true, session: null });
         const at = { x: event.absoluteX, y: event.absoluteY };
-        if (!wordAt) { open(keys, at, undefined, from, pressing.get().down); return; }
-        void wordAt(at.x, at.y, keys).then(word => {
+        if (!wordAt) { open(keys, at, undefined, from, pressing.get().down, undefined, palette); return; }
+        void wordAt(at.x, at.y, keys).then(async word => {
+          const lines = linesOf && Object.fromEntries(await Promise.all(keys.map(async key => [key, await linesOf(key)] as const)));
           const { down } = pressing.get();
-          open(keys, at, word, from, down);
+          open(keys, at, word, from, down, lines, palette);
           if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [], measured: false } });
         });
       })
@@ -67,6 +69,6 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu:
       })
       .onFinalize(lift);
     return Gesture.Simultaneous(hold, across);
-  }, [keys, menuOf, wordAt, boxesOf, from, pressing, holdPager]);
+  }, [keys, menuOf, wordAt, boxesOf, linesOf, from, pressing, holdPager, palette]);
   return press ? <GestureDetector gesture={press}>{children}</GestureDetector> : children;
 }

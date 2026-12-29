@@ -63,6 +63,23 @@ const onScreen = async (page: Page, found: Locator) => {
   throw new Error(`nothing on screen matches ${found}`);
 };
 
+// Owner, 2026-12-29: leaving the adhkar and coming back starts at the list of times, not at the last one opened.
+test('the adhkar open on their times again after leaving', async ({ page }) => {
+  await open(page, '/');
+  await openTool(page, 'الأذكار');
+  const times = page.getByRole('button', { name: /^أذكار المساء،/ }).filter({ visible: true }).first();
+  await times.click();
+  await expect(page.getByRole('heading', { name: 'أذكار المساء' }).filter({ visible: true })).toBeVisible();
+  await page.getByRole('button', { name: rowOf('morning-evening-name') }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/dhikr/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'أذكار المساء' }).filter({ visible: true })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('link', { name: 'الأذكار', exact: true }).filter({ visible: true }).click();
+  await expect(times).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'أذكار المساء' }).filter({ visible: true })).toHaveCount(0);
+});
+
 // The adhkar (owner, 2026-11-24): the times as a list, a time's adhkar as rows, a dhikr open full screen that swipes
 // through the rest; what was said is kept until the day ends.
 test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its whole report and its source', async ({ page }) => {
