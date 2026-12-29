@@ -8,11 +8,12 @@ import { DRAWN_SCENES, drawnName, ofBook, ofSurah, sceneKeys } from '@shared/sce
 import { shownText } from '@shared/scenes/drawn/words';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
-import { GAMES, type Game, type GameId } from '@shared/play/games';
+import { type Game, type GameId } from '@shared/play/games';
 import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
 import { heroWords } from './coverWords';
 import { drawnText } from './drawnText';
+import { shownGames } from './games';
 import { allScenes } from './links';
 import { prophetsNamed, shownProphets, isTold } from './prophets';
 import { openedScenes } from './settings';
@@ -43,7 +44,7 @@ export type SceneSection = (typeof SECTIONS)[number]['id'];
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
   [id, id === UMAR_KEY || caliphOf(id) || links.some(link => 'person' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
 
-export const heldSections = once(() => SECTIONS.filter(({ id }) => id === 'prophets' || id === 'kids' || [...sections().values()].includes(id)));
+export const heldSections = () => SECTIONS.filter(({ id }) => id === 'prophets' || (id === 'kids' && shownGames().length > 0) || [...sections().values()].includes(id));
 
 export function noteSceneOpened(id: string) {
   const opened = openedScenes.get();
@@ -65,7 +66,7 @@ const SCENES_BETWEEN = 2;
 const storiesShown = (query: string) => (query.trim() ? prophetsNamed(query) : shownProphets).filter(isTold).map(({ slug }): SceneItem => ({ prophet: slug }));
 
 const gamesNamed = nameSearch<Game>(({ name, about }) => [name, about]);
-const gamesShown = (query: string) => (query.trim() ? gamesNamed(GAMES, plainSpelling(query)) : GAMES).map(({ id }): SceneItem => ({ game: id }));
+const gamesShown = (query: string) => (query.trim() ? gamesNamed(shownGames(), plainSpelling(query)) : shownGames()).map(({ id }): SceneItem => ({ game: id }));
 
 export function shownItems(query: string, section?: SceneSection): SceneItem[] {
   if (section === 'kids') return gamesShown(query);

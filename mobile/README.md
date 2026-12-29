@@ -82,4 +82,8 @@ Build the phone database first (the two root commands at the top), so the upload
 npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait
 ```
 
+Store builds leave out the three children's games: `eas.json` sets `EXPO_PUBLIC_KIDS_GAMES=off` for the `production` profile. The store form gives the app's ages as 13 and up, and the games are for small children. Every other build has them.
+
+Expo's build machine has 16 GB of memory, and one Skia file needs 2.6 GB to compile. So the Android build runs one Gradle worker (`eas.json`), and `patches/@shopify+react-native-skia` compiles Skia's files one at a time.
+
 `.easignore` in the repository root lists what the upload holds: `mobile/`, `shared/` and `.cache/graph/phone/namaq.db`. It replaces `.gitignore` for these builds. A new folder that the app imports from must be added there. `npx eas-cli@latest build:inspect --platform android --profile production --stage archive --output <folder>` shows the upload without building.

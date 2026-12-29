@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import eas from '../../eas.json';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { GAMES } from '@shared/play/games';
@@ -83,6 +84,14 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownItems('', 'kids')).toEqual(games);
     expect(shownItems('').slice(-games.length)).toEqual(games);
     for (const { id, name } of GAMES) expect(shownItems(name)).toContainEqual({ game: id });
+  });
+
+  it('leaves the children\'s games out of store builds', () => {
+    const everywhere = heldSections().map(({ id }) => id);
+    vi.stubEnv('EXPO_PUBLIC_KIDS_GAMES', eas.build.production.env.EXPO_PUBLIC_KIDS_GAMES);
+    expect(heldSections().map(({ id }) => id)).toEqual(everywhere.filter(id => id !== 'kids'));
+    for (const typed of ['', ...GAMES.map(({ name }) => name)]) expect(shownItems(typed).filter(item => 'game' in item), typed).toEqual([]);
+    vi.unstubAllEnvs();
   });
 
   it('names in the games only things that the ayah shown with them mentions', () => {
