@@ -33,6 +33,11 @@ export function pageTop(items: readonly Item[], count = 3): { from: number; to: 
   return { from: 0, to: lineRows[Math.min(count, lineRows.length) - 1] ?? items.length - 1 };
 }
 
+export function pageOpening(items: readonly Item[], count: number): { from: number; to: number } {
+  const from = Math.max(0, items.findIndex(item => !('surah' in item)));
+  return { from, to: Math.min(from + count, items.length) - 1 };
+}
+
 export function rangeSlice(lines: readonly (WordGroup[] | null)[], items: readonly Item[], from: string, to: string): { from: number; to: number } | null {
   const [surah, first] = from.split(':').map(Number);
   const last = Number(to.split(':')[1]);

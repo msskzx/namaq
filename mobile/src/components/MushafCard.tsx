@@ -1,6 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
+import { continuePage, readFasilas, readingPage, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { firstAyahOfPage, pageData, PAGES } from '@/lib/mushaf';
@@ -10,7 +10,11 @@ import type { Palette } from '@/lib/theme';
 import PictureLink from '@/ui/PictureLink';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
-export const lastPage = () => { const place = readJson('reader-place', isRecord); return isNumberIn(1, PAGES)(place?.page) ? Math.round(place.page) : 1; };
+const isPage = isNumberIn(1, PAGES);
+export const lastPage = () => {
+  const place = readJson('reader-place', isRecord);
+  return isPage(place?.page) ? Math.round(readingPage({ page: place.page, ...(isPage(place.reading) ? { reading: place.reading } : {}) })) : 1;
+};
 
 export function useReadingPlace() {
   const [last, setLast] = useState(lastPage);
