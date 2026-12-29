@@ -1,10 +1,26 @@
-# One sheet for an ayah's sections
+# One sheet for an ayah
 
-Owner, 2026-12-03 (thread «Move between ayah sheets without closing», sketch option أ١).
+First asked by the owner, 2026-12-03 (thread «Move between ayah sheets without closing», sketch option أ١).
+
+## The sheet is the long-press menu (owner, 2026-12-29)
+
+A long press opens `AyahMenu` (`mobile/src/components/AyahMenu.tsx`), the same sheet on every page, instead of a floating
+menu of up to seventeen buttons (thread «Find UI issues across the app», design D). It covers a little over half the
+screen with nothing dimmed, and the page moves up so the ayah stays above it (`ui/pageLift.ts`). From the top:
+
+- «صفحة الآية» on the right (not on the ayah's own page), the ayah's name in the middle, the close button on the left.
+- Number chips, when the card pressed holds more than one ayah.
+- A band of actions. «المصحف» is first outside the mushaf, then استمع، سمّع، نسيت، دوّن، احفظ، انسخ، شارك. The sheet closes itself after each.
+- The sections' tabs, open on التفسير, or on المواضع when several words are picked.
+
+Pulling the handle up makes the sheet tall. Sheets, and a quiz before its answer, have no menu inside them; the book reader keeps
+its small floating menu.
+
+## The sections in one sheet (owner, 2026-12-03)
 
 The long-press menu's reading items (التفسير، الإعراب، المعنى، البلاغة، القراءات، المتشابهات، المقارنة، المواضع) open one
 sheet, `AyahSheet` (`mobile/src/components/AyahSheet.tsx`), at the item pressed. A strip of the same sections, icon over
-name as in the menu (`StripTabs` with `icons`), sits under the handle; tapping a section, or swiping the sheet sideways,
+name as in the menu (`StripTabs` with `icons`), sits under the band; tapping a section, or swiping the sheet sideways,
 changes the section in place. The sections are pages of the shared `ui/Pager` (R0078): the next section comes in under the finger and lands whole. The menu and the mushaf host the same sheet, so the sections and their order are the menu's.
 
 The word sections (الإعراب، المعنى، المواضع) share one row of the ayah's words as chips (`WordChips`, the i'rab look the owner

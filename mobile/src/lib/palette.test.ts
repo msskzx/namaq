@@ -6,7 +6,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, nameMiddle, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, nameMiddle, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, raised, ROLE, SEA_ART, tajweedBands, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -24,6 +24,9 @@ const PALETTES: Named[] = [
   ...(['light', 'dark'] as const).flatMap(scheme => PICTURES.flatMap(art => MARK_MODES.map(mode => ({
     name: `${scheme}, under the ${art} picture, ${mode} marks`, label: scheme, palette: onPicture(paletteOf(scheme, CARD_TINTS[scheme][0].key, mode), art),
   })))),
+  ...(['light', 'dark'] as const).flatMap(scheme => PICTURES.map(art => ({
+    name: `${scheme}, a sheet over the ${art} picture`, label: scheme, palette: raised(onPicture(paletteOf(scheme, CARD_TINTS[scheme][0].key, MARK_MODES[0]), art)),
+  }))),
   { name: 'Rahman scene', label: 'Rahman scene', palette: RAHMAN_PAPER },
 ];
 
@@ -75,7 +78,7 @@ const failing = (named: Named) => pairsOf(named)
 
 describe('text colours against what they sit on (WCAG 1.4.3)', () => {
   it('checks every palette the settings can build, and the Rahman scene', () => {
-    expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + (CARD_TINTS[scheme as 'light' | 'dark'].length + PICTURES.length) * MARK_MODES.length, 1));
+    expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + (CARD_TINTS[scheme as 'light' | 'dark'].length + PICTURES.length) * MARK_MODES.length + PICTURES.length, 1));
   });
 
   it('pairs every fill with the text drawn on it', () => {
@@ -166,4 +169,14 @@ it('reads the words of every scene page over its veil, whatever the picture does
     return inks.some(ink => contrastRatio(ink, ground) < WCAG_1_4_3_TEXT_MINIMUM);
   });
   expect(faint.map(({ page }) => page)).toEqual([]);
+});
+
+describe('the bands under tajweed letters', () => {
+  it.each((['light', 'dark'] as const).map(scheme => [scheme, paletteOf(scheme, CARD_TINTS[scheme][0].key, MARK_MODES[0])] as const))('%s: every tajweed colour and the ink read on every band', (_, plain) => {
+    const palette = tajweedBands(plain);
+    const { here: _here, ...bands } = palette.bands;
+    const faint = Object.entries(bands).flatMap(([band, under]) => Object.entries({ ...palette.tajweed, ink: palette.ink })
+      .filter(([, tone]) => contrastRatio(tone, under) < WCAG_1_4_3_TEXT_MINIMUM).map(([rule, tone]) => `${rule} on ${band}: ${contrastRatio(tone, under).toFixed(2)}`));
+    expect(faint).toEqual([]);
+  });
 });

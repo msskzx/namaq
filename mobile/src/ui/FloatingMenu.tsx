@@ -48,6 +48,7 @@ export default function FloatingMenu({ at, label, onClose, overlay = false, top:
       ))}
     </Animated.View>
   );
+  if (bubble) return <><Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="أغلق" accessibilityRole="button" />{bar}</>;
   if (!overlay) return bar || null;
   return (
     <Modal visible={!!at} transparent statusBarTranslucent animationType="none" supportedOrientations={[...ALL_ORIENTATIONS]} onRequestClose={onClose}>

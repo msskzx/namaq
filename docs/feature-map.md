@@ -56,7 +56,7 @@ flowchart TB
   class s31 elsewhere
   s31 -- "افتح صفحة الآية" --> s5
   s0 -- "متشابهات القرآن" --> s6
-  s5 -- "متشابهات الآية ← افتح في المتشابهات" --> s6
+  s5 -- "المتشابهات ← افتح في المتشابهات" --> s6
   s0 -- "مقارنة السور" --> s7
   s31 -- "افتح الآيات المتشابهة" --> s7
   s0 -- "قصص الأنبياء" --> s8
@@ -276,7 +276,7 @@ flowchart TB
 | [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat.tsx` |
 | [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx` |
 | [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx` |
-| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx` |
+| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← المتشابهات ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx` |
 | [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets.tsx` |
 | [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx` |
@@ -352,14 +352,14 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | Part | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `AppShell` |  | [القبلة والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:30](../mobile/src/components/AppShell.tsx#L30) |
-| `AyahMenuHost` | (page) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenuHost.tsx:93](../mobile/src/components/AyahMenuHost.tsx#L93) |
-| `AyahMenuHost` | (mushaf) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:94](../mobile/src/components/AyahMenuHost.tsx#L94) |
-| `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:95](../mobile/src/components/AyahMenuHost.tsx#L95) |
-| `AyahMenuHost` | (onJump) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:124](../mobile/src/components/AyahMenuHost.tsx#L124) |
-| `AyahMenuHost` | ‹›:‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
-| `PreviewBody` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
-| `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
-| `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:71](../mobile/src/components/AyahPreviewSheet.tsx#L71) |
+| `AyahMenu` | (onPress) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenu.tsx:84](../mobile/src/components/AyahMenu.tsx#L84) |
+| `AyahMenuHost` | (onMushaf) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:52](../mobile/src/components/AyahMenuHost.tsx#L52) |
+| `AyahMenuHost` | (onRecite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:52](../mobile/src/components/AyahMenuHost.tsx#L52) |
+| `AyahMenuHost` | ‹›:‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:54](../mobile/src/components/AyahMenuHost.tsx#L54) |
+| `AyahMenuHost` | (onJump) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:55](../mobile/src/components/AyahMenuHost.tsx#L55) |
+| `PreviewBody` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:51](../mobile/src/components/AyahPreviewSheet.tsx#L51) |
+| `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:51](../mobile/src/components/AyahPreviewSheet.tsx#L51) |
+| `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:86](../mobile/src/components/AyahPreviewSheet.tsx#L86) |
 | `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:100](../mobile/src/components/BalaghaSheet.tsx#L100) |
 | `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:157](../mobile/src/components/BalaghaSheet.tsx#L157) |
 | `CompareCard` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:311](../mobile/src/components/CompareCard.tsx#L311) |
@@ -377,12 +377,11 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:74](../mobile/src/ui/TopBar.tsx#L74) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:75](../mobile/src/ui/TopBar.tsx#L75) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:52](../mobile/src/components/AppShell.tsx#L52) |
-| `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:40](../mobile/src/components/AyahMenu.tsx#L40) |
-| `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:89](../mobile/src/components/AyahMenuHost.tsx#L89) |
-| `AyahMenuHost` |  | sheet `IndexSheet` | [components/AyahMenuHost.tsx:124](../mobile/src/components/AyahMenuHost.tsx#L124) |
-| `AyahMenuHost` |  | sheet `AyahSheet` | [components/AyahMenuHost.tsx:125](../mobile/src/components/AyahMenuHost.tsx#L125) |
-| `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:126](../mobile/src/components/AyahMenuHost.tsx#L126) |
-| `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
+| `AyahMenu` |  | sheet `AyahSheet` | [components/AyahMenu.tsx:108](../mobile/src/components/AyahMenu.tsx#L108) |
+| `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:118](../mobile/src/components/AyahMenu.tsx#L118) |
+| `AyahMenuHost` |  | sheet `AyahMenu` | [components/AyahMenuHost.tsx:50](../mobile/src/components/AyahMenuHost.tsx#L50) |
+| `AyahMenuHost` |  | sheet `IndexSheet` | [components/AyahMenuHost.tsx:55](../mobile/src/components/AyahMenuHost.tsx#L55) |
+| `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:56](../mobile/src/components/AyahMenuHost.tsx#L56) |
 | `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:317](../mobile/src/components/CompareCard.tsx#L317) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `ListenSheet` |  | sheet `AskSheet` | [components/ListenSheet.tsx:203](../mobile/src/components/ListenSheet.tsx#L203) |

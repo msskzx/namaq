@@ -22,7 +22,7 @@ export const NAMED_HEIGHT = 48;
 export const ICON_CENTRE = BUTTON_HEIGHT / 2;
 export const roundCentre = (big = false) => ICON_BUTTON[big ? 'roundBig' : 'round'].box / 2;
 const HIT = 8;
-const NAME = { fontSize: 11, lineHeight: 14 } as const;
+const NAME = { fontSize: 11, lineHeight: 20, marginVertical: -3 } as const;
 
 type Look = {
   onPress: () => void;

@@ -11,7 +11,7 @@ import { heldLines, inAyahRun, wordAtPoint, type HeldLines } from '@shared/quran
 import { useWordViews, type WordBox } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
-import { QURAN_FONT, type Palette } from '@/lib/theme';
+import { QURAN_FONT, tajweedBands, type Palette } from '@/lib/theme';
 import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
@@ -88,6 +88,7 @@ type Body = { width: number; height: number; of?: string };
 
 const smallOf = (width: number) => Math.max(11, width * 0.026);
 const PAGE_MARGIN = 0.02;
+const NUMBER_GAP = 0.013;
 const RULES = 4;
 const HEADER_ABOVE = 0.01;
 const HEADER_BELOW = 0.02;
@@ -252,7 +253,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
     onLongPress: (event: GestureResponderEvent) => {
       if (key && word !== undefined && onSelect) startDrag(key, word);
       const { pageX, pageY } = event.nativeEvent;
-      if (key && word !== undefined) void linesOf(key, word, word).then(lines => onTouch('long', key, pageX, pageY, word, lines));
+      if (key && word !== undefined) void linesOf(key).then(lines => onTouch('long', key, pageX, pageY, word, lines));
       else onTouch('long', key, pageX, pageY, word);
     },
     onPressMove: (event: GestureResponderEvent) => {
@@ -268,7 +269,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
       if (!session) return;
       dragging.current = null;
       setSelecting(null);
-      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true, heldLines(session.boxes, Math.min(session.anchor, session.now), Math.max(session.anchor, session.now)));
+      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true, heldLines(session.boxes, 0, Infinity));
     },
     delayLongPress: 500,
     ...(key && selecting === key ? { pressRetentionOffset: HOLD } : {}),
@@ -276,6 +277,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
 
   const [boxes] = useState(wordBoxes);
   const [tajweed] = tajweedColours.use();
+  const banded = tajweed ? tajweedBands(palette) : palette;
   const places = useMemo(() => wordPlaces(model.lines), [model]);
   const place = (line: string, at: number) => (event: LayoutChangeEvent) => {
     const { x, y, width: w, height: h } = event.nativeEvent.layout;
@@ -289,7 +291,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
   return (
     // see R0058
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
-      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02, paddingBottom: width * 0.02 }}>
+      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02 }}>
       {!slice && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
         <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
@@ -369,7 +371,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                 <View key={row.id} ref={holdsFocus ? focusRow : undefined} onLayout={holdsFocus ? findFocus : undefined}
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
                   <QuranLine spread={!centred} width={width} scale={scale} gap={GAP * size} origin={oval ? 'center' : 'right'}>
-                    {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={palette} />}
+                    {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={banded} />}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
                       const tone = (end: number) => (!band && !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.ink);
@@ -389,7 +391,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !band && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={palette} /> : group.word}
+                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={band ? banded : palette} /> : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
@@ -406,11 +408,11 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
               );
             })}
           </Pressable>
-          {!slice && <View style={{ height: footerOf(width), justifyContent: 'center' }}>
-            <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small }}>{anonymous ? ' ' : num(page)}</Text>
-          </View>}
         </View>
       </View>
+      {!slice && <View style={{ height: footerOf(width), marginTop: width * (printed ? PAGE_MARGIN : NUMBER_GAP), marginBottom: width * (printed ? 0 : PAGE_MARGIN - NUMBER_GAP) }}>
+        <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{anonymous ? ' ' : num(page)}</Text>
+      </View>}
     </View>
   );
 }

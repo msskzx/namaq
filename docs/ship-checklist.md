@@ -106,7 +106,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Nothing stays pinned: on a scrolling screen the top bar hides on scroll down and returns on scroll up, through the shared mechanism. Bars are frosted, with no rule line, and the bottom bar sits on the bottom edge. (owner 11-12, 11-15)
 - [ ] A new tab page or overlay leaves room for the floating tab bar (`useTabBarSpace`) and leaves the tab's button to the bar: tapping the open tab on a page inside it goes back to the tab's first page, and on the first page scrolls to the top. Only the five first pages register `useTabRetap`. (owner 12-03, replaces the 11-13 retap that reset filters)
 - [ ] Tabs, small menus and buttons on dense pages are icon-only and large, with accessible names. Content cards keep their text.
-- [ ] Long-press and card menus use `FloatingMenu` with `ActButtons` (icon, label under). An "on" action shows in the mark colour, with no square behind.
+- [ ] A long press on an ayah opens the one `AyahMenu` sheet, on every page. The book's long press and card menus use `FloatingMenu` with `ActButtons` (icon, label under). (owner 12-29 for the sheet) An "on" action shows in the mark colour, with no square behind.
 - [ ] Where a parent clips (`overflow: hidden`, or Android bounds), the box itself is 44 pt. Neighbouring hit slops do not overlap. (AGENTS, owner 11-19)
 - [ ] Chips, pills and buttons in one row share one size. No card inside a card. Keep the 12 pt margin, padding and card borders.
 - [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style. (owner 11-13, 11-14)

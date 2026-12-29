@@ -7,14 +7,11 @@ flowchart RL
   me["المصحف عند آية"]
   style me stroke-width:3px
   me -- "…" --> out0["المصحف"]
-  me -- "…" --> out1["صفحة الآية"]
-  me -.-> sheet0{{"AyahSheet"}}
-  me -.-> sheet1{{"FloatingMenu"}}
-  me -.-> sheet2{{"IndexSheet"}}
-  me -.-> sheet3{{"ListenSheet"}}
-  me -.-> sheet4{{"NoteSheet"}}
-  me -.-> sheet5{{"ReciteSheet"}}
-  me -.-> sheet6{{"TopicSheet"}}
+  me -.-> sheet0{{"AyahMenu"}}
+  me -.-> sheet1{{"IndexSheet"}}
+  me -.-> sheet2{{"ListenSheet"}}
+  me -.-> sheet3{{"NoteSheet"}}
+  me -.-> sheet4{{"ReciteSheet"}}
 ```
 
 ## Ways in
@@ -37,14 +34,11 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:25](../../mobile/src/components/MoveList.tsx#L25) |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:591](../../mobile/src/components/Reader.tsx#L591) |
 
 ## Sheets
 
-- `AyahSheet`
-- `FloatingMenu`
+- `AyahMenu`
 - `IndexSheet`
 - `ListenSheet`
 - `NoteSheet`
 - `ReciteSheet`
-- `TopicSheet`

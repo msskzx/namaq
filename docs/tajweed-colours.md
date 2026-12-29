@@ -64,8 +64,9 @@ The build writes one string for each ayah to `app_ayah.tajweed`: the words split
 none). The app reads an ayah's string the first time that ayah is drawn with the switch on, so the switch costs nothing
 while it is off.
 
-`TajweedLetters` colours the mushaf page, and every word in an `AyahFlow` that has its place. A word stays in one colour
-when it sits on a band, when the recite check grades it, when its text is muted, and in a scene, whose text has its own
+`TajweedLetters` colours the mushaf page, and every word in an `AyahFlow` that has its place. A word on the
+yellow, rose or green band keeps its colours, and those bands are quieter while the switch is on (`tajweedBands`, owner
+2026-12-29). A word stays in one colour when it sits on a band of the mutashabihat, when the recite check grades it, when its text is muted, and in a scene, whose text has its own
 colour. Share videos and the tree have no tajweed colours.
 
 The colours are ours, not a printed mushaf's. `palette.tajweed` holds them for both themes, and the contrast test checks

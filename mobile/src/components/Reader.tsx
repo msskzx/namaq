@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { Dimensions, Platform, ScrollView, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,11 +9,10 @@ import Sheet from '@/ui/Sheet';
 import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
-import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
+import { ayahHref, markAyah, wordMarkKey, toggleForgotten, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { placeAfter, readFasilas, readMemorizePage, serverFasilas, serverMemorizePage, setMemorizePage, setQuranFasila, subscribeFasilas, subscribeMemorizePage, type QuranFasila, type ReaderPlace } from '@shared/readingMarks';
 import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
-import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type HeldLines, type Selection } from '@shared/quran/selection';
+import { inSelection, selectedText, selectionOf, wordKeys, type HeldLines, type Selection } from '@shared/quran/selection';
 import { ALL_FORGOTTEN, forgottenAyat, isKey, isReviewScope, nextInReview, reviewAyatIn, reviewedBefore, reviewPosition, reviewStart, type RecitePosition, type ReviewScope } from '@shared/quran/recite';
 import ReciteSheet, { type ReciteStart } from './recite/ReciteSheet';
 import MoveHint from './MoveHint';
@@ -26,15 +24,11 @@ import MushafPageView, { isOpening, type Touch, type Write } from './MushafPageV
 import { IndexSheet, type Jump } from './ReaderSheets';
 import BulbPop, { type Pop } from '@/ui/BulbPop';
 import GlassPill from '@/ui/GlassPill';
-import AyahSheet, { type AyahPart, type AyahSheetOpen } from './AyahSheet';
-import TopicSheet, { type TopicOpen } from './TopicSheet';
 import NoteSheet from './NoteSheet';
-import type { ButtonBox } from '@/ui/ActButton';
-import FloatingMenu from '@/ui/FloatingMenu';
-import { ayahMenuGroups, PartChoice, useAyahMenuFacts, type PartBubble, type PartKind } from './AyahMenu';
-import { isPartSaved, savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
+import AyahMenu, { type AyahMenuOpen } from './AyahMenu';
+import { inSight } from '@/ui/pageLift';
+import { savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
 import FasilaIcon from './FasilaIcon';
-import { shareAyah } from './AyahShare';
 import ListenFloat from './ListenFloat';
 import ListenSheet from './ListenSheet';
 import { useOwnListenBar } from '@/lib/listenBarOwner';
@@ -47,10 +41,7 @@ import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { spreadOf, turn } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
-import { lemmasAtMushafWord } from '@shared/quran/words';
-import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
-import { words } from '@/lib/words';
-import { back, openAyahPage } from '@/lib/ways';
+import { back } from '@/lib/ways';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
 import { holdImmersive } from '@/lib/chrome';
 import { buzz } from '@/lib/haptics';
@@ -125,13 +116,11 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOnChange([reviewing], () => { if (!reviewing) { setReviewFrom(null); setReviewScope(ALL_FORGOTTEN); } });
   const [reciteSheet, setReciteSheet] = useState<'page' | 'forgotten' | null>(null);
   const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.words ? { words: start.words } : {}), ...(start.through ? { through: start.through } : {}) } : null));
-  const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [activity, setActivity] = useState(0);
   const wakeBars = useCallback(() => setActivity(was => was + 1), []);
   const [sheet, setSheet] = useState<'index' | 'settings' | null>(null);
-  const [actions, setActions] = useState<{ key: string; x: number; y: number; lines?: HeldLines; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
-    bubble?: PartBubble } | null>(null);
+  const [actions, setActions] = useState<{ key: string; x: number; y: number; lines?: HeldLines; words?: Selection; holding?: boolean } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   const [size, setSize] = useState(() => { const { width, height } = Dimensions.get('window'); return { width, height }; });
   const [facing, setFacing] = useState(0);
@@ -145,7 +134,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const quietUntil = useRef(0);
   const forgot = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran ?? null;
   const [noting, setNoting] = useState<string | null>(null);
   const listening = useListening();
@@ -340,7 +328,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     else if (key && action === 'actions') {
       buzz();
       if (gesture === 'long') gestureDone('hold');
-      setActions({ key, x, y, lines, holding: gesture === 'long' && word !== undefined, ...(word === undefined ? { lemmas: [] } : { words: selectionOf(key, word), lemmas: lemmasAtMushafWord(words, key, word) }) });
+      setActions({ key, x, y, lines, holding: gesture === 'long' && word !== undefined, ...(word === undefined ? {} : { words: selectionOf(key, word) }) });
     }
     else if (key && action === 'forgot') popAt(x, y, 'forgot', toggleForgotten(position?.start === key && position.gaps ? position.gaps.map(word => wordMarkKey(key, word)) : key));
     else if (key && action === 'save') popAt(x, y, 'save', toggleSaved(key));
@@ -352,11 +340,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     const current = actionsRef.current;
     if (!current || current.key !== key || !current.holding) return;
     const picked = selectionOf(key, anchor, now);
-    const dragged = !!current.dragging || picked.to > picked.from;
-    const lemmas = picked.to > picked.from ? [] : lemmasAtMushafWord(words, key, picked.from);
     setActions(done
-      ? { ...current, words: picked, lemmas, holding: false, dragging: false, ...(dragged ? { x, y, lines } : {}) }
-      : { ...current, words: picked, lemmas, dragging: dragged });
+      ? { ...current, words: picked, holding: false, x, y, lines: lines ?? current.lines }
+      : { ...current, words: picked });
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
@@ -464,9 +450,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const followRef = useLatest(followFocus);
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
-  const [topic, setTopic] = useState<TopicOpen | null>(null);
   const barsLater = useLater();
-  const barsBusy = !!sheet || !!reciteSheet || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
+  const barsBusy = !!sheet || !!reciteSheet || !!actions || !!noting || listenOpen || !!keyboard || reciting;
   useKeys(press => {
     if (!focused || barsBusy || !plainKey(press)) return false;
     if (press.key === 'ArrowLeft') { turnByHand(turn(page, spread, 1)); return true; }
@@ -509,8 +494,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     );
   };
 
-  const actionKey = actions?.key;
   const fasilaHere = !!fasila && (spread ? spreadOf(page).includes(fasila.page) : fasila.page === page);
+  const chose = (kind: Pop['kind'], on: boolean) => { if (actions) { buzz(); popAt(actions.x, actions.y, kind, on); } setMark(null); };
+  const menu = useMemo<AyahMenuOpen | null>(() => (actions && !actions.holding ? { key: actions.key, words: actions.words, sight: inSight(actions.y, actions.lines) } : null), [actions]);
   const memorizeHere = memorize !== null && (spread ? spreadOf(page).includes(memorize) : memorize === page);
   const placeMemorize = (on: boolean) => {
     buzz();
@@ -533,27 +519,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     jump({ page: memorize, key: firstAyahOfPage(memorize), mark: false });
     setMemorizing(true);
   };
-  const lit = actions?.words;
-  const litKeys = lit ? wordKeys(lit) : [];
-  const litText = actions && lit ? selectedText(ayahWords(actions.key), lit) : '';
-  const ayahForgot = !!actionKey && !!forgot[actionKey];
-  const litForgot = isForgotten(litKeys, forgot);
-  const toggleForgot = (keys: string[]) => {
-    const { rest, forget } = forgotToggle(keys, forgot);
-    for (const key of rest) rememberAyah(key);
-    for (const key of forget) markForgotten(key);
-    return forget.length > 0;
-  };
-  const chose = (kind: Pop['kind'], on: boolean) => { if (actions) { buzz(); popAt(actions.x, actions.y, kind, on); } setActions(null); setMark(null); };
-  const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
-  const openBubble = (kind: PartKind) => (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble?.kind === kind ? undefined : { box, kind } });
-  const litSaved = !!lit && isPartSaved(lit, marks);
-  const saveLit = () => !!actions && !!lit && togglePartBookmark(lit, litText, ayahHref(actions.key), marks);
-  const facts = useAyahMenuFacts(actionKey);
-  const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
-  const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);
-  const topics = !!actionKey && !position && !!surahTopicsOf(actionSurah);
-  const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.lines?.top ?? actions.y } : null;
   return (
     <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (was.width === width && was.height === height ? was : { width, height })); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
       {watchesTurn && <TurnWatch onTurn={setFacing} />}
@@ -570,7 +535,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools} back={own ? undefined : back} end={<View ref={gear} collapsable={false}><IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); gestureDone('settings'); setSheet('settings'); }} /></View>} below={fasilaAway && (
+          <TopBar pinned away={!tools || !!menu} back={own ? undefined : back} end={<View ref={gear} collapsable={false}><IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); gestureDone('settings'); setSheet('settings'); }} /></View>} below={fasilaAway && (
             <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
               icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
           )}>
@@ -584,43 +549,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
         last={last?.position?.start ?? null} forgotten={forgotten} writing={writing} onWriting={on => { if (on !== writing) toggleWriting(); }}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
-      {actions && (
-        <FloatingMenu at={actionsAt} span={actions?.lines?.height ?? 0} label={`الآية ${num(actionAyah)} من السورة ${num(actionSurah)}`} onClose={() => setActions(null)} top={pageInsets.top} palette={palette}
-          groups={ayahMenuGroups(facts, {
-            listen: () => { const key = actions.key; setActions(null); setStartedHere(true); listen(key); },
-            page: () => { const key = actions.key; setActions(null); openAyahPage(key); },
-            recite: reciting ? undefined : () => startRecite(actions.key),
-            forgot: lit
-              ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'forgot', onPressAt: openBubble('forgot') }
-              : { on: ayahForgot, onPress: () => chose('forgot', toggleForgot([actions.key])) },
-            save: lit
-              ? { on: saved.has(actions.key) || litSaved, label: 'احفظ: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'save', onPressAt: openBubble('save') }
-              : { on: saved.has(actions.key), onPress: () => chose('save', toggleSaved(actions.key)) },
-            note: { on: !!notes[actions.key], onPress: () => { setNoting(actions.key); setActions(null); } },
-            tafsir: part('tafsir'),
-            irab: lit ? part('irab') : undefined,
-            meaning: lit ? part('meaning') : undefined,
-            balagha: part('balagha'),
-            readings: part('readings'),
-            trees: part('trees'),
-            compare: part('compare'),
-            places: lit && isPhrase(lit)
-              ? { label: `مواضع «${litText}» في القرآن`, onPress: () => { setActions(null); setPhrase(litText); setSheet('index'); } }
-              : actions.lemmas.length > 0 ? { label: `مواضع «${words.lemmas[actions.lemmas[0]][0]}» في القرآن`, onPress: part('places') } : undefined,
-            topics: topics ? () => { setActions(null); setTopic({ surah: actionSurah, section: Math.max(0, sectionAt(actionSurah, actionAyah)), ayah: actionAyah }); } : undefined,
-            copy: () => copyAyah(actions.key),
-            share: () => { const key = actions.key; setActions(null); shareAyah(key, palette, notes[key]?.text); },
-          }, palette)} />
-      )}
-      {actions?.bubble && lit && !actions.dragging && (
-        <PartChoice bubble={actions.bubble} part={litText} {...(actions.bubble.kind === 'save'
-          ? { ayahOn: saved.has(actions.key), partOn: litSaved, onAyah: () => chose('save', toggleSaved(actions.key)), onPart: () => chose('save', saveLit()) }
-          : { ayahOn: ayahForgot, partOn: litForgot, onAyah: () => chose('forgot', toggleForgot([actions.key])), onPart: () => chose('forgot', toggleForgot(litKeys)) })}
-          onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette} />
-      )}
-      <AyahSheet open={ayahSheet} onClose={() => setAyahSheet(null)} palette={palette} />
+      <AyahMenu open={menu} onClose={() => setActions(null)} palette={palette} onMarked={chose} onSwipeUp={lift} onNote={setNoting}
+        onListen={key => { setStartedHere(true); listen(key); }} onRecite={reciting ? undefined : startRecite}
+        onPhrase={text => { setPhrase(text); setSheet('index'); }} onJump={reciting ? undefined : jumpToAyah} />
       <BulbPop pop={pop} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={jumpToAyah} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       {position && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
