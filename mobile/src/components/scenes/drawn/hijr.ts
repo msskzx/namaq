@@ -6,7 +6,7 @@ export const hijr: SceneAssets = {
   cover: require('../../../../assets/scenes/hijr.jpg') as number,
   coverPage: 2,
   sheets: {
-    file: require('../../../../assets/scenes/hijr.pack') as number,
+    file: require('../../../../assets/scenes/layers/hijr.pack') as number,
     places: { valley: [0, 356394] },
   },
   places: places as unknown as SceneAssets['places'],

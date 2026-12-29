@@ -6,7 +6,7 @@ export const nas: SceneAssets = {
   cover: require('../../../../assets/scenes/nas.jpg') as number,
   coverPage: 0,
   sheets: {
-    file: require('../../../../assets/scenes/nas.pack') as number,
+    file: require('../../../../assets/scenes/layers/nas.pack') as number,
     places: { hills: [0, 151754] },
   },
   places: places as unknown as SceneAssets['places'],
