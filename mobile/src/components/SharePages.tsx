@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { sharePages } from '@shared/sharePages';
@@ -10,6 +10,7 @@ import type { SharePaged } from '@/lib/shareImage';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
+import FlowPages from './FlowPages';
 import { WORDMARK } from '@shared/brand';
 
 export type Shot = { uri: string; width: number; height: number };
@@ -42,7 +43,8 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
     const h = event.nativeEvent.layout.height;
     setSizes(now => (now[key] === h ? now : { ...now, [key]: h }));
   };
-  const drawn = paged.pictures;
+  const [flowed, setFlowed] = useState<ReactNode[] | null>(null);
+  const drawn = paged.pictures ?? flowed ?? undefined;
   const ready = sizes.head !== undefined && (!paged.foot || sizes.foot !== undefined) && paged.blocks.every((_, i) => sizes[i] !== undefined);
   const pages = useMemo(() => {
     if (!ready) return null;
@@ -72,7 +74,7 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
   const total = pages?.length ?? 0;
   return (
     <View testID="share-picture" pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
-      {drawn ? drawn.map((picture, p) => (
+      {paged.flow && !flowed ? <FlowPages flow={paged.flow} width={width} height={height} onPages={setFlowed} onFail={onFail} /> : drawn ? drawn.map((picture, p) => (
         <View key={p} ref={view => { refs.current[p] = view; }} collapsable={false} style={{ position: 'absolute', top: 0, left: 0, width, height }}>{picture}</View>
       )) : !pages ? (
         <View style={{ width: inner, gap: 0, direction: 'rtl' }}>
@@ -95,6 +97,7 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
           </View>
         </View>
       ))}
+      {paged.flow?.copied}
     </View>
   );
 }

@@ -71,6 +71,39 @@ export function paragraphWords(book: ReaderBookId, entries: readonly BookEntry[]
   return { words: passage(book, entry, text.slice(at, end), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
 }
 
+const SENTENCE_ENDS = /[.،؛؟!] /g;
+const NEAR = 0.15;
+
+export function splitParagraph(text: string, at: number, end: number, count: number): { at: number; end: number }[] {
+  const parts: { at: number; end: number }[] = [];
+  let from = at;
+  for (let left = count; left > 1; left--) {
+    const share = (end - from) / left;
+    const wanted = from + share;
+    const closest = (places: number[]) => places.filter(place => place > from && place < end).sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
+    const near = text.slice(from, end);
+    const stop = closest([...near.matchAll(SENTENCE_ENDS)].map(found => from + found.index + found[0].length));
+    const space = closest([...near.matchAll(/ /g)].map(found => from + found.index + 1));
+    const cut = stop !== undefined && Math.abs(stop - wanted) <= share * NEAR ? stop : space;
+    if (cut === undefined) break;
+    parts.push({ at: from, end: cut });
+    from = cut;
+  }
+  return [...parts, { at: from, end }];
+}
+
+export function paragraphAt(text: string, at: number): { at: number; end: number } {
+  const stop = text.indexOf('\n', at);
+  return { at: at > 0 ? text.lastIndexOf('\n', at - 1) + 1 : 0, end: stop < 0 ? text.length : stop };
+}
+
+export function printedPlace(entries: readonly BookEntry[], pages: BookPage[], spot: Spot): { part: number; from: number; to: number; volumes: boolean } {
+  const { at, end } = paragraphAt(entries[spot.entry].text, spot.at);
+  const first = pages[pageOfSpot(pages, { entry: spot.entry, at })];
+  const last = pages[pageOfSpot(pages, { entry: spot.entry, at: Math.max(at, end - 1) })];
+  return { part: first.part, from: first.page, to: last.part === first.part ? last.page : first.page, volumes: pages.some(page => page.part !== pages[0].part) };
+}
+
 export function runsIn(text: string, from: number, to: number): { text: string; quran: boolean }[] {
   const runs: { text: string; quran: boolean }[] = [];
   const open = text.lastIndexOf('﴿', from);

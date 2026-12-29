@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
+import { printedPlace, splitParagraph, bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
 import { sadiText } from './quran/quranData';
 import breaks from './data/quran/bookPages.json';
 
@@ -23,6 +23,20 @@ describe('book pages', () => {
     expect(pageOfSpot(pages, { entry: 0, at: 0 })).toBe(0);
     expect(pageOfSpot(pages, { entry: 0, at: quote + 2 })).toBe(1);
     expect(pageOfSpot(pages, { entry: 1, at: 5 })).toBe(2);
+  });
+
+  it('cites every page a shared paragraph runs over, whichever part of it was held', () => {
+    for (const at of [quote, quote + 2]) expect(printedPlace(entries, pages, { entry: 0, at })).toMatchObject({ from: 1, to: 2 });
+  });
+
+  it('shares a long paragraph over pictures with every letter, cut only between words', () => {
+    const longest = sadiText().flatMap(entry => entry.text.split('\n')).sort((a, b) => b.length - a.length).slice(0, 20);
+    for (const text of longest) for (const count of [2, 3, 7]) {
+      const parts = splitParagraph(text, 0, text.length, count).map(({ at, end }) => text.slice(at, end));
+      expect(parts).toHaveLength(count);
+      expect(parts.join('')).toBe(text);
+      for (const part of parts.slice(0, -1)) expect(part.endsWith(' ')).toBe(true);
+    }
   });
 
   it('keeps a quote cut by a page break a quote on the next page', () => {

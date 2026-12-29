@@ -31,8 +31,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:169](../../mobile/src/screens/book.tsx#L169) |
-| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:314](../../mobile/src/screens/book.tsx#L314) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:170](../../mobile/src/screens/book.tsx#L170) |
+| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:311](../../mobile/src/screens/book.tsx#L311) |
 
 ## Sheets
 
