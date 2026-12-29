@@ -13,8 +13,8 @@ collected when it is kept longer than it takes to answer the request
 
 ## Contact
 
-The app has no email address yet, so the policy links to the repository's public issues page (owner, 2026-12-23).
-When the owner gives an address, it replaces that link in `shared/privacy.ts`. The store's support URL uses the same contact.
+The contact is the app's email (owner, 2026-12-29), `CONTACT_EMAIL` in `shared/privacy.ts`. The privacy policy and the front page both read it.
+The store's support URL is the front page, `https://namaq.msskzx.workers.dev/`, built by `party/src/homePage.ts`.
 
 ## App Store Connect, App Privacy
 

@@ -1,6 +1,6 @@
 // see docs/adr/0040-a-published-book-keeps-its-address.md
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,13 +47,19 @@ export function writeBookAssets(repo, ref, out) {
   return [...published.keys()];
 }
 
+function writeAssets(repo, ref, out) {
+  const published = writeBookAssets(repo, ref, out);
+  cpSync(fileURLToPath(new URL('../site', import.meta.url)), out, { recursive: true });
+  return published;
+}
+
 function main() {
   const out = fileURLToPath(new URL('../.assets', import.meta.url));
-  if (process.env.WRANGLER_COMMAND === 'dev') return writeBookAssets(fileURLToPath(new URL('../..', import.meta.url)), 'HEAD', out);
+  if (process.env.WRANGLER_COMMAND === 'dev') return writeAssets(fileURLToPath(new URL('../..', import.meta.url)), 'HEAD', out);
   const clone = mkdtempSync(join(tmpdir(), 'namaq-books-'));
   try {
     execFileSync('git', ['clone', '--quiet', '--bare', '--filter=blob:none', '--single-branch', '--branch', 'main', REPOSITORY, clone], { stdio: 'inherit' });
-    return writeBookAssets(clone, 'main', out);
+    return writeAssets(clone, 'main', out);
   } finally {
     rmSync(clone, { recursive: true, force: true });
   }

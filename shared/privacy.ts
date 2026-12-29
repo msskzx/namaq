@@ -1,8 +1,10 @@
 import type { Bi } from './sources';
 
+export const CONTACT_EMAIL = 'namaq.namariq@gmail.com';
+
 export const PRIVACY_TITLE: Bi = { ar: 'سياسة الخصوصية لتطبيق نمق', en: 'Privacy policy of the Namaq app' };
 
-export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٣ ديسمبر ٢٠٢٦', en: 'Last updated: 23 December 2026' };
+export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٩ ديسمبر ٢٠٢٦', en: 'Last updated: 29 December 2026' };
 
 export type PrivacySection = { title: Bi; body: Bi; points?: Bi[]; link?: { url: string; label: Bi } };
 
@@ -96,10 +98,10 @@ export const PRIVACY: PrivacySection[] = [
   {
     title: { ar: 'اتصل بنا', en: 'Contact us' },
     body: {
-      ar: 'لأي سؤال عن هذه السياسة أو عن بياناتك، افتح طلبًا في صفحة نمق على GitHub. الصفحة عامة يقرؤها الجميع، فلا تكتب فيها ما لا تريد نشره.',
-      en: 'For any question about this policy or your data, open an issue on Namaq’s GitHub page. The page is public, so do not write anything there that you want to keep private.',
+      ar: 'لأي سؤال عن هذه السياسة أو عن بياناتك، راسلنا على هذا البريد.',
+      en: 'For any question about this policy or your data, write to us at this address.',
     },
-    link: { url: 'https://github.com/msskzx/namaq/issues', label: { ar: 'صفحة نمق على GitHub', en: 'Namaq on GitHub' } },
+    link: { url: `mailto:${CONTACT_EMAIL}`, label: { ar: CONTACT_EMAIL, en: CONTACT_EMAIL } },
   },
   {
     title: { ar: 'تغيير هذه السياسة', en: 'Changes to this policy' },
