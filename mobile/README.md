@@ -73,3 +73,13 @@ npx eas-cli@latest update --branch trial --environment production --message "...
 ```
 
 The command prints a link and QR code that Expo Go opens.
+
+## Build for the stores
+
+Build the phone database first (the two root commands at the top), so the upload carries the current texts. Then, from `mobile/`:
+
+```bash
+npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait
+```
+
+`.easignore` in the repository root lists what the upload holds: `mobile/`, `shared/` and `.cache/graph/phone/namaq.db`. It replaces `.gitignore` for these builds. A new folder that the app imports from must be added there. `npx eas-cli@latest build:inspect --platform android --profile production --stage archive --output <folder>` shows the upload without building.
