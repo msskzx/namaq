@@ -68,23 +68,37 @@ export function paragraphsOf(text: string, slice: Slice): { at: number; end: num
 export function paragraphWords(book: ReaderBookId, entries: readonly BookEntry[], entry: number, at: number, end: number): { words: Passage; open: boolean } {
   const text = entries[entry].text;
   const quote = at > 0 ? text.lastIndexOf('﴿', at - 1) : -1;
-  return { words: passage(book, entry, text.slice(at, end), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
+  return { words: passage(book, entry, text.slice(at, end).trimEnd().replaceAll('\n', ' '), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
 }
 
-const SENTENCE_ENDS = /[.،؛؟!] /g;
+const SENTENCE_ENDS = /[.،؛؟!]\s/g;
 const NEAR = 0.15;
+const AYAH_REACH = 0.5;
+
+function outsideAyat(text: string, at: number, end: number): number[] {
+  let quoted = at > 0 && text.lastIndexOf('﴿', at - 1) > text.lastIndexOf('﴾', at - 1);
+  const places: number[] = [];
+  for (let i = at; i < end; i++) {
+    if (text[i] === '﴿') quoted = true;
+    else if (text[i] === '﴾') quoted = false;
+    else if (/\s/.test(text[i]) && (!quoted || text[i - 1] === '*')) places.push(i + 1);
+  }
+  return places;
+}
 
 export function splitParagraph(text: string, at: number, end: number, count: number): { at: number; end: number }[] {
   const parts: { at: number; end: number }[] = [];
+  const words = [...text.slice(at, end).matchAll(/\s/g)].map(found => at + found.index + 1);
+  const outside = outsideAyat(text, at, end);
+  const free = new Set(outside);
+  const stops = [...text.slice(at, end).matchAll(SENTENCE_ENDS)].map(found => at + found.index + found[0].length).filter(place => free.has(place));
   let from = at;
   for (let left = count; left > 1; left--) {
     const share = (end - from) / left;
     const wanted = from + share;
-    const closest = (places: number[]) => places.filter(place => place > from && place < end).sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
-    const near = text.slice(from, end);
-    const stop = closest([...near.matchAll(SENTENCE_ENDS)].map(found => from + found.index + found[0].length));
-    const space = closest([...near.matchAll(/ /g)].map(found => from + found.index + 1));
-    const cut = stop !== undefined && Math.abs(stop - wanted) <= share * NEAR ? stop : space;
+    const closest = (places: number[], reach: number) => places.filter(place => place > from && place < end && Math.abs(place - wanted) <= share * reach)
+      .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
+    const cut = closest(stops, NEAR) ?? closest(outside, AYAH_REACH) ?? closest(words, Infinity);
     if (cut === undefined) break;
     parts.push({ at: from, end: cut });
     from = cut;
@@ -92,16 +106,38 @@ export function splitParagraph(text: string, at: number, end: number, count: num
   return [...parts, { at: from, end }];
 }
 
-export function paragraphAt(text: string, at: number): { at: number; end: number } {
-  const stop = text.indexOf('\n', at);
-  return { at: at > 0 ? text.lastIndexOf('\n', at - 1) + 1 : 0, end: stop < 0 ? text.length : stop };
+const CLOSED = /[.؟?!:"»)\]﴾}*]\s*$/;
+const VERSE = /\S \.\.\.\s*\S/;
+const FULL_LINE = 60;
+
+// see docs/plans/book-reader.md
+function goesOn(entry: BookEntry, breaks: ReadonlySet<number>, stop: number): boolean {
+  const { text, head } = entry;
+  const line = text.slice(text.lastIndexOf('\n', stop - 1) + 1, stop);
+  const after = text.indexOf('\n', stop + 1);
+  const next = text.slice(stop + 1, after < 0 ? text.length : after);
+  if (!line || !next || CLOSED.test(line) || VERSE.test(line) || VERSE.test(next) || head?.endsWith(line)) return false;
+  return breaks.has(stop + 1) || line.length > FULL_LINE;
 }
 
-export function printedPlace(entries: readonly BookEntry[], pages: BookPage[], spot: Spot): { part: number; from: number; to: number; volumes: boolean } {
-  const { at, end } = paragraphAt(entries[spot.entry].text, spot.at);
-  const first = pages[pageOfSpot(pages, { entry: spot.entry, at })];
-  const last = pages[pageOfSpot(pages, { entry: spot.entry, at: Math.max(at, end - 1) })];
-  return { part: first.part, from: first.page, to: last.part === first.part ? last.page : first.page, volumes: pages.some(page => page.part !== pages[0].part) };
+export function paragraphAt(book: ReaderBookId, entries: readonly BookEntry[], pages: readonly BookPage[], spot: Spot): { at: number; end: number } {
+  const entry = entries[spot.entry];
+  const { text } = entry;
+  const breaks = new Set(book === 'siyar' ? pages.flatMap(page => page.slices.filter(slice => slice.entry === spot.entry).map(slice => slice.from)) : []);
+  const joined = (stop: number) => book === 'siyar' && goesOn(entry, breaks, stop);
+  let start = spot.at > 0 ? text.lastIndexOf('\n', spot.at - 1) : -1;
+  while (start > 0 && joined(start)) start = text.lastIndexOf('\n', start - 1);
+  let stop = text.indexOf('\n', spot.at);
+  while (stop >= 0 && joined(stop)) stop = text.indexOf('\n', stop + 1);
+  return { at: start + 1, end: stop < 0 ? text.length : stop };
+}
+
+type Printed = { part: number; page: number };
+
+export function printedPlace(book: ReaderBookId, entries: readonly BookEntry[], pages: BookPage[], spot: Spot): { from: Printed; to: Printed; volumes: boolean } {
+  const { at, end } = paragraphAt(book, entries, pages, spot);
+  const printed = (place: number) => { const { part, page } = pages[pageOfSpot(pages, { entry: spot.entry, at: place })]; return { part, page }; };
+  return { from: printed(at), to: printed(Math.max(at, end - 1)), volumes: pages.some(page => page.part !== pages[0].part) };
 }
 
 export function runsIn(text: string, from: number, to: number): { text: string; quran: boolean }[] {

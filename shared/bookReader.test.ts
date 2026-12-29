@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { printedPlace, splitParagraph, bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
+import { paragraphAt, printedPlace, splitParagraph, bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
 import { sadiText } from './quran/quranData';
 import breaks from './data/quran/bookPages.json';
 
@@ -26,7 +26,28 @@ describe('book pages', () => {
   });
 
   it('cites every page a shared paragraph runs over, whichever part of it was held', () => {
-    for (const at of [quote, quote + 2]) expect(printedPlace(entries, pages, { entry: 0, at })).toMatchObject({ from: 1, to: 2 });
+    for (const at of [quote, quote + 2]) expect(printedPlace('sadi', entries, pages, { entry: 0, at })).toMatchObject({ from: { page: 1 }, to: { page: 2 } });
+  });
+
+  it('carries a paragraph of the Siyar over the printed page when its sentence goes on, and not a verse or a finished one', () => {
+    const lines = ['عن مسروق، عن', 'عبد الله، قال: لما رأى رسول الله.', 'قال آخر.', 'فشركما ... لخيركما الفداء', 'عمارة بن غزية'];
+    const text = lines.join('\n');
+    const starts = lines.map((_, i) => lines.slice(0, i).join('\n').length + (i ? 1 : 0));
+    const siyar: BookEntry[] = [{ surah: 1, from: 1, to: 1, text }];
+    const printed = bookPagesOf(siyar, starts.map((at, i): PageBreak => [0, at, 1, i + 184]));
+    const shared = starts.map(at => { const whole = paragraphAt('siyar', siyar, printed, { entry: 0, at }); return text.slice(whole.at, whole.end); });
+    expect(shared).toEqual([`${lines[0]}\n${lines[1]}`, `${lines[0]}\n${lines[1]}`, ...lines.slice(2)]);
+    expect(printedPlace('siyar', siyar, printed, { entry: 0, at: starts[1] })).toMatchObject({ from: { page: 184 }, to: { page: 185 } });
+  });
+
+  it('cuts a shared paragraph outside an ayah that fits in one picture, and between the ayat of a long quote', () => {
+    const plain = 'كلمة '.repeat(12);
+    const ayah = 'آية '.repeat(8).trim();
+    const text = `${plain}﴿${ayah}﴾ ${plain}﴿${ayah} * ${ayah} * ${ayah}﴾ ${plain}`;
+    for (const count of [2, 3, 4]) for (const { end } of splitParagraph(text, 0, text.length, count).slice(0, -1)) {
+      const before = text.slice(0, end);
+      expect(before.lastIndexOf('﴿') < before.lastIndexOf('﴾') || !before.includes('﴿') || before.endsWith('* ')).toBe(true);
+    }
   });
 
   it('shares a long paragraph over pictures with every letter, cut only between words', () => {

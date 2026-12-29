@@ -22,7 +22,7 @@ export default function StepDots({ names, at, onPick, palette, column = false, r
     </View>
   );
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: column ? 'column' : 'row', justifyContent: 'center' }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: column ? 'column' : 'row', flexWrap: column ? 'nowrap' : 'wrap', justifyContent: 'center' }}>
       {backed ? <View pointerEvents="none" style={{ position: 'absolute', ...(column ? { top: BACK_END, bottom: BACK_END, left: BACK_SIDE, right: BACK_SIDE } : { left: BACK_END, right: BACK_END, top: BACK_SIDE, bottom: BACK_SIDE }), borderRadius: MIN_TAP, backgroundColor: DRAWN_ART.boxOnDark }} /> : null}
       {names.map((name, i) => (
         <Tap key={`${i}:${name}`} onPress={() => onPick(i)} accessibilityRole="tab" accessibilityLabel={name} accessibilityState={{ selected: i === at }} aria-selected={i === at}

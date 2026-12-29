@@ -1,37 +1,41 @@
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import type { ShareFlow } from '@/lib/shareImage';
 import { NoCopy } from '@/ui/copySlot';
 
 const MOST_PAGES = 40;
 
 export default function FlowPages({ flow, width, height, onPages, onFail }: { flow: ShareFlow; width: number; height: number; onPages: (pictures: ReactNode[]) => void; onFail: () => void }) {
-  const [count, setCount] = useState(1);
-  const [heights, setHeights] = useState<Readonly<Record<string, number>>>({});
   const { space, sizes } = flow;
-  const pieces = Array.from({ length: count }, (_, at) => at);
-  const settle = (next: Readonly<Record<string, number>>) => {
-    const waiting = next.foot === undefined || pieces.some(at => sizes.some(size => next[`${count}:${at}:${size}`] === undefined));
-    if (waiting) return;
-    const room = height - next.foot - space.top - space.bottom;
-    const size = sizes.find(each => pieces.every(at => next[`${count}:${at}:${each}`] <= room));
-    if (size !== undefined) onPages(pieces.map(at => flow.picture(flow.words(at, count, size))));
-    else if (count < MOST_PAGES) setCount(count + 1);
-    else onFail();
-  };
+  const smallest = sizes[sizes.length - 1];
+  const [{ count, fits }, setTry] = useState({ count: 1, fits: true });
   const [measured] = useState(() => new Map<string, number>());
-  const measure = (key: string) => (event: { nativeEvent: { layout: { height: number } } }) => {
-    if (heights[key] !== undefined) return;
+  const pieces = Array.from({ length: count }, (_, at) => at);
+  const tried = fits ? sizes : [smallest];
+  const settle = () => {
+    const foot = measured.get('foot');
+    const heightOf = (at: number, size: number) => measured.get(`${count}:${at}:${size}`);
+    if (foot === undefined || pieces.some(at => tried.some(size => heightOf(at, size) === undefined))) return;
+    const room = height - foot - space.top - space.bottom;
+    const tallest = (size: number) => Math.max(...pieces.map(at => heightOf(at, size) ?? 0));
+    const size = tried.find(each => tallest(each) <= room);
+    const next = Math.max(count + 1, count === 1 ? Math.ceil(tallest(smallest) / room) : 0);
+    if (size === undefined) {
+      if (next > MOST_PAGES) onFail();
+      else setTry({ count: next, fits: false });
+    } else if (!fits) setTry({ count, fits: true });
+    else onPages(pieces.map(at => flow.picture(flow.words(at, count, size))));
+  };
+  const measure = (key: string) => (event: LayoutChangeEvent) => {
+    if (measured.has(key)) return;
     measured.set(key, event.nativeEvent.layout.height);
-    const next = Object.fromEntries(measured);
-    setHeights(next);
-    settle(next);
+    settle();
   };
   return (
     <NoCopy>
       <View style={{ width, direction: 'rtl' }}>
         <View key="foot" collapsable={false} onLayout={measure('foot')}>{flow.foot}</View>
-        {pieces.flatMap(at => sizes.map(size => (
+        {pieces.flatMap(at => tried.map(size => (
           <View key={`${count}:${at}:${size}`} collapsable={false} onLayout={measure(`${count}:${at}:${size}`)} style={{ marginHorizontal: space.side }}>{flow.words(at, count, size)}</View>
         )))}
       </View>

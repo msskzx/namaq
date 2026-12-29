@@ -22,8 +22,10 @@ export const siyarVolumeName = (part: number) => SIYAR_VOLUMES[part] ?? `ج ${nu
 export const siyarPlace = (volume: number, page: number) => `${volume}:${page}`;
 
 export const volumeName = (book: ReaderBookId, part: number) => (book === 'siyar' ? SIYAR_VOLUMES[part] ?? `الجزء ${num(part - 3)}` : `الجزء ${num(part)}`);
-export function placeNames(book: ReaderBookId, { part, from, to, volumes }: { part: number; from: number; to: number; volumes: boolean }): string[] {
-  return [...(volumes ? [volumeName(book, part)] : []), `ص ${from === to ? num(from) : `${num(from)}–${num(to)}`}`];
+type Printed = { part: number; page: number };
+export function placeNames(book: ReaderBookId, { from, to, volumes }: { from: Printed; to: Printed; volumes: boolean }): string[] {
+  if (from.part !== to.part) return [`${volumeName(book, from.part)}، ص ${num(from.page)}`, `إلى ${volumeName(book, to.part)}، ص ${num(to.page)}`];
+  return [...(volumes ? [volumeName(book, from.part)] : []), `ص ${from.page === to.page ? num(from.page) : `${num(from.page)}–${num(to.page)}`}`];
 }
 
 const QURANPEDIA: Partial<Record<ReaderBookId, number>> = { sadi: 3, kashshaf: 346, ukbari: 309 };

@@ -21,19 +21,19 @@ function CopiedPlace({ line }: { line: string }) {
 
 type Passage = { id: ReaderBookId; entries: BookEntry[]; pages: BookPage[]; spot: Spot };
 
-export const passageText = ({ entries, spot }: Passage) => {
-  const { at, end } = paragraphAt(entries[spot.entry].text, spot.at);
-  return entries[spot.entry].text.slice(at, end).trim();
+export const passageText = ({ id, entries, pages, spot }: Passage) => {
+  const { at, end } = paragraphAt(id, entries, pages, spot);
+  return entries[spot.entry].text.slice(at, end).trim().replaceAll('\n', ' ');
 };
-export const passageCite = ({ id, entries, pages, spot }: Passage) => [bookOf(id).title, ...placeNames(id, printedPlace(entries, pages, spot))].join('، ');
+export const passageCite = ({ id, entries, pages, spot }: Passage) => [bookOf(id).title, ...placeNames(id, printedPlace(id, entries, pages, spot))].join('، ');
 
 function passageFlow(shared: Passage, palette: Palette): ShareFlow {
   const { id, entries, pages, spot } = shared;
   const { text } = entries[spot.entry];
-  const { at, end } = paragraphAt(text, spot.at);
+  const { at, end } = paragraphAt(id, entries, pages, spot);
   const ground = palette.scheme === 'dark' ? palette.paper : palette.paperDeep;
   const book = bookOf(id);
-  const foot = <StandingBook title={book.title} by={book.by} edition={listedEdition('', quranpediaPage(id, 1, 1))} place={placeNames(id, printedPlace(entries, pages, spot))} palette={palette} />;
+  const foot = <StandingBook title={book.title} by={book.by} edition={listedEdition('', quranpediaPage(id, 1, 1))} place={placeNames(id, printedPlace(id, entries, pages, spot))} palette={palette} />;
   return {
     sizes: SIZES, space: SPACE, foot,
     copied: <><CopyWords>{passageText(shared)}</CopyWords><CopiedPlace line={passageCite(shared)} /></>,
