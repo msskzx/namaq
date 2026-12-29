@@ -15,7 +15,7 @@ const QUESTION = {
   ask: 'في أي سنة كانت غزوة بدر؟',
   years: ['٤', '٢', '٧', '٩'],
   answer: '٢',
-  source: 'سير أعلام النبلاء للذهبي، السيرة النبوية ١، ص ٣٠١',
+  source: 'سير أعلام النبلاء للذهبي، السيرة النبوية ١، ص&nbsp;٣٠١',
 };
 
 const STYLE = `
@@ -59,18 +59,19 @@ legend { padding: 0; font-size: clamp(2rem, 6.4vw, 4.5rem); font-weight: 700; li
 .end { padding-block: 6rem; border-top: 1px solid var(--edge); }
 .end p:first-child { font-size: clamp(2.25rem, 6vw, 4rem); font-weight: 700; line-height: 1.5; }
 @media (min-width: 64rem) {
-  .hero { grid-template-columns: 1fr 26rem; align-items: center; gap: 4rem; height: calc(100vh - 5rem); min-height: 38rem; padding-top: 1.5rem; }
+  .hero { grid-template-columns: 1fr 26rem; align-items: center; gap: 4rem; height: calc(100vh - 5rem); min-height: 34rem; padding-top: 1.5rem; }
+  .hero h1 { font-size: min(6.4vw, 6.25rem); }
   .hero .device { align-self: start; width: 26rem; }
   .part { padding-block: 7rem; }
-  .ayat .wide, .talk .wide { display: grid; grid-template-columns: 1fr 46rem; gap: 4rem; }
+  .ayat .wide, .talk .wide { display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, 46rem); gap: 4rem; }
   .ayat .show, .talk .show { margin-top: 0; }
-  .talk .wide { grid-template-columns: 1fr 42rem; }
+  .talk .wide { grid-template-columns: minmax(17rem, 1fr) minmax(0, 42rem); }
   .people { display: grid; grid-template-columns: 1fr 1fr; }
   .who { padding: 6rem max(1.25rem, calc(50vw - 38.75rem)) 4rem 3rem; }
   .people > .show { height: 100%; object-fit: cover; }
   .wall { display: grid; grid-template-columns: 1fr 1fr; }
-  .open { display: grid; grid-template-columns: 1fr 23rem; gap: 2.5rem; align-items: center; height: 62.5vw; padding: 4rem 3rem 0 max(1.25rem, calc(50vw - 38.75rem)); overflow: hidden; }
-  .open .device { align-self: start; width: 23rem; }
+  .open { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 23rem); gap: 2.5rem; align-items: center; height: 62.5vw; padding: 4rem 3rem 0 max(1.25rem, calc(50vw - 38.75rem)); overflow: hidden; }
+  .open .device { align-self: start; width: 100%; }
   .choices { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
   .choices label { min-height: 15rem; }
 }
