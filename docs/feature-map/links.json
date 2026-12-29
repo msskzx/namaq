@@ -76,7 +76,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 56,
+  "line": 52,
   "owner": "AyahMenuHost",
   "key": "onMushaf",
   "label": null,
@@ -87,7 +87,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 56,
+  "line": 52,
   "owner": "AyahMenuHost",
   "key": "onRecite",
   "label": null,
@@ -98,7 +98,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 58,
+  "line": 54,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -109,7 +109,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 59,
+  "line": 55,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,

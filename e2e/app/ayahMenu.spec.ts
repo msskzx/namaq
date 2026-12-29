@@ -1,4 +1,4 @@
-import { expect, longPress, menuTab, open, mushafAt, readerPage, stored, swipePager, tapOutside, test } from './fixtures';
+import { expect, longPress, menuTab, open, mushafAt, readerPage, stored, swipePager, tab, tapOutside, test } from './fixtures';
 import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 
@@ -17,6 +17,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     const ayah = firstWord(page);
     await longPress(page, ayah);
     await expect(menuTab(page, 'التفسير')).toBeVisible();
+    await expect(tab(page, 'القرآن')).not.toBeInViewport();
     // On its own page, the menu does not offer the page again.
     await expect(page.getByRole('button', { name: 'صفحة الآية', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته' }).filter({ visible: true }).last().click();
@@ -67,6 +68,10 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.waitForTimeout(900);
     await page.mouse.up();
     await page.getByRole('radio', { name: 'الآية ٣' }).click();
+    // The page moves again for the ayah picked, so it stays above the sheet.
+    const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
+    const picked = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
+    await expect.poll(async () => { const word = (await picked.boundingBox())!; return (await sheet.boundingBox())!.y - word.y - word.height; }).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toContain('ayah:37:3');
   });

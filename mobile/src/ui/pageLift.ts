@@ -9,11 +9,11 @@ export const PageLift = createContext<SharedValue<number> | null>(null);
 
 export const usePageLift = () => useContext(PageLift);
 
-export function liftFor({ top, bottom, at }: InSight, ceiling: number, sheetTop: number): number {
+export function liftFor({ top, bottom, at }: InSight, ceiling: number, sheetTop: number, room = Infinity): number {
   const whole = bottom + CLEAR - sheetTop;
   const start = Math.max(0, top - CLEAR - ceiling);
   const held = at + 2 * CLEAR - sheetTop;
-  return Math.max(0, Math.min(whole, start), held);
+  return Math.min(room, Math.max(0, Math.min(whole, start), held));
 }
 
 export const inSight = (at: number, lines?: { top: number; height: number }): InSight =>

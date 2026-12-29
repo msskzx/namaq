@@ -49,7 +49,7 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, linesOf, palette, c
         const at = { x: event.absoluteX, y: event.absoluteY };
         if (!wordAt) { open(keys, at, undefined, from, pressing.get().down, undefined, palette); return; }
         void wordAt(at.x, at.y, keys).then(async word => {
-          const lines = await linesOf?.(word?.key ?? keys[0]);
+          const lines = linesOf && Object.fromEntries(await Promise.all(keys.map(async key => [key, await linesOf(key)] as const)));
           const { down } = pressing.get();
           open(keys, at, word, from, down, lines, palette);
           if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [], measured: false } });

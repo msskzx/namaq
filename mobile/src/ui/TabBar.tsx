@@ -9,7 +9,7 @@ import { BookOpenText, House, Milestone, Presentation, ScrollText, type LucidePr
 import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
 import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
-import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
+import { setCompact, useCompact, useImmersive, useLifted } from '@/lib/chrome';
 import { FULL_PAGES, HIDES_BAR, LIT_BY, openPage, SIDE_ROWS, tabFor, tapOnOpen, TAB_HOME, type BarTab, type SideRow } from '@/lib/tabGroups';
 import { goTo, toTabRoot } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
@@ -39,6 +39,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const side = useColumnSide();
   const immersive = useImmersive();
+  const lifted = useLifted();
   const compact = useCompact();
   const shrink = useHidden(compact);
   const segments = useSegments();
@@ -51,7 +52,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const { width, height } = useWindowDimensions();
   const listed = showsSideList(width, height);
   const beside = listed && !FULL_PAGES.has(page);
-  const away = beside || (IMMERSIVE_PAGES.has(page) && immersive) || HIDES_BAR.has(page);
+  const away = beside || lifted || (IMMERSIVE_PAGES.has(page) && immersive) || HIDES_BAR.has(page);
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
   const pressTab = (key: BarTab) => {
     if (open === key) {

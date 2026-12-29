@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, longPress, menuTab, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
+import { closeSource, expect, longPress, menuTab, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tab, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -840,7 +840,11 @@ test.describe('an ayah low on the page', () => {
     const last = page.getByText('سَمِيعٌ', { exact: true }).first();
     await expect(last).toBeVisible();
     const before = (await last.boundingBox())!;
+    // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
+    await last.click();
+    await expect(tab(page, 'القرآن')).toBeInViewport();
     await pressWord(page, 'سَمِيعٌ');
+    await expect(tab(page, 'القرآن')).not.toBeInViewport();
     const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
     await expect.poll(async () => (await sheet.boundingBox())!.y - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
     await tapOutside(page);

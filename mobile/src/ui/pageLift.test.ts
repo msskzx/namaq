@@ -22,6 +22,10 @@ describe('how far the page moves up for a sheet over it', () => {
     expect(ayah.top - up).toBeLessThan(CEILING + 40);
   });
 
+  it('never lifts the page past its own end', () => {
+    expect(liftFor({ top: 900, bottom: 1300, at: 900 }, CEILING, SHEET, 500)).toBe(500);
+  });
+
   it('keeps the held line above the sheet when the ayah fills the page', () => {
     const ayah = { top: 100, bottom: 900, at: 850 };
     expect(ayah.at - liftFor(ayah, CEILING, SHEET)).toBeLessThan(SHEET);

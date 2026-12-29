@@ -18,14 +18,24 @@ function flag() {
   return { set, get, use: () => useSyncExternalStore(subscribe, get) };
 }
 
-const immersive = flag();
-let immersiveHolders = 0;
-export function holdImmersive() {
-  immersiveHolders += 1;
-  immersive.set(true);
-  return () => { immersiveHolders -= 1; immersive.set(immersiveHolders > 0); };
+function held() {
+  const on = flag();
+  let holders = 0;
+  const hold = () => {
+    holders += 1;
+    on.set(true);
+    return () => { holders -= 1; on.set(holders > 0); };
+  };
+  return { hold, use: on.use };
 }
+
+const immersive = held();
+export const holdImmersive = immersive.hold;
 export const useImmersive = immersive.use;
+
+const lifted = held();
+export const holdLifted = lifted.hold;
+export const useLifted = lifted.use;
 
 const compact = flag();
 export const setCompact = compact.set;

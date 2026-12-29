@@ -499,7 +499,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools} back={own ? undefined : back} end={<View ref={gear} collapsable={false}><IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); gestureDone('settings'); setSheet('settings'); }} /></View>} below={fasilaAway && (
+          <TopBar pinned away={!tools || !!menu} back={own ? undefined : back} end={<View ref={gear} collapsable={false}><IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); gestureDone('settings'); setSheet('settings'); }} /></View>} below={fasilaAway && (
             <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
               icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
           )}>

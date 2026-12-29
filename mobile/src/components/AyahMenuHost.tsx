@@ -3,10 +3,8 @@ import { pageOfAyah } from '@/lib/mushaf';
 import { openIntent, openMushaf } from '@/lib/ways';
 import { raised, usePalette, type Palette } from '@/lib/theme';
 import { listen } from '@/lib/listen';
-import { holdImmersive } from '@/lib/chrome';
-import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
-import { selectionOf, type HeldLines, type Selection } from '@shared/quran/selection';
-import { AyahMenuContext, HeldAyahContext, heldAyahStore, type AyahMenuOpeners } from '@/ui/ayahMenuContext';
+import { selectionOf, type Selection } from '@shared/quran/selection';
+import { AyahMenuContext, HeldAyahContext, heldAyahStore, type AyahLinesOf, type AyahMenuOpeners } from '@/ui/ayahMenuContext';
 import type { MenuAt } from '@/ui/FloatingMenu';
 import LiftedPage from '@/ui/LiftedPage';
 import { inSight } from '@/ui/pageLift';
@@ -19,7 +17,7 @@ function menuNow() {
   return { get: () => shown, set: (next: Menu | null) => { shown = next; } };
 }
 
-type Menu = { keys: readonly string[]; key: string; at: MenuAt; lines?: HeldLines; from?: string; anchor?: number; words?: Selection; holding?: boolean; palette?: Palette };
+type Menu = { keys: readonly string[]; key: string; at: MenuAt; lines?: AyahLinesOf; from?: string; anchor?: number; words?: Selection; holding?: boolean; palette?: Palette };
 
 export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const palette = usePalette();
@@ -45,16 +43,14 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
       if (was?.holding && was.from === from) setMenu({ ...was, holding: false });
     },
   }), [setMenu, current]);
-  const open = useMemo<AyahMenuOpen | null>(() => (menu && !menu.holding ? { key: menu.key, words: menu.words, sight: inSight(menu.at.y, menu.lines), palette: menu.palette } : null), [menu]);
-  const shown = !!open;
-  useWhileOpen(() => (shown ? holdImmersive() : undefined), [shown]);
+  const open = useMemo<AyahMenuOpen | null>(() => (menu && !menu.holding ? { key: menu.key, words: menu.words, sight: inSight(menu.at.y, menu.lines?.[menu.key]), palette: menu.palette } : null), [menu]);
   return (
     <AyahMenuContext.Provider value={openers}>
       <LiftedPage over={<>
         <AyahMenu open={open} onClose={() => setMenu(null)} palette={palette}
-          ayat={menu ? { keys: menu.keys, onPick: key => setMenu({ ...menu, key, anchor: undefined, words: undefined }) } : undefined}
+          ayat={menu ? { keys: menu.keys, onPick: key => setMenu({ ...menu, key, at: { ...menu.at, y: menu.lines?.[key]?.top ?? menu.at.y }, anchor: undefined, words: undefined }) } : undefined}
           onMushaf={key => openMushaf(key)} onListen={listen} onRecite={at => openIntent({ tab: 'read', at, recite: true })} onNote={setNoting}
-          onPhrase={text => setPhrase({ text, key: current.get()?.key ?? '' })}
+          onPhrase={(text, key) => setPhrase({ text, key })}
           onJump={(surah, from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
         <IndexSheet open={phrase !== null} query={phrase?.text} onClose={() => setPhrase(null)} onJump={to => openMushaf(to.key)} palette={palette} page={pageOfAyah(phrase?.key ?? '') ?? 1} />
         <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />

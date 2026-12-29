@@ -16,6 +16,8 @@ import { BarOnPicture } from '@/ui/barOnPicture';
 import { StandardButton } from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { holdLifted } from '@/lib/chrome';
 import { liftFor, usePageLift, type InSight } from './pageLift';
 import { Tap } from './Tap';
 import { useCloseOnLeave } from '@/lib/routeLeaf';
@@ -69,8 +71,14 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
   const pulledFrom = useSharedValue(halfway);
   const lift = usePageLift();
   const isHalf = !!half;
+  useWhileOpen(() => (isHalf && open ? holdLifted() : undefined), [isHalf, open]);
   useOnChange([halfway, tallest], () => { high.set(raised ? tallest : halfway); });
   useOnLeave(() => { if (isHalf) lift?.set(0); });
+
+  const raise = () => {
+    if (half?.sight) lift?.set(withTiming(liftFor(half.sight, insets.top, screen - halfway, halfway), { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
+  };
+  useOnChange([half?.sight?.top, half?.sight?.bottom], () => { if (open && openNow.current) raise(); });
 
   useOnChange([open], () => {
     openNow.current = open;
@@ -79,7 +87,7 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
       if (half) {
         setRaised(false);
         high.set(halfway);
-        if (half.sight) lift?.set(withTiming(liftFor(half.sight, insets.top, screen - halfway), { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
+        raise();
       }
       drag.set(withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
     } else {

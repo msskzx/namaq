@@ -4,7 +4,8 @@ import type { Palette } from '@/lib/theme';
 import type { MenuAt } from './FloatingMenu';
 import type { WordAddress } from '@/lib/hooks/useWordViews';
 
-export type OpenAyahMenu = (keys: readonly string[], at: MenuAt, word?: WordAddress, from?: string, holding?: boolean, lines?: HeldLines, palette?: Palette) => void;
+export type AyahLinesOf = Readonly<Record<string, HeldLines | undefined>>;
+export type OpenAyahMenu = (keys: readonly string[], at: MenuAt, word?: WordAddress, from?: string, holding?: boolean, lines?: AyahLinesOf, palette?: Palette) => void;
 export type DragAyahWords = (from: string | undefined, now: number, at: MenuAt, done: boolean) => void;
 export type AyahMenuOpeners = { open: OpenAyahMenu; drag: DragAyahWords; release: (from: string | undefined) => void };
 export type HeldAyah = { from?: string; key: string; words?: { from: number; to: number } };
