@@ -1,7 +1,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 revision=$(git rev-parse HEAD)
-test "$(node -p 'process.versions.node.split(".")[0]')" = 22 || { echo 'Use Node 22' >&2; exit 1; }
+node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exitCode = major === 22 && minor >= 16 ? 0 : 1' || { echo 'Use Node 22.16 or newer in the 22.x line' >&2; exit 1; }
 git diff --quiet HEAD -- package.json package-lock.json || { echo 'Use the dependencies at HEAD' >&2; exit 1; }
 root=$PWD
 runs=$(mktemp -d "${TMPDIR:-/tmp}/namaq-rebuild.XXXXXXXX")
