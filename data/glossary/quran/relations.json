@@ -1,5 +1,92 @@
 [
   {
+    "id": "REVEALED_AT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت في",
+    "definition": "The source names the place where the ayah came down",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 79,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": [],
+    "graphLabel": "نزل في مكان",
+    "graphFrom": [
+      "SURAH",
+      "AYAH"
+    ]
+  },
+  {
+    "id": "REVEALED_DURING",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت أثناء",
+    "definition": "The source says the ayah came down during this event, not that it is about it",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 80,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [],
+    "graphLabel": "نزل أثناء",
+    "graphFrom": [
+      "SURAH",
+      "AYAH"
+    ]
+  },
+  {
+    "id": "REVEALED_ABOUT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت فيه",
+    "definition": "Revelation explicitly attributed to a person or event",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 30,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "PERSON",
+      "EVENT"
+    ],
+    "qualifiers": [],
+    "graphLabel": "نزل في شأن",
+    "graphFrom": [
+      "SURAH",
+      "AYAH"
+    ],
+    "graphTo": [
+      "PERSON",
+      "GROUP",
+      "EVENT"
+    ],
+    "edgeFacts": [
+      "said"
+    ]
+  },
+  {
     "id": "EXPLAINS_AYAH",
     "kind": "relation",
     "domain": "quran",
@@ -13,13 +100,13 @@
     "shape": "reserved",
     "evidence": "statement+endpoints",
     "from": [
-      "HADITH",
-      "COMMENTARY"
+      "REPORT"
     ],
     "to": [
       "AYAH"
     ],
-    "qualifiers": []
+    "qualifiers": [],
+    "graphLabel": "فسّر آية"
   },
   {
     "id": "ABOUT_AYAH",
@@ -40,28 +127,11 @@
     "to": [
       "AYAH"
     ],
-    "qualifiers": []
-  },
-  {
-    "id": "REVEALED_ABOUT",
-    "kind": "relation",
-    "domain": "quran",
-    "label": "نزلت فيه",
-    "definition": "Revelation explicitly attributed to the person’s circumstances",
-    "adr": "0026",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 30,
-    "shape": "classified",
-    "evidence": "statement+endpoints",
-    "from": [
-      "PERSON"
-    ],
-    "to": [
-      "AYAH"
-    ],
-    "qualifiers": []
+    "qualifiers": [],
+    "graphFrom": [
+      "PERSON",
+      "GROUP"
+    ]
   },
   {
     "id": "RECITED_IN",
@@ -85,30 +155,28 @@
     "qualifiers": [
       "range",
       "report"
-    ]
+    ],
+    "graphLabel": "تُليت في"
   },
   {
-    "id": "REVEALED_ABOUT_EVENT",
+    "id": "QUOTED_AYAH",
     "kind": "relation",
     "domain": "quran",
-    "label": "نزلت في شأن الحدث",
-    "definition": "An attributed report explicitly links revelation to a particular event",
-    "adr": "0026",
+    "label": "استشهد بآية",
+    "definition": "استشهد بآية",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 47,
-    "shape": "reading",
+    "order": 122,
+    "shape": "graph",
     "evidence": "statement+endpoints",
-    "from": [
+    "qualifiers": [],
+    "to": [
       "AYAH"
     ],
-    "to": [
-      "EVENT"
-    ],
-    "qualifiers": [
-      "range",
-      "report"
+    "from": [
+      "REPORT"
     ]
   },
   {
@@ -133,47 +201,5 @@
     "qualifiers": [
       "locus"
     ]
-  },
-  {
-    "id": "REVEALED_AT",
-    "kind": "relation",
-    "domain": "quran",
-    "label": "نزلت في",
-    "definition": "The source names the place where the ayah came down",
-    "adr": "0043",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 79,
-    "shape": "object",
-    "evidence": "statement+endpoints",
-    "from": [
-      "AYAH"
-    ],
-    "to": [
-      "PLACE"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "REVEALED_DURING",
-    "kind": "relation",
-    "domain": "quran",
-    "label": "نزلت أثناء",
-    "definition": "The source says the ayah came down during this event, not that it is about it",
-    "adr": "0043",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 80,
-    "shape": "object",
-    "evidence": "statement+endpoints",
-    "from": [
-      "AYAH"
-    ],
-    "to": [
-      "EVENT"
-    ],
-    "qualifiers": []
   }
 ]

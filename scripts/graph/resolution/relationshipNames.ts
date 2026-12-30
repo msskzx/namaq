@@ -1,5 +1,3 @@
-import { graphFact } from '../../../shared/graphGlossary';
-import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { nameFromMention } from '../../../src/lib/model/name';
 import { matchForm } from '../../../src/lib/model/span';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -49,12 +47,12 @@ export function relationshipNames(graph:Graph){
       if(!e||e.assertion.status==='REJECTED')return [];
       const edge=links.get(ref);
       if(e.object){
-        const expected=projectRelation({kind:e.assertion.predicate,from:e.subject.key,to:e.object.key});
+        const expected={kind:e.assertion.predicate,from:e.subject.key,to:e.object.key};
         if(!edge||edge.kind!==expected.kind||edge.from!==expected.from||edge.to!==expected.to)return [];
       }else{
         const supported=person.facts.filter(f=>!derivedName(f)&&f.evidence.includes(ref));
         if(!supported.length)return [];
-        const expected=graphFact(e.assertion.predicate);
+        const expected=e.assertion;
         if(!supported.some(f=>f.predicate===expected.predicate&&f.role===expected.role))return [];
       }
       return [e.subject,e.object].flatMap(m=>{
@@ -66,7 +64,7 @@ export function relationshipNames(graph:Graph){
         const selected=selectedName(m.quote.rendered,m.mention.exact,m.mention.occurrence,slug);
         if(!selected)return [];
         if(e.assertion.status==='DISPUTED'){
-          if(!selected.name||!e.object&&e.assertion.predicate!=='title'||
+          if(!selected.name||!e.object&&!(e.assertion.predicate==='LAQAB' && 'classified' in e.assertion.value)||
             !m.basis.some(b=>nameKey(b.raw)===nameKey(m.mention.exact)))return [];
           return [{ref,value:selected.name,words:selected.name.split(' ').length,extended:false,quotes:[m.quote.raw,...m.basis.map(b=>b.raw)]}];
         }
@@ -98,14 +96,14 @@ export function relationshipNames(graph:Graph){
     const selected=best?candidates.filter(c=>c.value===best.value):[];
     if(best){
       const {value}=best;
-      const predicate=/^(?:ابو|ام) [^ ]+$/u.test(nameKey(value))?'name.kunya':'name.full';
+      const predicate=/^(?:ابو|ام) [^ ]+$/u.test(nameKey(value))?'KUNYA':'NAME';
       const [first,...rest]=[...new Set(selected.map(c=>c.ref))].sort();
-      facts.push({id:keyOf('relationship-name',person.id,predicate,value),...graphFact(predicate),value,evidence:[first,...rest]});
+      facts.push({id:keyOf('relationship-name',person.id,predicate,value),predicate,...(predicate==='NAME' && {role:'full'}),value,evidence:[first,...rest]});
       const variants=candidates.filter(c=>c.extended&&nameKey(c.value)!==nameKey(value)&&
         !nameKey(value).startsWith(nameKey(c.value)+' ')&&c.quotes.slice(1).some(q=>nameKey(q)===nameKey(c.value)));
       for(const [variant,group] of Object.entries(Object.groupBy(variants,c=>c.value))){
         const [ref,...refs]=[...new Set(group!.map(c=>c.ref))].sort();
-        facts.push({id:keyOf('relationship-name',person.id,'name.variant',variant),...graphFact('name.variant'),value:variant,evidence:[ref,...refs]});
+        facts.push({id:keyOf('relationship-name',person.id,'NAME','variant',variant),predicate:'NAME',role:'variant',value:variant,evidence:[ref,...refs]});
         selected.push(...group!);
       }
     }

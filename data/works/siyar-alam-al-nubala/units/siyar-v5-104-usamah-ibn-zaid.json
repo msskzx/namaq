@@ -895,7 +895,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -910,7 +911,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -937,7 +938,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "lq_l"
@@ -963,7 +964,7 @@
     {
       "id": "a_14",
       "subject": "m_s13",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku_k"
@@ -977,7 +978,7 @@
     {
       "id": "a_18",
       "subject": "m_s2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq0"
@@ -991,7 +992,7 @@
     {
       "id": "a_19",
       "subject": "m_s2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq1"
@@ -1005,7 +1006,7 @@
     {
       "id": "a_20",
       "subject": "m_s2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq2"
@@ -1043,7 +1044,7 @@
     {
       "id": "a_33",
       "subject": "m_s32",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dp_p"
@@ -1057,7 +1058,7 @@
     {
       "id": "a_38",
       "subject": "m_s37",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dq_p"
@@ -1071,7 +1072,7 @@
     {
       "id": "a_43",
       "subject": "m_s42",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "pv"
@@ -1085,7 +1086,7 @@
     {
       "id": "a_46",
       "subject": "m_s45",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "ap_a"
@@ -1099,7 +1100,7 @@
     {
       "id": "a_47",
       "subject": "m_s45",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "ap_v"
@@ -1125,7 +1126,7 @@
     {
       "id": "a_56",
       "subject": "m_s55",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "iv"
@@ -1139,7 +1140,7 @@
     {
       "id": "a_61",
       "subject": "m_s60",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dz_p"

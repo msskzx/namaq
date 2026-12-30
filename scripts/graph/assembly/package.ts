@@ -1,6 +1,5 @@
+import { isEventReading } from '../../../src/lib/knowledge/domains/history';
 import { bookEntity, validateProjection } from './projection';
-import { graphFact } from '../../../shared/graphGlossary';
-import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { publicationInput } from './researchReadings';
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { sahihChapters } from './sahih';
@@ -169,11 +168,11 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
     witnessed.set(id,payload.id);
   }
   const index = new Map(actual.evidence.map(r=>[r.evidence.id,r.evidence]));
-  const events=actual.evidence.filter(r=>r.evidence.assertion.predicate.startsWith('event.'));
+  const events=actual.evidence.filter(r=>isEventReading(r.evidence.assertion));
   const eventLookup=events.length ? unitLookup(loadModel('.')) : undefined;
   for (const record of actual.evidence) {
     const {evidence,hash} = record;
-    if (eventLookup && evidence.assertion.predicate.startsWith('event.')) {
+    if (eventLookup && isEventReading(evidence.assertion)) {
       const original=resolveEvidence({unit:evidence.unit.id,assertion:evidence.assertion.id,predicate:evidence.assertion.predicate},eventLookup);
       if (revision(original)!==hash) throw Error('changed event evidence '+evidence.id);
     }
@@ -197,7 +196,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
     const pending=new Set(events.map(r=>r.evidence.id));
     for(const item of [...facts,...actual.relations]){
       for(const ref of item.evidence){
-        if(index.get(ref)?.assertion.predicate.startsWith('event.') && !pending.delete(ref))throw Error('duplicate event projection '+ref);
+        if(isEventReading(index.get(ref)?.assertion) && !pending.delete(ref))throw Error('duplicate event projection '+ref);
       }
     }
     if(pending.size)throw Error('missing event projection '+pending.values().next().value);
@@ -226,9 +225,9 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       }
       if(mentions.length&&actual.projection==='integrated'&&fact.predicate==='LAQAB')throw Error('unexpected title property');
       if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r => {
-        const expected=graphFact(r.assertion.predicate);
+        const expected=r.assertion;
         return r.subject.key !== entity.id || expected.predicate !== fact.predicate || expected.role !== fact.role ||
-          (r.assertion.predicate.startsWith('event.') ? eventValue(r) : propertyValue(r)) !== fact.value;
+          (isEventReading(r.assertion) ? eventValue(r) : propertyValue(r)) !== fact.value;
       })) throw new Error('invalid property '+fact.id);
     }
   }
@@ -237,7 +236,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   function sourceTarget(r:Graph['evidence'][number]['evidence']) {
     if (r.object) return r.object.key;
     const {predicate,value} = r.assertion;
-    if ((predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT') && 'classified' in value) {
+    if ((predicate==='ABOUT_AYAH') && 'classified' in value) {
       const target=JSON.stringify(['AYAH',value.classified]);
       if (ayat.has(target)) return target;
     }
@@ -247,6 +246,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   const revealed=new Set(actual.evidence.flatMap(({evidence:e})=>isAyahTie(e.assertion.predicate)?
     (ayatIn(e.subject.identification?.ayat??'')??[]).map(address=>canonical([e.id,e.assertion.predicate,JSON.stringify(['AYAH',address]),e.object?.key])):[]));
   for (const edge of core.relations) {
+    if (isEventLink(edge)) continue;
     if (isAyahTie(edge.kind)) {
       const [ref]=edge.evidence;
       if (edge.evidence.length!==1 || !ids.has(edge.to) || !ayat.has(edge.from) || !revealed.delete(canonical([ref,edge.kind,edge.from,edge.to])) ||
@@ -254,7 +254,6 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
         throw Error('invalid ayah tie '+edge.id);
       continue;
     }
-    if (isEventLink(edge)) continue;
     if (edge.kind==='HAS_READING') {
       const [ref] = edge.evidence;
       if (edge.evidence.length!==1 || !ids.has(edge.from) || !ids.has(edge.to) || edge.qualifiers.length ||
@@ -266,7 +265,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       requireRefs(edge.evidence).some(r=>{
         const to=sourceTarget(r);
         if (!to) return true;
-        const expected=projectRelation({kind:r.assertion.predicate,from:r.subject.key,to});
+        const expected={kind:r.assertion.predicate,from:r.subject.key,to};
         return expected.kind!==edge.kind||expected.from!==edge.from||expected.to!==edge.to;
       }))
       throw new Error('invalid relation '+edge.id);

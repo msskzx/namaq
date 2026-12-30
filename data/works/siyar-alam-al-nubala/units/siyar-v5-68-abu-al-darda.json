@@ -1259,7 +1259,8 @@
     {
       "id": "a_dr_name",
       "subject": "m_dr",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_ism"
@@ -1273,7 +1274,7 @@
     {
       "id": "a_dr_sex",
       "subject": "m_dr",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1288,7 +1289,7 @@
     {
       "id": "a_dr_kunya",
       "subject": "m_dr",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_dr_kunya"
@@ -1302,7 +1303,8 @@
     {
       "id": "a_dr_name2",
       "subject": "m_dr_n1",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_amir_v"
@@ -1316,7 +1318,8 @@
     {
       "id": "a_dr_var1",
       "subject": "m_dr_nv1",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_dr_n_abd"
@@ -1330,7 +1333,8 @@
     {
       "id": "a_dr_var2",
       "subject": "m_dr_nv2",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_dr_n_thalabah"
@@ -1344,7 +1348,8 @@
     {
       "id": "a_dr_name5",
       "subject": "m_dr_n4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_mughith_v"
@@ -1358,7 +1363,8 @@
     {
       "id": "a_dr_name6",
       "subject": "m_dr_n5",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_ahmad"
@@ -1373,7 +1379,8 @@
     {
       "id": "a_dr_name7",
       "subject": "m_dr_n6",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_ishaq_v"
@@ -1387,7 +1394,8 @@
     {
       "id": "a_dr_name8",
       "subject": "m_dr_n7",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_mushir_v"
@@ -1401,7 +1409,8 @@
     {
       "id": "a_dr_name3",
       "subject": "m_dr_n2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_hatim_v"
@@ -1415,7 +1424,8 @@
     {
       "id": "a_dr_name4",
       "subject": "m_dr_n3",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_n_bukhari_v"
@@ -1429,7 +1439,7 @@
     {
       "id": "a_dr_laqab",
       "subject": "m_dr_n3",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_dr_n_bukhari_l"
@@ -1443,7 +1453,7 @@
     {
       "id": "a_dr_v_hakim",
       "subject": "m_dr_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_dr_hakim"
@@ -1457,7 +1467,7 @@
     {
       "id": "a_dr_v_qurra",
       "subject": "m_dr_qr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_dr_qurra"
@@ -1471,7 +1481,7 @@
     {
       "id": "a_dr_v_qadi",
       "subject": "m_dr_q",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_dr_qadi"
@@ -1509,7 +1519,8 @@
     {
       "id": "a_dr_died32",
       "subject": "m_dr_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 32,
         "spans": [
@@ -1526,7 +1537,8 @@
     {
       "id": "a_dr_died31",
       "subject": "m_dr_d31",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 31,
         "spans": [
@@ -1541,7 +1553,7 @@
         "st_dr_d31_khata"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "ede01e4cb442270e073f3c0df9dfb759853516f7756917b0d583fb9e7aea14af"
+      "checkedRevision": "39406aa41290a27cf47c926db751aa17d0f34964b3c12b044005d34a7f8eac7a"
     }
   ]
 }

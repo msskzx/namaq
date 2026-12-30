@@ -1528,7 +1528,8 @@
     {
       "id": "a_kh_name",
       "subject": "m_kh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kh_n1",
@@ -1543,7 +1544,7 @@
     {
       "id": "a_kh_sex",
       "subject": "m_kh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -1570,7 +1571,7 @@
     {
       "id": "a_kh_kunya",
       "subject": "m_kh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_kh_kunya"
@@ -1584,7 +1585,7 @@
     {
       "id": "a_kh_umm",
       "subject": "m_kh_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -1599,7 +1600,7 @@
     {
       "id": "a_kh_v_sayyida",
       "subject": "m_kh_sayyida",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_sayyida"
@@ -1613,7 +1614,7 @@
     {
       "id": "a_kh_v_awwal",
       "subject": "m_kh_aw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_awwal"
@@ -1627,7 +1628,7 @@
     {
       "id": "a_kh_v_kamal",
       "subject": "m_kh_kamal",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_kamal"
@@ -1641,7 +1642,7 @@
     {
       "id": "a_kh_first",
       "subject": "m_kh_karama",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "first-wife",
         "spans": [
@@ -1656,7 +1657,7 @@
     {
       "id": "a_kh_v_karama",
       "subject": "m_kh_karama",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_karama"
@@ -1670,7 +1671,7 @@
     {
       "id": "a_kh_v_ghira",
       "subject": "m_kh_ghira",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_ghira"
@@ -1685,7 +1686,7 @@
     {
       "id": "a_kh_v_jibril",
       "subject": "m_kh_jibril",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_jibril"
@@ -1701,7 +1702,7 @@
     {
       "id": "a_kh_v_khayr",
       "subject": "m_kh_khayr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_khayr"
@@ -1715,7 +1716,7 @@
     {
       "id": "a_kh_v_amanat",
       "subject": "m_kh_amanat",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_amanat"
@@ -1729,7 +1730,7 @@
     {
       "id": "a_kh_v_anas",
       "subject": "m_kh_anas",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_anas"
@@ -1743,7 +1744,7 @@
     {
       "id": "a_kh_v_sayyidat",
       "subject": "m_kh_sayyidat",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_sayyidat"
@@ -1757,7 +1758,7 @@
     {
       "id": "a_kh_v_athir",
       "subject": "m_kh_athir",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_athir"
@@ -1771,7 +1772,7 @@
     {
       "id": "a_kh_tahira",
       "subject": "m_kh_tahira",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_kh_tahira_v"
@@ -1833,7 +1834,7 @@
     {
       "id": "a_kh_v_wazira",
       "subject": "m_kh_wazira",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kh_ishaq"
@@ -1931,7 +1932,8 @@
     {
       "id": "a_kh_died",
       "subject": "m_kh",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": -3,
         "spans": [
@@ -1948,7 +1950,7 @@
     {
       "id": "a_kh_age",
       "subject": "m_kh",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 65,
         "spans": [

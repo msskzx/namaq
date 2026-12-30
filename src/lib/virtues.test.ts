@@ -13,8 +13,8 @@ describe('virtues', () => {
   });
 
   it('shows the model virtues in place of the old entries only when the model has some', () => {
-    expect(hasModelVirtues([{ predicate: 'title' }, { predicate: 'virtue' }])).toBe(true);
-    expect(hasModelVirtues([{ predicate: 'title' }])).toBe(false);
+    expect(hasModelVirtues([{ predicate: 'LAQAB' }, { predicate: 'VIRTUE' }])).toBe(true);
+    expect(hasModelVirtues([{ predicate: 'LAQAB' }])).toBe(false);
     expect(hasModelVirtues(undefined)).toBe(false);
   });
 });

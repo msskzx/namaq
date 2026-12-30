@@ -1,5 +1,115 @@
 [
   {
+    "id": "SAID",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قال",
+    "definition": "Identified speaker to the report containing the words",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 43,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "to": [
+      "REPORT"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ABOUT_PERSON",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قيل فيه",
+    "definition": "Utterance to the person explicitly identified as its subject",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 44,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "REPORT"
+    ],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "qualifiers": [],
+    "graphLabel": "قيل في شأنه"
+  },
+  {
+    "id": "SAID_DURING",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قيل في",
+    "definition": "Utterance to the event or battle at which it was spoken",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 45,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "REPORT"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [],
+    "graphLabel": "قيل أثناء"
+  },
+  {
+    "id": "TOLD_IN",
+    "kind": "relation",
+    "label": "رُوي في",
+    "definition": "An identified report recounts this event",
+    "domain": "history",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 51,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "EVENT"
+    ],
+    "to": [
+      "REPORT"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "SPEAKS_IN",
+    "kind": "relation",
+    "label": "تكلّم في",
+    "definition": "A person has attributed speech in an account of the event or in the hadith itself",
+    "domain": "history",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 52,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT",
+      "REPORT"
+    ],
+    "qualifiers": []
+  },
+  {
     "id": "PARTICIPATED_IN",
     "kind": "relation",
     "domain": "history",
@@ -19,8 +129,16 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status",
-      "with"
+      "status"
+    ],
+    "graphLabel": "شارك في",
+    "graphFrom": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "with",
+      "ROLE"
     ]
   },
   {
@@ -43,7 +161,14 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status",
+      "status"
+    ],
+    "graphLabel": "غاب عن",
+    "graphFrom": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
       "said"
     ]
   },
@@ -67,7 +192,10 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status",
+      "status"
+    ],
+    "graphLabel": "قُتل في",
+    "edgeFacts": [
       "said"
     ]
   },
@@ -91,7 +219,10 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status",
+      "status"
+    ],
+    "graphLabel": "أُصيب في",
+    "edgeFacts": [
       "said"
     ]
   },
@@ -115,7 +246,10 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status",
+      "status"
+    ],
+    "graphLabel": "أُسر في",
+    "edgeFacts": [
       "said"
     ]
   },
@@ -133,17 +267,329 @@
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
-      "PERSON"
+      "PERSON",
+      "GROUP"
     ],
     "to": [
       "EVENT"
     ],
     "qualifiers": [
       "role"
+    ],
+    "edgeFacts": [
+      "ROLE"
     ]
   },
   {
-    "id": "event.place",
+    "id": "KILLED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قَتل",
+    "definition": "قَتل",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 106,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "context"
+    ]
+  },
+  {
+    "id": "SENT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "بعث",
+    "definition": "بعث",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 107,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "context"
+    ]
+  },
+  {
+    "id": "COMMANDED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قاد",
+    "definition": "قاد",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 108,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "context",
+      "ORDER",
+      "COMMAND_BASIS"
+    ]
+  },
+  {
+    "id": "APPOINTED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "ولّى",
+    "definition": "ولّى",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 109,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ]
+  },
+  {
+    "id": "REMOVED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "عزل",
+    "definition": "عزل",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 110,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ]
+  },
+  {
+    "id": "SUCCEEDED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "خلف",
+    "definition": "خلف",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 111,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ]
+  },
+  {
+    "id": "PLEDGED_TO",
+    "kind": "relation",
+    "domain": "history",
+    "label": "بايع",
+    "definition": "بايع",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 112,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ]
+  },
+  {
+    "id": "DUELLED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "بارز",
+    "definition": "بارز",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 113,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ],
+    "graphStatus": "deferred"
+  },
+  {
+    "id": "GAVE",
+    "kind": "relation",
+    "domain": "history",
+    "label": "أعطى",
+    "definition": "أعطى",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 114,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "AMOUNT"
+    ]
+  },
+  {
+    "id": "RANSOMED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "فدى",
+    "definition": "فدى",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 115,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "graphStatus": "deferred"
+  },
+  {
+    "id": "ALLOCATED_TO",
+    "kind": "relation",
+    "domain": "history",
+    "label": "فرض لـ",
+    "definition": "فرض لـ",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 116,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ],
+    "edgeFacts": [
+      "AMOUNT"
+    ]
+  },
+  {
+    "id": "BEFORE",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قبل",
+    "definition": "قبل",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 117,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "EVENT"
+    ],
+    "from": [
+      "EVENT"
+    ],
+    "edgeFacts": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "CAUSED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "أدّى إلى",
+    "definition": "أدّى إلى",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 118,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "EVENT"
+    ],
+    "from": [
+      "EVENT"
+    ]
+  },
+  {
+    "id": "HAPPENED_AT",
     "kind": "relation",
     "domain": "history",
     "label": "وقع في",
@@ -160,112 +606,6 @@
     ],
     "to": [
       "PLACE"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "SPOKEN_BY",
-    "kind": "relation",
-    "domain": "history",
-    "label": "قاله",
-    "definition": "Utterance to its identified speaker",
-    "adr": "0015",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 43,
-    "shape": "reading",
-    "evidence": "statement+endpoints",
-    "from": [
-      "UTTERANCE"
-    ],
-    "to": [
-      "PERSON"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "ABOUT_PERSON",
-    "kind": "relation",
-    "domain": "history",
-    "label": "قيل فيه",
-    "definition": "Utterance to the person explicitly identified as its subject",
-    "adr": "0015",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 44,
-    "shape": "reading",
-    "evidence": "statement+endpoints",
-    "from": [
-      "UTTERANCE"
-    ],
-    "to": [
-      "PERSON"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "SAID_DURING",
-    "kind": "relation",
-    "domain": "history",
-    "label": "قيل في",
-    "definition": "Utterance to the event or battle at which it was spoken",
-    "adr": "0015",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 45,
-    "shape": "reading",
-    "evidence": "statement+endpoints",
-    "from": [
-      "UTTERANCE"
-    ],
-    "to": [
-      "EVENT"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "TOLD_IN",
-    "kind": "relation",
-    "label": "رُوي في",
-    "definition": "An identified report recounts this event",
-    "domain": "history",
-    "adr": "0026",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 51,
-    "shape": "reading",
-    "evidence": "statement+endpoints",
-    "from": [
-      "EVENT"
-    ],
-    "to": [
-      "HADITH"
-    ],
-    "qualifiers": []
-  },
-  {
-    "id": "SPEAKS_IN",
-    "kind": "relation",
-    "label": "تكلّم في",
-    "definition": "A person has attributed speech in an account of the event or in the hadith itself",
-    "domain": "history",
-    "adr": "0039",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 52,
-    "shape": "reading",
-    "evidence": "statement+endpoints",
-    "from": [
-      "PERSON"
-    ],
-    "to": [
-      "EVENT",
-      "HADITH"
     ],
     "qualifiers": []
   },
@@ -309,7 +649,8 @@
     "to": [
       "PLACE"
     ],
-    "qualifiers": []
+    "qualifiers": [],
+    "graphLabel": "توفي في"
   },
   {
     "id": "BURIED_AT",
@@ -372,7 +713,11 @@
     "to": [
       "PLACE"
     ],
-    "qualifiers": []
+    "qualifiers": [],
+    "graphFrom": [
+      "PERSON",
+      "GROUP"
+    ]
   },
   {
     "id": "GOVERNED",
@@ -396,6 +741,28 @@
     "qualifiers": []
   },
   {
+    "id": "JURISDICTION",
+    "kind": "relation",
+    "domain": "history",
+    "label": "نطاق الولاية",
+    "definition": "نطاق الولاية",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 119,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PLACE"
+    ],
+    "from": [
+      "EVENT"
+    ],
+    "graphStatus": "deferred"
+  },
+  {
     "id": "ORIGIN",
     "kind": "relation",
     "domain": "history",
@@ -414,7 +781,8 @@
     "to": [
       "PLACE"
     ],
-    "qualifiers": [
+    "qualifiers": [],
+    "edgeFacts": [
       "said"
     ]
   },
@@ -458,8 +826,55 @@
     "to": [
       "PLACE"
     ],
-    "qualifiers": [
+    "qualifiers": [],
+    "graphLabel": "قريب من",
+    "edgeFacts": [
       "said"
+    ]
+  },
+  {
+    "id": "PASSED_THROUGH",
+    "kind": "relation",
+    "domain": "history",
+    "label": "مرّ بـ",
+    "definition": "مرّ بـ",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 120,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PLACE"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
+    ]
+  },
+  {
+    "id": "STAYED_WITH",
+    "kind": "relation",
+    "domain": "history",
+    "label": "نزل عند",
+    "definition": "نزل عند",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 121,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
     ]
   }
 ]

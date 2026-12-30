@@ -2,6 +2,7 @@ import { nominativeName, nasabFromChild, nasabOf, parentSex, strip } from './nas
 import { nominative, sayerName } from './reportLead';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isFullName } from '@shared/biographyEvidence';
 import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
@@ -125,7 +126,7 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
   // A person is in the app once an entry of their own is converted: the unit whose full name they are.
   const ownUnit = new Map([...profiles.entries()].flatMap(([slug, entries]) => {
-    const name = entries.find((entry) => entry.predicate === 'name.full');
+    const name = entries.find(isFullName);
     return name ? [[slug, name.unit] as const] : [];
   }));
   const inApp = new Set(ownUnit.keys());
@@ -133,7 +134,7 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
   // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's, else what the book's
   // words around their mentions say. With none, the tie is named by a word for either.
   const sexOf = (other: string): { sex?: Sex } => {
-    const stated = profiles.get(other)?.find((entry) => entry.predicate === 'sex')?.classified ?? identities.get(other)?.sex?.value;
+    const stated = profiles.get(other)?.find((entry) => entry.predicate === 'SEX')?.classified ?? identities.get(other)?.sex?.value;
     if (stated === 'MALE' || stated === 'FEMALE') return { sex: stated };
     const read = inText.get(other);
     if (read) return { sex: read };
@@ -197,7 +198,7 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       });
       const pages = pagesOfSpans(ids);
       const refs = mergeRefs([], pages);
-      if (entry.spanIds.length && statements.length > 1 && entry.predicate.startsWith('died.')) {
+      if (entry.spanIds.length && statements.length > 1 && ['DEATH_DATE', 'DEATH_AGE', 'DEATH_PLACE_WORDING'].includes(entry.predicate)) {
         for (const statement of statements) {
           const support = pagesOfSpans(statement.spans);
           if (support.some(page => pages.some(value => sameRef(value, page)))) continue;
@@ -267,8 +268,8 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       const open = found?.open && (found.open.share >= SHARE_OPEN || VIRTUE_SAHIH.byNote[id] === `${found.open.book} ${found.open.n}`) ? found : undefined;
       return open?.open ? { sahih: [open.open, ...open.others].map(quoteOf) } : {};
     }
-    const of = (predicate: BiographyEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
-    const facts = (predicate: BiographyEntry['predicate']) => of(predicate).map(fact);
+    const of = (predicate: BiographyEntry['predicate'], role?: string) => entries.filter(entry => entry.predicate === predicate && entry.role === role);
+    const facts = (predicate: BiographyEntry['predicate'], role?: string) => of(predicate, role).map(fact);
     // An ayah quote is its value's spans as printed: words left out between two spans start a new quote («…» «…»).
     const quoted = (entry: BiographyEntry): PersonFact => ({ ...fact(entry), text: spanRuns(entry.unit, entry.spanIds).join('» «') });
     // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
@@ -311,8 +312,9 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       .map(({ other, entry }) => ({ ...fact(entry), text: sentence(entry), slug: other, name: nameOf(other), inApp: inApp.has(other), ...sexOf(other), ...cousinSide(entry, false) }));
     // A title two passages give («الصادق» from Ibn Mas'ud, «الأمين» from al-Dhahabi) is one chip with both pages and sayers.
     const titles: PersonTitle[] = [];
-    for (const entry of of('title')) {
-      const entity = titleEntities.get(entry.classified ?? '');
+    for (const entry of of('LAQAB')) {
+      if (entry.classified === undefined) continue;
+      const entity = titleEntities.get(entry.classified);
       if (!entity) throw new Error(`${slug}: the title «${entry.classified}» has no entity in ${titleRoot} (docs/person-identity.md)`);
       const title: PersonTitle = { ...told(entry), title: entity.slug, name: entity.name };
       const seen = titles.findIndex((other) => other.title === title.title);
@@ -322,11 +324,11 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       const { disputed, ...settled } = merged;
       titles[seen] = disputed && title.disputed ? merged : settled;
     }
-    const fullName = facts('name.full')[0];
+    const [fullName, ...others] = facts('NAME', 'full');
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
     // حاتم»), or when the tie's own sentence names him so («واسم أبيه: جحدر» «وقيل: بجدد»).
 
-    const sex = of('sex')[0]?.classified;
+    const sex = of('SEX')[0]?.classified;
     const pages = file.spans.filter((span) => span.layer === 'MAIN');
     const sorted = [...pages].sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
     return {
@@ -339,16 +341,16 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       },
       ...(fullName && { fullName }),
       // The book's other readings of the name («وقيل: …», each with its sayer), shown after the heading's.
-      ...(facts('name.full').length > 1 && { otherNames: facts('name.full').slice(1).map((fact) => ({ ...fact, text: nominativeName(fact.text) })) }),
+      ...(others.length > 0 && { otherNames: others.map((fact) => ({ ...fact, text: nominativeName(fact.text) })) }),
       nasab: fullName ? nasabOf(fullName.text) : [],
-      kunya: of('name.kunya').map(told),
-      laqab: of('name.laqab').map(told),
-      nameVariants: facts('name.variant'),
+      kunya: of('KUNYA').map(told),
+      laqab: of('LAQAB').filter(entry => entry.classified === undefined).map(told),
+      nameVariants: facts('NAME', 'variant'),
       titles,
-      appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: of('virtue').map(entry => ({ ...fact(entry), ...entry.virtue?.isnad && { isnad: entry.virtue.isnad } })),
-      islamAge: facts('islam.age'),
-      died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
+      appearance: of('APPEARANCE').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
+      virtues: of('VIRTUE').map(entry => ({ ...fact(entry), ...entry.virtue?.isnad && { isnad: entry.virtue.isnad } })),
+      islamAge: facts('ISLAM_AGE'),
+      died: { year: facts('DEATH_DATE', 'year'), month: facts('DEATH_DATE', 'month'), age: facts('DEATH_AGE'), place: facts('DEATH_PLACE_WORDING') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),
       children: merge(back('CHILD_OF')),
       siblings: merge([...links('SIBLING_OF'), ...back('SIBLING_OF')]),

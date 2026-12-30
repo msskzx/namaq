@@ -479,7 +479,8 @@
     {
       "id": "a_rk4",
       "subject": "m_rk2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_rk_name"
@@ -493,7 +494,7 @@
     {
       "id": "a_rk6",
       "subject": "m_rk2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -556,7 +557,7 @@
     {
       "id": "a_rk29",
       "subject": "m_rk26",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rk25"
@@ -582,7 +583,8 @@
     {
       "id": "a_rk39",
       "subject": "m_rk2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 73,
         "spans": [
@@ -597,7 +599,8 @@
     {
       "id": "a_rk48",
       "subject": "m_rk45",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 74,
         "spans": [
@@ -613,7 +616,7 @@
     {
       "id": "a_rk50",
       "subject": "m_rk2",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 86,
         "spans": [

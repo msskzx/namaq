@@ -101,7 +101,8 @@
     {
       "id": "a_as_name",
       "subject": "m_as",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as_name"
@@ -115,7 +116,7 @@
     {
       "id": "a_as_sex",
       "subject": "m_as",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -130,7 +131,7 @@
     {
       "id": "a_as_dimashq",
       "subject": "m_as",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

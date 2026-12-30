@@ -230,7 +230,8 @@
     {
       "id": "a_ij_name",
       "subject": "m_ij",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ij_name"
@@ -244,7 +245,7 @@
     {
       "id": "a_ij_sex",
       "subject": "m_ij",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -271,7 +272,7 @@
     {
       "id": "a_ij_kunya",
       "subject": "m_ij",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ij_kunya"
@@ -285,7 +286,7 @@
     {
       "id": "a_ij_v_misr",
       "subject": "m_ij",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ij_misr"
@@ -299,7 +300,8 @@
     {
       "id": "a_ij_death",
       "subject": "m_ij",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 86,
         "spans": [
@@ -314,7 +316,7 @@
     {
       "id": "a_ij_place",
       "subject": "m_ij",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ij_death_place"
@@ -328,7 +330,8 @@
     {
       "id": "a_ij_death85",
       "subject": "m_ij",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 85,
         "spans": [

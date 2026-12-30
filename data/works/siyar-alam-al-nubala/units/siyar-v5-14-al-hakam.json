@@ -200,7 +200,8 @@
     {
       "id": "a_hk_name",
       "subject": "m_hk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hk_name"
@@ -214,7 +215,7 @@
     {
       "id": "a_hk_sex",
       "subject": "m_hk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -229,7 +230,7 @@
     {
       "id": "a_hk_kunya",
       "subject": "m_hk",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hk_kunya"
@@ -258,7 +259,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_hk_as",
-        "word": { "span": "sp_hk_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_hk_cousin",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_hk_cousin"
@@ -268,7 +274,8 @@
     {
       "id": "a_hk_died",
       "subject": "m_hk",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 31,
         "spans": [

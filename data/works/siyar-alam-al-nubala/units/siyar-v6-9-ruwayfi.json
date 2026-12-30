@@ -280,7 +280,8 @@
     {
       "id": "a_rw_name",
       "subject": "m_rw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_rw_head"
@@ -294,7 +295,7 @@
     {
       "id": "a_rw_sex",
       "subject": "m_rw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -321,7 +322,7 @@
     {
       "id": "a_rw_office",
       "subject": "m_rw_t",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -336,7 +337,7 @@
     {
       "id": "a_rw_place",
       "subject": "m_rw_b",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_rw_barqi_p"
@@ -350,7 +351,7 @@
     {
       "id": "a_rw_place_y",
       "subject": "m_rw",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_rw_yunus_p"
@@ -364,7 +365,8 @@
     {
       "id": "a_rw_d56",
       "subject": "m_rw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 56,
         "spans": [
@@ -379,7 +381,7 @@
     {
       "id": "a_rw_office_barqah",
       "subject": "m_rw",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

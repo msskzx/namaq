@@ -658,7 +658,8 @@
     {
       "id": "a_ad6",
       "subject": "m_ad4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad2",
@@ -673,7 +674,7 @@
     {
       "id": "a_ad8",
       "subject": "m_ad4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -688,7 +689,7 @@
     {
       "id": "a_ad12",
       "subject": "m_ad4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ad11"
@@ -702,7 +703,7 @@
     {
       "id": "a_ad14",
       "subject": "m_ad4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ad13"
@@ -740,7 +741,7 @@
     {
       "id": "a_ad26",
       "subject": "m_ad4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad24"
@@ -767,7 +768,7 @@
     {
       "id": "a_ad45",
       "subject": "m_ad42",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ad41"
@@ -781,7 +782,7 @@
     {
       "id": "a_ad54",
       "subject": "m_ad50",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 180,
         "spans": [
@@ -796,7 +797,8 @@
     {
       "id": "a_ad63",
       "subject": "m_ad60",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 67,
         "spans": [
@@ -811,7 +813,7 @@
     {
       "id": "a_ad65",
       "subject": "m_ad60",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 120,
         "spans": [
@@ -826,7 +828,8 @@
     {
       "id": "a_ad72",
       "subject": "m_ad4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 68,
         "spans": [
@@ -841,7 +844,8 @@
     {
       "id": "a_ad79",
       "subject": "m_ad4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 66,
         "spans": [

@@ -639,7 +639,8 @@
     {
       "id": "a_um_name",
       "subject": "m_um",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_um1",
@@ -654,7 +655,7 @@
     {
       "id": "a_um_sex",
       "subject": "m_um",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -669,7 +670,7 @@
     {
       "id": "a_um_kunya",
       "subject": "m_um",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_um_kunya"
@@ -695,7 +696,7 @@
     {
       "id": "a_um_v_sayyid",
       "subject": "m_um_sy",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_sayyid"
@@ -709,7 +710,7 @@
     {
       "id": "a_um_v_nm1",
       "subject": "m_um_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_nm1"
@@ -723,7 +724,7 @@
     {
       "id": "a_um_v_nm2",
       "subject": "m_um_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_nm2"
@@ -737,7 +738,7 @@
     {
       "id": "a_um_v_nm3",
       "subject": "m_um_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_nm3"
@@ -751,7 +752,7 @@
     {
       "id": "a_um_v_worship",
       "subject": "m_um_w",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_worship"
@@ -765,7 +766,8 @@
     {
       "id": "a_um_month",
       "subject": "m_um_d",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 8,
         "spans": [
@@ -780,7 +782,8 @@
     {
       "id": "a_um_year",
       "subject": "m_um_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -795,7 +798,7 @@
     {
       "id": "a_um_v_kiss",
       "subject": "m_um_k",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_kiss"
@@ -809,7 +812,7 @@
     {
       "id": "a_um_v_ala1",
       "subject": "m_um_a1",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_ala1"
@@ -823,7 +826,7 @@
     {
       "id": "a_um_v_ala2",
       "subject": "m_um_a2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_ala2"
@@ -837,7 +840,7 @@
     {
       "id": "a_um_app",
       "subject": "m_um_ap",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_um_app"

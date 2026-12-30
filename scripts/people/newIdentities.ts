@@ -4,6 +4,7 @@ import { identityRoot, loadIdentities } from '../../src/lib/catalog/identity';
 import { nasabOf } from '../../src/lib/model/appPeople';
 import { loadModel } from '../../src/lib/model/load';
 import { nameFromMention } from '../../src/lib/model/name';
+import { isFullName } from '../../shared/biographyEvidence';
 import { profilesFromModel } from '../../src/lib/model/profile';
 
 // see docs/person-identity.md
@@ -18,9 +19,9 @@ const write = (slug: string, record: object, line: string) => {
 };
 
 for (const [slug, entries] of profilesFromModel(folders, '.')) {
-  const full = entries.find((entry) => entry.predicate === 'name.full');
+  const full = entries.find(isFullName);
   if (!full?.text || identities.has(slug) || existsSync(`${identityRoot}/${slug}.json`)) continue;
-  const joiner = entries.find((entry) => entry.predicate === 'sex')?.classified === 'FEMALE' ? ' بنت ' : ' بن ';
+  const joiner = entries.find((entry) => entry.predicate === 'SEX')?.classified === 'FEMALE' ? ' بنت ' : ' بن ';
   const nasab = nasabOf(full.text);
   const two = strip(nasab.slice(0, 2).join(joiner));
   const name = names.includes(bareName(two)) ? strip(nasab.slice(0, 3).join(joiner)) : two;

@@ -49,7 +49,7 @@ it('keeps a rival year open unless the author sets aside all its support',async(
   const claim=file.assertions.find(a=>a.id===assertion)!;
   const lookup=unitLookup([{...folder,units:[file]}]);
   const reading=()=>{
-    const evidence=resolveEvidence({unit,assertion,predicate:'event.year'},lookup);
+    const evidence=resolveEvidence({unit,assertion,predicate: 'EVENT_DATE'},lookup);
     const fact={id:'year',predicate:'EVENT_DATE',role:'year',value:4,evidence:[evidence.id] as const};
     const [event]=eventIndex({schema:1,projection:'fixture',target:'research',relations:[],
       entities:[{id:evidence.subject.key,kind:'EVENT',facts:[fact],attestations:[evidence.id]}],
@@ -75,7 +75,7 @@ it('keeps a rival year open unless the author sets aside all its support',async(
     } finally { db.close(); }
   };
   compare(false);
-  const evidence=resolveEvidence({unit,assertion,predicate:'event.year'},lookup);
+  const evidence=resolveEvidence({unit,assertion,predicate: 'EVENT_DATE'},lookup);
   expect(siyarSources([evidence])).toContainEqual(expect.objectContaining({
     by:expect.stringContaining('حكم المؤلف على الرواية'),quote:expect.any(String),
   }));

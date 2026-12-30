@@ -940,7 +940,8 @@
     {
       "id": "a_ja6",
       "subject": "m_ja4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ja2",
@@ -955,7 +956,7 @@
     {
       "id": "a_ja8",
       "subject": "m_ja4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -994,7 +995,7 @@
     {
       "id": "a_ja18",
       "subject": "m_ja4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ja17"
@@ -1008,7 +1009,7 @@
     {
       "id": "a_ja20",
       "subject": "m_ja4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ja19"
@@ -1034,7 +1035,7 @@
     {
       "id": "a_ja28",
       "subject": "m_ja4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ja27"
@@ -1060,7 +1061,7 @@
     {
       "id": "a_ja35",
       "subject": "m_ja4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ja33"
@@ -1098,7 +1099,7 @@
     {
       "id": "a_ja53",
       "subject": "m_ja4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ja51"
@@ -1150,7 +1151,7 @@
     {
       "id": "a_ja88",
       "subject": "m_ja4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ja86"
@@ -1164,7 +1165,8 @@
     {
       "id": "a_ja102",
       "subject": "m_ja94",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 78,
         "spans": [
@@ -1180,7 +1182,8 @@
     {
       "id": "a_ja109",
       "subject": "m_ja4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 77,
         "spans": [
@@ -1195,7 +1198,7 @@
     {
       "id": "a_ja116",
       "subject": "m_ja4",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 94,
         "spans": [
@@ -1211,7 +1214,7 @@
     {
       "id": "a_ja122",
       "subject": "m_ja4",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ja120"

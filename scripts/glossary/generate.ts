@@ -2,7 +2,7 @@ import { generateGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { byDefinitionId, loadRegistry, registry } from '../../src/lib/glossary/registry';
+import { byDefinitionId, loadRegistry, registry, sourceRoles } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -12,7 +12,7 @@ export function fingerprints(entries: Definition[], values: Vocabulary = {}) {
   return {
     display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel])),
     extraction: hash(rows.filter(row => row.kind === 'vocabulary').map(row =>
-      [row.id,row.predicate,row.include,row.exclude,row.context,row.handler])),
+      [row.id,row.predicate,row.owner,row.role,row.include,row.exclude,row.context,row.handler])),
     meaning: hash(rows.filter(row => row.kind !== 'vocabulary').map(row =>
       Object.fromEntries(Object.entries(row).filter(([key]) => !['label','reverseLabel','revision'].includes(key))))),
     values: hash(Object.keys(values).sort().map(id => [id,values[id]])),
@@ -29,14 +29,14 @@ export function generate(input: Definition[], values: Vocabulary) {
     if (tokens.has(token)) throw new Error('export token collision '+token);
     tokens.add(token);
   }
-  const rows = entries.filter(row => 'order' in row).filter(row => row.shape !== 'reading').sort((a,b) => a.order-b.order);
+  const rows = entries.filter(row => 'order' in row).filter(row => row.shape !== 'reading' && row.shape !== 'graph').sort((a,b) => a.order-b.order);
   if (!rows.length) throw new Error('empty predicate vocabulary');
   const metadata = rows.map(row => {
     const {id,kind,shape,domain,adr,from} = row;
     const to = row.kind === 'relation' ? row.to : [];
     const unitFrom = row.kind === 'property' ? row.unitFrom : undefined;
-    const projectsTo = row.kind === 'property' ? row.projectsTo : undefined;
-    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,unitFrom,projectsTo,values:values[id],token:tokenOf(id)})+',';
+    const roles = row.kind === 'property' ? sourceRoles(row) : undefined;
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,unitFrom,roles,values:values[id],token:tokenOf(id)})+',';
   });
   return [
     'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',
@@ -46,7 +46,7 @@ export function generate(input: Definition[], values: Vocabulary) {
 }
 
 export function checkGenerated({entries,values}=loadRegistry()) {
-  if (generateGraphGlossary() !== readFileSync('shared/graphGlossary.ts','utf8'))
+  if (generateGraphGlossary(entries) !== readFileSync('shared/graphGlossary.ts','utf8'))
     throw new Error('stale graph glossary, run npm run graph:glossary -- --generate');
   if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
     throw new Error('stale predicates, run npm run graph:glossary -- --generate');
@@ -54,7 +54,7 @@ export function checkGenerated({entries,values}=loadRegistry()) {
 
 export function generateGlossary() {
   const {entries,values} = loadRegistry();
-  writeFileSync('shared/graphGlossary.ts',generateGraphGlossary());
+  writeFileSync('shared/graphGlossary.ts',generateGraphGlossary(entries));
   writeFileSync('src/lib/glossary/generated.ts',generate(entries,values));
 }
 

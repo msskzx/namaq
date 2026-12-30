@@ -6,7 +6,6 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { corpus } from '../assembly/corpus';
 import { ordered } from '../assembly/records';
 import { roundTrip } from '../writers/roundTrip';
-import { graphFact } from '../../../shared/graphGlossary';
 import { glossarySnapshot, verifySources } from './glossarySnapshot';
 
 it('detects changed evidence, order and side even when every count stays the same', () => {
@@ -33,25 +32,6 @@ it('detects changed evidence, order and side even when every count stays the sam
     change();
     expect(glossarySnapshot(graph).digest).not.toBe(previous.digest);
   }
-});
-
-it('preserves the expedition label and action, parallel accounts and different measures of the same count', () => {
-  const facts = [
-    ['event.kind', 'SARIYYAH'], ['event.type', 'SARIYYAH'],
-    ['event.force.muslims', 313], ['event.force.muslims', 313], ['event.force.muslims', 'ثلاثمائة وبضعة عشر'],
-    ['event.killed.others', 70], ['event.captives.others', 70],
-  ] as const;
-  const event: Entity = { id: 'e', kind: 'EVENT', attestations: ['0'],
-    facts: facts.map(([predicate, value], n) => ({ id: 'f' + n, predicate, value, evidence: [String(n)] })) };
-  const graph = { schema: 1 as const, projection: 'integrated', target: 'research' as const,
-    entities: [event], relations: [], evidence: [] };
-  const witnesses = facts.map((_, n) => ({ id: String(n), hash: 'hash' + n }));
-  const projected = { ...graph, entities: [{ ...event, facts: event.facts.map(f => ({ ...f, ...graphFact(f.predicate) })) }] };
-  expect(projected.entities[0].facts.map(f => [f.predicate, f.role])).toEqual([
-    ['TYPE', 'expedition'], ['TYPE', 'action'], ['COUNT', 'muslims'], ['COUNT', 'muslims'],
-    ['COUNT', 'muslims'], ['KILLED_COUNT', 'others'], ['CAPTURED_COUNT', 'others'],
-  ]);
-  expect(glossarySnapshot({ ...projected, witnesses }).citations).toBe(facts.length + event.attestations.length);
 });
 
 it('preserves competing death dates and keeps unlinked place wording separate from sourced death links', async () => {

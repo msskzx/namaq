@@ -36,7 +36,7 @@ export function inputs() {
   return {
     dependenciesHash,
     pins:Object.fromEntries(phonePins.map(id=>[id,pins[id]?.sha256??null])),
-    glossary:{...fingerprints(entries,values),graph:digest(readFileSync('data/glossary/graph.json'))},
+    glossary:fingerprints(entries,values),
     witnesses:revisions('data/history/sources'),
     works:revisions('data/works'),
     graph:revisions('data/graph'),

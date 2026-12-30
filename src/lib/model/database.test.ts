@@ -13,7 +13,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
     statements: [{ id: 'st1', report: 'r1', spans: ['s1'], role: 'AUTHOR_REPORT' }],
     mentions: [{ id: 'm1', parent: 's1', exact: 'عمر', occurrence: 1, role: 'SUBJECT' }],
     identifications: [{ id: 'i1', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' }],
-    assertions: [{ id: 'a1', subject: 'm1', predicate: 'name.full', value: { spans: ['s1'] }, restsOn: ['st1'], status: 'PROPOSED' }],
+    assertions: [{ id: 'a1', subject: 'm1', predicate: 'NAME', role: 'full', value: { spans: ['s1'] }, restsOn: ['st1'], status: 'PROPOSED' }],
   };
   change(file);
   return [{
@@ -83,7 +83,7 @@ describe('the throwaway database', () => {
   });
 
   it('refuses a title no entity holds, and a name read from a mention that is not there', () => {
-    const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { classified: 'al-farouq', spans: ['s1'] } }));
+    const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'LAQAB', role: undefined, value: { classified: 'al-farouq', spans: ['s1'] } }));
     const entities = (titles: string[], mention: string) => ({ ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], titles });
     expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
     expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
@@ -93,19 +93,22 @@ describe('the throwaway database', () => {
     ]);
   });
 
-  it('refuses a title assertion that names no title, and a name read from a mention identified as someone else', () => {
+  it('accepts an unclassified laqab but refuses a name identified as someone else', () => {
     const unit = folder((file) => {
-      file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
+      file.assertions[0] = { ...file.assertions[0], predicate: 'LAQAB', role: undefined, value: { spans: ['s1'] } };
       file.identifications[0].agent = 'abu-bakr';
     });
     expect(checkDatabase(unit, { ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }] }).toSorted()).toEqual([
       'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
-      expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
     ]);
   });
 
   it('refuses a tie to an ayah the mushaf does not have, from a model assertion or a catalog event', () => {
-    const tie = (ayah: string) => (file: UnitFile) => (file.assertions[0] = { ...file.assertions[0], predicate: 'REVEALED_ABOUT', value: { classified: ayah, spans: ['s1'] } });
+    const tie = (ayat: string) => (file: UnitFile) => {
+      file.mentions.push({ ...file.mentions[0], id: 'verse' });
+      file.identifications.push({ ...file.identifications[0], id: 'address', mention: 'verse', agent: undefined, ayat });
+      file.assertions[0] = { ...file.assertions[0], subject: 'verse', predicate: 'REVEALED_ABOUT', role: undefined, value: { object: 'm1' } };
+    };
     expect(check(tie('3:169'))).toEqual([]);
     expect(check(tie('3:201'))).toEqual(['assertion_ayah unit=u1 assertion=a1 ayah=3:201: no ayah row for ayah=3:201']);
     expect(checkDatabase(folder(), { ...none, agents: [{ slug: 'umar' }], events: ['badr'], ayat: ['8:1'], storyAyat: [{ event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:1', source: 's' }, { event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:76', source: 's' }] }))

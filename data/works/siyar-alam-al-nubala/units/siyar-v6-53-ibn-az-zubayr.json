@@ -824,7 +824,8 @@
     {
       "id": "a_iz8",
       "subject": "m_iz6",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_iz1",
@@ -839,7 +840,7 @@
     {
       "id": "a_iz9",
       "subject": "m_iz6",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -854,7 +855,7 @@
     {
       "id": "a_iz10",
       "subject": "m_iz6",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_iz3"
@@ -868,7 +869,7 @@
     {
       "id": "a_iz11",
       "subject": "m_iz6",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_iz4"
@@ -894,7 +895,7 @@
     {
       "id": "a_iz21",
       "subject": "m_iz17",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_iz19"
@@ -956,7 +957,7 @@
     {
       "id": "a_iz46",
       "subject": "m_iz42",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_iz40"
@@ -982,7 +983,7 @@
     {
       "id": "a_iz66",
       "subject": "m_iz6",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_iz64"
@@ -996,7 +997,7 @@
     {
       "id": "a_iz67",
       "subject": "m_iz6",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_iz65"
@@ -1022,7 +1023,7 @@
     {
       "id": "a_iz79",
       "subject": "m_iz76",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_iz75"
@@ -1036,7 +1037,7 @@
     {
       "id": "a_iz88",
       "subject": "m_iz84",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_iz86"
@@ -1050,7 +1051,8 @@
     {
       "id": "a_iz95",
       "subject": "m_iz6",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 73,
         "spans": [
@@ -1065,7 +1067,8 @@
     {
       "id": "a_iz97",
       "subject": "m_iz6",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 6,
         "spans": [
@@ -1080,7 +1083,8 @@
     {
       "id": "a_iz106",
       "subject": "m_iz6",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 72,
         "spans": [
@@ -1096,7 +1100,7 @@
         "st_iz103"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "3bcf8b6d5356cdcfd72f66812e99303cce3655276a35afdb870377d1bdee4a29"
+      "checkedRevision": "0c419fa55c8c3a5fa1b0b08acf355fe43bc982280bbecfb02ec0a36b5720a2e4"
     }
   ]
 }

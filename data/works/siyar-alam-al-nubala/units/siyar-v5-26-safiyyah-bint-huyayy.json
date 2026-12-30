@@ -470,7 +470,8 @@
     {
       "id": "a_sh2_name",
       "subject": "m_sh2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sh2_name"
@@ -484,7 +485,7 @@
     {
       "id": "a_sh2_sex",
       "subject": "m_sh2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -511,7 +512,7 @@
     {
       "id": "a_sh2_umm",
       "subject": "m_sh2_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -526,7 +527,7 @@
     {
       "id": "a_sh2_v_harun",
       "subject": "m_sh2_harun",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh2_harun"
@@ -576,7 +577,7 @@
     {
       "id": "a_sh2_v_sharifa",
       "subject": "m_sh2_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh2_sharifa"
@@ -590,7 +591,7 @@
     {
       "id": "a_sh2_v_hilm",
       "subject": "m_sh2_hilm",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh2_hilm"
@@ -604,7 +605,8 @@
     {
       "id": "a_sh2_d36",
       "subject": "m_sh2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 36,
         "spans": [
@@ -619,7 +621,8 @@
     {
       "id": "a_sh2_d50",
       "subject": "m_sh2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 50,
         "spans": [

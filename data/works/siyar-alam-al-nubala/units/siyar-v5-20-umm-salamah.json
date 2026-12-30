@@ -902,7 +902,8 @@
     {
       "id": "a_us_name",
       "subject": "m_us",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_us_name1",
@@ -917,7 +918,7 @@
     {
       "id": "a_us_sex",
       "subject": "m_us",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -932,7 +933,7 @@
     {
       "id": "a_us_kunya",
       "subject": "m_us_h",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_us_kunya"
@@ -946,7 +947,7 @@
     {
       "id": "a_us_umm",
       "subject": "m_us_h",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -976,7 +977,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_us_khalid",
-        "word": { "span": "sp_us_cousins", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
+        "word": {
+          "span": "sp_us_cousins",
+          "exact": "بِنْتُ عَمِّ",
+          "of": "subject",
+          "kind": "BINT_AMM"
+        }
       },
       "restsOn": [
         "st_us_cousins"
@@ -989,7 +995,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_us_abujahl",
-        "word": { "span": "sp_us_cousins", "exact": "وَبِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
+        "word": {
+          "span": "sp_us_cousins",
+          "exact": "وَبِنْتُ عَمِّ",
+          "of": "subject",
+          "kind": "BINT_AMM"
+        }
       },
       "restsOn": [
         "st_us_cousins"
@@ -1035,7 +1046,7 @@
     {
       "id": "a_us_app",
       "subject": "m_us",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_us_beauty_v"
@@ -1085,7 +1096,7 @@
     {
       "id": "a_us_v_zaina",
       "subject": "m_us_mz",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_musab"
@@ -1195,7 +1206,7 @@
     {
       "id": "a_us_v_aqib",
       "subject": "m_us_aqib",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_aqib",
@@ -1210,7 +1221,8 @@
     {
       "id": "a_us_died61",
       "subject": "m_us_d61",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 61,
         "spans": [
@@ -1225,7 +1237,8 @@
     {
       "id": "a_us_died59",
       "subject": "m_us_d59",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 59,
         "spans": [
@@ -1240,7 +1253,8 @@
     {
       "id": "a_us_died59_m",
       "subject": "m_us_d59",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 11,
         "spans": [

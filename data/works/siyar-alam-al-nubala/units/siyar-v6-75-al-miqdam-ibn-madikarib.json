@@ -570,7 +570,8 @@
     {
       "id": "a_mq_name",
       "subject": "m_mq",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mq_name"
@@ -584,7 +585,7 @@
     {
       "id": "a_mq_sex",
       "subject": "m_mq",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -611,7 +612,7 @@
     {
       "id": "a_mq_kunya",
       "subject": "m_mq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mq_kunya"
@@ -625,7 +626,7 @@
     {
       "id": "a_mq_kunya2",
       "subject": "m_mq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mq_kunya2_n"
@@ -639,7 +640,7 @@
     {
       "id": "a_mq_kunya3",
       "subject": "m_mq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mq_kunya3_n"
@@ -653,7 +654,7 @@
     {
       "id": "a_mq_kunya4",
       "subject": "m_mq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mq_kunya4_n"
@@ -667,7 +668,7 @@
     {
       "id": "a_mq_kunya5",
       "subject": "m_mq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mq_kunya5_n"
@@ -705,7 +706,8 @@
     {
       "id": "a_mq_d87",
       "subject": "m_mq",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 87,
         "spans": [
@@ -720,7 +722,7 @@
     {
       "id": "a_mq_age",
       "subject": "m_mq",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 91,
         "spans": [
@@ -735,7 +737,8 @@
     {
       "id": "a_mq_d88",
       "subject": "m_mq",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 88,
         "spans": [

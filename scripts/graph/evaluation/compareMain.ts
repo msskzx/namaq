@@ -5,9 +5,9 @@ import type { Relation } from '../../../src/lib/knowledge/types';
 import { canonical } from '../assembly/records';
 
 export function statedPlaces(db:DatabaseSync,battles:Set<string>):Written[]{
-  return db.prepare("SELECT unit, assertion, event, place FROM event_fact WHERE fact='place' ORDER BY n").all().map(row=>({
+  return db.prepare("SELECT unit, assertion, event, place FROM event_fact WHERE fact='HAPPENED_AT' ORDER BY n").all().map(row=>({
     from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
-    t:'event.place',to:'place:'+row.place,src:[row.unit+'#'+row.assertion],
+    t:'HAPPENED_AT',to:'place:'+row.place,src:[row.unit+'#'+row.assertion],
   }));
 }
 
@@ -39,13 +39,9 @@ export function id(raw:string) {
   const [kind,...rest]=raw.split(':');
   return JSON.stringify([kind==='battle'?'EVENT':kind.toUpperCase(),...(kind==='hadith'?rest:[rest.join(':')])]);
 }
-export function relationKind(kind:string) {
-  return kind==='event.place'?'HAPPENED_AT':kind;
-}
 
 export function triple(row:Written) {
   const {t,from,to}=row;
-  if (relationKind(t)==='HAPPENED_AT') return ['HAPPENED_AT',id(from),id(to)];
   if (t==='SPEAKS_IN') return [t,id(to),id(from)];
   if (t==='IN_EVENT') return ['INVOLVED_IN',id(to),id(from)];
   if (t==='REVEALED_ABOUT' && to.startsWith('ayah:')) return [t,id(to),id(from)];
@@ -56,7 +52,7 @@ export function triple(row:Written) {
 export function compare(input:Written[],edges:Relation[]) {
   const index=new Map<string,Relation[]>();
   for(const edge of edges) {
-    const key=canonical([relationKind(edge.kind),edge.from,edge.to]);
+    const key=canonical([edge.kind,edge.from,edge.to]);
     if(!index.has(key)) index.set(key,[]);
     index.get(key)!.push(edge);
   }
@@ -71,7 +67,7 @@ export function compare(input:Written[],edges:Relation[]) {
   const logical=new Map(rows.map(r=>[canonical(triple(r)),r]));
   const totals:Record<string,{links:number;matched:number}>={};
   for (const row of logical.values()) {
-    const count=totals[relationKind(row.t)]??={links:0,matched:0};
+    const count=totals[row.t]??={links:0,matched:0};
     count.links++;
     if(row.edges.length) count.matched++;
   }

@@ -334,7 +334,8 @@
     {
       "id": "a_oh_name",
       "subject": "m_oh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_oh_name1",
@@ -349,7 +350,7 @@
     {
       "id": "a_oh_sex",
       "subject": "m_oh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -436,7 +437,7 @@
     {
       "id": "a_oh_kunya",
       "subject": "m_oh_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_oh_kunya"

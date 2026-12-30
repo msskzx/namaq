@@ -334,7 +334,8 @@
     {
       "id": "a_fq_name",
       "subject": "m_fq",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_fq_name"
@@ -348,7 +349,7 @@
     {
       "id": "a_fq_sex",
       "subject": "m_fq",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -399,7 +400,7 @@
     {
       "id": "a_fq_v_sukna",
       "subject": "m_fq_sukna",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_fq_sukna"
@@ -413,7 +414,7 @@
     {
       "id": "a_fq_v_jassasah",
       "subject": "m_fq_jassasah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_fq_jassasah"

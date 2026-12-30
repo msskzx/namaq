@@ -722,7 +722,8 @@
     {
       "id": "a_ua_name",
       "subject": "m_ua",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ua_name"
@@ -736,7 +737,7 @@
     {
       "id": "a_ua_sex",
       "subject": "m_ua",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -766,7 +767,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_ua_prophet",
-        "word": { "span": "sp_ua_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_ua_cousin",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_ua_cousin"
@@ -873,7 +879,7 @@
     {
       "id": "a_ua_v_sharif",
       "subject": "m_ua_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ua_sharif"
@@ -887,7 +893,7 @@
     {
       "id": "a_ua_office",
       "subject": "m_ua_y",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -902,7 +908,8 @@
     {
       "id": "a_ua_d58",
       "subject": "m_ua_d58",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [
@@ -917,7 +924,8 @@
     {
       "id": "a_ua_d87",
       "subject": "m_ua_d87",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 87,
         "spans": [

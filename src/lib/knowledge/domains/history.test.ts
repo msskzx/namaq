@@ -21,15 +21,24 @@ it('keeps attendance separate from absence and rejects place lookalikes',()=>{
   expect(location({slug:'badr',place:{value:'badr-well',claims:'legacy-unreviewed'}},[])).toBeUndefined();
 });
 
+it('allows an expedition type as an action without changing its value',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(f=>f.assertions.some(a=>a.role==='expedition'))!;
+  const a=file.assertions.find(a=>a.role==='expedition')!;
+  const evidence=resolveEvidence({unit:file.unit.id,assertion:a.id,predicate:a.predicate},unitLookup(folders));
+  evidence.assertion.role='action';
+  expect(historyRecords([{evidence}]).entities[0].facts[0].value).toBe('classified' in a.value && a.value.classified);
+});
+
 it('uses the printed month and day rather than accepting a conflicting number',()=>{
   const folders=loadModel('.');
-  const source=folders.flatMap(f=>f.units).find(file=>file.assertions.some(a=>a.predicate==='event.year'))!;
-  const year=source.assertions.find(a=>a.predicate==='event.year')!;
+  const source=folders.flatMap(f=>f.units).find(file=>file.assertions.some(a=>a.predicate==='EVENT_DATE'))!;
+  const year=source.assertions.find(a=>a.predicate==='EVENT_DATE')!;
   const evidence=resolveEvidence({unit:source.unit.id,assertion:year.id,predicate:year.predicate},unitLookup(folders));
-  for(const [predicate,text,parsed] of [['event.month','رمضان',9],['event.day','العاشر',10]] as const){
+  for(const [role,text,parsed] of [['month','رمضان',9],['day','العاشر',10]] as const){
     const quote=evidence.citations.find(c=>c.unit===source.unit.id)!;
     quote.rendered=text;
-    evidence.assertion.predicate=predicate;
+    evidence.assertion.role=role;
     evidence.assertion.value={spans:[quote.selector.id],parsed};
     expect(historyRecords([{evidence}]).entities[0].facts[0].value).toBe(parsed);
     evidence.assertion.value.parsed+=1;

@@ -331,6 +331,13 @@
       "exact": "تَمِيْمٍ الدَّارِيِّ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_25",
+      "parent": "ay",
+      "exact": "وَفِيْهِم نَزَلَتْ آيَةُ: {شَهَادَةُ بَيْنِكُمْ إِذَا حَضَرَ أَحَدَكُمُ المَوْتُ}",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -429,13 +436,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_25",
+      "mention": "m_ayah_a_25",
+      "ayat": "5:106",
+      "basis": [
+        {
+          "span": "ay",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -451,7 +471,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -478,7 +498,7 @@
     {
       "id": "a_7",
       "subject": "m_s2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -504,7 +524,7 @@
     {
       "id": "a_12",
       "subject": "m_s11",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v1"
@@ -518,7 +538,7 @@
     {
       "id": "a_14",
       "subject": "m_s2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v2"
@@ -543,13 +563,10 @@
     },
     {
       "id": "a_25",
-      "subject": "m_s24",
+      "subject": "m_ayah_a_25",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "5:106",
-        "spans": [
-          "ay"
-        ]
+        "object": "m_s24"
       },
       "restsOn": [
         "st_23"
@@ -559,7 +576,8 @@
     {
       "id": "a_30",
       "subject": "m_s29",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 40,
         "spans": [

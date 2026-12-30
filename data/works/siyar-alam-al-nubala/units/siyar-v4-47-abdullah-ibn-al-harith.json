@@ -256,7 +256,8 @@
     {
       "id": "a_ah_name",
       "subject": "m_ah",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah1"
@@ -270,7 +271,7 @@
     {
       "id": "a_ah_sex",
       "subject": "m_ah",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -321,7 +322,7 @@
     {
       "id": "a_ah_place",
       "subject": "m_ah_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ah_place"

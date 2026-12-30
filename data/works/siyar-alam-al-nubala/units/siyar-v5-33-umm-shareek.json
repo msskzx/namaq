@@ -120,7 +120,7 @@
     {
       "id": "a_us_kunya",
       "subject": "m_us",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_us_kunya_v"
@@ -134,7 +134,8 @@
     {
       "id": "a_us_name",
       "subject": "m_us",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_us_kunya"
@@ -148,7 +149,7 @@
     {
       "id": "a_us_sex",
       "subject": "m_us_sex",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

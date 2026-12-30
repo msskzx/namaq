@@ -1361,7 +1361,8 @@
     {
       "id": "a_ft_name",
       "subject": "m_ft",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ft_n1",
@@ -1389,7 +1390,7 @@
     {
       "id": "a_ft_sex",
       "subject": "m_ft_bint",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -1404,7 +1405,7 @@
     {
       "id": "a_ft_dop",
       "subject": "m_ft_bint",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "daughter-of-prophet",
         "spans": [
@@ -1420,7 +1421,7 @@
     {
       "id": "a_ft_kunya",
       "subject": "m_ft_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ft_kunya"
@@ -1434,7 +1435,7 @@
     {
       "id": "a_ft_v_sayyida",
       "subject": "m_ft_sayyida",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_sayyida"
@@ -1448,7 +1449,7 @@
     {
       "id": "a_ft_v_yuhibbuha",
       "subject": "m_ft_yuh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_yuhibbuha"
@@ -1462,7 +1463,7 @@
     {
       "id": "a_ft_v_sabira",
       "subject": "m_ft_sabira",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_sabira"
@@ -1572,7 +1573,7 @@
     {
       "id": "a_ft_v_bad",
       "subject": "m_ft_bad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_bad"
@@ -1587,7 +1588,7 @@
     {
       "id": "a_ft_v_lahiq",
       "subject": "m_ft_lahiq",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_lahiq"
@@ -1603,7 +1604,7 @@
     {
       "id": "a_ft_sayyidat",
       "subject": "m_ft_said",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "sayyidat-nisa-ahl-al-jannah",
         "spans": [
@@ -1620,7 +1621,7 @@
     {
       "id": "a_ft_v_kisa",
       "subject": "m_ft_kisa",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_kisa"
@@ -1634,7 +1635,7 @@
     {
       "id": "a_ft_v_afdal",
       "subject": "m_ft_afdal",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_afdal"
@@ -1648,7 +1649,7 @@
     {
       "id": "a_ft_v_ashbah",
       "subject": "m_ft_ashbah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ft_ashbah"
@@ -1662,7 +1663,8 @@
     {
       "id": "a_ft_died",
       "subject": "m_ft",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 11,
         "spans": [
@@ -1677,7 +1679,8 @@
     {
       "id": "a_ft_died_m",
       "subject": "m_ft",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 9,
         "spans": [
@@ -1692,7 +1695,7 @@
     {
       "id": "a_ft_age28",
       "subject": "m_ft",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 28,
         "spans": [
@@ -1707,12 +1710,12 @@
         "st_ft_age2425"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "f3999550a1c60177aad806b18ec93f9e55f9903e3b46ff5009bfc8260a9c4656"
+      "checkedRevision": "0ede48daa0196848abc07ca8c28ef7674c23bd61594195f71a92b0e5e6282d31"
     },
     {
       "id": "a_ft_age29",
       "subject": "m_ft",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 29,
         "spans": [
@@ -1727,7 +1730,7 @@
         "st_ft_age2425"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "a10a7d3bab4b392142bf5ef9d9ccb3d948e113b20137026b86cee0b4dcea0c28"
+      "checkedRevision": "ef53af9a4a6a4e5c26cc79e267948f9268e34e33ab85d848dbcf81c23ab4a8a5"
     }
   ]
 }

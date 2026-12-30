@@ -524,7 +524,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -540,7 +541,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -651,7 +652,8 @@
     {
       "id": "a_33",
       "subject": "m_s32",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "vq"

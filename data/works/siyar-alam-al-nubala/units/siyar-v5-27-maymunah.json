@@ -729,7 +729,8 @@
     {
       "id": "a_my_name",
       "subject": "m_my",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_my_n1",
@@ -745,7 +746,7 @@
     {
       "id": "a_my_sex",
       "subject": "m_my",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -772,7 +773,7 @@
     {
       "id": "a_my_umm",
       "subject": "m_my_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -847,7 +848,7 @@
     {
       "id": "a_my_v_sadat",
       "subject": "m_my_sadat",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_my_sadat"
@@ -861,7 +862,7 @@
     {
       "id": "a_my_v_atqa",
       "subject": "m_my_atqa",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_my_atqa"
@@ -875,7 +876,7 @@
     {
       "id": "a_my_died_sarif",
       "subject": "m_my",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_my_sarif_p"
@@ -889,7 +890,7 @@
     {
       "id": "a_my_died_makkah",
       "subject": "m_my",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_my_makkah_p"
@@ -903,7 +904,8 @@
     {
       "id": "a_my_d61",
       "subject": "m_my",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 61,
         "spans": [
@@ -918,12 +920,12 @@
         "st_my_rej61"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "e31402efec018972a9fbc78ab913505afda359ff131ccf490db98072d09033c0"
+      "checkedRevision": "9c0bdc900a7b7b45da5429f496c368acf4a90ca69260fe9b8c46d8e8825cf67e"
     },
     {
       "id": "a_my_age80",
       "subject": "m_my",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 80,
         "spans": [
@@ -938,12 +940,13 @@
         "st_my_rej61"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "eaa3df355c04f6bb4f6c5af6f8c75f651f3f6b34d50982c17e32dd901bf1b6dd"
+      "checkedRevision": "853e9571cce8067dc67834900b06774b9e4992b32f24f5b9426e74021e09be3e"
     },
     {
       "id": "a_my_d51",
       "subject": "m_my",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [

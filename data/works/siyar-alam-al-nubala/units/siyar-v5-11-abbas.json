@@ -1073,6 +1073,20 @@
       "exact": "العَبَّاسُ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ayah_p2asr_a0_8_70",
+      "parent": "p2asr_q",
+      "exact": "إِلَى أَنْ قَالَ: وَأُنزِلَتْ: {يَا أَيُّهَا النَّبِيُّ قُلْ لِمَنْ فِي أَيْدِيْكُم مِنَ الأَسْرَى (٤) إِنْ يَعْلَمِ اللهُ فِي قُلُوْبِكُم خَيْراً يُؤتِكُم خَيْراً مِمَّا أُخِذَ مِنْكُم وَيَغْفِرْ لَكُم} [الأَنْفَالُ: ٧٠]",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2asr2_a0_8_70",
+      "parent": "p2asr2_w1",
+      "exact": "أَمَّا إِحْدَى اللَّتَيْنِ وَعَدَنَا اللهُ،",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -1363,13 +1377,46 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2asr_a0_8_70",
+      "mention": "m_ayah_p2asr_a0_8_70",
+      "ayat": "8:70",
+      "basis": [
+        {
+          "span": "p2asr_q",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2asr2_a0_8_70",
+      "mention": "m_ayah_p2asr2_a0_8_70",
+      "ayat": "8:70",
+      "basis": [
+        {
+          "span": "p2asr2_w1",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "p2asr2_w2",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "p2asr2_w3",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_ab_name",
       "subject": "m_ab",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab_name"
@@ -1383,7 +1430,7 @@
     {
       "id": "a_ab_sex",
       "subject": "m_ab",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1398,7 +1445,7 @@
     {
       "id": "a_ab_app_kalbi",
       "subject": "m_ab_k",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ab_kalbi"
@@ -1412,7 +1459,7 @@
     {
       "id": "a_ab_app_author",
       "subject": "m_ab",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ab_tall_a",
@@ -1632,7 +1679,7 @@
     {
       "id": "a_ab_v_hunayn",
       "subject": "m_ab_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_hunayn"
@@ -1646,7 +1693,7 @@
     {
       "id": "a_ab_v_sinw_a",
       "subject": "m_ab_sw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sinw_a"
@@ -1660,7 +1707,7 @@
     {
       "id": "a_ab_v_sinw_b",
       "subject": "m_ab_sw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sinw_b"
@@ -1674,7 +1721,7 @@
     {
       "id": "a_ab_v_istisqa",
       "subject": "m_ab_is",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_istisqa"
@@ -1688,7 +1735,7 @@
     {
       "id": "a_ab_age",
       "subject": "m_ab",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 88,
         "spans": [
@@ -1703,7 +1750,8 @@
     {
       "id": "a_ab_death",
       "subject": "m_ab",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 32,
         "spans": [
@@ -1718,7 +1766,8 @@
     {
       "id": "a_ab_death_kh",
       "subject": "m_ab",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 34,
         "spans": [
@@ -1733,7 +1782,8 @@
     {
       "id": "a_ab_death_md",
       "subject": "m_ab",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 33,
         "spans": [
@@ -1760,7 +1810,7 @@
     {
       "id": "a_ab_age86",
       "subject": "m_ab",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 86,
         "spans": [
@@ -1774,13 +1824,10 @@
     },
     {
       "id": "p2asr_a0_8_70",
-      "subject": "p2asr_s0",
+      "subject": "m_ayah_p2asr_a0_8_70",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "8:70",
-        "spans": [
-          "p2asr_q"
-        ]
+        "object": "p2asr_s0"
       },
       "restsOn": [
         "p2asr_st"
@@ -1789,15 +1836,10 @@
     },
     {
       "id": "p2asr2_a0_8_70",
-      "subject": "p2asr2_o",
+      "subject": "m_ayah_p2asr2_a0_8_70",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "8:70",
-        "spans": [
-          "p2asr2_w1",
-          "p2asr2_w2",
-          "p2asr2_w3"
-        ]
+        "object": "p2asr2_o"
       },
       "restsOn": [
         "p2asr2_st"

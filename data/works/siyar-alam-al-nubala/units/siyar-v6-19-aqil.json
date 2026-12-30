@@ -278,7 +278,7 @@
     {
       "id": "a_aq_kunya1",
       "subject": "m_aq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aq_kunya1"
@@ -292,7 +292,7 @@
     {
       "id": "a_aq_kunya2",
       "subject": "m_aq",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aq_kunya2"
@@ -309,7 +309,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_aq_p",
-        "word": { "span": "sp_aq_l2", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_aq_l2",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_aq_l2"
@@ -355,7 +360,7 @@
     {
       "id": "a_aq_v_nasab",
       "subject": "m_aq",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aq_nasab"

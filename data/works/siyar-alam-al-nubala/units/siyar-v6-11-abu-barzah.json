@@ -914,7 +914,7 @@
     {
       "id": "a_bz_kunya",
       "subject": "m_bz",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bz_kunya"
@@ -940,7 +940,8 @@
     {
       "id": "a_bz_name",
       "subject": "m_bz_n",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_bz_name"
@@ -954,7 +955,7 @@
     {
       "id": "a_bz_sex",
       "subject": "m_bz_n",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -981,7 +982,8 @@
     {
       "id": "a_bz_variant_amr",
       "subject": "m_bz",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bz_amr_v"
@@ -995,7 +997,8 @@
     {
       "id": "a_bz_variant_aidh",
       "subject": "m_bz",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bz_aidh_v"
@@ -1009,7 +1012,8 @@
     {
       "id": "a_bz_variant_abdullah",
       "subject": "m_bz",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bz_abdullah_v"
@@ -1023,7 +1027,8 @@
     {
       "id": "a_bz_variant_ibn_nadlah",
       "subject": "m_bz",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bz_ibn_nadlah_v"
@@ -1037,7 +1042,8 @@
     {
       "id": "a_bz_variant_khalid",
       "subject": "m_bz",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bz_khalid_v"
@@ -1075,7 +1081,7 @@
     {
       "id": "a_bz_looks",
       "subject": "m_bz",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_bz_looks"
@@ -1089,7 +1095,7 @@
     {
       "id": "a_bz_p_basra",
       "subject": "m_bz",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bz_basra_p"
@@ -1103,7 +1109,7 @@
     {
       "id": "a_bz_p_khurasan",
       "subject": "m_bz",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bz_khurasan_p"
@@ -1117,7 +1123,7 @@
     {
       "id": "a_bz_p_mafazah",
       "subject": "m_bz",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bz_mafazah_p"
@@ -1131,7 +1137,7 @@
     {
       "id": "a_bz_p_marw",
       "subject": "m_bz",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bz_marw_p"
@@ -1145,7 +1151,8 @@
     {
       "id": "a_bz_d60",
       "subject": "m_bz",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 60,
         "spans": [
@@ -1160,7 +1167,8 @@
     {
       "id": "a_bz_d64",
       "subject": "m_bz",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 64,
         "spans": [

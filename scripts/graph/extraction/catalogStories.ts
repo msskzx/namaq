@@ -1,4 +1,3 @@
-import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { savedStories } from './savedStories';
 import { eventRoles,roleIndex } from './eventRoles';
 import { speechTurns } from './speech';
@@ -25,11 +24,11 @@ export function catalogLayer(stories:CatalogStory[],known:Set<string>) {
     else graph.entities.push({id:event,kind:'EVENT',attestations:[ref],facts:[]});
     function link(kind:string,from:string,to:string,evidence=ref) {
       const {target}=readingChecklist(entries,kind);
-      if(target.kind!=='relation'||target.shape!==(kind==='REVEALED_ABOUT'?'classified':'reading')||!target.from.includes(JSON.parse(from)[0])||
-        !target.to.includes(JSON.parse(to)[0])) throw Error('invalid story endpoints');
+      if(target.kind!=='relation'||target.shape!==(kind==='REVEALED_ABOUT'?'object':'reading')||!target.from.includes(JSON.parse(from)[0])||
+        !target.to.includes(to === report ? 'REPORT' : JSON.parse(to)[0])) throw Error('invalid story endpoints');
       const edge=keyOf('catalog',kind,from,to);
       const prior=graph.relations.find(e=>e.id===edge);
-      if(!prior) graph.relations.push({id:edge,...projectRelation({kind,from,to}),evidence:[evidence],qualifiers:[]});
+      if(!prior) graph.relations.push({id:edge,kind,from,to,evidence:[evidence],qualifiers:[]});
       else if(!prior.evidence.includes(evidence)) prior.evidence=[...prior.evidence,evidence];
     }
     if(!('pages' in payload)) link('TOLD_IN',event,report);
@@ -52,8 +51,8 @@ export function catalogLayer(stories:CatalogStory[],known:Set<string>) {
       for(let n=a;n<=b;n++){
         const verse=keyOf('AYAH',s+':'+n);
         if(!known.has(verse)) throw Error('missing story verse '+verse);
-        if(v.kind==='REVEALED_ABOUT'&&v.about)link('REVEALED_ABOUT',keyOf('PERSON',v.about),verse);
-        link(v.kind==='RECITED'?'RECITED_IN':'REVEALED_ABOUT_EVENT',verse,event);
+        if(v.kind==='REVEALED_ABOUT'&&v.about)link('REVEALED_ABOUT',verse,keyOf('PERSON',v.about));
+        link(v.kind==='RECITED'?'RECITED_IN':'REVEALED_ABOUT',verse,event);
       }
     }
   }

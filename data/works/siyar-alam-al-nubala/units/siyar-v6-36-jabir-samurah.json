@@ -471,7 +471,8 @@
     {
       "id": "a_js4",
       "subject": "m_js2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_js_name"
@@ -485,7 +486,7 @@
     {
       "id": "a_js6",
       "subject": "m_js2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -512,7 +513,7 @@
     {
       "id": "a_js14",
       "subject": "m_js2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_js12"
@@ -526,7 +527,7 @@
     {
       "id": "a_js21",
       "subject": "m_js2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_js19"
@@ -588,7 +589,7 @@
     {
       "id": "a_js43",
       "subject": "m_js2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_js41"
@@ -602,7 +603,8 @@
     {
       "id": "a_js50",
       "subject": "m_js2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 76,
         "spans": [
@@ -617,7 +619,8 @@
     {
       "id": "a_js59",
       "subject": "m_js2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 66,
         "spans": [
@@ -632,7 +635,7 @@
         "st_js57"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "5f1a56ee456caa71b45f40ee259fc8348c7f9532d0cf684c8646133be12d34ae"
+      "checkedRevision": "8949057d61e16cdcedd0a2c7342e32e1454cb9c0bad051e10a8c7ec996f8adb8"
     }
   ]
 }

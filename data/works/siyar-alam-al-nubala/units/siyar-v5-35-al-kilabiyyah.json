@@ -560,7 +560,8 @@
     {
       "id": "a_kl_name",
       "subject": "m_kl",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl1"
@@ -575,7 +576,7 @@
     {
       "id": "a_kl_sex",
       "subject": "m_kl",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -590,7 +591,8 @@
     {
       "id": "a_kl_n1",
       "subject": "m_kl_n1",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl_q1_name"
@@ -604,7 +606,8 @@
     {
       "id": "a_kl_n2",
       "subject": "m_kl_n2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl_q2_name"
@@ -618,7 +621,8 @@
     {
       "id": "a_kl_n3",
       "subject": "m_kl_n3",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl_q3_name"
@@ -632,7 +636,8 @@
     {
       "id": "a_kl_n4",
       "subject": "m_kl_n4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl_q4_name"
@@ -646,7 +651,8 @@
     {
       "id": "a_kl_n1i",
       "subject": "m_kl_i",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl_ishaq_kl"

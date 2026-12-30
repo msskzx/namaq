@@ -7,5 +7,5 @@ it('counts each event once per verse and ignores person links and chain-only cue
     {...row,from:'event:g',src:['hadith:bukhari:2']}],ref=>[{
     text:'فنزلت هذه الآية',isnadEnd:ref.endsWith('1')?0:6,pages:[1],volume:1,shamela:1,
   }]);
-  expect(result.find(x=>x.predicate==='REVEALED_ABOUT_EVENT')).toMatchObject({links:3,available:2,flagged:1});
+  expect(result.find(x=>x.predicate==='REVEALED_ABOUT')).toMatchObject({links:3,available:2,flagged:1});
 });

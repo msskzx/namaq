@@ -199,7 +199,8 @@
     {
       "id": "a_ajnadayn_ajnadayn_year",
       "subject": "m_ajnadayn_ajnadayn",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 13,
         "spans": [
@@ -214,7 +215,8 @@
     {
       "id": "a_fihl_fihl_year",
       "subject": "m_fihl_fihl",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 13,
         "spans": [

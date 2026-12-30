@@ -11,7 +11,7 @@ const places = await placeSlugs();
 const probe: Assertion = {
   id: 'a_probe',
   subject: 'm_ismail',
-  predicate: 'virtue',
+  predicate: 'VIRTUE',
   value: { spans: ['sp_matn'] },
   restsOn: ['st_matn'],
   status: 'PROPOSED',

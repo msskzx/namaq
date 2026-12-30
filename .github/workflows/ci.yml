@@ -18,9 +18,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - name: Check verification exemptions against the pull request base
-        if: github.event_name == 'pull_request'
-        run: node scripts/ci/unmarkedReadings.mjs HEAD^1
       - id: files
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: |
@@ -118,6 +115,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -129,6 +128,23 @@ jobs:
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
       - run: npm run graph:ingest
+      - name: Verify new and changed readings against the pull request base
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          script=scripts/ci/verifyReadings.ts
+          prior=$(git ls-tree HEAD^1 -- "$script")
+          if [[ -z "$prior" ]]; then
+            echo "::notice::Base predates reading verification. Review the migration comparison."
+            exit 0
+          fi
+          base=$(mktemp -d)
+          git archive HEAD^1 data scripts src shared tsconfig.json package.json | tar -x -C "$base"
+          ln -s "$PWD/node_modules" "$base/node_modules"
+          mkdir -p "$base/.cache"
+          ln -s "$PWD/.cache/inputs" "$base/.cache/inputs"
+          (cd "$base" && node --import tsx "$script" --snapshot "$base/readings.json")
+          node --import tsx "$script" --compare "$base/readings.json"
       - run: npm run graph:typecheck
       - run: npm run graph:lint
       - run: npm run graph:test

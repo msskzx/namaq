@@ -1,6 +1,6 @@
 // docs/adr/0027-a-date-is-read-from-its-quote-and-the-number-is-checked.md
 import { describe, it, expect } from 'vitest';
-import { readCount, readNumber, readYear, readYearHeading, readMonth, readDay, dateReaders, dateParts, dateTag } from './dateReader';
+import { readCount, readNumber, readYear, readYearHeading, readMonth, readDay, numberReader, dateTag } from './dateReader';
 
 describe('readNumber', () => {
   const cases: Array<[string, number | undefined]> = [
@@ -118,66 +118,6 @@ describe('readDay', () => {
   });
 });
 
-describe('dateReaders registry', () => {
-  it('has a reader for exactly the expected predicates', () => {
-    const expected = new Set([
-      'born.year',
-      'died.year',
-      'islam.age',
-      'died.age',
-      'born.month',
-      'died.month',
-      'born.day',
-      'died.day',
-      'event.year',
-      'event.month',
-      'event.day',
-      'event.force.muslims',
-      'event.force.others',
-      'event.killed.muslims',
-      'event.killed.others',
-      'event.captives.others',
-    ]);
-    const actual = new Set(Object.keys(dateReaders));
-    expect(actual).toEqual(expected);
-  });
-
-  it('born.year and died.year use readYear', () => {
-    expect(dateReaders['born.year']).toBe(readYear);
-    expect(dateReaders['died.year']).toBe(readYear);
-  });
-
-  it('islam.age uses readNumber', () => {
-    expect(dateReaders['islam.age']).toBe(readNumber);
-  });
-
-  it('born.month and died.month use readMonth', () => {
-    expect(dateReaders['born.month']).toBe(readMonth);
-    expect(dateReaders['died.month']).toBe(readMonth);
-  });
-
-  it('born.day and died.day use readDay', () => {
-    expect(dateReaders['born.day']).toBe(readDay);
-    expect(dateReaders['died.day']).toBe(readDay);
-  });
-});
-
-describe('dateParts map', () => {
-  it('maps dates to their containing parts', () => {
-    expect(dateParts['died.day']).toBe('died.month');
-    expect(dateParts['died.month']).toBe('died.year');
-    expect(dateParts['born.day']).toBe('born.month');
-    expect(dateParts['born.month']).toBe('born.year');
-  });
-
-  it('does not have entries for year predicates or other predicates', () => {
-    expect(dateParts['died.year']).toBeUndefined();
-    expect(dateParts['born.year']).toBeUndefined();
-    expect(dateParts['islam.age']).toBeUndefined();
-    expect(dateParts['name.full']).toBeUndefined();
-  });
-});
-
 describe('fail-closed readings from the second review', () => {
   it.each([
     ['readDay', readDay, 'الخامس والسادس'],
@@ -199,13 +139,13 @@ describe('fail-closed readings from the second review', () => {
   });
 });
 
-describe('died.age', () => {
+describe('DEATH_AGE', () => {
   it('reads the age at death from its quote', () => {
-    expect(dateReaders['died.age']?.('وَلَهُ أَرْبَعٌ وَسِتُّوْنَ سَنَةً')).toBe(64);
+    expect(numberReader('DEATH_AGE')?.('وَلَهُ أَرْبَعٌ وَسِتُّوْنَ سَنَةً')).toBe(64);
   });
 
   it('leaves an indefinite count unread', () => {
-    expect(dateReaders['died.age']?.('وَلَهُ بِضْعٌ وَخَمْسُوْنَ سَنَةً')).toBeUndefined();
+    expect(numberReader('DEATH_AGE')?.('وَلَهُ بِضْعٌ وَخَمْسُوْنَ سَنَةً')).toBeUndefined();
   });
 });
 

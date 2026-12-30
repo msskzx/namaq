@@ -423,7 +423,8 @@
     {
       "id": "a_ub_name",
       "subject": "m_ub",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ub1"
@@ -437,7 +438,7 @@
     {
       "id": "a_ub_sex",
       "subject": "m_ub",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -464,7 +465,7 @@
     {
       "id": "a_ub_sabiq",
       "subject": "m_ub_sb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -479,7 +480,7 @@
     {
       "id": "a_ub_app",
       "subject": "m_ub_ap",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ub_app_v"
@@ -493,7 +494,7 @@
     {
       "id": "a_ub_v_manzilah",
       "subject": "m_ub_ap",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ub_manzilah"
@@ -519,7 +520,7 @@
     {
       "id": "a_ub_v_badr",
       "subject": "m_ub_b",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ub_badr_v"
@@ -533,7 +534,7 @@
     {
       "id": "a_ub_place",
       "subject": "m_ub_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ub_place"
@@ -547,7 +548,8 @@
     {
       "id": "a_ub_year",
       "subject": "m_ub_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -562,7 +564,8 @@
     {
       "id": "a_ub_month",
       "subject": "m_ub_d",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 9,
         "spans": [
@@ -577,7 +580,7 @@
     {
       "id": "a_ub_amir",
       "subject": "m_ub_bn",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -592,7 +595,7 @@
     {
       "id": "a_ub_v_banner",
       "subject": "m_ub_bn",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ub_first"

@@ -302,7 +302,8 @@
     {
       "id": "a_db_name",
       "subject": "m_db",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_db_name1",
@@ -317,7 +318,7 @@
     {
       "id": "a_db_sex",
       "subject": "m_db",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -347,7 +348,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_db_rasul",
-        "word": { "span": "sp_db_cousin", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
+        "word": {
+          "span": "sp_db_cousin",
+          "exact": "بِنْتُ عَمِّ",
+          "of": "subject",
+          "kind": "BINT_AMM"
+        }
       },
       "restsOn": [
         "st_db_cousin"

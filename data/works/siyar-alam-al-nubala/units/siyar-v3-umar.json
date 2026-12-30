@@ -1962,7 +1962,8 @@
     {
       "id": "a_u_name",
       "subject": "m_u",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_u_nasab_full",
@@ -1977,7 +1978,7 @@
     {
       "id": "a_u_sex",
       "subject": "m_u",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1992,7 +1993,7 @@
     {
       "id": "a_u_kunya",
       "subject": "m_u",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_u_kunya"
@@ -2018,7 +2019,7 @@
     {
       "id": "a_u_faruq",
       "subject": "m_u",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-farouq",
         "spans": [
@@ -2033,7 +2034,7 @@
     {
       "id": "a_u_office",
       "subject": "m_u",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "caliph",
         "spans": [
@@ -2060,7 +2061,7 @@
     {
       "id": "a_u_islam",
       "subject": "m_u",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 27,
         "spans": [
@@ -2075,7 +2076,8 @@
     {
       "id": "a_u_death_y",
       "subject": "m_u",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 23,
         "spans": [
@@ -2090,7 +2092,8 @@
     {
       "id": "a_u_death_m",
       "subject": "m_u",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 12,
         "spans": [
@@ -2105,7 +2108,7 @@
     {
       "id": "a_u_app_ibnumar",
       "subject": "m_u_abi",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_u_ibnumar"
@@ -2119,7 +2122,7 @@
     {
       "id": "a_u_app_raja",
       "subject": "m_u",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_u_raja_a",
@@ -2134,7 +2137,7 @@
     {
       "id": "a_u_v_aizz",
       "subject": "m_u_aizz",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_aizz"
@@ -2148,7 +2151,7 @@
     {
       "id": "a_u_v_wazir",
       "subject": "m_u_wazir",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_wazir"
@@ -2162,7 +2165,7 @@
     {
       "id": "a_u_v_iqtadu",
       "subject": "m_u_iqtadu",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_iqtadu"
@@ -2176,7 +2179,7 @@
     {
       "id": "a_u_v_firar",
       "subject": "m_u_firar",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_firar"
@@ -2190,7 +2193,7 @@
     {
       "id": "a_u_v_muhaddath",
       "subject": "m_u_muhaddath",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_muhaddath"
@@ -2204,7 +2207,7 @@
     {
       "id": "a_u_v_qasr",
       "subject": "m_u_qasr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u_qasr"
@@ -2218,7 +2221,7 @@
     {
       "id": "a_u_a55",
       "subject": "m_u_a55_s",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 55,
         "spans": [
@@ -2233,7 +2236,7 @@
     {
       "id": "a_u_a60",
       "subject": "m_u_a60_s",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 60,
         "spans": [
@@ -2248,7 +2251,7 @@
     {
       "id": "a_u_a61",
       "subject": "m_u_a61_s",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 61,
         "spans": [
@@ -2263,7 +2266,7 @@
     {
       "id": "a_u_a63",
       "subject": "m_u_a63_s",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 63,
         "spans": [
@@ -2278,7 +2281,7 @@
     {
       "id": "a_u_a66",
       "subject": "m_u_a66_s",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 66,
         "spans": [

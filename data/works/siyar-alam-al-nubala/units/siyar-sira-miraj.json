@@ -111,7 +111,8 @@
     {
       "id": "a_al_isra_wal_miraj_year",
       "subject": "m_al_isra_wal_miraj",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "spans": [
           "sp_4"

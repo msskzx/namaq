@@ -10,7 +10,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
     statements: [{ id: 'st1', report: 'r1', spans: ['s1'], role: 'AUTHOR_REPORT' }],
     mentions: [{ id: 'm1', parent: 's1', exact: 'عمر', occurrence: 1, role: 'SUBJECT' }],
     identifications: [{ id: 'i1', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' }],
-    assertions: [{ id: 'a1', subject: 'm1', predicate: 'name.full', value: { spans: ['s1'] }, restsOn: ['st1'], status: 'PROPOSED' }],
+    assertions: [{ id: 'a1', subject: 'm1', predicate: 'NAME', role: 'full', value: { spans: ['s1'] }, restsOn: ['st1'], status: 'PROPOSED' }],
   };
   change(file);
   return [{

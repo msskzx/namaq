@@ -416,7 +416,8 @@
     {
       "id": "a_dh_name",
       "subject": "m_dh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dh_n1",
@@ -431,7 +432,7 @@
     {
       "id": "a_dh_sex",
       "subject": "m_dh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -470,7 +471,7 @@
     {
       "id": "a_dh_v_rasul",
       "subject": "m_dh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_dh_rasul_b"
@@ -508,7 +509,7 @@
     {
       "id": "a_dh_app",
       "subject": "m_dh_aj",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_dh_ajmal"

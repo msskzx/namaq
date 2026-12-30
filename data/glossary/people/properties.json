@@ -1,10 +1,47 @@
 [
   {
-    "id": "name.full",
+    "id": "TYPE",
     "kind": "property",
     "domain": "people",
-    "label": "الاسم الكامل",
-    "definition": "Full name as printed",
+    "label": "النوع",
+    "definition": "A source-supported classification of a person, event or place",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 24,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON",
+      "EVENT",
+      "PLACE"
+    ],
+    "cardinality": "multiple",
+    "unitFrom": [
+      "PERSON",
+      "EVENT"
+    ],
+    "graphFrom": [
+      "PERSON",
+      "GROUP",
+      "EVENT",
+      "PLACE",
+      "REPORT"
+    ],
+    "roleOwners": {
+      "expedition": "EVENT",
+      "action": "EVENT",
+      "place": "PLACE",
+      "format": "REPORT"
+    }
+  },
+  {
+    "id": "NAME",
+    "kind": "property",
+    "domain": "people",
+    "label": "الاسم",
+    "definition": "The full or variant name as printed",
     "adr": "0022",
     "revision": 1,
     "status": "active",
@@ -19,10 +56,28 @@
     "cardinality": "multiple",
     "unitFrom": [
       "PERSON"
+    ],
+    "roles": [
+      "full",
+      "variant"
+    ],
+    "graphFrom": [
+      "PERSON",
+      "GROUP",
+      "EVENT",
+      "PLACE",
+      "BOOK",
+      "REPORT",
+      "SURAH",
+      "AYAH",
+      "WORD",
+      "READING",
+      "ROOT",
+      "LEXICON_ENTRY"
     ]
   },
   {
-    "id": "name.kunya",
+    "id": "KUNYA",
     "kind": "property",
     "domain": "people",
     "label": "الكنية",
@@ -40,17 +95,17 @@
     "cardinality": "multiple"
   },
   {
-    "id": "name.laqab",
+    "id": "LAQAB",
     "kind": "property",
     "domain": "people",
     "label": "اللقب",
-    "definition": "A byname or title attributed to a person, including shared titles",
+    "definition": "An attested epithet, in the original wording or a recognized classification",
     "adr": "0022",
     "revision": 1,
     "status": "active",
     "handler": "manual",
     "order": 2,
-    "shape": "spans",
+    "shape": "classifiedOrSpans",
     "evidence": "statement",
     "from": [
       "PERSON"
@@ -58,29 +113,7 @@
     "cardinality": "multiple"
   },
   {
-    "id": "name.variant",
-    "kind": "property",
-    "domain": "people",
-    "label": "صيغة أخرى للاسم",
-    "definition": "Reported variant of a name",
-    "adr": "0022",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 3,
-    "shape": "spans",
-    "evidence": "statement",
-    "from": [
-      "PERSON",
-      "PLACE"
-    ],
-    "cardinality": "multiple",
-    "unitFrom": [
-      "PERSON"
-    ]
-  },
-  {
-    "id": "appearance",
+    "id": "APPEARANCE",
     "kind": "property",
     "domain": "people",
     "label": "الصفة",
@@ -98,7 +131,29 @@
     "cardinality": "multiple"
   },
   {
-    "id": "virtue",
+    "id": "SEX",
+    "kind": "property",
+    "domain": "people",
+    "label": "الجنس",
+    "definition": "Sex identified by the source",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 25,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple",
+    "values": [
+      "MALE",
+      "FEMALE"
+    ]
+  },
+  {
+    "id": "VIRTUE",
     "kind": "property",
     "domain": "people",
     "label": "المنقبة",
@@ -116,11 +171,51 @@
     "cardinality": "multiple"
   },
   {
-    "id": "born.year",
+    "id": "OFFICE",
     "kind": "property",
     "domain": "people",
-    "label": "سنة الميلاد",
-    "definition": "Birth year",
+    "label": "المنصب",
+    "definition": "Office held by a person",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 31,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple",
+    "values": [
+      "caliph",
+      "amir"
+    ]
+  },
+  {
+    "id": "STANDING",
+    "kind": "property",
+    "domain": "people",
+    "label": "المكانة",
+    "definition": "المكانة",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 84,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "PERSON"
+    ]
+  },
+  {
+    "id": "BIRTH_DATE",
+    "kind": "property",
+    "domain": "people",
+    "label": "تاريخ الميلاد",
+    "definition": "Birth date at the precision given in the source",
     "adr": "0027",
     "revision": 1,
     "status": "active",
@@ -131,50 +226,19 @@
     "from": [
       "PERSON"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "roles": [
+      "year",
+      "month",
+      "day"
+    ]
   },
   {
-    "id": "born.month",
+    "id": "DEATH_DATE",
     "kind": "property",
     "domain": "people",
-    "label": "شهر الميلاد",
-    "definition": "Birth month",
-    "adr": "0027",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 7,
-    "shape": "parsed",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "born.day",
-    "kind": "property",
-    "domain": "people",
-    "label": "يوم الميلاد",
-    "definition": "Day of birth",
-    "adr": "0027",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 8,
-    "shape": "parsed",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "died.year",
-    "kind": "property",
-    "domain": "people",
-    "label": "سنة الوفاة",
-    "definition": "Year of death",
+    "label": "تاريخ الوفاة",
+    "definition": "Death date at the precision given in the source",
     "adr": "0027",
     "revision": 1,
     "status": "active",
@@ -185,64 +249,15 @@
     "from": [
       "PERSON"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "roles": [
+      "year",
+      "month",
+      "day"
+    ]
   },
   {
-    "id": "died.month",
-    "kind": "property",
-    "domain": "people",
-    "label": "شهر الوفاة",
-    "definition": "Month of death",
-    "adr": "0027",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 10,
-    "shape": "parsed",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "died.day",
-    "kind": "property",
-    "domain": "people",
-    "label": "يوم الوفاة",
-    "definition": "Day of death",
-    "adr": "0027",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 11,
-    "shape": "parsed",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "died.place",
-    "kind": "property",
-    "domain": "people",
-    "label": "مكان الوفاة",
-    "definition": "Place of death in the wording of the source",
-    "adr": "0022",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 12,
-    "shape": "spans",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "died.age",
+    "id": "DEATH_AGE",
     "kind": "property",
     "domain": "people",
     "label": "العمر عند الوفاة",
@@ -260,7 +275,7 @@
     "cardinality": "multiple"
   },
   {
-    "id": "islam.age",
+    "id": "ISLAM_AGE",
     "kind": "property",
     "domain": "people",
     "label": "العمر عند الإسلام",
@@ -278,72 +293,35 @@
     "cardinality": "multiple"
   },
   {
-    "id": "title",
+    "id": "ISLAM_DATE",
     "kind": "property",
     "domain": "people",
-    "label": "اللقب المنسوب",
-    "definition": "An attested holding of a title",
-    "adr": "0025",
+    "label": "تاريخ الإسلام",
+    "definition": "تاريخ الإسلام",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 22,
-    "shape": "classified",
+    "order": 85,
+    "shape": "graph",
     "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
     "cardinality": "multiple",
-    "projectsTo": "name.laqab"
-  },
-  {
-    "id": "TYPE",
-    "kind": "property",
-    "domain": "people",
-    "label": "نوع الشخص",
-    "definition": "A classification of a person supported by a statement",
-    "adr": "0025",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 24,
-    "shape": "classified",
-    "evidence": "statement",
     "from": [
       "PERSON"
-    ],
-    "cardinality": "multiple"
+    ]
   },
   {
-    "id": "sex",
+    "id": "DEATH_PLACE_WORDING",
     "kind": "property",
     "domain": "people",
-    "label": "الجنس",
-    "definition": "Sex identified by the source",
+    "label": "لفظ مكان الوفاة",
+    "definition": "Place of death in the wording of the source",
     "adr": "0022",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 25,
-    "shape": "classified",
-    "evidence": "statement",
-    "from": [
-      "PERSON"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "office",
-    "kind": "property",
-    "domain": "people",
-    "label": "المنصب",
-    "definition": "Office held by a person",
-    "adr": "0025",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 31,
-    "shape": "classified",
+    "order": 12,
+    "shape": "spans",
     "evidence": "statement",
     "from": [
       "PERSON"

@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { graphGlossary } from '../../../shared/graphGlossary';
 import { approveValues, reviewQueue } from '../vocabularyReview';
 import { expect,it } from 'vitest';
 import { loadGlossary, sourceValues } from '../../../src/lib/glossary/registry';
@@ -10,7 +9,7 @@ import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { peopleFixture } from '../experiments/pilot';
-import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,propertyDetails,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
+import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,propertyDetails,placeDetails,additions,compareRows,containsName,coverageOwners,domainFor,index,markGains } from './coverage';
 import type { Graph } from '../assembly/records';
 import { corpus } from '../assembly/corpus';
 
@@ -59,7 +58,7 @@ it('counts a graph-only pair once and excludes reciprocal matches and library re
 });
 
 it('assigns cross-domain links to the glossary owner even when the endpoint belongs elsewhere',()=>{
-  const owners=new Map(loadGlossary().map(d=>[d.id,d.domain]));
+  const owners=coverageOwners();
   expect(domainFor('SPEAKS_IN',owners)).toBe(owners.get('INVOLVED_IN'));
   expect(domainFor('hadith',owners)).toBe('hadith');
   expect(domainFor('RECITED',owners)).toBe(owners.get('RECITED_IN'));
@@ -278,17 +277,16 @@ it('groups additional revelation links with the same event and person filters as
     }))};
   const families=additions([],new Map(),graph,index(graph)).extra.map(row=>row.family);
   expect(families).toEqual(['REVEALED_ABOUT · event','REVEALED_ABOUT · person','REVEALED_ABOUT · group']);
-  const owners=new Map([['REVEALED_ABOUT_EVENT','events'],['REVEALED_ABOUT','people']]);
-  expect(domainFor(families[0],owners)).toBe('events');
-  expect(domainFor(families[1],owners)).toBe('people');
+  const owners=new Map([['REVEALED_ABOUT','quran']]);
+  expect(domainFor(families[0],owners)).toBe('quran');
+  expect(domainFor(families[1],owners)).toBe('quran');
 });
 
 it('exports a usable Arabic label for new types and keeps the existing label for a pending type',async()=>{
-  const definitions={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{}},
-    PLACE:{types:{'قرية':'قرية'},graphOnly:['قرية']}}};
-  const values=sourceValues(loadGlossary(),{},()=>definitions);
-  const groups=[{predicate:'event.type',value:'ILLNESS',uses:[]},{predicate:'place.type',value:'قرية',uses:[]}];
-  const queue=reviewQueue(groups,values,loadGlossary(),definitions);
+  const definitions=loadGlossary();
+  const values=sourceValues(definitions);
+  const groups=[{predicate:'TYPE',role:'action',value:'ILLNESS',uses:[]},{predicate:'TYPE',role:'place',value:'قرية',uses:[]}];
+  const queue=reviewQueue(groups,values,definitions);
   const pages={rows:[],extra:[],inventory:[],outside:{},phone:'test',main:'test',vocabulary:dashboardVocabulary(queue)};
   const html=readFileSync('scripts/graph/evaluation/coverage.html','utf8').replace('DATA_HERE',JSON.stringify({pages}));
   let download:Blob|undefined;
@@ -312,8 +310,8 @@ it('exports a usable Arabic label for new types and keeps the existing label for
     }
     submit.click();
     const approved=approveValues(values,groups,JSON.parse(await download!.text()),definitions);
-    expect(approved.kinds.EVENT.types.ILLNESS).toBe('مرض');
-    expect(approved.kinds.PLACE.types['قرية']).toBe('قرية');
+    expect(approved.find(d=>d.id==='EVENT')).toMatchObject({types:{ILLNESS:'مرض'}});
+    expect(sourceValues(approved,'PLACE').TYPE).toContain('قرية');
   }finally{
     dom.window.close();
   }
@@ -348,7 +346,7 @@ it('displays links in graph direction for both baseline and additional readings'
   const empty=index({schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]});
   const links=[
     ['event:raid','TOLD_IN','hadith:bukhari:1',['raid','Bukhari 1']],
-    ['battle:raid','event.place','place:town',['raid','town']],
+    ['battle:raid','HAPPENED_AT','place:town',['raid','town']],
     ['event:raid','REVEALED_ABOUT','ayah:1:1',['Ayah 1:1','raid']],
     ['person:companion','REVEALED_ABOUT','ayah:1:1',['Ayah 1:1','companion']],
     ['battle:raid','PARTICIPATED_IN','person:companion',['companion','raid']],
@@ -371,7 +369,8 @@ it('displays links in graph direction for both baseline and additional readings'
 
 it('counts a matched entity once under each property status without changing its identity status',()=>{
   const first=peopleFixture(loadModel('.')).evidence[0].evidence;
-  first.assertion.predicate='event.year';
+  first.assertion.predicate='EVENT_DATE';
+  first.assertion.role='year';
   first.assertion.status='PROPOSED';
   const second=structuredClone(first);
   second.id='other';
@@ -411,7 +410,7 @@ it('distinguishes an objection to a reading from one to a report supporting it',
   const file=structuredClone(original);
   const claim=file.assertions.find(a=>a.id===assertion)!;
   const show=()=>{
-    const record=resolveEvidence({unit,assertion,predicate:'event.year'},unitLookup([{...folder,units:[file]}]));
+    const record=resolveEvidence({unit,assertion,predicate:'EVENT_DATE'},unitLookup([{...folder,units:[file]}]));
     const fact={id:'year',predicate:'EVENT_DATE',role:'year',value:4,evidence:[record.id] as const};
     const [line]=propertyDetails([fact],new Map([[record.id,record]]),new Set()).properties;
     expect(line).toContain(record.reportJudgments![0].verdict.quotes[0].raw);
@@ -429,7 +428,7 @@ it('distinguishes an objection to a reading from one to a report supporting it',
 it('includes disputed epithets without transferring a relationship status to a derived name',()=>{
   const record=peopleFixture(loadModel('.')).evidence[0].evidence;
   record.assertion.status='DISPUTED';
-  record.assertion.predicate='name.laqab';
+  record.assertion.predicate='LAQAB';
   const claims=new Map([[record.id,record]]);
   const fact={id:'title',predicate:'LAQAB',value:'لقب',evidence:[record.id] as const};
   expect(propertyDetails([fact],claims,new Set()).propertyStatus?.disputed).toBe(true);

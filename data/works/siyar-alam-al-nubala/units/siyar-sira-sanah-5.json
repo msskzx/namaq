@@ -728,7 +728,8 @@
     {
       "id": "a_banu_qurayzah_year",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -745,7 +746,8 @@
     {
       "id": "a_banu_qurayzah_kind",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -760,7 +762,8 @@
     {
       "id": "a_banu_qurayzah_year_2",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -774,12 +777,13 @@
       ],
       "status": "DISPUTED",
       "verification": "CHECKED",
-      "checkedRevision": "ec9be8d5e4d2a92aafa849ab3af16e7d023a92a77db344b4eca153ca770a76b4"
+      "checkedRevision": "6007d4201c7a256d0d10fe08392962f5d8b45d5ba09383fa09e3fafba8b12f74"
     },
     {
       "id": "a_khandaq_year",
       "subject": "m_khandaq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -802,7 +806,8 @@
     {
       "id": "a_khandaq_kind",
       "subject": "m_khandaq",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -817,7 +822,8 @@
     {
       "id": "a_khandaq_force_muslims",
       "subject": "m_khandaq",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 3000,
         "spans": [
@@ -832,7 +838,8 @@
     {
       "id": "a_khandaq_force_others",
       "subject": "m_khandaq",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 10000,
         "spans": [
@@ -847,7 +854,8 @@
     {
       "id": "a_khandaq_year_2",
       "subject": "m_khandaq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -861,7 +869,7 @@
       ],
       "status": "DISPUTED",
       "verification": "CHECKED",
-      "checkedRevision": "fe7374fdb80c7d688993cbd3a4bffc1511c873799dc0325ef292dee14413bdb5"
+      "checkedRevision": "633c1a005c0dbc4e9d93cc3ddae1c5fc489d2729bed9eea0122ed8514d55bf4c"
     },
     {
       "id": "at_a1",

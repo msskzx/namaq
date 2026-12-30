@@ -249,7 +249,8 @@
     {
       "id": "a_ta_name",
       "subject": "m_ta",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ta_name"
@@ -263,7 +264,7 @@
     {
       "id": "a_ta_sex",
       "subject": "m_ta",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -302,7 +303,7 @@
     {
       "id": "a_ta_v_batsh",
       "subject": "m_ta_b",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ta_batsh"

@@ -57,7 +57,7 @@ export async function inventory() {
   const identified = units.flatMap(u => u.identifications.filter(i => i.status !== 'REJECTED' && i.basis.length));
   const mentions = new Set(identified.map(i => i.agent));
   const events = new Set(identified.map(i => i.event));
-  const holdings = new Set(assertions.flatMap(a => a.predicate === 'title' && a.status !== 'REJECTED' && a.restsOn.length && 'classified' in a.value ? [a.value.classified] : []));
+  const holdings = new Set(assertions.flatMap(a => a.predicate === 'LAQAB' && a.status !== 'REJECTED' && a.restsOn.length && 'classified' in a.value ? [a.value.classified] : []));
   const missingAttestations = [
     ...Array.from(people.keys()).filter(id => !mentions.has(id)).map(id => 'PERSON/'+id),
     ...Array.from(titles.keys()).filter(id => !holdings.has(id)).map(id => 'TITLE/'+id),
@@ -117,14 +117,14 @@ export async function inventory() {
     ['Model reports with an isnad span', units.flatMap(u=>u.reports).filter(r=>r.isnadSpan).length,'NARRATED_FROM'],
     ['Catalog reports with isnad text', data.events.flatMap(e=>e.reports??[]).filter(r=>r.isnad).length,'NARRATED_FROM'],
     ['People linked to events',data.events.flatMap(e=>e.people).length,'INVOLVED_IN'],
-    ['Battles with place references',data.battles.filter(b=>b.place||facts.get(b.slug)?.has('place')).length,'event.place'],
-    ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SPOKEN_BY'],
+    ['Battles with place references',data.battles.filter(b=>b.place||facts.get(b.slug)?.has('place')).length,'HAPPENED_AT'],
+    ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SAID'],
     ['Utterance subjects',data.utterances.filter(u=>u.subject).length,'ABOUT_PERSON'],
     ['Utterance events',data.utterances.filter(u=>u.event).length,'SAID_DURING'],
     ['Utterance battles',data.utterances.filter(u=>u.battle).length,'SAID_DURING'],
     ['Recited ranges',ranges.filter(r=>r.kind==='RECITED').length,'RECITED_IN'],
     ['Revelation ranges with a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && r.about).length,'REVEALED_ABOUT'],
-    ['Revelation ranges without a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && !r.about).length,'REVEALED_ABOUT_EVENT'],
+    ['Revelation ranges without a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && !r.about).length,'REVEALED_ABOUT'],
     ['Cited orderings',data.orderings?.length??0,'BEFORE'],
   ];
   const summary = {units:units.length,assertions:assertions.length,links};

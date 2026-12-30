@@ -1,33 +1,30 @@
 import { arabicLetter } from '../../src/lib/glossary/schema';
 import type { Fact } from '../../src/lib/knowledge/types';
-import { graphFact } from '../../shared/graphGlossary';
 import { execFileSync } from 'node:child_process';
 import { readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { classifications,vocabulary,type Group } from './extraction/vocabulary';
-import { controlledValues,valueKey,type Vocabulary } from '../glossary/values';
-import { loadGlossary,typeOwners,type TypeDefinitions } from '../../src/lib/glossary/registry';
+import { classifications,vocabulary,typeOwners,type Group } from './extraction/vocabulary';
+import { valueKey,type Vocabulary } from '../glossary/values';
+import { loadGlossary,sourceValues } from '../../src/lib/glossary/registry';
 import { canonical,digest,openPackage,type Graph } from './assembly/package';
 import { fingerprints,generateGlossary } from '../glossary/generate';
 import { jsonWriter } from './writers/json';
 
-const path='data/glossary/graph.json';
 const pages='.cache/graph/research/pages';
-type ReviewDefinitions=TypeDefinitions & {source:Record<string,ReturnType<typeof graphFact>>};
-const definitions=():ReviewDefinitions=>JSON.parse(readFileSync(path,'utf8'));
+type Definitions=ReturnType<typeof loadGlossary>;
 
-export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary(),graph=definitions()){
+export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary()){
   const properties=entries.filter(d=>d.kind==='property').filter(d=>Object.hasOwn(values,d.id));
   const endpoints=new Set(properties.flatMap(d=>d.from));
   const {meaning,revisions}=fingerprints([...properties,...entries.filter(d=>endpoints.has(d.id))]);
-  const pending=groups.flatMap(({predicate,value})=>{
-    if(predicate!=='event.type'&&predicate!=='place.type')return [];
-    const {types,graphOnly=[]}=graph.kinds[typeOwners[predicate]];
-    return graphOnly.filter(term=>valueKey(predicate,term)===valueKey(predicate,value))
-      .map(term=>({predicate,term,label:types[term]}));
+  const pending=groups.flatMap(({predicate,role,value})=>{
+    if(predicate!=='TYPE'||!Object.hasOwn(typeOwners,role))return [];
+    const kind=entries.find(d=>d.id===typeOwners[role as keyof typeof typeOwners]);
+    if(kind?.kind!=='entity')throw Error('Missing type owner '+role);
+    return (kind.graphOnly??[]).filter(term=>valueKey(role,term)===valueKey(role,value))
+      .map(term=>({predicate,role,term,label:kind.types[term]}));
   });
-  const projections=Object.fromEntries(groups.map(({predicate})=>[predicate,graph.source[predicate]]));
-  return {revision:digest(canonical({values,groups,meaning,revisions,pending,projections})),groups,pending};
+  return {revision:digest(canonical({values,groups,meaning,revisions,pending})),groups,pending};
 }
 
 export function vocabularyReview(graph:Graph){
@@ -36,25 +33,22 @@ export function vocabularyReview(graph:Graph){
 }
 
 const approval=z.object({revision:z.string(),approve:z.array(z.object({
-  predicate:z.enum(['event.type','place.type']),value:z.string(),label:z.string().trim().regex(arabicLetter).optional()
+  predicate:z.literal('TYPE'),role:z.enum(['action','place']),value:z.string(),label:z.string().trim().regex(arabicLetter).optional()
 }).strict()).min(1)}).strict();
 
-export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:ReviewDefinitions){
-  return approvedDefinitions(values,groups,approval.parse(input),definitions);
-}
-
-function approvedDefinitions(values:Vocabulary,groups:Group[],{approve,revision}:z.infer<typeof approval>,definitions:ReviewDefinitions){
-  if(reviewQueue(groups,values,loadGlossary(),definitions).revision!==revision)throw Error('stale vocabulary review');
-  const next=structuredClone(values);
-  const updated=structuredClone(definitions);
-  for(const {predicate,value:proposed,label} of approve){
-    const kind=updated.kinds[typeOwners[predicate]];
-    const key=valueKey(predicate,proposed);
-    const matches=Object.keys(kind.types).filter(term=>valueKey(predicate,term)===key);
+export function approveValues(values:Vocabulary,groups:Group[],input:unknown,entries:Definitions){
+  const {approve,revision}=approval.parse(input);
+  if(reviewQueue(groups,values,entries).revision!==revision)throw Error('stale vocabulary review');
+  const updated=structuredClone(entries);
+  for(const {predicate,role,value:proposed,label} of approve){
+    const kind=updated.find(d=>d.id===typeOwners[role]);
+    if(kind?.kind!=='entity')throw Error('Missing type owner '+role);
+    const key=valueKey(role,proposed);
+    const matches=Object.keys(kind.types).filter(term=>valueKey(role,term)===key);
     if(matches.length>1)throw Error('Ambiguous type '+proposed);
     const value=matches[0]??proposed;
-    if(!groups.some(g=>g.predicate===predicate&&g.value===proposed)||next[predicate].includes(value))
-      throw Error('unexpected approval '+predicate+' '+value);
+    if(!groups.some(g=>g.predicate===predicate&&g.role===role&&g.value===proposed)||
+      (matches.length&&!kind.graphOnly?.includes(value)))throw Error('unexpected approval '+role+' '+value);
     const existing=Object.hasOwn(kind.types,value)?kind.types[value]:undefined;
     if(existing&&label&&existing!==label)throw Error('Conflicting Arabic label '+value);
     const wording=existing??label;
@@ -62,10 +56,8 @@ function approvedDefinitions(values:Vocabulary,groups:Group[],{approve,revision}
     if(value==='__proto__')throw Error('Invalid type '+value);
     kind.types[value]=wording;
     if(kind.graphOnly)kind.graphOnly=kind.graphOnly.filter(term=>term!==value);
-    next[predicate].push(value);
-    next[predicate].sort();
   }
-  controlledValues(loadGlossary(),next);
+  sourceValues(updated);
   return updated;
 }
 
@@ -75,7 +67,7 @@ export function checkReplay(before:Graph,after:Graph,approved:Group[]){
     if(evidence.get(row.evidence.id)!==row.hash)throw Error('Changed or missing evidence '+row.evidence.id);
   }
   const witnesses=new Map(after.witnesses?.map(row=>[row.id,row]));
-  const placeApproval=approved.some(group=>group.predicate==='place.type');
+  const placeApproval=approved.some(group=>group.role==='place');
   for(const {id,hash,payload} of before.witnesses??[]){
     const next=witnesses.get(id);
     if(next?.hash===hash)continue;
@@ -106,12 +98,11 @@ export function checkReplay(before:Graph,after:Graph,approved:Group[]){
       throw Error('Lost entity or attestation '+entity.id);
     checkFacts(entity.facts,node.facts);
   }
-  for(const {predicate,value,uses} of approved){
-    const projected=graphFact(predicate);
+  for(const {predicate,role,value,uses} of approved){
     const key=valueKey(predicate,value);
     for(const {entity,ref} of uses){
       const found=nodes.get(entity)?.facts.some(f=>
-        f.predicate===projected.predicate&&f.role===projected.role&&
+        f.predicate===predicate&&f.role===role&&
         valueKey(predicate,String(f.value))===key&&f.evidence.includes(ref));
       if(!found)throw Error('Missing approved reading '+entity+' '+value+' '+ref);
     }
@@ -141,15 +132,18 @@ export function applyVocabulary(file:string,base:string,revision:string) {
   const {groups}=classifications(graph,values);
   const input=approval.parse(JSON.parse(readFileSync(file,'utf8')));
   if(input.revision!==revision)throw Error('stale vocabulary review');
-  const next=approvedDefinitions(values,groups,input,definitions());
-  const approved=groups.filter(g=>input.approve.some(a=>a.predicate===g.predicate&&a.value===g.value));
-  const sections=Object.entries(next).map(([section,entries])=>{
-    const rows=Object.entries(entries).map(([key,value])=>'    '+JSON.stringify(key)+': '+JSON.stringify(value));
-    return '  '+JSON.stringify(section)+': {\n'+rows.join(',\n')+'\n  }';
+  const next=approveValues(values,groups,input,loadGlossary());
+  const approved=groups.filter(g=>input.approve.some(a=>a.predicate===g.predicate&&a.role===g.role&&a.value===g.value));
+  const path='data/glossary/history/entities.json';
+  const entities=next.filter(d=>d.kind==='entity'&&d.domain==='history');
+  const rows=JSON.parse(readFileSync(path,'utf8')).map((record:{id:string})=>{
+    const entry=entities.find(d=>d.id===record.id);
+    if(entry?.kind!=='entity')throw Error('Missing type owner '+record.id);
+    return {...record,types:entry.types,graphOnly:entry.graphOnly};
   });
   withRollback([path,'shared/graphGlossary.ts','src/lib/glossary/generated.ts',pages+'/current'],()=>{
     const tmp=path+'.'+process.pid;
-    writeFileSync(tmp,'{\n'+sections.join(',\n')+'\n}\n',{flag:'wx'});
+    writeFileSync(tmp,JSON.stringify(rows,null,2)+'\n',{flag:'wx'});
     renameSync(tmp,path);
     generateGlossary();
     execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx','scripts/graph/cli.ts','build'],{stdio:'inherit'});

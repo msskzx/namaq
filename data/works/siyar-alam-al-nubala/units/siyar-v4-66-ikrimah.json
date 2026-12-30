@@ -495,7 +495,8 @@
     {
       "id": "a_ik_name",
       "subject": "m_ik",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ik1",
@@ -510,7 +511,7 @@
     {
       "id": "a_ik_sex",
       "subject": "m_ik",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -537,7 +538,7 @@
     {
       "id": "a_ik_kunya",
       "subject": "m_ik",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ik_kunya"
@@ -551,7 +552,7 @@
     {
       "id": "a_ik_v_islam",
       "subject": "m_ik_i",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ik_islam_v"
@@ -565,7 +566,7 @@
     {
       "id": "a_ik_v_shafii",
       "subject": "m_ik_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ik_shafii"
@@ -591,7 +592,7 @@
     {
       "id": "a_ik_dp_yarmuk",
       "subject": "m_ik_s",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ik_yarmuk"
@@ -619,7 +620,7 @@
     {
       "id": "a_ik_dp_ajnadayn",
       "subject": "m_ik_u",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ik_ajnadayn"

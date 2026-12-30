@@ -1,0 +1,40 @@
+[
+  {
+    "id": "MAKKI_MADANI",
+    "kind": "property",
+    "domain": "quran",
+    "label": "المكي والمدني",
+    "definition": "المكي والمدني",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 95,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "SURAH",
+      "AYAH"
+    ]
+  },
+  {
+    "id": "REVELATION_DATE",
+    "kind": "property",
+    "domain": "quran",
+    "label": "تاريخ النزول",
+    "definition": "تاريخ النزول",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 96,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "SURAH",
+      "AYAH"
+    ]
+  }
+]

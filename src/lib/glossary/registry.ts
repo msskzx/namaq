@@ -28,29 +28,38 @@ export function registry(input: unknown[]): Definition[] {
       aliases.add(key);
     }
     if (entry.kind === 'entity') {
-      const seen = new Set([entry.id]);
-      let parent = entry.parent;
-      while (parent) {
-        if (seen.has(parent)) throw new Error('parent cycle '+parent);
-        seen.add(parent);
-        parent = endpoint(parent).parent;
+      for (const term of entry.graphOnly ?? []) {
+        if (!Object.hasOwn(entry.types,term)) throw Error('Unknown graph-only type for '+entry.id+' '+term);
       }
     } else if (entry.kind === 'vocabulary') {
       const target = ids.get(entry.predicate);
-      if (!target || !('order' in target) || (target.kind === 'property' && target.projectsTo)) throw new Error('unknown predicate '+entry.predicate);
+      if (!target || !('order' in target) || target.shape === 'graph') throw new Error('unknown predicate '+entry.predicate);
+      if (entry.owner && !target.from.includes(entry.owner)) throw Error('invalid reading owner '+entry.id);
+      if (entry.role && (target.kind !== 'property' || !sourceRoles(target,entry.owner)?.includes(entry.role)))
+        throw Error('invalid role '+entry.id);
       if (!entry.context && !entries.some(d => d.kind === 'vocabulary' && d.predicate === entry.predicate && d.context))
         throw new Error('missing reading context '+entry.id);
     } else {
       if (entry.kind === 'property' && entry.unitFrom?.some(id => !entry.from.includes(id)))
         throw new Error('invalid unit endpoint '+entry.id);
-      if (entry.kind === 'property' && entry.projectsTo) {
-        const target = ids.get(entry.projectsTo);
-        if (entry.id !== 'title' || entry.projectsTo !== 'name.laqab' || target?.kind !== 'property' || target.projectsTo || !entry.from.every(id => target.from.includes(id)))
-          throw new Error('invalid projection '+entry.id);
+      const checkEndpoints = (source: string[], graph?: string[]) => {
+        if (graph && source.some(id=>!graph.includes(id))) throw Error('invalid graph endpoint '+entry.id);
+        for (const id of graph ?? source) {
+          if (id === 'RELATION' && entry.kind === 'property' && (entry.shape==='graph' || !source.includes(id))) continue;
+          endpoint(id);
+        }
+      };
+      checkEndpoints(entry.from,entry.graphFrom);
+      if (entry.kind === 'property') {
+        if (entry.roleOwners && (entry.roles || Object.values(entry.roleOwners).some(owner=>!(entry.graphFrom??entry.from).includes(owner))))
+          throw Error('invalid role owner '+entry.id);
+        continue;
       }
-      entry.from.forEach(endpoint);
-      if (entry.kind !== 'relation') continue;
-      entry.to.forEach(endpoint);
+      for (const id of entry.edgeFacts??[]) {
+        const fact=ids.get(id);
+        if (fact?.kind!=='property' || !(fact.graphFrom??fact.from).includes('RELATION')) throw Error('invalid edge fact '+id+' on '+entry.id);
+      }
+      checkEndpoints(entry.to,entry.graphTo);
       if (entry.inverse) {
         const other = ids.get(entry.inverse);
         const same = (a: string[], b: string[]) => a.toSorted().join() === b.toSorted().join();
@@ -62,35 +71,24 @@ export function registry(input: unknown[]): Definition[] {
   return entries;
 }
 
-export const typeOwners = { TYPE: 'PERSON', 'event.type': 'EVENT', 'place.type': 'PLACE' } as const;
-export type TypeDefinitions = { kinds: Record<typeof typeOwners[keyof typeof typeOwners], {
-  types: Record<string, string>; graphOnly?: readonly string[];
-}> };
-
-export function sourceValues(entries: Definition[], values: Record<string, string[]>, readGraph: () => TypeDefinitions) {
-  const result = { ...values };
-  let graph: TypeDefinitions | undefined;
-  for (const [predicate, owner] of Object.entries(typeOwners)) {
-    if (!entries.some(row => row.id === predicate)) continue;
-    if (Object.hasOwn(values, predicate)) throw Error('Define ' + predicate + ' in graph.json only');
-    graph ??= readGraph();
-    const { types, graphOnly = [] } = graph.kinds[owner];
-    if (graphOnly.some(value => !Object.hasOwn(types, value))) throw Error('Unknown graph-only type for ' + owner);
-    const terms = Object.keys(types).filter(value => !graphOnly.includes(value));
-    result[predicate] = predicate === 'TYPE' ? terms : terms.sort();
+export function sourceValues(entries: Definition[],owner?:string) {
+  const values = Object.fromEntries(entries.flatMap(d=>d.kind==='property' && d.values ? [[d.id,d.values]] : []));
+  const type = entries.find(d=>d.id==='TYPE');
+  if (type?.kind==='property') {
+    if (type.values) throw Error('Define types on their entity');
+    const subjects = entries.filter(d=>d.kind==='entity').filter(d=>type.from.includes(d.id) && (!owner || d.id===owner));
+    values.TYPE = [...new Set(subjects.flatMap(d=>Object.keys(d.types??{}).filter(key=>!d.graphOnly?.includes(key))))].sort();
   }
-  return result;
+  return registryValues(entries,values);
 }
 
-const valuesFile = 'values.json';
-export const vocabularyPath = join('data/glossary',valuesFile);
 export function loadRegistry(root = 'data/glossary') {
   const records: unknown[] = [];
   const categories: Record<string,string> = {
     'entities.json':'entity', 'relations.json':'relation', 'properties.json':'property', 'vocabulary.json':'vocabulary',
   };
   for (const domain of readdirSync(root).sort()) {
-    if (domain === 'proposals' || domain === valuesFile || domain === 'graph.json') continue;
+    if (domain === 'proposals') continue;
     for (const file of readdirSync(join(root,domain)).sort()) {
       const path = join(root,domain,file);
       const rows = JSON.parse(readFileSync(path,'utf8'));
@@ -102,10 +100,7 @@ export function loadRegistry(root = 'data/glossary') {
     }
   }
   const entries = registry(records);
-  const terms = JSON.parse(readFileSync(join(root,valuesFile),'utf8'));
-  const graph = () => JSON.parse(readFileSync(join(root,'graph.json'),'utf8'));
-  const values = registryValues(entries, sourceValues(entries, terms, graph));
-  return {entries,values};
+  return {entries,values:sourceValues(entries)};
 }
 
 export function loadGlossary(root?:string) {
@@ -113,22 +108,33 @@ export function loadGlossary(root?:string) {
 }
 
 export function readingDefinitions(entries = loadGlossary()) {
-  return entries.filter(d => !(d.kind === 'property' && d.projectsTo) && !(d.kind === 'entity' && d.sourceOnly));
+  return entries.filter(d => !('shape' in d) || d.shape !== 'graph');
 }
 
 export function readingPredicate(d: Definition) {
-  if (d.kind === 'property' && d.projectsTo) return d.projectsTo;
   return d.kind === 'vocabulary' ? d.predicate : d.id;
 }
 
 export const byDefinitionId = (a: Definition,b: Definition) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
-export function readingChecklist(entries: Definition[], predicate: string) {
+export function sourceRoles(row: Extract<Definition,{kind:'property'}>,owner?:string) {
+  if (!row.roleOwners) return row.roles;
+  return Object.entries(row.roleOwners).filter(([,id])=>row.from.includes(id)&&(!owner||id===owner)).map(([role])=>role);
+}
+
+export function readingChecklist(entries: Definition[], predicate: string, owner?: string) {
   const definition = entries.find(d => d.id === predicate && 'order' in d);
-  if (!definition || ('shape' in definition && definition.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
+  if (!definition || ('shape' in definition && ['reserved','graph'].includes(definition.shape))) throw new Error('unavailable predicate '+predicate);
   const target = {...definition};
-  if (target.kind === 'property') delete target.unitFrom;
-  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate).sort(byDefinitionId);
-  return { target, include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
+  if (target.kind === 'property') {
+    delete target.unitFrom;
+    target.roles=sourceRoles(target,owner);
+    delete target.roleOwners;
+  } else if (target.kind === 'relation' && target.edgeFacts) {
+    target.qualifiers=[...target.qualifiers,...target.edgeFacts];
+    delete target.edgeFacts;
+  }
+  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate && (!owner || !d.owner || d.owner===owner)).sort(byDefinitionId);
+  return { target, cues:prompts.map(({role,owner,include,exclude,context})=>({role,owner,include,exclude,context})), include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
     contexts: prompts.flatMap(d => d.context ?? []) };
 }

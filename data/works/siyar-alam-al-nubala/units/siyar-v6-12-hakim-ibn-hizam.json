@@ -954,7 +954,8 @@
     {
       "id": "a_hk_name",
       "subject": "m_hk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hk_head",
@@ -969,7 +970,7 @@
     {
       "id": "a_hk_sex",
       "subject": "m_hk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -996,7 +997,7 @@
     {
       "id": "a_hk_kunya",
       "subject": "m_hk",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hk_kunya"
@@ -1010,7 +1011,7 @@
     {
       "id": "a_hk_v_islam",
       "subject": "m_hk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hk_islam"
@@ -1048,7 +1049,7 @@
     {
       "id": "a_hk_v_ashraf",
       "subject": "m_hk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hk_ashraf"
@@ -1065,7 +1066,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_hk_zubayr",
-        "word": { "span": "sp_hk_zubayr", "exact": "ابْنَ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_hk_zubayr",
+          "exact": "ابْنَ عَمِّهِ",
+          "of": "object",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_hk_zubayr"
@@ -1171,7 +1177,7 @@
     {
       "id": "a_hk_age",
       "subject": "m_hk",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 120,
         "spans": [
@@ -1186,7 +1192,7 @@
     {
       "id": "a_hk_age_mandah",
       "subject": "m_hk",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 120,
         "spans": [
@@ -1201,7 +1207,7 @@
     {
       "id": "a_hk_looks",
       "subject": "m_hk",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_hk_looks"
@@ -1215,7 +1221,7 @@
     {
       "id": "a_hk_v_salaf",
       "subject": "m_hk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hk_salaf"
@@ -1229,7 +1235,7 @@
     {
       "id": "a_hk_v_diwan",
       "subject": "m_hk_d",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hk_diwan"
@@ -1243,7 +1249,7 @@
     {
       "id": "a_hk_v_nasab",
       "subject": "m_hk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hk_nasab"
@@ -1257,7 +1263,8 @@
     {
       "id": "a_hk_d54",
       "subject": "m_hk",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 54,
         "spans": [

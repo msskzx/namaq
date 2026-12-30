@@ -52,9 +52,9 @@ it('keeps disputed parallel sources and ignores incidental names without asserti
 it('does not derive a father from a nisba or a tie from a narrator', () => {
   const {folder,file} = lookup(unit)!;
   const data = structuredClone(file);
-  data.assertions = data.assertions.filter(a=>a.predicate==='name.full');
+  data.assertions = data.assertions.filter(a=>a.predicate==='NAME');
   const fixture = [{...folder,units:[data]}];
-  const claim = resolveEvidence({unit,assertion:'a_ku_name',predicate:'name.full'},unitLookup(fixture));
+  const claim = resolveEvidence({unit,assertion:'a_ku_name',predicate: 'NAME'},unitLookup(fixture));
   const graph = projectPeople(fixture,{...policy,publications:[{...policy.publications[0],record:claim.id,revision:revision(claim)}]});
   expect(graph.entities).toHaveLength(1);
   expect(graph.entities[0].facts[0].value).toContain('الهَاشِمِيَّة');

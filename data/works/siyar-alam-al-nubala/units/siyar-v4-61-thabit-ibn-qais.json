@@ -1144,7 +1144,8 @@
     {
       "id": "a_th_name",
       "subject": "m_th",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_th1",
@@ -1160,7 +1161,7 @@
     {
       "id": "a_th_sex",
       "subject": "m_th",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1187,7 +1188,7 @@
     {
       "id": "a_th_kunya",
       "subject": "m_th",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_th_kunya"
@@ -1201,7 +1202,7 @@
     {
       "id": "a_th_kunya2",
       "subject": "m_th_k2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_th_kunya2"
@@ -1215,7 +1216,7 @@
     {
       "id": "a_th_laqab",
       "subject": "m_th",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_th_khatib"
@@ -1229,7 +1230,7 @@
     {
       "id": "a_th_v_nujaba",
       "subject": "m_th",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_th_nujaba"
@@ -1291,7 +1292,7 @@
     {
       "id": "a_th_hind_sex",
       "subject": "m_th_hind",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -1426,7 +1427,7 @@
     {
       "id": "a_th_v_jahir",
       "subject": "m_th",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_th_jahir"
@@ -1440,7 +1441,7 @@
     {
       "id": "a_th_v_jannah",
       "subject": "m_th_jn",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_th_jannah"
@@ -1454,7 +1455,7 @@
     {
       "id": "a_th_v_nima",
       "subject": "m_th_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_th_nima"
@@ -1468,7 +1469,7 @@
     {
       "id": "a_th_death_place",
       "subject": "m_th_y",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_th_yam_place"
@@ -1482,7 +1483,7 @@
     {
       "id": "a_th_office",
       "subject": "m_th_h",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

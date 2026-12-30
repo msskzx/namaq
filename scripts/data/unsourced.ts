@@ -36,7 +36,7 @@ function catalogValues(catalog: Catalog, kind: 'battles' | 'events' | 'utterance
 export async function unsourcedValues(): Promise<Unsourced> {
   const catalog = await loadCatalog();
   const units = loadModel('.').flatMap(folder => folder.units);
-  const placed = new Set(units.flatMap(unit => unit.assertions.filter(assertion => assertion.predicate === 'event.place').flatMap(assertion =>
+  const placed = new Set(units.flatMap(unit => unit.assertions.filter(assertion => assertion.predicate === 'HAPPENED_AT').flatMap(assertion =>
     unit.identifications.filter(identification => identification.mention === assertion.subject).map(identification => identification.event))));
   const families: Unsourced = {
     'catalog battle values': catalogValues(catalog, 'battles'),

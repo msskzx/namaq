@@ -250,7 +250,8 @@
     {
       "id": "a_bd_name",
       "subject": "m_bd",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_bd_name1",
@@ -265,7 +266,7 @@
     {
       "id": "a_bd_sex",
       "subject": "m_bd",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -280,7 +281,7 @@
     {
       "id": "a_bd_kunya",
       "subject": "m_bd_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bd_kunya"

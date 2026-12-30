@@ -1,3 +1,4 @@
+import { isEventReading } from '../../../src/lib/knowledge/domains/history';
 import { expect,it } from 'vitest';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
@@ -27,7 +28,7 @@ it('rejects source-only qualifiers and unsupported statuses even with recomputed
   const graph = peopleFixture(loadModel('.'));
   verify(graph);
   const [edge] = graph.relations;
-  edge.qualifiers.push({id:'old-name',predicate:'name.full',value:'x',evidence:edge.evidence});
+  edge.qualifiers.push({id:'old-name',predicate: 'NAME', role: 'full',value:'x',evidence:edge.evidence});
   expect(()=>verify(graph)).toThrow(/Invalid graph qualifier/);
   edge.qualifiers.pop();
   const [record] = graph.evidence;
@@ -61,10 +62,10 @@ it('selects reviewed claims ahead of projection and reconstructs the same snapsh
 
 it('projects every event assertion with its own evidence and keeps judgments separate',()=>{
   const folders=loadModel('.');
-  const files=folders.flatMap(f=>f.units).filter(f=>f.assertions.some(a=>a.predicate.startsWith('event.')));
+  const files=folders.flatMap(f=>f.units).filter(f=>f.assertions.some(a=>isEventReading(a)));
   const {graph,excluded}=corpus(folders,files);
-  const events=files.flatMap(f=>f.assertions.filter(a=>a.predicate.startsWith('event.')).map(a=>[f.unit.id,a.id]));
-  const records=graph.evidence.filter(r=>r.evidence.assertion.predicate.startsWith('event.'));
+  const events=files.flatMap(f=>f.assertions.filter(a=>isEventReading(a)).map(a=>[f.unit.id,a.id]));
+  const records=graph.evidence.filter(r=>isEventReading(r.evidence.assertion));
   expect(events.length).toBeGreaterThan(0);
   expect([...records.map(r=>[r.evidence.unit.id,r.evidence.assertion.id]),...excluded
     .filter(r=>events.some(([unit,id])=>unit===r.unit&&id===r.assertion)).map(r=>[r.unit,r.assertion])].sort()).toEqual(events.sort());
@@ -76,11 +77,11 @@ it('projects every event assertion with its own evidence and keeps judgments sep
       expect(judgment.verdict.statement.id).toBe(judgment.judgment);
       expect(judgment.affected.map(s=>s.statement.id)).toEqual(judgment.matched);
     }
-    if(e.assertion.predicate==='event.place')expect(e.object?.identification?.place).toBeTruthy();
+    if(e.assertion.predicate==='HAPPENED_AT')expect(e.object?.identification?.place).toBeTruthy();
   }
   verify(graph);
   const heading=records.find(({evidence:{assertion:{value}}})=>'yearFrom' in value && value.yearFrom)!;
-  const count=records.find(({evidence:{assertion:{predicate,value}}})=>predicate.startsWith('event.killed.') && 'parsed' in value && value.spans.length>1)!;
+  const count=records.find(({evidence:{assertion:{predicate,value}}})=>predicate==='KILLED_COUNT' && 'parsed' in value && value.spans.length>1)!;
   for(const record of [heading,count]){
     const {value}=record.evidence.assertion;
     if(!('parsed' in value))throw Error('expected parsed evidence');

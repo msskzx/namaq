@@ -35,12 +35,12 @@ it('keeps mentions linkable but requires a selected biography subject for a prof
     for(const a of p.accounts){
       const e=reader.source(a.ref).evidence!;
       expect(e.subject.key).toBe(p.id);
-      expect(e.assertion.predicate).toBe('name.full');
+      expect(e.assertion.predicate).toBe('NAME');
       expect(a.passages.map(q=>q.selector.id)).toEqual('spans' in e.assertion.value?e.assertion.value.spans:[]);
       expect(a.quotes.every(q=>q.layer==='MAIN')).toBe(true);
     }
   }
-  const names=new Set(research.evidence.filter(({evidence:e})=>e.assertion.predicate==='name.full'&&e.subject.mention.role==='SUBJECT').map(r=>r.evidence.id));
+  const names=new Set(research.evidence.filter(({evidence:e})=>e.assertion.predicate==='NAME'&&e.subject.mention.role==='SUBJECT').map(r=>r.evidence.id));
   const withdrawn=historyPublication(research,stories,{target:'preview',publications:publications.filter(p=>!names.has(p.record))});
   expect(withdrawn.reader.directory).toEqual([]);
   expect([...withdrawn.reader.people.values()].some(p=>p.facts.some(f=>f.predicate==='NAME'&&f.role==='full')&&p.facts.some(f=>f.predicate==='SEX'))).toBe(true);
@@ -104,7 +104,7 @@ it('keeps every tie to a place, and withdraws one whose statement loses its deci
 
 it('withdraws a virtue when its selected Sahih wording loses publication',()=>{
   const decisions=JSON.parse(readFileSync('data/graph/decisions/virtueSahih.json','utf8')).sayings;
-  const {evidence}=research.evidence.find(({evidence:e})=>e.assertion.predicate==='virtue'&&decisions[e.unit.id+'#'+e.assertion.id])!;
+  const {evidence}=research.evidence.find(({evidence:e})=>e.assertion.predicate==='VIRTUE'&&decisions[e.unit.id+'#'+e.assertion.id])!;
   const {book,n}=decisions[evidence.unit.id+'#'+evidence.assertion.id];
   const payload=sahih(book,n);
   const id=keyOf('canonical',payload.id);

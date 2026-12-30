@@ -1,4 +1,3 @@
-import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { CatalogTurn } from '../../../src/lib/catalog/types';
@@ -100,7 +99,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
           if(w&&p&&'predicate' in p&&'report' in p&&p.report===source.report&&
             p.event===source.event&&p.route===reading.route&&p.sourceHash===reading.sourceHash&&
             digest(canonical(p))===w.hash){
-            const link=projectRelation({kind:p.predicate,from:p.from,to:p.to});
+            const link={kind:p.predicate,from:p.from,to:p.to};
             if(link.kind!==kind||link.from!==from||link.to!==to)continue;
             additional.push(p);
             return edge;

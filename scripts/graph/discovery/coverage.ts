@@ -1,4 +1,4 @@
-import { readingDefinitions,loadGlossary,readingPredicate } from '../../../src/lib/glossary/registry';
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowledge/evidence';
@@ -25,14 +25,26 @@ export function coverage(work:Work[],runs:Run[]) {
 
 const outcome = z.enum(['found','absent','unsupported','failed','ambiguous']);
 const text = z.string().min(1);
+const nonblank = z.string().trim().min(1);
+const review = z.strictObject({
+  readers:z.array(nonblank).length(2),
+  verifier:nonblank,
+  issue:z.strictObject({page:text,quote:text,question:nonblank}).optional(),
+}).refine(r=>new Set([...r.readers,r.verifier]).size===3,'Three distinct runs required');
 const ledger = z.strictObject({
   intervals:z.array(z.strictObject({work:text.optional(),key:text,hash:text,from:z.number().int(),to:z.number().int(),outcome})),
   runs:z.array(z.strictObject({unit:text,predicate:text,source:text,witness:text,dependencies:text,definition:text,
-    extractor:text,range:z.literal('whole-unit'),id:text,outcome,evidence:z.array(text),complete:z.boolean()})),
+    extractor:text,range:z.literal('whole-unit'),id:text,outcome,evidence:z.array(text),complete:z.boolean(),review})),
 });
 export function readingLog(input:unknown) {
   const log = ledger.parse(input);
-  for (const {id,outcome:_outcome,evidence:_evidence,complete:_complete,...work} of log.runs) if (id!==hash(work)) throw new Error('invalid work ID');
+  for (const {id,outcome,evidence,complete,review,...work} of log.runs) {
+    if (id!==hash(work)) throw new Error('invalid work ID');
+    if (outcome==='ambiguous') {
+      if (!review.issue || !review.issue.quote.trim() || complete || evidence.length || log.intervals.some(i=>i.work===id))
+        throw Error('An ambiguous reading needs an open question and no completed work');
+    } else if (review.issue) throw Error('Resolve the question before completing the reading');
+  }
   if (new Set(log.runs.map(r=>r.id)).size!==log.runs.length) throw new Error('duplicate work ID');
   return log;
 }
@@ -47,21 +59,26 @@ export function loadLedger(path?:string) {
 export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,pages:ReturnType<typeof inventory>['pages'],folders=loadModel('.')) {
   if (!log.runs.length) return [];
   const current = new Set(work.map(w=>w.id));
-  const projected = new Map(loadGlossary().map(d=>[d.id,readingPredicate(d)]));
   const lookup = unitLookup(folders);
   const source = new Map(pages.map(p=>[p.key,p]));
   return log.runs.map(run=>{
-    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return {...run,complete:false};
-    const incomplete = {...run,complete:false};
+    const incomplete = {...run,complete:false,outcome:'failed' as const};
+    if (!current.has(run.id)) return incomplete;
     const context = lookup(run.unit);
     if (!context) return incomplete;
     const {file,folder} = context;
     const keys = new Set(readingPages(folder,file));
+    if (run.review.issue) {
+      const {page,quote} = run.review.issue;
+      return keys.has(page) && source.has(page) && readFileSync(page,'utf8').includes(quote) ? run : incomplete;
+    }
+    if (!run.complete || !['found','absent'].includes(run.outcome)) return incomplete;
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
     if (intervals.some(i=>!keys.has(i.key)||source.get(i.key)?.hash!==i.hash)) return incomplete;
     if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
-    const claims = file.assertions.filter(a=>projected.get(a.predicate)===run.predicate && a.status!=='REJECTED');
+    if (intervals.some(i=>i.outcome==='found') !== (run.outcome==='found')) return incomplete;
+    const claims = file.assertions.filter(a=>a.predicate===run.predicate && a.status!=='REJECTED');
     if (run.outcome==='absent') return claims.length ? incomplete : run;
     const ids = new Set(run.evidence);
     if (!claims.length || ids.size!==claims.length || ids.size!==run.evidence.length) return incomplete;

@@ -623,7 +623,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -638,7 +639,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -665,7 +666,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -679,7 +680,7 @@
     {
       "id": "a_10",
       "subject": "m_s8",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -718,7 +719,7 @@
     {
       "id": "a_21",
       "subject": "m_s20",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "aa"
@@ -744,7 +745,7 @@
     {
       "id": "a_28",
       "subject": "m_s27",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "tq"
@@ -758,7 +759,7 @@
     {
       "id": "a_33",
       "subject": "m_s32",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 93,
         "spans": [
@@ -773,7 +774,8 @@
     {
       "id": "a_38",
       "subject": "m_s37",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "vq"
@@ -787,7 +789,7 @@
     {
       "id": "a_43",
       "subject": "m_s42",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "bq"

@@ -28,14 +28,14 @@ export interface KnownSlugs {
 }
 
 const FACT_OF: Record<string, string> = {
-  hijriYear: 'year',
-  engagement: 'kind',
+  hijriYear: 'EVENT_DATE:year',
+  engagement: 'TYPE:expedition',
 };
 
 /** A fact the model states stands there alone, and each summary of a rival names readings the model holds. */
 function checkStated(item: Catalog['battles'][number] | Catalog['events'][number], at: string, facts: EventFacts, issues: CatalogIssue[]) {
   const held = facts.get(item.slug);
-  const own = [...Object.keys(item.fields ?? {}).map((field) => FACT_OF[field]), ...('place' in item && item.place ? ['place'] : [])];
+  const own = [...Object.keys(item.fields ?? {}).map((field) => FACT_OF[field]), ...('place' in item && item.place ? ['HAPPENED_AT'] : [])];
   own.filter((fact) => fact && held?.has(fact)).forEach((fact) => issues.push({ path: at, message: `the model already states its ${fact}` }));
   const rivals = new Set([...(held?.values() ?? [])].flatMap((fact) => fact.rivals.map((rival) => rival.ref)));
   (item.readings ?? []).flatMap((reading) => reading.of).filter((ref) => !rivals.has(ref)).forEach((ref) => issues.push({ path: at, message: `no rival reading ${ref} in the model` }));
@@ -135,7 +135,7 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
     catalog.events.forEach((event) => checkStated(event, `events/${event.slug}`, facts, issues));
   }
   const years = new Map([...(facts ?? [])].flatMap(([slug, held]) => {
-    const year = held.get('year');
+    const year = held.get('EVENT_DATE:year');
     return year ? [[slug, { value: Number(year.value), sources: year.sources }] as const] : [];
   }));
   issues.push(...orderingProblems(catalog, known.claimSources, years).errors);

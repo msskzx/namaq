@@ -245,7 +245,8 @@
     {
       "id": "a_al_name",
       "subject": "m_al",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_al1"
@@ -259,7 +260,7 @@
     {
       "id": "a_al_sex",
       "subject": "m_al",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -286,7 +287,7 @@
     {
       "id": "a_al_v_sadah",
       "subject": "m_al_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_al_sadah_v"
@@ -300,7 +301,7 @@
     {
       "id": "a_al_office",
       "subject": "m_al_o",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -315,7 +316,8 @@
     {
       "id": "a_al_death",
       "subject": "m_al_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 21,
         "spans": [

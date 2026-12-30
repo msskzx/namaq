@@ -510,7 +510,8 @@
     {
       "id": "a_mu_name",
       "subject": "m_mu",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mu1",
@@ -526,7 +527,7 @@
     {
       "id": "a_mu_sex",
       "subject": "m_mu",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -553,7 +554,7 @@
     {
       "id": "a_mu_sabiq",
       "subject": "m_mu_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -580,7 +581,7 @@
     {
       "id": "a_mu_v_first",
       "subject": "m_mu_f",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mu_first"
@@ -594,7 +595,7 @@
     {
       "id": "a_mu_v_khabbab",
       "subject": "m_mu_k",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mu_khabbab"
@@ -620,7 +621,7 @@
     {
       "id": "a_mu_v_awf",
       "subject": "m_mu_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mu_awf"
@@ -634,7 +635,7 @@
     {
       "id": "a_mu_v_fought",
       "subject": "m_mu_i",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mu_fought"

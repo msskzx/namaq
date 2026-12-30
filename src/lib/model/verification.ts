@@ -3,11 +3,8 @@ import { loadInferences } from './inference';
 import { closureOf, revisionOf, stable, unitLookup } from './review';
 import type { Assertion, WorkFolder } from './types';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
-type Mark = Assertion['verification'];
-type Entry = { revision: string; verification?: Mark };
+type Entry = Pick<Assertion, 'verification' | 'checkedRevision'> & { revision: string };
 type Snapshot = ReadonlyMap<string, Entry>;
 
 export function readingSnapshot(folders: WorkFolder[], root: string) {
@@ -49,44 +46,30 @@ export function readingSnapshot(folders: WorkFolder[], root: string) {
       return quote;
     });
     const reading = stable(JSON.parse(JSON.stringify({ model, quotes })));
-    entries.set(id, { revision: createHash('sha256').update(reading).digest('hex'), verification });
+    entries.set(id, { revision: createHash('sha256').update(reading).digest('hex'), verification, checkedRevision });
   }
   return entries;
 }
 
-export function checkReadings(previous: Snapshot, current: Snapshot, checked: ReadonlyMap<string, string>) {
-  const held = new Set<string>();
-  const errors = new Map<string, string>();
+export function verifyReadings(folders: WorkFolder[], root: string) {
+  const current = readingSnapshot(folders, root);
   for (const [id, entry] of current) {
-    const before = previous.get(id);
-    if (entry.verification === 'AS_PRINTED') held.add(id);
-    else if (entry.verification === 'CHECKED') {
-      if (checked.get(id) !== entry.revision) errors.set(id, 'Missing or expired check');
-    } else if (!before || before.verification !== undefined || before.revision !== entry.revision) {
-      errors.set(id, 'Verification required');
+    if (entry.verification === 'CHECKED' && entry.checkedRevision !== entry.revision) {
+      throw Error('Missing or expired check ' + id);
     }
   }
-  if (errors.size) throw Error([...errors].map(([id, reason]) => reason + ' ' + id).join('\n'));
-  return held;
+  return current;
 }
 
-export function verifyReadings(folders: WorkFolder[], root: string) {
-  const previous = new Map<string, Entry>();
-  const baseline = join(root, 'data/graph/decisions/unmarked-readings.json');
-  const rows: [string, string, string][] = JSON.parse(readFileSync(baseline, 'utf8'));
-  for (const [unit, assertion, revision] of rows) {
-    const id = keyOf('assertion', unit, assertion);
-    if (previous.has(id)) throw Error('Duplicate unmarked reading ' + id);
-    previous.set(id, { revision });
+export function checkReadings(previous: Snapshot, current: Snapshot, verified: ReadonlySet<string>, previouslyVerified: ReadonlySet<string> = new Set()) {
+  const errors: string[] = [];
+  for (const [id, entry] of current) {
+    if (entry.verification === 'AS_PRINTED') continue;
+    const before = previous.get(id);
+    if (before?.revision === entry.revision && before.verification === entry.verification &&
+      (entry.verification !== 'CHECKED' || !previouslyVerified.has(id))) continue;
+    if (entry.verification !== 'CHECKED') errors.push('Verification required ' + id);
+    else if (!verified.has(id)) errors.push('Missing verified extraction ' + id);
   }
-  const checked = new Map<string, string>();
-  for (const folder of folders) for (const file of folder.units) for (const row of file.assertions) {
-    if (row.checkedRevision) checked.set(keyOf('assertion', file.unit.id, row.id), row.checkedRevision);
-  }
-  const current = readingSnapshot(folders, root);
-  const held = checkReadings(previous, current, checked);
-  for (const id of previous.keys()) {
-    if (!current.has(id) || current.get(id)?.verification) throw Error('Remove retired unmarked reading ' + id);
-  }
-  return held;
+  if (errors.length) throw Error(errors.join('\n'));
 }

@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import revisions from '../../../data/graph/readings/guide-revisions.json';
 import { vocabulary } from './vocabulary';
 import { readingDefinitions, readingChecklist } from '../../../src/lib/glossary/registry';
 import { loadStorePage,pageAnchors,sourcesRoot } from '../../../src/lib/history/sourceStore';
@@ -9,24 +8,19 @@ export type Paragraph={anchor:string;text:string};
 export const fingerprint=(value:unknown)=>createHash('sha256').update(JSON.stringify(value,(key,field)=>
   key==='label'||key==='reverseLabel'?undefined:field)).digest('hex');
 
-export function guideRevision(kind:keyof typeof revisions,context:string){
-  const saved=revisions[kind];
-  return context===saved.context?saved.original:context;
-}
-
 export function instructions(entity:string,cues:string[],glossary=readingDefinitions()){
   const target=glossary.find(e=>e.kind==='entity'&&e.id===entity);
   if(!target)throw Error('unknown entity '+entity);
-  const controlled=Object.fromEntries(Object.entries(vocabulary()).filter(([key])=>cues.includes(key)));
+  const controlled=Object.fromEntries(Object.entries(vocabulary(entity)).filter(([key])=>cues.includes(key)));
   return {
     target,
     ...(Object.keys(controlled).length?{vocabulary:controlled,classification:'Use an existing value when it fits. For a missing concept suggest one concise reusable value with an exact supporting quote. Leave uncertain classifications unset. Never use OTHER.'}:{}),
-    guides:cues.map(id=>readingChecklist(glossary,id)),
+    guides:cues.map(id=>readingChecklist(glossary,id,entity)),
     task:entity==='EVENT'?[
       'Read historical passages even when there is no structured report. Record an identified event with its stable slug, name, basis and ordered paragraph anchors and hashes. Include context across page breaks. Reuse a matching event ID.',
       'Record only what the source reports. Keep disputed details, relationships and authenticity judgments separate. An event can stand without a type.',
-      'Use type (event.type) for the principal action. Use expedition (event.kind) for an explicit غزوة (GHAZWAH) or سرية (SARIYYAH) label. A battle, journey or pilgrimage mentioned as context may be a different event.',
-      'For structured reports return event slug, report key parts, predicate, value and a unique verbatim quote from this report. Keep the quote attached to this event.',
+      'Use TYPE with role action for the principal action. Use role expedition for an explicit غزوة (GHAZWAH) or سرية (SARIYYAH) label. A battle, journey or pilgrimage mentioned as context may be a different event.',
+      'For structured reports return event slug, report key parts, predicate, role, value and a unique verbatim quote from this report. Keep the quote attached to this event.',
       'Suggest new event types in UPPER_SNAKE_CASE. A type proposal cannot approve the underlying reading.',
     ]:entity==='PLACE'?[
       'Read the entire passage for named sites, regions and natural features, including names in a locator. Keep exact words and evidence.',
@@ -38,7 +32,7 @@ export function instructions(entity:string,cues:string[],glossary=readingDefinit
       'Keep the original mention, occurrence, basis and status when reusing an identification. Preserve the printed name and record any supported kunya separately.',
       'Check earlier selections against the source. Keep their references and add missing evidence. Record conflicting readings separately.',
       'Use the guides to locate evidence. Propose only the requested entity type. Use an uncontested name or kunya directly. For namesakes, check family, other names and biographical context. Hold unresolved conflicts and narrator-only mentions.',
-      'When a genealogy explicitly gives two forms with أو for the same person and the same parent, select the whole phrase. Keep the first form for display and the other as name.variant. Preserve the uncertainty. Hold cases where the parent or identity changes.',
+      'When a genealogy explicitly gives two forms with أو for the same person and the same parent, select the whole phrase. Keep the first form for display and the other as NAME with role variant. Preserve the uncertainty. Hold cases where the parent or identity changes.',
       'Treat a kunya immediately before a personal name as a candidate alias. Record both for one person only when an explicit naming statement or unambiguous context confirms it. Cite the support and hold conflicts. Proximity alone proves neither identity nor descent.',
       'For each reading give the paragraph anchor, exact words, identity if resolved, basis and proposed or held status. State any omissions.',
     ],
@@ -74,7 +68,7 @@ export function siyarBatch(){
     if(!text.trim())throw Error('empty page '+page);
     for(const [anchor,body] of pageAnchors(4,String(page),text))paragraphs.push({anchor,text:body});
   }
-  const guide=instructions('PERSON',['name.full','name.kunya','name.laqab','name.variant','CHILD_OF','MAWLA_OF']);
+  const guide=instructions('PERSON',['NAME','KUNYA','LAQAB','CHILD_OF','MAWLA_OF']);
   return {source,guide,entries:entries(paragraphs,16,25)};
 }
 
@@ -93,7 +87,11 @@ export function eventPassages(pages:string[]){
   return {source,paragraphs};
 }
 
+export function readingFingerprint(packet:ReturnType<typeof siyarBatch>){
+  return fingerprint({...packet,guide:{...packet.guide,guides:packet.guide.guides.map(g=>g.target)}});
+}
+
 export function extractionPacket(args:string[]) {
-  const packet=args[0]==='--event-pages'?{...eventPassages(args.slice(1)),guide:instructions('EVENT',['event.type'])}:args.includes('--event-types')?instructions('EVENT',['event.type']):siyarBatch();
-  return {fingerprint:fingerprint(packet),...packet};
+  const packet=args[0]==='--event-pages'?{...eventPassages(args.slice(1)),guide:instructions('EVENT',['TYPE'])}:args.includes('--event-types')?instructions('EVENT',['TYPE']):siyarBatch();
+  return {fingerprint:'entries' in packet ? readingFingerprint(packet) : fingerprint(packet),...packet};
 }

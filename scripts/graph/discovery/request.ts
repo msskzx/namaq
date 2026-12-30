@@ -1,9 +1,11 @@
 import { renameSync,writeFileSync } from 'node:fs';
+import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
-import { readingDefinitions,readingChecklist } from '../../../src/lib/glossary/registry';
+import { readingDefinitions,readingChecklist,sourceRoles,sourceValues } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
 import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
-import { currentPlan,type Work } from './plan';
+import { currentPlan,readingPages,type Work } from './plan';
 
 export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
 
@@ -23,13 +25,25 @@ export function pendingReadings(work:Work[],runs:Run[],units:Set<string>,predica
 }
 
 type Ledger = ReturnType<typeof loadLedger>;
+const key = (r:Run)=>JSON.stringify([r.unit,r.predicate]);
+function assertFreshRuns(saved:Ledger,update:Ledger) {
+  const prior = new Map(saved.runs.map(r=>[key(r),r]));
+  for (const run of update.runs) {
+    const old = prior.get(key(run));
+    if (!old || (old.id===run.id && old.outcome===run.outcome)) continue;
+    const ids = new Set([...old.review.readers,old.review.verifier]);
+    if ([...run.review.readers,run.review.verifier].some(id=>ids.has(id))) throw Error('Changed reading needs fresh runs');
+  }
+}
+
 export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked:Run[]) {
   const current = new Set(selected.map(job=>job.id));
-  if (!update.runs.length||coverage(update.runs,checked).complete!==update.runs.length||
+  const accepted = new Set(checked.filter(recordable).map(r=>r.id));
+  if (!update.runs.length || update.runs.some(r=>!accepted.has(r.id)) ||
     update.runs.some(r=>!current.has(r.id))) throw Error('Reading is incomplete, stale or outside the requested scope');
   const ids = new Set(update.runs.map(r=>r.id));
   if (update.intervals.some(i=>!i.work||!ids.has(i.work))) throw Error('Unrelated reading interval');
-  const key = (r:Run)=>JSON.stringify([r.unit,r.predicate]);
+  assertFreshRuns(saved,update);
   const replacements = new Set(update.runs.map(key));
   const retired = new Set(saved.runs.filter(r=>replacements.has(key(r))).map(r=>r.id));
   return {
@@ -38,20 +52,26 @@ export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked
   };
 }
 
-export function staleReadings() {
-  const log = loadLedger();
+function recordable(run:Run) {
+  return run.outcome==='ambiguous' || coverage([run],[run]).complete===1;
+}
+
+export function staleReadings(log=loadLedger()) {
   if (!log.runs.length) return [];
   const folders = loadModel('.');
   const work = currentPlan(undefined,folders);
   const checked = confirmedRuns(work,log,inventory().pages,folders);
   const current = new Set(work.map(job=>job.id));
-  return checked.filter(r=>!current.has(r.id)||coverage([r],[r]).complete!==1)
+  return checked.filter(r=>!current.has(r.id)||!recordable(r))
     .map(r=>({unit:r.unit,predicate:r.predicate,reason:current.has(r.id)?'incomplete evidence or pages':'revision changed or removed'}));
 }
 
-export function checkSavedReadings() {
-  const stale = staleReadings();
+export function checkSavedReadings(previous?:Ledger) {
+  const log = loadLedger();
+  if (previous) assertFreshRuns(previous,log);
+  const stale = staleReadings(log);
   if (stale.length) throw Error('Recheck saved readings: '+stale.map(r=>r.unit+'/'+r.predicate).join(', '));
+  return new Set(log.runs.flatMap(r=>r.evidence));
 }
 
 export function requestReadings(request:Request) {
@@ -59,12 +79,15 @@ export function requestReadings(request:Request) {
   const definitions = readingDefinitions();
   const units = new Set(folders.filter(f=>!request.source||f.work.slug===request.source||f.witnesses.some(w=>w.slug===request.source))
     .flatMap(f=>f.units.map(u=>u.unit.id)).filter(id=>!request.unit||id===request.unit));
-  const predicates = new Set(definitions.filter(d=>'shape' in d && d.shape!=='reserved' && (!request.domain||d.domain===request.domain)
-    && (!request.predicate||d.id===request.predicate)).map(d=>d.id));
+  const owners = new Set(definitions.filter(d=>d.kind==='entity' && d.domain===request.domain).map(d=>d.id));
+  const predicates = new Set(definitions.filter(d=>'shape' in d && d.shape!=='reserved' &&
+    (!request.domain || d.domain===request.domain || d.kind==='property' && d.from.some(id=>owners.has(id))) &&
+    (!request.predicate || d.id===request.predicate)).map(d=>d.id));
   if (!units.size||!predicates.size) throw Error('No readings match the requested scope');
   const log = loadLedger(request.ledger);
   const work = currentPlan(undefined,folders);
-  const runs = log.runs.length?confirmedRuns(work,log,inventory().pages,folders):[];
+  const pages = log.runs.length || !request.plan ? inventory().pages : [];
+  const runs = log.runs.length?confirmedRuns(work,log,pages,folders):[];
   if (request.save) {
     if (!request.ledger||request.plan) throw Error('Use --save with --ledger and without --plan');
     const selected = work.filter(job=>units.has(job.unit)&&predicates.has(job.predicate));
@@ -76,6 +99,31 @@ export function requestReadings(request:Request) {
   }
   const report = pendingReadings(work,runs,units,predicates);
   if (request.plan) return report;
-  const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>readingChecklist(definitions,id));
-  return {...report,guides};
+  const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>{
+    const property = definitions.find(d=>d.id===id);
+    const owners = property?.kind==='property' && property.from.length>1
+      ? Object.fromEntries(property.from.map(owner=>[owner,{
+        unit:!property.unitFrom || property.unitFrom.includes(owner),
+        roles:sourceRoles(property,owner),
+        values:sourceValues(definitions,owner)[id],
+      }])) : undefined;
+    return {...readingChecklist(definitions,id),owners};
+  });
+  const pending = new Set(report.pending.map(job=>job.unit));
+  const index = new Map(pages.map(page=>[page.key,page]));
+  const passages = folders.flatMap(folder=>folder.units.filter(file=>pending.has(file.unit.id)).map(file=>({
+    unit:file.unit.id,bounds:file.unit.bounds,pages:readingPages(folder,file).map(key=>{
+      const page = index.get(key);
+      if (!page) throw Error('Missing source page '+key);
+      return page;
+    }),
+  })));
+  const revisions = request.unit ? readingSnapshot(folders,'.') : undefined;
+  const assertions = revisions && folders.flatMap(f=>f.units.filter(u=>u.unit.id===request.unit).flatMap(u=>
+    u.assertions.filter(a=>a.status!=='REJECTED' && predicates.has(a.predicate)).map(a=>{
+      const evidence = keyOf('assertion',u.unit.id,a.id);
+      return {id:a.id,predicate:a.predicate,evidence,revision:revisions.get(evidence)!.revision};
+    })));
+  return {...report,guides,passages,assertions,questions:runs.filter(r=>r.review.issue && units.has(r.unit) && predicates.has(r.predicate))
+    .map(r=>({unit:r.unit,predicate:r.predicate,...r.review.issue}))};
 }

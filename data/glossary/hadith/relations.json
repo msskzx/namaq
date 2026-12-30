@@ -1,5 +1,107 @@
 [
   {
+    "id": "AUTHORED",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "ألّف",
+    "definition": "ألّف",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 97,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "BOOK"
+    ],
+    "from": [
+      "PERSON"
+    ],
+    "graphStatus": "derived"
+  },
+  {
+    "id": "CONTAINS",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "يتضمّن",
+    "definition": "يتضمّن",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 98,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "REPORT"
+    ],
+    "from": [
+      "BOOK",
+      "REPORT"
+    ]
+  },
+  {
+    "id": "MENTIONS",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "يذكر",
+    "definition": "يذكر",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 99,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP",
+      "EVENT",
+      "PLACE",
+      "BOOK",
+      "REPORT",
+      "SURAH",
+      "AYAH",
+      "WORD",
+      "READING",
+      "ROOT",
+      "LEXICON_ENTRY"
+    ],
+    "from": [
+      "REPORT"
+    ],
+    "graphStatus": "derived"
+  },
+  {
+    "id": "NARRATED",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "روى الحديث",
+    "definition": "A named transmitter of an identified hadith on a specific route",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 40,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "REPORT"
+    ],
+    "qualifiers": [
+      "route",
+      "mode"
+    ],
+    "graphLabel": "روى"
+  },
+  {
     "id": "NARRATED_FROM",
     "kind": "relation",
     "domain": "hadith",
@@ -22,30 +124,49 @@
       "mode",
       "chainState",
       "route"
-    ]
+    ],
+    "graphStatus": "derived"
   },
   {
-    "id": "NARRATED",
+    "id": "TRANSMITTED_AT",
     "kind": "relation",
     "domain": "hadith",
-    "label": "روى الحديث",
-    "definition": "A named transmitter of an identified hadith on a specific route",
-    "adr": "0022",
+    "label": "حُدّث به في",
+    "definition": "حُدّث به في",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 40,
-    "shape": "reading",
+    "order": 100,
+    "shape": "graph",
     "evidence": "statement+endpoints",
-    "from": [
-      "PERSON"
-    ],
+    "qualifiers": [],
     "to": [
-      "HADITH"
+      "PLACE"
     ],
-    "qualifiers": [
-      "route",
-      "mode"
+    "from": [
+      "REPORT"
+    ]
+  },
+  {
+    "id": "RESPONDS_TO",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "يردّ على",
+    "definition": "يردّ على",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 101,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "REPORT"
+    ],
+    "from": [
+      "REPORT"
     ]
   }
 ]

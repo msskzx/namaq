@@ -167,7 +167,8 @@
     {
       "id": "a_tn_name",
       "subject": "m_tn",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_tn_name"
@@ -181,7 +182,7 @@
     {
       "id": "a_tn_sex",
       "subject": "m_tn",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -208,7 +209,8 @@
     {
       "id": "a_tn_death",
       "subject": "m_tn",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 84,
         "spans": [

@@ -307,7 +307,8 @@
     {
       "id": "a_az_name",
       "subject": "m_az",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_az_name"
@@ -321,7 +322,7 @@
     {
       "id": "a_az_sex",
       "subject": "m_az",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -372,7 +373,7 @@
     {
       "id": "a_az_app",
       "subject": "m_az_jamal",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_az_jamal_v"

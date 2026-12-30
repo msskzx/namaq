@@ -14,7 +14,7 @@ export function controlledValues(entries: Definition[], input: unknown) {
   const allowed = new Map<string,string[]>();
   for (const [predicate, terms] of Object.entries(values)) {
     const property = entries.find(d => d.id === predicate);
-    if (property?.kind !== 'property' || property.shape !== 'classified' || property.projectsTo)
+    if (property?.kind !== 'property' || property.shape !== 'classified')
       throw new Error('uncontrolled property '+predicate);
     allowed.set(predicate, property.from);
     for (const value of terms) {
@@ -29,7 +29,7 @@ export function controlledValues(entries: Definition[], input: unknown) {
 export function registryValues(entries: Definition[], input: unknown) {
   const {values} = controlledValues(entries,input);
   for (const entry of entries) {
-    if (entry.kind === 'property' && entry.shape === 'classified' && entry.unitFrom?.length === 0 && !Object.hasOwn(values,entry.id))
+    if (entry.kind === 'property' && entry.shape === 'classified' && (entry.unitFrom?.length === 0 || entry.id==='TYPE') && !Object.hasOwn(values,entry.id))
       throw new Error('missing classification dictionary '+entry.id);
   }
   return values;

@@ -125,7 +125,7 @@ describe('a review and an approved inference', () => {
   const assertion = {
     id: 'a_probe',
     subject: 'm_yahya',
-    predicate: 'virtue' as const,
+    predicate: 'VIRTUE' as const,
     value: { spans: ['sp_o1a'] },
     restsOn: ['st_story'],
     status: 'PROPOSED' as const,

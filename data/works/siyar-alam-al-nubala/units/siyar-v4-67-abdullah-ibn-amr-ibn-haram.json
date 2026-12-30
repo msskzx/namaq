@@ -583,6 +583,13 @@
       "exact": "أَحَدُ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ayah_a_aa_nuzul",
+      "parent": "sp_aa_nuzul",
+      "exact": "فَأَنْزَلَ اللهُ: {وَلاَ تَحْسَبَنَّ الَّذِيْنَ قُتِلُوا فِي سَبِيْلِ اللهِ أَمْوَاتاً، بَلْ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -797,13 +804,30 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_aa_nuzul",
+      "mention": "m_ayah_a_aa_nuzul",
+      "ayat": "3:169",
+      "basis": [
+        {
+          "span": "sp_aa_nuzul",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_aa_nuzul2",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_aa_name",
       "subject": "m_aa",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_aa1",
@@ -819,7 +843,7 @@
     {
       "id": "a_aa_sex",
       "subject": "m_aa",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -846,7 +870,7 @@
     {
       "id": "a_aa_kunya",
       "subject": "m_aa",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aa_kunya"
@@ -860,7 +884,7 @@
     {
       "id": "a_aa_v_naqib",
       "subject": "m_aa_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aa_naqib"
@@ -898,7 +922,7 @@
     {
       "id": "a_aa_dp",
       "subject": "m_aa_l",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_aa_uhud_w"
@@ -936,7 +960,7 @@
     {
       "id": "a_aa_v_zill",
       "subject": "m_aa_z",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aa_zill"
@@ -950,7 +974,7 @@
     {
       "id": "a_aa_v_first",
       "subject": "m_aa_sf",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aa_saad_first_v"
@@ -964,7 +988,7 @@
     {
       "id": "a_aa_app",
       "subject": "m_aa_sa",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_aa_saad_app"
@@ -978,7 +1002,7 @@
     {
       "id": "a_aa_v_ard",
       "subject": "m_aa_ar",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aa_ard"
@@ -992,7 +1016,7 @@
     {
       "id": "a_aa_v_kif",
       "subject": "m_aa_k",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aa_kif"
@@ -1005,14 +1029,10 @@
     },
     {
       "id": "a_aa_nuzul",
-      "subject": "m_aa_k",
+      "subject": "m_ayah_a_aa_nuzul",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "3:169",
-        "spans": [
-          "sp_aa_nuzul",
-          "sp_aa_nuzul2"
-        ]
+        "object": "m_aa_k"
       },
       "restsOn": [
         "st_aa_nuzul"

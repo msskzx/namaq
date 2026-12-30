@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { plan } from './plan';
-import { mergeReadings,pendingReadings } from './request';
+import { mergeReadings,pendingReadings,requestReadings } from './request';
 
 it('adds a second source without reassigning completed work or hiding stale dependencies outside the request',()=>{
   const predicate = 'CHILD_OF';
@@ -25,10 +25,25 @@ it('adds a second source without reassigning completed work or hiding stale depe
 
 it('imports only confirmed current readings and keeps the other source intact',()=>{
   const jobs = plan(loadGlossary(),['first','second'].map(unit=>({unit,witness:'w',source:unit,dependencies:[]})),'CHILD_OF','reader');
-  const [first,second] = jobs.map(job=>({...job,outcome:'absent' as const,complete:true,evidence:[]}));
+  const [first,second] = jobs.map(job=>({...job,review:{readers:['a','b'],verifier:'c'},outcome:'absent' as const,complete:true,evidence:[]}));
   const saved = {runs:[first],intervals:[]};
   const update = {runs:[second],intervals:[]};
   expect(mergeReadings(saved,update,[second],[second]).runs).toEqual([first,second]);
   expect(()=>mergeReadings(saved,update,[first],[second])).toThrow(/scope/);
   expect(()=>mergeReadings(saved,update,[second],[{...second,complete:false}])).toThrow(/incomplete/);
+});
+
+it('offers shared event and place readings in history without leaking person-only or graph-only predicates',()=>{
+  const report = requestReadings({domain:'history'});
+  if (!('guides' in report)) throw Error('Expected reading guides');
+  const owners = report.guides.find(g=>g.target.id==='TYPE')!.owners!;
+  expect(owners.EVENT.values).toContain('SARIYYAH');
+  expect(owners.EVENT.values).not.toContain('SAHABI');
+  expect(owners.PERSON.values).toContain('SAHABI');
+  expect(owners.PLACE.unit).toBe(false);
+  const predicates = new Set(report.pending.map(job=>job.predicate));
+  expect(predicates.has('TYPE')).toBe(true);
+  expect(predicates.has('NAME')).toBe(true);
+  expect(predicates.has('KUNYA')).toBe(false);
+  expect(predicates.has('DURATION')).toBe(false);
 });

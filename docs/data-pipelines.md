@@ -334,9 +334,10 @@ not have fails `npm run graph:validate -- --only=integrity`. Later ties (Ibn Kat
 among its people (role `STORY`). The integrity check rejects missing place and person records.
 The key on `identification.event` rejects a participation that names no known battle or event.
 
-**A fact about a battle or event** (step 6b) is a model assertion on the words of a book: `event.year`, `event.month`,
-`event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
-statements that name who said it. The model checks the following rules.
+**A fact about a battle or event** rests on statements that identify who said it.
+Use `EVENT_DATE` with a year, month or day role, and `TYPE` with the expedition role for an explicit غزوة or سرية.
+Use `COUNT`, `KILLED_COUNT` or `CAPTURED_COUNT` with the side the book names.
+The `HAPPENED_AT` relation links the event to its place. The model checks the following rules.
 
 - Each statement a fact rests on says it: the fact's own words (or its place, or its year's heading) stand inside the
   statement, or inside one of the same report that it runs on with. So no one is credited with what he did not say.
@@ -361,7 +362,7 @@ the value, its quotes as printed and its rivals. The entity file keeps what no q
 states (the catalog check refuses both). Its `readings` hold our one-line summary of a rival, naming the assertions it
 sums up; a rival with no summary shows the book's words.
 
-**A battle's place** (data plan step 5, PR 3) is an `event.place` assertion, or, where no sentence ties it yet, its place
+**A battle's place** (data plan step 5, PR 3) is a `HAPPENED_AT` assertion, or, where no sentence ties it yet, its place
 key in the entity file: `place: { value: '<place slug>', claims }`. `event_place` holds only the second kind. The place record carries its own book quote for where the place is; the claim
 says the battle was fought there. The free «الموقع» text is gone (owner, 2026-12-12): the line under a battle's name is
 the place record's name. A tie with no sentence yet is `legacy-unreviewed` and on the unsourced list; a battle with no

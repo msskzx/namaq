@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadRegistry,registry,sourceValues,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
+import { loadRegistry,readingPredicate } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
 import { predicateSources } from './references';
@@ -75,15 +75,19 @@ export function compareRegistry(ref:string) {
   if (!/^[a-zA-Z0-9_.~^/-]+$/.test(ref) || ref.startsWith('-')) throw new Error('expected --base=<revision>');
   const git = (...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim();
   const base = git('rev-parse','--verify',ref+'^{commit}');
-  const paths = git('ls-tree','-r','--name-only',base,'data/glossary','data/graph/vocabulary/vocabulary.json')
-    .split('\n').filter(p=>p.endsWith('.json')&&!p.includes('/proposals/'));
-  const read = (path:string)=>JSON.parse(git('show',base+':'+path));
-  const terms = paths.find(p=>p===vocabularyPath || p.startsWith('data/graph/'));
-  const graph = 'data/glossary/graph.json';
-  const before = registry(paths.filter(p=>p!==terms && p!==graph).flatMap(read));
-  const dictionary = terms ? read(terms) : {};
-  const oldGraph = paths.includes(graph) ? read(graph) : undefined;
-  const previous = oldGraph ? sourceValues(before.filter(d=>!Object.hasOwn(dictionary,d.id)),dictionary,()=>oldGraph) : dictionary;
+  const paths = git('ls-tree','-r','--name-only',base,'data/glossary')
+    .split('\n').filter(p=>/^data\/glossary\/(?!proposals\/)[^/]+\/[^/]+\.json$/.test(p));
+  const before:Definition[] = paths.flatMap(path=>JSON.parse(git('show',base+':'+path)));
+  const previous:Vocabulary={};
+  const generated='src/lib/glossary/generated.ts';
+  if(git('ls-tree','--name-only',base,generated)){
+    for(const line of git('show',base+':'+generated).split('\n')){
+      const field=line.match(/^\s*"(\S+)":\s*(\{.*\}),?$/);
+      if(!field)continue;
+      const {values}=JSON.parse(field[2]);
+      if(values)previous[field[1]]=values;
+    }
+  }
   const {entries,values} = loadRegistry();
-  return {...diff(before,entries,previous,values,predicateSources()), graph:graphChanges(oldGraph ?? {},readGraphGlossary())};
+  return {...diff(before,entries,previous,values,predicateSources()), graph:graphChanges(readGraphGlossary(before),readGraphGlossary(entries))};
 }

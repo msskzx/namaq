@@ -677,7 +677,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -694,7 +695,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -721,7 +722,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -735,7 +736,7 @@
     {
       "id": "a_10",
       "subject": "m_s8",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "nq"
@@ -749,7 +750,7 @@
     {
       "id": "a_ub_naqib",
       "subject": "m_s8",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -812,7 +813,7 @@
     {
       "id": "a_29",
       "subject": "m_s28",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "ap"
@@ -826,7 +827,7 @@
     {
       "id": "a_32",
       "subject": "m_s31",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dp"
@@ -840,7 +841,7 @@
     {
       "id": "a_33",
       "subject": "m_s31",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 72,
         "spans": [
@@ -855,7 +856,8 @@
     {
       "id": "a_40",
       "subject": "m_s31",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 34,
         "spans": [
@@ -872,7 +874,8 @@
     {
       "id": "a_45",
       "subject": "m_s44",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 45,
         "spans": [

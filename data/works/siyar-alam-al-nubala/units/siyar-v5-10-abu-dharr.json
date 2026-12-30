@@ -1308,7 +1308,8 @@
     {
       "id": "a_ad_name",
       "subject": "m_ad_n",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_dimyati"
@@ -1334,7 +1335,8 @@
     {
       "id": "a_ad_name_head",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_head"
@@ -1348,7 +1350,7 @@
     {
       "id": "a_ad_sex",
       "subject": "m_ad",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1363,7 +1365,7 @@
     {
       "id": "a_ad_kunya",
       "subject": "m_ad",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ad_kunya"
@@ -1377,7 +1379,8 @@
     {
       "id": "a_ad_name_sakan",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_sakan_n"
@@ -1391,7 +1394,8 @@
     {
       "id": "a_ad_name_burayr1",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_burayr1_n"
@@ -1405,7 +1409,8 @@
     {
       "id": "a_ad_name_burayr2",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_burayr2_n"
@@ -1419,7 +1424,8 @@
     {
       "id": "a_ad_name_barqi",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_barqi_n"
@@ -1433,7 +1439,8 @@
     {
       "id": "a_ad_name_said",
       "subject": "m_ad",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ad_said_n"
@@ -1447,7 +1454,7 @@
     {
       "id": "a_ad_sabiq",
       "subject": "m_ad",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -1462,7 +1469,7 @@
     {
       "id": "a_ad_v_sabiq",
       "subject": "m_ad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_sabiq"
@@ -1476,7 +1483,7 @@
     {
       "id": "a_ad_v_hijra",
       "subject": "m_ad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_hijra"
@@ -1490,7 +1497,7 @@
     {
       "id": "a_ad_v_fatwa",
       "subject": "m_ad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_fatwa"
@@ -1504,7 +1511,7 @@
     {
       "id": "a_ad_v_zuhd",
       "subject": "m_ad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_zuhd"
@@ -1566,7 +1573,7 @@
     {
       "id": "a_ad_v_tahiyya",
       "subject": "m_ad_samit_by",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_tahiyya"
@@ -1581,7 +1588,7 @@
     {
       "id": "a_ad_v_lahja",
       "subject": "m_ad_lh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ad_lahja"
@@ -1595,7 +1602,7 @@
     {
       "id": "a_ad_app",
       "subject": "m_ad",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ad_app_v"
@@ -1609,7 +1616,7 @@
     {
       "id": "a_ad_app_ahnaf",
       "subject": "m_ad",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ad_ahnaf"
@@ -1623,7 +1630,8 @@
     {
       "id": "a_ad_died",
       "subject": "m_ad",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 32,
         "spans": [
@@ -1639,7 +1647,7 @@
     {
       "id": "a_ad_died_p",
       "subject": "m_ad_rb",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ad_rabadha_p"

@@ -297,7 +297,8 @@
     {
       "id": "a_as_name",
       "subject": "m_as",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as_name"
@@ -311,7 +312,7 @@
     {
       "id": "a_as_sex",
       "subject": "m_as",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -350,7 +351,7 @@
     {
       "id": "a_as_v_badr",
       "subject": "m_as",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as_badr"
@@ -376,7 +377,7 @@
     {
       "id": "a_as_age",
       "subject": "m_as",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 38,
         "spans": [
@@ -391,7 +392,8 @@
     {
       "id": "a_as_year",
       "subject": "m_as",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -406,7 +408,7 @@
     {
       "id": "a_as_sabiq",
       "subject": "m_as",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [

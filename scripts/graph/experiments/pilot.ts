@@ -12,7 +12,7 @@ export function peopleFixture(folders: WorkFolder[]): Graph {
   const records = [
     resolveEvidence({unit:fixture.unit,assertion:fixture.assertion,predicate:'MARRIED',
       from:keyOf('PERSON',fixture.from),to:keyOf('PERSON',fixture.to)},lookup),
-    resolveEvidence({unit:fixture.unit,assertion:'a_ku_name',predicate:'name.full'},lookup),
+    resolveEvidence({unit:fixture.unit,assertion:'a_ku_name',predicate:'NAME'},lookup),
   ].map(evidence=>({evidence,hash:revision(evidence)}));
   return {schema:1,target:'research',projection:'people',...peopleRecords(records)};
 }

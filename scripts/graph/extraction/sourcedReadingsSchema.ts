@@ -1,5 +1,11 @@
+import type { graphGlossary } from '../../../shared/graphGlossary';
 import { z } from 'zod';
 import type { ItqanBookData } from '../../../shared/readerBooks';
+
+type Relation = keyof typeof graphGlossary.relations;
+type Fact = keyof typeof graphGlossary.facts;
+const relations = <const T extends readonly Relation[]>(names: T) => z.enum(names);
+const facts = <const T extends readonly Fact[]>(names: T) => z.enum(names);
 
 const text = z.string().min(1);
 const slug = text.regex(/^[a-z0-9-]+$/);
@@ -15,22 +21,22 @@ const common = {
 const event = { ...common, event: slug, name: text };
 const siyar = z.union([
   z.strictObject({
-    ...common, kind: z.enum(['PACT_BROTHER', 'KIN_OF', 'PATERNAL_COUSIN', 'NURSED', 'MILK_SIBLING_OF',
+    ...common, kind: relations(['PACT_BROTHER', 'KIN_OF', 'PATERNAL_COUSIN', 'NURSED', 'MILK_SIBLING_OF',
       'ALLIED_WITH', 'MAWLA_OF', 'CALLED_TO_ISLAM']),
     from: person, to: person, cue: text.optional(),
     response: z.strictObject({ stance: z.enum(['doubt', 'denial']), holder: text, anchor: text, wording: text }).optional(),
   }),
   z.strictObject({
     ...event, kind: z.literal('ACTION'), actions: z.array(z.union([
-      z.strictObject({ kind: z.enum(['SENT', 'COMMANDED']), occurrence: slug, from: actorSchema, to: actorSchema }),
-      z.strictObject({ kind: z.literal('PARTICIPATED_IN'), occurrence: slug, from: actorSchema }),
+      z.strictObject({ kind: relations(['SENT', 'COMMANDED']), occurrence: slug, from: actorSchema, to: actorSchema }),
+      z.strictObject({ kind: z.literal('PARTICIPATED_IN' satisfies Relation), occurrence: slug, from: actorSchema }),
     ])).min(1),
   }),
-  z.strictObject({ ...event, kind: z.enum(['DURATION', 'EVENT_DATE', 'CAUSE', 'OUTCOME']), wording: text }),
-  z.strictObject({ ...event, kind: z.literal('EVENT_DATE'), heading: text, calendar: z.literal('AH'), attribution: text }),
-  z.strictObject({ ...event, kind: z.literal('BEFORE'), earlier: z.array(slug).min(1) }),
-  z.strictObject({ ...event, kind: z.literal('BEFORE'), later: slug, interval: text.optional() }),
-  z.strictObject({ ...event, kind: z.enum(['CAUSED', 'BEFORE']), to: slug, target: text }),
+  z.strictObject({ ...event, kind: facts(['DURATION', 'EVENT_DATE', 'CAUSE', 'OUTCOME']), wording: text }),
+  z.strictObject({ ...event, kind: z.literal('EVENT_DATE' satisfies Fact), heading: text, calendar: z.literal('AH'), attribution: text }),
+  z.strictObject({ ...event, kind: z.literal('BEFORE' satisfies Relation), earlier: z.array(slug).min(1) }),
+  z.strictObject({ ...event, kind: z.literal('BEFORE' satisfies Relation), later: slug, interval: text.optional() }),
+  z.strictObject({ ...event, kind: relations(['CAUSED', 'BEFORE']), to: slug, target: text }),
   z.strictObject({ ...event, kind: z.enum(['description', 'purpose']) }),
 ]);
 const address = {
@@ -43,12 +49,12 @@ const surah = {
 const part = z.tuple([slug, text]);
 const itqan = z.union([
   z.strictObject({
-    ...surah, kind: z.literal('REVEALED_AT'),
+    ...surah, kind: z.literal('REVEALED_AT' satisfies Relation),
     extent: z.enum(['twice', 'halves']),
     parts: z.array(part).length(2),
   }),
-  z.strictObject({ ...surah, kind: z.literal('MAKKI_MADANI'), wording: text }),
-  z.strictObject({ ...address, kind: z.literal('NAME'), name: text, place: slug, context: text }),
+  z.strictObject({ ...surah, kind: z.literal('MAKKI_MADANI' satisfies Fact), wording: text }),
+  z.strictObject({ ...address, kind: z.literal('NAME' satisfies Fact), name: text, place: slug, context: text }),
 ]);
 export const inputSchema = z.strictObject({
   siyar: z.strictObject({

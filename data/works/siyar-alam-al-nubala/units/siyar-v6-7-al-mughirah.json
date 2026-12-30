@@ -907,7 +907,8 @@
     {
       "id": "a_mg_name",
       "subject": "m_mg",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mg_head"
@@ -921,7 +922,7 @@
     {
       "id": "a_mg_sex",
       "subject": "m_mg",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -948,7 +949,7 @@
     {
       "id": "a_mg_kunya1",
       "subject": "m_mg",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mg_kunya1"
@@ -963,7 +964,7 @@
     {
       "id": "a_mg_kunya2",
       "subject": "m_mg",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mg_kunya2"
@@ -977,7 +978,7 @@
     {
       "id": "a_mg_kunya3",
       "subject": "m_mg",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mg_kunya3"
@@ -991,7 +992,7 @@
     {
       "id": "a_mg_v_kibar",
       "subject": "m_mg",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mg_kibar"
@@ -1017,7 +1018,7 @@
     {
       "id": "a_mg_app",
       "subject": "m_mg",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_mg_tiwal_app"
@@ -1055,7 +1056,7 @@
     {
       "id": "a_mg_app_saad",
       "subject": "m_mg_sd",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_mg_saad"
@@ -1129,7 +1130,7 @@
     {
       "id": "a_mg_v_wudu",
       "subject": "m_mg_tb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mg_tabuk"
@@ -1143,7 +1144,8 @@
     {
       "id": "a_mg_d50",
       "subject": "m_mg_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 50,
         "spans": [
@@ -1158,7 +1160,8 @@
     {
       "id": "a_mg_dm",
       "subject": "m_mg_d",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 8,
         "spans": [
@@ -1173,7 +1176,7 @@
     {
       "id": "a_mg_age",
       "subject": "m_mg_d",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 70,
         "spans": [
@@ -1188,7 +1191,7 @@
     {
       "id": "a_mg_office",
       "subject": "m_mg_d",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

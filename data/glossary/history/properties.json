@@ -1,10 +1,46 @@
 [
   {
-    "id": "event.year",
+    "id": "with",
     "kind": "property",
     "domain": "history",
-    "label": "سنة الحدث",
-    "definition": "Event year from a quotation or its chapter heading",
+    "label": "مع من شارك",
+    "definition": "مع من شارك",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 82,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "context",
+    "kind": "property",
+    "domain": "history",
+    "label": "الواقعة التي جرى فيها الفعل",
+    "definition": "الواقعة التي جرى فيها الفعل",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 83,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "EVENT_DATE",
+    "kind": "property",
+    "domain": "history",
+    "label": "تاريخ الحدث",
+    "definition": "Event date in the passage or its chapter heading",
     "adr": "0029",
     "revision": 1,
     "status": "active",
@@ -15,68 +51,38 @@
     "from": [
       "EVENT"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "roles": [
+      "year",
+      "month",
+      "day"
+    ]
   },
   {
-    "id": "event.month",
+    "id": "DURATION",
     "kind": "property",
     "domain": "history",
-    "label": "شهر الحدث",
-    "definition": "Month named for the event",
-    "adr": "0029",
+    "label": "المدة",
+    "definition": "المدة",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 54,
-    "shape": "parsed",
+    "order": 86,
+    "shape": "graph",
     "evidence": "statement",
+    "cardinality": "multiple",
     "from": [
-      "EVENT"
-    ],
-    "cardinality": "multiple"
+      "EVENT",
+      "RELATION"
+    ]
   },
   {
-    "id": "event.day",
+    "id": "COUNT",
     "kind": "property",
     "domain": "history",
-    "label": "يوم الحدث",
-    "definition": "Day of the month named for the event",
-    "adr": "0029",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 55,
-    "shape": "parsed",
-    "evidence": "statement",
-    "from": [
-      "EVENT"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "event.kind",
-    "kind": "property",
-    "domain": "history",
-    "label": "نوع الغزوة أو السرية",
-    "definition": "The source calls this expedition a ghazwah or sariyyah",
-    "adr": "0029",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 56,
-    "shape": "classified",
-    "evidence": "statement",
-    "from": [
-      "EVENT"
-    ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "event.force.muslims",
-    "kind": "property",
-    "domain": "history",
-    "label": "عدد المسلمين",
-    "definition": "Size of the Muslim force",
+    "label": "العدد",
+    "definition": "Size of a force as stated in the source",
     "adr": "0029",
     "revision": 1,
     "status": "active",
@@ -87,32 +93,23 @@
     "from": [
       "EVENT"
     ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "event.force.others",
-    "kind": "property",
-    "domain": "history",
-    "label": "عدد الطرف الآخر",
-    "definition": "Size of the opposing force",
-    "adr": "0029",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 59,
-    "shape": "parsedOrSpans",
-    "evidence": "statement",
-    "from": [
-      "EVENT"
+    "cardinality": "multiple",
+    "roles": [
+      "muslims",
+      "others"
     ],
-    "cardinality": "multiple"
+    "graphFrom": [
+      "GROUP",
+      "EVENT",
+      "RELATION"
+    ]
   },
   {
-    "id": "event.killed.muslims",
+    "id": "KILLED_COUNT",
     "kind": "property",
     "domain": "history",
-    "label": "قتلى المسلمين",
-    "definition": "Number killed on the Muslim side",
+    "label": "عدد القتلى",
+    "definition": "Number killed on the named side",
     "adr": "0029",
     "revision": 1,
     "status": "active",
@@ -123,31 +120,21 @@
     "from": [
       "EVENT"
     ],
-    "cardinality": "multiple"
-  },
-  {
-    "id": "event.killed.others",
-    "kind": "property",
-    "domain": "history",
-    "label": "قتلى الطرف الآخر",
-    "definition": "Number killed on the opposing side",
-    "adr": "0029",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "order": 61,
-    "shape": "parsedOrSpans",
-    "evidence": "statement",
-    "from": [
-      "EVENT"
+    "cardinality": "multiple",
+    "roles": [
+      "muslims",
+      "others"
     ],
-    "cardinality": "multiple"
+    "graphFrom": [
+      "GROUP",
+      "EVENT"
+    ]
   },
   {
-    "id": "event.captives.others",
+    "id": "CAPTURED_COUNT",
     "kind": "property",
     "domain": "history",
-    "label": "أسرى الطرف الآخر",
+    "label": "عدد الأسرى",
     "definition": "Number captured from the opposing side",
     "adr": "0029",
     "revision": 1,
@@ -159,48 +146,144 @@
     "from": [
       "EVENT"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "roles": [
+      "others"
+    ],
+    "graphFrom": [
+      "GROUP",
+      "EVENT"
+    ]
   },
   {
-    "id": "event.type",
+    "id": "ORDER",
+    "kind": "property",
     "domain": "history",
-    "label": "نوع الحدث",
-    "definition": "Principal action of the event, when supported by the report",
+    "label": "الترتيب",
+    "definition": "الترتيب",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
-    "adr": "0039",
     "handler": "manual",
-    "order": 68,
+    "order": 87,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "COMMAND_BASIS",
+    "kind": "property",
+    "domain": "history",
+    "label": "كيفية تولّي القيادة",
+    "definition": "كيفية تولّي القيادة",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 88,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "CAUSE",
+    "kind": "property",
+    "domain": "history",
+    "label": "السبب",
+    "definition": "السبب",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 89,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
     "from": [
       "EVENT"
-    ],
-    "kind": "property",
-    "evidence": "statement",
-    "shape": "classified",
-    "cardinality": "multiple",
-    "unitFrom": []
+    ]
   },
   {
-    "id": "place.type",
+    "id": "OUTCOME",
+    "kind": "property",
     "domain": "history",
-    "label": "نوع المكان",
-    "definition": "Feature or settlement type given by the source",
+    "label": "النتيجة",
+    "definition": "النتيجة",
+    "adr": "0039",
     "revision": 1,
     "status": "active",
-    "adr": "0039",
     "handler": "manual",
-    "order": 63,
-    "from": [
-      "PLACE"
-    ],
-    "kind": "property",
+    "order": 90,
+    "shape": "graph",
     "evidence": "statement",
-    "shape": "classified",
     "cardinality": "multiple",
-    "unitFrom": []
+    "from": [
+      "EVENT"
+    ]
   },
   {
-    "id": "location.description",
+    "id": "TERM",
+    "kind": "property",
+    "domain": "history",
+    "label": "الشرط",
+    "definition": "الشرط",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 91,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "EVENT",
+      "RELATION"
+    ]
+  },
+  {
+    "id": "AMOUNT",
+    "kind": "property",
+    "domain": "history",
+    "label": "المعطى أو المقدار",
+    "definition": "المعطى أو المقدار",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 92,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "ROLE",
+    "kind": "property",
+    "domain": "history",
+    "label": "الدور",
+    "definition": "الدور",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 93,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "from": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "LOCATION_DESCRIPTION",
     "domain": "history",
     "label": "وصف الموقع",
     "definition": "Source wording locating the place",
@@ -219,7 +302,7 @@
     "unitFrom": []
   },
   {
-    "id": "latitude",
+    "id": "LATITUDE",
     "domain": "history",
     "label": "خط العرض",
     "definition": "Latitude in degrees of a sourced map pin",
@@ -238,7 +321,7 @@
     "unitFrom": []
   },
   {
-    "id": "longitude",
+    "id": "LONGITUDE",
     "domain": "history",
     "label": "خط الطول",
     "definition": "Longitude in degrees of a sourced map pin",
@@ -257,7 +340,7 @@
     "unitFrom": []
   },
   {
-    "id": "location.precision",
+    "id": "LOCATION_PRECISION",
     "domain": "history",
     "label": "دقة الموقع",
     "definition": "Precision of the map pin when documented",
@@ -273,6 +356,10 @@
     "evidence": "statement",
     "shape": "classified",
     "cardinality": "multiple",
-    "unitFrom": []
+    "unitFrom": [],
+    "values": [
+      "approximate",
+      "exact"
+    ]
   }
 ]

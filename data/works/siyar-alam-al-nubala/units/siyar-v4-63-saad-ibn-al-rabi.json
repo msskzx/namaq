@@ -310,7 +310,8 @@
     {
       "id": "a_sr_name",
       "subject": "m_sr",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sr1",
@@ -325,7 +326,7 @@
     {
       "id": "a_sr_sex",
       "subject": "m_sr",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -364,7 +365,7 @@
     {
       "id": "a_sr_v_akha",
       "subject": "m_sr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sr_akha"
@@ -378,7 +379,7 @@
     {
       "id": "a_sr_v_naqib",
       "subject": "m_sr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sr_naqib"

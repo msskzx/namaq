@@ -84,10 +84,11 @@ export function eventFacts(db: DatabaseSync, folders: readonly WorkFolder[], roo
   const piecesOf = (n: number) => (quoted.all(n) as { unit: string; statement: string }[]).flatMap(read);
 
   const facts = new Map<string, Map<string, { value?: number | Engagement | string; pieces: Piece[]; rivals: Reading[] }>>();
-  type Row = { n: number; unit: string; assertion: string; event: string; fact: string; status: string; number: number | null; kind: string | null; place: string | null; set_aside: number };
+  type Row = { n: number; unit: string; assertion: string; event: string; fact: string; role: string | null; status: string; number: number | null; kind: string | null; place: string | null; set_aside: number };
   for (const row of db.prepare('SELECT * FROM event_fact ORDER BY n').all() as unknown as Row[]) {
     const ofEvent = facts.get(row.event) ?? facts.set(row.event, new Map()).get(row.event)!;
-    const fact = ofEvent.get(row.fact) ?? ofEvent.set(row.fact, { pieces: [], rivals: [] }).get(row.fact)!;
+    const key = row.role ? `${row.fact}:${row.role}` : row.fact;
+    const fact = ofEvent.get(key) ?? ofEvent.set(key, { pieces: [], rivals: [] }).get(key)!;
     const pieces = piecesOf(row.n);
     if (row.status === 'DISPUTED') fact.rivals.push({ ref: `${row.unit}#${row.assertion}`, refs: quotesOf(pieces), setAside: row.set_aside === 1 });
     else {

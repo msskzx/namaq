@@ -30,20 +30,20 @@ export function matchIndex(graph:Pick<Graph,'relations'|'entities'|'evidence'>) 
     if (['MARRIED','SIBLING_OF'].includes(edge.kind) && edge.to!==edge.from) add(edge.kind,edge.to,edge.from,edge.id);
   }
   const titles=new Map(graph.evidence.flatMap(({evidence:{id,assertion}})=>
-    assertion.predicate==='title'&&'classified' in assertion.value?[[id,assertion.value.classified] as const]:[]));
+    assertion.predicate==='LAQAB'&&'classified' in assertion.value?[[id,assertion.value.classified] as const]:[]));
   for(const entity of graph.entities)for(const fact of entity.facts){
     if(fact.predicate!=='LAQAB')continue;
     const slugs=new Set(fact.evidence.map(ref=>titles.get(ref)));
-    for(const slug of slugs)if(slug)add('title',entity.id,keyOf('TITLE',slug),fact.id);
+    for(const slug of slugs)if(slug)add('LAQAB',entity.id,keyOf('TITLE',slug),fact.id);
   }
   return (predicate:string,from:string,to:string)=>keys.get(keyOf(predicate,from,to))??[];
 }
 
 export function reviewClaims(entries:Definition[],match:ReturnType<typeof matchIndex>,claims:ClaimRecord[]) {
   return claims.map(claim=>{
-    const field=claim.field && fields.get(claim.field);
+    const [field,role]=fields.get(claim.field??'')??[];
     if (claim.field && !field) throw new Error('unknown field '+claim.key);
-    const base={claim,field,matches:[] as string[],from:undefined as string|undefined,to:undefined as string|undefined};
+    const base={claim,field,role,matches:[] as string[],from:undefined as string|undefined,to:undefined as string|undefined};
     if (!claim.relationshipType) return {...base,reason:'field review'};
     if (!claim.relatedSubjectKind || !claim.relatedSubjectSlug) throw new Error('missing endpoint '+claim.key);
     if (claim.key==='mutah/zayd-command' && claim.relationshipType==='PARTICIPATED_IN' &&
@@ -54,7 +54,7 @@ export function reviewClaims(entries:Definition[],match:ReturnType<typeof matchI
     const b=endpoint(claim.relatedSubjectKind,claim.relatedSubjectSlug);
     const [from,to]=rule.direction==='reverse'?[b,a]:[a,b];
     const matches=match(rule.target,from,to);
-    return {claim,field,rule,from,to,matches,reason:matches.length?'compare evidence':'inspect statement and identities'};
+    return {...base,rule,from,to,matches,reason:matches.length?'compare evidence':'inspect statement and identities'};
   });
 }
 

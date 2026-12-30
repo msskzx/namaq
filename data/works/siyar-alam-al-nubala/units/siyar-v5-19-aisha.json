@@ -598,6 +598,13 @@
       "exact": "عَائِشَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_a_ifk",
+      "parent": "p2ifk_q",
+      "exact": "كَانَ أَوَّلَ كَلِمَةٍ تَكَلَّمَ بِهَا: (يَا عَائِشَةُ، أَمَا -وَاللهِ (٢) - لَقَدْ بَرَّأَكِ اللهُ) .",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -708,13 +715,30 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_a_ifk",
+      "mention": "m_ayah_a_a_ifk",
+      "ayat": "24:11",
+      "basis": [
+        {
+          "span": "p2ifk_q",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_a_ifk",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_a_name",
       "subject": "m_a",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_a1",
@@ -729,7 +753,7 @@
     {
       "id": "a_a_sex",
       "subject": "m_a",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -756,7 +780,7 @@
     {
       "id": "a_a_umm",
       "subject": "m_a_ep",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -783,7 +807,7 @@
     {
       "id": "a_a_v_afqah",
       "subject": "m_a_ep",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_a_afqah"
@@ -809,7 +833,7 @@
     {
       "id": "a_a_app",
       "subject": "m_a",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_a_white"
@@ -823,7 +847,7 @@
     {
       "id": "a_a_humayra",
       "subject": "m_a",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_a_humayra"
@@ -837,7 +861,7 @@
     {
       "id": "a_a_v_bikr",
       "subject": "m_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_a_bikr"
@@ -851,7 +875,7 @@
     {
       "id": "a_a_v_alam",
       "subject": "m_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_a_alam"
@@ -864,14 +888,10 @@
     },
     {
       "id": "a_a_ifk",
-      "subject": "m_a_ifk",
+      "subject": "m_ayah_a_a_ifk",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "24:11",
-        "spans": [
-          "p2ifk_q",
-          "sp_a_ifk"
-        ]
+        "object": "m_a_ifk"
       },
       "restsOn": [
         "st_a_ifk"
@@ -881,7 +901,7 @@
     {
       "id": "a_a_siddiqa",
       "subject": "m_a_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "siddiqa",
         "spans": [
@@ -896,7 +916,8 @@
     {
       "id": "a_a_d57",
       "subject": "m_a",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 57,
         "spans": [
@@ -913,7 +934,8 @@
     {
       "id": "a_a_d58",
       "subject": "m_a",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [

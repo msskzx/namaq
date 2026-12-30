@@ -530,7 +530,8 @@
     {
       "id": "a_sw_name",
       "subject": "m_sw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sw_n1",
@@ -545,7 +546,7 @@
     {
       "id": "a_sw_sex",
       "subject": "m_sw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -572,7 +573,7 @@
     {
       "id": "a_sw_umm",
       "subject": "m_sw_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -599,7 +600,7 @@
     {
       "id": "a_sw_v_sayyida",
       "subject": "m_sw_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sw_sayyida"
@@ -625,7 +626,7 @@
     {
       "id": "a_sw_v_yawm",
       "subject": "m_sw_y",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sw_yawm"
@@ -639,7 +640,7 @@
     {
       "id": "a_sw_v_mislakh",
       "subject": "m_sw_m",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sw_mislakh"
@@ -653,7 +654,7 @@
     {
       "id": "a_sw_died_p",
       "subject": "m_sw",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sw_dmad_p"
@@ -667,7 +668,8 @@
     {
       "id": "a_sw_d54",
       "subject": "m_sw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 54,
         "spans": [
@@ -683,12 +685,13 @@
         "st_sw_hilal"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "5d3e68abe1865d8fd14d46cefe96b598b01515146d1340e00eb35834beee989e"
+      "checkedRevision": "5cf93e9eb7f903f8985b7d49b393ed197085008349cf87d5f02f536c799e8314"
     },
     {
       "id": "a_sw_d54_m",
       "subject": "m_sw",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 10,
         "spans": [
@@ -703,7 +706,7 @@
     {
       "id": "a_sw_d54_p",
       "subject": "m_sw",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sw_d54_p"

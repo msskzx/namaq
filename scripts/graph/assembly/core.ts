@@ -1,5 +1,5 @@
 import { checkGenerated } from '../../glossary/generate';
-import names from '../../../data/graph/vocabulary/title-names.json';
+import { loadTitles } from '../../../src/lib/catalog/identity';
 import { modelReferences } from '../extraction/modelReferences';
 import { eventLinks } from '../extraction/eventLinks';
 import { validated } from '../../../src/lib/knowledge/snapshot';
@@ -37,7 +37,7 @@ export async function initialGraph() {
   checkGenerated();
   const {graph:prior,excluded,folders}=await validated(folders=>({
     ...corpus(folders,folders.flatMap(f=>f.units)),folders,
-  }),{...modelReferences(),titles:Object.keys(names)});
+  }),{...modelReferences(),titles:loadTitles().keys()});
   const {graph:books,held}=library();
   const events=eventLinks();
   const graph=combine(combine(prior,books),events);

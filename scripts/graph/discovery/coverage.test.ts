@@ -1,4 +1,6 @@
 import {expect,it} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {mergeReadings,pendingReadings} from './request';
 import {loadModel} from '../../../src/lib/model/load';
 import {inventory} from '../extraction/pages';
 import {currentPlan,readingPages} from './plan';
@@ -15,27 +17,50 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   const {pages}=inventory();
   const keys=new Set(readingPages(folders.find(f=>f.units.includes(file))!,file));
   const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'found' as const}));
-  const run={...job,evidence,complete:true,outcome:'found' as const};
+  const run={...job,review:{readers:['a','b'],verifier:'c'},evidence,complete:true,outcome:'found' as const};
   expect(()=>readingLog({runs:[run,run],intervals})).toThrow(/duplicate/);
+  expect(()=>readingLog({runs:[{...run,review:undefined}],intervals})).toThrow();
+  for (const review of [{readers:['a','a'],verifier:'c'},{readers:['a','b'],verifier:' b '}])
+    expect(()=>readingLog({runs:[{...run,review}],intervals})).toThrow(/distinct/);
+  const missed = {...run,evidence:run.evidence.slice(1)};
+  expect(confirmedRuns([job],{runs:[missed],intervals},pages,folders)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
+  const empty=intervals.map(i=>({...i,outcome:'absent' as const}));
+  expect(confirmedRuns([job],{runs:[run],intervals:empty},pages,folders)[0].complete).toBe(false);
   const other=pages.find(p=>!keys.has(p.key))!;
   for (const extra of [{...intervals[0],key:other.key,hash:other.hash,to:other.length},{...intervals[0],hash:'stale'}])
     expect(confirmedRuns([job],{runs:[run],intervals:[...intervals,extra]},pages,folders)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals:[]},pages,folders)[0].complete).toBe(false);
 });
 
-it('requires original title evidence even when the shared reading has no direct epithet assertion',()=>{
+
+it('keeps a source question open until a complete reading replaces it',()=>{
   const folders=loadModel('.');
-  const file=folders.flatMap(f=>f.units).find(u=>u.assertions.some(a=>a.predicate==='title')&&
-    u.assertions.every(a=>a.predicate!=='name.laqab' && (a.predicate!=='title'||a.status==='PROPOSED')))!;
-  const job=currentPlan('name.laqab').find(w=>w.unit===file.unit.id)!;
-  const {pages}=inventory();
-  const keys=new Set(readingPages(folders.find(f=>f.units.includes(file))!,file));
-  const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'found' as const}));
-  const evidence=file.assertions.filter(a=>a.predicate==='title').map(a=>keyOf('assertion',job.unit,a.id));
-  const run={...job,evidence,complete:true,outcome:'found' as const};
-  expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
-  const absent={...run,evidence:[],outcome:'absent' as const};
-  expect(confirmedRuns([job],{runs:[absent],intervals},pages,folders)[0].complete).toBe(false);
+  const job=currentPlan('CHILD_OF',folders).find(w=>folders.some(f=>f.units.some(u=>u.unit.id===w.unit && u.spans.length &&
+    !u.assertions.some(a=>a.predicate===w.predicate))))!;
+  const folder=folders.find(f=>f.units.some(u=>u.unit.id===job.unit))!;
+  const file=folder.units.find(u=>u.unit.id===job.unit)!;
+  const keys=new Set(readingPages(folder,file));
+  const pages=inventory().pages.filter(p=>keys.has(p.key));
+  const page=pages[0].key;
+  const quote=readFileSync(page,'utf8').trim().slice(0,30);
+  const review={readers:['a','b'],verifier:'c',issue:{page,quote,question:'Who is the speaker?'}};
+  const open={...job,review,evidence:[],complete:false,outcome:'ambiguous' as const};
+  const log=readingLog({runs:[open],intervals:[]});
+  const checked=confirmedRuns([job],log,pages,folders);
+  const saved=mergeReadings({runs:[],intervals:[]},log,[job],checked);
+  expect(pendingReadings([job],checked,new Set([job.unit]),new Set([job.predicate])).pending).toHaveLength(1);
+  const invalid=structuredClone(log);
+  invalid.runs[0].review.issue!.quote='invented quotation';
+  expect(()=>mergeReadings(saved,invalid,[job],confirmedRuns([job],invalid,pages,folders))).toThrow(/incomplete/);
+  const final={...job,review:{readers:['d','e'],verifier:'f'},evidence:[],complete:true,outcome:'absent' as const};
+  const intervals=pages.map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'absent' as const}));
+  const wrong=intervals.map(i=>({...i,outcome:'found' as const}));
+  expect(confirmedRuns([job],{runs:[final],intervals:wrong},pages,folders)[0].complete).toBe(false);
+  const completed=readingLog({runs:[final],intervals});
+  const resolved=mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders));
+  expect(resolved.runs).toEqual([final]);
+  completed.runs[0].review.verifier='a';
+  expect(()=>mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders))).toThrow(/fresh/);
 });

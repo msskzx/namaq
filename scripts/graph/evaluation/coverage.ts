@@ -1,4 +1,3 @@
-import { graphFact, graphGlossary } from '../../../shared/graphGlossary';
 import { hasFormat } from '../assembly/projection';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
@@ -29,7 +28,7 @@ import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { titleCoverage } from './titleCoverage';
 import { withDatabase } from '../../../src/lib/model/buildDatabase';
-import { battleAssertions,storyLinks,rosterLinks,id,triple,relationKind,statedPlaces,type Written } from './compareMain';
+import { battleAssertions,storyLinks,rosterLinks,id,triple,statedPlaces,type Written } from './compareMain';
 import { canonical,digest,openPackage,type Graph } from '../assembly/package';
 import { holds,roleIndex } from '../extraction/eventRoles';
 import { storyReferences } from '../extraction/catalogStories';
@@ -44,7 +43,7 @@ import { jsonWriter } from '../writers/json';
 
 const output='.cache/graph/evaluation';
 const baselineInputs=['data/entities','data/catalog','data/graph/decisions/history','data/works'];
-const key=(kind:string,from:string,to:string)=>canonical([relationKind(kind),...(['MARRIED','SIBLING_OF','PATERNAL_COUSIN'].includes(kind)?[from,to].sort():[from,to])]);
+const key=(kind:string,from:string,to:string)=>canonical([kind,...(['MARRIED','SIBLING_OF','PATERNAL_COUSIN'].includes(kind)?[from,to].sort():[from,to])]);
 const relation=(row:Written)=>key(...triple(row) as [string,string,string]);
 
 export function profileEvent(slug:string,events:Set<string>,battles:Set<string>){
@@ -328,11 +327,20 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
   return {extra,outside};
 }
 
+export function coverageOwners(){
+  const owners=new Map<string,string>();
+  for(const d of readingDefinitions()){
+    owners.set(d.id.toUpperCase(),d.domain);
+    if(d.kind==='entity')for(const type of Object.keys(d.types))if(!owners.has(type))owners.set(type,d.domain);
+  }
+  return owners;
+}
+
 export function domainFor(family:string,owners:Map<string,string>) {
   const name=family.split(' · ')[0].toUpperCase();
-  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',HAPPENED_AT:'EVENT.PLACE',
-    SAID:'SPOKEN_BY',ABOUT:'ABOUT_PERSON',SAID_AT:'SAID_DURING',IN_MOMENT:'EVENT'};
-  const predicate=family==='REVEALED_ABOUT · event'?'REVEALED_ABOUT_EVENT':aliases[name]??name;
+  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',
+    ABOUT:'ABOUT_PERSON',SAID_AT:'SAID_DURING',IN_MOMENT:'EVENT'};
+  const predicate=aliases[name]??name;
   const owner=owners.get(predicate);
   if(!owner) throw Error('unmapped comparison family '+family);
   return owner;
@@ -352,9 +360,7 @@ export function propertyDetails(facts:Graph['entities'][number]['facts'],
     if(!evidence.length)continue;
     const label=[fact.predicate,fact.role,fact.value].filter(v=>v!==undefined).join(' · ');
     const records=evidence.flatMap(ref=>claims.get(ref)??[]).filter(({assertion})=>{
-      if(!Object.hasOwn(graphGlossary.source,assertion.predicate))return false;
-      const projected=graphFact(assertion.predicate);
-      return projected.predicate===fact.predicate&&projected.role===fact.role;
+      return assertion.predicate===fact.predicate&&assertion.role===fact.role;
     });
     if(!records.length)properties.push(label);
     for(const record of records){
@@ -569,7 +575,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
     }
   }
   const hadithSpeakers=extra.filter(r=>r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:')).map(r=>({...r,scope:'Hadith speakers',family:r.item.split('hadith:')[1].split(':')[0]}));
-  const owners=new Map(readingDefinitions().map(d=>[d.id.toUpperCase(),d.domain]));
+  const owners=coverageOwners();
   const assign=(r:Row)=>({...r,domain:domainFor(r.family,owners)});
   placeDetails([...rows,...extra],reuse.graph,after);
   const graphNodes=new Map(reuse.graph.entities.map(e=>[e.id,e]));
@@ -679,7 +685,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
     const other=new Map(catalog.events.filter(e=>e.type==='OTHER').map(e=>['event:'+e.slug,e.name]));
     const holds=new Map(Object.entries(eventHolds));
     const byRef=new Map(reuse.graph.witnesses?.map(w=>[w.id,w.payload]));
-    const suggestions=report.vocabulary?.groups.filter(g=>g.predicate==='event.type')??[];
+    const suggestions=report.vocabulary?.groups.filter(g=>g.predicate==='TYPE'&&g.role==='action')??[];
     for(const row of report.rows){
       const name=other.get(row.item);
       if(row.scope!=='Entities'||!name)continue;
@@ -745,9 +751,9 @@ export function markGains<T extends Pick<Row,'scope'|'family'|'item'|'after'|'lo
 }
 
 export function dashboardVocabulary(queue:ReturnType<typeof vocabularyReview>){
-  const labels=new Map(queue.pending.map(p=>[valueKey(p.predicate,p.term),p.label]));
+  const labels=new Map(queue.pending.map(p=>[valueKey(p.role,p.term),p.label]));
   return {...queue,groups:queue.groups.map(group=>({
-    ...group,label:labels.get(valueKey(group.predicate,group.value)),
+    ...group,label:labels.get(valueKey(group.role,group.value)),
   }))};
 }
 

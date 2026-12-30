@@ -3,26 +3,49 @@
     "id": "EVENT",
     "kind": "entity",
     "domain": "history",
-    "label": "حدث",
+    "label": "واقعة",
     "definition": "Identified historical event",
     "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
-  },
-  {
-    "id": "BATTLE",
-    "kind": "entity",
-    "domain": "history",
-    "label": "معركة",
-    "definition": "Battle recorded as an event",
-    "adr": "0039",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
     "evidence": "attestation",
-    "parent": "EVENT"
+    "types": {
+      "APPOINTMENT": "تولية",
+      "BATTLE": "معركة",
+      "CONSTRUCTION": "بناء",
+      "CORRESPONDENCE": "مراسلة",
+      "DELEGATION_ARRIVAL": "قدوم وفد",
+      "GHAZWAH": "غزوة",
+      "HIJRA": "هجرة",
+      "HIJRA_HABASHA": "هجرة الحبشة",
+      "INJURY": "إصابة",
+      "LIBERATED": "تحرير",
+      "MARRIAGE": "زواج",
+      "MET": "لقاء",
+      "PILGRIMAGE": "حج",
+      "PLEDGE": "بيعة",
+      "PRAYER": "صلاة",
+      "REVELATION": "نزول الوحي",
+      "SARIYYAH": "سرية",
+      "SERMON": "خطبة",
+      "SIEGE": "حصار",
+      "TRAVEL": "سفر أو رحلة",
+      "TREATY": "عهد أو صلح",
+      "VISIT": "زيارة",
+      "REMOVAL": "عزل",
+      "KILLING": "مقتل",
+      "MIRACLE": "معجزة",
+      "BIRTH": "ميلاد",
+      "GAVE_BIRTH": "وضع الأم مولودها",
+      "DEATH": "وفاة",
+      "EMBRACED_ISLAM": "إسلام"
+    },
+    "graphOnly": [
+      "REMOVAL",
+      "KILLING",
+      "MIRACLE"
+    ]
   },
   {
     "id": "PLACE",
@@ -34,18 +57,22 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
-  },
-  {
-    "id": "UTTERANCE",
-    "kind": "entity",
-    "domain": "history",
-    "label": "قول",
-    "definition": "Words attributed to a speaker",
-    "adr": "0039",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "types": {
+      "بلدة": "بلدة",
+      "بئر": "بئر",
+      "جزيرة": "جزيرة",
+      "جبل": "جبل",
+      "مدينة": "مدينة",
+      "واد": "واد",
+      "قرية": "قرية",
+      "إقليم": "إقليم",
+      "موضع": "موضع"
+    },
+    "graphOnly": [
+      "قرية",
+      "إقليم",
+      "موضع"
+    ]
   }
 ]

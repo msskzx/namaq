@@ -276,7 +276,8 @@
     {
       "id": "a_ud_name",
       "subject": "m_ud",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ud_n1",
@@ -291,7 +292,7 @@
     {
       "id": "a_ud_sex",
       "subject": "m_ud",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -330,7 +331,7 @@
     {
       "id": "a_ud_v_faqih",
       "subject": "m_ud_ata",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ud_ata"

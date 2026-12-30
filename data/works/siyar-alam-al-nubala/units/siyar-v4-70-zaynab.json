@@ -222,7 +222,8 @@
     {
       "id": "a_zb_death",
       "subject": "m_zb",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -237,7 +238,7 @@
     {
       "id": "a_zb_v_love",
       "subject": "m_zb_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zb_love"
@@ -251,7 +252,8 @@
     {
       "id": "a_zb_aas_y",
       "subject": "m_zb_aas",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -266,7 +268,8 @@
     {
       "id": "a_zb_aas_m",
       "subject": "m_zb_aas",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 12,
         "spans": [

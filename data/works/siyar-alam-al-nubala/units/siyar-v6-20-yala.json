@@ -530,7 +530,8 @@
     {
       "id": "a_ya4",
       "subject": "m_ya2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ya_name"
@@ -544,7 +545,7 @@
     {
       "id": "a_ya6",
       "subject": "m_ya2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -619,7 +620,7 @@
     {
       "id": "a_ya35",
       "subject": "m_ya2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ya33"
@@ -646,7 +647,7 @@
     {
       "id": "a_ya43",
       "subject": "m_ya2",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -709,7 +710,7 @@
     {
       "id": "a_ya66",
       "subject": "m_ya2",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

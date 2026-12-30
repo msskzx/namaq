@@ -11,7 +11,7 @@ it('counts each holder once and keeps another book’s title out of additions',(
   const person=graph.entities[0],slug=JSON.parse(person.id)[1];
   const [first,second]=graph.evidence.map(r=>r.evidence);
   for(const e of [first,second]){
-    e.assertion.predicate='title';
+    e.assertion.predicate='LAQAB';
     e.assertion.value={classified:title,spans:['name']};
   }
   first.assertion.status='PROPOSED';

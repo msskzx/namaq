@@ -659,7 +659,8 @@
     {
       "id": "a_mw_name",
       "subject": "m_mw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mw_n1",
@@ -674,7 +675,7 @@
     {
       "id": "a_mw_sex",
       "subject": "m_mw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -701,7 +702,7 @@
     {
       "id": "a_mw_kunya",
       "subject": "m_mw_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mw_kunya_v"
@@ -715,7 +716,7 @@
     {
       "id": "a_mw_kunya2",
       "subject": "m_mw_k2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mw_k_qasim"
@@ -729,7 +730,7 @@
     {
       "id": "a_mw_kunya3",
       "subject": "m_mw_k2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mw_k_hakam"
@@ -758,7 +759,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_mw_uthman",
-        "word": { "span": "sp_mw_uthman", "exact": "ابْنِ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_mw_uthman",
+          "exact": "ابْنِ عَمِّهِ",
+          "of": "object",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_mw_uthman"
@@ -768,7 +774,7 @@
     {
       "id": "a_mw_app",
       "subject": "m_mw_app",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_mw_app"
@@ -782,7 +788,7 @@
     {
       "id": "a_mw_v_ahmad",
       "subject": "m_mw_ahmad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mw_ahmad"
@@ -808,7 +814,8 @@
     {
       "id": "a_mw_died",
       "subject": "m_mw_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 65,
         "spans": [

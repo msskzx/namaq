@@ -276,6 +276,13 @@
       "exact": "العِرْبَاضُ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_ir_ayah",
+      "parent": "sp_ir_ayah_q",
+      "exact": "وَلاَ عَلَى الَّذِيْنَ إِذَا مَا أَتَوْكَ لِتَحْمِلَهُم قُلْتَ: لاَ أَجِدُ مَا أَحْمِلُكُم عَلَيْهِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -338,13 +345,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_ir_ayah",
+      "mention": "m_ayah_a_ir_ayah",
+      "ayat": "9:92",
+      "basis": [
+        {
+          "span": "sp_ir_ayah_q",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_ir_name",
       "subject": "m_ir",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ir_name"
@@ -358,7 +378,7 @@
     {
       "id": "a_ir_sex",
       "subject": "m_ir",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -385,7 +405,7 @@
     {
       "id": "a_ir_v_suffah",
       "subject": "m_ir",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ir_suffah"
@@ -398,13 +418,10 @@
     },
     {
       "id": "a_ir_ayah",
-      "subject": "m_ir_a",
+      "subject": "m_ayah_a_ir_ayah",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "9:92",
-        "spans": [
-          "sp_ir_ayah_q"
-        ]
+        "object": "m_ir_a"
       },
       "restsOn": [
         "st_ir_ayah"
@@ -414,7 +431,7 @@
     {
       "id": "a_ir_kunya",
       "subject": "m_ir_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ir_kunya_n"
@@ -428,7 +445,8 @@
     {
       "id": "a_ir_death",
       "subject": "m_ir_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 75,
         "spans": [

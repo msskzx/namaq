@@ -609,7 +609,8 @@
     {
       "id": "a_ab_name",
       "subject": "m_ab",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab1",
@@ -624,7 +625,7 @@
     {
       "id": "a_ab_sex",
       "subject": "m_ab",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -651,7 +652,7 @@
     {
       "id": "a_ab_kunya",
       "subject": "m_ab",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ab_kunya"
@@ -677,7 +678,7 @@
     {
       "id": "a_ab_v_sadah",
       "subject": "m_ab_b",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sadah"
@@ -691,7 +692,7 @@
     {
       "id": "a_ab_age",
       "subject": "m_ab_l",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 45,
         "spans": [
@@ -706,7 +707,7 @@
     {
       "id": "a_ab_v_asa",
       "subject": "m_ab_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_asa"
@@ -744,7 +745,7 @@
     {
       "id": "a_ab_v_haras",
       "subject": "m_ab_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_v_haras"
@@ -758,7 +759,7 @@
     {
       "id": "a_ab_v_qadr",
       "subject": "m_ab_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_v_qadr"
@@ -772,7 +773,7 @@
     {
       "id": "a_ab_v_bala",
       "subject": "m_ab_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_v_bala"
@@ -786,7 +787,7 @@
     {
       "id": "a_ab_v_shuja",
       "subject": "m_ab_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_v_shuja"
@@ -800,7 +801,7 @@
     {
       "id": "a_ab_v_aisha",
       "subject": "m_ab_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_aisha1",
@@ -815,7 +816,7 @@
     {
       "id": "a_ab_dp",
       "subject": "m_ab_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ab_death_place"

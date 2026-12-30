@@ -921,7 +921,8 @@
     {
       "id": "a_sm_name",
       "subject": "m_sm",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sm1",
@@ -936,7 +937,7 @@
     {
       "id": "a_sm_sex",
       "subject": "m_sm",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -963,7 +964,7 @@
     {
       "id": "a_sm_kunya",
       "subject": "m_sm_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sm_kunya"
@@ -977,7 +978,7 @@
     {
       "id": "a_sm_v_arsh_e",
       "subject": "m_sm_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_arsh_e"
@@ -1027,7 +1028,7 @@
     {
       "id": "a_sm_look_wq",
       "subject": "m_sm_wq",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_sm_wq_look"
@@ -1041,7 +1042,8 @@
     {
       "id": "a_sm_year5",
       "subject": "m_sm_wq",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -1056,7 +1058,7 @@
     {
       "id": "a_sm_age37",
       "subject": "m_sm_wq",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 37,
         "spans": [
@@ -1071,7 +1073,7 @@
     {
       "id": "a_sm_look_anas",
       "subject": "m_sm_al",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_sm_anas_look_v"
@@ -1085,7 +1087,7 @@
     {
       "id": "a_sm_v_janna",
       "subject": "m_sm_j",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_janna_v1",
@@ -1100,7 +1102,7 @@
     {
       "id": "a_sm_v_damma",
       "subject": "m_sm_dm",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_damma"
@@ -1114,7 +1116,7 @@
     {
       "id": "a_sm_v_arsh",
       "subject": "m_sm_tw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_tawatur"
@@ -1128,7 +1130,7 @@
     {
       "id": "a_sm_v_mandil",
       "subject": "m_sm_th",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_thabata"
@@ -1142,7 +1144,7 @@
     {
       "id": "a_sm_v_faqd",
       "subject": "m_sm_fq",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_faqd1",

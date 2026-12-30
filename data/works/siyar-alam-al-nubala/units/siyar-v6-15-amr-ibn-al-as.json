@@ -1181,7 +1181,8 @@
     {
       "id": "a_am_name",
       "subject": "m_am",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_am_head"
@@ -1195,7 +1196,7 @@
     {
       "id": "a_am_sex",
       "subject": "m_am",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1222,7 +1223,7 @@
     {
       "id": "a_am_kunya1",
       "subject": "m_am",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_am_kunya1"
@@ -1236,7 +1237,7 @@
     {
       "id": "a_am_kunya2",
       "subject": "m_am",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_am_kunya2"
@@ -1250,7 +1251,7 @@
     {
       "id": "a_am_v_dahiyah",
       "subject": "m_am",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_dahiyah"
@@ -1300,7 +1301,7 @@
     {
       "id": "a_am_looks",
       "subject": "m_am",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_am_looks"
@@ -1314,7 +1315,7 @@
     {
       "id": "a_am_place",
       "subject": "m_am",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_am_misr_p"
@@ -1328,7 +1329,7 @@
     {
       "id": "a_am_v_muminan",
       "subject": "m_am",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_muminan"
@@ -1354,7 +1355,7 @@
     {
       "id": "a_am_v_amana",
       "subject": "m_am_amana",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_amana"
@@ -1368,7 +1369,7 @@
     {
       "id": "a_am_v_mal",
       "subject": "m_am_mal",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_mal"
@@ -1382,7 +1383,7 @@
     {
       "id": "a_am_office_salasil",
       "subject": "m_am_sl",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1409,7 +1410,7 @@
     {
       "id": "a_am_office_uman",
       "subject": "m_am",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1436,7 +1437,7 @@
     {
       "id": "a_am_v_yarmuk",
       "subject": "m_am_y",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_yarmuk"
@@ -1450,7 +1451,7 @@
     {
       "id": "a_am_v_egypt",
       "subject": "m_am",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_egypt"
@@ -1464,7 +1465,7 @@
     {
       "id": "a_am_office_egypt",
       "subject": "m_am",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1479,7 +1480,7 @@
     {
       "id": "a_am_office_muawiyah",
       "subject": "m_am",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1494,7 +1495,7 @@
     {
       "id": "a_am_v_rijal",
       "subject": "m_am",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_am_rijal"
@@ -1508,7 +1509,8 @@
     {
       "id": "a_am_d43",
       "subject": "m_am",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 43,
         "spans": [
@@ -1525,7 +1527,8 @@
     {
       "id": "a_am_d42",
       "subject": "m_am",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "spans": [
           "sp_am_numayr"
@@ -1541,7 +1544,8 @@
     {
       "id": "a_am_d43_bukayr",
       "subject": "m_am",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "spans": [
           "sp_am_bukayr"

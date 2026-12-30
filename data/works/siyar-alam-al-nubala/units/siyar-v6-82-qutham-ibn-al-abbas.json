@@ -832,7 +832,8 @@
     {
       "id": "a_qa_name",
       "subject": "m_qa",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_qa_name"
@@ -846,7 +847,7 @@
     {
       "id": "a_qa_sex",
       "subject": "m_qa",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -876,7 +877,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_qa_prophet_c",
-        "word": { "span": "sp_qa_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_qa_cousin",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_qa_cousin"
@@ -958,7 +964,7 @@
     {
       "id": "a_qa_v_shabah",
       "subject": "m_qa",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qa_shabah"
@@ -972,7 +978,7 @@
     {
       "id": "a_qa_makkah",
       "subject": "m_qa_mk",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -987,7 +993,7 @@
     {
       "id": "a_qa_madinah",
       "subject": "m_qa",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1002,7 +1008,7 @@
     {
       "id": "a_qa_v_sayyid",
       "subject": "m_qa_sy",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qa_sayyid"
@@ -1016,7 +1022,7 @@
     {
       "id": "a_qa_place",
       "subject": "m_qa",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_qa_samarqand_n"
@@ -1032,7 +1038,7 @@
     {
       "id": "a_qa_place2",
       "subject": "m_qa",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_qa_marw"

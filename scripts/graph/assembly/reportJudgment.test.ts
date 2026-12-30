@@ -6,7 +6,7 @@ import { checkModel } from '../../../src/lib/model/check';
 import { loadModel } from '../../../src/lib/model/load';
 import { closureOf, unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
-import { checkReadings, readingSnapshot } from '../../../src/lib/model/verification';
+import { checkReadings, readingSnapshot, verifyReadings } from '../../../src/lib/model/verification';
 import { objections, supportedRoutes, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
 import { corpus } from './corpus';
 
@@ -193,11 +193,10 @@ it('expires verification when the scope changes even if the text and asserted va
   const id = keyOf('assertion', unit, claim.id);
   claim.verification = 'CHECKED';
   claim.checkedRevision = before.get(id)!.revision;
-  const checks = new Map([[id, claim.checkedRevision]]);
-  const current = () => readingSnapshot(folders(UnitFileSchema.parse(source)), '.');
-  expect(checkReadings(before, current(), checks).size).toBe(0);
+  const current = () => verifyReadings(folders(UnitFileSchema.parse(source)), '.');
+  expect(() => checkReadings(before, current(), new Set([id]))).not.toThrow();
   source.reportJudgments = [{ ...scope, target: { kind: 'statements', ids: claim.restsOn } }];
-  expect(() => checkReadings(before, current(), checks)).toThrow(/expired check/);
+  expect(current).toThrow(/expired check/);
 });
 
 it('excludes printed readings before research projection and from publication even with a matching revision', () => {
@@ -234,7 +233,8 @@ it('requires quoted values to come from a surviving route', () => {
   const [challenged] = claim.restsOn;
   claim.verification = 'CHECKED';
   const surviving = 'st_bl_musayyab';
-  claim.predicate = 'name.variant';
+  claim.predicate = 'NAME';
+  claim.role = 'variant';
   claim.restsOn.push(surviving);
   claim.supportRoutes = [[challenged], [surviving]];
   const quote = (id: string) => ({ spans: source.statements.find(s => s.id === id)!.spans });
@@ -253,7 +253,8 @@ it('holds a year when only the challenged account supplies its decade', () => {
   const quotes = (id: string) => source.statements.find(s => s.id === id)!.spans;
   claim.restsOn.push(surviving);
   claim.supportRoutes = [[challenged], [surviving]];
-  claim.predicate = 'died.year';
+  claim.predicate = 'DEATH_DATE';
+  claim.role = 'year';
   claim.value = { parsed: 28, spans: quotes(surviving), decadeFrom: quotes(challenged)[0] };
   expect(publication(source).selected).toEqual([]);
   delete claim.value.decadeFrom;
@@ -272,48 +273,59 @@ describe('verification of new and changed assertions', () => {
   const key = (id: string) => keyOf('assertion', file.unit.id, id);
 
   it('requires a mark even if another unmarked assertion disappears', () => {
-    expect(checkReadings(before, snapshot(), new Map()).size).toBe(0);
+    expect(() => checkReadings(before, snapshot(), new Set())).not.toThrow();
     const edited = structuredClone(file);
     const row = edited.assertions.find(a => a.id === affected[0].id)!;
     row.id = 'replacement';
     const next = snapshot(edited);
     expect(next.size).toBe(before.size);
-    expect(() => checkReadings(before, next, new Map())).toThrow(/Verification required.*replacement/);
+    expect(() => checkReadings(before, next, new Set())).toThrow(/Verification required.*replacement/);
     Object.assign(row, { verification: 'AS_PRINTED' });
     const saved = snapshot(edited);
-    expect(checkReadings(before, saved, new Map())).toEqual(new Set([key(row.id)]));
-    expect(() => checkReadings(saved, next, new Map())).toThrow(/Verification required/);
+    expect(() => checkReadings(before, saved, new Set())).not.toThrow();
+    expect(() => checkReadings(saved, next, new Set())).toThrow(/Verification required/);
   });
 
   it('binds checks to evidence, including the shared judgment, independently of disagreement', () => {
     const edited = structuredClone(file);
-    const checks = new Map<string, string>();
+    const checks = new Set<string>();
     for (const claim of affected) {
       expect(claim.status).toBe('DISPUTED');
       const id = key(claim.id);
-      checks.set(id, before.get(id)!.revision);
+      checks.add(id);
       Object.assign(edited.assertions.find(row => row.id === claim.id)!, { verification: 'CHECKED' });
     }
     expect(checks.size).toBeGreaterThan(0);
-    const marked = snapshot(edited);
-    expect(checkReadings(before, marked, checks).size).toBe(0);
-    expect(() => checkReadings(before, marked, new Map())).toThrow(/expired check/);
+    const checked = () => verifyReadings(fixture(edited), '.');
+    expect(checked).toThrow(/expired check/);
+    for (const row of edited.assertions) if (row.verification === 'CHECKED') {
+      row.checkedRevision = before.get(key(row.id))!.revision;
+    }
+    const marked = checked();
+    expect(() => checkReadings(before, marked, new Set())).toThrow(/Missing verified extraction/);
+    expect(() => checkReadings(before, marked, checks)).not.toThrow();
+    expect(() => checkReadings(marked, marked, new Set())).not.toThrow();
+    expect(() => checkReadings(marked, marked, new Set(), checks)).toThrow(/Missing verified extraction/);
     const judgment = edited.statements.find(s => s.id === 'st_bl_munkar')!;
     judgment.spans = [edited.statements.find(s => s.id === 'st_bl_darda_dar')!.spans[0]];
     const changed = snapshot(edited);
-    for (const id of checks.keys()) expect(changed.get(id)!.revision).not.toEqual(checks.get(id));
-    expect(() => checkReadings(marked, changed, checks)).toThrow(/expired check/);
+    for (const id of checks) expect(changed.get(id)!.revision).not.toEqual(marked.get(id)!.revision);
+    expect(checked).toThrow(/expired check/);
+    for (const row of edited.assertions) if (row.verification === 'CHECKED') {
+      row.checkedRevision = changed.get(key(row.id))!.revision;
+    }
+    expect(() => checkReadings(marked, checked(), new Set())).toThrow(/Missing verified extraction/);
   });
 
   it('requires verification when an unchanged ID acquires a different value or status', () => {
     const edited = structuredClone(file);
     const claim = edited.assertions.find(row => row.id === affected[0].id)!;
     claim.value = structuredClone(affected[1].value);
-    expect(() => checkReadings(before, snapshot(edited), new Map())).toThrow(/Verification required/);
+    expect(() => checkReadings(before, snapshot(edited), new Set())).toThrow(/Verification required/);
     claim.value = affected[0].value;
     claim.status = 'PROPOSED';
     delete edited.reportJudgments;
-    expect(() => checkReadings(before, snapshot(edited), new Map())).toThrow(/Verification required/);
+    expect(() => checkReadings(before, snapshot(edited), new Set())).toThrow(/Verification required/);
   });
 
   it('requires foreign evidence and expires a check if its printing changes', () => {
@@ -573,7 +585,8 @@ it('holds a name when the surviving passage names someone else', () => {
   const [claim] = source.assertions;
   claim.verification = 'CHECKED';
   claim.subject = 'm_bl_hamamah2';
-  claim.predicate = 'name.variant';
+  claim.predicate = 'NAME';
+  claim.role = 'variant';
   claim.restsOn.push('st_bl_musayyab');
   claim.supportRoutes = claim.restsOn.map(id => [id]);
   claim.value = { spans: ['sp_bl_musayyab'] };

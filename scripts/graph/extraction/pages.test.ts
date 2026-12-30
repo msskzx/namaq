@@ -32,7 +32,7 @@ it('requires complete work-specific pages and resolvable evidence before recordi
   const {currentPlan,readingPages} = await import('../discovery/plan');
   const {pages} = inventory();
   const job = currentPlan('MARRIED').find(w=>w.unit==='siyar-v6-114-umm-kulthum-bint-ali')!;
-  const run = {...job,complete:true,outcome:'found' as const,evidence:['missing']};
+  const run = {...job,review:{readers:['a','b'],verifier:'c'},complete:true,outcome:'found' as const,evidence:['missing']};
   const {loadModel} = await import('../../../src/lib/model/load');
   const folder = loadModel('.').find(f=>f.units.some(u=>u.unit.id===job.unit))!;
   const unit = folder.units.find(f=>f.unit.id===job.unit)!;

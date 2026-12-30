@@ -17,7 +17,7 @@ afterEach(() => {
 const entry = (over: Partial<ModelEntryDto>): ModelEntryDto => ({
   unit: 'u',
   assertionId: 'a',
-  predicate: 'name.kunya',
+  predicate: 'KUNYA',
   parts: ['أَبُو عَبْدِ اللهِ'],
   text: 'أَبُو عَبْدِ اللهِ',
   parsed: null,
@@ -37,10 +37,10 @@ describe('ModelEntries', () => {
     render(
       <ModelEntries
         entries={[
-          entry({ assertionId: 'b', predicate: 'islam.age', parsed: 16, parts: ['x'] }),
+          entry({ assertionId: 'b', predicate: 'ISLAM_AGE', parsed: 16, parts: ['x'] }),
           entry({
             assertionId: 'c',
-            predicate: 'islam.age',
+            predicate: 'ISLAM_AGE',
             parsed: 8,
             parts: ['y'],
             origins: [{ mention: 'عُرْوَةَ' }],
@@ -73,7 +73,7 @@ describe('ModelEntries', () => {
 
   it('says in English that none of it is reviewed', () => {
     language.current = 'en';
-    render(<ModelEntries entries={[entry({ predicate: 'sex', classified: 'MALE' })]} spans={[]} />);
+    render(<ModelEntries entries={[entry({ predicate: 'SEX', classified: 'MALE' })]} spans={[]} />);
     expect(screen.getByText('Male')).toBeTruthy();
     expect(screen.getByText('Not reviewed')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('experimental');

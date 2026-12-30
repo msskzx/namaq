@@ -174,7 +174,8 @@
     {
       "id": "a_damascus_fath_damascus_year",
       "subject": "m_damascus_fath_damascus",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 14,
         "spans": [
@@ -191,7 +192,8 @@
     {
       "id": "a_kalbi_fihl_year",
       "subject": "m_kalbi_fihl",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 14,
         "spans": [

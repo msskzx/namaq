@@ -60,7 +60,7 @@ it('keeps a relative description out of the name unless its explicit continuatio
     identification:{agent:'one',mention:'m',basis:[{role:'SAME_WORK_EXPLICIT'}],status:'PROPOSED'},
     quote:{raw,rendered:raw,layer:'MAIN',anchor:'["book/v1/8/MAIN","15","26"]'}};
   const graph={entities:[{id,kind:'PERSON',facts:[{predicate:'LAQAB',id:'t',evidence:['ref']}],attestations:['ref']}],
-    relations:[],evidence:[{evidence:{id:'ref',subject,assertion:{predicate:'title',status:'PROPOSED'}}}]} as unknown as Graph;
+    relations:[],evidence:[{evidence:{id:'ref',subject,assertion:{predicate: 'LAQAB',status:'PROPOSED'}}}]} as unknown as Graph;
   expect(relationshipNames(graph).get(id)?.facts[0]).toMatchObject({predicate:'KUNYA',value:'أم خالد'});
   basis.anchor='["book/v1/10/MAIN","0","14"]';
   expect(relationshipNames(graph).get(id)?.facts).toEqual([]);
@@ -75,12 +75,12 @@ it('keeps a supported name independent of a disputed title or parentage without 
     relations:[{kind:'CHILD_OF',from:child,to:id,evidence:['parent']}],
     evidence:[
       {evidence:{id:'parent',subject:{key:child},object:mention,assertion:{predicate:'CHILD_OF',status:'DISPUTED'}}},
-      {evidence:{id:'title',subject:mention,assertion:{predicate:'title',status:'DISPUTED'}}},
+      {evidence:{id:'title',subject:mention,assertion:{predicate: 'LAQAB',value:{classified:'title'},status:'DISPUTED'}}},
     ]} as unknown as Graph;
   const original=structuredClone(graph);
   const result=relationshipNames(graph).get(id)!;
   expect(result.facts).toMatchObject([{value:exact,evidence:['parent','title']}]);
-  expect(result.disputedClaims).toEqual(['child CHILD_OF person','person · title']);
+  expect(result.disputedClaims).toEqual(['child CHILD_OF person','person · LAQAB']);
   expect(graph).toEqual(original);
   mention.basis[0].raw='سعد';
   expect(relationshipNames(graph).get(id)?.facts).toEqual([]);

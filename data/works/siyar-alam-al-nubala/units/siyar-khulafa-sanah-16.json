@@ -174,7 +174,8 @@
     {
       "id": "a_madain_fath_ctesiphon_year",
       "subject": "m_madain_fath_ctesiphon",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 16,
         "spans": [
@@ -191,7 +192,8 @@
     {
       "id": "a_jerusalem_fath_jerusalem_year",
       "subject": "m_jerusalem_fath_jerusalem",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 16,
         "spans": [

@@ -187,7 +187,8 @@
     {
       "id": "a_jb4",
       "subject": "m_jb2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_jb_name"
@@ -201,7 +202,7 @@
     {
       "id": "a_jb6",
       "subject": "m_jb2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -228,7 +229,7 @@
     {
       "id": "a_jb14",
       "subject": "m_jb2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_jb13"
@@ -254,7 +255,7 @@
     {
       "id": "a_jb22",
       "subject": "m_jb2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jb20"

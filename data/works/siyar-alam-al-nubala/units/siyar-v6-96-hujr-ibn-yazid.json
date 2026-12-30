@@ -221,7 +221,8 @@
     {
       "id": "a_hy_name",
       "subject": "m_hy",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hy_name"
@@ -235,7 +236,7 @@
     {
       "id": "a_hy_sex",
       "subject": "m_hy",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -262,7 +263,7 @@
     {
       "id": "a_hy_laqab",
       "subject": "m_hy_h",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_hy_laqab"

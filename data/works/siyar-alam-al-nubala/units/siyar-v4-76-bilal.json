@@ -1899,6 +1899,48 @@
       "exact": "المَدِيْنَةَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ayah_a_bl_an52",
+      "parent": "sp_bl_saad2_nuzul",
+      "exact": "فَأَنْزَلَ اللهُ: {وَلاَ تَطْرُدِ الَّذِيْنَ يَدْعُوْنَ رَبَّهُم ... } ، الآيَتَيْنِ [الأَنْعَامُ: ٥٢، ٥٣] (٥)",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_bl_an53",
+      "parent": "sp_bl_saad2_nuzul",
+      "exact": "فَأَنْزَلَ اللهُ: {وَلاَ تَطْرُدِ الَّذِيْنَ يَدْعُوْنَ رَبَّهُم ... } ، الآيَتَيْنِ [الأَنْعَامُ: ٥٢، ٥٣] (٥)",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2bl_a0_6_52",
+      "parent": "sp_bl_saad2_who",
+      "exact": "وَكُنْتُ أَنَا، وَابْنُ مَسْعُوْدٍ، وَبِلاَلٌ، وَرَجُلٌ مِنْ هُذَيْلٍ، وَآخَرَانِ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2bl_a0_6_53",
+      "parent": "sp_bl_saad2_who",
+      "exact": "وَكُنْتُ أَنَا، وَابْنُ مَسْعُوْدٍ، وَبِلاَلٌ، وَرَجُلٌ مِنْ هُذَيْلٍ، وَآخَرَانِ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2bl_a1_6_52",
+      "parent": "sp_bl_saad2_who",
+      "exact": "وَكُنْتُ أَنَا، وَابْنُ مَسْعُوْدٍ، وَبِلاَلٌ، وَرَجُلٌ مِنْ هُذَيْلٍ، وَآخَرَانِ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2bl_a1_6_53",
+      "parent": "sp_bl_saad2_who",
+      "exact": "وَكُنْتُ أَنَا، وَابْنُ مَسْعُوْدٍ، وَبِلاَلٌ، وَرَجُلٌ مِنْ هُذَيْلٍ، وَآخَرَانِ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -2597,13 +2639,102 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_bl_an52",
+      "mention": "m_ayah_a_bl_an52",
+      "ayat": "6:52",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_bl_an53",
+      "mention": "m_ayah_a_bl_an53",
+      "ayat": "6:53",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2bl_a0_6_52",
+      "mention": "m_ayah_p2bl_a0_6_52",
+      "ayat": "6:52",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_who",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2bl_a0_6_53",
+      "mention": "m_ayah_p2bl_a0_6_53",
+      "ayat": "6:53",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_who",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2bl_a1_6_52",
+      "mention": "m_ayah_p2bl_a1_6_52",
+      "ayat": "6:52",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_who",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2bl_a1_6_53",
+      "mention": "m_ayah_p2bl_a1_6_53",
+      "ayat": "6:53",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_who",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "sp_bl_saad2_nuzul",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_bl_name",
       "subject": "m_bl",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_bl1"
@@ -2617,7 +2748,7 @@
     {
       "id": "a_bl_sex",
       "subject": "m_bl",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -2656,7 +2787,7 @@
     {
       "id": "a_bl_hamamah_sex",
       "subject": "m_bl_hamamah",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -2683,7 +2814,7 @@
     {
       "id": "a_bl_v_muadhdhin",
       "subject": "m_bl_mu",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_muadhdhin"
@@ -2697,7 +2828,7 @@
     {
       "id": "a_bl_sabiq",
       "subject": "m_bl_l",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -2712,7 +2843,7 @@
     {
       "id": "a_bl_v_tortured",
       "subject": "m_bl_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_v_tortured"
@@ -2738,7 +2869,7 @@
     {
       "id": "a_bl_v_jannah",
       "subject": "m_bl_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_v_jannah"
@@ -2752,7 +2883,7 @@
     {
       "id": "a_bl_v_seven",
       "subject": "m_bl_s7",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_im_seven"
@@ -2766,7 +2897,7 @@
     {
       "id": "a_bl_v_torture",
       "subject": "m_bl_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_im_torture"
@@ -2780,7 +2911,7 @@
     {
       "id": "a_bl_v_kh",
       "subject": "m_bl_kh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_kh"
@@ -2794,7 +2925,7 @@
     {
       "id": "a_bl_v_umar",
       "subject": "m_bl_u",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_bl_umar"
@@ -2808,7 +2939,7 @@
     {
       "id": "a_bl_k1",
       "subject": "m_bl_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bl_k1"
@@ -2823,7 +2954,7 @@
     {
       "id": "a_bl_k2",
       "subject": "m_bl_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bl_k2"
@@ -2838,7 +2969,7 @@
     {
       "id": "a_bl_k3",
       "subject": "m_bl_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bl_k3"
@@ -2877,7 +3008,7 @@
     {
       "id": "a_bl_dp_sham",
       "subject": "m_bl_b",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bl_bukh_sham"
@@ -2890,13 +3021,10 @@
     },
     {
       "id": "a_bl_an52",
-      "subject": "m_bl_s2",
+      "subject": "m_ayah_a_bl_an52",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:52",
-        "spans": [
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "m_bl_s2"
       },
       "restsOn": [
         "st_bl_saad2"
@@ -2905,13 +3033,10 @@
     },
     {
       "id": "a_bl_an53",
-      "subject": "m_bl_s2",
+      "subject": "m_ayah_a_bl_an53",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:53",
-        "spans": [
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "m_bl_s2"
       },
       "restsOn": [
         "st_bl_saad2"
@@ -2921,7 +3046,8 @@
     {
       "id": "a_bl_d20",
       "subject": "m_bl_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 20,
         "spans": [
@@ -2940,7 +3066,7 @@
     {
       "id": "a_bl_dp_dim",
       "subject": "m_bl_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bl_d20_p"
@@ -2957,7 +3083,8 @@
     {
       "id": "a_bl_d21",
       "subject": "m_bl_d21",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 21,
         "spans": [
@@ -2972,7 +3099,7 @@
     {
       "id": "a_bl_dp_dar",
       "subject": "m_bl_ta",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bl_tat_p"
@@ -2987,7 +3114,7 @@
     {
       "id": "a_bl_dp_halab",
       "subject": "m_bl_h",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_bl_halab_p"
@@ -3001,7 +3128,8 @@
     {
       "id": "a_bl_variant",
       "subject": "m_bl",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_bl_saad_name"
@@ -3014,14 +3142,10 @@
     },
     {
       "id": "p2bl_a0_6_52",
-      "subject": "p2bl_s0",
+      "subject": "m_ayah_p2bl_a0_6_52",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:52",
-        "spans": [
-          "sp_bl_saad2_who",
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "p2bl_s0"
       },
       "restsOn": [
         "st_bl_saad2"
@@ -3030,14 +3154,10 @@
     },
     {
       "id": "p2bl_a0_6_53",
-      "subject": "p2bl_s0",
+      "subject": "m_ayah_p2bl_a0_6_53",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:53",
-        "spans": [
-          "sp_bl_saad2_who",
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "p2bl_s0"
       },
       "restsOn": [
         "st_bl_saad2"
@@ -3046,14 +3166,10 @@
     },
     {
       "id": "p2bl_a1_6_52",
-      "subject": "p2bl_s1",
+      "subject": "m_ayah_p2bl_a1_6_52",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:52",
-        "spans": [
-          "sp_bl_saad2_who",
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "p2bl_s1"
       },
       "restsOn": [
         "st_bl_saad2"
@@ -3062,14 +3178,10 @@
     },
     {
       "id": "p2bl_a1_6_53",
-      "subject": "p2bl_s1",
+      "subject": "m_ayah_p2bl_a1_6_53",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:53",
-        "spans": [
-          "sp_bl_saad2_who",
-          "sp_bl_saad2_nuzul"
-        ]
+        "object": "p2bl_s1"
       },
       "restsOn": [
         "st_bl_saad2"

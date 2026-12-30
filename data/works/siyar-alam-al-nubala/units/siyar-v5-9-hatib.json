@@ -718,7 +718,8 @@
     {
       "id": "a_ht_name",
       "subject": "m_ht",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ht_name"
@@ -732,7 +733,7 @@
     {
       "id": "a_ht_sex",
       "subject": "m_ht",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -771,7 +772,7 @@
     {
       "id": "a_ht_v_muhajir",
       "subject": "m_ht",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ht_muhajir"
@@ -785,7 +786,7 @@
     {
       "id": "a_ht_v_rasul",
       "subject": "m_ht",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ht_rasul"
@@ -799,7 +800,7 @@
     {
       "id": "a_ht_v_rumat",
       "subject": "m_ht",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ht_rumat"
@@ -813,7 +814,7 @@
     {
       "id": "a_ht_app",
       "subject": "m_ht",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ht_waqidi"
@@ -839,7 +840,7 @@
     {
       "id": "a_ht_v_abd",
       "subject": "m_ht_abd",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ht_abd"
@@ -854,7 +855,7 @@
     {
       "id": "a_ht_v_letter",
       "subject": "m_ht_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ht_letter"
@@ -881,7 +882,8 @@
     {
       "id": "a_ht_died",
       "subject": "m_ht_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 30,
         "spans": [

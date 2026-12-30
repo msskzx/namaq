@@ -9,7 +9,7 @@ import type { Graph } from '../assembly/records';
 it('discovers attributed titles and bynames through one property',()=>{
   const glossary=readingDefinitions();
   expect(glossary.filter(d=>['TITLE','title'].includes(d.id))).toEqual([]);
-  expect(readingChecklist(glossary,'name.laqab').include).toEqual(expect.arrayContaining(['يلقب','ذو النورين']));
+  expect(readingChecklist(glossary,'LAQAB').include).toEqual(expect.arrayContaining(['يلقب','ذو النورين']));
 });
 
 it('groups repeated attributions per holder, retaining disputed evidence outside identity matching',()=>{
@@ -17,7 +17,7 @@ it('groups repeated attributions per holder, retaining disputed evidence outside
   const entities=['first','second','disputed'].map(slug=>({kind:'PERSON',id:JSON.stringify(['PERSON',slug]),
     facts:[{id:'raw',predicate:'LAQAB',value:classified}],attestations:[slug]}));
   const evidence=[0,0,1,2].map((n,i)=>({evidence:{id:String(i),subject:{key:entities[n].id},unit:{id:'siyar-entry'},
-    assertion:{id:'a'+i,predicate:'title',status:n===2?'DISPUTED':'PROPOSED',value:{classified}},
+    assertion:{id:'a'+i,predicate: 'LAQAB',status:n===2?'DISPUTED':'PROPOSED',value:{classified}},
     citations:[{unit:'other',witness:{slug:'sahih-muslim'}},{unit:'siyar-entry',witness:{slug:'siyar-alam-al-nubala-risalah'}}]}}));
   const graph={entities,evidence} as unknown as Graph;
   consolidateTitles(graph);

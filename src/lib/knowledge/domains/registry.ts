@@ -44,7 +44,8 @@ export function project(input:ValidatedInput,adapters:DomainAdapter[]) {
     if (definitions.some(d=>!Object.hasOwn(predicateMetadata,d) || predicateMetadata[d].shape==='reserved'))
       throw new Error('unsupported predicate');
     adapterIds.add(adapter.id);
-    const records = input.records.filter(r=>definitions.includes(r.evidence.assertion.predicate));
+    const records = input.records.filter(({evidence:{assertion}}) => definitions.includes(assertion.predicate) &&
+      (assertion.predicate !== 'TYPE' || adapter.id === (assertion.role ? 'history' : 'people')));
     const selected = new Map(records.map(r=>[r.evidence.id,r.evidence]));
     for (const record of adapter.project(structuredClone({file,scope,records}),predicateMetadata)) {
       const outside = (refs:readonly string[])=>!refs.length || refs.some(id=>!selected.has(id));

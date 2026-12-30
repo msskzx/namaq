@@ -156,7 +156,8 @@
     {
       "id": "a_sh_name",
       "subject": "m_sh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sh_name"
@@ -170,7 +171,7 @@
     {
       "id": "a_sh_sex",
       "subject": "m_sh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -200,7 +201,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_sh_prophet",
-        "word": { "span": "sp_sh_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_sh_cousin",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_sh_cousin"

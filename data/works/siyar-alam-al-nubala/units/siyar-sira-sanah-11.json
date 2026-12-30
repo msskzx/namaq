@@ -210,7 +210,8 @@
     {
       "id": "a_usamah_year",
       "subject": "m_usamah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 11,
         "spans": [

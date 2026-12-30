@@ -450,7 +450,8 @@
     {
       "id": "a_rq_name",
       "subject": "m_rq",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_rq_name"
@@ -464,7 +465,7 @@
     {
       "id": "a_rq_sex",
       "subject": "m_rq",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -479,7 +480,7 @@
     {
       "id": "a_rq_title",
       "subject": "m_rq",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "daughter-of-prophet",
         "spans": [
@@ -542,7 +543,7 @@
     {
       "id": "a_rq_v_hijra",
       "subject": "m_rq_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rq_saad2"

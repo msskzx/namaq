@@ -23,7 +23,7 @@ export function titleCoverage(graph:Graph,people:Pick<AppPerson,'slug'|'titles'>
       if(f.predicate!=='LAQAB')continue;
       for(const ref of f.evidence){
         const e=claims.get(ref);
-        if(!e||e.assertion.predicate!=='title'||!('classified' in e.assertion.value))continue;
+        if(!e||e.assertion.predicate!=='LAQAB'||!('classified' in e.assertion.value))continue;
         if(book&&!e.citations.some(c=>c.unit===e.unit.id&&sourceOf(c.witness.slug)===book))continue;
         const slug=e.assertion.value.classified;
         if(f.value!==(f.id.startsWith('["laqab",')?titles.get(slug)?.name:slug))throw Error('wrong title '+ref);
@@ -41,7 +41,7 @@ export function titleCoverage(graph:Graph,people:Pick<AppPerson,'slug'|'titles'>
     });
     const disputed=evidence.some(ref=>claims.get(ref)!.assertion.status==='DISPUTED');
     const proposed=evidence.some(ref=>claims.get(ref)!.assertion.status==='PROPOSED');
-    return {scope:'Titles',logicalKey:key,family:'name.laqab',item:person+' · '+titles.get(slug)!.name,titleSlug:slug,
+    return {scope:'Titles',logicalKey:key,family:'LAQAB',item:person+' · '+titles.get(slug)!.name,titleSlug:slug,
       source:[...baseline.get(key)??[]].join(', ')||'Research graph',before:!!evidence.length,after:!!evidence.length,
       proposed,disputed,reason:disputed&&proposed?'Sources include proposed and disputed attributions.':disputed?'Disputed attribution. Excluded from identity matching.':proposed?'Proposed attribution in the source data.':evidence.length?'Title attested on the person.':'No matching title on this person.',
       reviewed:evidence.some(ref=>reviewed.has(ref)),locations,evidence,missing:[],context:false,edges:[]};

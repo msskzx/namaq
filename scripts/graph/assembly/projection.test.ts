@@ -1,5 +1,3 @@
-import { graphFact } from '../../../shared/graphGlossary';
-import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Relation } from '../../../src/lib/knowledge/types';
@@ -24,12 +22,12 @@ it('retains report IDs, parallel name accounts and date components in the genera
   const report = bookEntity(keyOf('HADITH', 'report'), a);
   person.attestations = [a];
   person.facts = [
-    { id: 'full', ...graphFact('name.full'), value: 'الاسم', evidence: [a] },
-    { id: 'variant', ...graphFact('name.variant'), value: 'الاسم', evidence: [b] },
-    { id: 'death', ...graphFact('died.age'), value: 63, evidence: [a] },
-    { id: 'conversion', ...graphFact('islam.age'), value: 10, evidence: [b] },
-    { id: 'year', ...graphFact('died.year'), value: 3, evidence: [c] },
-    { id: 'month', ...graphFact('died.month'), value: 3, evidence: [d] },
+    { id: 'full', predicate: 'NAME', role: 'full', value: 'الاسم', evidence: [a] },
+    { id: 'variant', predicate: 'NAME', role: 'variant', value: 'الاسم', evidence: [b] },
+    { id: 'death', predicate: 'DEATH_AGE', value: 63, evidence: [a] },
+    { id: 'conversion', predicate: 'ISLAM_AGE', value: 10, evidence: [b] },
+    { id: 'year', predicate: 'DEATH_DATE', role: 'year', value: 3, evidence: [c] },
+    { id: 'month', predicate: 'DEATH_DATE', role: 'month', value: 3, evidence: [d] },
   ];
   const graph = await roundTrip({ ...example([person, report]), witnesses });
   expect(graph.entities.find(e => e.id === report.id)).toMatchObject({
@@ -45,18 +43,14 @@ it('retains report IDs, parallel name accounts and date components in the genera
   ]);
 });
 
-it('normalizes subject direction without reversing event links or changing citations', () => {
+it('requires revelation links to originate at a verse or surah', () => {
   const person = entity('PERSON', 'person');
   const event = entity('EVENT', 'event');
   const verse = entity('AYAH', '1:1');
-  const link: Relation = { id: 'one', kind: 'REVEALED_ABOUT', from: person.id, to: verse.id,
+  const link: Relation = { id: 'one', kind: 'REVEALED_ABOUT', from: verse.id, to: person.id,
     evidence: ['source'], qualifiers: [{ id: 'word', predicate: 'said', value: 'فيّ نزلت', evidence: ['source'] }] };
-  const second = { ...link, id: 'two', kind: 'REVEALED_ABOUT_EVENT', from: verse.id, to: event.id };
+  const second = { ...link, id: 'two', kind: 'REVEALED_ABOUT', from: verse.id, to: event.id };
   const graph = example([person, event, verse], [link, second]);
-  expect(graph.relations.map(projectRelation)).toEqual([
-    { ...link, from: verse.id, to: person.id }, { ...second, kind: 'REVEALED_ABOUT' },
-  ]);
-  graph.relations = graph.relations.map(projectRelation);
   const surah = entity('SURAH', '1');
   const group = entity('GROUP', 'people');
   graph.entities.push(surah, group);
@@ -81,7 +75,7 @@ it('rejects unknown qualifiers, entity-only facts and contexts pointing outside 
 
 it('isolates pending evidence even when it shares an entity with a selected account', () => {
   const place = entity('PLACE', 'makkah');
-  place.facts.push({ id: 'name', ...graphFact('name.full'), value: 'مكة', evidence: ['a'] });
+  place.facts.push({ id: 'name', predicate: 'NAME', role: 'full', value: 'مكة', evidence: ['a'] });
   const graph = { ...example([place]), witnesses: [] };
   const enriched = withResearchReadings(graph);
   const city = enriched.entities.find(e => e.id === place.id)!;
@@ -105,4 +99,33 @@ it('keeps each sourced person classification without a companion flag or role', 
   expect(saved.entities).toEqual([person]);
   person.facts[0].value = 'SARIYYAH';
   expect(() => validateProjection(graph)).toThrow('Invalid graph fact one');
+});
+
+it('checks fact roles against the predicate and the entity that owns the classification', () => {
+  const event = entity('EVENT','campaign');
+  const graph = example([event]);
+  event.facts = [
+    {id:'date',predicate:'EVENT_DATE',value:'فيها',evidence:['a']},
+    {id:'type',predicate:'TYPE',role:'action',value:'TRAVEL',evidence:['a']},
+  ];
+  validateProjection(graph);
+  for (const [predicate,role,value] of [['COUNT','year',3],['TYPE','format','TRAVEL'],['TYPE','place','TRAVEL'],['KUNYA','full','اسم']] as const) {
+    event.facts=[{id:'bad',predicate,role,value,evidence:['a']}];
+    expect(()=>validateProjection(graph)).toThrow('Invalid graph fact bad');
+  }
+});
+
+it('checks a qualifier against its relation even when its value names a valid event', () => {
+  const person=entity('PERSON','p');
+  const group=entity('GROUP','g');
+  const event=entity('EVENT','e');
+  const link:Relation={id:'link',kind:'SENT',from:person.id,to:group.id,evidence:['a'],
+    qualifiers:[{id:'where',predicate:'context',value:event.id,evidence:['a']}]};
+  const graph=example([person,group,event],[link]);
+  validateProjection(graph);
+  link.qualifiers[0].role='year';
+  expect(()=>validateProjection(graph)).toThrow('Invalid graph qualifier where');
+  delete link.qualifiers[0].role;
+  link.kind='AFFILIATED_WITH';
+  expect(()=>validateProjection(graph)).toThrow('Invalid graph qualifier where');
 });

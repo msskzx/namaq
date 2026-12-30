@@ -174,7 +174,8 @@
     {
       "id": "a_boycott_of_banu_hashim_year",
       "subject": "m_boycott_of_banu_hashim",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": -3,
         "spans": [
@@ -189,7 +190,8 @@
     {
       "id": "a_death_of_abu_talib_year",
       "subject": "m_death_of_abu_talib",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": -3,
         "spans": [
@@ -204,7 +206,8 @@
     {
       "id": "a_death_of_khadijah_year",
       "subject": "m_death_of_khadijah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": -3,
         "spans": [

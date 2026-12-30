@@ -240,7 +240,8 @@
     {
       "id": "a_hw_name",
       "subject": "m_hw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hw_name"
@@ -254,7 +255,7 @@
     {
       "id": "a_hw_sex",
       "subject": "m_hw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -281,7 +282,7 @@
     {
       "id": "a_hw_v_ansab",
       "subject": "m_hw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hw_ansab_a"
@@ -295,7 +296,7 @@
     {
       "id": "a_hw_v_dafn",
       "subject": "m_hw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hw_dafn"
@@ -309,7 +310,7 @@
     {
       "id": "a_hw_v_hamid",
       "subject": "m_hw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hw_hamid"
@@ -323,7 +324,7 @@
     {
       "id": "a_hw_age",
       "subject": "m_hw",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 120,
         "spans": [
@@ -338,7 +339,8 @@
     {
       "id": "a_hw_died",
       "subject": "m_hw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 54,
         "spans": [
@@ -353,7 +355,8 @@
     {
       "id": "a_hw_died52",
       "subject": "m_hw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 52,
         "spans": [

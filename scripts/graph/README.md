@@ -36,11 +36,11 @@ npm run graph:coverage -- --base="$(git rev-parse HEAD)" --build="$(cat .cache/g
 Run `npm run graph:build` first to create the research package. The phone build has a separate output. Then run `npm run graph:review -- --type=vocabulary` and check the cited passages. Copy the revision into the approvals file. For a new type, include its Arabic label.
 
 ```json
-{"revision":"<revision>","approve":[{"predicate":"event.type","value":"ILLNESS","label":"مرض"}]}
+{"revision":"<revision>","approve":[{"predicate":"TYPE","role":"action","value":"ILLNESS","label":"مرض"}]}
 ```
 
 Run `npm run graph:approve -- --type=vocabulary --by=NAME --revision=REVISION --file=FILE --base=SHA`.
-Use the full commit SHA that matches the source data and glossary. The command checks the batch before updating [graph.json](../../data/glossary/graph.json).
+Use the full commit SHA that matches the source data and glossary. The command checks the batch before updating [the entity definition](../../data/glossary/).
 It rebuilds the research graph and checks each approved use against its evidence. If generation, the build or the comparison fails, it restores the glossary, generated files and previous research build pointer.
 Types listed under `graphOnly` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
 
@@ -66,7 +66,7 @@ For the small people fixture, run `npm run graph:build -- --mode=fixture` then `
 npm run graph:extract -- --source=siyar-alam-al-nubala --domain=people --predicate=CHILD_OF --plan
 ```
 
-Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. By default it reads `data/graph/readings/ledger.json` if present. With no recorded intervals it reports pending work. To import completed readings, use the same scope with `--ledger=FILE --save` instead of `--plan`. This verifies each run and replaces only the matching unit and predicate. The phone build refuses stale saved runs. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. A reader still needs to record the findings.
+Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. By default it reads `data/graph/readings/ledger.json` if present. With no recorded intervals it reports pending work. To import completed readings, use the same scope with `--ledger=FILE --save` instead of `--plan`. This verifies each run and replaces only the matching unit and predicate. The phone build refuses stale saved runs. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. The [shared extraction skill](../../agents/extraction/SKILL.md) runs the readers in Codex and Claude Code.
 
 ## Battle evidence
 
@@ -82,7 +82,7 @@ When a work unit replaces a saved reading, compare the person, event, wording, a
 
 Use `npm run graph:extract -- --discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
 
-Two readers independently check the passage and its context in the same edition. Each records the wording, locator, identity, role, direction and any uncertainty. Compare both readings with the passage. Preserve competing accounts with their own references and hold unresolved differences for review.
+Use [namaq-extract](../../agents/extraction/SKILL.md) for two independent readings and a third check against the page. A scoped extraction returns the guide and source page locations. The ledger keeps the three run IDs, final evidence and revision, or a pending question with its exact quote. The CLI checks these records offline. The coordinator must supply real run IDs and keep the two initial readings independent.
 
 When a report is challenged, mark an assertion `CHECKED` only after verifying
 that each surviving support route states the claim and its qualifications.

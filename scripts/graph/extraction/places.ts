@@ -1,4 +1,3 @@
-import { graphFact } from '../../../shared/graphGlossary';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -7,7 +6,7 @@ import type { CatalogPlace } from '../../../src/lib/catalog/types';
 import { loadStorePage,pageAnchors } from '../../../src/lib/history/sourceStore';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Fact } from '../../../src/lib/knowledge/types';
-import { fingerprint,guideRevision,instructions } from './entry';
+import { fingerprint,instructions } from './entry';
 import { classifier,vocabulary } from './vocabulary';
 import { propertyIndex } from '../resolution/identity';
 import { canonical,digest,ordered,type Graph } from '../assembly/records';
@@ -33,7 +32,7 @@ const reviewSchema=z.object({
 }).strict();
 
 export function placeRules(guide:ReturnType<typeof instructions>){
-  return guideRevision('places',fingerprint(JSON.parse(canonical(guide))));
+  return fingerprint(JSON.parse(canonical(guide)));
 }
 
 export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync('data/graph/readings/place-excerpts.json','utf8')),input:unknown=JSON.parse(readFileSync('data/graph/readings/place-readings.json','utf8'))){
@@ -61,15 +60,15 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
     if(support.classification){
       const {predicate,value}=support.classification;
       const accepted=classify(predicate,value,{entity:place,name:support.basis,citation:support.citation,quote:support.passage,ref});
-      if(accepted)add(predicate,accepted);
+      if(accepted)add(predicate,accepted,predicate==='TYPE'?'place':undefined);
     }
     return add;
-    function add(predicate:string,value:Fact['value']){
+    function add(predicate:string,value:Fact['value'],role?:string){
       if(!predicates.includes(predicate))throw Error('unknown place property '+predicate);
-      const id=keyOf('fact',place,predicate,String(value));
+      const id=keyOf('fact',place,predicate,...(role?[role]:[]),String(value));
       const prior=facts.find(f=>f.id===id);
       if(prior)prior.evidence=[...prior.evidence,ref];
-      else facts.push({id,...graphFact(predicate),value,evidence:[ref]});
+      else facts.push({id,predicate,...(role&&{role}),value,evidence:[ref]});
     };
   }
   for(const p of records){
@@ -78,15 +77,15 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
     for(const b of p.books){
       const selected=review.excerpts.find(r=>r.slug===p.slug&&r.source===b.source&&r.shamela===b.shamela&&r.hash===digest(b.text));
       if(!selected||!books.has(b.source)||!b.text.trim()||!(b.page>0&&b.shamela>0))throw Error('unverified place excerpt '+id);
-      const support={...(selected.type?{classification:{predicate:'place.type',value:selected.type}}:{}),source:b.source,citation:b.source+' '+(b.volume?b.volume+'/':'')+b.page+' · Shamela '+b.shamela,
+      const support={...(selected.type?{classification:{predicate:'TYPE',value:selected.type}}:{}),source:b.source,citation:b.source+' '+(b.volume?b.volume+'/':'')+b.page+' · Shamela '+b.shamela,
         basis:'Reused catalog entry · '+p.name,passage:b.text,reused:true};
       const add=attest(id,support);
-      add('name.full',p.name);
+      add('NAME',p.name,'full');
       for(const text of [selected.description,selected.typeBasis??selected.type,...selected.variants??[],...selected.mentions??[]]){
         if(text&&!b.text.includes(text))throw Error('absent place wording '+text);
       }
-      if(selected.description)add('location.description',selected.description);
-      for(const name of selected.variants??[])add('name.variant',name);
+      if(selected.description)add('LOCATION_DESCRIPTION',selected.description);
+      for(const name of selected.variants??[])add('NAME',name,'variant');
       for(const name of selected.mentions??[])mentions.push({name,support:{source:support.source,citation:support.citation,passage:b.text,reused:false,basis:'Named in the location of '+p.name}});
     }
     if(p.at){
@@ -94,10 +93,10 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
       if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lon)>180||Math.abs(lat)>90||!p.geonames?.length||p.geonames.some(n=>!Number.isSafeInteger(n)||n<=0))
         throw Error('invalid place pin '+id);
       const basis=estimates[p.slug];
-      const add=attest(id,{...(basis?{classification:{predicate:'location.precision',value:'approximate'}}:{}),source:'geonames',citation:'GeoNames '+p.geonames.join(', '),reused:true,
+      const add=attest(id,{...(basis?{classification:{predicate:'LOCATION_PRECISION',value:'approximate'}}:{}),source:'geonames',citation:'GeoNames '+p.geonames.join(', '),reused:true,
         basis:basis??'Catalog map pin. Historical precision unspecified.',passage:p.name+' · '+lat+', '+lon});
-      add('latitude',lat);
-      add('longitude',lon);
+      add('LATITUDE',lat);
+      add('LONGITUDE',lon);
     }
   }
   for(const {name,anchor,hash,basis} of review.selections){
@@ -114,7 +113,7 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
     if(ids.size>1)throw Error('ambiguous place '+name);
     const id=ids.values().next().value??keyOf('PLACE',name);
     const add=attest(id,support);
-    add(variants.has(id)?'name.variant':'name.full',name);
+    add('NAME',name,variants.has(id)?'variant':'full');
   }
   return ordered(graph);
 }

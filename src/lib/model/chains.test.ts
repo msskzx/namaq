@@ -177,7 +177,7 @@ describe('a review closure and a chain', () => {
     const assertion: Assertion = {
       id: 'a_probe',
       subject: 'm_abu_hurayra',
-      predicate: 'virtue',
+      predicate: 'VIRTUE',
       value: { spans: ['sp_matn'] },
       restsOn: ['st_matn'],
       status: 'PROPOSED',
@@ -196,7 +196,7 @@ describe('a review closure and a chain', () => {
     const assertion: Assertion = {
       id: 'a_probe',
       subject: 'm_yahya',
-      predicate: 'virtue',
+      predicate: 'VIRTUE',
       value: { spans: ['sp_story'] },
       restsOn: ['st_story'],
       status: 'PROPOSED',

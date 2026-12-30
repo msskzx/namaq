@@ -23,12 +23,6 @@ import { utteranceLayer } from '../extraction/utterances';
 import { excerptLocation } from './entityGaps';
 import { reviewClaims } from './reconcile';
 
-const eventFields = new Map([
-  ['hijriYear','event.year'], ['engagement','event.kind'],
-  ['muslimForceCount','event.force.muslims'], ['nonMuslimForceCount','event.force.others'],
-  ['muslimDeathCount','event.killed.muslims'], ['nonMuslimDeathCount','event.killed.others'],
-]);
-
 function isContested(claim: ClaimRecord) {
   return claim.disputed === true || claim.confidence === 'DISPUTED';
 }
@@ -113,11 +107,11 @@ export async function historyLedger() {
     const records = reviewClaims(glossary, (predicate, from, to) => evidence.filter(e => {
       if (predicate !== e.assertion.predicate) return false;
       const value = e.assertion.value;
-      const target = predicate === 'title' && 'classified' in value ? keyOf('TITLE', value.classified) : e.object?.key;
+      const target = predicate === 'LAQAB' && 'classified' in value ? keyOf('TITLE', value.classified) : e.object?.key;
       return (from === e.subject.key && to === target) ||
         (['MARRIED','SIBLING_OF'].includes(predicate) && to === e.subject.key && from === target);
     }).map(e => e.id), claims);
-    const rows = records.map(({claim, field, matches, from, to}) => {
+    const rows = records.map(({claim, field, role, matches, from, to}) => {
       if (seen.has(claim.key) || !claim.citations.length) throw Error('Duplicate or uncited claim ' + claim.key);
       seen.add(claim.key);
       const missingIdentities: string[] = [];
@@ -126,8 +120,10 @@ export async function historyLedger() {
         missingIdentities.push(claim.relatedSubjectKind + '/' + claim.relatedSubjectSlug);
       }
       const subject = keyOf(claim.subjectKind === 'BATTLE' ? 'EVENT' : claim.subjectKind, claim.subjectSlug);
-      const predicates = claim.field === 'ayat' ? ['ABOUT_AYAH','REVEALED_ABOUT'] : [eventFields.get(claim.field ?? '') ?? field];
-      const properties = field ? evidence.filter(e => e.subject.key === subject && predicates.includes(e.assertion.predicate)) : [];
+      const predicates = claim.field === 'ayat' ? ['ABOUT_AYAH','REVEALED_ABOUT'] : [field];
+      const properties = field ? evidence.filter(e => predicates.includes(e.assertion.predicate) &&
+        (role === undefined || e.assertion.role === role) &&
+        (e.assertion.predicate === 'REVEALED_ABOUT' ? e.object?.key === subject : e.subject.key === subject)) : [];
       const candidates = [...new Set([...matches.map(id => byId.get(id)!), ...properties])];
       const { citations: original, ...record } = claim;
       const citations = original.map(c => compareCitation(c, candidates));

@@ -24,11 +24,11 @@ it('counts participants grouped by side without treating a side label as evidenc
   expect(roster.filter(r=>r.t==='KILLED_IN').map(r=>r.to)).toEqual(['person:martyr']);
 });
 
-it('counts one event location while retaining each source and its original label',()=>{
-  const links=['HAPPENED_AT','event.place'].map(t=>({from:'battle:a',to:'place:b',t,src:[t]}));
-  const edges=links.map(({t})=>({id:t,kind:'HAPPENED_AT',from:'["EVENT","a"]',to:'["PLACE","b"]',evidence:[t] as const,qualifiers:[]}));
+it('counts one event location while retaining each source',()=>{
+  const links=['one','two'].map(ref=>({from:'battle:a',to:'place:b',t:'HAPPENED_AT',src:[ref]}));
+  const edges=links.map(({src})=>({id:src[0],kind:'HAPPENED_AT',from:'["EVENT","a"]',to:'["PLACE","b"]',evidence:[src[0]] as const,qualifiers:[]}));
   const result=compare(links,edges);
   expect(result.totals).toEqual({'HAPPENED_AT':{links:1,matched:1}});
   expect(result.rows.map(r=>r.src)).toEqual(links.map(r=>r.src));
-  expect(result.rows[0].support).toEqual(links.map(r=>r.t));
+  expect(result.rows[0].support).toEqual(links.flatMap(r=>r.src));
 });

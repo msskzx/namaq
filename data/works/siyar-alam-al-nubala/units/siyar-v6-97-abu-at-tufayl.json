@@ -573,7 +573,8 @@
     {
       "id": "a_at_name",
       "subject": "m_at",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_at_name"
@@ -587,7 +588,7 @@
     {
       "id": "a_at_sex",
       "subject": "m_at",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -614,7 +615,7 @@
     {
       "id": "a_at_kunya",
       "subject": "m_at_h",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_at_kunya"
@@ -628,7 +629,7 @@
     {
       "id": "a_at_v_khatam",
       "subject": "m_at_khatam",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_at_khatam"
@@ -678,7 +679,7 @@
     {
       "id": "a_at_v_thiqah",
       "subject": "m_at_thiqah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_at_thiqah"
@@ -692,7 +693,8 @@
     {
       "id": "a_at_d100",
       "subject": "m_at_kh100",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 100,
         "spans": [
@@ -707,7 +709,8 @@
     {
       "id": "a_at_d107",
       "subject": "m_at_kh107",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 107,
         "spans": [
@@ -722,7 +725,8 @@
     {
       "id": "a_at_d110",
       "subject": "m_at_jarir",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 110,
         "spans": [

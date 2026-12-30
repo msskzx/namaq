@@ -11,7 +11,7 @@ import {
 const base: ModelEntryDto = {
   unit: 'u',
   assertionId: 'a',
-  predicate: 'name.kunya',
+  predicate: 'KUNYA',
   parts: ['أَبُو عَبْدِ اللهِ'],
   text: 'أَبُو عَبْدِ اللهِ',
   parsed: null,
@@ -28,7 +28,7 @@ const base: ModelEntryDto = {
 describe('modelView', () => {
   it("shows the book's own words for a text value, and each part of a longer one", () => {
     expect(valueLines(base, 'ar')).toEqual(['أَبُو عَبْدِ اللهِ']);
-    expect(valueLines({ ...base, predicate: 'appearance', parts: ['a', 'b'] }, 'ar')).toEqual([
+    expect(valueLines({ ...base, predicate: 'APPEARANCE', parts: ['a', 'b'] }, 'ar')).toEqual([
       'a',
       'b',
     ]);
@@ -36,16 +36,16 @@ describe('modelView', () => {
 
   it('uses the joined name for a full name', () => {
     expect(
-      valueLines({ ...base, predicate: 'name.full', parts: ['x', 'y'], text: 'x z' }, 'ar'),
+      valueLines({ ...base, predicate: 'NAME', role: 'full', parts: ['x', 'y'], text: 'x z' }, 'ar'),
     ).toEqual(['x z']);
   });
 
   it('says a number with its unit, and a sex in words', () => {
-    expect(valueLines({ ...base, predicate: 'died.year', parsed: 36 }, 'ar')).toEqual(['36 هـ']);
-    expect(valueLines({ ...base, predicate: 'islam.age', parsed: 16 }, 'en')).toEqual(['16 years']);
-    expect(valueLines({ ...base, predicate: 'died.age', parsed: 64 }, 'en')).toEqual(['64 years']);
-    expect(valueLines({ ...base, predicate: 'sex', classified: 'MALE' }, 'ar')).toEqual(['ذكر']);
-    expect(valueLines({ ...base, predicate: 'sex', classified: 'MALE' }, 'en')).toEqual(['Male']);
+    expect(valueLines({ ...base, predicate: 'DEATH_DATE', role: 'year', parsed: 36 }, 'ar')).toEqual(['36 هـ']);
+    expect(valueLines({ ...base, predicate: 'ISLAM_AGE', parsed: 16 }, 'en')).toEqual(['16 years']);
+    expect(valueLines({ ...base, predicate: 'DEATH_AGE', parsed: 64 }, 'en')).toEqual(['64 years']);
+    expect(valueLines({ ...base, predicate: 'SEX', classified: 'MALE' }, 'ar')).toEqual(['ذكر']);
+    expect(valueLines({ ...base, predicate: 'SEX', classified: 'MALE' }, 'en')).toEqual(['Male']);
   });
 
   it('shows a related person as the book names them', () => {
@@ -83,7 +83,7 @@ describe('modelView', () => {
   });
 
   it('labels each predicate and falls back to the predicate itself', () => {
-    expect(predicateLabel('islam.age', 'en')).toBe('Age at Islam');
+    expect(predicateLabel('ISLAM_AGE', 'en')).toBe('Age at Islam');
     expect(predicateLabel('unknown', 'ar')).toBe('unknown');
     expect(predicateLabel('PATERNAL_COUSIN', 'ar')).toBe('القرابة (ابن/ابنة عمة)');
     expect(predicateLabel('PARTICIPATED_IN', 'ar')).toBe('المشاهد');

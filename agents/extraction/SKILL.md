@@ -1,0 +1,36 @@
+---
+name: namaq-extract
+description: Extract historical claims from Namaq source units with two independent readers and a third verifier in Codex or Claude Code. Use when recording or rechecking readings for the graph.
+---
+
+# Read a source unit
+
+Work from the repository root. Follow the historical evidence section of AGENTS.md and [the extraction checklist](../../docs/extraction-checklist.md). Run the skill for the requested scope only. The skill coordinates agents. Graph builds replay saved data offline.
+
+## Prepare the passage
+
+Run `npm run --silent graph:extract -- --unit=UNIT --predicate=PREDICATE`. Use the pending job, guide and listed pages. Check the unit bounds, edition and context. For a shared predicate, use the guide's `owners` entry for the subject. Use its allowed roles and values. If `unit` is false, keep that observation out of the assertion file and report it for the dedicated reader. A complete matching job can be reused. For an explicitly requested fresh pass, supply an empty temporary ledger containing `{"runs":[],"intervals":[]}` with `--ledger=FILE`.
+
+## Read independently
+
+Launch two separate agents with fresh contexts using the client's subagent tool. Give both the same guide, passage, bounds and original page paths. Keep each reader blind to the other reading and existing assertions. Ask for read-only results in separate messages. Never invent a run ID or simulate an unavailable agent. If three distinct runs are unavailable, leave the job pending.
+
+Each reader must read all listed pages, distinguish the author's words from editorial notes, and return the exact quote and location for every finding. Include identity, direction, speaker, transmitter, uncertainty and any objection. Report an explicit absence after a full pass. Flag missing pages or a meaning the glossary cannot express.
+
+## Verify and reconcile
+
+After both readers finish, launch a third fresh agent. Give it both responses, the original pages and guide. Have it reread every page to catch omissions even where the readers agree. Ask it to check every proposed claim and each absence. Resolve mistakes against the printed passage. Retain conflicting reports separately with their speakers, evidence and objections. Where the words remain ambiguous, send the quote, location and question to the human and keep the job pending.
+
+Record final supported readings in the work's unit. Run the same scoped command with `--unit` to see `assertions`. Give the verifier the final readings and supporting spans. After confirmation, set each verified assertion's `verification` to `CHECKED` and copy that assertion's `revision` to `checkedRevision`. Each assertion has its own revision. Follow the scholarly review rules separately. Reissue the scoped command after authoring so the work ID includes the final revision of this predicate. If the source pages or guide changed during review, restart with fresh agents.
+
+## Save one record per unit and predicate
+
+Build a temporary JSON ledger outside the repository. Keep only final records in the saved ledger. Discard the two drafts after reconciliation.
+
+- Copy the pending job into `runs`, removing `reason`. Its `id` binds the unit, source pages, dependencies, guide and extractor.
+- Add `review` with `readers` containing the two actual run IDs and `verifier` containing the third. Use fresh runs for a changed revision.
+- For `outcome: "found"`, set `complete` to true. Include every active assertion for this reading in `evidence`. Each key is the string produced by `JSON.stringify(["assertion", unitId, assertionId])`. For a verified `"absent"`, use an empty evidence array.
+- For either completed outcome, add an entry to `intervals` for each fully read page. Copy its `key` and `hash`, set `work` to the job ID, `from` to zero and `to` to the page length. Record the page outcome as `"found"` or `"absent"`.
+- For an unresolved reading, use `outcome: "ambiguous"`, `complete: false`, empty evidence and no intervals. Add `review.issue` with `page` set to the page key, an exact `quote` and a `question`. Ask the human before resolving it. An incomplete scan must stay pending.
+
+Run `npm run graph:extract -- --unit=UNIT --predicate=PREDICATE --ledger=FILE --save`. Check the scope again with `--plan`. Completed work should be reusable and unresolved work should remain pending. Run `npm run graph:validate -- --only=model` and the evidence checks in the checklist. Never commit temporary files, raw agent transcripts or draft extractions.

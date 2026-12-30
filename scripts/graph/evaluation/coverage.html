@@ -156,7 +156,7 @@ function evidenceLabels(r){
  return labels;
 }
 const changed=r=>['correction','record','improved'].includes(r.change);
-const labels={INVOLVED_IN:'Involvement only','name.laqab':'Title on a person',IN_EVENT:'Event involvement',TOLD_IN:'Event → hadith',SPEAKS_IN:'Event speakers', 'SPEAKS_IN · hadith':'Hadith speakers','REVEALED_ABOUT · event':'Revelation about an event','REVEALED_ABOUT · person':'Revelation about a person',RECITED:'Verse recited',PARTICIPATED_IN:'Battle participation',ABSENT_FROM:'Battle absence',ABOUT_AYAH:'Person → verse',CHILD_OF:'Parentage',SIBLING_OF:'Siblings',MARRIED:'Marriage',COMPANION_OF:'Companionship',PATERNAL_COUSIN:'Paternal cousins'};
+const labels={INVOLVED_IN:'Involvement only',LAQAB:'Title on a person',IN_EVENT:'Event involvement',TOLD_IN:'Event → hadith',SPEAKS_IN:'Event speakers', 'SPEAKS_IN · hadith':'Hadith speakers','REVEALED_ABOUT · event':'Revelation about an event','REVEALED_ABOUT · person':'Revelation about a person',RECITED:'Verse recited',PARTICIPATED_IN:'Battle participation',ABSENT_FROM:'Battle absence',ABOUT_AYAH:'Person → verse',CHILD_OF:'Parentage',SIBLING_OF:'Siblings',MARRIED:'Marriage',COMPANION_OF:'Companionship',PATERNAL_COUSIN:'Paternal cousins'};
 const title=f=>labels[f]||f[0].toUpperCase()+f.slice(1).replaceAll('_',' ');
 function prepare(report){
 for(const r of report.extra){
@@ -194,7 +194,7 @@ function renderVocabulary(queue){
  controls.className='tools';
  const download=add(controls,'button','Export approvals',()=>{
   const approve=groups.filter(g=>chosen.has(g)).map(g=>({
-   predicate:g.predicate,value:g.value,label:g.label??drafts.get(g).trim()
+   predicate:g.predicate,role:g.role,value:g.value,label:g.label??drafts.get(g).trim()
   }));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({revision,approve},null,2)],{type:'application/json'}));
@@ -216,7 +216,7 @@ function renderVocabulary(queue){
  for(const group of groups){
   const {predicate,value,uses}=group;
   const detail=add(panel,'details','');
-  add(detail,'summary',predicate+' · '+value+' · '+uses.length+(uses.length===1?' reading':' readings'));
+  add(detail,'summary',predicate+' · '+group.role+' · '+value+' · '+uses.length+(uses.length===1?' reading':' readings'));
   const label=add(detail,'label','');
   const box=add(label,'input','');
   box.type='checkbox';

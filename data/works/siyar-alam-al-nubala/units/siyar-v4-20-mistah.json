@@ -262,7 +262,8 @@
     {
       "id": "a_ms_name",
       "subject": "m_ms",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ms1",
@@ -277,7 +278,7 @@
     {
       "id": "a_ms_sex",
       "subject": "m_ms",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -316,7 +317,7 @@
     {
       "id": "a_ms_app",
       "subject": "m_ms",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ms_app"
@@ -330,7 +331,7 @@
     {
       "id": "a_ms_age",
       "subject": "m_ms",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 56,
         "spans": [
@@ -345,7 +346,8 @@
     {
       "id": "a_ms_death",
       "subject": "m_ms",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 34,
         "spans": [

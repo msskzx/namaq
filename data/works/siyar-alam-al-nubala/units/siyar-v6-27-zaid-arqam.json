@@ -613,7 +613,8 @@
     {
       "id": "a_za7",
       "subject": "m_za5",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_za3",
@@ -629,7 +630,7 @@
     {
       "id": "a_za9",
       "subject": "m_za5",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -656,7 +657,7 @@
     {
       "id": "a_za17",
       "subject": "m_za5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_za15"
@@ -670,7 +671,7 @@
     {
       "id": "a_za23",
       "subject": "m_za5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_za21"
@@ -684,7 +685,7 @@
     {
       "id": "a_za29",
       "subject": "m_za5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_za27"
@@ -698,7 +699,7 @@
     {
       "id": "a_za35",
       "subject": "m_za5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_za33"
@@ -712,7 +713,7 @@
     {
       "id": "a_za41",
       "subject": "m_za5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_za39"
@@ -753,7 +754,7 @@
     {
       "id": "a_za58",
       "subject": "m_za55",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_za54"
@@ -767,7 +768,8 @@
     {
       "id": "a_za67",
       "subject": "m_za63",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 66,
         "spans": [
@@ -782,7 +784,8 @@
     {
       "id": "a_za74",
       "subject": "m_za5",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 68,
         "spans": [
@@ -797,7 +800,7 @@
     {
       "id": "a_za76",
       "subject": "m_za5",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_za75"

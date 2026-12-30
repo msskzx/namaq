@@ -14,9 +14,9 @@ it('uses the exact generated vocabulary in the model', () => {
 });
 it('rejects two IDs that collapse to the same export token', () => {
   const rows = loadGlossary();
-  const copy = rows.find(row => row.id === 'name.full')!;
+  const copy = rows.find(row => row.id === 'DEATH_DATE')!;
   if (copy.kind !== 'property') throw new Error('expected a property');
-  expect(() => generate([...rows,{...copy,id:'name_full', order:99}],{})).toThrow(/collision/);
+  expect(() => generate([...rows,{...copy,id:'death.date', order:900}],{})).toThrow(/collision/);
 });
 it('keeps presentation edits separate from extraction and semantics', () => {
   const rows = loadGlossary();
@@ -41,7 +41,7 @@ it('validates reading-only relations without admitting them into the assertion m
 
 it('stops a build when approved values change without regenerating the model',()=>{
   const current = loadRegistry();
-  current.values['event.type'].push('FIXTURE');
+  current.values['TYPE'].push('FIXTURE');
   expect(()=>checkGenerated(current)).toThrow(/stale predicates/);
 });
 
@@ -56,10 +56,10 @@ it('keeps combined reading cues stable when definition files change order',()=>{
 
 it('distinguishes an empty classification dictionary from a missing one',()=>{
   const {entries,values} = loadRegistry();
-  const empty = {...values,'event.type':[]};
+  const empty = {...values,'TYPE':[]};
   expect(registryValues(entries,empty)).toEqual(empty);
-  delete values['event.type'];
-  expect(()=>registryValues(entries,values)).toThrow(/event.type/);
+  delete values['TYPE'];
+  expect(()=>registryValues(entries,values)).toThrow(/TYPE/);
 });
 
 it('rejects the retired place identity relation in authored units',()=>{

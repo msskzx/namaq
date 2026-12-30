@@ -310,7 +310,8 @@
     {
       "id": "a_tabuk_year",
       "subject": "m_tabuk",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 9,
         "spans": [
@@ -327,7 +328,8 @@
     {
       "id": "a_tabuk_kind",
       "subject": "m_tabuk",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [

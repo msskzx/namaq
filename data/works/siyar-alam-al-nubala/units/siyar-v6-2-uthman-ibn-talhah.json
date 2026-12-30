@@ -332,7 +332,8 @@
     {
       "id": "a_ut_name",
       "subject": "m_ut",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ut_n1",
@@ -347,7 +348,7 @@
     {
       "id": "a_ut_sex",
       "subject": "m_ut",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -374,7 +375,7 @@
     {
       "id": "a_ut_v_hajib",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_hajib"
@@ -388,7 +389,7 @@
     {
       "id": "a_ut_v_miftah",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_miftah"
@@ -405,7 +406,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_ut_c",
-        "word": { "span": "sp_ut_cousin", "exact": "وَابْنُ عَمِّهِ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_ut_cousin",
+          "exact": "وَابْنُ عَمِّهِ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_ut_cousin"
@@ -415,7 +421,8 @@
     {
       "id": "a_ut_d41",
       "subject": "m_ut",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 41,
         "spans": [
@@ -431,7 +438,8 @@
     {
       "id": "a_ut_d42",
       "subject": "m_ut",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 42,
         "spans": [

@@ -15,7 +15,7 @@ const modules = await Promise.all(
 );
 
 const stated = catalogFacts(await loadCatalog());
-const kinds = new Map(modules.map((battle) => [battle.slug, stated.get(battle.slug)?.get('kind')?.value ?? battle.fields?.engagement?.value]));
+const kinds = new Map(modules.map((battle) => [battle.slug, stated.get(battle.slug)?.get('TYPE:expedition')?.value ?? battle.fields?.engagement?.value]));
 
 describe('the engagement column', () => {
   it('is set on every battle, from the vocabulary', () => {
@@ -34,7 +34,7 @@ describe('the engagement column', () => {
   it('cites the engagement of every expedition it authored', () => {
     const expeditions = modules.filter((battle) => battle.slug.startsWith('sariyyah-') || battle.slug.startsWith('ghazwah-'));
     expect(expeditions.length).toBeGreaterThan(0);
-    const owed = expeditions.filter((battle) => !stated.get(battle.slug)?.has('kind') && battle.fields?.engagement?.claims === legacyUnreviewed);
+    const owed = expeditions.filter((battle) => !stated.get(battle.slug)?.has('TYPE:expedition') && battle.fields?.engagement?.claims === legacyUnreviewed);
     expect(owed.map((battle) => battle.slug)).toEqual([]);
   });
 

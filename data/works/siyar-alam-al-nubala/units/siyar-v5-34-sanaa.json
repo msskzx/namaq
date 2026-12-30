@@ -243,7 +243,8 @@
     {
       "id": "a_sn_name",
       "subject": "m_sn",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sn_name"
@@ -257,7 +258,7 @@
     {
       "id": "a_sn_sex",
       "subject": "m_sn",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -296,7 +297,8 @@
     {
       "id": "a_sn_name2",
       "subject": "m_sn_k",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sn_kilabi_n"

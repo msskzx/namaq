@@ -888,7 +888,8 @@
     {
       "id": "a_hs5",
       "subject": "m_hs3",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hs_name",
@@ -903,7 +904,7 @@
     {
       "id": "a_hs7",
       "subject": "m_hs3",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -930,7 +931,7 @@
     {
       "id": "a_hs15",
       "subject": "m_hs3",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hs13"
@@ -944,7 +945,8 @@
     {
       "id": "a_hs19",
       "subject": "m_hs3",
-      "predicate": "born.year",
+      "predicate": "BIRTH_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -959,7 +961,8 @@
     {
       "id": "a_hs21",
       "subject": "m_hs3",
-      "predicate": "born.month",
+      "predicate": "BIRTH_DATE",
+      "role": "month",
       "value": {
         "parsed": 8,
         "spans": [
@@ -998,7 +1001,7 @@
     {
       "id": "a_hs53",
       "subject": "m_hs51",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hs49"
@@ -1012,7 +1015,7 @@
     {
       "id": "a_hs57",
       "subject": "m_hs55",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hs49"
@@ -1026,7 +1029,7 @@
     {
       "id": "a_hs64",
       "subject": "m_hs3",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hs62"
@@ -1040,7 +1043,7 @@
     {
       "id": "a_hs72",
       "subject": "m_hs69",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hs68"
@@ -1054,7 +1057,7 @@
     {
       "id": "a_hs81",
       "subject": "m_hs77",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 47,
         "spans": [
@@ -1069,7 +1072,8 @@
     {
       "id": "a_hs88",
       "subject": "m_hs3",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 49,
         "spans": [
@@ -1084,7 +1088,8 @@
     {
       "id": "a_hs95",
       "subject": "m_hs3",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 50,
         "spans": [
@@ -1099,7 +1104,8 @@
     {
       "id": "a_hs102",
       "subject": "m_hs3",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [
@@ -1114,7 +1120,8 @@
     {
       "id": "a_hs111",
       "subject": "m_hs3",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [
@@ -1129,7 +1136,7 @@
         "st_hs108"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "1b19db93aaacb728169909996674a66298b5740cf4b077d4a5e87d7e8933988d"
+      "checkedRevision": "cbbd6d0673d3685d438c2856cebf4d35d9e8c8eca1f4b722b9faecf01fc2dbf6"
     }
   ]
 }

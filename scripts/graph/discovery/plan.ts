@@ -1,7 +1,6 @@
 import type { Vocabulary } from '../../glossary/values';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { readFileSync } from 'node:fs';
-import { filesIn } from '../../build/manifest';
 import { readingDefinitions, readingChecklist, readingPredicate, loadRegistry } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { loadModel } from '../../../src/lib/model/load';
@@ -11,9 +10,15 @@ import { splitRef } from '../../../src/lib/model/refs';
 import { canonical,digest } from '../assembly/records';
 import { fingerprints } from '../../glossary/generate';
 
-export type Scope = {unit:string;source:string;witness:string;dependencies:string[]};
+export type Scope = {unit:string;source:string;witness:string;dependencies:string[];assertions?:Record<string,string>};
 export const hash = (value:unknown)=>digest(canonical(value));
-const tree = (dir:string)=>hash(filesIn(dir).map(path=>[path,digest(readFileSync(path))]));
+const readingInputs = [
+  'src/lib/knowledge/evidence.ts',
+  ...['check','coverage','dateReader','inference','load','refs','review','span','types','verification']
+    .map(name=>'src/lib/model/'+name+'.ts'),
+  'scripts/graph/extraction/historyRecovery.ts',
+  'scripts/graph/extraction/eventLinks.ts',
+];
 
 export function readingPages(folder:WorkFolder,file:UnitFile) {
   const paths = new Set(file.spans.map(span=>{
@@ -45,7 +50,10 @@ export function scopes(folders = loadModel('.')):Scope[] {
       })]);
       const refs = file.identifications.flatMap(i=>i.basis.flatMap(b=>splitRef(b.span).unit??[]));
       const dependencies = [...refs,...(file.sharhLinks??[]).map(l=>l.explains),...(file.eventLinks??[]).flatMap(l=>l.units)];
-      return {unit:file.unit.id,source:hash(file),witness,dependencies:[...new Set(dependencies)].sort()};
+      const {assertions,...shared} = file;
+      const claims = Object.groupBy(assertions,a=>a.predicate);
+      return {unit:file.unit.id,source:hash(shared),witness,dependencies:[...new Set(dependencies)].sort(),
+        assertions:Object.fromEntries(Object.entries(claims).map(([id,rows])=>[id,hash(rows)]))};
     });
   });
 }
@@ -58,12 +66,14 @@ export function plan(entries:Definition[],units:Scope[],predicate:string,extract
   const definition = hash([meaning,extraction,revisions,terms]);
   const byUnit = new Map(units.map(u=>[u.unit,u]));
   if (byUnit.size!==units.length) throw new Error('duplicate scope');
-  return units.map(({unit,source,witness})=>{
+  return units.map(({unit,source:shared,witness,assertions})=>{
+    const source = hash([shared,assertions?.[predicate]??null]);
     const visited = new Set([unit]);
     for (const key of visited) for (const dep of byUnit.get(key)!.dependencies) {
       if (byUnit.has(dep)) visited.add(dep);
       else for (const id of byUnit.keys()) visited.add(id);
     }
+    visited.delete(unit);
     const dependencies = hash([...visited].sort().map(k=>byUnit.get(k)));
     const key = {unit,predicate,source,witness,dependencies,definition,extractor,range:'whole-unit' as const};
     return {...key,id:hash(key)};
@@ -77,7 +87,7 @@ export function currentPlan(predicate?:string, folders = loadModel('.')) {
   const units = scopes(folders);
   if (predicate) readingChecklist(entries,predicate);
   const predicates = predicate ? [predicate] : entries.filter(e=>'shape' in e && e.shape!=='reserved').map(e=>e.id);
-  const extractor = hash([tree('src/lib/knowledge/domains'),tree('src/lib/model'),digest(readFileSync('scripts/graph/extraction/historyRecovery.ts')),digest(readFileSync('scripts/graph/extraction/eventLinks.ts'))]);
+  const extractor = hash(readingInputs.map(path=>[path,digest(readFileSync(path))]));
   return predicates.flatMap(p=>plan(definitions,units,p,extractor,values));
 }
 

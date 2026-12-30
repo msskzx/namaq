@@ -265,7 +265,8 @@
     {
       "id": "a_dr_name",
       "subject": "m_dr",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dr_name"
@@ -279,7 +280,7 @@
     {
       "id": "a_dr_sex",
       "subject": "m_dr",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -309,7 +310,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_dr_rasul",
-        "word": { "span": "sp_dr_cousin", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
+        "word": {
+          "span": "sp_dr_cousin",
+          "exact": "بِنْتُ عَمِّ",
+          "of": "subject",
+          "kind": "BINT_AMM"
+        }
       },
       "restsOn": [
         "st_dr_cousin"

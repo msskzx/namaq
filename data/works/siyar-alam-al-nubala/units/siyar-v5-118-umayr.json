@@ -234,7 +234,7 @@
     {
       "id": "a_u2_v_salih",
       "subject": "m_u2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u2_salih_v"
@@ -260,7 +260,7 @@
     {
       "id": "a_u2_office",
       "subject": "m_u2_h",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -275,7 +275,7 @@
     {
       "id": "a_u2_v_zuhd",
       "subject": "m_u2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_u2_qaddah"

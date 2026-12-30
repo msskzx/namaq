@@ -158,7 +158,8 @@
     {
       "id": "a_ka_name",
       "subject": "m_ka",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ka_name"
@@ -172,7 +173,7 @@
     {
       "id": "a_ka_sex",
       "subject": "m_ka",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -199,7 +200,7 @@
     {
       "id": "a_ka_v_faqih",
       "subject": "m_ka",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ka_ibnsaad"

@@ -1,14 +1,36 @@
 [
   {
-    "id": "HADITH",
+    "id": "BOOK",
     "kind": "entity",
     "domain": "hadith",
-    "label": "حديث",
-    "definition": "Addressable hadith report",
+    "label": "كتاب",
+    "definition": "A work containing source passages",
     "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "types": {}
+  },
+  {
+    "id": "REPORT",
+    "kind": "entity",
+    "domain": "hadith",
+    "label": "رواية",
+    "definition": "An account, utterance or commentary preserved in a source",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation",
+    "types": {
+      "HADITH": "حديث",
+      "ATHAR": "أثر",
+      "KHABAR": "خبر",
+      "UTTERANCE": "قول",
+      "TAFSIR": "تفسير",
+      "COMMENTARY": "شرح",
+      "JUDGMENT": "حكم"
+    }
   }
 ]

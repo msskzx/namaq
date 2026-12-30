@@ -1,7 +1,6 @@
 import { mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { graphGlossary } from '../../shared/graphGlossary';
 import { loadGlossary, sourceValues } from '../../src/lib/glossary/registry';
 import { expect,it } from 'vitest';
 import { unitLookup } from '../../src/lib/model/review';
@@ -13,11 +12,16 @@ import { loadModel } from '../../src/lib/model/load';
 import { peopleFixture } from './experiments/pilot';
 import { approveValues,checkReplay,reviewQueue,withRollback } from './vocabularyReview';
 
-const predicate='event.type';
-const definitions={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
-const values=sourceValues(loadGlossary(),{},()=>definitions);
+const predicate='TYPE';
+const role='action';
+const definitions=loadGlossary();
+const eventDefinition=definitions.find(d=>d.id==='EVENT');
+if(eventDefinition?.kind!=='entity')throw Error('Missing event definition');
+eventDefinition.types={MARRIAGE:'زواج'};
+eventDefinition.graphOnly=[];
+const values=sourceValues(definitions);
 const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
-  event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,value,quote:'غَزْوَةٌ passage '+i,
+  event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,role,value,quote:'غَزْوَةٌ passage '+i,
 }));
 const witnesses=rows.map(({event,report,quote})=>{
   const id=keyOf('CATALOG_STORY',keyOf('EVENT',event),keyOf(...report));
@@ -32,10 +36,10 @@ it('replays every saved use of an approved term with its own report and leaves o
   const {facts,groups}=classifications(graph,values,input);
   expect([...facts.values()].map(f=>f.fact.value)).toEqual(['MARRIAGE']);
   expect(groups.map(g=>[g.value,g.uses.length])).toEqual([['PLEDGE',2],['INJURY',1]]);
-  const {revision}=reviewQueue(groups,values);
-  const approved=approveValues(values,groups,{revision,approve:[{predicate,value:'PLEDGE',label:'بيعة'}]},definitions);
-  const next=sourceValues(loadGlossary(),{},()=>approved);
-  const replay=classifications(graph,next,input);
+  const {revision}=reviewQueue(groups,values,definitions);
+  const approved=approveValues(values,groups,{revision,approve:[{predicate,role,value:'PLEDGE',label:'بيعة'}]},definitions);
+  const next=sourceValues(approved);
+  const replay=classifications(graph,next,input,approved);
   expect(replay.groups.map(g=>g.value)).toEqual(['INJURY']);
   expect([...replay.facts.values()].filter(f=>f.fact.value==='PLEDGE').map(f=>[f.entity,f.fact.evidence]))
     .toEqual(entities.slice(1,3).map(e=>[e.id,e.attestations]));
@@ -58,15 +62,15 @@ it('replays every saved use of an approved term with its own report and leaves o
 
 it('rejects stale, repeated and unproposed approvals',()=>{
   const {groups}=classifications(graph,values,rows);
-  const {revision}=reviewQueue(groups,values);
-  const item={predicate,value:'PLEDGE',label:'بيعة'};
+  const {revision}=reviewQueue(groups,values,definitions);
+  const item={predicate,role,value:'PLEDGE',label:'بيعة'};
   expect(()=>approveValues(values,groups.slice(1),{revision,approve:[item]},definitions)).toThrow(/stale/);
-  for(const approve of [[item,item],[{predicate,value:'UNSEEN'}],[{predicate:'place.type',value:item.value}]])
+  for(const approve of [[item,item],[{predicate,role,value:'UNSEEN'}],[{predicate,role:'place',value:item.value}]])
     expect(()=>approveValues(values,groups,{revision,approve},definitions)).toThrow(/unexpected/);
 });
 
 it('requires a cited passage attached to the right event and excludes fallback values',()=>{
-  for(const change of [{quote:'absent'},{event:'2'},{predicate:'place.type'},{value:'other'}])
+  for(const change of [{quote:'absent'},{event:'2'},{predicate,role:'place'},{value:'other'}])
     expect(()=>classifications(graph,values,[{...rows[0],...change}])).toThrow();
   expect(()=>classifications({...graph,entities:[]},values,rows)).toThrow(/unverified/);
 });
@@ -74,21 +78,21 @@ it('requires a cited passage attached to the right event and excludes fallback v
 it('keeps the same proposed label separate across controlled properties',()=>{
   const {resolve,pending}=classifier(values);
   const use={ref:'r',name:'n',citation:'c',quote:'q'};
-  for(const [property,kind] of [['place.type','PLACE'],[predicate,'EVENT']])
-    expect(resolve(property,'NEW',{...use,entity:keyOf(kind,'one')})).toBeUndefined();
-  expect([...pending.values()].map(g=>g.predicate)).toEqual(['place.type',predicate]);
+  for(const kind of ['PLACE','EVENT'])
+    expect(resolve(predicate,'NEW',{...use,entity:keyOf(kind,'one')})).toBeUndefined();
+  expect([...pending.values()].map(g=>g.role)).toEqual(['place',role]);
 });
 
 it('keeps action evidence separate when the expedition has the same value',()=>{
   const event=graph.entities[0];
-  const claim=resolveEvidence({unit:'siyar-sira-sanah-2',assertion:'a_badr_kind',predicate:'event.kind'},unitLookup(loadModel('.')));
+  const claim=resolveEvidence({unit:'siyar-sira-sanah-2',assertion:'a_badr_kind',predicate:'TYPE'},unitLookup(loadModel('.')));
   const evidence=['first','second'].map(id=>({...claim,id,subject:{...claim.subject,key:event.id}}))
     .map(evidence=>({evidence,hash:revision(evidence)}));
   const kind={id:'kind',predicate:'TYPE',role:'expedition',value:'GHAZWAH',evidence:['first','second',witnesses[1].id] as const};
   const input={...graph,evidence,entities:[{...event,facts:[kind]}]};
   const terms={...values,[predicate]:['GHAZWAH','MARRIAGE']};
   const action={...rows[0],value:'GHAZWAH'};
-  const expedition={...action,predicate:'event.kind'};
+  const expedition={...action,role:'expedition'};
   const {facts}=classifications(input,terms,[action,expedition]);
   expect(facts.get(kind.id)?.fact.evidence).toEqual(['first','second',witnesses[0].id]);
   evidence[1].evidence.subject.key=graph.entities[1].id;
@@ -103,10 +107,10 @@ it('keeps action evidence separate when the expedition has the same value',()=>{
 
 it('rejects unknown, non-classified and duplicate controlled values before a reading',()=>{
   expect(()=>classifier({MISSING:['test']})).toThrow(/uncontrolled/);
-  expect(()=>classifier({'name.full':['test']})).toThrow(/uncontrolled/);
-  expect(()=>classifier({'event.type':['PLEDGE',' pledge ']})).toThrow(/duplicate/);
-  expect(()=>classifier({'place.type':['أرض','ا\u0654رض']})).toThrow(/duplicate/);
-  expect(()=>classifier({'event.type':['OTHER']})).toThrow();
+  expect(()=>classifier({NAME:['test']})).toThrow(/uncontrolled/);
+  expect(()=>classifier({TYPE:['PLEDGE',' pledge ']})).toThrow(/duplicate/);
+  expect(()=>classifier({TYPE:['أرض','ا\u0654رض']})).toThrow(/duplicate/);
+  expect(()=>classifier({TYPE:['OTHER']})).toThrow();
 });
 
 it('binds approvals to the property revision while allowing label corrections',()=>{
@@ -118,51 +122,48 @@ it('binds approvals to the property revision while allowing label corrections',(
   expect(reviewQueue(groups,values,entries).revision).toBe(revision);
   property.revision++;
   const stale=reviewQueue(groups,values,entries);
-  expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]},definitions)).toThrow(/stale/);
+  expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,role,value:'PLEDGE'}]},definitions)).toThrow(/stale/);
 });
 
-const pendingTypes={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,
-  EVENT:{types:{MIRACLE:'معجزة'},graphOnly:['MIRACLE']},
-  PLACE:{types:{'قرية':'قرية'},graphOnly:['قرية']}}};
-const current=sourceValues(loadGlossary(),{},()=>pendingTypes);
-
+const pendingTypes=loadGlossary();
+const current=sourceValues(pendingTypes);
 it('requires an Arabic label before approving new types and preserves existing labels',()=>{
-  const illness={predicate,value:'ILLNESS'};
-  const village={predicate:'place.type',value:'قرية'};
+  const illness={predicate,role,value:'ILLNESS'};
+  const village={predicate,role:'place',value:'قرية'};
   const groups=[illness,village].map(row=>({...row,uses:[]}));
-  const {revision}=reviewQueue(groups,current,loadGlossary(),pendingTypes);
+  const {revision}=reviewQueue(groups,current,pendingTypes);
   const apply=(approve:unknown[])=>approveValues(current,groups,{revision,approve},pendingTypes);
   expect(current[village.predicate]).not.toContain(village.value);
   expect(()=>apply([village,illness])).toThrow(/Missing Arabic label/);
   for(const label of ['Illness','١٢٣','Illness٤'])expect(()=>apply([{...illness,label}])).toThrow();
   expect(()=>apply([{...village,label:'مدينة'}])).toThrow(/Conflicting Arabic label/);
   const approved=apply([village,{...illness,label:'مرض'}]);
-  const replay=sourceValues(loadGlossary(),{},()=>approved);
+  const replay=sourceValues(approved);
   for(const row of groups)expect(replay[row.predicate]).toContain(row.value);
-  expect(replay.TYPE).toEqual(current.TYPE);
-  expect(()=>sourceValues(loadGlossary(),{[predicate]:[]},()=>approved)).toThrow(/graph.json only/);
+  expect(sourceValues(approved,'PERSON')).toEqual(sourceValues(pendingTypes,'PERSON'));
+  expect(sourceValues(approved,'PLACE').TYPE).not.toContain('ILLNESS');
 });
 
 it('promotes the existing graph type when a reading differs in case',()=>{
   const input=[{...rows[0],value:'miracle'},{...rows[1],value:'MIRACLE'}];
   const {groups}=classifications(graph,current,input);
-  const {revision}=reviewQueue(groups,current,loadGlossary(),pendingTypes);
-  const apply=(label?:string)=>approveValues(current,groups,{revision,approve:[{predicate,value:'miracle',label}]},pendingTypes);
+  const {revision}=reviewQueue(groups,current,pendingTypes);
+  const apply=(label?:string)=>approveValues(current,groups,{revision,approve:[{predicate,role,value:'miracle',label}]},pendingTypes);
   expect(()=>apply('علامة')).toThrow(/Conflicting Arabic label/);
   const approved=apply();
-  expect(approved.kinds.EVENT.types).toEqual(pendingTypes.kinds.EVENT.types);
-  const replay=classifications(graph,sourceValues(loadGlossary(),{},()=>approved),input);
+  expect(sourceValues(approved,'EVENT').TYPE).toContain('MIRACLE');
+  const replay=classifications(graph,sourceValues(approved),input,approved);
   expect([...replay.facts.values()].map(f=>f.fact.value)).toEqual(['MIRACLE','MIRACLE']);
 });
 
-it('expires a review when the pending label, canonical type or graph mapping changes',()=>{
-  const item={predicate,value:'miracle'};
+it('expires a review when the pending label, canonical type or owner changes',()=>{
+  const item={predicate,role,value:'miracle'};
   const groups=[{...item,uses:[]}];
-  const {revision}=reviewQueue(groups,current,loadGlossary(),pendingTypes);
-  const event=(term:string,label:string)=>({...pendingTypes,kinds:{...pendingTypes.kinds,
-    EVENT:{types:{[term]:label},graphOnly:[term]}}});
-  const mapping=(predicate:string,role:string)=>({...pendingTypes,source:{...pendingTypes.source,'event.type':{predicate,role}}});
-  for(const changed of [event('MIRACLE','علامة'),event('miracle','معجزة'),mapping('TYPE','place'),mapping('NAME','action')])
+  const {revision}=reviewQueue(groups,current,pendingTypes);
+  const event=(term:string,label:string)=>pendingTypes.map(d=>d.id==='EVENT'?{
+    ...d,types:{[term]:label},graphOnly:[term],
+  }:d);
+  for(const changed of [event('MIRACLE','علامة'),event('miracle','معجزة')])
     expect(()=>approveValues(current,groups,{revision,approve:[item]},changed)).toThrow(/stale/);
 });
 
@@ -180,7 +181,7 @@ it('rejects changed or missing source evidence even when every fact and relation
 it('accepts an approved place type only as a place classification',()=>{
   const entity=keyOf('PLACE','village');
   const use={entity,ref:'r',name:'n',citation:'c',quote:'q'};
-  const group={predicate:'place.type',value:'قرية',uses:[use]};
+  const group={predicate,role:'place',value:'قرية',uses:[use]};
   const witness=(rules:string,passage=use.quote)=>{
     const payload={id:'v',place:entity,source:'s',citation:use.citation,basis:use.name,passage,reused:true,rules};
     return {id:use.ref,payload,hash:digest(canonical(payload))};
@@ -217,7 +218,7 @@ it('rejects changed qualifiers and missing citations under an unchanged relation
 it('restores the glossary, generated files and build pointer on a failed replay',()=>{
   const dir=mkdtempSync(join(tmpdir(),'namaq-approval-'));
   try{
-    const files=['graph.json','generated.ts','graphGlossary.ts','current'].map(file=>join(dir,file));
+    const files=['entities.json','generated.ts','graphGlossary.ts','current'].map(file=>join(dir,file));
     for(const file of files)writeFileSync(file,file);
     expect(()=>withRollback(files,()=>{
       for(const file of files)writeFileSync(file,'updated');

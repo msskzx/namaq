@@ -255,7 +255,8 @@
     {
       "id": "a_qt_name",
       "subject": "m_qt",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_qt_name_v"
@@ -269,7 +270,7 @@
     {
       "id": "a_qt_sex",
       "subject": "m_qt",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

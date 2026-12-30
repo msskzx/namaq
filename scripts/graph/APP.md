@@ -94,9 +94,9 @@ qualifiers and ordered citations. Compare reader answers and review files separa
 
 Commit `50e4cba9d` contains the historical comparison with `48f090457` and the corrections it applied.
 
-[Graph definitions](../../data/glossary/graph.json) specify the output kinds, fact roles and relation directions.
-The generator writes [the shared glossary](../../shared/graphGlossary.ts). Source units retain their original vocabulary and citation keys.
-Source readers convert facts and [relations](../../src/lib/knowledge/graphTerms.ts) as they build the graph.
+[Glossary entries](../../data/glossary/) define kinds, roles, relation directions and reading cues.
+The generator writes [the shared glossary](../../shared/graphGlossary.ts) and [the source constraints](../../src/lib/glossary/generated.ts).
+Source units carry canonical predicates and roles alongside their citation keys.
 Research packages and phone selection use the same [glossary checks](assembly/projection.ts).
 The SQLite writer receives the selected graph directly.
 The three recovered family relationships now live in verified Siyar units. The archived findings

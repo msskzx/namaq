@@ -40,7 +40,7 @@ it('refuses stale passages and ambiguous identities instead of picking the first
 });
 
 it('keeps place evidence stable for labels but tracks changed reading cues',()=>{
-  const guide=instructions('PLACE',['name.full']);
+  const guide=instructions('PLACE',['NAME']);
   const before=placeRules(guide);
   guide.guides[0].target.label+=' آخر';
   expect(placeRules(guide)).toBe(before);

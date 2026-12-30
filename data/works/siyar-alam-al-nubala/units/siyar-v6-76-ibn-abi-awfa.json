@@ -567,7 +567,8 @@
     {
       "id": "a_aw_name",
       "subject": "m_aw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_aw_name"
@@ -581,7 +582,7 @@
     {
       "id": "a_aw_sex",
       "subject": "m_aw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -620,7 +621,7 @@
     {
       "id": "a_aw_kunya",
       "subject": "m_aw",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aw_kunya"
@@ -634,7 +635,7 @@
     {
       "id": "a_aw_kunya2",
       "subject": "m_aw",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aw_kunya2_n"
@@ -648,7 +649,7 @@
     {
       "id": "a_aw_kunya3",
       "subject": "m_aw",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_aw_kunya3_n"
@@ -662,7 +663,7 @@
     {
       "id": "a_aw_v_kufa",
       "subject": "m_aw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aw_kufa"
@@ -676,7 +677,7 @@
     {
       "id": "a_aw_v_dua",
       "subject": "m_aw_dua_by",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aw_dua",
@@ -691,7 +692,7 @@
     {
       "id": "a_aw_v_ghazawat",
       "subject": "m_aw_ghazawat_by",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aw_ghazawat"
@@ -717,7 +718,8 @@
     {
       "id": "a_aw_death",
       "subject": "m_aw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 86,
         "spans": [
@@ -732,7 +734,8 @@
     {
       "id": "a_aw_d88",
       "subject": "m_aw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 88,
         "spans": [

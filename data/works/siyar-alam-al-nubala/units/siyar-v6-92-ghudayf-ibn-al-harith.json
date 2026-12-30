@@ -601,7 +601,8 @@
     {
       "id": "a_gh_name",
       "subject": "m_gh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_gh_name"
@@ -615,7 +616,8 @@
     {
       "id": "a_gh_variant",
       "subject": "m_gh",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_gh_variant"
@@ -629,7 +631,7 @@
     {
       "id": "a_gh_sex",
       "subject": "m_gh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -656,7 +658,7 @@
     {
       "id": "a_gh_kunya",
       "subject": "m_gh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_gh_kunya"
@@ -698,7 +700,7 @@
     {
       "id": "a_gh_v_umar",
       "subject": "m_gh_umarq_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_gh_umarq"

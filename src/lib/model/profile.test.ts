@@ -5,10 +5,10 @@ import { profilesFromModel } from './profile';
 
 describe('profilesFromModel on the al-Zubayr entry', () => {
   const entries = profilesFromModel(loadModel('.'), '.').get('az-zubayr-ibn-al-awwam') ?? [];
-  const of = (predicate: string) => entries.filter((e) => e.predicate === predicate);
+  const of = (predicate: string, role?: string) => entries.filter(e => e.predicate === predicate && e.role === role);
 
   it('renders the full name from its two spans, as the book prints them', () => {
-    const [name] = of('name.full');
+    const [name] = of('NAME', 'full');
     expect(name.parts).toHaveLength(2);
     expect(name.parts[0]).toBe(
       'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى',
@@ -25,7 +25,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('keeps both ages, each with its own speaker', () => {
-    const ages = of('islam.age');
+    const ages = of('ISLAM_AGE');
     expect(ages.map((a) => a.parsed).sort()).toEqual([16, 8]);
     expect(ages.find((a) => a.parsed === 16)?.origins).toEqual([{ author: 'al-dhahabi' }]);
     expect(ages.find((a) => a.parsed === 8)?.origins).toEqual([{ mention: 'عُرْوَةَ' }]);
@@ -72,20 +72,20 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('reads the sex from the lineage word in the heading, shown with that span', () => {
-    const [sex] = of('sex');
+    const [sex] = of('SEX');
     expect(sex.classified).toBe('MALE');
     expect(sex.parts[0]).toContain('بنُ');
   });
 
   it("keeps the author's and Urwa's descriptions as two entries with their own speakers", () => {
-    const appearance = of('appearance');
+    const appearance = of('APPEARANCE');
     expect(appearance).toHaveLength(2);
     expect(appearance.map((a) => a.origins[0])).toContainEqual({ author: 'al-dhahabi' });
     expect(appearance.map((a) => a.origins[0])).toContainEqual({ mention: 'عُرْوَةَ' });
   });
 
   it('gives the death year as a number with Bukhari as the one it is quoted from', () => {
-    const [death] = of('died.year');
+    const [death] = of('DEATH_DATE', 'year');
     expect(death.parsed).toBe(36);
     expect(death.origins).toEqual([{ mention: 'البُخَارِيُّ' }]);
   });
@@ -117,7 +117,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('records the age at death once, from the two who report it', () => {
-    const [age] = of('died.age');
+    const [age] = of('DEATH_AGE');
     expect(age.parsed).toBe(64);
     expect(age.origins).toEqual([{ mention: 'الوَاقِدِيُّ' }, { mention: 'ابْنُ نُمَيْرٍ' }]);
   });

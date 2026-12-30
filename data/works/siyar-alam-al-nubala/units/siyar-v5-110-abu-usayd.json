@@ -704,7 +704,8 @@
     {
       "id": "a_us_name",
       "subject": "m_us",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_us_ism"
@@ -718,7 +719,7 @@
     {
       "id": "a_us_sex",
       "subject": "m_us",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -733,7 +734,7 @@
     {
       "id": "a_us_kunya",
       "subject": "m_us",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_us_kunya"
@@ -819,7 +820,7 @@
     {
       "id": "a_us_app",
       "subject": "m_us_ab",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_us_abbas"
@@ -833,7 +834,8 @@
     {
       "id": "a_us_d40",
       "subject": "m_us",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 40,
         "spans": [
@@ -850,7 +852,8 @@
     {
       "id": "a_us_d60",
       "subject": "m_us",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 60,
         "spans": [
@@ -865,7 +868,8 @@
     {
       "id": "a_us_d60_abbas",
       "subject": "m_us",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 60,
         "spans": [
@@ -880,7 +884,8 @@
     {
       "id": "a_us_d65",
       "subject": "m_us",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 65,
         "spans": [
@@ -895,7 +900,8 @@
     {
       "id": "a_us_d30",
       "subject": "m_us",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 30,
         "spans": [
@@ -910,7 +916,7 @@
     {
       "id": "a_us_age",
       "subject": "m_us",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 78,
         "spans": [

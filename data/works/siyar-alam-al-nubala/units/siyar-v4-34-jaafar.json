@@ -919,7 +919,8 @@
     {
       "id": "a_j_name",
       "subject": "m_j",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_j1",
@@ -934,7 +935,7 @@
     {
       "id": "a_j_sex",
       "subject": "m_j",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -961,7 +962,7 @@
     {
       "id": "a_j_kunya",
       "subject": "m_j",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_j_kunya"
@@ -1107,7 +1108,7 @@
     {
       "id": "a_j_v_shabah2",
       "subject": "m_j_s2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_j_shabah2"
@@ -1121,7 +1122,7 @@
     {
       "id": "a_j_laqab",
       "subject": "m_j_ms",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_j_masakin_name"
@@ -1135,7 +1136,7 @@
     {
       "id": "a_j_v_masakin",
       "subject": "m_j_ms",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_j_masakin"
@@ -1149,7 +1150,7 @@
     {
       "id": "a_j_laqab_wings",
       "subject": "m_j_wings",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_j_wings_name"

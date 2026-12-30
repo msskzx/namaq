@@ -603,7 +603,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -619,7 +620,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -646,7 +647,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -660,7 +661,7 @@
     {
       "id": "a_14",
       "subject": "m_s13",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq0"
@@ -674,7 +675,7 @@
     {
       "id": "a_15",
       "subject": "m_s13",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq1"
@@ -688,7 +689,7 @@
     {
       "id": "a_16",
       "subject": "m_s13",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "kq2"
@@ -726,7 +727,7 @@
     {
       "id": "a_27",
       "subject": "m_s26",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "mp_p"
@@ -740,7 +741,8 @@
     {
       "id": "a_32",
       "subject": "m_s31",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 63,
         "spans": [
@@ -755,7 +757,8 @@
     {
       "id": "a_37",
       "subject": "m_s36",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 63,
         "spans": [
@@ -770,7 +773,8 @@
     {
       "id": "a_43",
       "subject": "m_s41",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 62,
         "spans": [

@@ -213,7 +213,8 @@
     {
       "id": "a_kl_name",
       "subject": "m_kl",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kl1"
@@ -227,7 +228,7 @@
     {
       "id": "a_kl_sex",
       "subject": "m_kl",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [

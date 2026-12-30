@@ -672,7 +672,8 @@
     {
       "id": "a_hj_name",
       "subject": "m_hj",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hj_n1",
@@ -688,7 +689,7 @@
     {
       "id": "a_hj_sex",
       "subject": "m_hj",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -715,7 +716,7 @@
     {
       "id": "a_hj_laqab",
       "subject": "m_hj",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_hj_laqab"
@@ -729,7 +730,7 @@
     {
       "id": "a_hj_kunya",
       "subject": "m_hj",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hj_kunya"
@@ -768,7 +769,7 @@
     {
       "id": "a_hj_v_sharif",
       "subject": "m_hj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hj_sharif"
@@ -782,7 +783,7 @@
     {
       "id": "a_hj_v_salah",
       "subject": "m_hj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hj_salah"
@@ -820,7 +821,7 @@
     {
       "id": "a_hj_v_ibnumar",
       "subject": "m_hj_iu",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hj_ibnumar"
@@ -834,7 +835,8 @@
     {
       "id": "a_hj_death",
       "subject": "m_hj",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [

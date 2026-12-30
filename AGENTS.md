@@ -386,7 +386,7 @@ waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
-| Unmarked assertions | `src/lib/model/verification.ts` checks each revision | `scripts/ci/unmarkedReadings.mjs` compares exemptions with the pull request base and allows only removals or reordering |
+| Verification | `src/lib/model/verification.ts` checks the saved revision | `scripts/ci/verifyReadings.ts` compares readings with the pull request base and requires a matching extraction record for a new or changed checked reading |
 | Model predicates | `src/lib/glossary/registry.ts` and generated tuple | `scripts/glossary/generate.test.ts` and `src/lib/glossary/schema.test.ts` |
 | Quran text | the Quran module (`shared/quran/quranText/`, `mobile/src/components/quran/text/`, website `src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
 | Tree | builders in `shared/quran` (`createTreePresenter`, `compareTree`), drawn by each platform's `BranchTree` | `shared/quran/oneTree.test.ts` |
@@ -457,6 +457,9 @@ fails a size given to Quran words outside the module.
   (`scripts/build/appFiles.ts` lists them). Read it before authoring or applying a data change.
 
 ## Historical evidence data
+
+- Use the [shared extraction skill](agents/extraction/SKILL.md) to record new
+  readings or recheck changed evidence in Codex and Claude Code.
 
 - **[docs/extraction-checklist.md](docs/extraction-checklist.md) is required
   reading before recording a person's entry.** It walks the reading order for what a source entry typically

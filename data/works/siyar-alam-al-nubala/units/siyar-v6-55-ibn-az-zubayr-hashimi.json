@@ -274,7 +274,8 @@
     {
       "id": "a_zh5",
       "subject": "m_zh3",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zh1"
@@ -288,7 +289,7 @@
     {
       "id": "a_zh6",
       "subject": "m_zh3",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -327,7 +328,7 @@
     {
       "id": "a_zh20",
       "subject": "m_zh3",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zh18"

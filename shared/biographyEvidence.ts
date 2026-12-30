@@ -4,13 +4,17 @@ export type BiographyEvidence<C extends Citation = Citation> = {
   id: string;
   unit: { id: string; type: string; numbers: { printed?: string } };
   subject: { key: string; mention: { role: string } };
-  assertion: { predicate: string; status: string; value: object };
+  assertion: { predicate: string; role?: string; status: string; value: object };
   statements: { quotes: C[] }[];
   citations: C[];
 };
 
+export function isFullName(entry: { predicate: string; role?: string }) {
+  return entry.predicate === 'NAME' && entry.role === 'full';
+}
+
 export function biographyEvidence<C extends Citation>(id: string, record?: BiographyEvidence<C>) {
-  if (!record || record.unit.type !== 'tarjama' || record.subject.key !== id || record.assertion.predicate !== 'name.full') return;
+  if (!record || record.unit.type !== 'tarjama' || record.subject.key !== id || !isFullName(record.assertion)) return;
   const { unit, subject, assertion, statements, id: ref } = record;
   const quotes = statements.flatMap(s => s.quotes).filter(q => q.layer === 'MAIN');
   const spans = 'spans' in assertion.value && assertion.value.spans;

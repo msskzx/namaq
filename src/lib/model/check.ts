@@ -1,10 +1,11 @@
 // docs/plans/data-model/plan.md, sections 2.3 to 2.7
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { graphGlossary } from '../../../shared/graphGlossary';
 import { predicateMetadata } from '../glossary/generated';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { ayatIn } from './ayat';
-import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
+import { numberReader, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
 import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
@@ -13,7 +14,7 @@ import { HARAKAT, matchForm } from './span';
 import { saysExpedition } from './eventKind';
 import { validateJudgments } from './reportJudgment';
 import { endpointMentions } from './referents';
-import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, isAyahTie, isFate, isPlaceTie, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
 const OPPONENTS = /مشرك|قريش|قومه/;
@@ -387,6 +388,12 @@ function checkUnit(
         continue;
       }
       needSpan(owner, span);
+      if (role === 'VERSE_REFERENCE') {
+        if (!identification.ayat || !mention || !file.assertions.some(a => a.subject === mention.id &&
+          a.predicate === 'REVEALED_ABOUT' && a.restsOn.some(id => file.statements.some(st => st.id === id && within(span, st.spans)))))
+          fail(`${owner}: expected a verse reference in the cited statement`);
+        continue;
+      }
       if (role === 'EDITOR_NOTE' && layerOf.get(span) !== 'NOTES') {
         fail(`${owner}: an EDITOR_NOTE basis must be a notes-layer span`);
       }
@@ -412,10 +419,15 @@ function checkUnit(
     const mentions = endpoint === undefined ? [] : (assertion.supportRoutes?.length ?? 0) > 1
       ? endpointMentions(file, endpoint)
       : file.mentions.filter(m => m.id === endpoint);
+    const references = assertion.predicate === 'REVEALED_ABOUT' && end === undefined
+      ? file.identifications.filter(i => i.mention === assertion.subject && i.status !== 'REJECTED')
+        .flatMap(i => i.basis.filter(b => b.role === 'VERSE_REFERENCE').map(b => b.span))
+      : [];
     const said = placesOf([
       ...('spans' in value ? value.spans : []),
       ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
       ...mentions.map(m => m.parent),
+      ...references,
     ]);
     const held = file.statements
       .filter((statement) => assertion.restsOn.includes(statement.id))
@@ -458,32 +470,36 @@ function checkUnit(
       if (word && !quoted.some((place) => holds(place, word))) fail(`${owner}: its word (said) is not in a statement it rests on`);
       if (word && assertion.predicate === 'KILLED_IN' && !KILLED.test(word.text.replace(HARAKAT, ''))) fail(`${owner}: «${word.text}» does not say he was killed`);
     }
-    if (assertion.predicate === 'REVEALED_ABOUT' || assertion.predicate === 'ABOUT_AYAH') {
+    if (assertion.predicate === 'ABOUT_AYAH') {
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs its ayah as classified surah:ayah`);
       else if (!isAyah(value.classified)) fail(`${owner}: ${value.classified} is not an ayah of the mushaf`);
-    }
-    if (assertion.predicate === 'office') {
-      if (!('classified' in value)) fail(`${owner}: office needs a classified kind`);
-      else oneOf(`${owner} office kind`, value.classified, officeKinds);
     }
     if ('object' in value) {
       const target = predicateMetadata[assertion.predicate];
       const to: readonly string[] = 'to' in target ? target.to : [];
-      const takes = to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
       const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
+      const takes = to.includes('PERSON') && named.some(i => i.agent) ? 'agent' : to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
       const wrong = (['agent', 'event', 'place', 'ayat'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
       if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
       if (isAyahTie(assertion.predicate) && takes === 'event' && !named.some((i) => i.event !== undefined)) fail(`${owner}: its object is not identified as an event`);
     }
     const definition = predicateMetadata[assertion.predicate];
+    const roles: readonly string[] = 'roles' in definition ? definition.roles : [];
+    if (assertion.role ? !roles.includes(assertion.role) : roles.length && assertion.predicate !== 'TYPE')
+      fail(`${owner}: invalid role for ${assertion.predicate}`);
     if ('values' in definition) {
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs a classified value`);
       else oneOf(`${owner} ${assertion.predicate}`, value.classified, definition.values);
     }
     const from: readonly string[] = 'unitFrom' in definition ? definition.unitFrom : definition.from;
     if (!from.length) fail(`${owner}: ${assertion.predicate} is a graph reading, not a saved unit assertion`);
-    const ofEvent = from.includes('EVENT');
+    const ofEvent = from.includes('EVENT') && (assertion.predicate !== 'TYPE' || assertion.role === 'expedition' || assertion.role === 'action');
+    if (assertion.predicate === 'TYPE' && 'classified' in value) {
+      const ownerKind = ofEvent ? 'EVENT' : 'PERSON';
+      if (assertion.role === 'place' || !Object.hasOwn(graphGlossary.kinds[ownerKind].types, value.classified))
+        fail(`${owner}: invalid ${ownerKind} type ${value.classified}`);
+    }
     const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
     if (!from.includes('PLACE') && subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
     if (from.length === 1 && from[0] === 'PLACE' && !subjects.some((i) => i.place !== undefined))
@@ -493,22 +509,51 @@ function checkUnit(
     const ofAyah = isAyahTie(assertion.predicate);
     if (!ofAyah && subjects.some((i) => i.ayat !== undefined)) fail(`${owner}: the subject is identified as an ayah`);
     if (ofAyah && !subjects.some((i) => i.ayat !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an ayah`);
-    if (ofAyah && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place or event as an identified mention`);
-    if (ofAyah) for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not quote its ayah`);
+    if (ofAyah && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs an identified object`);
+    if (assertion.predicate === 'REVEALED_ABOUT' && 'object' in value) {
+      const verses = endpointMentions(file, assertion.subject);
+      const targets = endpointMentions(file, value.object);
+      for (const route of assertion.supportRoutes ?? [assertion.restsOn]) {
+        const statements = file.statements.filter(s => route.includes(s.id));
+        const quotes = statements.flatMap(s => s.spans);
+        const reports = file.reports.filter(r => statements.some(s => s.report === r.id));
+        if (!verses.some(m => within(m.parent, quotes)))
+          fail(`${owner}: the route does not quote its ayah`);
+        const namesTarget = targets.some(m => {
+          if (within(m.parent, quotes)) return true;
+          const parent = placed.get(m.parent);
+          if (!parent) return false;
+          return reports.some(r => {
+            if ('mention' in r.origin && r.origin.mention === m.id) return true;
+            if (within(m.parent, r.frame ?? [])) return true;
+            const parts = file.statements.filter(s => s.report === r.id)
+              .flatMap(s => placesOf(s.spans).filter(p => p.key === parent.key).map(p => ({s, ...p})))
+              .sort((a, b) => a.start - b.start);
+            return parts.some(({s, start, end}, index) => {
+              const next = parts[index + 1];
+              return next && route.includes(next.s.id) && !assertion.counterEvidence?.includes(s.id) &&
+                start <= parent.start && parent.end <= end && end <= next.start;
+            });
+          });
+        });
+        if (!namesTarget) fail(`${owner}: the route does not identify whom the verse concerns`);
+      }
+    }
+    if (ofAyah && assertion.predicate !== 'REVEALED_ABOUT') for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not quote its ayah`);
     if (ofEvent || ofAyah || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
     if (isPlaceTie(assertion.predicate) && from.includes('PLACE'))
       for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not name its first place`);
-    if ((assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
-    if (assertion.predicate === 'event.kind') {
+    if ((assertion.predicate === 'HAPPENED_AT' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
+    if (assertion.predicate === 'TYPE' && assertion.role === 'expedition') {
       const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;
       const quote = 'classified' in value ? value.spans.map((id) => rendered.get(id) ?? '').join(' ') : '';
-      if (!word) fail(`${owner}: event.kind needs one of ${Object.keys(eventKinds).join(', ')}`);
+      if (!word) fail(`${owner}: TYPE expedition needs one of ${Object.keys(eventKinds).join(', ')}`);
       else if (!saysExpedition(quote, word)) fail(`${owner}: its quote does not say «${word}»`);
     }
-    if ((isCount(assertion.predicate) || assertion.predicate === 'event.year') && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
-      const read = dateReaders[assertion.predicate]?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));
+    if ((isCount(assertion.predicate) || assertion.predicate === 'EVENT_DATE' && assertion.role === 'year') && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
+      const read = numberReader(assertion.predicate, assertion.role)?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));
       if (read !== undefined) fail(`${owner}: the quote gives the exact number ${read}, so the value is parsed`);
-    } else if (dateReaders[assertion.predicate] && !('parsed' in value)) {
+    } else if (numberReader(assertion.predicate, assertion.role) && !('parsed' in value)) {
       fail(`${owner}: ${assertion.predicate} needs a parsed number`);
     }
     if ('object' in value) {
@@ -534,14 +579,14 @@ function checkUnit(
       if (value.spans.length === 0) fail(`${owner}: no value spans`);
       for (const id of value.spans) needSpan(owner, id);
       if ('parsed' in value) {
-        const read = dateReaders[assertion.predicate];
+        const read = numberReader(assertion.predicate, assertion.role);
         const quote = value.spans.map((id) => rendered.get(id) ?? '').join(' ');
         if (!read) fail(`${owner}: ${assertion.predicate} has no date reader`);
         else if (value.yearFrom !== undefined) {
           needSpan(owner, value.yearFrom);
           const heading = file.spans.find((s) => s.id === value.yearFrom);
           const from = file.unit.bounds?.from;
-          if (assertion.predicate !== 'event.year') fail(`${owner}: only an event's year may come from a heading`);
+          if (assertion.predicate !== 'EVENT_DATE' || assertion.role !== 'year') fail(`${owner}: only an event's year may come from a heading`);
           if (!from || heading?.exact !== from.heading || heading.page !== from.page) fail(`${owner}: yearFrom must be the heading its own chapter opens with`);
           if (!file.statements.some((s) => assertion.restsOn.includes(s.id) && s.spans.includes(value.yearFrom!))) fail(`${owner}: it does not rest on the heading that gives its year`);
           const said = /(^|[^\p{L}])سنة(?!\p{L})/u.test(quote.replace(HARAKAT, '')) ? read(quote) : undefined;
@@ -562,12 +607,12 @@ function checkUnit(
           fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote reads ${read(quote) ?? 'nothing'}`);
       }
     }
-    const needed = dateParts[assertion.predicate];
+    const needed = assertion.role === 'day' ? 'month' : assertion.role === 'month' ? 'year' : undefined;
     if (
       needed &&
       !file.assertions.some(
         (other) =>
-          other.predicate === needed &&
+          other.predicate === assertion.predicate && other.role === needed &&
           other.subject === assertion.subject &&
           other.status !== 'REJECTED' &&
           other.restsOn.some((id) => assertion.restsOn.includes(id)),

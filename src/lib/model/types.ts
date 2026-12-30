@@ -1,4 +1,5 @@
 // docs/plans/data-model/plan.md, section 2; docs/plans/data-pipeline/plan.md, L3
+import { graphGlossary } from '../../../shared/graphGlossary';
 import { z } from 'zod';
 import { predicateMetadata, predicates } from '../glossary/generated';
 
@@ -13,13 +14,15 @@ export const statementRoles = [
   'EDITOR_ANALYSIS',
 ] as const;
 export const basisRoles = [
+  'VERSE_REFERENCE',
   'EDITOR_NOTE',
   'RIJAL_ENTRY',
   'SAME_WORK_EXPLICIT',
   'NASAB',
   'COMMENTATOR_NOTE',
 ] as const;
-export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const;
+const { GHAZWAH, SARIYYAH } = graphGlossary.kinds.EVENT.types;
+export const eventKinds = { GHAZWAH, SARIYYAH };
 
 /** What befell a man in a battle: each its own fact, since who says he was there and who says he fell there may differ. */
 export const fates = ['KILLED_IN', 'INJURED_IN', 'CAPTURED_IN'] as const;
@@ -29,7 +32,7 @@ export const ofBattle = (predicate: string) => predicate === 'PARTICIPATED_IN' |
 const definitionOf = (predicate: string) =>
   Object.hasOwn(predicateMetadata, predicate) ? predicateMetadata[predicate as Predicate] : undefined;
 
-/** A tie from a person or a place to a place. An event has its own, `event.place`, and an ayah its own, `REVEALED_AT`. */
+/** A tie from a person or a place to a place. An event has its own, `HAPPENED_AT`, and an ayah its own, `REVEALED_AT`. */
 export const isPlaceTie = (predicate: string) => {
   const definition = definitionOf(predicate);
   const [from, to]: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
@@ -43,7 +46,7 @@ export const isAyahTie = (predicate: string) => {
   return from.includes('AYAH') && definition?.shape === 'object';
 };
 
-export const officeKinds = ['caliph', 'amir'] as const;
+export const officeKinds = predicateMetadata.OFFICE.values;
 
 export const mentionRoles = ['SPEAKER', 'NARRATOR', 'SUBJECT', 'REFERENT'] as const;
 export const chainStates = ['COMPLETE', 'DEFERRED'] as const;
@@ -230,6 +233,7 @@ export const AssertionSchema = z.strictObject({
   id: z.string(),
   subject: z.string(),
   predicate: z.enum(predicates),
+  role: z.string().min(1).optional(),
   value: AssertionValueSchema,
   restsOn: ids,
   supportRoutes: z.array(ids.min(1)).min(1).optional(),

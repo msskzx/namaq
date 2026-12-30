@@ -959,7 +959,8 @@
     {
       "id": "a_ib6",
       "subject": "m_ib4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ib1"
@@ -973,7 +974,7 @@
     {
       "id": "a_ib7",
       "subject": "m_ib4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -988,7 +989,7 @@
     {
       "id": "a_ib9",
       "subject": "m_ib4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ib8"
@@ -1002,7 +1003,7 @@
     {
       "id": "a_ib11",
       "subject": "m_ib4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ib10"
@@ -1112,7 +1113,7 @@
     {
       "id": "a_ib52",
       "subject": "m_ib4",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ib50"
@@ -1126,7 +1127,7 @@
     {
       "id": "a_ib63",
       "subject": "m_ib60",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ib59"
@@ -1140,7 +1141,7 @@
     {
       "id": "a_ib74",
       "subject": "m_ib70",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ib72"
@@ -1154,7 +1155,7 @@
     {
       "id": "a_ib84",
       "subject": "m_ib81",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ib80"
@@ -1168,7 +1169,7 @@
     {
       "id": "a_ib98",
       "subject": "m_ib93",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ib95"
@@ -1183,7 +1184,8 @@
     {
       "id": "a_ib113",
       "subject": "m_ib104",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 68,
         "spans": [
@@ -1200,7 +1202,8 @@
     {
       "id": "a_ib114",
       "subject": "m_ib104",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 67,
         "spans": [
@@ -1215,7 +1218,7 @@
     {
       "id": "a_ib121",
       "subject": "m_ib4",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 71,
         "spans": [

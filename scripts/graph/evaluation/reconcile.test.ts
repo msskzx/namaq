@@ -15,7 +15,7 @@ it('matches only normalized endpoints while retaining disputes, fields and origi
   const claim={key:'c',subjectKind:'PERSON' as const,subjectSlug:'father',relatedSubjectKind:'PERSON' as const,
     relatedSubjectSlug:'child',relationshipType:'FATHER',field:'fullName',assertion:'والده',disputed:true,citations:[]};
   const rows=reviewClaims(loadGlossary(),match,[claim,{...claim,key:'other',relationshipType:'PATERNAL_UNCLE'}]);
-  expect(rows[0]).toMatchObject({claim,field:'name.full',matches:['a'],from:edge.from,to:edge.to});
+  expect(rows[0]).toMatchObject({claim,field:'NAME',role:'full',matches:['a'],from:edge.from,to:edge.to});
   expect(rows[1]).toMatchObject({matches:[],reason:'direction'});
   expect(rows[1].from).toBeUndefined();
   expect(match('CHILD_OF',edge.to,edge.from)).toEqual([]);
@@ -64,10 +64,10 @@ it('accounts for live historical and catalog records including all battle report
 it('matches a legacy title claim to the holder’s fact without a title node',()=>{
   const person=keyOf('PERSON','holder');
   const [source]=peopleFixture(loadModel('.')).evidence;
-  source.evidence.assertion.predicate='title';
+  source.evidence.assertion.predicate='LAQAB';
   source.evidence.assertion.value={classified:'byname',spans:['name']};
   const fact={id:keyOf('laqab',person,'الصديق'),predicate:'LAQAB',value:'الصديق',evidence:[source.evidence.id] as const};
   const match=matchIndex({evidence:[source],relations:[],entities:[{kind:'PERSON',id:person,attestations:[source.evidence.id],facts:[fact]}]});
-  expect(match('title',person,keyOf('TITLE','byname'))).toEqual([fact.id]);
-  expect(match('title',keyOf('PERSON','other'),keyOf('TITLE','byname'))).toEqual([]);
+  expect(match('LAQAB',person,keyOf('TITLE','byname'))).toEqual([fact.id]);
+  expect(match('LAQAB',keyOf('PERSON','other'),keyOf('TITLE','byname'))).toEqual([]);
 });

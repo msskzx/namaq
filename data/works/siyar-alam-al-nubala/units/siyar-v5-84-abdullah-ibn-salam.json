@@ -392,6 +392,13 @@
       "exact": "عَبْدِ اللهِ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_28",
+      "parent": "s2",
+      "exact": "وَفِيْهِ نَزَلَتْ: {وَشَهِدَ شَاهِدٌ مِنْ بَنِي إِسْرَائِيْلَ عَلَى مِثْلِهِ}",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -526,13 +533,30 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_28",
+      "mention": "m_ayah_a_28",
+      "ayat": "46:10",
+      "basis": [
+        {
+          "span": "s2",
+          "role": "VERSE_REFERENCE"
+        },
+        {
+          "span": "aw",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1"
@@ -546,7 +570,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -573,7 +597,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -587,7 +611,7 @@
     {
       "id": "a_10",
       "subject": "m_s8",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "ep_v"
@@ -613,7 +637,7 @@
     {
       "id": "a_19",
       "subject": "m_s18",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "s1"
@@ -626,14 +650,10 @@
     },
     {
       "id": "a_28",
-      "subject": "m_s27",
+      "subject": "m_ayah_a_28",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "46:10",
-        "spans": [
-          "s2",
-          "aw"
-        ]
+        "object": "m_s27"
       },
       "restsOn": [
         "st_22",
@@ -645,7 +665,8 @@
     {
       "id": "a_31",
       "subject": "m_s30",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 43,
         "spans": [
@@ -660,7 +681,7 @@
     {
       "id": "a_34",
       "subject": "m_s33",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "d2_p"
@@ -674,7 +695,8 @@
     {
       "id": "a_35",
       "subject": "m_s33",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 43,
         "spans": [

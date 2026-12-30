@@ -640,7 +640,8 @@
     {
       "id": "a_aj_name",
       "subject": "m_aj",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_aj1",
@@ -655,7 +656,7 @@
     {
       "id": "a_aj_sex",
       "subject": "m_aj",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -718,7 +719,7 @@
     {
       "id": "a_aj_v_sayyid",
       "subject": "m_aj_sy",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aj_sayyid"
@@ -732,7 +733,7 @@
     {
       "id": "a_aj_app_jad",
       "subject": "m_aj_sy",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_aj_jad"
@@ -746,7 +747,7 @@
     {
       "id": "a_aj_app_lame",
       "subject": "m_aj_b",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_aj_lame"
@@ -785,7 +786,7 @@
     {
       "id": "a_aj_v_grave",
       "subject": "m_aj_g",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aj_grave"

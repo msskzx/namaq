@@ -171,7 +171,8 @@
     {
       "id": "a_yarmuk_yarmuk_year",
       "subject": "m_yarmuk_yarmuk",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 15,
         "spans": [
@@ -186,7 +187,8 @@
     {
       "id": "a_qil_yarmuk_year",
       "subject": "m_yarmuk_yarmuk",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 13,
         "spans": [
@@ -198,7 +200,7 @@
       ],
       "status": "DISPUTED",
       "verification": "CHECKED",
-      "checkedRevision": "5dbef1b7f6f256fe2734ba664541ef8f7e0afe385d79bd0dbd6653fc4e63cd52"
+      "checkedRevision": "ffeeec1f55e70a3cfaf30ee0473911048ffceb213fae8c3ffaa528fdc76465bb"
     }
   ],
   "reportJudgments": [

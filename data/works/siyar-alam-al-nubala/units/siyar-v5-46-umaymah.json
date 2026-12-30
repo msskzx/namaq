@@ -270,7 +270,8 @@
     {
       "id": "a_um_name",
       "subject": "m_um",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_um_name"
@@ -284,7 +285,7 @@
     {
       "id": "a_um_sex",
       "subject": "m_um",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

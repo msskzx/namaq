@@ -388,7 +388,8 @@
     {
       "id": "a_sb_name",
       "subject": "m_sb",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sb_n1",
@@ -403,7 +404,7 @@
     {
       "id": "a_sb_sex",
       "subject": "m_sb",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -433,7 +434,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_sb_uthman",
-        "word": { "span": "sp_sb_sidanah", "exact": "لابْنِ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_sb_sidanah",
+          "exact": "لابْنِ عَمِّهِ",
+          "of": "object",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_sb_sidanah"
@@ -443,7 +449,7 @@
     {
       "id": "a_sb_v_sidanah",
       "subject": "m_sb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sb_sidanah"
@@ -457,7 +463,7 @@
     {
       "id": "a_sb_kunya",
       "subject": "m_sb",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sb_kunya"
@@ -471,7 +477,7 @@
     {
       "id": "a_sb_kunya2",
       "subject": "m_sb",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sb_kunya2"
@@ -509,7 +515,8 @@
     {
       "id": "a_sb_d59",
       "subject": "m_sb",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 59,
         "spans": [
@@ -524,7 +531,8 @@
     {
       "id": "a_sb_d58",
       "subject": "m_sb",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [
@@ -539,7 +547,7 @@
     {
       "id": "a_sb_d58_p",
       "subject": "m_sb",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sb_d58_p"

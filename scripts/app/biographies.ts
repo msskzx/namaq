@@ -1,5 +1,4 @@
-import {predicateMetadata} from '../../src/lib/glossary/generated';
-import {graphFact} from '../../shared/graphGlossary';
+import {isFullName} from '../../shared/biographyEvidence';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
 import {loadModel} from '../../src/lib/model/load';
 import {joinName} from '../../src/lib/model/name';
@@ -60,24 +59,26 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
   function add(ref:string,subject:string,target?:string){
     const record=claims.get(ref);
     if(!record)return;
-    const {unit,assertion,subject:owner,citations}=record;
-    if(owner.key!==subject)throw Error('wrong owner '+ref);
-    const {value,predicate}=assertion;
-    if(predicate==='name.full'&&!directory.get(subject)?.accounts.some(a=>a.ref===ref))return;
-    const spanIds='spans' in value?value.spans:[];
+    const {unit,assertion,citations}=record;
+    const {value,predicate,role}=assertion;
+    const revealed=predicate==='REVEALED_ABOUT';
+    const owner=revealed?record.object:record.subject;
+    if(owner?.key!==subject)throw Error('wrong owner '+ref);
+    if(isFullName(assertion)&&!directory.get(subject)?.accounts.some(a=>a.ref===ref))return;
+    const spanIds=revealed?record.subject.basis.map(b=>b.selector.id):'spans' in value?value.spans:[];
     const parts=spanIds.map(id=>{
       const quote=citations.find(q=>q.id===keyOf('span',unit.id,id));
       if(!quote)throw Error('missing span '+ref+' '+id);
       return quote.rendered;
     });
     const judgments=record.counterEvidence||record.reportJudgments?biographyJudgments(record):[];
-    const entry:BiographyEntry={unit:unit.id,assertionId:assertion.id,predicate,
-      ...predicate==='virtue'&&{virtue:selectedVirtue(ref,subject)},
+    const entry:BiographyEntry={unit:unit.id,assertionId:assertion.id,predicate,role,
+      ...predicate==='VIRTUE'&&{virtue:selectedVirtue(ref,subject)},
       ...judgments.length&&{judgments},
-      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),
+      text:isFullName(assertion)?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),
       status:assertion.status,
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
-      ...target&&{object:slug(target),objectMention:record.object?.mention.exact},
+      ...target&&(revealed?{classified:slug(target)}:{object:slug(target),objectMention:record.object?.mention.exact}),
       ...'word' in value&&{word:value.word}};
     entries.set(ref,{subject:slug(subject),entry});
     if(target&&(predicate==='CHILD_OF'||predicate==='MARRIED'||predicate==='PATERNAL_COUSIN'||predicate==='SIBLING_OF')){
@@ -85,10 +86,8 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
     }
   }
   for(const e of graph.entities)if(e.kind==='PERSON')for(const fact of e.facts)for(const ref of fact.evidence){
-    const predicate=claims.get(ref)?.assertion.predicate;
-    if(!predicate||predicateMetadata[predicate].kind!=='property')continue;
-    const expected=graphFact(predicate);
-    if(expected.predicate===fact.predicate&&expected.role===fact.role)add(ref,e.id);
+    const source=claims.get(ref)?.assertion;
+    if(source?.predicate===fact.predicate&&source.role===fact.role)add(ref,e.id);
   }
   const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','ABOUT_AYAH']);
   for(const edge of graph.relations){
@@ -108,7 +107,7 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
   for(const [id,{accounts}] of directory){
     const rows=profiles.get(slug(id))!;
     const names=accounts.map(a=>entries.get(a.ref)!.entry);
-    profiles.set(slug(id),[...names,...rows.filter(e=>e.predicate!=='name.full')]);
+    profiles.set(slug(id),[...names,...rows.filter(e=>!isFullName(e))]);
   }
   const people=presentPeople(profiles,ties,folders,await loadCatalog());
   if(people.length!==directory.size||people.some(p=>directory.get(keyOf('PERSON',p.slug))?.unit!==p.entry.unit))throw Error('biography selection mismatch');

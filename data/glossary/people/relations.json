@@ -19,7 +19,8 @@
       "PERSON"
     ],
     "qualifiers": [],
-    "reverseLabel": "الأبوة أو الأمومة"
+    "reverseLabel": "الأبوة أو الأمومة",
+    "graphLabel": "ابن أو ابنة"
   },
   {
     "id": "MARRIED",
@@ -41,7 +42,8 @@
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "MARRIED"
+    "inverse": "MARRIED",
+    "graphLabel": "تزوّج"
   },
   {
     "id": "PATERNAL_COUSIN",
@@ -64,7 +66,8 @@
     ],
     "qualifiers": [
       "word"
-    ]
+    ],
+    "graphLabel": "ابن عم أو ابنة عم"
   },
   {
     "id": "SIBLING_OF",
@@ -88,7 +91,8 @@
     "qualifiers": [
       "kinship"
     ],
-    "inverse": "SIBLING_OF"
+    "inverse": "SIBLING_OF",
+    "graphLabel": "أخ أو أخت"
   },
   {
     "id": "COMPANION_OF",
@@ -109,7 +113,8 @@
     "to": [
       "PERSON"
     ],
-    "qualifiers": []
+    "qualifiers": [],
+    "graphLabel": "صاحب"
   },
   {
     "id": "PACT_BROTHER",
@@ -131,7 +136,8 @@
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "PACT_BROTHER"
+    "inverse": "PACT_BROTHER",
+    "graphLabel": "آخى بينهما"
   },
   {
     "id": "MILK_SIBLING_OF",
@@ -153,7 +159,29 @@
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "MILK_SIBLING_OF"
+    "inverse": "MILK_SIBLING_OF",
+    "graphLabel": "أخ من الرضاعة"
+  },
+  {
+    "id": "NURSED",
+    "kind": "relation",
+    "domain": "people",
+    "label": "أرضعت",
+    "definition": "أرضعت",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 102,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ]
   },
   {
     "id": "MAWLA_OF",
@@ -172,11 +200,13 @@
       "PERSON"
     ],
     "to": [
-      "PERSON"
+      "PERSON",
+      "GROUP"
     ],
     "qualifiers": [
       "word"
-    ]
+    ],
+    "graphLabel": "مولى"
   },
   {
     "id": "CALLED_TO_ISLAM",
@@ -192,14 +222,17 @@
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
-      "PERSON"
+      "PERSON",
+      "GROUP"
     ],
     "to": [
-      "PERSON"
+      "PERSON",
+      "GROUP"
     ],
     "qualifiers": [
       "response"
-    ]
+    ],
+    "graphLabel": "دعا إلى الإسلام"
   },
   {
     "id": "AFFILIATED_WITH",
@@ -215,13 +248,38 @@
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
-      "PERSON"
+      "PERSON",
+      "GROUP"
     ],
     "to": [
-      "TRIBE"
+      "GROUP"
     ],
     "qualifiers": [
       "basis"
+    ],
+    "graphLabel": "ينتمي إلى"
+  },
+  {
+    "id": "ALLIED_WITH",
+    "kind": "relation",
+    "domain": "people",
+    "label": "حليف",
+    "definition": "حليف",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 103,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON",
+      "GROUP"
+    ],
+    "from": [
+      "PERSON",
+      "GROUP"
     ]
   },
   {
@@ -247,6 +305,49 @@
       "word",
       "side",
       "degree"
+    ],
+    "graphLabel": "قريب"
+  },
+  {
+    "id": "PURCHASED",
+    "kind": "relation",
+    "domain": "people",
+    "label": "اشترى",
+    "definition": "اشترى",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 104,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
+    ]
+  },
+  {
+    "id": "FREED",
+    "kind": "relation",
+    "domain": "people",
+    "label": "أعتق",
+    "definition": "أعتق",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 105,
+    "shape": "graph",
+    "evidence": "statement+endpoints",
+    "qualifiers": [],
+    "to": [
+      "PERSON"
+    ],
+    "from": [
+      "PERSON"
     ]
   }
 ]

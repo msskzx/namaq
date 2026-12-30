@@ -1,6 +1,7 @@
 import { sourceJudgments } from './review';
 import { readingSetAside } from './reportJudgment';
 // docs/plans/data-pipeline/plan.md, L5
+import { linkedAyat } from './ayat';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
 import { STATUSES_BY_RELATION } from '../catalog/types';
@@ -63,7 +64,7 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, beside TEXT, number INTEGER, kind TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  role TEXT, object TEXT, beside TEXT, number INTEGER, kind TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')}, ${inUnit('beside', 'mention')});
 CREATE TABLE assertion_ayah (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah, ${inUnit('assertion', 'assertion')});
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
@@ -90,16 +91,17 @@ CREATE VIEW model_event_tie AS SELECT DISTINCT a.predicate, a.status, event_id.e
 ${battleViews}
 CREATE VIEW roster_quote AS SELECT s.event, s.agent, a.predicate = 'PARTICIPATED_IN' AS n, r.rowid AS ord, r.unit, r.statement FROM roster_source s
   JOIN assertion a ON a.unit || '#' || a.id = s.ref AND s.kind IN ('assertion', 'disputed') JOIN rests_on r ON r.unit = a.unit AND r.assertion = a.id;
-CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, substr(a.predicate, 7) AS fact, a.status, a.number, a.kind, object.place,
+CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, a.predicate AS fact, a.role, a.status, a.number, a.kind, object.place,
     (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside WHERE whole = 1) AS set_aside FROM assertion a
   JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL
   LEFT JOIN identification object ON object.unit = a.unit AND object.mention = a.object AND object.status <> 'REJECTED'
-  WHERE a.predicate GLOB 'event.*' AND a.status <> 'REJECTED';
+  WHERE (a.predicate IN ('EVENT_DATE', 'COUNT', 'KILLED_COUNT', 'CAPTURED_COUNT', 'HAPPENED_AT')
+    OR (a.predicate = 'TYPE' AND a.role = 'expedition')) AND a.status <> 'REJECTED';
 CREATE VIEW event_fact_quote AS
   SELECT f.n, r.rowid AS ord, f.unit, r.statement FROM event_fact f JOIN rests_on r ON r.unit = f.unit AND r.assertion = f.assertion
   UNION ALL SELECT f.n, 1000000000 + s.rowid, f.unit, s.statement FROM event_fact f JOIN set_aside s ON s.unit = f.unit AND s.assertion = f.assertion;
-CREATE VIEW undecided_fact AS SELECT event, fact, COUNT(DISTINCT CASE WHEN status <> 'DISPUTED' THEN COALESCE(number, kind, place) END) AS accepted
-  FROM event_fact GROUP BY event, fact HAVING accepted <> 1;
+CREATE VIEW undecided_fact AS SELECT event, fact, role, COUNT(DISTINCT CASE WHEN status <> 'DISPUTED' THEN COALESCE(number, kind, place) END) AS accepted
+  FROM event_fact GROUP BY event, fact, role HAVING accepted <> 1;
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;
@@ -225,7 +227,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
       }
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'event.kind' && 'classified' in value ? value.classified : undefined, status });
+        add('assertion', { unit, id, subject, predicate, role: assertion.role, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'TYPE' && 'classified' in value ? value.classified : undefined, status });
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : [value.word?.span, value.said].filter((span) => span !== undefined);
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
@@ -235,8 +237,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         for (const j of reportJudgments) {
           if (j.effect === 'SET_ASIDE') add('set_aside', { unit, assertion: id, statement: j.judgment, whole });
         }
-        if ((predicate === 'REVEALED_ABOUT' || predicate === 'ABOUT_AYAH') && 'classified' in value) add('assertion_ayah', { unit, assertion: id, ayah: value.classified });
-        if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
+        for (const ayah of linkedAyat(file, assertion)) add('assertion_ayah', { unit, assertion: id, ayah });
+        if (predicate === 'LAQAB' && 'classified' in value) add('title_holding', { unit, assertion: id, title: value.classified });
       }
       for (const link of file.sharhLinks ?? []) {
         add('sharh_link', { unit, id: link.id, explains: link.explains });

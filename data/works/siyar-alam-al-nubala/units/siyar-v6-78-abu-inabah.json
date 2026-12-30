@@ -498,7 +498,8 @@
     {
       "id": "a_ai_name",
       "subject": "m_ai",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ai_name"
@@ -512,7 +513,7 @@
     {
       "id": "a_ai_sex",
       "subject": "m_ai",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -527,7 +528,7 @@
     {
       "id": "a_ai_kunya",
       "subject": "m_ai",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ai_kunya"

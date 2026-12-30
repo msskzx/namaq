@@ -438,7 +438,8 @@
     {
       "id": "a_ab_name",
       "subject": "m_ab",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab1"
@@ -452,7 +453,7 @@
     {
       "id": "a_ab_sex",
       "subject": "m_ab",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -479,7 +480,7 @@
     {
       "id": "a_ab_kunya",
       "subject": "m_ab_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ab_kunya"
@@ -517,7 +518,7 @@
     {
       "id": "a_ab_office",
       "subject": "m_ab_o",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

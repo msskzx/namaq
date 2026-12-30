@@ -192,7 +192,8 @@
     {
       "id": "a_zs4",
       "subject": "m_zs2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zs_name"
@@ -206,7 +207,7 @@
     {
       "id": "a_zs6",
       "subject": "m_zs2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -257,7 +258,7 @@
     {
       "id": "a_zs22",
       "subject": "m_zs2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zs21"

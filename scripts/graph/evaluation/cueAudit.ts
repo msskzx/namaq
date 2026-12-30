@@ -8,7 +8,7 @@ import { withDatabase } from '../../../src/lib/model/buildDatabase';
 
 export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entries=loadGlossary()) {
   const {scan}=scanner(entries);
-  const predicates={IN_EVENT:'INVOLVED_IN',REVEALED_ABOUT:'REVEALED_ABOUT_EVENT',TOLD_IN:'TOLD_IN'};
+  const predicates={IN_EVENT:'INVOLVED_IN',REVEALED_ABOUT:'REVEALED_ABOUT',TOLD_IN:'TOLD_IN'};
   return Object.entries(predicates).map(([type,predicate])=>{
     const links=new Map<string,Set<string>>();
     for(const row of rows) {

@@ -107,8 +107,8 @@ it('keeps the author’s verdict and page separate from the speaker and the word
 it('shows which of two printed accounts a judgment covers in the biography source sheet',async()=>{
   const unit='siyar-v4-76-bilal';
   const lookup=unitLookup(loadModel('.'));
-  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
-  const kunya=resolveEvidence({unit,assertion:'a_bl_k1',predicate:'name.kunya'},lookup);
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'NAME'},lookup);
+  const kunya=resolveEvidence({unit,assertion:'a_bl_k1',predicate:'KUNYA'},lookup);
   const id=name.subject.key;
   const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
   const author=name.statements[0];
@@ -137,12 +137,12 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
 });
 
 it('does not assign an ambiguous closing comparison to the preceding speaker',()=>{
-  const record=resolveEvidence({unit:'siyar-v6-36-jabir-samurah',assertion:'a_js59',predicate:'died.year'},unitLookup(loadModel('.')));
+  const record=resolveEvidence({unit:'siyar-v6-36-jabir-samurah',assertion:'a_js59',predicate:'DEATH_DATE'},unitLookup(loadModel('.')));
   expect(biographyJudgments(record)).toMatchObject([{by:'وجه الخلاف · في سياق الرواية',quote:'وَالأَوَّلُ أَصَحُّ.'}]);
 });
 
 it('keeps rival ages and their speakers off the supporting page of a disputed age',()=>{
-  const record=resolveEvidence({unit:'siyar-v5-18-fatimah',assertion:'a_ft_age28',predicate:'died.age'},unitLookup(loadModel('.')));
+  const record=resolveEvidence({unit:'siyar-v5-18-fatimah',assertion:'a_ft_age28',predicate:'DEATH_AGE'},unitLookup(loadModel('.')));
   expect(record.statements.map(s=>s.report.origin)).toEqual([{mention:'m_ft_baqir_by'}]);
   expect(record.statements.flatMap(s=>s.quotes.map(q=>q.page))).toEqual(['128']);
   expect(biographyJudgments(record)).toMatchObject([
@@ -153,8 +153,8 @@ it('keeps rival ages and their speakers off the supporting page of a disputed ag
 it('includes each supporting page once and omits a withheld account from a death date',async()=>{
   const unit='siyar-v4-76-bilal';
   const lookup=unitLookup(loadModel('.'));
-  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
-  const death=resolveEvidence({unit,assertion:'a_bl_d20',predicate:'died.year'},lookup);
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'NAME'},lookup);
+  const death=resolveEvidence({unit,assertion:'a_bl_d20',predicate:'DEATH_DATE'},lookup);
   const id=name.subject.key;
   const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
   async function pages(){
@@ -176,8 +176,8 @@ it('includes each supporting page once and omits a withheld account from a death
 it('keeps the selected Sahih wording and the original biography citation together',async()=>{
   const unit='siyar-v4-76-bilal';
   const lookup=unitLookup(loadModel('.'));
-  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
-  const virtue=resolveEvidence({unit,assertion:'a_bl_v_muadhdhin',predicate:'virtue'},lookup);
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'NAME'},lookup);
+  const virtue=resolveEvidence({unit,assertion:'a_bl_v_muadhdhin',predicate:'VIRTUE'},lookup);
   const id=name.subject.key;
   const quote={book:'bukhari' as const,n:1,isnad:'سند الاختبار',words:'لفظ الاختبار',volume:1,pages:[1],shamela:1};
   const selected={person:id,ref:virtue.id,sahih:[{quote}],by:['راوي الاختبار'],isnad:'إسناد الاختبار'};

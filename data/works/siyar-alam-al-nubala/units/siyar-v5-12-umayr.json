@@ -439,7 +439,8 @@
     {
       "id": "a_um_name",
       "subject": "m_um",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_um_name"
@@ -453,7 +454,7 @@
     {
       "id": "a_um_sex",
       "subject": "m_um",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -468,7 +469,8 @@
     {
       "id": "a_um_name2",
       "subject": "m_um_q",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_um_qaddah_n"
@@ -506,7 +508,7 @@
     {
       "id": "a_um_laqab",
       "subject": "m_um",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_um_nasij"
@@ -520,7 +522,7 @@
     {
       "id": "a_um_laqab2",
       "subject": "m_um_s",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_um_sirin_l"
@@ -534,7 +536,7 @@
     {
       "id": "a_um_office",
       "subject": "m_um",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -549,7 +551,7 @@
     {
       "id": "a_um_v_ibnumar",
       "subject": "m_um_abuk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_ibnumar"
@@ -563,7 +565,7 @@
     {
       "id": "a_um_v_ghalabi",
       "subject": "m_um_g",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_um_ghalabi"

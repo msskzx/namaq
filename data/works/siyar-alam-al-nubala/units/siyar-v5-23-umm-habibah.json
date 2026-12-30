@@ -762,7 +762,8 @@
     {
       "id": "a_uh_name",
       "subject": "m_uh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_uh_name1",
@@ -777,7 +778,7 @@
     {
       "id": "a_uh_sex",
       "subject": "m_uh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -792,7 +793,7 @@
     {
       "id": "a_uh_kunya",
       "subject": "m_uh_h",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_uh_kunya"
@@ -806,7 +807,7 @@
     {
       "id": "a_uh_umm",
       "subject": "m_uh_h",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -833,7 +834,7 @@
     {
       "id": "a_uh_v_aqrab",
       "subject": "m_uh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_uh_aqrab"
@@ -847,7 +848,7 @@
     {
       "id": "a_uh_v_hurmah",
       "subject": "m_uh_hr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_uh_hurmah"
@@ -957,7 +958,8 @@
     {
       "id": "a_uh_d44",
       "subject": "m_uh_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 44,
         "spans": [
@@ -974,7 +976,8 @@
     {
       "id": "a_uh_d42",
       "subject": "m_uh_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 42,
         "spans": [

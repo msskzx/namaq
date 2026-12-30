@@ -31,6 +31,15 @@ it('follows dependent units while keeping unrelated IDs stable',()=>{
   expect(plan(glossary,units,'CHILD_OF','v2').some((w,i)=>w.id===work[i].id)).toBe(false);
 });
 
+it('rechecks the changed predicate without invalidating independent answers from the same passage',()=>{
+  const base={...units[1],assertions:{NAME:'first'}};
+  const edit={...base,assertions:{NAME:'second'}};
+  const jobs=(predicate:string,unit:typeof base)=>plan(glossary,[unit],predicate,'v1');
+  expect(jobs('NAME',base)).not.toEqual(jobs('NAME',edit));
+  expect(jobs('KUNYA',base)).toEqual(jobs('KUNYA',edit));
+  expect(jobs('KUNYA',base)).not.toEqual(jobs('KUNYA',{...base,source:'changed passage'}));
+});
+
 it('falls back to every input for a job with an unresolved dependency while preserving independent jobs',()=>{
   const partial = structuredClone(units);
   partial[0].dependencies.push('unknown');
@@ -47,7 +56,6 @@ it('activates a new predicate without changing unrelated work and ignores propos
   const {tmpdir} = await import('node:os');
   const root = mkdtempSync(join(tmpdir(),'proposal-'));
   try {
-    writeFileSync(join(root,'values.json'),'{}');
     mkdirSync(join(root,'proposals'));
     writeFileSync(join(root,'proposals','candidate.json'),'[{"id":"fixture"}]');
     expect(loadGlossary(root)).toEqual([]);
@@ -71,16 +79,9 @@ it('plans reading-only relations and invalidates jobs when their meaning changes
 });
 
 it('invalidates only the readings that use a revised classification list',()=>{
-  const before = {'event.type':['BIRTH']};
-  const after = {'event.type':['BIRTH','DEATH']};
+  const before = {'TYPE':['SAHABI']};
+  const after = {'TYPE':['SAHABI','SARIYYAH']};
   const jobs = (predicate:string,values:typeof before)=>plan(glossary,units,predicate,'v1',values);
-  expect(jobs('event.type',before)).not.toEqual(jobs('event.type',after));
-  expect(jobs('place.type',before)).toEqual(jobs('place.type',after));
-});
-
-it('rechecks the shared epithet reading when its source title revision changes',()=>{
-  const next = structuredClone(glossary);
-  next.find(d=>d.id==='title')!.revision++;
-  expect(diff(glossary,next).reading).toEqual(['name.laqab']);
-  expect(plan(next,units,'name.laqab','v1')).not.toEqual(plan(glossary,units,'name.laqab','v1'));
+  expect(jobs('TYPE',before)).not.toEqual(jobs('TYPE',after));
+  expect(jobs('CHILD_OF',before)).toEqual(jobs('CHILD_OF',after));
 });

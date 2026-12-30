@@ -737,7 +737,8 @@
     {
       "id": "a_o_name",
       "subject": "m_o",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_o_nasab_full",
@@ -752,7 +753,7 @@
     {
       "id": "a_o_sex",
       "subject": "m_o",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -767,7 +768,7 @@
     {
       "id": "a_o_kunya1",
       "subject": "m_o",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_o_kunya1"
@@ -781,7 +782,7 @@
     {
       "id": "a_o_kunya2",
       "subject": "m_o",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_o_kunya2"
@@ -807,7 +808,7 @@
     {
       "id": "a_o_office",
       "subject": "m_o",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "caliph",
         "spans": [
@@ -822,7 +823,7 @@
     {
       "id": "a_o_sabiq",
       "subject": "m_o",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -837,7 +838,7 @@
     {
       "id": "a_o_nurayn",
       "subject": "m_o",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "dhu-al-nurayn",
         "spans": [
@@ -852,7 +853,7 @@
     {
       "id": "a_o_v_hijratayn",
       "subject": "m_o",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_o_hijratayn"
@@ -866,7 +867,7 @@
     {
       "id": "a_o_v_ibnatayn",
       "subject": "m_o",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_o_ibnatayn"
@@ -952,7 +953,7 @@
     {
       "id": "a_o_app",
       "subject": "m_o_app",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_o_app"
@@ -966,7 +967,7 @@
     {
       "id": "a_o_v_rakah",
       "subject": "m_o_rakah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_o_rakah_v"
@@ -980,7 +981,7 @@
     {
       "id": "a_o_a82",
       "subject": "m_o",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 82,
         "spans": [
@@ -995,7 +996,7 @@
     {
       "id": "a_o_a86",
       "subject": "m_o",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 86,
         "spans": [
@@ -1010,7 +1011,7 @@
     {
       "id": "a_o_v_hay",
       "subject": "m_o_hay",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_o_hay"

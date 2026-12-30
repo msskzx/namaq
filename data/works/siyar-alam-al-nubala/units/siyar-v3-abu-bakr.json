@@ -1376,7 +1376,8 @@
     {
       "id": "a_ab_name",
       "subject": "m_ab",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab_ism",
@@ -1391,7 +1392,7 @@
     {
       "id": "a_ab_sex",
       "subject": "m_ab",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1406,7 +1407,7 @@
     {
       "id": "a_ab_kunya",
       "subject": "m_ab",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ab_kunya"
@@ -1432,7 +1433,7 @@
     {
       "id": "a_ab_siddiq",
       "subject": "m_ab_h",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "siddiq-al-ummah",
         "spans": [
@@ -1447,7 +1448,7 @@
     {
       "id": "a_ab_caliph",
       "subject": "m_ab_h",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "caliph",
         "spans": [
@@ -1462,7 +1463,7 @@
     {
       "id": "a_ab_laqab_m",
       "subject": "m_ab_lahu",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_ab_atiq_m"
@@ -1477,7 +1478,7 @@
     {
       "id": "a_ab_v_first",
       "subject": "m_ab",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_first"
@@ -1491,7 +1492,7 @@
     {
       "id": "a_ab_app_zuhri",
       "subject": "m_ab_z",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ab_zuhri"
@@ -1505,7 +1506,7 @@
     {
       "id": "a_ab_v_sayyid",
       "subject": "m_ab_sayyid",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sayyid"
@@ -1519,7 +1520,7 @@
     {
       "id": "a_ab_v_amann",
       "subject": "m_ab_amann",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_amann"
@@ -1533,7 +1534,7 @@
     {
       "id": "a_ab_v_khalil",
       "subject": "m_ab_khalil",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_khalil"
@@ -1547,7 +1548,7 @@
     {
       "id": "a_ab_v_khawkhah",
       "subject": "m_ab_khawkhah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_khawkhah"
@@ -1561,7 +1562,7 @@
     {
       "id": "a_ab_v_alam",
       "subject": "m_ab_alam",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_alam"
@@ -1575,7 +1576,7 @@
     {
       "id": "a_ab_v_tajidi",
       "subject": "m_ab_tajidi",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_tajidi"
@@ -1589,7 +1590,7 @@
     {
       "id": "a_ab_v_yaba",
       "subject": "m_ab_yaba",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_yaba"
@@ -1603,7 +1604,7 @@
     {
       "id": "a_ab_v_sahibi",
       "subject": "m_ab_sahibi",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sahibi"
@@ -1629,7 +1630,7 @@
     {
       "id": "a_ab_v_khayr",
       "subject": "m_ab_khayr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_khayr"
@@ -1643,7 +1644,7 @@
     {
       "id": "a_ab_v_mushaf",
       "subject": "m_ab_mushaf",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_mushaf"
@@ -1657,7 +1658,7 @@
     {
       "id": "a_ab_age",
       "subject": "m_ab",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 63,
         "spans": [
@@ -1696,7 +1697,7 @@
     {
       "id": "a_ab_app_qila",
       "subject": "m_ab",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ab_qila"
