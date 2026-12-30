@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { graphGlossary } from '../../../shared/graphGlossary';
+import { approveValues, reviewQueue } from '../vocabularyReview';
 import { expect,it } from 'vitest';
-import { loadGlossary } from '../../../src/lib/glossary/registry';
+import { loadGlossary, sourceValues } from '../../../src/lib/glossary/registry';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { placeLayer } from '../extraction/places';
 import { loadModel } from '../../../src/lib/model/load';
 import { peopleFixture } from '../experiments/pilot';
-import { baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
+import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
 import type { Graph } from '../assembly/records';
 import { corpus } from '../assembly/corpus';
 
@@ -54,9 +58,9 @@ it('counts a graph-only pair once and excludes reciprocal matches and library re
 
 it('assigns cross-domain links to the glossary owner even when the endpoint belongs elsewhere',()=>{
   const owners=new Map(loadGlossary().map(d=>[d.id,d.domain]));
-  expect(domainFor('SPEAKS_IN','person:p → hadith:bukhari:1',owners)).toBe(owners.get('INVOLVED_IN'));
-  expect(domainFor('hadith','hadith:bukhari:1',owners)).toBe('hadith');
-  expect(domainFor('RECITED','event:e → ayah:1:1',owners)).toBe(owners.get('RECITED_IN'));
+  expect(domainFor('SPEAKS_IN',owners)).toBe(owners.get('INVOLVED_IN'));
+  expect(domainFor('hadith',owners)).toBe('hadith');
+  expect(domainFor('RECITED',owners)).toBe(owners.get('RECITED_IN'));
 });
 
 it('attributes a gain only to the newly matched baseline record across reordered builds',()=>{
@@ -261,4 +265,52 @@ it('distinguishes a role match from a correction and never cites an incidental m
   full[0].readings=[{citation:'context only',basis:'',passage:'',reused:true}];
   markOtherSources(scoped,full);
   expect(scoped[0].elsewhere).toEqual(['supporting assertion']);
+});
+
+it('groups additional revelation links with the same event and person filters as baseline links',()=>{
+  const graph:Graph={schema:1,target:'research',projection:'integrated',entities:[],evidence:[],
+    relations:['EVENT','PERSON','GROUP'].map(kind=>({
+      id:kind,kind:'REVEALED_ABOUT',from:'["AYAH","49:2"]',to:JSON.stringify([kind,'target']),
+      evidence:['ref'],qualifiers:[],
+    }))};
+  const families=additions([],new Map(),graph,index(graph)).extra.map(row=>row.family);
+  expect(families).toEqual(['REVEALED_ABOUT · event','REVEALED_ABOUT · person','REVEALED_ABOUT · group']);
+  const owners=new Map([['REVEALED_ABOUT_EVENT','events'],['REVEALED_ABOUT','people']]);
+  expect(domainFor(families[0],owners)).toBe('events');
+  expect(domainFor(families[1],owners)).toBe('people');
+});
+
+it('exports a usable Arabic label for new types and keeps the existing label for a pending type',async()=>{
+  const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{}},
+    PLACE:{types:{'قرية':'قرية'},graphOnly:['قرية']}}};
+  const values=sourceValues(loadGlossary(),{},()=>definitions);
+  const groups=[{predicate:'event.type',value:'ILLNESS',uses:[]},{predicate:'place.type',value:'قرية',uses:[]}];
+  const queue=reviewQueue(groups,values,loadGlossary(),definitions);
+  const pages={rows:[],extra:[],inventory:[],outside:{},phone:'test',main:'test',vocabulary:dashboardVocabulary(queue)};
+  const html=readFileSync('scripts/graph/evaluation/coverage.html','utf8').replace('DATA_HERE',JSON.stringify({pages}));
+  let download:Blob|undefined;
+  const dom=new JSDOM(html,{runScripts:'dangerously',beforeParse(window){
+    window.Blob=Blob;
+    window.URL.createObjectURL=(blob:Blob)=>{download=blob;return 'blob:test'};
+    window.URL.revokeObjectURL=()=>{};
+    window.HTMLAnchorElement.prototype.click=()=>{};
+  }});
+  try{
+    const {document}=dom.window;
+    const panel=document.querySelector('#vocabulary')!;
+    const submit=panel.querySelector('button')!;
+    for(const box of panel.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))box.click();
+    const input=panel.querySelector<HTMLInputElement>('input[lang=ar]')!;
+    for(const text of ['','Illness','مرض']){
+      input.value=text;
+      input.dispatchEvent(new dom.window.Event('input'));
+      expect(submit.disabled).toBe(text!=='مرض');
+    }
+    submit.click();
+    const approved=approveValues(values,groups,JSON.parse(await download!.text()),definitions);
+    expect(approved.kinds.EVENT.types.ILLNESS).toBe('مرض');
+    expect(approved.kinds.PLACE.types['قرية']).toBe('قرية');
+  }finally{
+    dom.window.close();
+  }
 });

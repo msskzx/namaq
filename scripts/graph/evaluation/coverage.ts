@@ -2,6 +2,7 @@ import { hasFormat } from '../assembly/projection';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
 import { attendanceConflict,attendanceKinds,historical } from '../extraction/historyLinks';
+import { valueKey } from '../../glossary/values';
 import { vocabularyReview } from '../vocabularyReview';
 import { relationshipNames } from '../resolution/relationshipNames';
 import { researchIdentities,reviewedMatches } from './identityMatches';
@@ -228,7 +229,7 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
       r.t==='IN_EVENT'?'Catalog person claim without a projected role':
       kind==='PARTICIPATED_IN'||kind==='ABSENT_FROM'?'Roster or profile has no matching projected attendance assertion':
       'No matching assertion in selected inputs');
-    return {scope,family:r.t==='REVEALED_ABOUT'?r.t+' · '+r.from.split(':')[0]:r.t,item:r.from+' → '+r.to,
+    return {scope,family:linkFamily(r.t,r.from),item:r.from+' → '+r.to,
       source:[...new Set([...source,...review.flatMap(d=>d.keys)])].join(', '),before:before.edges.has(k),after:!!edges.length,context,edges,missing,missingBefore:[r.from,r.to].filter(end=>!before.entities.has(id(end))),locations:[...after.context.get(k)??[]],
       correctedPerson:alternative?correctedPerson:undefined,modelRole:alternateRole?'INVOLVED_IN':undefined,
       storyCorrection:excluded==='narrator'?'Narration only':excluded==='incidental'?'Incidental mention':undefined,
@@ -290,6 +291,10 @@ export function comparisonRows(rows:Row[],extra:Row[],full:Row[]=rows){
   return {rows:baseline,extra:additions.map(r=>({...r,change:difference(r,true)}))};
 }
 
+function linkFamily(predicate:string,subject:string){
+  return predicate==='REVEALED_ABOUT'?predicate+' · '+subject.split(':')[0]:predicate;
+}
+
 export function additions(input:Written[],entities:Map<string,string>,graph:Graph,after:ReturnType<typeof index>) {
   const main=new Set(input.map(relation)),known=new Set([...entities.keys()].map(id));
   const extra:Row[]=[];
@@ -305,7 +310,7 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
     const review=after.reviews.get(k);
     const speaker=family==='SPEAKS_IN'&&JSON.parse(to)[0]==='HADITH';
     if(speaker&&!locations.length) throw Error('missing speaker location');
-    extra.push({...after.support(k),scope:'Main links',family,item:label(from)+' → '+label(to),
+    extra.push({...after.support(k),scope:'Main links',family:linkFamily(family,label(to)),item:label(from)+' → '+label(to),
       source:speaker?'Attributed speech in this hadith':'Research graph',before:false,after:true,
       context:!!locations.length,review,conflicting:reading.conflicting,readings:reading.readings?.map(r=>({...r,reused:false})),reason:review?.reason??reading?.basis??'No corresponding link in the baseline',missing:[],edges,locations,
       evidence:[...new Set(edges.flatMap(edge=>evidence.get(edge)!))]});
@@ -320,11 +325,11 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
   return {extra,outside};
 }
 
-export function domainFor(family:string,item:string,owners:Map<string,string>) {
+export function domainFor(family:string,owners:Map<string,string>) {
   const name=family.split(' · ')[0].toUpperCase();
   const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',HAPPENED_AT:'EVENT.PLACE',
     SAID:'SPOKEN_BY',ABOUT:'ABOUT_PERSON',SAID_AT:'SAID_DURING',IN_MOMENT:'EVENT'};
-  const predicate=name==='REVEALED_ABOUT'&&item.startsWith('event:')?'REVEALED_ABOUT_EVENT':aliases[name]??name;
+  const predicate=family==='REVEALED_ABOUT · event'?'REVEALED_ABOUT_EVENT':aliases[name]??name;
   const owner=owners.get(predicate);
   if(!owner) throw Error('unmapped comparison family '+family);
   return owner;
@@ -527,7 +532,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   }
   const hadithSpeakers=extra.filter(r=>r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:')).map(r=>({...r,scope:'Hadith speakers',family:r.item.split('hadith:')[1].split(':')[0]}));
   const owners=new Map(readingDefinitions().map(d=>[d.id.toUpperCase(),d.domain]));
-  const assign=(r:Row)=>({...r,domain:domainFor(r.family,r.item,owners)});
+  const assign=(r:Row)=>({...r,domain:domainFor(r.family,owners)});
   placeDetails([...rows,...extra],reuse.graph);
   const graphNodes=new Map(reuse.graph.entities.map(e=>[e.id,e]));
   const claims=new Map(reuse.graph.evidence.map(e=>[e.evidence.id,e.evidence]));
@@ -560,7 +565,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
     const name=e.facts.find(f=>f.predicate==='NAME'&&f.role==='full')??e.facts.find(f=>f.predicate==='KUNYA');
     if(name)displayNames[label(e.id)]??=String(name.value);
   }
-  const report={displayNames,...(phase==='pages'?{vocabulary:vocabularyReview(reuse.graph)}:{}),main,phone,base:base.build,reuse:reuse.build,phase,rows:rows.map(assign),hadithSpeakers,extra:extra.map(assign),outside,inventory:Object.entries(outside).map(([kind,count])=>({kind,count,domain:domainFor(kind,"",owners)}))};
+  const report={displayNames,...(phase==='pages'?{vocabulary:dashboardVocabulary(vocabularyReview(reuse.graph))}:{}),main,phone,base:base.build,reuse:reuse.build,phase,rows:rows.map(assign),hadithSpeakers,extra:extra.map(assign),outside,inventory:Object.entries(outside).map(([kind,count])=>({kind,count,domain:domainFor(kind,owners)}))};
   const sources=[];
   if(phase==='pages'){
     const baseline=sourceBaseline(input,catalog,people);
@@ -708,6 +713,13 @@ export function markGains<T extends Pick<Row,'scope'|'family'|'item'|'after'|'lo
     if(!previous.delete(key)) throw Error('inconsistent source comparison '+r.item);
     return {...r,gained:r.after&&!matched,lost:!!matched&&!r.after};
   });
+}
+
+export function dashboardVocabulary(queue:ReturnType<typeof vocabularyReview>){
+  const labels=new Map(queue.pending.map(p=>[valueKey(p.predicate,p.term),p.label]));
+  return {...queue,groups:queue.groups.map(group=>({
+    ...group,label:labels.get(valueKey(group.predicate,group.value)),
+  }))};
 }
 
 async function run() {

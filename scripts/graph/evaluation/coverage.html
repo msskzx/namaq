@@ -160,7 +160,6 @@ for(const r of report.extra){
  r.extra=true;
  if(r.family==='INVOLVED_IN')r.family='IN_EVENT';
  if(r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:'))r.family+=' · hadith';
- if(r.family==='REVEALED_ABOUT_EVENT')r.family='REVEALED_ABOUT · event';
 }
 }
 for(const build of Object.values(reports))prepare(build);
@@ -178,6 +177,7 @@ function counts(rows){
 let scope='any',page=0;
 const size=30;
 const chosen=new Set();
+const drafts=new Map();
 function renderVocabulary(queue){
  const panel=el('vocabulary');
  panel.replaceChildren();
@@ -190,7 +190,9 @@ function renderVocabulary(queue){
  const controls=add(panel,'div','');
  controls.className='tools';
  const download=add(controls,'button','Export approvals',()=>{
-  const approve=groups.filter(g=>chosen.has(g)).map(({predicate,value})=>({predicate,value}));
+  const approve=groups.filter(g=>chosen.has(g)).map(g=>({
+   predicate:g.predicate,value:g.value,label:g.label??drafts.get(g).trim()
+  }));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({revision,approve},null,2)],{type:'application/json'}));
   a.download='vocabulary-approvals.json';
@@ -200,8 +202,10 @@ function renderVocabulary(queue){
  const status=add(controls,'span','');
  status.setAttribute('aria-live','polite');
  function update(){
-  download.disabled=!chosen.size;
-  status.textContent=chosen.size+' selected';
+  const selected=groups.filter(g=>chosen.has(g));
+  const missing=selected.filter(g=>!g.label&&!/\p{Script=Arabic}/u.test(drafts.get(g)??'')).length;
+  download.disabled=!selected.length||missing>0;
+  status.textContent=selected.length+' selected'+(missing?' · '+missing+' need an Arabic label':'');
  }
  update();
  add(panel,'p','Export saves a file. To apply it, run this command from the repository with the path to your download.');
@@ -216,6 +220,15 @@ function renderVocabulary(queue){
   box.checked=chosen.has(group);
   box.onchange=()=>{if(box.checked)chosen.add(group);else chosen.delete(group);update()};
   label.append('Approve '+value+' for '+predicate);
+  if(group.label)add(detail,'bdi',group.label);
+  else{
+   const field=add(detail,'label','Arabic label ');
+   const input=add(field,'input','');
+   input.dir='rtl';
+   input.lang='ar';
+   input.value=drafts.get(group)??'';
+   input.oninput=()=>{drafts.set(group,input.value);update()};
+  }
   for(const use of uses){
    const line=add(detail,'div','');
    add(line,'bdi',use.name);
@@ -371,7 +384,7 @@ function render(){
  }
 
 const sourceView=phase()==='sahih'||phase()==='siyar';
-el('subtitle').textContent=(sourceView?'Baseline citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Research graph before enrichment':'Phone and catalog baseline against the research graph after excluding pending readings');
+el('subtitle').textContent=(sourceView?'Baseline citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Earlier graph with saved story links':'Phone and catalog baseline against the research graph after excluding pending readings');
 el('inputs').textContent='Current locked phone selection '+report.phone.slice(0,12)+' · Catalog and works at '+report.main.slice(0,12);
 el('hash').textContent='Catalog and works reference '+report.main+' · Current locked phone selection '+report.phone+' · Initial graph '+report.base+' · Graph '+report.reuse;
 el('outside').hidden=phase()!=='pages';
