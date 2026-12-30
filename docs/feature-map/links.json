@@ -160,7 +160,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 51,
+  "line": 58,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -171,7 +171,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 51,
+  "line": 58,
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
@@ -182,7 +182,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 86,
+  "line": 93,
   "owner": "TafsirPassage",
   "key": "onPress",
   "label": null,
