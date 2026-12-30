@@ -1,4 +1,5 @@
 import { num } from './arabicNumber';
+import { aimWords } from '../bookReader';
 import { passage, type Passage } from '../bookText';
 import { lemmasAtMushafWord, type WordsData } from './words';
 
@@ -158,4 +159,5 @@ export const MUFRADAT_EDITION = 'الراغب الأصفهاني (ت ٥٠٢هـ)
 export const MUFRADAT_SHORT = 'المفردات للراغب';
 export const mufradatCredit = (entry: MufradatEntry) =>
   `${MUFRADAT_SHORT}، ص ${num(entry[1])}${entry[2] !== entry[1] ? `–${num(entry[2])}` : ''}`;
+export const mufradatInBook = (entry: MufradatEntry) => ({ book: 'mufradat' as const, printed: `1:${entry[1]}`, words: aimWords(entry[4]) });
 export const mufradatPage = (entry: MufradatEntry) => `https://shamela.ws/book/23636/${entry[3]}`;

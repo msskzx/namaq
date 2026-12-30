@@ -83,7 +83,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
     const name = `${paragraph.id}/${i}`;
     const quoted = inline || !onClose ? undefined : quotedUpTo(paragraph, words);
     return (
-    <CardWithRow key={name} uncapped={quoted === null || under[name] ? 'opened' : undefined} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline || !onClose ? undefined : <OpenInBook lead book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+    <CardWithRow key={name} uncapped={quoted === null || under[name] ? 'opened' : undefined} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline || !onClose ? undefined : <OpenInBook book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph), read: itqanInBook(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
@@ -180,7 +180,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
         </View>
       )}
       {passage && (
-        <CardWithRow uncapped="later" palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook lead book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
+        <CardWithRow uncapped="later" palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
           source={[{ line: KASHSHAF_BOOK, quotes: [{ text: '', cite: kashshafCredit(passage), url: kashshafPage(passage) },
             { text: `${KASHSHAF_BOOK}، ${KASHSHAF_EDITION}. نص الموسوعة القرآنية، إصدار ${book ? book.source.version : ''}، بلا حواشي الكتب المطبوعة معه. تضاء الجملة التي يسمّي فيها الزمخشري فنًّا من فنون البلاغة.` }] }]}>
           <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>

@@ -3,11 +3,9 @@ import type { Citation } from '../quran/mutashabih/types';
 import { digitsOf, num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { citationInBook } from '../readerBooks';
-import type { ReaderBookId } from '../bookReader';
+import type { InBook } from '../inApp';
 import type { Passage } from '../bookText';
 import { SOURCES } from '../sources';
-
-export type InBook = { book: ReaderBookId; printed: string; words?: string };
 
 export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; cited?: string; by?: string; url?: string; edition?: string; read?: InBook };
 

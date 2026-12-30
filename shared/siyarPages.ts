@@ -15,6 +15,14 @@ export function siyarPage(volume: number, page: number): number {
   return page + offset;
 }
 
+const TEXT_OPENS: Record<number, number> = { 1: 1, 2: 5, 3: 7, 4: 5, 5: 5, 6: 5 };
+
+export function siyarPlaceOf(id: number): { volume: number; page: number } | undefined {
+  const volume = Number(Object.keys(OFFSETS).findLast(each => siyarPage(Number(each), TEXT_OPENS[Number(each)]) <= id));
+  const offset = OFFSETS[volume]?.findLast(([from, by]) => id - by >= from)?.[1];
+  return offset === undefined ? undefined : { volume, page: id - offset };
+}
+
 const HEADING = /^\s*(\[[^\]]*\]\s*)+$/;
 
 export const isEditorsHeading = (text: string) => HEADING.test(text);
