@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { momentItem } from '@shared/feedItems';
-import { battleLine, type AppBattle, type AppMoment } from '@shared/battles/battle';
+import { battleLine, sideNames, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { momentWords, placeWords } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
@@ -20,6 +20,8 @@ import { sentenceName } from '@/lib/tarajim';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { goTo, openPlace, openStoryChapter } from '@/lib/ways';
 import Button from '@/ui/Button';
+import type { PostArt } from '@/ui/headArt';
+import { DoorWall } from '@/ui/SectionDoors';
 import { PassageMenu, PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
 import { HeightFold } from '@/ui/Fold';
 import Preserved from '@/ui/Preserved';
@@ -30,6 +32,7 @@ import { Text } from '@/ui/Text';
 import { NoCopy } from '@/ui/copySlot';
 import { useMapAspect, usePageWidth } from '@/ui/column';
 
+const DIFFERS = 'على خلاف';
 const PART_GAP = 56;
 const PICTURE_SHAPE = 1.1;
 const LYING_STRIP = 0.4;
@@ -65,16 +68,42 @@ function PlaceWords({ battle, palette }: { battle: AppBattle; palette: Palette }
   );
 }
 
-function Opening({ battle, bleed, palette }: { battle: AppBattle; bleed: number; palette: Palette }) {
+function Facts({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const { kind, year, place, counts: { muslims, others } } = battle;
+  const [ours, theirs] = sideNames(battle);
+  const sides = [{ label: ours, count: muslims }, { label: theirs, count: others }];
+  const facts = [
+    ...(place ? [{ label: 'موضعها', value: place.name, differs: false }] : []),
+    ...sides.flatMap(({ label, count }) => (count ? [{ label, value: num(count.value), differs: !!count.others?.length }] : [])),
+  ];
+  return (
+    <View style={{ paddingHorizontal: PROSE_INSET, gap: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 34, rowGap: 14 }}>
+        {facts.map(({ label, value, differs }) => (
+          <View key={label} accessible accessibilityLabel={[label, value, differs ? DIFFERS : ''].filter(Boolean).join('، ')}>
+            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>
+            <Text style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{value}</Text>
+            {differs ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{DIFFERS}</Text> : null}
+          </View>
+        ))}
+      </View>
+      <Refs refs={[...headRefs(battle), ...sides.flatMap(({ count }) => count?.refs ?? [])]} palette={palette} />
+      <Readings values={[kind, year]} palette={palette} />
+    </View>
+  );
+}
+
+function Opening({ battle, bleed, doors = false, palette }: { battle: AppBattle; bleed: number; doors?: boolean; palette: Palette }) {
   const chapter = battleChapter(battle.slug);
   const top = useTopBarSpace();
   const width = usePageWidth();
   const strip = useStripAspect();
   const underBar = bleed > 0 && !chapter;
   const aspect = strip + (underBar ? top / width : 0);
-  const map = battle.place ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} />{underBar ? <BarShade /> : null}</View> : null;
-  if (!chapter) return <>{map ?? (underBar ? <View style={{ height: top }} /> : null)}<Title battle={battle} palette={palette} /><PlaceWords battle={battle} palette={palette} /></>;
-  return <><View style={{ marginHorizontal: -bleed }}><PictureTitle chapter={chapter} shape={PICTURE_SHAPE} inset={bleed} palette={palette}><Title battle={battle} palette={palette} /></PictureTitle></View><PlaceWords battle={battle} palette={palette} />{map}</>;
+  const words = doors ? <Facts battle={battle} palette={palette} /> : <PlaceWords battle={battle} palette={palette} />;
+  const map = battle.place && !doors ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} />{underBar ? <BarShade /> : null}</View> : null;
+  if (!chapter) return <>{map ?? (underBar ? <View style={{ height: top }} /> : null)}<Title battle={battle} palette={palette} />{words}</>;
+  return <><View style={{ marginHorizontal: -bleed }}><PictureTitle chapter={chapter} shape={PICTURE_SHAPE} inset={bleed} palette={palette}><Title battle={battle} palette={palette} /></PictureTitle></View>{words}{map}</>;
 }
 
 const sceneName = (n: number) => `المشهد ${num(n)}`;
@@ -131,6 +160,17 @@ function Roster({ title, more = 'كل الأسماء', palette, children }: { ti
   );
 }
 
+function Tools({ battle, doors = false, palette }: { battle: AppBattle; doors?: boolean; palette: Palette }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8, paddingHorizontal: PROSE_INSET }}>
+      <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
+      <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} pad={0} sources={sourcesOf(uniqueSources(headRefs(battle).map(citeSource)))}>
+        <NoCopy><Opening battle={battle} bleed={0} doors={doors} palette={palette} /></NoCopy>
+      </PassageShare>
+    </View>
+  );
+}
+
 function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const linked = useLinked();
   const chapter = battleChapter(battle.slug);
@@ -142,12 +182,88 @@ function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
           <ChevronLeft size={20} color={palette.muted} />
         </TapRow>
       ) : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8, paddingHorizontal: PROSE_INSET }}>
-        <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
-        <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} pad={0} sources={sourcesOf(uniqueSources(headRefs(battle).map(citeSource)))}>
-          <NoCopy><Opening battle={battle} bleed={0} palette={palette} /></NoCopy>
-        </PassageShare>
+      <Tools battle={battle} palette={palette} />
+    </View>
+  );
+}
+
+function MapWays({ battle }: { battle: AppBattle }) {
+  const year = typeof battle.year?.value === 'number' ? battle.year.value : undefined;
+  if (!battle.place && !year) return null;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: PROSE_INSET }}>
+      {battle.place ? <Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /> : null}
+      {year ? <Button label={`خريطة السنة ${num(year)}`} Icon={FEATURE_ICON.atlas} accessibilityLabel={`افتح السنة ${num(year)} على الخريطة`} onPress={() => goTo({ pathname: '/atlas', params: { year: String(year), ...askedNow() } })} /> : null}
+    </View>
+  );
+}
+
+function Martyrs({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  if (!battle.martyrs.length) return null;
+  return (
+    <View style={{ gap: 6 }}>
+      <Text accessibilityRole="header" style={{ color: palette.amber, fontSize: 24, textAlign: 'center' }}>من استشهد يومئذ</Text>
+      <Names listed roster people={battle.martyrs} size={22} palette={palette} />
+    </View>
+  );
+}
+
+function Rosters({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  return <>
+    {battle.sides?.map(side => <Roster key={side.beside.slug} title={`ممن شهدها مع ${sentenceName(side.beside)}`} palette={palette}><Names roster people={side.present} first={side.beside.slug} palette={palette} /></Roster>)}
+    {battle.present.length ? <Roster title="ممن شهدها" palette={palette}><Names roster people={battle.present} palette={palette} /></Roster> : null}
+  </>;
+}
+
+const PART_PAGES = {
+  map: { door: 'خريطتها', of: 'خريطة', art: 'atlas', has: battle => !!battle.place },
+  counts: { door: 'الأعداد', of: 'أعداد', art: 'battles', has: ({ counts }) => Object.values(counts).some(Boolean) },
+  people: { door: 'ممن شهدها', of: 'ممن شهد', art: 'person', has: ({ present, martyrs, sides }) => present.length > 0 || martyrs.length > 0 || !!sides?.length },
+} as const satisfies Record<string, { door: string; of: string; art: PostArt; has: (battle: AppBattle) => boolean }>;
+type BattlePart = keyof typeof PART_PAGES;
+const FEWEST_DOORS = 3;
+const partsOf = (battle: AppBattle) => (Object.keys(PART_PAGES) as BattlePart[]).filter(part => PART_PAGES[part].has(battle));
+const hasDoors = (battle: AppBattle) => partsOf(battle).length + (battleChapter(battle.slug) ? 1 : 0) >= FEWEST_DOORS;
+export const battlePart = (part: string) => (part in PART_PAGES ? part as BattlePart : undefined);
+export const battlePartHead = (battle: AppBattle, part: BattlePart) => ({ art: PART_PAGES[part].art, title: `${PART_PAGES[part].of} ${battle.name}` });
+
+export function BattlePartView({ battle, part, palette }: { battle: AppBattle; part: BattlePart; palette: Palette }) {
+  const aspect = useStripAspect();
+  if (part === 'counts') return <View style={{ gap: PART_GAP }}><CountField whole battle={battle} palette={palette} /><CountField whole killed battle={battle} palette={palette} /></View>;
+  if (part === 'people') return <View style={{ gap: PART_GAP }}><Martyrs battle={battle} palette={palette} /><Rosters battle={battle} palette={palette} /></View>;
+  return battle.place ? (
+    <View style={{ gap: 18 }}>
+      <View style={{ marginHorizontal: -PAGE_GUTTER, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View>
+      <PlaceWords battle={battle} palette={palette} />
+      <MapWays battle={battle} />
+    </View>
+  ) : null;
+}
+
+export function BattleReports({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  if (!battle.moments.length) return null;
+  return (
+    <View style={{ gap: PART_GAP, paddingTop: PART_GAP }}>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right', paddingHorizontal: PROSE_INSET }}>من سير أعلام النبلاء</Text>
+      {battle.moments.map((moment, i) => <Scene key={moment.title} battle={battle} moment={moment} n={i + 1} bleed={PAGE_GUTTER} palette={palette} />)}
+    </View>
+  );
+}
+
+function BattleDoors({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const chapter = battleChapter(battle.slug);
+  const openPart = (part: BattlePart) => () => goTo({ pathname: '/battle-part', params: { slug: battle.slug, part } });
+  return (
+    <View style={{ gap: 30 }}>
+      <View style={{ gap: 18 }}>
+        <Opening battle={battle} bleed={PAGE_GUTTER} doors palette={palette} />
+        <Tools battle={battle} doors palette={palette} />
+        <BattleHero slug={battle.slug} palette={palette} />
       </View>
+      <DoorWall palette={palette} doors={[
+        ...(chapter ? [{ label: 'قصصها', art: 'stories' as const, open: () => openStoryChapter(chapter) }] : []),
+        ...partsOf(battle).map(part => ({ label: PART_PAGES[part].door, art: PART_PAGES[part].art, open: openPart(part) })),
+      ]} />
     </View>
   );
 }
@@ -155,18 +271,13 @@ function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
 export function BattleView({ battle, palette, page = false, brief = false }: { battle: AppBattle; palette: Palette; page?: boolean; brief?: boolean }) {
   const bleed = page ? PAGE_GUTTER : 0;
   const [first, ...rest] = battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} bleed={bleed} palette={palette} />);
-  const year = typeof battle.year?.value === 'number' ? battle.year.value : undefined;
   const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
+  if (page && hasDoors(battle)) return <BattleDoors battle={battle} palette={palette} />;
   return (
     <View style={{ gap: PART_GAP }}>
       <View style={{ gap: 18 }}>
         <Opening battle={battle} bleed={bleed} palette={palette} />
-        {page && (battle.place || year) ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: PROSE_INSET }}>
-            {battle.place ? <Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /> : null}
-            {year ? <Button label={`خريطة السنة ${num(year)}`} Icon={FEATURE_ICON.atlas} accessibilityLabel={`افتح السنة ${num(year)} على الخريطة`} onPress={() => goTo({ pathname: '/atlas', params: { year: String(year), ...askedNow() } })} /> : null}
-          </View>
-        ) : null}
+        {page ? <MapWays battle={battle} /> : null}
         {page ? <BattleHero slug={battle.slug} palette={palette} /> : null}
       </View>
       {brief ? null : <>
@@ -174,14 +285,8 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
         {muslims || others ? <CountField battle={battle} palette={palette} /> : null}
         {rest}
         {muslimsKilled || othersKilled ? <CountField killed battle={battle} palette={palette} /> : null}
-        {battle.martyrs.length ? (
-          <View style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: palette.amber, fontSize: 24, textAlign: 'center' }}>من استشهد يومئذ</Text>
-            <Names listed roster people={battle.martyrs} size={22} palette={palette} />
-          </View>
-        ) : null}
-        {battle.sides?.map(side => <Roster key={side.beside.slug} title={`ممن شهدها مع ${sentenceName(side.beside)}`} palette={palette}><Names roster people={side.present} first={side.beside.slug} palette={palette} /></Roster>)}
-        {battle.present.length ? <Roster title="ممن شهدها" palette={palette}><Names roster people={battle.present} palette={palette} /></Roster> : null}
+        <Martyrs battle={battle} palette={palette} />
+        <Rosters battle={battle} palette={palette} />
         <Ending battle={battle} palette={palette} />
       </>}
     </View>

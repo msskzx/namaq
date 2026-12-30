@@ -6,8 +6,11 @@
 flowchart RL
   me["باب من قصص السيرة"]
   style me stroke-width:3px
-  me -- "…" --> out0["القصة"]
-  me -- "صفحة الغزوة" --> out1["الغزوة"]
+  me -- "…" --> out0["الترجمة"]
+  me -- "…" --> out1["القصة"]
+  me -- "صفحة الغزوة" --> out2["الغزوة"]
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"PassageMenu"}}
 ```
 
 ## Ways in
@@ -31,11 +34,13 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:30](../../mobile/src/screens/storyChapter.tsx#L30) |
-|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:30](../../mobile/src/screens/storyChapter.tsx#L30) |
-|  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:46](../../mobile/src/screens/storyChapter.tsx#L46) |
-|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:53](../../mobile/src/screens/storyChapter.tsx#L53) |
+| `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:183](../../mobile/src/components/battles/BattleParts.tsx#L183) |
+| `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
+|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
+|  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:49](../../mobile/src/screens/storyChapter.tsx#L49) |
+|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:56](../../mobile/src/screens/storyChapter.tsx#L56) |
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`
+- `PassageMenu`

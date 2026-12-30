@@ -124,7 +124,7 @@ function Field({ label, value, unit, color, palette }: { label: string; value?: 
   );
 }
 
-export function CountField({ battle, killed = false, palette }: { battle: AppBattle; killed?: boolean; palette: Palette }) {
+export function CountField({ battle, killed = false, whole = false, palette }: { battle: AppBattle; killed?: boolean; whole?: boolean; palette: Palette }) {
   const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
   const [ours, theirs] = killed ? [muslimsKilled, othersKilled] : [muslims, others];
   if (!ours && !theirs) return null;
@@ -142,7 +142,7 @@ export function CountField({ battle, killed = false, palette }: { battle: AppBat
       <View style={{ paddingHorizontal: PROSE_INSET }}>
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`كل نقطة ${UNIT_WORDS[unit]}`}</Text>
         <Refs refs={[ours, theirs].flatMap(value => value?.refs ?? [])} palette={palette} />
-        {[ours, theirs].some(value => value?.others?.length) ? <Folded bare credit="الروايات في العدد" palette={palette}><Readings values={[ours, theirs]} palette={palette} /></Folded> : null}
+        {whole ? <Readings values={[ours, theirs]} palette={palette} /> : [ours, theirs].some(value => value?.others?.length) ? <Folded bare credit="الروايات في العدد" palette={palette}><Readings values={[ours, theirs]} palette={palette} /></Folded> : null}
       </View>
     </View>
   );

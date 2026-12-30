@@ -130,11 +130,11 @@ flowchart TB
   s37["مدونتي"]
   s38["المكتبة"]
   s39["الكتاب"]
-  s69["الإعدادات"]
-  s70["عن نمق"]
-  s71["سياسة الخصوصية"]
-  s72["المصادر والتراخيص"]
-  s73["زمن الفتح"]
+  s70["الإعدادات"]
+  s71["عن نمق"]
+  s72["سياسة الخصوصية"]
+  s73["المصادر والتراخيص"]
+  s74["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "الأدوات" --> s33
@@ -150,11 +150,11 @@ flowchart TB
   s33 -- "المكتبة" --> s38
   s38 -- "‹اسم الكتاب›" --> s39
   s31 -- "افتح تفسير السعدي" --> s39
-  s31 -- "الإعدادات" --> s69
-  s69 -- "عن نمق" --> s70
-  s69 -- "سياسة الخصوصية" --> s71
-  s69 -- "المصادر والتراخيص" --> s72
-  s69 -- "زمن الفتح" --> s73
+  s31 -- "الإعدادات" --> s70
+  s70 -- "عن نمق" --> s71
+  s70 -- "سياسة الخصوصية" --> s72
+  s70 -- "المصادر والتراخيص" --> s73
+  s70 -- "زمن الفتح" --> s74
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -173,12 +173,13 @@ flowchart TB
   s48["باب من قصص السيرة"]
   s49["القصة"]
   s50["الغزوة"]
-  s51["صفحة الموضع"]
-  s52["الغزوات والمعارك"]
-  s53["النسب"]
-  s54["شبكة الصلات"]
-  s55["خريطة أماكنه"]
-  s56["حياتهم معًا"]
+  s51["قسم من الغزوة"]
+  s52["صفحة الموضع"]
+  s53["الغزوات والمعارك"]
+  s54["النسب"]
+  s55["شبكة الصلات"]
+  s56["خريطة أماكنه"]
+  s57["حياتهم معًا"]
   bars40{{"شريط التبويب: التراجم"}} --> s40
   s40 -- "كل التراجم" --> s41
   s40 -- "‹اسم المجموعة›" --> s41
@@ -197,16 +198,17 @@ flowchart TB
   s40 -- "قصص السيرة" --> s47
   s47 -- "‹اسم الباب›" --> s48
   s48 -- "‹اسم القصة›" --> s49
-  s52 -- "‹اسم الغزوة›" --> s50
-  s50 -- "صفحة الموضع" --> s51
-  s40 -- "الغزوات والمعارك" --> s52
-  s50 -- "‹خريطة سنة الغزوة›" --> s52
-  s51 -- "‹الخريطة أعلى الصفحة›" --> s52
-  s40 -- "النسب" --> s53
-  s40 -- "شبكة الصلات" --> s54
-  s42 -- "أماكنه ← افتح خريطة أماكنه" --> s55
-  s40 -- "حياتهم معًا" --> s56
-  s42 -- "حياته ← افتح حياته" --> s56
+  s53 -- "‹اسم الغزوة›" --> s50
+  s50 -- "‹باب القسم، مثل خريطتها أو الأعداد›" --> s51
+  s51 -- "صفحة الموضع" --> s52
+  s40 -- "الغزوات والمعارك" --> s53
+  s51 -- "‹خريطة سنة الغزوة›" --> s53
+  s52 -- "‹الخريطة أعلى الصفحة›" --> s53
+  s40 -- "النسب" --> s54
+  s40 -- "شبكة الصلات" --> s55
+  s42 -- "أماكنه ← افتح خريطة أماكنه" --> s56
+  s40 -- "حياتهم معًا" --> s57
+  s42 -- "حياته ← افتح حياته" --> s57
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -214,22 +216,22 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s57["المشاهد"]
-  s58["المشهد"]
-  s59["لعبة الأطفال"]
-  bars57{{"شريط التبويب: المشاهد"}} --> s57
-  s57 -- "‹غلاف المشهد›" --> s58
+  s58["المشاهد"]
+  s59["المشهد"]
+  s60["لعبة الأطفال"]
+  bars58{{"شريط التبويب: المشاهد"}} --> s58
+  s58 -- "‹غلاف المشهد›" --> s59
   s5(["صفحة الآية"])
   class s5 elsewhere
-  s5 -- "‹غلاف المشهد›" --> s58
+  s5 -- "‹غلاف المشهد›" --> s59
   s25(["حديث الصحيح"])
   class s25 elsewhere
-  s25 -- "‹غلاف المشهد›" --> s58
+  s25 -- "‹غلاف المشهد›" --> s59
   s9(["قصة النبي"])
   class s9 elsewhere
-  s9 -- "شاهد القصة" --> s58
-  s9 -- "‹مشهد من القصة›" --> s58
-  s57 -- "‹غلاف اللعبة›" --> s59
+  s9 -- "شاهد القصة" --> s59
+  s9 -- "‹مشهد من القصة›" --> s59
+  s58 -- "‹غلاف اللعبة›" --> s60
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -237,27 +239,27 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s60["الاختبارات"]
-  s61["العلم"]
-  s62["عادت إليك"]
-  s63["سؤال من البحث"]
-  s64["جواب السؤال"]
-  s65["اختبار فردي"]
-  s66["الاختبار"]
-  s67["اختبار جماعي"]
-  s68["غرفة الاختبار الجماعي"]
+  s61["الاختبارات"]
+  s62["العلم"]
+  s63["عادت إليك"]
+  s64["سؤال من البحث"]
+  s65["جواب السؤال"]
+  s66["اختبار فردي"]
+  s67["الاختبار"]
+  s68["اختبار جماعي"]
+  s69["غرفة الاختبار الجماعي"]
   s31(["الرئيسية"])
   class s31 elsewhere
-  s31 -- "الاختبارات" --> s60
-  s60 -- "‹اسم العلم›" --> s61
-  s60 -- "عادت إليك" --> s62
-  s60 -- "ابحث في الاختبارات ← ‹سؤال›" --> s63
-  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s64
-  s60 -- "اختبار فردي" --> s65
-  s65 -- "ابدأ الاختبار" --> s66
-  s60 -- "اختبار جماعي" --> s67
-  s67 -- "ابدأ" --> s68
-  s67 -- "انضم" --> s68
+  s31 -- "الاختبارات" --> s61
+  s61 -- "‹اسم العلم›" --> s62
+  s61 -- "عادت إليك" --> s63
+  s61 -- "ابحث في الاختبارات ← ‹سؤال›" --> s64
+  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s65
+  s61 -- "اختبار فردي" --> s66
+  s66 -- "ابدأ الاختبار" --> s67
+  s61 -- "اختبار جماعي" --> s68
+  s68 -- "ابدأ" --> s69
+  s68 -- "انضم" --> s69
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -265,8 +267,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s74["صفحة غير موجودة"]
-  s75["مقاسات الأشجار"]
+  s75["صفحة غير موجودة"]
+  s76["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -325,8 +327,9 @@ flowchart TB
 | [باب من قصص السيرة](feature-map/story-chapter.md) | `/story-chapter?name=%D8%BA%D8%B2%D9%88%D8%A9%20%D8%A8%D8%AF%D8%B1` | shown | قصص السيرة ← ‹اسم الباب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story-chapter.tsx` |
 | [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | باب من قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story.tsx` |
 | [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle.tsx` |
-| [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
-| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
+| [قسم من الغزوة](feature-map/battle-part.md) | `/battle-part?slug=badr&part=people` | shown | الغزوة ← ‹باب القسم، مثل خريطتها أو الأعداد› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-part.tsx` |
+| [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | قسم من الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
 | [خريطة أماكنه](feature-map/person-map.md) | `/person-map?slug=abu-bakr-as-siddiq` | shown | الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-map.tsx` |
