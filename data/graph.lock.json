@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "0e809b4f664486f5d0e55d9aada951f4984d7871fbae8ee420874c0d809bd633",
+    "dependenciesHash": "0984092f620d0692920d48aa118e70c76e0738b8f7ea19e819fda4823dc518ab",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -76,7 +76,7 @@
     },
     "tools": {
       "scripts/graph/assembly": "f3b5ca305b53521fe325cd2392e10167b7dddfd4af0cc68e8ec069481242e226",
-      "scripts/graph/discovery": "a9a2308332f181a8aa36728f9a3363cc8cd76aeb93a03fb73725b901e31b1bf5",
+      "scripts/graph/discovery": "71eaaa4876e2c1e1ff47e6c5af0f220d8c134853be9f9bf82b9c94e40b491a4b",
       "scripts/graph/extraction": "a57dcc331fc25ae01053123dfb43b9cd0bc373c8d4e8202671b5ce3fc827ebe3",
       "scripts/graph/resolution": "c3b8a2d157339372cc542201e15c0e6a06e181edcafbb827d751955e49ffc5ab",
       "scripts/graph/writers": "d7c771442f5b95b1f507815c35dd72361d05c2b956e5a98ef827c12cac2961bc",

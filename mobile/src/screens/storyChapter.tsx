@@ -16,6 +16,8 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { storyChapterList, storyChapterOf } from '@/lib/stories';
 import { back, chapterWay, openBattle, openStory, replaceInTab } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { battleOf } from '@/lib/battles';
+import { BattleReports } from '@/components/BattleView';
 import ChapterScene from '@/components/stories/ChapterScene';
 
 export default function StoryChapterScreen() {
@@ -25,6 +27,7 @@ export default function StoryChapterScreen() {
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
   const chapter = storyChapterOf(name);
   const battle = CHAPTER_BATTLE[name];
+  const told = battle ? battleOf(battle) : undefined;
   const step = (to: number, label: string) => {
     const other = storyChapterList()[to];
     return other ? { name: label, label: other.name, onPress: () => replaceInTab(chapterWay(other)) } : undefined;
@@ -46,7 +49,7 @@ export default function StoryChapterScreen() {
               {battle ? <Button label="صفحة الغزوة" Icon={FEATURE_ICON.battles} onPress={() => openBattle(battle)} /> : null}
             </View>
           </>}
-          ListFooterComponent={<View style={{ paddingHorizontal: 16 }}><PrevNext before={step(place - 1, 'الباب السابق')} after={step(place + 1, 'الباب التالي')} /></View>}
+          ListFooterComponent={<View style={{ paddingHorizontal: 16, gap: 40 }}>{told ? <BattleReports battle={told} palette={palette} /> : null}<PrevNext before={step(place - 1, 'الباب السابق')} after={step(place + 1, 'الباب التالي')} /></View>}
           renderItem={({ item, index }) => {
             const line = storyLine(item, chapter);
             return (

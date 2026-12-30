@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Send } from 'lucide-react-native';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -16,38 +16,36 @@ import type { DrawMode } from '@shared/hadith';
 import { People } from '@/components/battles/BattleParts';
 import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
-import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
+import { type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { PROPHETS } from '@shared/quran/prophets';
 import { storyName } from '@/lib/prophets';
 import { toldInHadith } from '@shared/quran/prophets/told';
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
-import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { type usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { PictureRefs, SharedCard, ShareHead } from '@/ui/CardShare';
+import { PictureRefs, SharedCard } from '@/ui/CardShare';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, openProphetStory, goTo, watchStory } from '@/lib/ways';
 import { sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith } from '@/lib/sahih';
-import { SahihBab, SahihHadithView } from '@/components/Sahih';
+import { SahihBab, SahihHadithView, SahihShareHead } from '@/components/Sahih';
 import HadithVideo from '@/components/HadithVideo';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext, { type Step } from '@/ui/PrevNext';
 import { compilerOf, recordedIn } from '@shared/hadith';
 import { setCompact } from '@/lib/chrome';
-import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type PageScroll = ReturnType<typeof usePageScroll>;
 
-function SahihPage({ book, hadith, width, height, steps, onScroll, palette }: { onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; width: number; height: number; steps?: { before?: Step; after?: Step }; palette: Palette }) {
+function SahihPage({ book, hadith, steps, onScroll, palette }: { onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const bottom = useTabBarSpace();
-  const place = placeOf(book, hadith.n);
   const forty = fortyOf(book.slug, hadith.n);
   const all = [hadith.n, ...(hadith.also ?? [])];
   const numbers = all.map(each => num(each)).join(' - ');
@@ -59,10 +57,10 @@ function SahihPage({ book, hadith, width, height, steps, onScroll, palette }: { 
   const [filming, setFilming] = useState(false);
   const saves = { kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` };
   const shareLabel = `شارك ${book.title} ${num(hadith.n)}`;
-  const shareHead = <ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />;
+  const shareHead = <SahihShareHead book={book} hadith={hadith} palette={palette} />;
   const drawn = telling && mode === 'drawing' ? { route: telling.route, node: <DrawnReport report={telling.report} palette={palette} /> } : undefined;
   return (
-    <ScrollView ref={scroll} style={{ width, height, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>
+    <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>
       <PageHead art={book.slug} title={`${book.title} ${numbers}`} sub={telling?.story.name} palette={palette} />
       <SahihBab book={book} n={hadith.n} palette={palette} />
       {telling ? <HadithModes mode={mode} onMode={setMode} onWatch={() => watchStory(telling.story.slug, telling.at)} /> : null}
@@ -131,17 +129,6 @@ function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette:
   );
 }
 
-function NumberedPage({ n, pages, ...props }: Omit<Parameters<typeof SahihPage>[0], 'hadith' | 'onScroll'> & { n: number; pages: ReturnType<typeof usePicturePage>['pages'] }) {
-  const onScroll = usePageScroll(pages, String(n));
-  const hadith = useLinkedHadith(props.book.slug, n);
-  return hadith ? <SahihPage {...props} onScroll={onScroll} hadith={hadith} /> : (
-    <View style={{ width: props.width, height: props.height, direction: 'rtl', paddingHorizontal: 16 }}>
-      <PageHead art={props.book.slug} title={`${props.book.title} ${num(n)}`} palette={props.palette} />
-      <LoadingDots fill />
-    </View>
-  );
-}
-
 export default function HadithSahihScreen() {
   const { book: slug = '', n: at = '' } = useLocalSearchParams<{ book?: string; n?: string }>();
   const book = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
@@ -150,34 +137,21 @@ export default function HadithSahihScreen() {
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
   const n = all[shown]?.[0];
-  const { palette, pages, atHead } = usePicturePage(book?.slug ?? 'hadith', String(n));
+  const { palette, onScroll, atHead } = usePicturePage(book?.slug ?? 'hadith', String(n));
+  const hadith = useLinkedHadith(book?.slug ?? 'bukhari', n ?? NaN);
   useOnChange([book, n], () => { setCompact(false); if (book && n) rememberOpened(book.slug, n); });
-  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const list = useRef<FlatList<number[]>>(null);
-  const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!width) return;
-    const to = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
-    if (to >= 0 && to < all.length) setIndex(to);
-  }, [width, all.length]);
-  const web = useWebScrollEnd(settle, width);
-  const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const topSpace = useTopBarSpace();
-  const step = (i: number, which: string): Step | undefined => (book && all[i] ? {
-    name: `الحديث ${which}`, label: `${book.title} ${num(all[i][0])}`,
-    onPress: () => { web.moved(); list.current?.scrollToIndex({ index: i, animated: true }); setIndex(i); },
-  } : undefined);
+  const step = (i: number, which: string): Step | undefined => (book && all[i] ? { name: `الحديث ${which}`, label: `${book.title} ${num(all[i][0])}`, onPress: () => setIndex(i) } : undefined);
   return (
     <PicturePage palette={palette} atHead={atHead && start >= 0}>
       <TopBar back={back} />
       {!book ? null
         : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16, paddingTop: topSpace + 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
-        : <View key={book.slug} style={{ flex: 1, direction: 'ltr' }} onLayout={event => { const layout = event.nativeEvent.layout; setSize({ width: layout.width, height: layout.height }); }}>
-          {width > 0 && <FlatList ref={list} data={all} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
-            keyExtractor={item => String(item[0])} extraData={height} getItemLayout={layout} initialScrollIndex={start}
-            initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3}
-            onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
-            renderItem={({ item, index: i }) => <NumberedPage pages={pages} book={book} n={item[0]} width={width} height={height} steps={{ before: step(i - 1, 'السابق'), after: step(i + 1, 'التالي') }} palette={palette} />} />}
+        : hadith ? <SahihPage key={hadith.n} book={book} hadith={hadith} onScroll={onScroll} steps={{ before: step(shown - 1, 'السابق'), after: step(shown + 1, 'التالي') }} palette={palette} />
+        : <View style={{ flex: 1, paddingHorizontal: 16 }}>
+          <PageHead art={book.slug} title={`${book.title} ${num(n)}`} palette={palette} />
+          <LoadingDots fill />
         </View>}
     </PicturePage>
   );

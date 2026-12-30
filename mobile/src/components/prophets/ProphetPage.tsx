@@ -8,6 +8,8 @@ import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { Text } from '@/ui/Text';
 import BarShade from '@/ui/BarShade';
 import Button from '@/ui/Button';
+import type { PostArt } from '@/ui/headArt';
+import { DoorWall } from '@/ui/SectionDoors';
 import { usePageWidth } from '@/ui/column';
 import { ShareHead, SharedCard } from '@/ui/CardShare';
 import OpenButton from '@/ui/OpenButton';
@@ -48,6 +50,20 @@ const Part = ({ title, palette, children }: { title: string; palette: Palette; c
   </View>
 );
 
+const PART_PAGES = {
+  surahs: { name: 'القصة في القرآن', art: 'mushaf' },
+  hadith: { name: 'القصة في الأحاديث', art: 'hadith' },
+} as const satisfies Record<string, { name: string; art: PostArt }>;
+type StoryPart = keyof typeof PART_PAGES;
+const partsOf = ({ hadith }: ToldStory): StoryPart[] => (hadith.length ? ['surahs', 'hadith'] : ['surahs']);
+export const storyPart = (part: string) => (part in PART_PAGES ? part as StoryPart : undefined);
+export const storyPartHead = (prophet: Prophet, part: StoryPart) => ({ art: PART_PAGES[part].art, title: PART_PAGES[part].name, sub: pageName(prophet) });
+
+export function ProphetPartView({ prophet: { slug }, story, part, palette }: { prophet: Prophet; story: ToldStory; part: StoryPart; palette: Palette }) {
+  if (part === 'surahs') return <SurahParts slug={slug} story={story} palette={palette} />;
+  return <View style={{ gap: 12 }}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</View>;
+}
+
 export default function ProphetPage({ prophet, story, onScroll, palette }: { prophet: Prophet; story: ToldStory; onScroll: ComponentProps<typeof ScrollView>['onScroll']; palette: Palette }) {
   const width = usePageWidth();
   const top = useTopBarSpace();
@@ -73,10 +89,9 @@ export default function ProphetPage({ prophet, story, onScroll, palette }: { pro
             <View style={{ flex: 1 }}><Button big Icon={BookOpenText} label="اقرأ القصة" onPress={() => openProphetText(slug)} /></View>
           </View>
         </View>
-        {story.scenes.some(({ drawn }) => drawn) ? <Part title="المشاهد" palette={palette}><SceneCards slug={slug} scenes={story.scenes} /></Part> : null}
+        {story.scenes.some(({ drawn }) => drawn) ? <SceneCards slug={slug} scenes={story.scenes} /> : null}
         {told.length ? <Part title="مشاهد في السور" palette={palette}>{told.map(id => <SceneLinkCard key={id} id={id} palette={palette} headed={false} />)}</Part> : null}
-        <Part title="القصة في سور القرآن" palette={palette}><SurahParts slug={slug} story={story} palette={palette} /></Part>
-        {story.hadith.length ? <Part title="مما قاله النبي ﷺ عنه" palette={palette}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</Part> : null}
+        <DoorWall palette={palette} doors={partsOf(story).map(part => ({ label: PART_PAGES[part].name, art: PART_PAGES[part].art, open: () => goTo({ pathname: '/prophet-part', params: { slug, part } }) }))} />
         <PrevNext before={step(place - 1, 'القصة السابقة')} after={step(place + 1, 'القصة التالية')} />
       </View>
     </ScrollView>

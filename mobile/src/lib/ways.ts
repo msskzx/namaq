@@ -113,6 +113,7 @@ export const chapterWay = ({ name, stories }: StoryChapter): Way => (stories.len
 export const groupWay = (title: string): Way => ({ pathname: '/people', params: { title } });
 export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
 export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+export const babWay = (book: SahihSlug, kitab: number, bab: number, n?: number): Way => ({ pathname: '/hadith-kitab', params: { book, kitab: String(kitab), bab: String(bab), ...(n ? { n: String(n) } : {}) } });
 export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });
 
 export const openWay = (way: Way) => openInTab(way.pathname, way.params);
@@ -135,10 +136,11 @@ export const openProphetStory = (slug: string) => openInTab('/prophets/[slug]', 
 
 export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book', { book });
 export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });
-export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab), bab: String(bab) });
+export const openBab = (book: SahihSlug, kitab: number, bab: number, n?: number) => openWay(babWay(book, kitab, bab, n));
 export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n));
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
+export const battleReportWay = (slug: string, n: number) => ({ pathname: '/battle-report', params: { slug, n: String(n) } }) as const;
 export const openBattle = (slug: string) => goTo(battleWay(slug));
 export const openScene = (id: string) => openFromCover(id, from => goTo({ pathname: '/scene', params: { id, ...(from ? { cover: from } : {}) } }));
 export const gameCover = (id: GameId) => `game-${id}`;

@@ -18,6 +18,7 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [قسم من الغزوة](battle-part.md)
 - [الغزوة](battle.md)
 - [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
@@ -47,7 +48,7 @@ flowchart RL
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
 | `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:94](../../mobile/src/screens/atlas.tsx#L94) |
 | `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:111](../../mobile/src/screens/atlas.tsx#L111) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:134](../../mobile/src/screens/atlas.tsx#L134) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:133](../../mobile/src/screens/atlas.tsx#L133) |
 
 ## Sheets
 

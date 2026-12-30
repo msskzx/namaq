@@ -49,7 +49,7 @@ test('a question opened from search keeps the page margin', async ({ page }) => 
 });
 
 test('a name longer than the card stays inside it', async ({ page }) => {
-  await open(page, '/battle?slug=badr');
+  await open(page, '/battle-part?slug=badr&part=people');
   const chips = page.getByRole('button', { name: /بن/ });
   await expect(chips.first()).toBeAttached();
   const width = page.viewportSize()!.width;

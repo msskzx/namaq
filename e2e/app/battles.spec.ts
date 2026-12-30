@@ -18,16 +18,34 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   await expect(page.getByLabel(new RegExp(`^المسلمون ${muslims}، المشركون ${others}`))).toBeAttached();
   await page.getByRole('button', { name: /^غزوة بدر/ }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
+  for (const [side, count] of [['المسلمون', muslims], ['المشركون', others]]) await expect(page.getByLabel(`${side}، ${count}، على خلاف`, { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'الأعداد', exact: true }).click();
   await expect(page.getByLabel(new RegExp(`^في الميدان: المسلمون ${muslims}، المشركون ${others}`))).toBeVisible();
-  // The home tab stays drawn under this page, and its feed shows these reports on some days, so only the shown page counts.
-  await expect(shown(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false }))).toBeVisible();
   // The numbers' one source line opens to the quote they stand on.
   await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).first().click();
   await expect(page.getByText(/ثلاثمائة وثلاثة عشر رجلا/)).toBeVisible();
 });
 
+// Owner, 2026-12-30: a battle with stories is its picture, its place and its two counts, then a door to each section.
+test('a battle with stories opens each section from a door, and one without them has its sections open', async ({ page }) => {
+  await open(page, '/battle?slug=badr');
+  await expect(page.getByText('من استشهد يومئذ')).toHaveCount(0);
+  await page.getByRole('link', { name: 'ممن شهدها', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'ممن شهد غزوة بدر' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'من استشهد يومئذ' })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('link', { name: 'قصصها', exact: true }).click();
+  await expect(shown(page.getByRole('link', { name: /المشورة قبل بدر/ }))).toBeAttached();
+  const reports = shown(page.getByRole('heading', { name: 'من سير أعلام النبلاء' }));
+  await expect(async () => { await page.mouse.wheel(0, 3000); await expect(reports).toBeAttached({ timeout: 500 }); }).toPass();
+  await expect(shown(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false }))).toBeAttached();
+
+  await open(page, '/battle?slug=yarmuk');
+  await expect(page.getByRole('heading', { name: 'ممن شهدها' })).toBeAttached();
+});
+
 test('a passage shared by the battle kind and date appears once with its attribution offline', async ({ page }) => {
-  await open(page, '/battle?slug=mutah');
+  await open(page, '/battle-part?slug=mutah&part=map');
   const source = page.getByRole('button', { name: /^المصدر: سير أعلام النبلاء/ }).first();
   await expect(source).toBeVisible();
   const map = page.getByRole('img', { name: 'خريطة: مؤتة' });

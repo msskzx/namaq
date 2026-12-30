@@ -127,7 +127,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, battleWay, sahihWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -1015,7 +1015,7 @@ function OathPost({ id, palette: base }: { id: string; palette: Palette }) {
   const oath = oathList().find(each => each.id === id);
   if (!oath) return null;
   const place = oathPlace(oath, num);
-  const open = () => goTo({ pathname: '/oaths', params: { at: id } });
+  const open = () => goTo({ pathname: '/oath-part', params: { at: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} art="oaths" title="من الأقسام" sub={oath.who} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />} place={place}
       open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
@@ -1375,14 +1375,16 @@ export function ContinueHadithPost({ slug, n, palette: base }: { slug: SahihSlug
   const book = sahihIndex(slug);
   const hadith = useLinkedHadith(slug, n);
   const name = `${book.title} ${num(n)}`;
-  const kitab = placeOf(book, n)?.kitab.title;
-  const open = () => openSahih(slug, n);
+  const place = placeOf(book, n);
+  const kitab = place?.kitab.title;
+  const way = place?.bab ? babWay(slug, place.kitab.n, place.kitab.babs.indexOf(place.bab), n) : sahihWay(slug, n);
+  const open = () => openWay(way);
   const head = <PostHead Icon={FEATURE_ICON.hadith} art="hadith" title="تابع من حيث وقفت" sub={kitab ? `${name}، ${kitab}` : name} open={{ onPress: open, label: `تابع من حيث وقفت، ${name}` }} palette={palette} />;
   const menu: CardMenu = { kind: slug, item: String(n), interest: interestOf(slug)?.id ?? '', savedOnly: true };
   return (
     <CardMenuContext.Provider value={menu}>
       <Post palette={palette} head={head} picture={hadith ? { head: <PostHead Icon={FEATURE_ICON.hadith} title={name} sub={kitab} palette={palette} />, body: <View style={{ padding: 16 }}><SahihHadithView book={book} hadith={hadith} palette={palette} /></View> } : undefined}
-        opens={{ label: `افتح ${name}`, way: sahihWay(slug, n), hint: `يفتح ${name}` }}
+        opens={{ label: `افتح ${name}`, way, hint: `يفتح ${name}` }}
         source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
           {hadith ? <Preserved passage={openingWords(slug, hadith)} quran={palette.quote} lines={CONTINUE_LINES} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} /> : null}
@@ -1525,18 +1527,18 @@ function MomentPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'battles');
   const item = moments().find(each => momentId(each) === id);
   if (!item) return null;
-  const { battle, moment } = item;
+  const { battle, moment, n } = item;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} art="battles" title={`من ${battle.name}`} open={{ onPress: () => openBattle(battle.slug), label: `افتح ${battle.name}` }} palette={palette} />}
-      opens={{ label: `افتح ${battle.name}`, way: battleWay(battle.slug), first: () => continueAfter('moment', id) }}
+      opens={{ label: 'افتح الرواية', way: battleReportWay(battle.slug, n), first: () => continueAfter('moment', id) }}
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
       {openIt => <>
-        <OpenPart onPress={openIt} hint={`يفتح ${battle.name}`}>
+        <OpenPart onPress={openIt} hint="يفتح الرواية">
           <FactCells palette={palette} top={false}
             cells={[...yearCell(battle.year ? [`${num(battle.year.value)} للهجرة`] : []), ...placeCell(battleOf(battle.slug)?.place?.name)]} />
         </OpenPart>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-          <OpenPart onPress={openIt} hint={`يفتح ${battle.name}`} style={{ gap: 12 }}><MomentWords moment={moment} palette={palette} people={false} selectable={false} /></OpenPart>
+          <OpenPart onPress={openIt} hint="يفتح الرواية" style={{ gap: 12 }}><MomentWords moment={moment} palette={palette} people={false} selectable={false} /></OpenPart>
           {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
         </View>
       </>}

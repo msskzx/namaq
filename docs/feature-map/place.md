@@ -17,6 +17,7 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [قسم من الغزوة](battle-part.md)
 - [الغزوة](battle.md)
 - [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
