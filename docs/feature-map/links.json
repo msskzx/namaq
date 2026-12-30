@@ -5734,7 +5734,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 49,
+  "line": 47,
   "owner": "BabRow",
   "key": "onPress",
   "label": null,
@@ -5747,7 +5747,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 70,
+  "line": 68,
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
@@ -5760,7 +5760,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 119,
+  "line": 117,
   "owner": "BabHead",
   "key": "onPress",
   "label": "‹›‹›",
@@ -5773,7 +5773,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 136,
+  "line": 134,
   "owner": "HadithStep",
   "key": "onPress",
   "label": "افتح تفاصيل ‹›",
@@ -5786,7 +5786,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 191,
+  "line": 167,
   "owner": "BabPages",
   "key": "back",
   "label": null,
@@ -5799,7 +5799,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 213,
+  "line": 189,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
