@@ -470,6 +470,27 @@ it('keeps a judgment on reversed symmetric ties while preserving direction for p
   expect(publication(source, 'prod').selected.map(s => s.evidence.assertion.id)).toEqual(['reverse']);
 });
 
+it('keeps a judgment on a quoted value split across adjacent spans without matching reordered or incomplete text', () => {
+  const source = structuredClone(file);
+  const original = source.assertions.find(a => a.id === 'a_bl_v_tortured')!;
+  const statement = source.statements.find(s => s.id === original.restsOn[0])!;
+  const span = source.spans.find(s => s.id === 'sp_bl_v_tortured')!;
+  const split = span.exact.indexOf('الَّذِيْنَ');
+  source.spans.push({ ...span, id: 'first', exact: span.exact.slice(0, split).trim() },
+    { ...span, id: 'last', exact: span.exact.slice(split) },
+    { ...span, id: 'after_gap', exact: 'عُذِّبُوا فِي اللهِ', prefix: 'الَّذِيْنَ ' });
+  source.statements.push({ ...statement, id: 'duplicate' });
+  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id] } }];
+  original.verification = 'CHECKED';
+  const copy = { ...original, id: 'copy', restsOn: ['duplicate'], value: { spans: ['first', 'last'] } };
+  source.assertions = [original, copy];
+  expect(publication(source, 'prod').excluded.map(row => row.reason)).toEqual(['challenged support', 'challenged support']);
+  for (const parts of [['last', 'first'], ['first'], ['first', 'after_gap'], ['first', 'last', 'last']]) {
+    copy.value.spans = parts;
+    expect(closureOf(source, copy, [], lookup).reportJudgments).toBeUndefined();
+  }
+});
+
 it('does not count the same passage in the same report twice to escape a judgment', () => {
   const source = sample();
   const claim = source.assertions.find(a => a.id === 'a_bl_li_sham')!;

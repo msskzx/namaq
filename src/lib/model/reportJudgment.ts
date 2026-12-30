@@ -33,6 +33,19 @@ function samePassage(a: Passage, b: Passage) {
   return a.key === b.key && a.start === b.start && a.end === b.end;
 }
 
+function valuePassages(ids: string[], passageKey: PassageKey) {
+  const parts: Passage[] = [];
+  for (const id of ids) {
+    const part = passageKey(id);
+    const prior = parts.at(-1);
+    if (prior && typeof prior !== 'string' && typeof part !== 'string' &&
+        prior.key === part.key && prior.end === part.start) {
+      parts[parts.length - 1] = { ...prior, end: part.end };
+    } else parts.push(part);
+  }
+  return parts;
+}
+
 function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey: PassageKey) {
   const sameEnd = (x: string, y: string) => x === y || endpointMentions(file, x, 'identity').some(m => m.id === y);
   if (a.predicate !== b.predicate) return false;
@@ -54,7 +67,9 @@ function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey:
   if (!sameEnd(a.subject, b.subject)) return false;
   if ('parsed' in x || 'parsed' in y) return 'parsed' in x && 'parsed' in y && x.parsed === y.parsed;
   if ('classified' in x || 'classified' in y) return 'classified' in x && 'classified' in y && x.classified === y.classified;
-  return x.spans.length === y.spans.length && x.spans.every((span, i) => samePassage(passageKey(span), passageKey(y.spans[i])));
+  const left = valuePassages(x.spans, passageKey);
+  const right = valuePassages(y.spans, passageKey);
+  return left.length === right.length && left.every((part, i) => samePassage(part, right[i]));
 }
 
 function authorJudgment(file: UnitFile, judgment: string) {
