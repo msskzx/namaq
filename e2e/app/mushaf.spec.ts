@@ -292,7 +292,9 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'ص ٣٩', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مرجع خارجي، ص ٣٩، الموسوعة القرآنية', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'في التطبيق، ص ٣٩', exact: true }).click();
+  await expect(page).toHaveURL(/\/book\?id=sadi/);
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {
@@ -306,7 +308,7 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await expect(page.getByRole('tab', { name: HAMD })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/اسم مرفوع/).first()).toBeVisible();
   await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).click();
-  await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري، ص ٤/ })).toBeVisible();
+  for (const way of ['في التطبيق', 'مرجع خارجي']) await expect(page.getByRole('link', { name: new RegExp(`^${way}، التبيان في إعراب القرآن للعكبري، ص ٤`) })).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['ukbari']);
   // Another word of the ayah: its own line, and where he says nothing, nothing of his and no line of ours saying so
   // (owner, 2026-12-05: the app adds no words about the book).

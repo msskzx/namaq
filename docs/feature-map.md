@@ -376,6 +376,11 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:108](../mobile/src/components/WordSheet.tsx#L108) |
 | `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:109](../mobile/src/components/WordSheet.tsx#L109) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
+| `PlaceLinks` | (way) | [حديث الأربعين](feature-map/hadith-forty.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
+| `PlaceLinks` | (way) | [حديث الصحيح](feature-map/hadith-sahih.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
+| `PlaceLinks` | (way) | [الكتاب](feature-map/book.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
+| `PlaceLinks` | (way) | [مادة المعجم](feature-map/lexicon-entry.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
+| `PlaceLinks` | (open) | [الكتاب](feature-map/book.md) | [ui/PlaceLinks.tsx:41](../mobile/src/ui/PlaceLinks.tsx#L41) |
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:68](../mobile/src/ui/TopBar.tsx#L68) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:74](../mobile/src/ui/TopBar.tsx#L74) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:75](../mobile/src/ui/TopBar.tsx#L75) |

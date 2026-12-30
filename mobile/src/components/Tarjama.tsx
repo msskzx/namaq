@@ -1,4 +1,5 @@
 import { num } from '@shared/quran/arabicNumber';
+import { siyarUrl } from '@shared/siyarPages';
 import { volumeLabel } from '@shared/tarajim';
 import { sourceById } from '@shared/sources';
 import type { QuizSource } from '@shared/quiz/sources';
@@ -17,7 +18,7 @@ export function tarjamaSource(entry: { volume: number; from: string; to: string 
   const { book, part } = volumeLabel(entry.volume);
   const end = last ?? Number(entry.to);
   const at = `${part !== undefined ? `${num(part)}/` : ''}${num(Number(entry.from))}${end > Number(entry.from) ? `–${num(end)}` : ''}`;
-  return { book, author: 'الذهبي', at, url: siyar.link.url, ...(siyar.edition && { edition: siyar.edition }) };
+  return { book, author: 'الذهبي', at, url: siyarUrl(entry.volume, Number(entry.from)), ...(siyar.edition && { edition: siyar.edition }) };
 }
 
 export const cardPages = (entry: { from: string; to: string }) => Math.min(Number(entry.from) + CARD_PAGES - 1, Number(entry.to));

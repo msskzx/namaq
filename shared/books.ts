@@ -1,3 +1,4 @@
+import { num } from './quran/arabicNumber';
 import { BOOK_SOURCE, PUBLISHED_BOOKS, WEBSITE, type BookSource } from './downloadSources';
 
 export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith' | 'tarajim';
@@ -40,6 +41,7 @@ export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
 export const alwaysShown = (id: BookId) => id === 'maqayis' || id === 'bukhari' || id === 'muslim';
 
 export const bookOf = (id: BookId) => APP_BOOKS.find(book => book.id === id)!;
+export const megabytesOf = (book: Book) => `${num(Math.round(book.megabytes * 10) / 10).replace('.', '٫')} م.ب`;
 export const isBookId = (value: unknown): value is BookId => APP_BOOKS.some(book => book.id === value);
 
 export const bookFile = (id: BookId) => `data/books/${id}.json`;

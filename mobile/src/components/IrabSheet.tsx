@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { ListTree } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import ExternalLink from '@/ui/ExternalLink';
-import OpenInBook from '@/ui/OpenInBook';
+import PlaceLinks from '@/ui/PlaceLinks';
 import { num } from '@shared/quran/arabicNumber';
 import { IRAB_SOURCES, morphLines, ukbariCredit, ukbariOf, ukbariPage, ukbariPassage, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import Preserved from '@/ui/Preserved';
@@ -91,15 +91,9 @@ export function irabHeadWord(key: string, picked: number) {
 function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; onWord: boolean; palette: Palette; onClose?: () => void }) {
   return (
     <Card palette={palette} pad={[10, 14]} gap={4}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <ExternalLink url={ukbariPage(passage)} color={palette.muted} size={13} style={{ textAlign: 'right' }}>
-            {onWord ? ukbariCredit(passage) : `${ukbariCredit(passage)}، على الآية`}
-          </ExternalLink>
-        </View>
-        <OpenInBook book="ukbari" ayah={`${passage.surah}:${passage.ayah}`} onClose={onClose} palette={palette} />
-      </View>
+      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{onWord ? ukbariCredit(passage) : `${ukbariCredit(passage)}، على الآية`}</Text>
       <Preserved passage={ukbariPassage(passage)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <PlaceLinks url={ukbariPage(passage)} read={{ book: 'ukbari', ayah: `${passage.surah}:${passage.ayah}` }} place={ukbariCredit(passage)} onClose={onClose} palette={palette} />
     </Card>
   );
 }
