@@ -18,14 +18,21 @@ export const phonePins = [
   ...[1198,12836,13170,1435,1681,1699,1726,1727,21710,21795,23193,25794,3259,42,4268,7861,829,9771].map(id=>'turath-'+id),
 ].sort();
 
-function tree(dir:string) {
-  return digest(canonical(filesIn(dir).filter(file=>!file.includes('.test.')&&!file.endsWith('.md') || file.startsWith('data/history/sources/'))
-    .filter(file=>!file.endsWith('/.DS_Store')).map(file=>[file,digest(readFileSync(file))])));
+function inputsIn(dir:string) {
+  return filesIn(dir).filter(file=>!file.includes('.test.')&&!file.endsWith('.md') || file.startsWith('data/history/sources/'))
+    .filter(file=>!file.endsWith('/.DS_Store')).map(file=>[file,digest(readFileSync(file))]);
 }
 
-function revisions(dir:string) {
+function tree(dir:string) {
+  return digest(canonical(inputsIn(dir)));
+}
+
+export function revisions(dir:string) {
   return Object.fromEntries(readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort()
-    .map(key=>[key,tree(dir+'/'+key)]));
+    .flatMap(key=>{
+      const files=inputsIn(dir+'/'+key);
+      return files.length ? [[key,digest(canonical(files))]] : [];
+    }));
 }
 
 export function inputs() {

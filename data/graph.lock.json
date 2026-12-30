@@ -64,8 +64,7 @@
     "graph": {
       "decisions": "f911df816d4956830ab60393284dc4c683de500cccfd778675a0e55bd38ebb7b",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
-      "readings": "5e132c86673dfd4cd4f55cc60604ded59657f84c864faaf11395e9e7e884d2f3",
-      "vocabulary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      "readings": "5e132c86673dfd4cd4f55cc60604ded59657f84c864faaf11395e9e7e884d2f3"
     },
     "data": {
       "data/catalog": "1f3aeebc90a0e25a3e9706f22f0d664ac477b9aaf3dd9a57e62f9fcb91850e6d",

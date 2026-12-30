@@ -1,9 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync,rmSync } from 'node:fs';
+import { mkdirSync,mkdtempSync,rmSync,writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect,it } from 'vitest';
-import { content,differences } from './lock';
+import { content,differences,revisions } from './lock';
 
 it('compares logical rows across different layouts and detects changed text even with the same row count',()=>{
   const dir = mkdtempSync(join(tmpdir(),'graph-lock-'));
@@ -42,5 +42,16 @@ it('preserves reader order without pinning SQLite row numbers',()=>{
     const original = build('original',"(1,'a'),(2,'b')");
     expect(build('gaps',"(4,'a'),(7,'b')")).toEqual(original);
     expect(differences(original,build('reversed',"(1,'b'),(2,'a')"))).toEqual(tables.map(t=>'tables.'+t));
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+it('keeps the same lock after a clean checkout drops empty input directories',()=>{
+  const dir=mkdtempSync('lock-inputs-');
+  try {
+    const original=revisions(dir);
+    mkdirSync(join(dir,'old'));
+    expect(revisions(dir)).toEqual(original);
+    writeFileSync(join(dir,'old','reading.json'),'{}');
+    expect(revisions(dir)).toHaveProperty('old');
   } finally { rmSync(dir,{recursive:true,force:true}); }
 });
