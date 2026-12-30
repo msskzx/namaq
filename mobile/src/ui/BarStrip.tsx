@@ -50,7 +50,7 @@ export default function BarStrip({ title, counts, picked, onPick, onLift, onSlid
   const top = mark === undefined ? 0 : 10;
   return (
     <HoldTabSwipe>
-      {title && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginBottom: 6 }}>{title}</Text>}
+      {title && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginBottom: 6, opacity: sliding && picked !== null ? 0 : 1 }}>{title}</Text>}
       <View accessible onLayout={event => setWidth(event.nativeEvent.layout.width)} accessibilityLabel={label}
         accessibilityRole="adjustable" accessibilityValue={picked === null ? undefined : { text: name(picked) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, ...(onLift ? [{ name: 'activate' }] : [])]}
