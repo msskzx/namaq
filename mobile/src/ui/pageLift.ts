@@ -12,7 +12,7 @@ export const usePageLift = () => useContext(PageLift);
 export function liftFor({ top, bottom, at }: InSight, ceiling: number, sheetTop: number, room = Infinity): number {
   const whole = bottom + CLEAR - sheetTop;
   const start = Math.max(0, top - CLEAR - ceiling);
-  const held = at + 2 * CLEAR - sheetTop;
+  const held = at + 3 * CLEAR - sheetTop;
   return Math.min(room, Math.max(0, Math.min(whole, start), held));
 }
 

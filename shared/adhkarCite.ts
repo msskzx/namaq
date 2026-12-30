@@ -1,4 +1,4 @@
-import { citedWords, dhikrGradeWords, sahihWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr, type SahihCitation } from './adhkar';
+import { citedWords, dhikrGradeWords, sahihWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr, type DhikrJudgment, type DhikrNarration, type JudgedNarration, type SahihCitation } from './adhkar';
 import type { Passage } from './bookText';
 import { num } from './quran/arabicNumber';
 import { sourceById } from './sources';
@@ -19,7 +19,7 @@ export const sahihCite = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => `${
 export const sahihUrl = ({ book, shamela }: SahihCitation) => `${SAHIH[book].link.url}/${shamela}`;
 const recorded = (item: Dhikr): readonly SahihCitation[] => (item.sahih ? [item.sahih, ...item.sahih.also] : []);
 
-const citedBooks = (item: Dhikr) => (item.sahih ? recorded(item).map(sahihCite) : [adhkarCite(item.citation), ...item.collections]);
+const citedBooks = (item: Dhikr) => (item.sahih ? [sahihCite(item.sahih)] : [adhkarCite(item.citation), ...item.collections]);
 
 export const adhkarTitle = (item: Dhikr) => (item.sahih ? citedBooks(item).join(' · ') : `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`);
 
@@ -30,11 +30,16 @@ const gradeQuotes = (item: Dhikr) => item.grades.map(grade => ({
   url: grade.citation.url,
 }));
 
+const judged = ({ scholar, about }: DhikrJudgment) => (about ? `${scholar} في ${about}` : scholar);
+
+export const narrationCite = (narration: DhikrNarration) =>
+  ('book' in narration ? sahihCite(narration) : `${judged(narration.judgment)}: «${narration.judgment.quote}»`);
+
 function sahihQuotes(item: Dhikr, sahih: NonNullable<Dhikr['sahih']>) {
-  const { scholar, quote, about, citation } = sahih.judgment;
+  const { judgment } = sahih;
   return [
-    { text: item.occasionQuote, words: sahihWords(sahih, item.occasionQuote), cite: sahihCite(sahih), url: sahihUrl(sahih) },
-    { text: quote, words: citedWords(citation, quote), cite: `${scholar} في ${about}، ${adhkarCite(citation)}`, url: citation.url },
+    ...[item.occasionQuote, item.repeat?.quote, item.instructionQuote, item.noteQuote].flatMap(text => (text ? [{ text, words: sahihWords(sahih, text), cite: sahihCite(sahih), url: sahihUrl(sahih) }] : [])),
+    ...(judgment ? [{ text: judgment.quote, words: citedWords(judgment.citation, judgment.quote), cite: `${judged(judgment)}، ${adhkarCite(judgment.citation)}`, url: judgment.citation.url }] : []),
     ...gradeQuotes(item),
   ];
 }
@@ -89,3 +94,14 @@ export const sahihReportSource = (place: SahihCitation): SourceEntry => ({
   links: [{ label: sahihCite(place), url: sahihUrl(place) }],
   editions: [`${SAHIH[place.book].title.ar}: ${SAHIH[place.book].edition}`],
 });
+
+export function narrationsSource(narrations: readonly DhikrNarration[]): SourceEntry | undefined {
+  const cited = narrations.filter((narration): narration is JudgedNarration => !('book' in narration)).flatMap(({ citation, judgment }) => [citation, judgment.citation]);
+  if (!cited.length) return undefined;
+  const places = [...new Map(cited.map(citation => [adhkarCite(citation), citation])).entries()];
+  return {
+    line: places.map(([label]) => label).join(' · '), fit: places.map(([label]) => label), quotes: [],
+    links: places.map(([label, { url }]) => ({ label, url })),
+    editions: [...new Set(cited.map(citation => citation.source))].flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
+  };
+}
