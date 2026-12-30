@@ -359,15 +359,19 @@ export function propertyDetails(facts:Graph['entities'][number]['facts'],
     if(!records.length)properties.push(label);
     for(const record of records){
       const {assertion,unit}=record;
-      const judgments=record.reportJudgments?.filter(j=>j.effect==='SET_ASIDE').map(j=>j.verdict);
       const heading='yearFrom' in assertion.value && assertion.value.yearFrom?' · chapter heading':'';
-      const decision=judgments?.flatMap(s=>s.quotes.map(q=>q.volume+'/'+q.page+' «'+q.raw+'»')).join(' ');
+      const decisions=record.reportJudgments?.filter(j=>j.effect==='SET_ASIDE').map(j=>{
+        const reach={all:'all support routes',partial:'some support routes',unresolved:'support unresolved'}[j.reach];
+        const target='report' in j?'report '+j.report+' ('+reach+')':'this reading';
+        const quotes=j.verdict.quotes.map(q=>q.volume+'/'+q.page+' «'+q.raw+'»').join(' ');
+        return ' · Author set aside '+target+' '+quotes;
+      }).join('');
       const checked=reviewed.has(record.id);
       status.proposed ||= assertion.status==='PROPOSED';
       status.disputed ||= assertion.status==='DISPUTED';
       status.reviewed ||= checked;
       properties.push(label+' · '+assertion.status+(checked?' · Reviewed':'')+heading+' · '+unit.id+'#'+assertion.id+
-        (decision?' · set aside by the author '+decision:''));
+        (decisions??''));
     }
   }
   return {properties,propertyStatus:status.proposed||status.disputed||status.reviewed?status:undefined};

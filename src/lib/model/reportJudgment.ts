@@ -8,7 +8,7 @@ type Judgment = {
   unit: string;
   judgment: string;
   report: string;
-  target: { kind: 'report' } | { kind: 'statements'; ids: readonly string[] } | { kind: 'attribution'; mention: string };
+  target: { kind: 'report' } | { kind: 'statements'; ids: readonly string[]; assertion?: string } | { kind: 'attribution'; mention: string };
 };
 
 type Support = ReadonlyMap<string, readonly (readonly string[])[]>;
@@ -107,26 +107,27 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
     if (sources.get(id)?.report !== report) throw Error('Statement outside judged report ' + id);
   }
 
+  const id = scope.target.kind === 'statements' ? scope.target.assertion : undefined;
+  const claim = id === undefined ? undefined : file.assertions.find(row => row.id === id);
+  if (id !== undefined && (!claim || [...covered].some(statement => !claim.restsOn.includes(statement)))) {
+    throw Error('Assertion outside judged statements ' + id);
+  }
   const passages = scope.target.kind === 'statements' && scope.effect !== 'AFFIRM'
-    ? scope.target.ids.map(id => ({
-      parts: sources.get(id)!.spans.map(passageKey),
-      claims: file.assertions.filter(row =>
-        row.status !== 'REJECTED' && row.verification !== 'AS_PRINTED' && row.restsOn.includes(id)),
-    })) : [];
+    ? scope.target.ids.map(statement => sources.get(statement)!.spans.map(passageKey)).filter(parts => parts.length)
+    : [];
 
   const impacts = (only ? [only] : file.assertions).flatMap(assertion => {
+    if (claim && claim.id !== assertion.id && !sameProposition(file, assertion, claim, passageKey)) return [];
     const groups = support.get(assertion.id) ?? assertion.supportRoutes;
-    const relevant = passages.filter(({ claims, parts }) => parts.length &&
-      (!claims.length || claims.some(row => sameProposition(file, assertion, row, passageKey))));
     function affected(group: readonly string[]) {
       const hits = new Set(group.filter(id => covered.has(id)));
-      if (relevant.length) {
+      if (passages.length) {
         const citations = group.flatMap(id => {
           const source = sources.get(id);
           return source?.report === report && id !== judgment ? [{ id, spans: source.spans.map(passageKey) }] : [];
         });
         const cited = citations.flatMap(c => c.spans);
-        for (const { parts } of relevant) {
+        for (const parts of passages) {
           if (!parts.every(part => covers(cited, part))) continue;
           for (const { id, spans } of citations) {
             if (spans.some(span => parts.some(part => overlaps(span, part)))) hits.add(id);

@@ -373,13 +373,21 @@ it('keeps a marriage judgment off separate parentage claims from the same senten
   const source = structuredClone(lookup('siyar-sira-prophet')!.file);
   source.statements.push({ id: 'verdict', role: 'AUTHOR_SYNTHESIS', report: 'r_p0', spans: ['sp_p_heading'] });
   source.reportJudgments = [{ report: 'r_p0', judgment: 'verdict', effect: 'WEAK',
-    target: { kind: 'statements', ids: ['st_p_khadijah'] } }];
+    target: { kind: 'statements', ids: ['st_p_khadijah'], assertion: 'a_p_khadijah' } }];
   source.assertions = source.assertions.filter(a => a.restsOn.some(id => ['st_p_children', 'st_p_khadijah'].includes(id)));
   const { selected, excluded } = publication(source);
   const children = source.assertions.filter(a => a.predicate === 'CHILD_OF');
   expect(children.length).toBeGreaterThan(0);
   expect(selected.map(s => s.evidence.assertion.id)).toEqual(children.map(a => a.id));
   expect(excluded.map(e => e.reason)).toEqual(['challenged support']);
+  const marriage = source.assertions.find(a => a.id === 'a_p_khadijah')!;
+  children[0].restsOn = ['st_p_khadijah'];
+  expect(traceJudgment(source, { unit: source.unit.id, report: 'r_p0', judgment: 'verdict', effect: 'WEAK',
+    target: { kind: 'statements', ids: ['st_p_khadijah'] } }).impacts.map(hit => hit.assertion.id)).toContain(children[0].id);
+  marriage.verification = 'AS_PRINTED';
+  expect(publication(source).selected.map(s => s.evidence.assertion.id)).toEqual(children.map(a => a.id));
+  source.assertions = children;
+  expect(() => validateJudgments(source)).toThrow(/outside judged statements/);
 });
 
 it('keeps a doubt about fighting alongside Ali separate from attendance at Siffin', () => {
@@ -396,7 +404,7 @@ it('keeps a doubt about fighting alongside Ali separate from attendance at Siffi
   source.assertions = [original, { ...copy, id: 'attendance', value: { object: original.value.object } },
     { ...copy, id: 'sameSide', value: { ...original.value, with: 'otherAli' } }];
   const { impacts } = traceJudgment(source, { unit: source.unit.id, report: statement.report, judgment: 'verdict',
-    effect: 'DOUBT', target: { kind: 'statements', ids: original.restsOn } });
+    effect: 'DOUBT', target: { kind: 'statements', ids: original.restsOn, assertion: original.id } });
   expect(impacts.map(hit => hit.assertion.id)).toEqual([original.id, 'sameSide']);
 });
 
@@ -410,7 +418,7 @@ it('matches a repeated distance by its passage and distinguishes a different dis
   source.assertions = [distance, { ...copy, id: 'same', value: { object: distance.subject, said: 'alias' } },
     { ...copy, id: 'other', value: { object: distance.subject, said: 'two' } }];
   const { impacts } = traceJudgment(source, { ...scope, unit, report: statement.report,
-    target: { kind: 'statements', ids: original.restsOn } }, undefined, { passageKey: id => id === 'alias' ? 'one' : id });
+    target: { kind: 'statements', ids: original.restsOn, assertion: original.id } }, undefined, { passageKey: id => id === 'alias' ? 'one' : id });
   expect(impacts.map(hit => hit.assertion.id)).toEqual([original.id, 'same']);
 });
 
@@ -426,7 +434,7 @@ it('keeps ابن عمة with the named cousin when endpoints are reversed', () =
   source.assertions = [cousin, { ...copy, id: 'same', value: { object: cousin.subject, word: { ...word, of: 'object' } } },
     { ...copy, id: 'other', value: { object: cousin.subject, word } }];
   const { impacts } = traceJudgment(source, { ...scope, unit, report: statement.report,
-    target: { kind: 'statements', ids: original.restsOn } });
+    target: { kind: 'statements', ids: original.restsOn, assertion: original.id } });
   expect(impacts.map(hit => hit.assertion.id)).toEqual([original.id, 'same']);
 });
 
@@ -436,7 +444,7 @@ it('keeps a judgment on reversed symmetric ties while preserving direction for p
   const statement = source.statements.find(s => s.id === original.restsOn[0])!;
   if (!('object' in original.value)) throw Error('Missing sibling');
   source.statements.push({ ...statement, id: 'copy' });
-  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: original.restsOn } }];
+  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: original.restsOn, assertion: original.id } }];
   const reverse = { ...original, id: 'reverse', subject: original.value.object, value: { object: original.subject }, restsOn: ['copy'] };
   for (const mention of [original.subject, original.value.object]) {
     const row = source.mentions.find(m => m.id === mention)!;
@@ -463,7 +471,7 @@ it('checks a repeated passage across joint statements without pooling independen
   source.spans.push({ ...span, id: 'rest', exact: span.exact.slice(span.exact.indexOf('شَهِدَ بَدْراً')) });
   const last = { ...statement, id: 'last', spans: ['rest'] };
   source.statements.push({ ...statement, id: 'first', spans: ['sp_bl_v_tortured'] }, last);
-  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id] } }];
+  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id], assertion: original.id } }];
   original.verification = 'CHECKED';
   const copy = { ...original, id: 'copy', restsOn: ['first', 'last'] };
   source.assertions = [original, copy];
@@ -492,7 +500,7 @@ it('keeps a judgment on a quoted value split across adjacent spans without match
     { ...span, id: 'last', exact: span.exact.slice(split) },
     { ...span, id: 'after_gap', exact: 'عُذِّبُوا فِي اللهِ', prefix: 'الَّذِيْنَ ' });
   source.statements.push({ ...statement, id: 'duplicate' });
-  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id] } }];
+  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id], assertion: original.id } }];
   original.verification = 'CHECKED';
   const copy = { ...original, id: 'copy', restsOn: ['duplicate'], value: { spans: ['first', 'last'] } };
   source.assertions = [original, copy];
@@ -546,12 +554,13 @@ it('does not count the same passage in the same report twice to escape a judgmen
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
   copy.exact = passage.exact;
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
-  const originalClaim = { ...claim, id: 'original', restsOn: [first], verification: 'AS_PRINTED' as const };
+  const originalClaim: typeof claim = { ...claim, id: 'original', restsOn: [first], verification: 'AS_PRINTED' };
   delete originalClaim.checkedRevision;
+  originalClaim.predicate = 'WENT_TO';
   source.assertions.push(originalClaim);
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support', 'as printed']);
-  originalClaim.predicate = 'WENT_TO';
-  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support', 'as printed']);
+  originalClaim.verification = 'CHECKED';
+  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support', 'challenged support']);
   source.assertions.pop();
   duplicate.report = 'r_bl_musayyab';
   expect(publication(source, 'prod').selected.map(s => s.evidence.assertion.id)).toEqual([claim.id]);

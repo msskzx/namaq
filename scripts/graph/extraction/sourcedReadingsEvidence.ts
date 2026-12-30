@@ -86,9 +86,22 @@ function follows(claim: Span, response: Span) {
 }
 
 function checkPlace(place: string, phrase: string) {
-  if (place.startsWith('local-')) return;
   const label = places.find(p => p.slug === place)?.name;
   if (!label || !letters(phrase).includes(letters(label))) throw Error('Unbound place ' + place);
+}
+
+const localDefinitions = new Map([
+  ['المسجد خاصة', 'local-mosque'],
+  ['البيت وموضع الطواف', 'local-house-and-tawaf'],
+  ['البيت خاصة', 'local-house'],
+]);
+
+function checkPlaceName(reading: Extract<ItqanReading, { kind: 'NAME' }>) {
+  const { name, basis, place } = reading;
+  const definition = letters(basis).split(letters(name) + ' ').at(-1)!.replace(/^وقيل /u, '');
+  const local = localDefinitions.get(definition);
+  if (!local) return checkPlace(place, basis);
+  if (place !== local) throw Error('Unbound place ' + place);
 }
 
 function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
@@ -134,6 +147,13 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
         const range = locate(basis, word);
         if (cutsWord(passage, start + range.start, start + range.end)) throw Error('Missing or ambiguous reading ' + word);
       }
+      const reported = cues.indexOf('حكاه');
+      if (reported >= 0) {
+        const transmitter = words.slice(reported + 1).join(' ').replace(/\p{P}+$/u, '');
+        if (reading.transmitter !== transmitter || reading.holder && transmitter.includes(reading.holder)) {
+          throw Error('Unbound attribution');
+        }
+      }
     }
     if ('surah' in reading) {
       const heading = passage.lastIndexOf(reading.heading, start);
@@ -146,13 +166,15 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
           if (!letters(phrase).includes(cue)) throw Error('Unbound extent ' + reading.extent);
           checkPlace(place, phrase);
         }
-      } else if (!basis.includes(reading.wording)) throw Error('Missing value ' + reading.wording);
+      } else if (!words.includes(reading.wording) || !/^(?:مكية|مدنية)$/u.test(letters(reading.wording))) {
+        throw Error('Invalid classification ' + reading.wording);
+      }
     } else {
       const context = locate(passage, reading.context);
       if (context.start > start || !reading.context.includes(reading.name) ||
           passage.slice(context.start, Math.max(context.end, end)).includes('\n')) throw Error('Missing printed name');
       if (context.start !== start || context.end > end) spans.push(...spansFor(entry, context.start, context.end));
-      checkPlace(reading.place, basis);
+      checkPlaceName(reading);
     }
     const id = keyOf('SOURCED_READING', 'itqan', String(entry), String(start));
     return { id, source: 'itqan', edition: book.source, reading, spans, status: 'DISPUTED' };
@@ -266,6 +288,13 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
         if (anchor !== reading.anchor && !reading.context?.includes(anchor)) throw Error('Unrelated name anchor ' + anchor);
         checkPerson(input, key, phrase);
         span(anchor, phrase);
+      }
+      if (reading.kind === 'NURSED') {
+        const nurse = letters(reading.from[1]);
+        const child = letters(reading.to[1]);
+        const introduction = letters(spans[0].passage.slice(0, spans[0].start));
+        if (!introduction.includes(nurse + ' مرضعة ') || !letters(reading.basis).startsWith('ارضعت ') ||
+            !letters(reading.basis).includes(child)) throw Error('Unbound nursing roles');
       }
       if (reading.response) {
         const { anchor, wording, holder } = reading.response;

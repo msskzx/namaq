@@ -351,6 +351,10 @@ statements that name who said it. The model checks the following rules.
   `reportJudgments` records his words with `SET_ASIDE`. An objection to a whole report follows every reading
   that cites it, including later additions. An objection to a date names the affected reading IDs. The phone
   shows the attributed account with the objection. A `WEAK` or `REJECT` judgment still blocks that support.
+- A judgment with `target.kind` set to `statements` covers the statements in `target.ids`. If the author
+  judges one claim in a shared sentence, set `target.assertion` to the ID of the assertion that cites those
+  statements. For example, a judgment on a marriage can leave the children’s parentage untouched.
+  Checking another assertion leaves the scope unchanged.
 
 The view `event_fact` holds them, and `src/lib/model/eventFacts.ts` gives each reader (battle page, stories, «حياته»)
 the value, its quotes as printed and its rivals. The entity file keeps what no quote says yet, never a fact the model

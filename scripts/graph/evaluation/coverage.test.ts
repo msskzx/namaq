@@ -7,6 +7,8 @@ import { loadGlossary, sourceValues } from '../../../src/lib/glossary/registry';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { placeLayer } from '../extraction/places';
 import { loadModel } from '../../../src/lib/model/load';
+import { unitLookup } from '../../../src/lib/model/review';
+import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { peopleFixture } from '../experiments/pilot';
 import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,propertyDetails,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
 import type { Graph } from '../assembly/records';
@@ -401,6 +403,27 @@ it('counts a matched entity once under each property status without changing its
   }finally{
     dom.window.close();
   }
+});
+
+it('distinguishes an objection to a reading from one to a report supporting it',()=>{
+  const unit='siyar-sira-sanah-5',assertion='a_khandaq_year_2';
+  const {folder,file:original}=unitLookup(loadModel('.'))(unit)!;
+  const file=structuredClone(original);
+  const claim=file.assertions.find(a=>a.id===assertion)!;
+  const show=()=>{
+    const record=resolveEvidence({unit,assertion,predicate:'event.year'},unitLookup([{...folder,units:[file]}]));
+    const fact={id:'year',predicate:'EVENT_DATE',role:'year',value:4,evidence:[record.id] as const};
+    const [line]=propertyDetails([fact],new Map([[record.id,record]]),new Set()).properties;
+    expect(line).toContain(record.reportJudgments![0].verdict.quotes[0].raw);
+    return line;
+  };
+  expect(show()).toContain('Author set aside this reading');
+  file.reportJudgments=[{judgment:'st_11',effect:'SET_ASIDE',target:{kind:'report'},report:'r_5'}];
+  expect(show()).toContain('Author set aside report r_5 (support unresolved)');
+  claim.supportRoutes=[['st_5','st_6'],['st_7']];
+  expect(show()).toContain('Author set aside report r_5 (some support routes)');
+  claim.supportRoutes=[claim.restsOn];
+  expect(show()).toContain('Author set aside report r_5 (all support routes)');
 });
 
 it('includes disputed epithets without transferring a relationship status to a derived name',()=>{

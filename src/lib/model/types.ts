@@ -209,7 +209,7 @@ const ReportJudgmentSchema = z.union([
     effect: z.enum(['AFFIRM', 'WEAK', 'REJECT', 'DOUBT']),
     target: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('report') }),
-      z.strictObject({ kind: z.literal('statements'), ids: ids.min(1) }),
+      z.strictObject({ kind: z.literal('statements'), ids: ids.min(1), assertion: z.string().min(1).optional() }),
       z.strictObject({ kind: z.literal('attribution'), mention: z.string() }),
     ]),
   }),

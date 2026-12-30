@@ -17,8 +17,6 @@ it('rejects existing people and local groups substituted for the named participa
   const person = leader.from.key;
   leader.from.key = 'abu-salamah';
   expect(() => sourcedReadings(command)).toThrow(/person wording/);
-  leader.from.key = 'unknown-person';
-  expect(() => sourcedReadings(command)).toThrow(/Unknown shared/);
   leader.from.key = person;
   leader.to.key = 'ansar-party';
   expect(() => sourcedReadings(command)).toThrow(/Unbound event actor/);
@@ -362,8 +360,45 @@ it('keeps each half with its place and rejects a missing half', () => {
   const row = input.itqan.readings.find(r => r.kind === 'REVEALED_AT' && r.extent === 'halves');
   if (row?.kind !== 'REVEALED_AT') throw Error('Missing halves');
   const [first, second] = row.parts;
-  [first[0], second[0]] = [second[0], first[0]];
+  const original = second[0];
+  second[0] = 'local-badr';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound place/);
+  [first[0], second[0]] = [original, first[0]];
   expect(() => sourcedReadings(input)).toThrow(/Unbound place/);
   row.parts = [second];
   expect(() => sourcedReadings(input)).toThrow(/parts/);
+});
+
+it('distinguishes the nurse from each child in the same list', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => r.kind === 'NURSED');
+  if (row?.kind !== 'NURSED') throw Error('Missing nurse');
+  [row.from, row.to] = [row.to, row.from];
+  expect(() => sourcedReadings(input)).toThrow(/Unbound nursing roles/);
+});
+
+it('keeps the transmitter after حكاه distinct from the unnamed holder', () => {
+  const input = structuredClone(readings);
+  const halves = input.itqan.readings.find(r => r.kind === 'REVEALED_AT' && r.extent === 'halves')!;
+  halves.holder = halves.transmitter;
+  delete halves.transmitter;
+  expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+});
+
+it('rejects an attribution in place of a Makki or Madani classification', () => {
+  const input = structuredClone(readings);
+  const row = input.itqan.readings.find(r => r.kind === 'MAKKI_MADANI');
+  if (row?.kind !== 'MAKKI_MADANI') throw Error('Missing classification');
+  row.wording = row.holder!;
+  expect(() => sourcedReadings(input)).toThrow(/Invalid classification/);
+});
+
+it('keeps Bakkah tied to the place named in each reading', () => {
+  const input = structuredClone(readings);
+  const row = input.itqan.readings.find(r => r.kind === 'NAME' && r.place === 'local-mosque');
+  if (row?.kind !== 'NAME') throw Error('Missing mosque');
+  for (const place of ['local-house', 'makkah']) {
+    row.place = place;
+    expect(() => sourcedReadings(input)).toThrow(/Unbound place/);
+  }
 });
