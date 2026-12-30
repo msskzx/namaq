@@ -6678,7 +6678,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 84,
+  "line": 85,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -6691,7 +6691,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 101,
+  "line": 102,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",

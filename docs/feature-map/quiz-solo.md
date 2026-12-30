@@ -19,8 +19,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SoloSetup` | (start) | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:84](../../mobile/src/screens/quiz/solo.tsx#L84) |
-|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:101](../../mobile/src/screens/quiz/solo.tsx#L101) |
+| `SoloSetup` | (start) | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:85](../../mobile/src/screens/quiz/solo.tsx#L85) |
+|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:102](../../mobile/src/screens/quiz/solo.tsx#L102) |
 
 ## Sheets
 

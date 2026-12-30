@@ -15,7 +15,7 @@ import QuizExplainer from '@/components/QuizExplainer';
 import Toggle from '@/ui/Toggle';
 import { quizPageBefore } from '@/lib/settings';
 import PickRow from '@/ui/PickRow';
-import { SubjectPicker } from '@/components/SubjectPicker';
+import { NAMES_SHOWN, SubjectPicker } from '@/components/SubjectPicker';
 import Sheet from '@/ui/Sheet';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { SUPPORTED_TAGS } from '@shared/quran/mutashabih/evidence';
@@ -66,10 +66,11 @@ export default function SoloSetup() {
   const hasOptions = ranged || onPage || usesDifficulty(settings.kinds) || settings.kinds.includes('ORDER');
   const { filters, range, saved: onlySaved } = settings.list;
   const narrowed = !!range || !!(filters.surahs || filters.juz || filters.surahFrom || filters.surahTo || filters.pageFrom || filters.pageTo);
+  const differences = (filters.differences ?? '').split(',').map(id => SUPPORTED_TAGS[id as keyof typeof SUPPORTED_TAGS]?.ar).filter(Boolean);
   const changed = [
     ...(ranged && narrowed ? [scopeSummary({ juzFrom: range?.from ?? 1, juzTo: range?.to ?? 30, filters }, true, false)] : []),
     ...(trees && onlySaved ? ['المحفوظة فقط'] : []),
-    ...(trees && filters.differences ? filters.differences.split(',').map(id => SUPPORTED_TAGS[id as keyof typeof SUPPORTED_TAGS]?.ar).filter(Boolean) : []),
+    ...(trees && differences.length > NAMES_SHOWN ? [`${counted(differences.length, ['نوع', 'نوعان', 'أنواع', 'نوعًا'])} من الاختلاف`] : trees ? differences : []),
     ...(usesDifficulty(settings.kinds) && settings.difficulty !== DEFAULT_DIFFICULTY ? [DIFFICULTY_NAMES[settings.difficulty]] : []),
     ...(trees && settings.leaves !== DEFAULT_LEAVES ? [counted(settings.leaves, ['إجابة واحدة', 'إجابتان', 'إجابات', 'إجابة'])] : []),
     ...(settings.kinds.includes('ORDER') && settings.apart ? ['سور متباعدة'] : []),
