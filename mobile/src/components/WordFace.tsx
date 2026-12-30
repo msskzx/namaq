@@ -10,7 +10,7 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import type { Source } from '@/ui/sourceSlot';
 import { num } from '@shared/quran/arabicNumber';
-import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
+import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatInBook, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
 import { mostIn, raghibOpeningPassage } from '@shared/quran/wordFace';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -64,7 +64,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
         <View style={{ gap: 4 }}>
           <PostHead Icon={FEATURE_ICON.words} title="أصلها" sub={`جذرها «${article[0]}» عند الراغب`} palette={palette} />
           <CardWithRow palette={palette} pad={[10, 14]} gap={6} onPress={!opening || opening.cut ? onWhole : undefined} accessibilityHint={!opening || opening.cut ? 'يقرأ كلام الراغب فيها كاملًا' : undefined} lead={!opening || opening.cut ? <OpenButton label="كلام الراغب فيها كاملًا" onPress={onWhole} /> : undefined}
-            source={[{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) }], editions: [MUFRADAT_EDITION] }]}>
+            source={[{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article), read: mufradatInBook(article) }], editions: [MUFRADAT_EDITION] }]}>
             {opening ? <QuoteBar palette={palette}><Preserved passage={opening} quran={palette.quote} selectable={!opening.cut} style={{ ...bookStyle, color: palette.ink }} /></QuoteBar>
               : <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{`كلام الراغب في مادة «${article[0]}» في «المفردات».`}</Text>}
           </CardWithRow>

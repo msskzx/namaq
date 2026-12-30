@@ -292,7 +292,9 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'ص ٣٩', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مرجع خارجي، ص ٣٩، الموسوعة القرآنية', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'في التطبيق، ص ٣٩', exact: true }).click();
+  await expect(page).toHaveURL(/\/book\?id=sadi/);
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {

@@ -4,7 +4,7 @@ import { SharedCard } from '@/ui/CardShare';
 import Preserved from '@/ui/Preserved';
 
 // see docs/plans/muajam.md
-export const mukhtarSource = ({ entry }: MukhtarAt) => [{ line: MUKHTAR_BOOK, quotes: [{ text: '', cite: mukhtarCredit(entry), url: mukhtarPage(entry) },
+export const mukhtarSource = ({ at, entry }: MukhtarAt) => [{ line: MUKHTAR_BOOK, quotes: [{ text: '', cite: mukhtarCredit(entry), url: mukhtarPage(entry), read: { book: 'mukhtar' as const, at } },
   { text: `${MUKHTAR_BOOK}، ${MUKHTAR_EDITION}. النص كما طُبع في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث. ووُصلت الكلمة بمادتها من جذرها في المدونة القرآنية.` }],
   places: [mukhtarPlace(entry)], editions: [MUKHTAR_EDITION] }];
 

@@ -6626,6 +6626,61 @@
   "on": "every screen"
  },
  {
+  "file": "mobile/src/ui/PlaceLinks.tsx",
+  "line": 35,
+  "owner": "PlaceLinks",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-forty",
+  "opens": "حديث الأربعين",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/ui/PlaceLinks.tsx",
+  "line": 35,
+  "owner": "PlaceLinks",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/ui/PlaceLinks.tsx",
+  "line": 35,
+  "owner": "PlaceLinks",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/ui/PlaceLinks.tsx",
+  "line": 35,
+  "owner": "PlaceLinks",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/lexicon-entry",
+  "opens": "مادة المعجم",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/ui/PlaceLinks.tsx",
+  "line": 41,
+  "owner": "PlaceLinks",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": "every screen"
+ },
+ {
   "file": "mobile/src/ui/TopBar.tsx",
   "line": 68,
   "owner": "TopBar",

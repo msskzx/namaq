@@ -275,7 +275,7 @@ export function sahihSources(fact: PersonFact): QuizSource[] {
       return {
         book: source.title.ar, ...(source.author && { author: source.author.ar }),
         at: `${arabic(quote.n)}${quote.route ? `، ${quote.route}` : ''}، ج ${arabic(quote.volume)}، ص ${quote.pages.map(arabic).join('-')}`,
-        url: `${source.link.url}/${quote.shamela}`, edition: source.edition,
+        url: `${source.link.url}/${quote.shamela}`, edition: source.edition, read: { book: quote.book, n: quote.n },
       };
     }),
     ...pageSources(fact.refs),
