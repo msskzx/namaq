@@ -47,9 +47,9 @@ describe('solo quiz on the phone', () => {
   });
 
   it('asks only ayat of the chosen juz', () => {
-    const run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 10 }), seeded(3));
+    const run = startSolo(cleanSolo({ juzFrom: 29, juzTo: 30, length: 10 }), seeded(3));
     expect(run.questions).toHaveLength(10);
-    expect(run.questions.flatMap(question => keys(question.tree)).every(key => inJuzRange(key, { from: 30, to: 30 }))).toBe(true);
+    expect(run.questions.flatMap(question => keys(question.tree)).every(key => inJuzRange(key, { from: 29, to: 30 }))).toBe(true);
   });
 
   it('scores full marks for every leaf typed right, in ordinary spelling', () => {

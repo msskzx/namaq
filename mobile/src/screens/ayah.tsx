@@ -231,7 +231,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       const card = openingList().find(each => each.id === section.card);
       return (
         <Part {...common} flush={!!card} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
-          open={() => goTo({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}
+          open={() => goTo({ pathname: '/opening-kind', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}
           saves={{ kind: 'opening', item: section.card, text: `فاتحة السورة: ${section.title}` }}>
           {card ? <View style={{ paddingHorizontal: 14 }}><OpeningRows card={card} palette={palette} edge={14} /></View> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>

@@ -26,6 +26,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/term`, name: 'المصطلح', section: 'القرآن', from: [['مصطلحات البلاغة', '‹اسم المصطلح›']], sample: '?name=الجناس' },
   { file: `${IN_EVERY_TAB}/qiraat`, name: 'القراءات', section: 'القرآن', from: [['القرآن', 'القراءات']] },
   { file: `${IN_EVERY_TAB}/openings`, name: 'فواتح السور', section: 'القرآن', from: [['القرآن', 'فواتح السور']] },
+  { file: `${IN_EVERY_TAB}/opening-kind`, name: 'نوع من فواتح السور', section: 'القرآن', from: [['فواتح السور', '‹النوع›']], sample: '?kind=condition' },
   { file: `${IN_EVERY_TAB}/order`, name: 'ترتيب السور', section: 'القرآن', from: [['القرآن', 'ترتيب السور']] },
 
   { file: '(tabs)/(hadith)/hadith', name: 'الحديث', section: 'الحديث', tabBar: 'الحديث' },
