@@ -93,13 +93,28 @@ it('distinguishes the holder from an intermediate transmitter even when their na
   }
 });
 
+it('requires al-Dahhak as holder when the Badr report omits its transmitter', () => {
+  const input = structuredClone(readings);
+  const quote = 'وَأَخْرَجَ عَنِ الضَّحَّاكِ قَالَ: بَدْرٌ مَا بَيْنَ مكة والمدينة.';
+  const name = { ...badr, basis: quote, context: quote, holder: 'الضَّحَّاكِ', transmitter: undefined };
+  input.itqan.readings = [name];
+  expect(() => sourcedReadings(input)).not.toThrow();
+  const cropped = quote.slice(quote.indexOf(name.name));
+  for (const change of [{ holder: undefined }, { transmitter: name.holder },
+    { basis: cropped, holder: undefined }, { basis: cropped, context: cropped, holder: undefined }]) {
+    input.itqan.readings = [{ ...name, ...change }];
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+  }
+});
+
 it('keeps the holder and transmitter of a place name tied to its own Itqan quotation', () => {
   const input = structuredClone(readings);
   input.itqan.readings = [badr];
   const graph = sourcedReadings(input);
   const fact = graph.entities.flatMap(e => e.facts).find(f => f.predicate === 'NAME' && f.value === badr.name);
   expect(graph.witnesses!.find(w => w.id === fact?.evidence[0])?.payload).toMatchObject({ reading: badr });
-  for (const change of [{ holder: 'الْوَاقِدِيُّ' }, { transmitter: 'الْوَاقِدِيُّ' },
+  for (const change of [{ holder: undefined }, { transmitter: undefined },
+    { holder: 'الْوَاقِدِيُّ' }, { transmitter: 'الْوَاقِدِيُّ' },
     { holder: badr.transmitter, transmitter: badr.holder }]) {
     input.itqan.readings = [{ ...badr, ...change }];
     expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
@@ -377,12 +392,56 @@ it('distinguishes the nurse from each child in the same list', () => {
   expect(() => sourcedReadings(input)).toThrow(/Unbound nursing roles/);
 });
 
-it('keeps the transmitter after حكاه distinct from the unnamed holder', () => {
+it('requires the holder named by each Fatiha opinion and rejects a transmitter in that role', () => {
+  const input = structuredClone(readings);
+  for (const row of readings.itqan.readings.filter(r => r.holder)) {
+    for (const change of [{ holder: undefined }, { holder: undefined, transmitter: row.holder },
+      { transmitter: row.holder }, { holder: row.kind === 'MAKKI_MADANI' ? row.wording : row.basis }]) {
+      input.itqan.readings = [{ ...row, ...change }];
+      expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+    }
+  }
+});
+
+it('keeps the transmitter after حكاه and leaves the holder unnamed', () => {
   const input = structuredClone(readings);
   const halves = input.itqan.readings.find(r => r.kind === 'REVEALED_AT' && r.extent === 'halves')!;
-  halves.holder = halves.transmitter;
-  delete halves.transmitter;
+  for (const change of [{ holder: halves.transmitter, transmitter: undefined }, { holder: 'حكاه' },
+    { transmitter: undefined }]) {
+    input.itqan.readings = [{ ...halves, ...change }];
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+  }
+});
+
+it('rejects a Fatiha opinion cropped to omit the holder or transmitter', () => {
+  const input = structuredClone(readings);
+  for (const row of readings.itqan.readings) {
+    if (!('surah' in row)) continue;
+    const basis = row.transmitter ? row.basis.split(' حكاه')[0] :
+      row.holder === 'الْأَكْثَرُونَ' ? 'عَلَى أَنَّهَا مَكِّيَّةٌ بَلْ وَرَدَ' :
+      row.basis.slice(row.basis.indexOf(row.holder!) + row.holder!.length + 1);
+    input.itqan.readings = [{ ...row, basis, holder: undefined, transmitter: undefined }];
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+  }
+});
+
+it('keeps the majority classification separate from Mujahid’s later opinion', () => {
+  const input = structuredClone(readings);
+  const [majority, mujahid] = input.itqan.readings.filter(row => row.kind === 'MAKKI_MADANI');
+  const book: ItqanBookData = JSON.parse(readFileSync('data/books/itqan.json', 'utf8'));
+  const text = headedEntries(book)[majority.entry].text;
+  majority.basis = text.slice(text.indexOf(majority.basis), text.indexOf(mujahid.basis) + mujahid.basis.length);
+  majority.wording = mujahid.wording;
   expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+});
+
+it('keeps unattributed Bakkah definitions anonymous', () => {
+  const input = structuredClone(readings);
+  const name = input.itqan.readings.find(r => r.kind === 'NAME' && r.context === r.basis)!;
+  for (const role of ['holder', 'transmitter']) {
+    input.itqan.readings = [{ ...name, [role]: name.basis }];
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+  }
 });
 
 it('rejects an attribution in place of a Makki or Madani classification', () => {

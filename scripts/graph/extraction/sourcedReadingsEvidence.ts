@@ -130,18 +130,19 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
     if (!passage || digest(passage) !== hash) throw Error('Invalid Itqan entry ' + entry);
     const { start, end } = locate(passage, basis);
     const spans = spansFor(entry, start, end);
+    const prefix = passage.slice(passage.lastIndexOf('\n', start - 1) + 1, start);
     const words = basis.split(' ');
     const cues = words.map(letters);
     const said = cues.findIndex(word => word === 'قال' || word === 'قال:');
     const route = cues.slice(0, said);
     const first = route.indexOf('عن');
-    if (said > 0 && first > 1 && /^و?(?:اخرج|روى)$/u.test(cues[0])) {
+    let holder: string | undefined;
+    let transmitter: string | undefined;
+    if (said > 0 && first >= 1 && /^و?(?:اخرج|روى)$/u.test(cues[0])) {
       const end = route.findIndex((word, i) => word === 'عن' || word === 'في' ||
         (word === 'من' && route[i + 1] === 'طريق'));
-      if ((reading.transmitter && reading.transmitter !== words.slice(1, end).join(' ')) ||
-          (reading.holder && reading.holder !== words.slice(route.lastIndexOf('عن') + 1, said).join(' '))) {
-        throw Error('Unbound attribution');
-      }
+      if (end > 1) transmitter = words.slice(1, end).join(' ');
+      holder = words.slice(route.lastIndexOf('عن') + 1, said).join(' ');
     } else {
       for (const word of [reading.holder, reading.transmitter]) if (word) {
         const range = locate(basis, word);
@@ -149,16 +150,27 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
       }
       const reported = cues.indexOf('حكاه');
       if (reported >= 0) {
-        const transmitter = words.slice(reported + 1).join(' ').replace(/\p{P}+$/u, '');
-        if (reading.transmitter !== transmitter || reading.holder && transmitter.includes(reading.holder)) {
-          throw Error('Unbound attribution');
-        }
+        transmitter = words.slice(reported + 1).join(' ').replace(/\p{P}+$/u, '');
+      } else if (cues[0] === 'واشتهر' && cues[1] === 'عن' && cues.indexOf('القول') > 2) {
+        holder = words.slice(2, cues.indexOf('القول')).join(' ');
+      } else if (cues[0] === 'وذهب' && cues.indexOf('الى') > 1) {
+        holder = words.slice(1, cues.indexOf('الى')).join(' ');
+      } else if (cues[0] === 'الاكثرون' && cues[1] === 'على') {
+        holder = words[0];
       }
     }
+    if (reading.holder !== holder || reading.transmitter !== transmitter) throw Error('Unbound attribution');
     if ('surah' in reading) {
       const heading = passage.lastIndexOf(reading.heading, start);
       if (heading < 0 || !letters(reading.heading).includes(letters(surahName(reading.surah))) ||
           /سُورَةُ [\p{L}\p{M} ]+:/u.test(passage.slice(heading + reading.heading.length, start))) throw Error('Wrong surah heading');
+      const afterHeading = prefix === reading.heading + ' ' && /^سُورَةُ [\p{L}\p{M} ]+:$/u.test(reading.heading);
+      if ((prefix && !afterHeading) || basis.includes('\n') || (!holder && !transmitter)) {
+        throw Error('Unbound attribution');
+      }
+      if (reading.kind === 'REVEALED_AT' && end < passage.length && passage[end] !== '\n') {
+        throw Error('Unbound attribution');
+      }
       if (reading.kind === 'REVEALED_AT') {
         const cue = reading.extent === 'halves' ? 'نصفها' : 'مرة';
         for (const [place, phrase] of reading.parts) {
@@ -170,6 +182,7 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
         throw Error('Invalid classification ' + reading.wording);
       }
     } else {
+      if (!holder && /(?:^| )و?(?:اخرج|روى) /u.test(letters(prefix + basis))) throw Error('Unbound attribution');
       const context = locate(passage, reading.context);
       if (context.start > start || !reading.context.includes(reading.name) ||
           passage.slice(context.start, Math.max(context.end, end)).includes('\n')) throw Error('Missing printed name');

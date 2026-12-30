@@ -1,3 +1,4 @@
+import { readingSetAside } from '../../../src/lib/model/reportJudgment';
 import {biographyEvidence} from '../../../shared/biographyEvidence';
 import { readFileSync } from 'node:fs';
 import { quizPassages } from './quizPassages';
@@ -130,7 +131,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     const years='event' in when?events.get(when.event)?.years??[]:[];
     const open=years.filter(y=>!y.setAside);
     if('event' in when&&(!open.length||open.some(y=>y.disputed||y.year!==when.year)||
-      years.some(y=>!claims.has(y.ref)||!!claims.get(y.ref)?.evidence.reportJudgments?.some(j=>j.effect==='SET_ASIDE')!==y.setAside))){
+      years.some(y=>!claims.has(y.ref)||readingSetAside(claims.get(y.ref)!.evidence)!==y.setAside))){
       held.push(event);
       return [];
     }

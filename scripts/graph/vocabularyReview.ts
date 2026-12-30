@@ -40,7 +40,10 @@ const approval=z.object({revision:z.string(),approve:z.array(z.object({
 }).strict()).min(1)}).strict();
 
 export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:ReviewDefinitions){
-  const {approve,revision}=approval.parse(input);
+  return approvedDefinitions(values,groups,approval.parse(input),definitions);
+}
+
+function approvedDefinitions(values:Vocabulary,groups:Group[],{approve,revision}:z.infer<typeof approval>,definitions:ReviewDefinitions){
   if(reviewQueue(groups,values,loadGlossary(),definitions).revision!==revision)throw Error('stale vocabulary review');
   const next=structuredClone(values);
   const updated=structuredClone(definitions);
@@ -138,7 +141,7 @@ export function applyVocabulary(file:string,base:string,revision:string) {
   const {groups}=classifications(graph,values);
   const input=approval.parse(JSON.parse(readFileSync(file,'utf8')));
   if(input.revision!==revision)throw Error('stale vocabulary review');
-  const next=approveValues(values,groups,input,definitions());
+  const next=approvedDefinitions(values,groups,input,definitions());
   const approved=groups.filter(g=>input.approve.some(a=>a.predicate===g.predicate&&a.value===g.value));
   const sections=Object.entries(next).map(([section,entries])=>{
     const rows=Object.entries(entries).map(([key,value])=>'    '+JSON.stringify(key)+': '+JSON.stringify(value));

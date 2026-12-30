@@ -229,6 +229,17 @@ export function supportedRoutes(assertion: Assertion, judgments: ReturnType<type
     j.blockedRoutes ? j.blockedRoutes.includes(i) : route.some(id => j.matched.includes(id))));
 }
 
+export function readingSetAside({ assertion, reportJudgments = [] }: {
+  assertion: Assertion;
+  reportJudgments?: ReturnType<typeof judgmentsFor>;
+}) {
+  const affected = new Set(reportJudgments.filter(j => j.effect === 'SET_ASIDE').flatMap(j => j.matched));
+  if (!affected.size) return false;
+  if (!assertion.supportRoutes) return assertion.restsOn.every(id => affected.has(id));
+  const routes = supportedRoutes(assertion, reportJudgments);
+  return routes.length > 0 && routes.every(route => route.some(id => affected.has(id)));
+}
+
 export function supportedStatements(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
   const independent = new Set(supportedRoutes(assertion, judgments).flat());
   return assertion.restsOn.filter(id => independent.has(id));

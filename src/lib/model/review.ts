@@ -69,15 +69,8 @@ function chainParts(chain: Chain): { spans: string[]; mentions: string[] } {
   };
 }
 
-export function closureOf(
-  file: UnitFile,
-  assertion: Assertion,
-  inferences: Inference[] = [],
-  lookup?: UnitLookup,
-  root = '.',
-  folder = lookup?.(file.unit.id)?.folder,
-) {
-  const judgments = judgmentsFor(file, assertion, id => {
+export function sourceJudgments(file: UnitFile, assertion: Assertion, folder?: WorkFolder, root = '.') {
+  return judgmentsFor(file, assertion, id => {
     const span = file.spans.find(s => s.id === id);
     if (!span || !folder) return id;
     const { key, start, end, body } = locateSpanRecord(folder, span, root);
@@ -86,6 +79,17 @@ export function closureOf(
     const size = length(body.slice(start, end));
     return size ? { key, start: offset, end: offset + size } : id;
   });
+}
+
+export function closureOf(
+  file: UnitFile,
+  assertion: Assertion,
+  inferences: Inference[] = [],
+  lookup?: UnitLookup,
+  root = '.',
+  folder = lookup?.(file.unit.id)?.folder,
+) {
+  const judgments = sourceJudgments(file, assertion, folder, root);
   const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
     assertion.counterEvidence?.includes(s.id) || judgments.some(j => j.judgment === s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));

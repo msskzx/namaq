@@ -1,4 +1,5 @@
-import { objections } from './reportJudgment';
+import { sourceJudgments } from './review';
+import { readingSetAside } from './reportJudgment';
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
@@ -70,7 +71,7 @@ CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NUL
 CREATE TABLE assertion_span (unit TEXT NOT NULL, assertion TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('assertion', 'assertion')}, ${inUnit('span', 'span')});
 CREATE TABLE rests_on (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
-CREATE TABLE set_aside (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
+CREATE TABLE set_aside (whole INTEGER NOT NULL, unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
 CREATE TABLE counter_evidence (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
@@ -90,7 +91,7 @@ ${battleViews}
 CREATE VIEW roster_quote AS SELECT s.event, s.agent, a.predicate = 'PARTICIPATED_IN' AS n, r.rowid AS ord, r.unit, r.statement FROM roster_source s
   JOIN assertion a ON a.unit || '#' || a.id = s.ref AND s.kind IN ('assertion', 'disputed') JOIN rests_on r ON r.unit = a.unit AND r.assertion = a.id;
 CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, substr(a.predicate, 7) AS fact, a.status, a.number, a.kind, object.place,
-    (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside) AS set_aside FROM assertion a
+    (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside WHERE whole = 1) AS set_aside FROM assertion a
   JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL
   LEFT JOIN identification object ON object.unit = a.unit AND object.mention = a.object AND object.status <> 'REJECTED'
   WHERE a.predicate GLOB 'event.*' AND a.status <> 'REJECTED';
@@ -179,7 +180,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
     for (const claim of cited) add('event_person_claim', { event, agent, role, claim });
   }
   for (const { event, agent, source, entry } of namedIn) add('named_in', { event, agent, source, entry });
-  for (const { work, editions, witnesses, units } of folders) {
+  for (const folder of folders) {
+    const { work, editions, witnesses, units } = folder;
     add('work', { slug: work.slug, genre: work.genre });
     for (const edition of editions) add('edition', { slug: edition.slug, work: edition.work });
     for (const witness of witnesses) add('witness', { slug: witness.slug, edition: witness.edition });
@@ -228,7 +230,11 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
         for (const statement of assertion.counterEvidence ?? []) add('counter_evidence', { unit, assertion: id, statement });
-        for (const statement of objections(file, assertion)) add('set_aside', { unit, assertion: id, statement });
+        const reportJudgments = sourceJudgments(file, assertion, folder);
+        const whole = Number(readingSetAside({ assertion, reportJudgments }));
+        for (const j of reportJudgments) {
+          if (j.effect === 'SET_ASIDE') add('set_aside', { unit, assertion: id, statement: j.judgment, whole });
+        }
         if ((predicate === 'REVEALED_ABOUT' || predicate === 'ABOUT_AYAH') && 'classified' in value) add('assertion_ayah', { unit, assertion: id, ayah: value.classified });
         if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
       }
