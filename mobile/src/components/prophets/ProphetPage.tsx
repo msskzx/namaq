@@ -4,6 +4,7 @@ import { BookOpenText, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { pageName, type Prophet } from '@shared/quran/prophets';
 import type { ToldStory } from '@shared/quran/prophets/told';
+import type { SahihHadith } from '@shared/sahih';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { Text } from '@/ui/Text';
 import BarShade from '@/ui/BarShade';
@@ -12,6 +13,7 @@ import type { PostArt } from '@/ui/headArt';
 import { DoorWall } from '@/ui/SectionDoors';
 import { usePageWidth } from '@/ui/column';
 import { ShareHead, SharedCard } from '@/ui/CardShare';
+import LoadingDots from '@/ui/LoadingDots';
 import OpenButton from '@/ui/OpenButton';
 import PageTitle from '@/ui/PageTitle';
 import PrevNext from '@/ui/PrevNext';
@@ -22,17 +24,16 @@ import { SahihHadithView } from '@/components/Sahih';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import { scenesTelling } from '@/lib/links';
 import { LAST_PROPHET, prophetLabel, shownProphets } from '@/lib/prophets';
-import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
+import { sahihIndex, useLinkedHadiths } from '@/lib/sahih';
 import type { Palette } from '@/lib/theme';
 import { goTo, openProphetScene, openProphetText, openSahih, prophetWay, replaceInTab } from '@/lib/ways';
 import PictureBand from './PictureBand';
 import { coverPicture } from './pictures';
 import SceneCards from './SceneCards';
 
-function Hadith({ n, palette }: { n: number; palette: Palette }) {
-  const hadith = useLinkedHadith('bukhari', n);
-  if (!hadith) return null;
+function Hadith({ hadith, palette }: { hadith: SahihHadith; palette: Palette }) {
   const book = sahihIndex('bukhari');
+  const { n } = hadith;
   const name = `${book.title} ${num(n)}`;
   const open = () => openSahih('bukhari', n);
   return (
@@ -60,14 +61,15 @@ export const storyPart = (part: string) => (part in PART_PAGES ? part as StoryPa
 export const storyPartHead = (prophet: Prophet, part: StoryPart) => ({ art: PART_PAGES[part].art, title: PART_PAGES[part].name, sub: pageName(prophet) });
 
 export function StoryHadiths({ story, pages, onStep, onEnd, head, palette }: { story: ToldStory; pages: ComponentProps<typeof Steps>['pages']; onStep: (step: number, turned: boolean) => void; onEnd: (last: boolean) => void; head: ReactNode; palette: Palette }) {
-  const { hadith } = story;
+  const hadith = useLinkedHadiths('bukhari', story.hadith);
+  if (!hadith) return <LoadingDots fill />;
   const last = hadith.length - 1;
   return (
-    <Steps keys={hadith} pages={pages} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
+    <Steps keys={hadith.map(({ n }) => n)} pages={pages} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
         {i === 0 ? head : null}
         {last > 0 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`الحديث ${num(i + 1)} من ${num(hadith.length)}`}</Text> : null}
-        <Hadith n={hadith[i]} palette={palette} />
+        <Hadith hadith={hadith[i]} palette={palette} />
       </>} />
   );
 }

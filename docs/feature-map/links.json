@@ -4646,7 +4646,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 37,
+  "line": 38,
   "owner": "Hadith",
   "key": "open",
   "label": "افتح ‹›",
@@ -4659,7 +4659,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 84,
+  "line": 86,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4672,7 +4672,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 84,
+  "line": 86,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4685,7 +4685,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 96,
+  "line": 98,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "شاهد القصة",
@@ -4698,7 +4698,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "اقرأ القصة",
@@ -4711,7 +4711,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 102,
+  "line": 104,
   "owner": "ProphetPage",
   "key": "open",
   "label": null,
