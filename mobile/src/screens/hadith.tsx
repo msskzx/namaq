@@ -4,12 +4,12 @@ import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } f
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useFocusEffect } from 'expo-router';
-import { openBab, openBook, openSahih, goTo, sahihWay } from '@/lib/ways';
+import { openBab, openBook, openSahih, goTo } from '@/lib/ways';
 import { placeOf } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import Card, { CardWithRow } from '@/ui/Card';
+import Card from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
@@ -18,36 +18,19 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { fortyCollection } from '@/lib/hadith';
-import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, type LastRead } from '@/lib/sahih';
+import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith } from '@/lib/sahih';
 import { hadithFound, type BabHit, type ReportHit } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
-import OpenButton from '@/ui/OpenButton';
-import ZoomOpen from '@/ui/ZoomOpen';
-import QuoteBar from '@/ui/QuoteBar';
+import { ContinueHadithPost } from '@/components/HomeFeed';
+import { HeadPictures } from '@/ui/headArt';
 import { FortyList } from '@/components/FortyCard';
 import { openAdhkar } from '@/lib/adhkar';
 import { List, ScrollText } from 'lucide-react-native';
 import PictureLink from '@/ui/PictureLink';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
-
-function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
-  const book = sahihIndex(read.slug);
-  const hadith = useLinkedHadith(read.slug, read.n);
-  const kitab = placeOf(book, read.n)?.kitab;
-  const name = `${book.title} ${num(read.n)}`;
-  return (
-    <ZoomOpen way={sahihWay(read.slug, read.n)}>{go => <CardWithRow palette={palette} gap={6} onPress={go} accessibilityHint={`يفتح ${name}`} lead={<OpenButton label={`افتح ${name}`} onPress={go} />}
-      source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
-      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
-      {hadith ? <QuoteBar palette={palette}>
-        <Preserved passage={openingWords(read.slug, hadith)} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} />
-      </QuoteBar> : null}
-    </CardWithRow>}</ZoomOpen>
-  );
-}
 
 function Books({ palette }: { palette: Palette }) {
   const forty = fortyCollection().books.nawawi;
@@ -114,7 +97,7 @@ export default function HadithScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting || read ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
+      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
@@ -129,7 +112,7 @@ export default function HadithScreen() {
             </>}
           </Animated.View>
         </> : waiting ? <LoadingDots label="يبحث في الصحيحين" /> : <>
-          {read && <ContinueCard read={read} palette={palette} />}
+          {read && <HeadPictures.Provider value><ContinueHadithPost slug={read.slug} n={read.n} palette={palette} /></HeadPictures.Provider>}
           <Books palette={palette} />
         </>}
       </ScrollView>

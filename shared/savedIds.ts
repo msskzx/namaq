@@ -90,7 +90,7 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
 
 export const feedSaveId = (kind: ListKind, item: string) => savedId(FEED_SAVES[kind].ref(item));
 
-export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part', 'irab-word'] as const;
+export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part', 'irab-word', 'story-report'] as const;
 export type PageKind = (typeof PAGE_KINDS)[number];
 export type SaveKind = ListKind | PageKind;
 export const SAVE_KINDS: readonly SaveKind[] = [...LIST_KINDS, ...PAGE_KINDS];
@@ -105,6 +105,7 @@ const PAGE_SAVES: Record<PageKind, Rule> = {
   itqan: whole('text', 'itqan:', INDEX),
   'tuhfa-part': whole('text', 'tuhfa:', /^\d+-\d+$/),
   'irab-word': tailed('ayah', ':', 'irab-'),
+  'story-report': tailed('story', '-', 'report-'),
 };
 const SAVE_RULES: Record<SaveKind, Rule> = { ...FEED_SAVES, ...PAGE_SAVES };
 
