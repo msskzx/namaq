@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { History } from 'lucide-react-native';
+import { EyeOff } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { juzGroups, matchesSurah, parseReference, type IndexSurah } from '@shared/quran/juzIndex';
@@ -94,7 +94,7 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
             onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
           {away && <IconButton name="فاصلتك" Icon={FasilaIcon} label={`عد إلى فاصلتك، ${ayahPlace(away.key)}`} tone="ink" onPress={() => go({ page: away.page, key: away.key, mark: false })}
             render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled />} />}
-          {!recite && memorize && <IconButton name="تابع الحفظ" Icon={History} label={`تابع الحفظ، سورة ${surahName(Number(firstAyahOfPage(memorize.page).split(':')[0]))}، ص ${num(memorize.page)}`} tone="ink" onPress={() => { memorize.go(); onClose(); }} />}
+          {!recite && memorize && <IconButton name="تابع الحفظ" Icon={EyeOff} label={`تابع الحفظ، سورة ${surahName(Number(firstAyahOfPage(memorize.page).split(':')[0]))}، ص ${num(memorize.page)}`} tone="ink" onPress={() => { memorize.go(); onClose(); }} />}
         </View>
         {reference && (
           <Pressable style={[button, { alignSelf: 'flex-start' }]} accessibilityRole="button"

@@ -67,7 +67,7 @@ function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place:
       </View>
       {away && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Button grow Icon={History} label="تابع الحفظ" onPress={onGo} />
+          <Button grow Icon={EyeOff} label="تابع الحفظ" onPress={onGo} />
           <Button grow label="انقله هنا" accessibilityLabel="انقل موضع الحفظ إلى هذه الصفحة" onPress={() => onPlace(true)} />
         </View>
       )}
