@@ -1,7 +1,10 @@
 import { inSpan, type AyatSpan } from '@shared/quran/prophets/told';
+import type { AppBattle } from '@shared/battles/battle';
+import { battleChapter } from '@shared/stories/chapterBattles';
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { allStories } from '@shared/history';
 import { once } from '@shared/once';
+import type { Dhikr } from '@shared/adhkar';
 import type { FortyEntry } from '@shared/hadith';
 import { mukhtarOfHeading } from '@shared/lexicon/mukhtar';
 import { rahmanPlaces } from '@shared/quran/scenes/rahman';
@@ -9,6 +12,7 @@ import { linkKey, sceneLinks, type SceneLink } from '@shared/scenes/links';
 import type { AppPerson } from '@shared/tarajim';
 import { hasTarjama } from '@shared/tarjamaText';
 import { traitWords } from '@shared/tarajimTraits';
+import { storyChapterOf, storyOf } from './stories';
 import { allPeople } from './tarajim';
 import { words } from './words';
 
@@ -82,6 +86,15 @@ function gather<T>(pairs: Iterable<readonly [string | number, T]>) {
 export const allScenes = once(() => sceneLinks(rahmanPlaces(words).map(place => place.key)));
 const scenesByLink = once(() => gather(allScenes().flatMap(({ id, links }) => links.map(link => [linkKey(link), id] as const))));
 export const scenesOf = (...links: SceneLink[]): string[] => [...new Set(links.flatMap(link => scenesByLink()(linkKey(link))))];
+const scenesDrawing = once(() => gather(allScenes().flatMap(({ id, links }) => links.filter(link => !('quoted' in link)).map(link => [linkKey(link), id] as const))));
+export const scenesOfStory = (story: AppStory): string[] =>
+  [...new Set([...story.reports.flatMap(report => reportHadith(report) ?? []), { story: story.slug }].flatMap(link => scenesDrawing()(linkKey(link))))];
+export const scenesOfBattle = ({ slug }: AppBattle): string[] =>
+  [...new Set([...scenesDrawing()(linkKey({ battle: slug })), ...(storyChapterOf(battleChapter(slug) ?? '')?.stories ?? []).flatMap(scenesOfStory)])];
+export const scenesOfDhikr = ({ sahih, narrations = [] }: Dhikr): string[] =>
+  scenesOf(...[...(sahih ? [sahih, ...sahih.also] : []), ...narrations].flatMap(cited => ('book' in cited ? [{ book: cited.book, n: cited.n }] : [])));
+export const storyDrawn = (links: readonly SceneLink[]): AppStory | undefined => links.flatMap(link =>
+  ('story' in link ? storyOf(link.story) ?? [] : 'book' in link && !link.quoted ? storiesOfHadith(link.book, link.n) : []))[0];
 export const scenesTelling = (places: AyatSpan[]): string[] => allScenes().filter(({ links }) => links.every(link => {
   if (!('ayah' in link)) return false;
   const [surah, ayah] = link.ayah.split(':').map(Number);

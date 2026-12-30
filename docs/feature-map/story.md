@@ -10,7 +10,9 @@ flowchart RL
   me -- "…" --> out1["مشاهدة الحديث"]
   me -- "افتح ‹›" --> out2["حديث الصحيح"]
   me -- "…" --> out3["الترجمة"]
-  me -.-> sheet0{{"VideoSheet"}}
+  me -- "افتح مشهد ‹›" --> out4["المشهد"]
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -30,6 +32,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
+- [المشهد](scene.md)
 - [قصص السيرة](stories.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [آيات في الشخص](person-ayat.md)
@@ -42,12 +45,15 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihBab` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
-| `StoryView` | (watch) | [مشاهدة الحديث](watch.md) | [components/StoryView.tsx:37](../../mobile/src/components/StoryView.tsx#L37) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:48](../../mobile/src/components/StoryView.tsx#L48) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:98](../../mobile/src/components/StoryView.tsx#L98) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:110](../../mobile/src/components/StoryView.tsx#L110) |
+| `StoryView` | (watch) | [مشاهدة الحديث](watch.md) | [components/StoryView.tsx:39](../../mobile/src/components/StoryView.tsx#L39) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:50](../../mobile/src/components/StoryView.tsx#L50) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:101](../../mobile/src/components/StoryView.tsx#L101) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:113](../../mobile/src/components/StoryView.tsx#L113) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:177](../../mobile/src/components/battles/BattleParts.tsx#L177) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
+| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
 
 ## Sheets
 
+- `MoreMenu`
 - `VideoSheet`

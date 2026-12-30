@@ -17,6 +17,9 @@ flowchart RL
   me -- "صفحة الموضع" --> out0["صفحة الموضع"]
   me -- "افتح السنة ‹› على الخريطة" --> out1["الغزوات والمعارك"]
   me -- "…" --> out2["الترجمة"]
+  me -- "افتح الحديث كاملًا: ‹›" --> out3["حديث الصحيح"]
+  me -- "افتح مشهد ‹›" --> out4["المشهد"]
+  me -.-> sheet0{{"MoreMenu"}}
 ```
 
 ## Ways in
@@ -34,10 +37,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `MapWays` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:195](../../mobile/src/components/BattleView.tsx#L195) |
-|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:196](../../mobile/src/components/BattleView.tsx#L196) |
+| `MapWays` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:197](../../mobile/src/components/BattleView.tsx#L197) |
+|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:198](../../mobile/src/components/BattleView.tsx#L198) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
+| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`

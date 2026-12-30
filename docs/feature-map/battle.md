@@ -32,6 +32,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
+- [المشهد](scene.md)
 - [خريطة أماكنه](person-map.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
@@ -42,11 +43,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:180](../../mobile/src/components/BattleView.tsx#L180) |
-| `MapWays` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:195](../../mobile/src/components/BattleView.tsx#L195) |
-|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:196](../../mobile/src/components/BattleView.tsx#L196) |
-| `BattleDoors` | (openPart) | [قسم من الغزوة](battle-part.md) | [components/BattleView.tsx:269](../../mobile/src/components/BattleView.tsx#L269) |
-|  | قصصها | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:278](../../mobile/src/components/BattleView.tsx#L278) |
+| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:182](../../mobile/src/components/BattleView.tsx#L182) |
+| `MapWays` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:197](../../mobile/src/components/BattleView.tsx#L197) |
+|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:198](../../mobile/src/components/BattleView.tsx#L198) |
+| `BattleDoors` | (openPart) | [قسم من الغزوة](battle-part.md) | [components/BattleView.tsx:273](../../mobile/src/components/BattleView.tsx#L273) |
+|  | قصصها | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:282](../../mobile/src/components/BattleView.tsx#L282) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
 
 ## Sheets

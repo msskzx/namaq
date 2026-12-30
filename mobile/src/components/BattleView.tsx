@@ -14,6 +14,8 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import BarShade from '@/ui/BarShade';
 import { useTopBarSpace } from '@/ui/TopBar';
 import PictureTitle from '@/components/stories/PictureTitle';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
+import { scenesOfBattle } from '@/lib/links';
 import { askedNow } from '@/lib/openOnce';
 import { useLinked } from '@/lib/linksOff';
 import { sentenceName } from '@/lib/tarajim';
@@ -216,6 +218,7 @@ function Rosters({ battle, palette }: { battle: AppBattle; palette: Palette }) {
 }
 
 const PART_PAGES = {
+  scenes: { door: 'مشاهدها', of: 'مشاهد', art: 'scenes', has: battle => scenesOfBattle(battle).length > 0 },
   map: { door: 'خريطتها', of: 'خريطة', art: 'atlas', has: battle => !!battle.place },
   counts: { door: 'الأعداد', of: 'أعداد', art: 'battles', has: ({ counts }) => Object.values(counts).some(Boolean) },
   people: { door: 'ممن شهدها', of: 'ممن شهد', art: 'person', has: ({ present, martyrs, sides }) => present.length > 0 || martyrs.length > 0 || !!sides?.length },
@@ -229,6 +232,7 @@ export const battlePartHead = (battle: AppBattle, part: BattlePart) => ({ art: P
 
 export function BattlePartView({ battle, part, palette }: { battle: AppBattle; part: BattlePart; palette: Palette }) {
   const aspect = useStripAspect();
+  if (part === 'scenes') return <View style={{ gap: 18 }}>{scenesOfBattle(battle).map(id => <SceneLinkCard key={id} id={id} palette={palette} headed={false} />)}</View>;
   if (part === 'counts') return <View style={{ gap: PART_GAP }}><CountField whole battle={battle} palette={palette} /><CountField whole killed battle={battle} palette={palette} /></View>;
   if (part === 'people') return <View style={{ gap: PART_GAP }}><Martyrs battle={battle} palette={palette} /><Rosters battle={battle} palette={palette} /></View>;
   return battle.place ? (
