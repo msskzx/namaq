@@ -58,7 +58,7 @@ flowchart TB
   s0 -- "متشابهات القرآن" --> s6
   s5 -- "المتشابهات ← افتح في المتشابهات" --> s6
   s0 -- "مقارنة السور" --> s7
-  s31 -- "افتح الآيات المتشابهة" --> s7
+  s31 -- "آيتان متشابهتان" --> s7
   s0 -- "قصص الأنبياء" --> s8
   s8 -- "‹اسم النبي›" --> s9
   s9 -- "اقرأ القصة" --> s10
@@ -277,7 +277,7 @@ flowchart TB
 | [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx` |
 | [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx` |
 | [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← المتشابهات ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx` |
-| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
+| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← آيتان متشابهتان | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets.tsx` |
 | [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx` |
 | [نص قصة النبي](feature-map/prophet-text.md) | `/prophet-text?slug=nuh` | shown | قصة النبي ← اقرأ القصة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophet-text.tsx` |
@@ -352,7 +352,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | Part | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `AppShell` |  | [القبلة والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:30](../mobile/src/components/AppShell.tsx#L30) |
-| `AyahMenu` | (onPress) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenu.tsx:84](../mobile/src/components/AyahMenu.tsx#L84) |
+| `AyahMenu` | (onPress) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenu.tsx:86](../mobile/src/components/AyahMenu.tsx#L86) |
 | `AyahMenuHost` | (onMushaf) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:52](../mobile/src/components/AyahMenuHost.tsx#L52) |
 | `AyahMenuHost` | (onRecite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:52](../mobile/src/components/AyahMenuHost.tsx#L52) |
 | `AyahMenuHost` | ‹›:‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:54](../mobile/src/components/AyahMenuHost.tsx#L54) |
@@ -365,7 +365,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `CompareCard` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:309](../mobile/src/components/CompareCard.tsx#L309) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:50](../mobile/src/components/MutashabihFace.tsx#L50) |
-| `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:20](../mobile/src/components/PairPost.tsx#L20) |
+| `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:22](../mobile/src/components/PairPost.tsx#L22) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:75](../mobile/src/components/PathAyat.tsx#L75) |
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:181](../mobile/src/components/TreePager.tsx#L181) |
@@ -377,8 +377,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:74](../mobile/src/ui/TopBar.tsx#L74) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:75](../mobile/src/ui/TopBar.tsx#L75) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:52](../mobile/src/components/AppShell.tsx#L52) |
-| `AyahMenu` |  | sheet `AyahSheet` | [components/AyahMenu.tsx:108](../mobile/src/components/AyahMenu.tsx#L108) |
-| `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:118](../mobile/src/components/AyahMenu.tsx#L118) |
+| `AyahMenu` |  | sheet `AyahSheet` | [components/AyahMenu.tsx:110](../mobile/src/components/AyahMenu.tsx#L110) |
+| `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:120](../mobile/src/components/AyahMenu.tsx#L120) |
 | `AyahMenuHost` |  | sheet `AyahMenu` | [components/AyahMenuHost.tsx:50](../mobile/src/components/AyahMenuHost.tsx#L50) |
 | `AyahMenuHost` |  | sheet `IndexSheet` | [components/AyahMenuHost.tsx:55](../mobile/src/components/AyahMenuHost.tsx#L55) |
 | `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:56](../mobile/src/components/AyahMenuHost.tsx#L56) |
@@ -390,7 +390,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:335](../mobile/src/components/TreePager.tsx#L335) |
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:336](../mobile/src/components/TreePager.tsx#L336) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:67](../mobile/src/ui/Card.tsx#L67) |
-| `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:19](../mobile/src/ui/ModalBar.tsx#L19) |
+| `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:20](../mobile/src/ui/ModalBar.tsx#L20) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 
 ## Rules

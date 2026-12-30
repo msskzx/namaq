@@ -60,11 +60,12 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, door = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, openSub, door = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
   door?: boolean;
   over?: boolean;
-  open?: { onPress: () => void; label: string } }) {
+  open?: { onPress: () => void; label: string };
+  openSub?: () => void }) {
   const pictures = useContext(HeadPictures);
   const onCard = useContext(InsideCard);
   const onGround = useContext(OpenCards) && !onCard;
@@ -73,10 +74,14 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const drawn = Math.min(width, ART_WIDEST);
   const banner = Math.round(drawn * (door ? DOOR.shape : ART_SHAPE));
   const name = door ? Math.min(DOOR.largest, Math.round(width * DOOR.name)) : 24;
+  const split = open && openSub ? open : undefined;
+  const press = (does: { onPress: () => void; label: string } | undefined, text: React.ReactElement) => (does
+    ? <Tap onPress={does.onPress} accessibilityRole="button" accessibilityLabel={does.label} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>{text}</Tap> : text);
+  const pressSub = (text: React.ReactElement) => press(openSub && { onPress: openSub, label: sub ?? title }, text);
   const words = (color: string, subColor: string, large = false) => (
     <>
-      <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, marginTop: large ? 0 : SUB_GAP, textAlign: 'right' }}>{sub}</Text> : null}
+      {press(split, <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>)}
+      {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, marginTop: large ? 0 : SUB_GAP, textAlign: 'right' }}>{sub}</Text>) : null}
     </>
   );
   if (pictures && over) return <OverPicture open={open}>{color => words(color, color, true)}</OverPicture>;
@@ -95,10 +100,11 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
         {picture ?? <Icon size={18} color={palette.ink} />}
       </View>
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-        {sub ? <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{sub}</Text> : null}
+        {press(split, <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{title}</Text>)}
+        {sub ? pressSub(<Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{sub}</Text>) : null}
       </View>
     </View>
   );
-  return open ? <Tap onPress={open.onPress} accessibilityRole="button" accessibilityLabel={open.label} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>{head}</Tap> : head;
+  if (split) return <Tap accessible={false} onPress={split.onPress}>{head}</Tap>;
+  return open ? press(open, head) : head;
 }

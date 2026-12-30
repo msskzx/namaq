@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSharedValue } from 'react-native-reanimated';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useBackButton } from '@/lib/hooks/useBackButton';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -20,7 +20,8 @@ import { CompareFeedback, CompareInputs } from '@/components/QuizCompare';
 import { surahNames } from '@/lib/branches';
 import { blanksOf, check, cleanSolo, clearAnswers, goTo, hasAnswers, hasTyped, isCompare, isTree, missedOf, pick, questionState, resultLines, retryMissed, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type QuestionState, type SoloRun } from '@/lib/quiz';
 import { quizAbout } from '@/lib/quizAbout';
-import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
+import QuizFace, { FacedQuestion, quizArt } from '@/components/QuizFace';
+import QuizChoice from '@/components/QuizChoice';
 import { markForgotten } from '@shared/ayahMarks';
 import { FORGOT, recited } from '@shared/quiz/choiceKinds';
 import { useKeyboardShown } from '@/lib/keyboard';
@@ -28,6 +29,8 @@ import { getRun, setRun, useRun } from '@/lib/soloStore';
 import { usePalette, type Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
 import Card from '@/ui/Card';
+import { OpenCards } from '@/ui/cardContext';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TapRow from '@/ui/TapRow';
 import { FEED_QUIZ_NAMES } from '@shared/quiz/feedQuiz';
 import { whyNotFilmed, type FilmRefusal } from '@shared/video/quizFilm';
@@ -37,36 +40,28 @@ import QuizVideo from '@/components/QuizVideo';
 const blanksCount = (n: number) => counted(n, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا']);
 
 
-function Results({ run, palette, onOpen }: { run: SoloRun; palette: Palette; onOpen: (key: string) => void }) {
+function Review({ run, at, palette, onOpen, onBack }: { run: SoloRun; at: number; palette: Palette; onOpen: (key: string) => void; onBack: () => void }) {
   const insets = useSafeAreaInsets();
-  const { points } = soloScore(run);
-  const [review, setReview] = useState<number | null>(null);
-  const states = run.questions.map((_, i) => questionState(run, i));
-  if (review !== null) {
-    const question = run.questions[review];
-    return (
+  const question = run.questions[at];
+  const point = soloScore(run).points[at];
+  const top = (parts?: string) => <><QuizFace question={question} palette={palette} />
+    {parts ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 16 }}>{`${num(point.earned)} من ${num(point.total)} ${parts}`}</Text> : null}</>;
+  return (
+    <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
-        <View style={{ paddingHorizontal: 12 }}><QuestionDots states={states} current={review} onPick={setReview} palette={palette} /></View>
-        {isCompare(question) ? <>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 16 }}>
-            {`${num(points[review].earned)} من ${num(points[review].total)} فراغات`}
-          </Text>
-          <CompareFeedback key={question.key} question={question} typed={run.typed[review]} palette={palette} hints={run.hints?.[review]} />
-        </> : isTree(question) ? <>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 16 }}>
-            {`${num(points[review].earned)} من ${num(points[review].total)} أطراف`}
-          </Text>
-          <QuizFeedback key={question.key} question={question} typed={run.checked[review] ? run.typed[review] : emptyBranchAnswers(question)} palette={palette} names={surahNames} hints={run.hints?.[review]} />
-        </> : <View style={{ flex: 1 }}>
-          <QuizChoice key={question.key} question={question} picked={run.typed[review][0] ?? ''} shown palette={palette} onOpen={onOpen}
-            header={<QuizPrompt question={question} palette={palette} />} />
-        </View>}
-        <View style={{ padding: 12, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderColor: palette.rule }}>
-          <Button label="العودة للنتيجة" onPress={() => setReview(null)} />
-        </View>
+        {isCompare(question) ? <CompareFeedback question={question} typed={run.typed[at]} palette={palette} hints={run.hints?.[at]} header={top('فراغات')} />
+          : isTree(question) ? <QuizFeedback question={question} typed={run.checked[at] ? run.typed[at] : emptyBranchAnswers(question)} palette={palette} names={surahNames} hints={run.hints?.[at]} header={top('أطراف')} />
+          : <QuizChoice question={question} picked={run.typed[at][0] ?? ''} shown palette={palette} onOpen={onOpen} header={top()} />}
       </View>
-    );
-  }
+      <View style={{ padding: 12, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderColor: palette.rule }}>
+        <Button label="العودة للنتيجة" onPress={onBack} />
+      </View>
+    </View>
+  );
+}
+
+function Results({ run, palette, onReview }: { run: SoloRun; palette: Palette; onReview: (at: number) => void }) {
+  const insets = useSafeAreaInsets();
   const lines = resultLines(run);
   const missed = missedOf(run);
   return (
@@ -75,12 +70,12 @@ function Results({ run, palette, onOpen }: { run: SoloRun; palette: Palette; onO
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, fontWeight: '700', textAlign: 'right' }}>{lines.questions}</Text>
         {lines.parts.map(line => <Text key={line} style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{line}</Text>)}
       </View>
-      <ResultCard title="ما أخطأت فيه" run={run} rows={missed} palette={palette} onOpen={setReview} />
+      <ResultCard title="ما أخطأت فيه" run={run} rows={missed} palette={palette} onOpen={onReview} />
       <Row>
         {missed.length > 0 && <Button big variant="primary" Icon={RotateCcw} label="أعد ما أخطأت فيه" onPress={() => setRun(retryMissed(run))} />}
         <Button big variant={missed.length ? 'outline' : 'primary'} Icon={missed.length ? undefined : RotateCcw} label="اختبار جديد" onPress={() => setRun(startSolo(cleanSolo(run.settings)))} />
       </Row>
-      <ResultCard title="ما أصبت فيه" run={run} rows={run.questions.flatMap((_, i) => (missed.includes(i) ? [] : [i]))} palette={palette} onOpen={setReview} />
+      <ResultCard title="ما أصبت فيه" run={run} rows={run.questions.flatMap((_, i) => (missed.includes(i) ? [] : [i]))} palette={palette} onOpen={onReview} />
     </ScrollView>
   );
 }
@@ -124,7 +119,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   const question = run.questions[at];
   const checked = run.checked[at];
   const act = (step: (here: SoloRun) => SoloRun) => { const latest = getRun(); if (latest && !latest.submitted) setRun(step(goTo(latest, at))); };
-  const top = <QuizPrompt question={question} palette={palette} />;
+  const top = <QuizFace question={question} palette={palette} />;
   const checkHere = () => act(here => { const next = check(here); answerFeedback(questionState(next, at) === 'correct'); return next; });
   const clear = <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run, at)} onPress={() => act(clearAnswers)} />;
   if (isCompare(question)) {
@@ -147,11 +142,33 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
       hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={checkHere} row={clear} />;
 }
 
-export default function QuizPlay() {
+function RunDots({ run, current, onPick, position }: { run: SoloRun; current: number; onPick: (at: number) => void; position?: SharedValue<number> }) {
   const palette = usePalette();
+  const [at, count] = [num(current + 1), num(run.questions.length)];
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Text accessibilityLabel={`السؤال ${at} من ${count}`} style={{ color: palette.muted, fontSize: 15 }}>{`${at} من ${count}`}</Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={onPick} palette={palette} position={position} />
+      </View>
+    </View>
+  );
+}
+
+const pageOf = (run: SoloRun, at: number) => {
+  const question = run.questions[at];
+  return `${question.key}:${run.submitted}:${(isTree(question) || isCompare(question)) && run.checked[at]}`;
+};
+
+export default function QuizPlay() {
+  const plain = usePalette();
   const insets = useSafeAreaInsets();
   const run = useRun();
   const typing = useKeyboardShown();
+  const [review, setReview] = useState<number | null>(null);
+  const at = run?.submitted ? review : run?.current ?? null;
+  const facing = at === null ? undefined : run?.questions[at];
+  const { palette, pages, atHead } = usePicturePage(facing && quizArt(facing), run && facing && at !== null ? pageOf(run, at) : '', true);
   const end = () => { setRun(null); router.back(); };
   const leaving = useLeave(end, run && hasAnswers(run) ? 'تذهب إجاباتك في هذا الاختبار.' : null);
   const blanks = run && !run.submitted ? blanksOf(run) : [];
@@ -183,22 +200,22 @@ export default function QuizPlay() {
     else setFilming(true);
   };
   const update = (next: SoloRun) => setRun(next);
-  const dots = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text accessibilityLabel={`السؤال ${num(current + 1)} من ${num(run.questions.length)}`} style={{ color: palette.muted, fontSize: 15 }}>{`${num(current + 1)} من ${num(run.questions.length)}`}</Text>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={i => update(goTo(run, i))} palette={palette} position={position} />
-      </View>
-    </View>
-  );
   return (
     <LinksOff.Provider value>
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ModalBar title={run.submitted ? 'اختبار فردي' : undefined} middle={run.submitted ? undefined : dots} end="إنهاء" onEnd={leaving.ask} />
-      {run.submitted ? <Results run={run} palette={palette} onOpen={mushaf.show} /> : (
+    <View style={{ flex: 1 }}>
+    <PicturePage palette={palette} atHead={!!facing && atHead}>
+    <OpenCards.Provider value={!!facing}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ModalBar over={!!facing} title={facing ? undefined : 'اختبار فردي'} end="إنهاء" onEnd={leaving.ask}
+        middle={at === null ? undefined : <RunDots run={run} current={at} onPick={run.submitted ? setReview : i => update(goTo(run, i))} position={run.submitted ? undefined : position} />} />
+      {run.submitted ? (review === null ? <Results run={run} palette={palette} onReview={setReview} /> : (
+        <FacedQuestion key={pageOf(run, review)} id={pageOf(run, review)} pages={pages} plain={plain} question={run.questions[review]}>
+          {tone => <Review run={run} at={review} palette={tone} onOpen={mushaf.show} onBack={() => setReview(null)} />}
+        </FacedQuestion>
+      )) : (
         <>
           <Pager data={run.questions.map((_, i) => i)} index={current} onIndex={i => { const latest = getRun(); if (latest && !latest.submitted) setRun(goTo(latest, i)); }} keyOf={String}
-            renderPage={i => <QuestionPage run={run} at={i} palette={palette} onOpen={mushaf.show} />} progress={position} />
+            renderPage={i => <FacedQuestion key={pageOf(run, i)} id={pageOf(run, i)} pages={pages} plain={plain} question={run.questions[i]}>{tone => <QuestionPage run={run} at={i} palette={tone} onOpen={mushaf.show} />}</FacedQuestion>} progress={position} />
           {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
             {refused?.key === asked.key && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>{REFUSED[refused.why]}</Text>}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -211,11 +228,14 @@ export default function QuizPlay() {
           </View>}
         </>
       )}
-      <PageSheet sheet={mushaf} palette={palette} />
-      {filming && !run.submitted && !isTree(asked) && !isCompare(asked) && <QuizVideo question={asked} open onClose={() => setFilming(false)} palette={palette} />}
+    </KeyboardAvoidingView>
+    </OpenCards.Provider>
+    </PicturePage>
+      <PageSheet sheet={mushaf} palette={plain} />
+      {filming && !run.submitted && !isTree(asked) && !isCompare(asked) && <QuizVideo question={asked} open onClose={() => setFilming(false)} palette={plain} />}
       {leaving.prompt}
       {sending.prompt}
-    </KeyboardAvoidingView>
+    </View>
     </LinksOff.Provider>
   );
 }

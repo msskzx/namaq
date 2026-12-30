@@ -85,10 +85,10 @@ export const activeInterests = (list: readonly string[], kinds: (interest: Inter
 };
 
 export const CARD_NAMES: Record<FeedCardKind, string> = {
-  opening: 'من فواتح السور', pair: 'آيتان متشابهتان', tree: 'من متشابهات القرآن', 'note-tafsir': 'من التفسير', oath: 'من الأقسام', mashahid: 'من المشاهد',
+  opening: 'من فواتح السور', pair: 'آيتان متشابهتان', tree: 'من متشابهات القرآن', 'note-tafsir': 'من تفسير السعدي', oath: 'من الأقسام', mashahid: 'من المشاهد',
   'surah-topics': 'مسار السورة', gharib: 'من غريب القرآن', 'surah-aim': 'مقصود السورة', 'surah-link': 'بين سورتين', 'note-qiraat': 'من القراءات', tuhfa: 'من تحفة الأطفال',
   lexicon: 'من المعجم', 'note-irab': 'من الإعراب', 'note-balagha': 'من البلاغة', term: 'من مصطلحات البلاغة', scene: 'من أمثلة البلاغة',
-  adhkar: 'من الأذكار', hadith: 'من الحديث', rajab: 'من شرح ابن رجب', recorded: 'من أخرجه', isnad: 'من الإسناد', bukhari: 'من صحيح البخاري', muslim: 'من صحيح مسلم',
+  adhkar: 'من الأذكار', hadith: 'من الحديث', rajab: 'من شرح ابن رجب', recorded: 'تخريج الحديث', isnad: 'من الإسناد', bukhari: 'من صحيح البخاري', muslim: 'من صحيح مسلم',
   'hadith-scene': 'حديث مرسوم', 'hadith-term': 'من مصطلح الحديث',
   sira: 'من قصص السيرة', moment: 'من الغزوات', battle: 'غزوة على الخريطة', 'battle-year': 'من الغزوات والمعارك', 'battle-armies': 'الجيشان',
   tarajim: 'من التراجم', tie: 'صلة', life: 'من حياته', nasab: 'نسبه', ties: 'صلاته', group: 'صلة بينهم', lives: 'حياتهما', meet: 'ملتقى النسب',

@@ -11,7 +11,7 @@ import { useTopBarSpace } from '@/ui/TopBar';
 
 const DRAWING = 0.25;
 const WIDEST = 720;
-const WORDS_SHARE = 0.47;
+export const WORDS_SHARE = 0.47;
 const WORDS_FOOT = JOIN + 12;
 const SEAL = 78;
 const SEALED_SHARE = 0.6;

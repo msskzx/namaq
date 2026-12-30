@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import { FadeEdge } from '@/ui/FadeCut';
 import OrderResult, { GAP, NUMBER, ROW, useOrderClock } from '@/ui/OrderResult';
+import { QuestionMoved } from '@/ui/QuestionScroll';
 import { useHoldPager } from '@/ui/Pager';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { num } from '@shared/quran/arabicNumber';
@@ -99,6 +100,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   });
   const [held, setHeld] = useState<string | null>(null);
   const holdPager = useHoldPager();
+  const onScroll = useContext(QuestionMoved);
   const root = useAnimatedRef<Animated.View>();
   const scroller = useAnimatedRef<Animated.ScrollView>();
   const rowsRef = useAnimatedRef<Animated.View>();
@@ -226,7 +228,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
       </>
     );
     return pinned
-      ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 10 }}>{body}</ScrollView>
+      ? <ScrollView style={{ flex: 1 }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 10 }}>{body}</ScrollView>
       : <View style={{ paddingHorizontal: 16, gap: 10 }}>{body}</View>;
   }
 

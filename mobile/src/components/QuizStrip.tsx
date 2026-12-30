@@ -29,5 +29,3 @@ export default function QuizStrip({ hint, onCheck, empty = false, check }: { hin
     </CardStrip>
   );
 }
-
-export const QUESTION_PAGE = { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 };

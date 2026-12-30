@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -12,7 +12,8 @@ import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import QuizAyah, { QuizAyat } from './quran/text/QuizAyah';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
-import QuizStrip, { QUESTION_PAGE } from './QuizStrip';
+import QuizStrip from './QuizStrip';
+import QuestionScroll, { QuestionMoved } from '@/ui/QuestionScroll';
 import IconButton from '@/ui/IconButton';
 import { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
@@ -83,9 +84,9 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+      <QuestionScroll>
         <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}{lines}{strip}</CardWithRow>
-      </ScrollView>
+      </QuestionScroll>
     </View>
   );
   if (!scroll) return <View>{write.field}{header}{lines}{strip}</View>;
@@ -108,6 +109,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, scrol
   scroll?: boolean;
 }) {
   const hosted = useCardRow();
+  const onScroll = useContext(QuestionMoved);
   const linked = useLinked();
   const ask = question.compare;
   const rows = useMemo(() => compareCorrections(ask, typed), [ask, typed]);
@@ -116,7 +118,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, scrol
   const open = () => openCompare({ lead: asked[0], other: shown[0], ayat: [asked[1], shown[1]] });
   const Page = scroll ? ScrollView : View;
   return (
-    <Page style={scroll ? { flex: 1 } : undefined}>
+    <Page {...(scroll ? { onScroll, scrollEventThrottle: 16 } : null)} style={scroll ? { flex: 1 } : undefined}>
         {header}
         <QuizAyat>
           {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,

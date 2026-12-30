@@ -114,6 +114,12 @@ Each door has a picture card (owner, 2026-12-24). The four sciences use `mushaf`
 | party | one question on a table, with a card at each of its four corners |
 | missed | a sand glass and a question card: its time has come again |
 
+## A quiz question
+
+A question has no card around it: its page takes the colour of its subject, and the subject's picture is behind the bar (owner, 2026-12-30, «In the quizzes, I don't think it makes sense»). Cards stay where they separate items, as in search results. The picture is the one the question has on the home feed.
+
+A question that fits two lines beside the drawing is written in the picture. For a longer one, the picture has the name of the kind and the question is under it. The picture scrolls away with the question. `mobile/src/components/QuizFace.tsx` draws this for the solo quiz, the group quiz and the review of the answers.
+
 ## The home feed
 
 Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.
