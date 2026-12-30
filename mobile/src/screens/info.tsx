@@ -41,7 +41,7 @@ function About({ palette }: { palette: Palette }) {
           {entry.forms.filter(form => form !== entry.definition).map(form => <Text key={form} style={paragraph(palette, true)}>{form}</Text>)}
         </Card>
       ))}
-      <Text style={[paragraph(palette, true), { textAlign: 'center' }]}>{NAMAQ_FORMS.join(' · ')}</Text>
+      <Text style={[paragraph(palette, true), { textAlign: 'center' }]}>{NAMAQ_FORMS.join('، ')}</Text>
     </>
   );
 }

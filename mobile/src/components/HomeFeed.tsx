@@ -4,7 +4,7 @@ import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, RotateCcw, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, Circle, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, RotateCcw, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
@@ -254,7 +254,7 @@ function Post({ head, place, way, open, opens, press, actions, last, share, pict
   after?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
   const over = isValidElement<{ over?: boolean }>(head) && !!head.props.over;
-  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join(' · ') : '';
+  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join('، ') : '';
   const [expanded, setExpanded] = useState(false);
   const menu = useNotMine();
   const pictures = useContext(HeadPictures);
@@ -328,12 +328,12 @@ const KAHF_START = '18:1';
 
 function MemorizeCell({ page, palette }: { page: number; palette: Palette }) {
   const { surah } = pageStart(pageData(page), surahBefore(page));
-  const line = `${shortNames[surah] ?? ''} · ص ${num(page)}`;
+  const line = `${shortNames[surah] ?? ''}، ص ${num(page)}`;
   return <Cell title="تابع الحفظ" line={line} label={`تابع الحفظ، سورة ${line}`} onPress={() => openIntent({ tab: 'read', page, memorize: true })} palette={palette} />;
 }
 
 function KahfCell({ palette }: { palette: Palette }) {
-  return <Cell title="الكهف" line={`اليوم · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={() => openIntent({ tab: 'read', at: KAHF_START })} palette={palette} />;
+  return <Cell title="الكهف" line={`اليوم، ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={() => openIntent({ tab: 'read', at: KAHF_START })} palette={palette} />;
 }
 
 function JuzCell({ juz, day, palette }: { juz: number[]; day: number; palette: Palette }) {
@@ -341,8 +341,10 @@ function JuzCell({ juz, day, palette }: { juz: number[]; day: number; palette: P
   const start = JUZ_INDEX[juz[0] - 1];
   const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
   const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
-  return <Cell title={`جزء ${juz.map(num).join('–')}`} line={`اليوم · ص ${num(page)}`} label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={() => openJuz(juz[0])} palette={palette}
-    action={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />} />;
+  return <Cell title={`جزء ${juz.map(num).join('–')}`} line={`اليوم، ص ${num(page)}`} label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={() => openJuz(juz[0])} palette={palette}
+    action={read
+      ? <IconButton Icon={Check} render={({ color }) => <Check size={16} color={color} strokeWidth={2.5} />} name="تمّ" label="تمّ، اضغط للتراجع عن قراءته" tone="green" onPress={toggle} />
+      : <Action Icon={Circle} name="قرأته" label="قرأته" onPress={toggle} palette={palette} />} />;
 }
 
 export function ReadingCard({ palette: base }: { palette: Palette }) {
@@ -375,12 +377,12 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
   const title = fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة';
-  const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join(' · '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
+  const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join('، '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
       under={cells}
-      picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])} · ص ${num(page)}`} palette={palette} />,
+      picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])}، ص ${num(page)}`} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
       <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} opening={continueLines(height)} /></View>
     </Post>
@@ -455,7 +457,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, writing, o
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} art={art} title={title} sub={[sub, underSurah && `الآية ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} place={underSurah ? undefined : placesOf([ayah])} whole
+    <Post palette={palette} head={<PostHead Icon={Icon} art={art} title={title} sub={[sub, underSurah && `الآية ${num(number)}`].filter(Boolean).join('، ')} open={head} palette={palette} />} place={underSurah ? undefined : placesOf([ayah])} whole
       open={open} actions={actions} source={underSurah ? undefined : mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
@@ -938,7 +940,7 @@ function ArmiesPost({ id, palette: base }: { id: string; palette: Palette }) {
   const battles = armiesBattles(BATTLES, tab);
   if (battles.length < 2) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} art="battles" title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} art="battles" title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join('، ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
       open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/atlas')} palette={palette} />}
       source={sourcesOf(armiesSources(BATTLES, tab))}>
       <View style={{ padding: 14, gap: 10 }}>
@@ -948,7 +950,7 @@ function ArmiesPost({ id, palette: base }: { id: string; palette: Palette }) {
           return (
             <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
               onPress={() => openBattle(battle.slug)}>
-              <CountRow label={[battle.name, battle.year && yearTitle(battle.year.value)].filter(Boolean).join(' · ')} ours={ours?.value} theirs={theirs?.value} palette={palette} />
+              <CountRow label={[battle.name, battle.year && yearTitle(battle.year.value)].filter(Boolean).join('، ')} ours={ours?.value} theirs={theirs?.value} palette={palette} />
               {ours?.others?.length || theirs?.others?.length ? <CopyWords>{`${battle.name}:`}</CopyWords> : null}
               <Readings values={[ours, theirs]} palette={palette} />
             </TapRow>
@@ -988,7 +990,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
 const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `سنة ${num(page)} للهجرة`);
-export const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join(' · ');
+export const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join('، ');
 
 function OpeningCardPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'openings');
@@ -1069,7 +1071,7 @@ function SurahTopicsPost({ id, palette: base }: { id: string; palette: Palette }
   if (!topics) return null;
   const name = surahName(surah);
   return (
-    <Post palette={palette} head={<PostHead Icon={TableOfContents} art="order" title="مسار السورة" sub={`${name} · ${sectionsWord(topics.sections.length)}`} open={opensNamed(() => readAyah(`${surah}:1`), 'مسار السورة', name)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={TableOfContents} art="order" title="مسار السورة" sub={`${name}، ${sectionsWord(topics.sections.length)}`} open={opensNamed(() => readAyah(`${surah}:1`), 'مسار السورة', name)} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${name} في المصحف`} onPress={() => readAyah(`${surah}:1`)} palette={palette} />}
       source={surahTopicsSource(topics)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
@@ -1163,13 +1165,13 @@ function PrayerPost({ prayer, times, palette: base }: { prayer: Exclude<PrayerKe
   const left = Math.ceil((times[prayer].getTime() - now.getTime()) / 60_000);
   const title = left > 0 ? `${PRAYER_NAMES[prayer]} ${inMinutes(left)}` : `حان وقت ${PRAYER_NAMES[prayer]}`;
   return (
-    <Post palette={palette} head={<PostHead Icon={Clock} art="prayer" title={title} sub={[date, place?.name].filter(Boolean).join(' · ')} open={{ onPress: () => openUtility('tools'), label: 'افتح مواقيت الصلاة' }} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={Clock} art="prayer" title={title} sub={[date, place?.name].filter(Boolean).join('، ')} open={{ onPress: () => openUtility('tools'), label: 'افتح مواقيت الصلاة' }} palette={palette} />}
       share={false}
       actions={<>
         <Action Icon={Clock} name="المواقيت" label="مواقيت الصلاة" onPress={() => openUtility('tools')} palette={palette} />
         <Action Icon={Compass} name="القبلة" label="القبلة" onPress={() => openUtility('tools', 'qibla')} palette={palette} />
       </>}
-      source={[{ line: `طريقة الحساب · ${method}`, quotes: [{ text: `حُسبت المواقيت بطريقة ${method}${settings.hanafi ? '، والعصر على مذهب الحنفية' : ''}، وتُغيَّر من مواقيت الصلاة.` }] }]}>
+      source={[{ line: `طريقة الحساب: ${method}`, quotes: [{ text: `حُسبت المواقيت بطريقة ${method}${settings.hanafi ? '، والعصر على مذهب الحنفية' : ''}، وتُغيَّر من مواقيت الصلاة.` }] }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
         {FIVE.map(key => {
           return (
@@ -1646,7 +1648,7 @@ function DhikrPost({ id, palette: base }: { id: string; palette: Palette }) {
   const key = saidKey(occasion, item.id);
   const count = saidCount(counts, key);
   const lit = !count || saidDone(counts, key) ? undefined : stepAt(item, count)?.step.quote;
-  const often = item.repeat ? ` · ${counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])}` : '';
+  const often = item.repeat ? `، ${counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])}` : '';
   const open = () => openDhikr(occasion, item.id);
   const head = <PostHead Icon={FEATURE_ICON.adhkar} art="adhkar" title="من الأذكار" sub={`${adhkarTimes(item)}${often}`} open={{ onPress: () => openUtility('adhkar'), label: 'افتح الأذكار' }} palette={palette} />;
   return (

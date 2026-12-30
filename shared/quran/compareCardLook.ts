@@ -68,7 +68,7 @@ export function runsLabel(numbers: number[]) {
     else list.push([n, n]);
     return list;
   }, []);
-  return runs.map(([from, to]) => `${num(from)}${to > from ? `–${num(to)}` : ''}`).join(' · ');
+  return runs.map(([from, to]) => `${num(from)}${to > from ? `–${num(to)}` : ''}`).join('، ');
 }
 
 export type CardPiece =
@@ -135,7 +135,7 @@ export function sideView(card: PairCard, i: 0 | 1, selected = 0, folded: number[
 }
 
 export const sideTitle = ({ surah, numbers, listed }: SideName, surahName: (surah: number) => string) =>
-  `${surahName(surah)} ${listed ? numbers.map(n => num(n)).join(' · ') : runsLabel(numbers)}`.trim();
+  `${surahName(surah)} ${listed ? numbers.map(n => num(n)).join('، ') : runsLabel(numbers)}`.trim();
 
 const textOf = (ayat: CardAyah[]) => ayat.map(ayah => ayah.words.join(' ')).join(' | ');
 

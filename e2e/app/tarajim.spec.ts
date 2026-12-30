@@ -470,7 +470,7 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await open(page, '/library');
-  await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
+  await expect(page.getByText(/^ترجمة، محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
 });
 

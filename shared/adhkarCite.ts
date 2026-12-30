@@ -21,7 +21,7 @@ const recorded = (item: Dhikr): readonly SahihCitation[] => (item.sahih ? [item.
 
 const citedBooks = (item: Dhikr) => (item.sahih ? [sahihCite(item.sahih)] : [adhkarCite(item.citation), ...item.collections]);
 
-export const adhkarTitle = (item: Dhikr) => (item.sahih ? citedBooks(item).join(' · ') : `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`);
+export const adhkarTitle = (item: Dhikr) => citedBooks(item).join('، ');
 
 const gradeQuotes = (item: Dhikr) => item.grades.map(grade => ({
   text: grade.quote,
@@ -68,7 +68,7 @@ export const ADHKAR_NAMES: Record<AdhkarOccasion, string> = { morning: 'الصب
 export function adhkarSource(item: Dhikr): SourceEntry {
   const books = [...new Set([...(item.sahih ? [] : [item.citation.source]), ...item.grades.map(grade => grade.citation.source)])];
   return {
-    line: adhkarTitle(item), fit: citedBooks(item), quotes: adhkarQuotes(item),
+    line: adhkarTitle(item), book: citedBooks(item)[0], fit: citedBooks(item), quotes: adhkarQuotes(item),
     ...(item.sahih && { links: item.sahih.also.map(place => ({ label: sahihCite(place), url: sahihUrl(place) })) }),
     places: item.grades.map(grade => `${grade.quote.startsWith('قال ') ? '' : `${grade.scholar}: `}«${grade.quote}»${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`),
     editions: [
@@ -100,7 +100,7 @@ export function narrationsSource(narrations: readonly DhikrNarration[]): SourceE
   if (!cited.length) return undefined;
   const places = [...new Map(cited.map(citation => [adhkarCite(citation), citation])).entries()];
   return {
-    line: places.map(([label]) => label).join(' · '), fit: places.map(([label]) => label), quotes: [],
+    line: places.map(([label]) => label).join('، '), fit: places.map(([label]) => label), quotes: [],
     links: places.map(([label, { url }]) => ({ label, url })),
     editions: [...new Set(cited.map(citation => citation.source))].flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
   };

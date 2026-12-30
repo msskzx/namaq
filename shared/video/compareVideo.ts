@@ -305,13 +305,13 @@ function drawAyat(row, x0, y, step, size) {
 }
 
 function subline() {
-  return [INPUT.subtitle, INPUT.part].filter(Boolean).join(' · ');
+  return [INPUT.subtitle, INPUT.part].filter(Boolean).join('، ');
 }
 // The pair's name; under it the story, the part and which card of how many.
 function heading(card) {
   var size = ui(M.title.size), h = size + 2 * M.title.padY * K;
   uiText(INPUT.title, WIDTH / 2, TOP + h / 2, size, look.ink);
-  var under = [subline(), many && INPUT.counters ? INPUT.counters[card] : ''].filter(Boolean).join(' · ');
+  var under = [subline(), many && INPUT.counters ? INPUT.counters[card] : ''].filter(Boolean).join('، ');
   if (under) uiText(under, WIDTH / 2, TOP + h + 40, ui(13), look.muted);
 }
 

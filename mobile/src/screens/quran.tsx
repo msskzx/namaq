@@ -32,9 +32,9 @@ export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
   { title: 'القراءة والحفظ', tiles: [
     tile('/qiraat', 'القراءات', FEATURE_ICON.qiraat, 'qiraat'),
     tile('/ayat', 'الآيات', FEATURE_ICON.ayat, 'ayat'),
-    tile('/library', 'ما نسيته', LightbulbOff, 'forgotten', { tab: 'forgotten' }),
     tile('/branches', 'متشابهات القرآن', FEATURE_ICON.trees, 'trees'),
     tile('/compare', 'مقارنة السور', FEATURE_ICON.compare, 'compare'),
+    tile('/library', 'ما نسيته', LightbulbOff, 'forgotten', { tab: 'forgotten' }),
     tile('/tuhfa', 'تحفة الأطفال', FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
   { title: 'نظم السور', tiles: [

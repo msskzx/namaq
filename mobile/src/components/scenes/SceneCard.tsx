@@ -50,7 +50,7 @@ export default function SceneCard({ id, palette, width }: { id: string; palette:
   return (
     <View style={{ gap: 6 }}>
       <ScenePicture id={id} palette={palette} width={width} onPress={() => openScene(id)} />
-      <View style={{ flexDirection: 'row', gap: 8 }}><SaveButton saves={{ kind: 'mashahid', item: id, text: `من المشاهد · ${title}` }} />{share?.(palette)}</View>
+      <View style={{ flexDirection: 'row', gap: 8 }}><SaveButton saves={{ kind: 'mashahid', item: id, text: `من المشاهد، ${title}` }} />{share?.(palette)}</View>
       <SourceLine sources={sources} palette={palette} />
     </View>
   );

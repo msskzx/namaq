@@ -78,7 +78,7 @@ export function draw({ place: placed, height, upright, scale, fanned }: ReturnTy
     return { pair: pairOf(step), step, word, doubt: step.link.disputed ? '' : doubt, who, of, p, q, from: a, to: tip };
   }).reduce<{ pair: string; step: Step; word: string; doubt: string; who: string; of: string; p: Place; q: Place; from: Spot; to: Spot }[]>((kept, line) => {
     const same = kept.find(other => other.pair === line.pair);
-    if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(tiesGraph(), turned(tiesGraph(), line.step)).word}`;
+    if (same) same.word = `${same.word}، ${line.who === same.who ? line.word : tieName(tiesGraph(), turned(tiesGraph(), line.step)).word}`;
     else kept.push(line);
     return kept;
   }, []);

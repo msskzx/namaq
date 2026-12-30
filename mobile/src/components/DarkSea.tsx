@@ -60,7 +60,7 @@ export const darkSeaSourceList = () => sourcesOf(darkSeaSources());
 const clamp = (v: number) => { 'worklet'; return Math.max(0, Math.min(1, v)); };
 const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night * NIGHT_STEP : LOOKS[i]; };
 
-const attribution = (saying: SceneSaying) => `${saying.by} · ${saying.source.book} ${saying.source.at}`;
+const attribution = (saying: SceneSaying) => `${saying.by}، ${saying.source.book} ${saying.source.at}`;
 const recitingHere = (listening: ReturnType<typeof useListening>) =>
   listening?.key === DARK_SEA_KEY && listening.range.from === DARK_SEA_KEY && listening.range.to === DARK_SEA_KEY;
 

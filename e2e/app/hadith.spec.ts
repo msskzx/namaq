@@ -368,7 +368,7 @@ test('a hadith saved on its unit page comes up in «مدونتي» under «أح�
   await open(page, '/hadith-unit?unit=muslim-jibril');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await open(page, '/library');
-  await expect(page.getByText(/^حديث · محفوظ /)).toBeVisible();
+  await expect(page.getByText(/^حديث، محفوظ /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح الحديث في صحيح مسلم' })).toBeVisible();
 });
 

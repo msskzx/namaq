@@ -100,7 +100,7 @@ function Line({ items, palette, last }: { items: LifeItem[]; palette: Palette; l
       </View>
       <Text style={{ flex: 1, paddingStart: 8, paddingVertical: 4, fontSize: 16, lineHeight: 26, textAlign: 'right', color: palette.ink }}>
         {items.map((item, i) => (
-          <Text key={item.key} style={{ color: item.kind === 'own' ? palette.muted : palette.ink }}>{i > 0 ? ' · ' : ''}{lifeLabel(item)}</Text>
+          <Text key={item.key} style={{ color: item.kind === 'own' ? palette.muted : palette.ink }}>{i > 0 ? '، ' : ''}{lifeLabel(item)}</Text>
         ))}
       </Text>
     </View>

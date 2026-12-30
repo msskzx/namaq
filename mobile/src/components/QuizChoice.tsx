@@ -267,7 +267,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
             return (
               <Shaken key={choice.value} wrong={wrong}><Pressable disabled={answered || !onPick}
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={choiceSaid(answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
-                : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : missed ? `${choice.labelArabic} · لم تخترها` : choice.labelArabic, { right: isRight, wrong })}
+                : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : missed ? `${choice.labelArabic}، لم تخترها` : choice.labelArabic, { right: isRight, wrong })}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: filled ? palette.green : right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
                   ...(chipped ? { ...CARD, borderRadius: CHOICE_RADIUS, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, borderRadius: CHOICE_RADIUS, paddingVertical: 12, paddingHorizontal: 16, width: beside ? half : undefined }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent', overflow: filled ? 'hidden' : 'visible' })}>
@@ -276,8 +276,8 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
                     : question.choiceWords?.[choice.value]
-                      ? <Text style={{ color, fontSize: 19, textAlign: 'right' }}><PromptWords words={question.choiceWords[choice.value]} quran={color} style={{ color, fontSize: 19, fontWeight: right ? '700' : '400' }} />{missed ? ' · لم تخترها' : ''}</Text>
-                      : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
+                      ? <Text style={{ color, fontSize: 19, textAlign: 'right' }}><PromptWords words={question.choiceWords[choice.value]} quran={color} style={{ color, fontSize: 19, fontWeight: right ? '700' : '400' }} />{missed ? '، لم تخترها' : ''}</Text>
+                      : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? '، لم تخترها' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: aside, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: aside, fontSize: 14, textAlign: 'right' }}>

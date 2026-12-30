@@ -28,7 +28,7 @@ export default function HadithBooks({ boxes, here, onOpen, palette }: {
           const line = (
             <>
               <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{bookPlace(box)}</Text>
-              {notes(box).length ? <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13.5, textAlign: 'left' }}>{notes(box).join(' · ')}</Text> : null}
+              {notes(box).length ? <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13.5, textAlign: 'left' }}>{notes(box).join('، ')}</Text> : null}
             </>
           );
           const style = { alignItems: 'center' as const, gap: 10, paddingVertical: 8, ...(i === 0 ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) };
