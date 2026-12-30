@@ -16,7 +16,7 @@ test.describe('the mushaf card', () => {
   test('says where the reader stopped, opens the mushaf there, and the index is in the mushaf', async ({ page }) => {
     await open(page, '/quran');
     const card = page.getByRole('link', { name: 'المصحف', exact: true });
-    for (const text of [S(3), 'الآية ٧ · الجزء ٣ · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
+    for (const text of [S(3), 'الآية ٧، الجزء ٣، ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
     await card.click();
     await expect.poll(() => readerPage(page)).toBe(50);
     await page.mouse.click(page.viewportSize()!.width / 2, page.viewportSize()!.height / 2);
@@ -75,7 +75,7 @@ test('«مشاهد» lists the sea scene with its name and its book alone; it op
   // The scene walks every stop of the ayah, as the «الرحمن» test below walks its scene, so it gets the same budget.
   test.setTimeout(90_000);
   await open(page, '/scenes');
-  await expect(page.getByText(/^جامع البيان · الطبري/).first()).toBeVisible();
+  await expect(page.getByText(/^جامع البيان للطبري/).first()).toBeVisible();
   await expect(page.getByText('«وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ»')).toHaveCount(0);
   await page.getByRole('link', { name: `افتح مشهد ${darkSeaTitle(S(Number(DARK_SEA_KEY.split(':')[0])))}` }).click();
   await expect(page).toHaveURL(/\/scene/);
@@ -93,11 +93,11 @@ test('«مشاهد» lists the sea scene with its name and its book alone; it op
   }, text);
   await page.getByRole('button', { name: /^استمع إلى/ }).click({ trial: true });
   const stops: [string, string, string][] = [
-    ['بحر لجي', 'بعيد قعره، طويل مداه', 'السعدي · تيسير الكريم الرحمن ص ٥٦٩'],
-    ['موج', 'يَغْشَى البحرَ موجٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
-    ['موج فوقه', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه', 'الطبري · جامع البيان ١٧/٣٢٩'],
-    ['سحاب', 'مِن فوقِ الموجِ الثاني الذي يَغْشَى الموجَ الأَوَّلَ، سَحابٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
-    ['لم يكد يراها', 'لم يقرب أن يراها، فضلا عن أن يراها', 'الزمخشري · الكشاف ٣/٢٤٤'],
+    ['بحر لجي', 'بعيد قعره، طويل مداه', 'السعدي، تيسير الكريم الرحمن ص ٥٦٩'],
+    ['موج', 'يَغْشَى البحرَ موجٌ', 'الطبري، جامع البيان ١٧/٣٢٩'],
+    ['موج فوقه', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه', 'الطبري، جامع البيان ١٧/٣٢٩'],
+    ['سحاب', 'مِن فوقِ الموجِ الثاني الذي يَغْشَى الموجَ الأَوَّلَ، سَحابٌ', 'الطبري، جامع البيان ١٧/٣٢٩'],
+    ['لم يكد يراها', 'لم يقرب أن يراها، فضلا عن أن يراها', 'الزمخشري، الكشاف ٣/٢٤٤'],
   ];
   for (const [shot, saying, under] of stops) {
     await page.getByRole('tab', { name: shot, exact: true }).click();
@@ -503,7 +503,7 @@ test.describe('a long story compare', () => {
     const rows = await onScreen(page, stack);
     await stack.nth(rows[rows.length - 1]).click();
     // Stacked, each surah's ayat sit under a strip that names them (owner, 2026-12-29), a lone part's saying so.
-    await expect(page.getByRole('heading', { name: `${S(2)} ٣٠–٣٣ · وحدها`, exact: true })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: `${S(2)} ٣٠–٣٣، وحدها`, exact: true })).toHaveCount(1);
     const strip = (surah: number, ayat: string) => page.getByRole('button', { name: `اقرأ ${S(surah)} ${ayat} في المصحف`, exact: true });
     expect((await box(strip(7, '١١'))).y).toBeGreaterThan((await box(strip(2, '٣٤'))).y + 44);
   });
@@ -685,7 +685,7 @@ test('a Tuhfa chapter and a balagha example saved on their pages come up in «م
   await open(page, '/term?name=الجناس');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).nth(1).click();
   await open(page, '/library');
-  await expect(page.getByText(/^مصطلح · محفوظ /)).toHaveCount(2);
+  await expect(page.getByText(/^مصطلح، محفوظ /)).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'افتح المنظومة' })).toBeVisible();
   await expect(page.getByText('من أمثلة البلاغة')).toBeVisible();
 });
@@ -698,7 +698,7 @@ test('a section of an ayah page saves the card the home feed draws for that ayah
   await save.nth(1).click();
   await words.getByRole('button', { name: 'احفظ البطاقة' }).click();
   await open(page, '/library');
-  await expect(page.getByText(/^آية · محفوظة /)).toBeVisible();
+  await expect(page.getByText(/^آية، محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح صفحة الآية، / })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'من غريب القرآن' })).toBeVisible();
 });

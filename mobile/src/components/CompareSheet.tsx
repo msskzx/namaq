@@ -34,7 +34,7 @@ function scopeText(filter: PairFilter, memorized: Memorized | null) {
   if (isMemorizedScope(scope, memorized)) parts.push('ما أحفظه');
   else if (scope && 'list' in scope) parts.push(scope.unit === 'surahs' ? `${num(scope.list.length)} سور` : `${num(scope.list.length)} أجزاء`);
   else if (scope) parts.push(`${scope.unit === 'juz' ? 'الأجزاء' : scope.unit === 'surah' ? 'السور' : 'الصفحات'} ${num(scope.from)} إلى ${num(scope.to)}`);
-  return parts.length ? parts.join(' · ') : 'كل القرآن';
+  return parts.length ? parts.join('، ') : 'كل القرآن';
 }
 
 export default function CompareSheet({ open, onClose, pairs, filter, onFilter, lead, other, onPick, palette }: {
@@ -105,14 +105,14 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
     const pair = item.pair;
     const from = item.kind === 'pair' ? item.lead : pair.a;
     const current = isCurrent(pair, from);
-    const label = item.kind === 'story' ? item.name : pair.a === pair.b ? (item.nested ? 'مع نفسها' : `${surahName(pair.a)} مع نفسها`) : item.nested ? surahName(otherOf(pair, from)) : `${surahName(pair.a)} · ${surahName(pair.b)}`;
-    const mark = hereRow(palette, current, { padding: 12, label: item.kind === 'story' ? `${label}، ${surahName(pair.a)} · ${surahName(pair.b)}، ${num(pair.count)}` : `${label}، ${num(pair.count)}` });
+    const label = item.kind === 'story' ? item.name : pair.a === pair.b ? (item.nested ? 'مع نفسها' : `${surahName(pair.a)} مع نفسها`) : item.nested ? surahName(otherOf(pair, from)) : `${surahName(pair.a)} و${surahName(pair.b)}`;
+    const mark = hereRow(palette, current, { padding: 12, label: item.kind === 'story' ? `${label}، ${surahName(pair.a)} و${surahName(pair.b)}، ${num(pair.count)}` : `${label}، ${num(pair.count)}` });
     return (
       <Pressable onPress={() => onPick(from, otherOf(pair, from))} accessibilityRole="button" accessibilityState={{ selected: current }} accessibilityLabel={mark.accessibilityLabel}
         style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, marginRight: item.kind === 'pair' && item.nested ? 22 : 0 }, mark.style, !current && item.kind === 'pair' && item.nested ? { borderRightColor: palette.rule } : null]}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 16, color: palette.ink, textAlign: 'right' }}>{label}</Text>
-          {item.kind === 'story' && <Text style={{ fontSize: 12, color: palette.muted, textAlign: 'right' }}>{surahName(pair.a)} · {surahName(pair.b)}</Text>}
+          {item.kind === 'story' && <Text style={{ fontSize: 12, color: palette.muted, textAlign: 'right' }}>{surahName(pair.a)} و{surahName(pair.b)}</Text>}
         </View>
         <Text style={{ fontSize: 14, color: palette.muted }}>{num(pair.count)}</Text>
       </Pressable>

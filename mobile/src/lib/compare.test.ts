@@ -31,7 +31,7 @@ describe('compare cards side by side', () => {
     const rows = besideRows(card.sides);
     const notes = rows.map((_, r) => stripNote(rows, r, 1, true));
     expect('alone' in rows[0] && rows[0].side).toBe(1);
-    expect(notes[0]).toBe('قبلُ في السورة · وحدها');
+    expect(notes[0]).toBe('قبلُ في السورة، وحدها');
     expect(notes.slice(1).some(note => note?.includes('قبلُ'))).toBe(false);
   });
 

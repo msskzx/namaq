@@ -21,13 +21,13 @@ test('picking a word of the ayah in «كلماتها» shows what each book says
   const hex = (rgb: string) => `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
   await expect.poll(async () => [dark.bands.word, light.bands.word].includes(hex(await words.evaluate(node => getComputedStyle(node.firstElementChild!).backgroundColor)))).toBe(true);
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
+  await expect(page.getByText(/^المفردات للراغب، \[برم\]$/)).toBeVisible();
   await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
   // Only the words a book explains can be picked; the others stay muted, so the reader sees where the books speak.
   await expect(page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab', { disabled: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true }).first().click();
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
+  await expect(page.getByText(/^المفردات للراغب، \[برم\]$/)).toBeVisible();
   await page.getByRole('button', { name: 'الكلمة في القرآن' }).click();
   await expect(page).toHaveURL(/\/word\?ids=/);
 });
@@ -65,7 +65,7 @@ test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async
 // its page.
 test('«كلماتها» and «البلاغة» stop at 2/3 of the screen and open the rest on its page', async ({ page }) => {
   const sections = [
-    { ayah: '2:17', card: /^المفردات للراغب · \[مثل\]$/, opens: page.getByRole('button', { name: 'الكلمة في القرآن', exact: true }), url: /\/word\?ids=/ },
+    { ayah: '2:17', card: /^المفردات للراغب، \[مثل\]$/, opens: page.getByRole('button', { name: 'الكلمة في القرآن', exact: true }), url: /\/word\?ids=/ },
     { ayah: '3:83', card: new RegExp(`^${drawn('النَّوْعُ')}`), opens: page.getByRole('button', { name: /: تعريفه وأمثلته$/ }), url: /\/term\?name=/ },
   ];
   for (const { ayah, card, opens, url } of sections) {
@@ -96,7 +96,7 @@ test('every al-Suyuti paragraph on an ayah is one chip away in «البلاغة�
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
 test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the ayah', async ({ page }) => {
   await open(page, '/ayah?key=2:19');
-  const whole = page.getByText('غريب القرآن لابن قتيبة · على الآية', { exact: true });
+  const whole = page.getByText('غريب القرآن لابن قتيبة، على الآية', { exact: true });
   await whole.scrollIntoViewIfNeeded();
   await expect(whole).toBeVisible();
 });

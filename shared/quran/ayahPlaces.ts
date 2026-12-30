@@ -6,5 +6,5 @@ export function ayahPlaces(keys: string[], names: Record<number, string>) {
     const [surah, ayah] = key.split(':').map(Number);
     bySurah.set(surah, [...(bySurah.get(surah) ?? []), ayah]);
   }
-  return [...bySurah].sort(([a], [b]) => a - b).map(([surah, ayat]) => `${names[surah] ?? num(surah)} ${[...new Set(ayat)].sort((a, b) => a - b).map(num).join('، ')}`).join(' · ');
+  return [...bySurah].sort(([a], [b]) => a - b).map(([surah, ayat]) => `${names[surah] ?? num(surah)} ${[...new Set(ayat)].sort((a, b) => a - b).map(num).join(' و')}`).join('، ');
 }

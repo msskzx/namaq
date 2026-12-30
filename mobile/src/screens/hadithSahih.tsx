@@ -120,7 +120,7 @@ function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette:
             <StoryLinkRow first story={story} cited={from?.book !== book || from.n !== n} palette={palette} />
             <People people={story.people} palette={palette} />
             {story.ayat.map(ayat => (
-              <Button key={ayat.from + ayat.label} variant="plain" Icon={ChevronLeft} label={`${rangeName(ayat.from, ayat.to)} · ${ayat.label}`}
+              <Button key={ayat.from + ayat.label} variant="plain" Icon={ChevronLeft} label={`${rangeName(ayat.from, ayat.to)}، ${ayat.label}`}
                 onPress={() => openAyahPage(ayat.from)} />
             ))}
           </CardWithRow>

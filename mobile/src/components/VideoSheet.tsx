@@ -64,7 +64,7 @@ export default function VideoSheet({ input, page, art, onClose, palette, part, o
   };
   const toggle = () => { frame.current?.send({ type: paused ? 'resume' : 'pause' }); setPaused(!paused); };
   return (
-    <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
+    <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو، ${part}` : 'مشاركة كفيديو'} palette={palette}>
       {instead ?? <View style={{ flex: 1 }}>
         <View style={{ flex: 1, marginHorizontal: 12, alignItems: 'center', justifyContent: 'center' }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setWide(Math.min(width, height * SHAPE)); }}>
           <View style={{ width: wide, height: wide / SHAPE, borderRadius: 12, overflow: 'hidden' }}>

@@ -124,7 +124,7 @@ export function DayLine({ times, now, next, palette, bell }: { times: PrayerDay;
         })}
         <View accessible accessibilityLabel={nextLabel(next)} style={{ position: 'absolute', top: nowY, left: 0, right: -36, borderTopWidth: 2, borderStyle: 'dashed', borderColor: palette.accent }}>
           <Text style={{ position: 'absolute', top: -1, right: 36, backgroundColor: palette.card, paddingHorizontal: 4, color: palette.ink, fontSize: 13 }}>
-            الآن · {PRAYER_NAMES[next.key]} {inMinutes(next.left)}
+            الآن، {PRAYER_NAMES[next.key]} {inMinutes(next.left)}
           </Text>
         </View>
       </View>

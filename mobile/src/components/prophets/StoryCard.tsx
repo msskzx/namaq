@@ -42,7 +42,7 @@ export default function StoryCard({ slug, palette, width }: { slug: string; pale
         <Card palette={palette} pad={0} clip bleed>{picture}</Card>
       </TapRow>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <SaveButton saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء · ${name}` }} />
+        <SaveButton saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء، ${name}` }} />
         <CardShare label={`شارك ${story}`} head={<PostHead Icon={FEATURE_ICON.prophets} title="من قصص الأنبياء" sub={name} palette={palette} />} sources={sources} palette={palette}>
           {inner => <StoryCover slug={slug} width={inner} />}
         </CardShare>

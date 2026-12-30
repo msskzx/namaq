@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "1ade3031708daca31a1298b639dcaee6126bab05ff2ad9aae6745414ecb749ab",
+    "dependenciesHash": "f3c0267af34e7c919ac8dc4db2c730fc0b28ea3d93e4548e9f0a22b8be7015fe",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -72,7 +72,7 @@
       "data/entities": "78ba6b797d50e219d83c855d87d3f888209727a593ddcc473759354292ae9f0e",
       "data/hadith": "27761308c1281ab86ea8632bac8df7496171c916d5ed21b18c49743e348a5153",
       "data/quran": "790a419e6a5f42c7453473c52d520b34557069589f3404aecfcb39f54487a4a4",
-      "shared/data": "fe578ee3094a0b99201835ddd7897bdc2f9e23bbd1770d87d16814a9cbed909c"
+      "shared/data": "c766a42749af9345862656e1ddb4d0774173569eb81a350f935c940313a090c6"
     },
     "tools": {
       "scripts/graph/assembly": "9c9c113058087b44fb2cebbd0306ab84ac9f8529688ca0b9f3e570b9645d9381",
@@ -116,7 +116,7 @@
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "b080dad3c6d74261fdeed938b8ace745dde792eb9dccd2e8ead8ecd9b7f9b90b",
         "quiz_pool": "1de9922ce02c48f129203fdea706b65dbd66724f8f543d9e4af9e5c551cabc61",
-        "quran_item": "16e10a935f53d4ae71b78d2329c14b86236509c5a565dc230a78c95e5683ba66",
+        "quran_item": "f7763f66e9b78a667f130658681b3904ed952c6f5e109326c4bd2bf1f2aecfc0",
         "rajab_chapter": "4c9c1295699e2ac23e42ba389200bd1ad226593d90d4599ff2d40848dc12ebd8",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",
         "relation": "841d9c2b3219a9cd6d75f0a21f623326d423763e445a34b7c77be5a294ab7901",
