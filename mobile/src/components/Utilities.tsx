@@ -37,8 +37,8 @@ import { fillStyle } from '@/ui/fillStyle';
 const DAY_VIEWS = [{ key: 'dial', label: 'دائرة' }, { key: 'line', label: 'خط' }] as const satisfies readonly { key: PrayerView; label: string }[];
 
 const VIEWS: { id: UtilityView; Icon: (props: LucideProps) => React.ReactNode; label: string }[] = [
-  { id: 'tools', Icon: Compass, label: 'القبلة والصلاة' },
   { id: 'adhkar', Icon: HandHeart, label: 'الأذكار' },
+  { id: 'tools', Icon: Compass, label: 'القبلة والصلاة' },
 ];
 
 export function UtilityPicker({ palette, progress }: { palette: Palette; progress?: Animated.Value }) {
