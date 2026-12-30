@@ -30,6 +30,8 @@ import { openDhikr, openDhikrDetails, showAdhkar, useAdhkarPlace, useSaidToday }
 import { isCounted, saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
 import { useLinkedHadith } from '@/lib/sahih';
 import { openSahih } from '@/lib/ways';
+import { scenesOfDhikr } from '@/lib/links';
+import SceneLinkCard from './scenes/SceneLinkCard';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
@@ -267,6 +269,7 @@ export function DhikrDetails({ item, palette }: { item: Dhikr; palette: Palette 
       {sahih ? <SahihReport item={item} sahih={sahih} palette={palette} /> : nawawi}
       {narrations && <Parted><OtherNarrations narrations={narrations} heading={sahih && narrations.every(each => 'book' in each) ? 'روايات أخرى في الصحيحين' : 'روايات أخرى'} palette={palette} /></Parted>}
       {sahih && <Parted><DetailHead palette={palette}>من كتاب الأذكار للنووي</DetailHead>{nawawi}</Parted>}
+      {scenesOfDhikr(item).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
     </View>
   );
 }

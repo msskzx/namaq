@@ -103,7 +103,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const { ground } = CALIPH_ART[caliph.key];
   const leave = useSceneLeave();
   const swiped = useSwiped(scroll);
-  const links = at < 0 ? [] : caliphPageLinks(caliph.pages[at]);
+  const links = caliphPageLinks(caliph, at);
   const keys = linkedAyat(links);
   const recited = useSceneListen(keys);
   return (

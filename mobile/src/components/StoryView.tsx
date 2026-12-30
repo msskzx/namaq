@@ -19,6 +19,8 @@ import OpenButton from '@/ui/OpenButton';
 import type { Saves } from '@/ui/SaveButton';
 import { SahihBab } from '@/components/Sahih';
 import { sahihIndex } from '@/lib/sahih';
+import { scenesOfStory } from '@/lib/links';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import type { DrawMode } from '@shared/hadith';
 import HadithModes from '@/components/HadithModes';
 import { StoryHero } from '@/components/Hero';
@@ -86,6 +88,7 @@ export function StoryView({ story, palette, textOnly, toTop }: { story: AppStory
         <StoryAyatOthers ayat={ayat} palette={palette} />
       </Fragment>
     ))}
+    {linked && !textOnly ? scenesOfStory(story).map((id, i) => <SceneLinkCard key={id} id={id} palette={palette} headed={i === 0} />) : null}
     {rest.length ? (
       <View style={{ gap: 14 }}>
         <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />

@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 122,
+  "line": 124,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›‹›",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 282,
+  "line": 285,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -61,7 +61,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 314,
+  "line": 317,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
@@ -82,7 +82,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 359,
+  "line": 362,
   "owner": "DhikrCard",
   "key": "onPress",
   "label": "افتح تفاصيل الذكر",
@@ -250,7 +250,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 180,
+  "line": 182,
   "owner": "Ending",
   "key": "onPress",
   "label": null,
@@ -270,7 +270,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 195,
+  "line": 197,
   "owner": "MapWays",
   "key": "onPress",
   "label": "صفحة الموضع",
@@ -291,7 +291,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 196,
+  "line": 198,
   "owner": "MapWays",
   "key": "onPress",
   "label": "افتح السنة ‹› على الخريطة",
@@ -312,7 +312,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 252,
+  "line": 256,
   "owner": "BattleReport",
   "key": "onPress",
   "label": "قصص ‹›",
@@ -325,7 +325,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 269,
+  "line": 273,
   "owner": "BattleDoors",
   "key": "openPart",
   "label": null,
@@ -345,7 +345,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 278,
+  "line": 282,
   "owner": "BattleDoors",
   "key": "open",
   "label": "قصصها",
@@ -4197,7 +4197,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 37,
+  "line": 39,
   "owner": "StoryView",
   "key": "watch",
   "label": null,
@@ -4217,7 +4217,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 48,
+  "line": 50,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -4237,7 +4237,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 98,
+  "line": 101,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -4257,7 +4257,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 110,
+  "line": 113,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4799,12 +4799,22 @@
   "on": [
    "الرئيسية",
    "صفحة الآية",
+   "قسم من الغزوة",
+   "تفاصيل الذكر",
+   "الذكر",
    "حديث الأربعين",
    "حديث الصحيح",
    "مدونتي",
    "الترجمة",
    "قصة النبي",
+   "جواب السؤال",
    "المشهد",
+   "القصة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم",
    "المشاهد"
   ]
  },
@@ -4831,18 +4841,29 @@
   "route": "/scene",
   "opens": "المشهد",
   "on": [
+   "الرئيسية",
    "صفحة الآية",
+   "قسم من الغزوة",
+   "تفاصيل الذكر",
+   "الذكر",
    "حديث الأربعين",
    "حديث الصحيح",
    "الترجمة",
-   "قصة النبي"
+   "قصة النبي",
+   "جواب السؤال",
+   "القصة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
   ]
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 18,
+  "line": 22,
   "owner": "SceneWay",
-  "key": "hadith",
+  "key": "[hadith]",
   "label": null,
   "how": "inTab",
   "route": "/hadith-sahih",
@@ -4853,9 +4874,9 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 18,
+  "line": 22,
   "owner": "SceneWay",
-  "key": "hadith",
+  "key": "[hadith]",
   "label": null,
   "how": "inTab",
   "route": "/hadith-forty",
@@ -4866,7 +4887,33 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 22,
+  "line": 28,
+  "owner": "SceneWay",
+  "key": "onPress",
+  "label": "افتح قصة ‹›",
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/scenes/SceneWay.tsx",
+  "line": 29,
+  "owner": "SceneWay",
+  "key": "onPress",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/scenes/SceneWay.tsx",
+  "line": 30,
   "owner": "SceneWay",
   "key": "onPress",
   "label": "افتح صفحة ‹›",

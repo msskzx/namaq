@@ -41,6 +41,7 @@ flowchart RL
 - [القصة](story.md)
 - [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
+- [قسم من الغزوة](battle-part.md)
 - [قصة النبي](prophets-slug.md)
 - [المشهد](scene.md)
 - [المشاهد](scenes.md)

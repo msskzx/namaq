@@ -1,13 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { linkKey } from '@shared/scenes/links';
 import { allStories } from '@shared/history';
+import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { reportHadith } from '@shared/stories/story';
 import { bookPagesOf, spotOnPage, pageOfPrinted } from '@shared/bookReader';
 import { headedEntries, type SiyarBookData } from '@shared/readerBooks';
 import siyar from '../../../data/books/siyar.json';
 import { hasTarjama } from '@shared/tarjamaText';
 import { ayahSections } from './ayahPage';
-import { allScenes, ayatOf, personOfEntry, scenesOf, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
+import { battleOf } from './battles';
+import { allScenes, ayatOf, personOfEntry, scenesOf, scenesOfBattle, scenesOfStory, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf, storyDrawn } from './links';
 import { allPeople, findPerson } from './tarajim';
 
 vi.mock('./books', () => ({ bookState: () => 'on' }));
@@ -21,6 +23,26 @@ describe('pages that open each other', () => {
         if ('ayah' in link) expect(ayahSections(link.ayah).some(section => section.id === 'scene' && section.scene === id), `${id} ${link.ayah}`).toBe(true);
       }
     }
+  });
+  it('a story and the scene that draws it open each other, and every person and battle a scene names has a page that shows it', () => {
+    let drawn = 0;
+    for (const { id, links } of allScenes()) {
+      for (const link of links) {
+        if ('person' in link) expect(findPerson(link.person), `${id} ${link.person}`).toBeDefined();
+        if ('battle' in link) expect(scenesOfBattle(battleOf(link.battle)!), id).toContain(id);
+        const told = 'story' in link ? allStories().filter(story => story.slug === link.story)
+          : 'book' in link && link.book !== 'tirmidhi' && !link.quoted ? storiesOfHadith(link.book, link.n) : [];
+        if ('story' in link) expect(told, `${id} ${link.story}`).toHaveLength(1);
+        for (const story of told) {
+          drawn++;
+          expect(scenesOfStory(story), `${story.slug} ${id}`).toContain(id);
+          expect(storyDrawn([link]), id).toBeDefined();
+          const fought = battleOf(CHAPTER_BATTLE[story.chapter] ?? '');
+          if (fought) expect(scenesOfBattle(fought), `${fought.slug} ${id}`).toContain(id);
+        }
+      }
+    }
+    expect(drawn).toBeGreaterThan(0);
   });
   it("the entry a person's page opens in al-Siyar opens that person", () => {
     const book = siyar as unknown as SiyarBookData;
