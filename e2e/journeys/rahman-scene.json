@@ -1,6 +1,7 @@
 {"steps": [
   ["open","/scenes"],
   ["tap","افتح مشهد الرحمن"],
+  ["wait","/scene?id=rahman"],
   ["tap","طه"],
   ["wait","شارك هذه الصفحات"],
   ["swipe","up"]

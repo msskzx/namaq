@@ -11,7 +11,7 @@ export const HELP = {
   type: 'type <text>         type into the focused field (tap the field first)',
   swipe: 'swipe <up|down|left|right>  up and down scroll the screen; left and right drag a finger across it',
   back: 'back                the browser\'s back',
-  wait: 'wait <name>         wait until it shows',
+  wait: 'wait <name or path> wait until the control or page shows',
   look: 'look                a screenshot and the list of what can be tapped, nothing else',
 };
 
@@ -116,6 +116,12 @@ export async function run(page, [command, arg]) {
       await page.goBack();
       break;
     case 'wait':
+      if (arg.startsWith('/')) {
+        const target = new URL(arg, page.url());
+        await page.waitForURL(url => url.pathname === target.pathname &&
+          [...target.searchParams].every(([key, value]) => url.searchParams.get(key) === value));
+        break;
+      }
       if (!(await find(page, arg))) stuck(`"${arg}" did not show.`);
       break;
     case 'look':
