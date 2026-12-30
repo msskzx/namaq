@@ -379,9 +379,9 @@ test.describe('a new user', () => {
     await page.reload();
     const show = page.getByRole('button', { name: 'أظهر الأقسام' });
     await expect(show).toBeVisible();
-    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toHaveCount(0);
     await show.click();
-    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {

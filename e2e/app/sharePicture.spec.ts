@@ -32,7 +32,7 @@ test('a shared oath names its ayah and leaves out «اقرأ»', async ({ page }
 
 // A picture cannot be scrolled or filtered: it shows every place of the tie picked on the page, under its name.
 test('a shared map of a person shows all the places of the tie picked, and no filters', async ({ page }) => {
-  await open(page, '/person?slug=bilal-ibn-rabah');
+  await open(page, '/person-part?slug=bilal-ibn-rabah&part=places');
   await page.getByRole('radio', { name: 'دُفن في' }).click();
   const text = await sharedText(page, 'شارك أماكنه');
   for (const word of ['دُفن في', 'باب الأربعين', 'باب الصغير', 'باب كيسان', 'داريا']) expect(text).toContain(word);
@@ -57,17 +57,17 @@ test('«انسخ» in the share sheet copies the hadith the page shows, then its
   expect(books.join()).toContain('صحيح البخاري، رقم ١');
 });
 
-// The copy once named al-Dhahabi's book and left out his words, which the card draws beside the two Sahihs' hadiths.
-test('«انسخ» on the virtues of a person copies the reports of the Siyar with the hadiths', async ({ page }) => {
-  await open(page, '/person?slug=abu-bakr-as-siddiq');
-  const text = await copiedText(page, 'شارك مناقبه');
-  expect(text.split('\n\n')[0]).toMatch(named('أبو بكر الصديق'));
-  for (const words of ['أول من آمن من الرجال', 'أبو بكر سيدنا وخيرنا']) expect(text).toContain(words);
+// The copy once named al-Dhahabi's book and left out his words.
+test('«انسخ» on a report of the Siyar in the virtues of a person copies its words', async ({ page }) => {
+  await open(page, '/virtues?slug=abu-bakr-as-siddiq');
+  const text = await copiedText(page, 'شارك سيرة الخلفاء الراشدين ٧');
+  expect(text.split('\n\n')[0]).toMatch(named('مناقب أبي بكر الصديق'));
+  expect(text).toContain('أول من آمن من الرجال');
 });
 
 // Two printed pages of a long life stand for it: a copy cut there says so, and cites those two pages alone.
 test('«انسخ» on a life in the Siyar marks where it is cut and cites only the pages copied', async ({ page }) => {
-  await open(page, '/person?slug=abu-bakr-as-siddiq');
+  await open(page, '/person-part?slug=abu-bakr-as-siddiq&part=tarjama');
   const [, words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
   expect(words.endsWith('…')).toBe(true);
   expect(books).toMatch(/٧–٨$/);

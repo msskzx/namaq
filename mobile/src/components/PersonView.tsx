@@ -1,4 +1,4 @@
-import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useContext, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useDrawingWidth } from '@/ui/column';
 import { BookOpen, CalendarDays, MapPin } from 'lucide-react-native';
@@ -12,7 +12,8 @@ import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
-import SectionBar from '@/ui/SectionBar';
+import SectionDoors, { HalfDoors } from '@/ui/SectionDoors';
+import { DOOR_GAP } from '@/ui/PictureDoor';
 import Button from '@/ui/Button';
 import { openBookPage, goTo, openBattle } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
@@ -59,24 +60,24 @@ import type { HeadArt } from '@/ui/headArt';
 import PersonPlaces, { personPlaces, personPlacesSources, pinsOf } from '@/components/tarajim/PersonPlaces';
 import NameChips from '@/components/tarajim/NameChips';
 
-const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
+const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', places: 'atlas', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ title, picture, big = false, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, onSpot, press, ...end }: CardEnd & { title: string; picture?: HeadArt; big?: boolean; palette: Palette; children: React.ReactNode;
+function Part({ title, picture, big = false, alone = false, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, press, ...end }: CardEnd & { title: string; picture?: HeadArt; big?: boolean; alone?: boolean; palette: Palette; children: React.ReactNode;
   aside?: string;
   sourceLine?: React.ComponentProps<typeof SharedCard>['sourceLine'];
-  pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
+  pad?: number; gap?: number; saves?: Saves; bleed?: boolean;
   press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
   source?: QuizSource[] }) {
   return (
-    <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
-      {big && picture ? <PictureTitle Icon={BookOpen} art={picture} title={title} sub={aside} palette={palette} /> : <SectionHead title={title} aside={aside} size={big ? 24 : 22} palette={palette} />}
+    <View style={{ gap: 8 }}>
+      {alone ? null : big && picture ? <PictureTitle Icon={BookOpen} art={picture} title={title} sub={aside} palette={palette} /> : <SectionHead title={title} aside={aside} size={big ? 24 : 22} palette={palette} />}
       {above}
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
@@ -325,8 +326,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   );
 }
 
-export type PartSpot = ComponentRef<typeof View>;
-const PARTS_FOR_INDEX = 3;
+const FEWEST_DOORS = 3;
 
 export function PersonLife({ person, palette, linked, marked, onPerson }: { person: AppPerson; palette: Palette; linked: boolean; marked?: string;
   onPerson?: (slug: string) => void }) {
@@ -352,10 +352,12 @@ export function PersonLife({ person, palette, linked, marked, onPerson }: { pers
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen, jump, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark; headed?: boolean;
-  onPerson?: (slug: string) => void; jump?: (y: number) => void }) {
-  const linked = useLinked(asked);
-  const onPerson = linked ? asOpen : undefined;
+const PART_KEYS = ['virtues', 'looks', 'life', 'places', 'ties', 'ayat', 'tarjama'] as const;
+type PartKey = typeof PART_KEYS[number];
+type PersonPart = { key: PartKey; title: string; door?: string; art: typeof PICTURES[PartKey]; open: () => void; view: React.ReactNode };
+
+function usePersonParts({ person, palette, linked, marked, onPerson, big = false, alone = false }: { person: AppPerson; palette: Palette; linked: boolean; marked?: PersonMark; big?: boolean; alone?: boolean;
+  onPerson?: (slug: string) => void }) {
   const width = useDrawingWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
@@ -377,56 +379,35 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
-  const spots = useRef(new Map<string, PartSpot>());
-  const page = useRef<PartSpot>(null);
-  const onSpot = jump && ((title: string, view: PartSpot | null) => { if (view) spots.current.set(title, view); });
-  const parts = [
-    person.virtues.length > 0 && (f ? 'مناقبها' : 'مناقبه'),
-    person.appearance.length > 0 && (f ? 'صفتها' : 'صفته'),
-    hasLife && (f ? 'حياتها' : 'حياته'),
-    (places.fought.length > 0 || places.lived.length > 0) && (f ? 'أماكنها' : 'أماكنه'),
-    tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
-    ayahItems.items.length > 0 && ayahItems.title,
-    hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
-  ].filter((title): title is string => !!title);
-  return <View ref={page} style={{ gap: jump ? 44 : 18 }}>
-    <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
-    {jump && parts.length >= PARTS_FOR_INDEX && (
-      <SectionBar titles={parts} label="أقسام الصفحة" palette={palette}
-        onPress={title => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />
-    )}
-
-    {person.virtues.length > 0 && (
-      <Part head={head} big={!!jump} picture={PICTURES.virtues} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
+  const openPart = (part: PartKey) => () => goTo({ pathname: '/person-part', params: { slug: person.slug, part } });
+  const all: (PersonPart | false)[] = [
+    person.virtues.length > 0 && { key: 'virtues', title: f ? 'مناقبها' : 'مناقبه', art: PICTURES.virtues, open: openVirtues, view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.virtues} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
         whole={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={openVirtues} />} sourceLine={() => null}>
         <Virtues person={person} palette={palette} marked={marked?.virtue} open={linked ? { onPress: openVirtues, hint: f ? 'يفتح مناقبها' : 'يفتح مناقبه' } : undefined} />
       </Part>
-    )}
-
-    {person.appearance.length > 0 && (
-      <Part head={head} big={!!jump} picture={PICTURES.looks} title={f ? 'صفتها' : 'صفته'} uncapped="home" palette={palette} pad={0} gap={0} onSpot={onSpot}>
+    ) },
+    person.appearance.length > 0 && { key: 'looks', title: f ? 'صفتها' : 'صفته', art: PICTURES.looks, open: openPart('looks'), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.looks} title={f ? 'صفتها' : 'صفته'} uncapped="home" palette={palette} pad={0} gap={0}>
         <Looks person={person} palette={palette} />
       </Part>
-    )}
-
-    {hasLife && (
-      <Part head={head} big={!!jump} picture={PICTURES.life} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot} uncapped={marked?.life === undefined ? undefined : 'opened'}
+    ) },
+    hasLife && { key: 'life', title: f ? 'حياتها' : 'حياته', art: PICTURES.life, open: openPart('life'), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.life} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} uncapped={marked?.life === undefined && !alone ? undefined : 'opened'}
         saves={lifeItems.length > 0 ? { kind: 'life', item: person.slug, text: `${f ? 'حياتها' : 'حياته'}: ${sentenceName(person)}` } : undefined}
-        lead={linked && <OpenButton label={f ? 'افتح حياتها' : 'افتح حياته'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
+        lead={linked && <OpenButton what={alone ? 'حياتهم معًا' : undefined} label={f ? 'افتح حياتها' : 'افتح حياته'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
         <PersonLife person={person} palette={palette} linked={linked} marked={marked?.life} onPerson={onPerson} />
       </Part>
-    )}
-
-    {(places.fought.length > 0 || places.lived.length > 0) && (
-      <Part head={head} big={!!jump} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot}
+    ) },
+    (places.fought.length > 0 || places.lived.length > 0) && { key: 'places', title: f ? 'أماكنها' : 'أماكنه', art: PICTURES.places, open: openPart('places'), view: (
+      <Part head={head} big={big} alone={alone} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed
         source={personPlacesSources(places, person, lifeItems)}
         lead={linked && mapped && <OpenButton label={f ? 'افتح خريطة أماكنها' : 'افتح خريطة أماكنه'} onPress={openMap} />}>
         <PersonPlaces places={places} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} onMap={openMap} />
       </Part>
-    )}
-
-    {tieList.length > 0 && (
-      <Part head={head} big={!!jump} picture={PICTURES.ties} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined ? undefined : 'opened'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
+    ) },
+    tieList.length > 0 && { key: 'ties', title: f ? 'صلاتها' : 'صلاته', art: PICTURES.ties, open: openPart('ties'), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.ties} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined && !alone ? undefined : 'opened'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         row={<DrawingSwap value={tiesView} onChange={setTiesView} />}
         lead={linked && <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />}>
         {tiesView === 'drawing'
@@ -434,23 +415,60 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>
-    )}
-
-    {ayahItems.items.length > 0 && (
-      <Part head={head} big={!!jump} picture={PICTURES.ayat} palette={palette} source={ayahItems.items.flatMap(itemSources)} onSpot={onSpot} title={ayahItems.title} bare
+    ) },
+    ayahItems.items.length > 0 && { key: 'ayat', title: ayahItems.title, art: PICTURES.ayat, open: () => openAyat(), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.ayat} palette={palette} source={ayahItems.items.flatMap(itemSources)} title={ayahItems.title} bare
         aside={ayahItems.items.length > 1 ? `${num(ayahAt + 1)} من ${num(ayahItems.items.length)}` : undefined}
         lead={linked && <OpenButton label={`افتح ${ayahItems.title}`} onPress={() => openAyat()} />}>
         <AyatCards items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onIndex={setAyahAt} onOpen={linked ? openAyat : undefined} />
       </Part>
-    )}
-    {hasTarjama(person.entry) && (
-      <Part head={head} big={!!jump} picture={PICTURES.tarjama} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry, cardPages(person.entry))]} onSpot={onSpot}
+    ) },
+    hasTarjama(person.entry) && { key: 'tarjama', title: f ? 'ترجمتها' : 'ترجمته', door: f ? 'ترجمتها في السير' : 'ترجمته في السير', art: PICTURES.tarjama, open: openPart('tarjama'), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.tarjama} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry, cardPages(person.entry))]}
         press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
         lead={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
-    )}
-    <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
+    ) },
+  ];
+  return { parts: all.filter(part => !!part), sheet: <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} /> };
+}
+
+const WIDE_DOORS: readonly PartKey[] = ['life', 'virtues'];
+
+function PartDoors({ parts, palette }: { parts: readonly PersonPart[]; palette: Palette }) {
+  const doorOf = ({ title, door = title, art, open }: PersonPart) => ({ label: door, art, open });
+  const wide = WIDE_DOORS.flatMap(key => parts.filter(part => part.key === key));
+  const rest = parts.filter(part => !wide.includes(part));
+  const paired = rest.length - rest.length % 2;
+  return (
+    <View style={{ gap: DOOR_GAP }}>
+      <SectionDoors links={wide.map(doorOf)} palette={palette} />
+      <HalfDoors across={2} links={rest.slice(0, paired).map(doorOf)} />
+      <SectionDoors links={rest.slice(paired).map(doorOf)} palette={palette} />
+    </View>
+  );
+}
+
+const PART_OF: Record<PartKey, string> = { virtues: 'مناقب', looks: 'صفة', life: 'حياة', places: 'أماكن', ties: 'صلات', ayat: 'آيات في', tarjama: 'ترجمة' };
+const isPart = (part: string): part is PartKey => (PART_KEYS as readonly string[]).includes(part);
+export const partHead = (part: string) =>
+  (isPart(part) ? { name: PART_OF[part], art: PICTURES[part] } : undefined);
+
+export function PersonPartView({ person, part, palette, onPerson }: { person: AppPerson; part: string; palette: Palette; onPerson: (slug: string) => void }) {
+  const { parts, sheet } = usePersonParts({ person, palette, linked: true, onPerson, alone: true });
+  return <>{parts.find(each => each.key === part)?.view}{sheet}</>;
+}
+
+export function PersonPage({ person, palette, linked: asked, marked, onPerson, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark; headed?: boolean;
+  onPerson?: (slug: string) => void }) {
+  const linked = useLinked(asked);
+  const { parts, sheet } = usePersonParts({ person, palette, linked, marked, onPerson: linked ? onPerson : undefined, big: headed });
+  const doors = headed && linked && parts.length >= FEWEST_DOORS;
+  return <View style={{ gap: headed ? 44 : 18 }}>
+    <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
+    {doors ? <PartDoors parts={parts} palette={palette} /> : parts.map(part => <Fragment key={part.key}>{part.view}</Fragment>)}
+    {sheet}
   </View>;
 }
 
