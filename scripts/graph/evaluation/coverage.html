@@ -122,7 +122,7 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <details id="method"><summary>Comparison scope, excluded records and build IDs</summary>
 <p>Source tabs use the baseline’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Records outside the baseline may already appear on the phone. The baseline covers only the fields listed below.</p>
 <p>The commit checks only the catalog, entities, history decisions and works. The phone selection comes from the current local lock. The verified phone database supplies battle rosters and profile ties, attendance and verse links. The catalog and source units supply story links, battle assertions and stated places. Entities include registry and catalog IDs plus linked verses and reports. The comparison excludes pending research readings before matching records.</p>
-<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Proposed and disputed evidence still counts toward structural coverage. Evidence filters can overlap. Status unavailable means the export supplies no review status for that claim.</p>
+<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Proposed and disputed evidence still counts toward structural coverage. Evidence filters include the displayed properties of an entity. An entity counts once in each matching filter. Status unavailable means the export supplies no review status for that claim.</p>
 <p>Catalog selections guided the review. Coverage measures overlap, not independent discovery, source agreement or publication approval.</p>
 <p id="outside"></p><small id="hash"></small></details>
 <script>
@@ -142,11 +142,14 @@ const scopes={'Main links':'Relationships',Entities:'Entities',Titles:'Titles'};
 const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Outside baseline',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
 const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Outside baseline'};
 const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Outside baseline',equivalent:'Role match'};
+const evidenceStatuses={proposed:'Proposed',disputed:'Disputed',reviewed:'Reviewed'};
+const hasStatus=(r,key)=>r[key]||r.propertyStatus?.[key];
 function evidenceLabels(r){
  const labels=[];
- if(r.proposed)labels.push('Proposed');
- if(r.disputed)labels.push('Disputed');
- if(r.reviewed)labels.push('Reviewed');
+ for(const [key,name] of Object.entries(evidenceStatuses)){
+  if(r[key])labels.push(name);
+  if(r.propertyStatus?.[key])labels.push(name+' property');
+ }
  if(!labels.length&&r.after)labels.push('Status unavailable');
  if(r.conflicting)labels.push('Conflicting accounts');
  if(r.elsewhere)labels.push('Supported elsewhere');
@@ -408,9 +411,8 @@ const roleLabels={acted:'Acted',exchange:'Spoke or was addressed',eyewitness:'Wi
 const filters={
  equivalent:['Role matches',r=>r.change==='equivalent'],
  elsewhere:['Supported elsewhere',r=>!!r.elsewhere],
- reviewed:['Reviewed',r=>r.reviewed],
- unavailable:['Status unavailable',r=>r.after&&!r.proposed&&!r.disputed&&!r.reviewed],
- disputed:['Disputed',r=>r.disputed],
+ ...Object.fromEntries(Object.entries(evidenceStatuses).map(([key,name])=>[key,[name,r=>hasStatus(r,key)]])),
+ unavailable:['Status unavailable',r=>r.after&&!Object.keys(evidenceStatuses).some(key=>hasStatus(r,key))],
  extras:['Additional records',r=>r.extra],
  diff:['All differences',r=>!['matched','equivalent'].includes(r.change)],
  changed:['Changed',changed],
@@ -433,7 +435,7 @@ const filters={
  improved:['Changed roles',r=>r.change==='improved'],
  storyChanges:['Story link corrections',r=>!!r.storyCorrection],
  corrected:['Identity corrections',r=>!!r.correctedPerson],
- gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Outside baseline',r=>r.change==='added'],proposed:['Proposed',r=>r.proposed],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],addedToInitial:['Added to initial graph',r=>!r.before&&r.after&&!r.extra],existing:['In initial graph',r=>r.before],all:['All records',()=>true]};
+ gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Outside baseline',r=>r.change==='added'],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],addedToInitial:['Added to initial graph',r=>!r.before&&r.after&&!r.extra],existing:['In initial graph',r=>r.before],all:['All records',()=>true]};
 function setScope(s){
  scope=s;
  const rows=items(s);

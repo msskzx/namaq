@@ -8,7 +8,7 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { placeLayer } from '../extraction/places';
 import { loadModel } from '../../../src/lib/model/load';
 import { peopleFixture } from '../experiments/pilot';
-import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
+import { dashboardVocabulary,baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,propertyDetails,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
 import type { Graph } from '../assembly/records';
 import { corpus } from '../assembly/corpus';
 
@@ -364,4 +364,51 @@ it('displays links in graph direction for both baseline and additional readings'
   }finally{
     dom.window.close();
   }
+});
+
+it('counts a matched entity once under each property status without changing its identity status',()=>{
+  const first=peopleFixture(loadModel('.')).evidence[0].evidence;
+  first.assertion.predicate='event.year';
+  first.assertion.status='PROPOSED';
+  const second=structuredClone(first);
+  second.id='other';
+  second.assertion.id='other';
+  second.assertion.status='DISPUTED';
+  const claims=new Map([first,second].map(record=>[record.id,record]));
+  const facts=[{id:'year',predicate:'EVENT_DATE',role:'year',value:6,evidence:[first.id,second.id] as const}];
+  const reviewed=new Set([second.id]);
+  const scoped=propertyDetails(facts,claims,reviewed,new Set([second.id]));
+  expect(scoped.propertyStatus).toEqual({proposed:false,disputed:true,reviewed:true});
+  expect(scoped.properties).toHaveLength(1);
+  expect(scoped.properties[0]).toContain('#other');
+  const row={scope:'Entities',family:'battle',item:'battle:example',source:'source',after:true,change:'matched',
+    reason:'match',missing:[],...propertyDetails(facts,claims,reviewed)};
+  const pages={rows:[row],extra:[],displayNames:{},inventory:[],outside:{},phone:'test',main:'test'};
+  const html=readFileSync('scripts/graph/evaluation/coverage.html','utf8').replace('DATA_HERE',JSON.stringify({pages}));
+  const dom=new JSDOM(html,{runScripts:'dangerously'});
+  try{
+    const {document}=dom.window;
+    for(const label of ['Proposed','Disputed','Reviewed']){
+      const status=label.toLowerCase();
+      const option=document.querySelector('#status option[value="'+status+'"]');
+      expect(option?.textContent).toContain('· 1');
+      dom.window.select(status);
+      expect(document.querySelector('#list')?.textContent).toContain(label+' property');
+      expect(document.querySelector('#list .expand')?.textContent).toBe('Match');
+    }
+    expect(document.querySelector('#status option[value=unavailable]')?.textContent).toContain('· 0');
+  }finally{
+    dom.window.close();
+  }
+});
+
+it('includes disputed epithets without transferring a relationship status to a derived name',()=>{
+  const record=peopleFixture(loadModel('.')).evidence[0].evidence;
+  record.assertion.status='DISPUTED';
+  record.assertion.predicate='name.laqab';
+  const claims=new Map([[record.id,record]]);
+  const fact={id:'title',predicate:'LAQAB',value:'لقب',evidence:[record.id] as const};
+  expect(propertyDetails([fact],claims,new Set()).propertyStatus?.disputed).toBe(true);
+  record.assertion.predicate='CHILD_OF';
+  expect(propertyDetails([{...fact,predicate:'NAME',role:'full'}],claims,new Set()).propertyStatus).toBeUndefined();
 });

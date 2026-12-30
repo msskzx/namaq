@@ -1,3 +1,4 @@
+import { graphFact, graphGlossary } from '../../../shared/graphGlossary';
 import { hasFormat } from '../assembly/projection';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
@@ -198,6 +199,7 @@ type Decision={triple?:string;disposition:string;keys:string[]};
 type Row={
   logicalKey?:string;
   reverseEndpoints?:boolean;
+  propertyStatus?:{proposed:boolean;disputed:boolean;reviewed:boolean};
   citations?:string[];
   elsewhere?:string[];
   reviewed?:boolean;
@@ -339,6 +341,36 @@ export function domainFor(family:string,owners:Map<string,string>) {
 export function containsName(passage:string,name:string){
   const key=nameKey(name),text=' '+nameKey(passage)+' ';
   return key.includes(' ')&&[key,'و'+key,'ف'+key].some(form=>text.includes(' '+form+' '));
+}
+
+export function propertyDetails(facts:Graph['entities'][number]['facts'],
+  claims:ReadonlyMap<string,Graph['evidence'][number]['evidence']>,reviewed:ReadonlySet<string>,refs?:ReadonlySet<string>){
+  const properties:string[]=[];
+  const status={proposed:false,disputed:false,reviewed:false};
+  for(const fact of facts){
+    const evidence=fact.evidence.filter(ref=>!refs||refs.has(ref));
+    if(!evidence.length)continue;
+    const label=[fact.predicate,fact.role,fact.value].filter(v=>v!==undefined).join(' · ');
+    const records=evidence.flatMap(ref=>claims.get(ref)??[]).filter(({assertion})=>{
+      if(!Object.hasOwn(graphGlossary.source,assertion.predicate))return false;
+      const projected=graphFact(assertion.predicate);
+      return projected.predicate===fact.predicate&&projected.role===fact.role;
+    });
+    if(!records.length)properties.push(label);
+    for(const record of records){
+      const {assertion,unit}=record;
+      const judgments=record.reportJudgments?.filter(j=>j.effect==='SET_ASIDE').map(j=>j.verdict);
+      const heading='yearFrom' in assertion.value && assertion.value.yearFrom?' · chapter heading':'';
+      const decision=judgments?.flatMap(s=>s.quotes.map(q=>q.volume+'/'+q.page+' «'+q.raw+'»')).join(' ');
+      const checked=reviewed.has(record.id);
+      status.proposed ||= assertion.status==='PROPOSED';
+      status.disputed ||= assertion.status==='DISPUTED';
+      status.reviewed ||= checked;
+      properties.push(label+' · '+assertion.status+(checked?' · Reviewed':'')+heading+' · '+unit.id+'#'+assertion.id+
+        (decision?' · set aside by the author '+decision:''));
+    }
+  }
+  return {properties,propertyStatus:status.proposed||status.disputed||status.reviewed?status:undefined};
 }
 
 export function placeDetails(items:Row[],graph:Graph,{supportFor}=index(graph)){
@@ -538,18 +570,9 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   placeDetails([...rows,...extra],reuse.graph,after);
   const graphNodes=new Map(reuse.graph.entities.map(e=>[e.id,e]));
   const claims=new Map(reuse.graph.evidence.map(e=>[e.evidence.id,e.evidence]));
-  const properties=(r:Row,refs?:Set<string>)=>graphNodes.get(id(r.canonicalItem??r.item))?.facts
-    .filter(f=>!refs||f.evidence.some(ref=>refs.has(ref))).map(f=>{
-      const label=[f.predicate,f.role,f.value].filter(v=>v!==undefined).join(' · ');
-      const record=claims.get(f.evidence[0]);
-      if(!record || !record.assertion.predicate.startsWith('event.'))return label;
-      const {assertion,unit}=record;
-      const judgments=record.reportJudgments?.filter(j=>j.effect==='SET_ASIDE').map(j=>j.verdict);
-      const heading='yearFrom' in assertion.value && assertion.value.yearFrom?' · chapter heading':'';
-      const decision=judgments?.flatMap(s=>s.quotes.map(q=>q.volume+'/'+q.page+' «'+q.raw+'»')).join(' ');
-      return label+' · '+assertion.status+heading+' · '+unit.id+'#'+assertion.id+(decision?' · set aside by the author '+decision:'');
-    });
-  for(const r of [...rows,...extra])if(r.scope==='Entities'&&r.after)r.properties=properties(r);
+  const reviewed=reviewedIds(reuse.graph);
+  const properties=(r:Row,refs?:Set<string>)=>propertyDetails(graphNodes.get(id(r.canonicalItem??r.item))?.facts??[],claims,reviewed,refs);
+  for(const r of [...rows,...extra])if(r.scope==='Entities'&&r.after)Object.assign(r,properties(r));
   function compareTitles(book?:Source){
     const previous=new Set(titleCoverage(base.graph,[],book).extra.map(r=>r.logicalKey));
     const titles=titleCoverage(reuse.graph,people,book);
@@ -594,7 +617,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
         const item:Row={
           scope:r.scope,family:r.family,item:r.item,source:[...expected.entities.get(r.item)!].join(', '),
           canonicalItem:r.canonicalItem,identityChange:r.identityChange,replacement:r.replacement,
-          before:matched,after:present,properties:present?properties(r,refs):undefined,
+          before:matched,after:present,...present&&properties(r,refs),
           reason:present?'Attested in '+sourceName+' or linked by a cited relationship.':'No matching ID in '+sourceName+'.',
           missing:[],context:false,edges:[]
         };
@@ -627,7 +650,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
       }
       const extra=additions(input,compared,scoped,selected).extra;
       for(const r of extra)if(r.scope==='Entities'){
-        r.properties=properties(r,refs);
+        Object.assign(r,properties(r,refs));
         r.evidence=r.evidence?.filter(ref=>refs.has(ref));
         if(r.family==='person'&&!r.evidence?.length){
           const roles=scoped.relations.filter(e=>e.from===id(r.item)&&historical(e));
