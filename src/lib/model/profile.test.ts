@@ -1,7 +1,27 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { linkedAyat } from './ayat';
 import { loadModel } from './load';
 import { profilesFromModel } from './profile';
+
+it('keeps ambiguous verse references out of both the ayah index and the profile in either order', () => {
+  const folders = loadModel('.');
+  const file = folders.flatMap(f => f.units).find(f => f.unit.id === 'siyar-v5-107-kaab-ibn-malik')!;
+  const assertion = file.assertions.find(a => a.id === 'a_29')!;
+  const verse = file.identifications.find(i => i.mention === assertion.subject)!;
+  const alternate = { ...verse, id: 'other', ayat: '9:117' };
+  file.identifications.push(alternate);
+  const entries = () => [...profilesFromModel(folders, '.').values()].flat()
+    .filter(e => e.unit === file.unit.id && e.assertionId === assertion.id);
+  for (const order of [file.identifications, [...file.identifications].reverse()]) {
+    file.identifications = order;
+    expect(linkedAyat(file, assertion)).toEqual([]);
+    expect(entries()).toEqual([]);
+  }
+  alternate.status = 'REJECTED';
+  expect(linkedAyat(file, assertion)).toEqual([verse.ayat]);
+  expect(entries().map(e => e.classified)).toEqual([verse.ayat]);
+});
 
 describe('profilesFromModel on the al-Zubayr entry', () => {
   const entries = profilesFromModel(loadModel('.'), '.').get('az-zubayr-ibn-al-awwam') ?? [];

@@ -133,13 +133,13 @@ jobs:
         shell: bash
         run: |
           script=scripts/ci/verifyReadings.ts
-          prior=$(git ls-tree HEAD^1 -- "$script")
-          if [[ -z "$prior" ]]; then
-            echo "::notice::Base predates reading verification. Review the migration comparison."
-            exit 0
+          prior=HEAD^1
+          if [[ -z "$(git ls-tree "$prior" -- "$script")" ]]; then
+            prior=eeac06a7cff07c252721980491495d42f9d11f97
+            git cat-file -e "$prior:$script" 2>/dev/null || git fetch --no-tags --depth=1 origin "$prior"
           fi
           base=$(mktemp -d)
-          git archive HEAD^1 data scripts src shared tsconfig.json package.json | tar -x -C "$base"
+          git archive "$prior" data scripts src shared tsconfig.json package.json | tar -x -C "$base"
           ln -s "$PWD/node_modules" "$base/node_modules"
           mkdir -p "$base/.cache"
           ln -s "$PWD/.cache/inputs" "$base/.cache/inputs"

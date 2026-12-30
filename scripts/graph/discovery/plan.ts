@@ -10,7 +10,7 @@ import { splitRef } from '../../../src/lib/model/refs';
 import { canonical,digest } from '../assembly/records';
 import { fingerprints } from '../../glossary/generate';
 
-export type Scope = {unit:string;source:string;witness:string;dependencies:string[];assertions?:Record<string,string>};
+export type Scope = {unit:string;range?:'whole-unit'|'cited-pages';source:string;witness:string;dependencies:string[];assertions?:Record<string,string>};
 export const hash = (value:unknown)=>digest(canonical(value));
 const readingInputs = [
   'src/lib/knowledge/evidence.ts',
@@ -20,19 +20,25 @@ const readingInputs = [
   'scripts/graph/extraction/eventLinks.ts',
 ];
 
-export function readingPages(folder:WorkFolder,file:UnitFile) {
+export function readingExtent(folder:WorkFolder,file:UnitFile) {
   const paths = new Set(file.spans.map(span=>{
     const witness = folder.witnesses.find(w=>w.edition===span.edition);
     if (!witness) throw Error('missing witness for '+file.unit.id);
     return 'data/history/sources/'+witness.slug+'/v'+span.volume+'/'+span.page+(span.layer==='MAIN'?'.md':'.notes.md');
   }));
-  if (isBounded(file)) {
+  const coverage = isBounded(file) ? coverageOf(folder,file,'.') : undefined;
+  if (coverage) {
     const main = file.spans.find(span=>span.layer==='MAIN')!;
     const witness = folder.witnesses.find(w=>w.edition===main.edition)!;
     const volume = file.unit.bounds?.volume??main.volume;
-    for (const page of coverageOf(folder,file,'.').pages) paths.add('data/history/sources/'+witness.slug+'/v'+volume+'/'+page+'.md');
+    for (const page of coverage.pages) paths.add('data/history/sources/'+witness.slug+'/v'+volume+'/'+page+'.md');
   }
-  return [...paths].sort();
+  const range = coverage?.bounded ? 'whole-unit' as const : 'cited-pages' as const;
+  return {range,pages:[...paths].sort()};
+}
+
+export function readingPages(folder:WorkFolder,file:UnitFile) {
+  return readingExtent(folder,file).pages;
 }
 
 export function scopes(folders = loadModel('.')):Scope[] {
@@ -44,7 +50,8 @@ export function scopes(folders = loadModel('.')):Scope[] {
       w.slug==='sahih-al-bukhari'?sahihVolume('bukhari').hash:w.slug==='sahih-muslim'?sahihVolume('muslim').hash:null,
     ])];
     return units.map(file=>{
-      const witness = hash([metadata,readingPages(folder,file).map(path=>{
+      const {range,pages:paths} = readingExtent(folder,file);
+      const witness = hash([metadata,paths.map(path=>{
         if (!pages.has(path)) pages.set(path,digest(readFileSync(path)));
         return [path,pages.get(path)];
       })]);
@@ -52,7 +59,7 @@ export function scopes(folders = loadModel('.')):Scope[] {
       const dependencies = [...refs,...(file.sharhLinks??[]).map(l=>l.explains),...(file.eventLinks??[]).flatMap(l=>l.units)];
       const {assertions,...shared} = file;
       const claims = Object.groupBy(assertions,a=>a.predicate);
-      return {unit:file.unit.id,source:hash(shared),witness,dependencies:[...new Set(dependencies)].sort(),
+      return {unit:file.unit.id,range,source:hash(shared),witness,dependencies:[...new Set(dependencies)].sort(),
         assertions:Object.fromEntries(Object.entries(claims).map(([id,rows])=>[id,hash(rows)]))};
     });
   });
@@ -66,7 +73,7 @@ export function plan(entries:Definition[],units:Scope[],predicate:string,extract
   const definition = hash([meaning,extraction,revisions,terms]);
   const byUnit = new Map(units.map(u=>[u.unit,u]));
   if (byUnit.size!==units.length) throw new Error('duplicate scope');
-  return units.map(({unit,source:shared,witness,assertions})=>{
+  return units.map(({unit,source:shared,witness,assertions,range='whole-unit'})=>{
     const source = hash([shared,assertions?.[predicate]??null]);
     const visited = new Set([unit]);
     for (const key of visited) for (const dep of byUnit.get(key)!.dependencies) {
@@ -75,7 +82,7 @@ export function plan(entries:Definition[],units:Scope[],predicate:string,extract
     }
     visited.delete(unit);
     const dependencies = hash([...visited].sort().map(k=>byUnit.get(k)));
-    const key = {unit,predicate,source,witness,dependencies,definition,extractor,range:'whole-unit' as const};
+    const key = {unit,predicate,source,witness,dependencies,definition,extractor,range};
     return {...key,id:hash(key)};
   });
 }

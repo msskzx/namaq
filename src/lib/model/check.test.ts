@@ -556,7 +556,7 @@ describe('checkModel', () => {
   });
 
   describe('ties from an ayah', () => {
-    const CAME = 'نَزَلَتْ {وَاتَّقُوا يَوْمًا} بِمِنًى يَوْمَ بَدْرٍ';
+    const CAME = 'نَزَلَتْ {وَاتَّقُوا يَوْمًا} بِمِنًى يَوْمَ بَدْرٍ عَلَى النَّبِيِّ';
     const known = (id: string, mention: string, to: { event?: string; place?: string; ayat?: string }): UnitFile['identifications'][number] =>
       ({ id, mention, basis: [{ span: 'sp2', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED', ...to });
     function issues(change: (f: UnitFile) => void) {
@@ -578,6 +578,16 @@ describe('checkModel', () => {
       writeFileSync(join(root, 'data/history/sources/wit/v4/41.md'), PAGE + CAME + '\n');
       return checkModel(loadModel(root), root, new Set(['badr']), new Set(['mina'])).join('\n');
     }
+
+    it('accepts a standing person as the target of a revelation link unless explicitly rejected', () => {
+      const about = (rejected: boolean) => issues(f => {
+        f.mentions.push({ id: 'prophet', parent: 'came', exact: 'النَّبِيِّ', occurrence: 1, role: 'REFERENT' });
+        f.assertions.push({ id: 'a4', subject: 'ayah', predicate: 'REVEALED_ABOUT', value: { object: 'prophet' }, restsOn: ['st2'], status: 'PROPOSED' });
+        if (rejected) f.identifications.push({ ...known('i5', 'prophet', {}), agent: 'prophet-muhammad', status: 'REJECTED' });
+      });
+      expect(about(false)).toBe('');
+      expect(about(true)).toMatch(/a4: its object is not identified/);
+    });
 
     it('accepts an ayah or a run of ayat tied to the place and the event the passage names', () => {
       expect(issues(() => {})).toBe('');

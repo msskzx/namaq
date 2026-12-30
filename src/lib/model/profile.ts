@@ -1,6 +1,7 @@
 // docs/plans/data-model/plan.md, sections 2.7 and 2.14
 import { isFullName } from '@shared/biographyEvidence';
 import type { QuizSource } from '@shared/quiz/sources';
+import { verseIdentification } from './ayat';
 import { joinName } from './name';
 import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
@@ -80,7 +81,8 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
         const { value } = assertion;
         const revealed = assertion.predicate === 'REVEALED_ABOUT' && 'object' in value;
         const from = revealed ? value.object : assertion.subject;
-        const verse = revealed ? identify(assertion.subject)[0] : undefined;
+        const verse = revealed ? verseIdentification(file, assertion.subject) : undefined;
+        if (revealed && !verse) continue;
         const spanIds = verse ? verse.basis.map(b => b.span) : 'spans' in value ? value.spans : [];
         const origins = assertion.restsOn
           .map(originOf)

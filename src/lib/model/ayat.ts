@@ -10,10 +10,15 @@ export function ayatIn(range: string) {
   return Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`);
 }
 
+export function verseIdentification(file: UnitFile, subject: string) {
+  const active = file.identifications.filter(i => i.mention === subject && i.status !== 'REJECTED');
+  return active.length === 1 && active[0].ayat ? active[0] : undefined;
+}
+
 export function linkedAyat(file: UnitFile, assertion: Assertion) {
   const { predicate, subject, value } = assertion;
   if (predicate === 'ABOUT_AYAH' && 'classified' in value) return [value.classified];
   if (predicate !== 'REVEALED_ABOUT') return [];
-  const range = file.identifications.find(i => i.mention === subject && i.status !== 'REJECTED')?.ayat;
+  const range = verseIdentification(file, subject)?.ayat;
   return range ? ayatIn(range) ?? [range] : [];
 }

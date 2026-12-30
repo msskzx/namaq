@@ -1,6 +1,8 @@
 import {expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {mergeReadings,pendingReadings} from './request';
+import {isBounded} from '../../../src/lib/model/coverage';
+import {readingSnapshot} from '../../../src/lib/model/verification';
 import {loadModel} from '../../../src/lib/model/load';
 import {inventory} from '../extraction/pages';
 import {currentPlan,readingPages} from './plan';
@@ -8,14 +10,22 @@ import {confirmedRuns,readingLog} from './coverage';
 import {keyOf} from '../../../src/lib/knowledge/evidence';
 
 it('binds a whole reading to all its findings without counting an incomplete page',()=>{
-  const folders=loadModel('.');
-  const file=folders.flatMap(f=>f.units).find(u=>u.assertions.some(a=>a.predicate==='CHILD_OF')&&u.assertions.filter(a=>a.predicate==='CHILD_OF').every(a=>a.status==='PROPOSED'))!;
-  const job=currentPlan('CHILD_OF').find(w=>w.unit===file.unit.id)!;
-  const claim=file.assertions.find(a=>a.predicate===job.predicate)!;
+  const {folder,file}=loadModel('.').flatMap(folder=>folder.units.map(file=>({folder,file})))
+    .find(({file})=>isBounded(file)&&file.identifications.every(i=>i.basis.every(b=>!b.span.includes('#')))&&
+      file.assertions.some(a=>a.predicate==='CHILD_OF')&&file.assertions.filter(a=>a.predicate==='CHILD_OF').every(a=>a.status==='PROPOSED'))!;
+  const folders=[{...folder,units:[file]}];
+  const claim=file.assertions.find(a=>a.predicate==='CHILD_OF')!;
   file.assertions.push({...claim,id:'extra1'},{...claim,id:'extra2'});
-  const evidence=file.assertions.filter(a=>a.predicate===job.predicate).map(a=>keyOf('assertion',job.unit,a.id));
+  const revisions=readingSnapshot(folders,'.');
+  const evidence=file.assertions.filter(a=>a.predicate==='CHILD_OF').map(a=>{
+    const id=keyOf('assertion',file.unit.id,a.id);
+    a.verification='CHECKED';
+    a.checkedRevision=revisions.get(id)!.revision;
+    return id;
+  });
+  const [job]=currentPlan('CHILD_OF',folders);
   const {pages}=inventory();
-  const keys=new Set(readingPages(folders.find(f=>f.units.includes(file))!,file));
+  const keys=new Set(readingPages(folder,file));
   const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'found' as const}));
   const run={...job,review:{readers:['a','b'],verifier:'c'},evidence,complete:true,outcome:'found' as const};
   expect(()=>readingLog({runs:[run,run],intervals})).toThrow(/duplicate/);
@@ -26,6 +36,16 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   expect(confirmedRuns([job],{runs:[missed],intervals},pages,folders)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
+  const checkedRevision=claim.checkedRevision;
+  for (const verification of [undefined,'AS_PRINTED','CHECKED'] as const) {
+    claim.verification=verification;
+    claim.checkedRevision=verification==='CHECKED'?'expired':undefined;
+    const checked=confirmedRuns([job],{runs:[run],intervals},pages,folders);
+    expect(pendingReadings([job],checked,new Set([job.unit]),new Set([job.predicate])).reusable).toBe(0);
+    expect(()=>mergeReadings({runs:[],intervals:[]},{runs:[run],intervals},[job],checked)).toThrow(/incomplete/);
+  }
+  claim.verification='CHECKED';
+  claim.checkedRevision=checkedRevision;
   const empty=intervals.map(i=>({...i,outcome:'absent' as const}));
   expect(confirmedRuns([job],{runs:[run],intervals:empty},pages,folders)[0].complete).toBe(false);
   const other=pages.find(p=>!keys.has(p.key))!;
@@ -37,7 +57,7 @@ it('binds a whole reading to all its findings without counting an incomplete pag
 
 it('keeps a source question open until a complete reading replaces it',()=>{
   const folders=loadModel('.');
-  const job=currentPlan('CHILD_OF',folders).find(w=>folders.some(f=>f.units.some(u=>u.unit.id===w.unit && u.spans.length &&
+  const job=currentPlan('CHILD_OF',folders).find(w=>folders.some(f=>f.units.some(u=>u.unit.id===w.unit && isBounded(u) && u.spans.length &&
     !u.assertions.some(a=>a.predicate===w.predicate))))!;
   const folder=folders.find(f=>f.units.some(u=>u.unit.id===job.unit))!;
   const file=folder.units.find(u=>u.unit.id===job.unit)!;

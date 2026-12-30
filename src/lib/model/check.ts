@@ -13,7 +13,7 @@ import { holds, splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
 import { saysExpedition } from './eventKind';
 import { validateJudgments } from './reportJudgment';
-import { endpointMentions } from './referents';
+import { endpointMentions, standingAgent } from './referents';
 import { eventKinds, isAyahTie, isFate, isPlaceTie, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
@@ -477,8 +477,10 @@ function checkUnit(
     if ('object' in value) {
       const target = predicateMetadata[assertion.predicate];
       const to: readonly string[] = 'to' in target ? target.to : [];
-      const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
-      const takes = to.includes('PERSON') && named.some(i => i.agent) ? 'agent' : to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
+      const candidates = file.identifications.filter(i => i.mention === value.object);
+      const named = candidates.filter(i => i.status !== 'REJECTED');
+      const person = candidates.length ? named.some(i => i.agent) : standingAgent(file.mentions.find(m => m.id === value.object)?.exact ?? '');
+      const takes = to.includes('PERSON') && person ? 'agent' : to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
       const wrong = (['agent', 'event', 'place', 'ayat'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
       if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
