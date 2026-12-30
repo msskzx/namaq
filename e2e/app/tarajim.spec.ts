@@ -460,7 +460,7 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await open(page, '/library');
-  await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
+  await expect(page.getByText(/^ترجمة، محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
 });
 
@@ -497,7 +497,7 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
 test('the ayat section shows each ayah once as a swipe card of one height, counts the shown card and opens the page at it', async ({ page }) => {
   await open(page, '/person?slug=saad-ibn-abi-waqqas');
   await expect(page.getByText(loose(/قاتل أمه/))).toHaveCount(0);
-  const card = page.getByRole('link', { name: loose(/^(الأنعام|الأنفال|العنكبوت) .* · /) });
+  const card = page.getByRole('link', { name: loose(/^(الأنعام|الأنفال|العنكبوت) .*، /) });
   const first = card.filter({ hasText: loose(/٥٢–٥٣/) });
   await expect(first).toHaveCount(1);
   await first.scrollIntoViewIfNeeded();

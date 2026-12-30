@@ -151,7 +151,7 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>
-                    {kitab.title}{here ? <Text style={{ color: palette.ink, fontSize: 14 }}>{'  · وقفت هنا'}</Text> : null}
+                    {kitab.title}{here ? <Text style={{ color: palette.ink, fontSize: 14 }}>{'، وقفت هنا'}</Text> : null}
                   </Text>
                   {sizeOf(kitab) > 0 && <ShareBar share={sizeOf(kitab) / longest} colour={tone} />}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

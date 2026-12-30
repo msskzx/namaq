@@ -2441,8 +2441,8 @@
  },
  {
   "book": "muslim", "n": 484, "route": "٢١٨", "decision": "fix",
-  "wrong": "أَنْ يَمُوت",
-  "right": "أَنْ يَمُوتَ",
+  "wrong": "أَنْ يَمُوت ",
+  "right": "أَنْ يَمُوتَ ",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ١/٣٥١ (shamela.ws/book/1727/1033); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the export drops the vowels that the print has"
  },
@@ -2490,8 +2490,8 @@
  },
  {
   "book": "muslim", "n": 487, "route": "٢٢٣", "decision": "fix",
-  "wrong": "وَسُجُودِه",
-  "right": "وَسُجُودِهِ",
+  "wrong": "وَسُجُودِه ",
+  "right": "وَسُجُودِهِ ",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ١/٣٥٣ (shamela.ws/book/1727/1038); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the export drops the vowels that the print has"
  },

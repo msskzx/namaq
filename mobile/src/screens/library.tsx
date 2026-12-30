@@ -45,10 +45,10 @@ const SINCE_DATES = Date.UTC(2020, 0, 1);
 const day = (at: number) => (at >= SINCE_DATES ? new Date(at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : '');
 const headLine = (entry: JournalEntry, group: SavedGroup) => {
   const when = day(entry.at);
-  if (entry.kind === 'note') return when ? `تأملي · كتبته يوم ${when}` : 'تأملي';
+  if (entry.kind === 'note') return when ? `تأملي، كتبته يوم ${when}` : 'تأملي';
   const { one, feminine } = SAVED_GROUP_NAME[group];
   const kept = feminine ? 'محفوظة' : 'محفوظ';
-  return `${one} · ${when ? `${kept} ${when}` : kept}`;
+  return `${one}، ${when ? `${kept} ${when}` : kept}`;
 };
 
 type Forgotten = { key: string; at: number };

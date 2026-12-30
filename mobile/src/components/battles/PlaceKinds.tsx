@@ -31,7 +31,7 @@ export function KindRow({ picked, onPick, inset, palette }: { picked: MapChoice 
   );
 }
 
-export const kindsLine = (place: KnownPlace) => place.kinds.map(kind => MAP_KINDS[kind]).join(' · ');
+export const kindsLine = (place: KnownPlace) => place.kinds.map(kind => MAP_KINDS[kind]).join('، ');
 
 export function PlaceCard({ place, height, peeks, palette }: { place: KnownPlace; height?: number; peeks: boolean; palette: Palette }) {
   const quote = placeQuote(place.refs);
@@ -57,7 +57,7 @@ export function PlaceRow({ place, onPick, palette }: { place: KnownPlace; onPick
     <TapRow role={place.at ? 'button' : 'link'} label={place.name} onPress={() => (place.at ? onPick(place.name) : openPlace(place.name))}
       style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
       <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{place.name}</Text>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>{place.at ? kindsLine(place) : `${kindsLine(place)} · ليس على الخريطة`}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14 }}>{place.at ? kindsLine(place) : `${kindsLine(place)}، ليس على الخريطة`}</Text>
     </TapRow>
   );
 }

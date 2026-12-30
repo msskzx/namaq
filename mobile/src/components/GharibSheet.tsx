@@ -55,7 +55,7 @@ export function useWordMeanings(key: string, start?: number) {
   const word = (chosen.key === key ? chosen.word : start) ?? all.explained[0];
   const meaning = word === undefined ? { gharib: [], mufradat: null } : all.at(word);
   const source = [...meaning.gharib, ...all.whole].flatMap(gharibSource).concat(meaning.mufradat ? mufradatSource(meaning.mufradat) : []);
-  const books = [gharibOn && BOOK_NAMES.gharib, mufradatOn && BOOK_NAMES.mufradat].filter(Boolean).join(' · ');
+  const books = [gharibOn && BOOK_NAMES.gharib, mufradatOn && BOOK_NAMES.mufradat].filter(Boolean).join('، ');
   return { key, explained: all.explained, whole: all.whole, word, pick: (at: number) => setChosen({ key, word: at }), meaning, source, books,
     target: { key, word: word ?? 0 }, booksOff: !gharibOn || !mufradatOn, bothOn: gharibOn && mufradatOn, any: all.explained.length > 0 || all.whole.length > 0 };
 }
@@ -90,7 +90,7 @@ const spanOf = (entries: { words: [number, number][] }[], word: number) => {
 function BookSays({ name, root, whole, passage, palette, onOpen }: { name: (typeof BOOK_NAMES)[keyof typeof BOOK_NAMES]; root?: string; whole?: boolean; passage: Passage; palette: Palette; onOpen?: () => void }) {
   const said = (
     <>
-      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join(' · ')}</Text>
+      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join('، ')}</Text>
       <EdgeBar tone={palette.rule}>
         <Preserved passage={passage} quran={palette.quote} selectable={!onOpen} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>

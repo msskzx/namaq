@@ -85,7 +85,7 @@ const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.ye
 const NO_PLACE = 'لم يُعيَّن موضعها';
 
 function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join(' · ');
+  const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join('، ');
   return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
 }
 

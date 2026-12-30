@@ -28,7 +28,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
   const later = useLater();
   const record = () => { const next = pageVideoPages(lead, other, picked, speed, palette); onClose(); later.after(500, () => { setPart(0); setPages(next); }); };
   const total = lengths.reduce((sum, length) => sum + length, 0);
-  const summary = !lengths.length ? '' : lengths.length > 1 ? `الأجزاء ${num(lengths.length)} · ${clock(total)}` : clock(total);
+  const summary = !lengths.length ? '' : lengths.length > 1 ? `الأجزاء ${num(lengths.length)}، ${clock(total)}` : clock(total);
   return (
     <>
       <Sheet open={open} onClose={onClose} palette={palette} title="مشاركة الصفحة كفيديو" end={<>
@@ -40,7 +40,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
         <FlatList data={plans} keyExtractor={({ card }) => card.id} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 4 }}
           renderItem={({ item: { card }, index }) => {
             const on = !off.includes(card.id);
-            const label = `${sideLabel(card.sides[0])} · ${sideLabel(card.sides[1])}`;
+            const label = `${sideLabel(card.sides[0])} مع ${sideLabel(card.sides[1])}`;
             return (
               <Pressable onPress={() => toggle(card.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: 1, borderColor: palette.rule }}>
