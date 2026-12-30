@@ -112,10 +112,11 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
   );
 }
 
-function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped = false, frameless = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
+function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, tools: withTools = true, capped = false, frameless = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
   onOpen?: () => void;
   fold?: { open: boolean; onToggle: () => void };
   aside?: React.ReactNode;
+  tools?: boolean;
   capped?: boolean;
   frameless?: boolean }) {
   const cap = useCardCap();
@@ -294,7 +295,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
             : bodyOf(false)}
           {quote}
         </Tap>
-        {!read.studio && (
+        {!read.studio && withTools && (
           <CardStrip label="أدوات البطاقة">
             {tools.map(tool => <StripHalf key={tool.key} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on}
               color={palette.ink} onColor={palette.accent} onPress={tool.onPress} />)}
@@ -306,7 +307,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
           {onOpen && <OpenButton label="افتحها في المقارنة" onPress={onOpen} />}
           {saveButton}
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => share()} />
-          {card.group && <IconButton name="المتشابهات" Icon={FEATURE_ICON.trees} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: card.group } })} />}
+          {card.group && withTools && <IconButton name="المتشابهات" Icon={FEATURE_ICON.trees} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: card.group } })} />}
           {fold && <><View style={{ flex: 1 }} /><IconButton name="اطوِ" Icon={ChevronUp} label="اطوِ البطاقة" onPress={fold.onToggle} expanded /></>}
           {aside ? <><View style={{ flex: 1 }} />{aside}</> : null}
         </View>

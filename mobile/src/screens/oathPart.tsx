@@ -2,7 +2,7 @@ import { useRef, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BY_QUOTES, OATH_BY, OATH_SECTIONS, citesOf, kindQuotes, sectionQuotes } from '@shared/quran/oathSources';
-import OathCard, { OATHS_BUILT, OATH_ART, UNPLACED_TITLE } from '@/components/OathCard';
+import OathCard, { OATHS_BUILT, OATH_ART, OATH_BY_ART, UNPLACED_TITLE } from '@/components/OathCard';
 import { back } from '@/lib/ways';
 import { appScroll } from '@/lib/chrome';
 import { useLater } from '@/lib/hooks/useLater';
@@ -23,8 +23,8 @@ function partOf(part: string | undefined, at: string | undefined) {
   const section = OATH_SECTIONS.find(({ on, oaths }) => (at ? oaths.includes(at) : on === part));
   if (section) return { title: section.ours ? UNPLACED_TITLE : section.title, art: OATH_ART[section.on], ours: section.ours, oaths: section.oaths.map(id => ALLAH.get(id)!), quotes: sectionQuotes(section) };
   const by = OATH_BY.find(each => each.by === part);
-  if (by) return { title: `أقسم الله ${by.label}`, art: 'oaths' as const, oaths: by.oaths.map(id => ALLAH.get(id)!), quotes: BY_QUOTES };
-  return { title: 'أقسم غيره', art: 'oaths' as const, oaths: OATHS_BUILT.others, quotes: kindQuotes('others') };
+  if (by) return { title: `أقسم الله ${by.label}`, art: OATH_BY_ART[by.by], oaths: by.oaths.map(id => ALLAH.get(id)!), quotes: BY_QUOTES };
+  return { title: 'أقسم غيره', art: 'oath_cup' as const, oaths: OATHS_BUILT.others, quotes: kindQuotes('others') };
 }
 
 export default function OathPartScreen() {

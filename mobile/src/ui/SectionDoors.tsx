@@ -5,14 +5,17 @@ import { ON_PICTURE } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE } from '@/ui/headArt';
 import { DOOR_GAP } from '@/ui/PictureDoor';
+import { DOOR_LINE } from '@/ui/PostHead';
 import PictureLink from '@/ui/PictureLink';
 import type { SectionLink } from '@/ui/SectionCards';
 import { Tap } from '@/ui/Tap';
 import { Text, UI_SCALE } from '@/ui/Text';
 import ZoomOpen from '@/ui/ZoomOpen';
 
+const spoken = (label: string, line?: string) => (line ? `${label}، ${line}` : label);
+
 export default function SectionDoors({ links, palette }: { links: readonly SectionLink[]; palette: Palette }) {
-  const door = ({ label, art }: SectionLink, open: () => void) => <PictureLink key={label} door Icon={LayoutGrid} art={art} title={label} onPress={open} palette={palette} />;
+  const door = ({ label, line, art }: SectionLink, open: () => void) => <PictureLink key={label} door Icon={LayoutGrid} art={art} title={label} sub={line} label={spoken(label, line)} onPress={open} palette={palette} />;
   return (
     <View style={{ gap: DOOR_GAP }}>
       {links.map(link => (link.way ? <ZoomOpen key={link.label} way={link.way} bleed>{open => door(link, open)}</ZoomOpen> : door(link, link.open)))}
@@ -43,12 +46,12 @@ export function HalfDoors({ links, across }: { links: readonly Door[]; across: n
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, line, art, open }) => (
-        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={line ? `${label}، ${line}` : label}
+        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={spoken(label, line)}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
             <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
-            {line ? <Text style={{ color: ON_PICTURE.ink, fontSize: 14, lineHeight: 21, textAlign: 'right' }}>{line}</Text> : null}
+            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, textAlign: 'right' }}>{line}</Text> : null}
           </View>
         </Tap>
       ))}

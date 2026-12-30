@@ -1,10 +1,10 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { BY_QUOTES, OATH_BY, OATH_SECTIONS, ON_QUOTES, citesOf, kindQuotes, type OathBy } from '@shared/quran/oathSources';
-import { oathHolds, oathPlace } from '@shared/quran/oaths';
-import OathCard, { OATHS_BUILT, OATH_ART, UNPLACED_TITLE } from '@/components/OathCard';
+import { oathHolds } from '@shared/quran/oaths';
+import { surahName } from '@shared/quran/surahNames';
+import OathCard, { OATHS_BUILT, OATH_ART, OATH_BY_ART, UNPLACED_TITLE } from '@/components/OathCard';
 import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
@@ -13,7 +13,6 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { DoorWall } from '@/ui/SectionDoors';
 import SourceLine from '@/ui/SourceLine';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 
@@ -21,37 +20,34 @@ const openPart = (part: string) => goTo({ pathname: '/oath-part', params: { part
 const DOORS = OATH_SECTIONS.map(({ on, title, ours }) => ({
   label: ours ? UNPLACED_TITLE : title.replace(/^على /, ''), art: OATH_ART[on], open: () => openPart(on),
 }));
-const OTHERS = { part: 'others', title: 'أقسم غيره' };
 const ON_AND_NOTES = [...ON_QUOTES, ...kindQuotes('allah')];
 const ALL = [...OATHS_BUILT.allah, ...OATHS_BUILT.others];
 
 const Heading = ({ text, palette }: { text: string; palette: Palette }) => <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{text}</Text>;
 
-const KNOWN: Record<OathBy, string> = { self: '10:53', speech: '36:2', act: '91:1', prophet: '15:72', made: '53:1' };
-const placeOf = (id: string) => oathPlace(OATHS_BUILT.allah.find(oath => oath.id === id)!, num);
-
-const PartRow = ({ part, title, example, palette }: { part: string; title: string; example?: string; palette: Palette }) => (
-  <TapRow role="link" label={example ? `${title}، مثل ${example}` : title} onPress={() => openPart(part)} style={{ alignItems: 'center', gap: 10 }}>
-    <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
-    <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{example ? `مثل ${example}` : ''}</Text>
-    <ChevronLeft size={18} color={palette.muted} />
-  </TapRow>
-);
+const KNOWN: Record<OathBy, string> = { self: '51:23', speech: '36:2', act: '91:1', prophet: '15:72', made: '95:1' };
+const BROTHERS_OATH = '12:73';
+const like = (id: string) => {
+  const [surah, ayah] = id.split(':').map(Number);
+  return `مثل ${surahName(surah)}\u00a0${num(ayah)}`;
+};
+const BY_DOORS = OATH_BY.map(({ by, label }) => ({ label, line: like(KNOWN[by]), art: OATH_BY_ART[by], open: () => openPart(by) }));
+const OTHERS_DOOR = [{ label: 'أقسم غيره', line: like(BROTHERS_OATH), art: 'oath_cup' as const, open: () => openPart('others') }];
 
 function Parts({ palette }: { palette: Palette }) {
   return (
     <View style={{ gap: 22 }}>
       <View style={{ gap: 6 }}>
         <Heading text="ما أقسم الله عليه" palette={palette} />
-        <SourceLine sources={[{ line: citesOf(ON_AND_NOTES), quotes: ON_AND_NOTES }]} palette={palette} />
+        <SourceLine sources={[{ line: citesOf(ON_QUOTES), quotes: ON_AND_NOTES }]} palette={palette} />
         <DoorWall doors={DOORS} palette={palette} />
       </View>
       <View style={{ gap: 6 }}>
         <Heading text="ما أقسم الله به" palette={palette} />
         <SourceLine sources={[{ line: citesOf(BY_QUOTES), quotes: BY_QUOTES }]} palette={palette} />
-        <View>{OATH_BY.map(({ by, label }) => <PartRow key={by} part={by} title={label} example={placeOf(KNOWN[by])} palette={palette} />)}</View>
+        <DoorWall doors={BY_DOORS} palette={palette} />
       </View>
-      <PartRow {...OTHERS} palette={palette} />
+      <DoorWall doors={OTHERS_DOOR} palette={palette} />
     </View>
   );
 }

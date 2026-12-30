@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { OATH_QUOTES, citesOf, type OathOn } from '@shared/quran/oathSources';
+import { OATH_QUOTES, citesOf, type OathBy, type OathOn } from '@shared/quran/oathSources';
 import { buildOaths, oathPlace, type OathView } from '@shared/quran/oaths';
 import { editionsOf, mushafSource } from '@shared/quiz/sources';
 import OathWords from '@/components/OathWords';
@@ -17,6 +17,7 @@ import { Text } from '@/ui/Text';
 import type { HeadArt } from '@/ui/headArt';
 
 export const OATH_ART: Record<OathOn, HeadArt> = { tawhid: 'oath_tawhid', quran: 'oath_quran', rasul: 'oath_rasul', jaza: 'oath_jaza', insan: 'oath_insan', unnamed: 'oath_other' };
+export const OATH_BY_ART: Record<OathBy, HeadArt> = { self: 'oath_by_self', speech: 'oath_by_speech', act: 'oath_by_act', prophet: 'oath_by_prophet', made: 'oath_by_made' };
 export const UNPLACED_TITLE = 'أقسام أخرى';
 export const OATHS_BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths('others', ayahMushafWords) };
 

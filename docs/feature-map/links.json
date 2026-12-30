@@ -420,7 +420,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 309,
+  "line": 310,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -3095,7 +3095,7 @@
  },
  {
   "file": "mobile/src/components/OathCard.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4326,7 +4326,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 181,
+  "line": 182,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -6352,7 +6352,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 22,
+  "line": 21,
   "owner": "DOORS",
   "key": "open",
   "label": null,
@@ -6366,9 +6366,22 @@
  {
   "file": "mobile/src/screens/oaths.tsx",
   "line": 34,
-  "owner": "PartRow",
-  "key": "onPress",
-  "label": "‹›، مثل ‹›",
+  "owner": "BY_DOORS",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
+  "on": [
+   "الأقسام"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/oaths.tsx",
+  "line": 35,
+  "owner": "OTHERS_DOOR",
+  "key": "open",
+  "label": "أقسم غيره",
   "how": "goTo",
   "route": "/oath-part",
   "opens": "نوع من الأقسام",

@@ -14,7 +14,7 @@ import CompareCard from './CompareCard';
 
 export const openPair = ({ sides: [a, b] }: PairCard) => openIntent({ tab: 'compare', lead: a.surah, other: b.surah, ayat: [...sideKeys(a), ...sideKeys(b)] });
 
-export default function PairPost({ pair, head, aside, onLeave, palette }: { pair: PairCard; head?: React.ReactNode; aside?: React.ReactNode; onLeave?: () => void; palette: Palette }) {
+export default function PairPost({ pair, head, aside, tools, onLeave, palette }: { pair: PairCard; head?: React.ReactNode; aside?: React.ReactNode; tools?: boolean; onLeave?: () => void; palette: Palette }) {
   const [a, b] = pair.sides;
   const pictures = useContext(HeadPictures);
   const compare = useCallback(() => {
@@ -29,7 +29,7 @@ export default function PairPost({ pair, head, aside, onLeave, palette }: { pair
   return (
     <PostGround palette={palette}>
       {head}
-      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} capped={!!head} frameless={pictures} />
+      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} tools={tools} capped={!!head} frameless={pictures} />
       <SourceLine named={sources} sources={sources} palette={palette} />
     </PostGround>
   );
