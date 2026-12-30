@@ -26,8 +26,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihReport` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:252](../../mobile/src/components/Adhkar.tsx#L252) |
-| `OtherNarrations` | ‹›، ‹›، يفتح الحديث | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:285](../../mobile/src/components/Adhkar.tsx#L285) |
+| `SahihReport` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:264](../../mobile/src/components/Adhkar.tsx#L264) |
+| `OtherNarrations` | ‹›، ‹›، يفتح الحديث | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:297](../../mobile/src/components/Adhkar.tsx#L297) |
+| `DhikrCard` | افتح تفاصيل الذكر | `/dhikr-details` | [components/Adhkar.tsx:326](../../mobile/src/components/Adhkar.tsx#L326) |
 | `DhikrScreen` | (back) | [القبلة والأذكار](utilities.md) | [screens/dhikr.tsx:53](../../mobile/src/screens/dhikr.tsx#L53) |
 
 ## Sheets

@@ -27,6 +27,8 @@ export function openDhikr(occasion: AdhkarOccasion, id: string) {
   goTo({ pathname: '/dhikr', params: { occasion, id } });
 }
 
+export const openDhikrDetails = (id: string) => goTo({ pathname: '/dhikr-details', params: { id } });
+
 function useToday() {
   const [day, setDay] = useState(() => localDay(new Date()));
   useEffect(() => {

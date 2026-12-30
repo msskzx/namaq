@@ -25,7 +25,7 @@ import { AyatRange } from './AyahLines';
 import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
-import { openDhikr, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
+import { openDhikr, openDhikrDetails, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
 import { saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
 import { useLinkedHadith } from '@/lib/sahih';
 import { openSahih } from '@/lib/ways';
@@ -227,6 +227,9 @@ const COUNTER_OUT = { marginHorizontal: -(COUNTER_SIDE + CARD_EDGE) };
 
 const REPORT = { fontSize: 17, lineHeight: 32, textAlign: 'right' } as const;
 
+const DetailHead = ({ palette, children }: { palette: Palette; children: string }) =>
+  <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, marginTop: 16 }}>{children}</Text>;
+
 function NawawiReport({ item, palette }: { item: Dhikr; palette: Palette }) {
   return (
     <SharedCard uncapped="home" palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
@@ -235,10 +238,19 @@ function NawawiReport({ item, palette }: { item: Dhikr; palette: Palette }) {
   );
 }
 
-function DhikrReports({ item, palette }: { item: Dhikr; palette: Palette }) {
+export function DhikrDetails({ item, palette }: { item: Dhikr; palette: Palette }) {
   const { sahih, narrations } = item;
   const others = narrations && <OtherNarrations narrations={narrations} heading={sahih && narrations.every(each => 'book' in each) ? 'روايات أخرى في الصحيحين' : 'روايات أخرى'} palette={palette} />;
-  return sahih ? <SahihReport item={item} sahih={sahih} palette={palette}>{others}</SahihReport> : <><NawawiReport item={item} palette={palette} />{others}</>;
+  if (!sahih) return <><NawawiReport item={item} palette={palette} />{others}</>;
+  return (
+    <SahihReport item={item} sahih={sahih} palette={palette}>
+      {others}
+      <View>
+        <DetailHead palette={palette}>من كتاب الأذكار للنووي</DetailHead>
+        <NawawiReport item={item} palette={palette} />
+      </View>
+    </SahihReport>
+  );
 }
 
 function SahihReport({ item, sahih, palette, children }: { item: Dhikr; sahih: DhikrSahih; palette: Palette; children: React.ReactNode }) {
@@ -276,8 +288,8 @@ function Narration({ narration, palette }: { narration: DhikrNarration; palette:
 function OtherNarrations({ narrations, heading, palette }: { narrations: readonly DhikrNarration[]; heading: string; palette: Palette }) {
   const source = narrationsSource(narrations);
   return (
-    <View style={{ marginTop: 16 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18 }}>{heading}</Text>
+    <View>
+      <DetailHead palette={palette}>{heading}</DetailHead>
       <CardWithRow uncapped="home" palette={palette} pad={[2, 18]} gap={0} source={source && [source]}>
         {narrations.map((narration, i) => {
           const row = { alignItems: 'center', gap: 12, paddingVertical: 14, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) } as const;
@@ -311,13 +323,11 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
-        row={<>{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
+        row={<>{counter && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
-      <Parted line={!!counter} gap={16}>
-        <DhikrReports item={item} palette={palette} />
-      </Parted>
+      {!counter && <Parted line={false} gap={16}><DhikrDetails item={item} palette={palette} /></Parted>}
     </View>
   );
 }

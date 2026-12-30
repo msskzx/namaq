@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 252,
+  "line": 264,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -60,13 +60,33 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 285,
+  "line": 297,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
   "how": "inTab",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "الذكر",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/Adhkar.tsx",
+  "line": 326,
+  "owner": "DhikrCard",
+  "key": "onPress",
+  "label": "افتح تفاصيل الذكر",
+  "how": "goTo",
+  "route": "/dhikr-details",
+  "opens": null,
   "on": [
    "الرئيسية",
    "الذكر",
@@ -5244,6 +5264,17 @@
   "on": [
    "الذكر"
   ]
+ },
+ {
+  "file": "mobile/src/screens/dhikrDetails.tsx",
+  "line": 16,
+  "owner": "DhikrDetailsScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/utilities",
+  "opens": "القبلة والأذكار",
+  "on": []
  },
  {
   "file": "mobile/src/screens/hadith.tsx",

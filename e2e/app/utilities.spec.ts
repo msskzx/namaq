@@ -82,7 +82,7 @@ test('the adhkar open on their times again after leaving', async ({ page }) => {
 
 // The adhkar (owner, 2026-11-24): the times as a list, a time's adhkar as rows, a dhikr open full screen that swipes
 // through the rest; what was said is kept until the day ends.
-test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its whole report and its source', async ({ page }) => {
+test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its details and its source', async ({ page }) => {
   await open(page, '/');
   await tools(page);
   await page.getByRole('radio', { name: 'الأذكار' }).click();
@@ -111,8 +111,13 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await expect(page.getByLabel('قلته اليوم', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'من جديد' }).filter({ visible: true }).first().click();
   await expect(page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first()).toHaveAccessibleName(/^عُدَّ مرة، ٠ من ٣،/);
-  // The whole report, al-Nawawi's own words, in a second card with its own source (owner, 2026-12-05).
+  // The page holds only the dhikr; its report is on a page of its own (owner, 2026-12-30).
+  const report = page.getByText(/هذا لفظ الترمذي/).filter({ visible: true });
+  await expect(report).toHaveCount(0);
+  await page.getByRole('button', { name: 'افتح تفاصيل الذكر' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/dhikr-details/);
   await expect(await onScreen(page, page.getByText(/هذا لفظ الترمذي/))).toBeVisible();
+  await page.goBack();
   // The dhikr's source line names the books; the grades are in its sheet, with al-Nawawi's words (owner, 2026-11-20, 2026-12-05).
   await (await onScreen(page, page.getByRole('button', { name: /^المصدر: الأذكار ٧٨ ح٢١٣، / }))).click();
   await expect(page.getByText('«قال الترمذي: هذا حديث حسن صحيح»', { exact: false }).filter({ visible: true }).first()).toBeVisible();
@@ -130,5 +135,5 @@ test('a search finds a dhikr, on the adhkar page and in the app\'s search, and o
   await page.getByRole('textbox', { name: /ابحث/ }).first().fill('أنت السلام ومنك السلام');
   const peace = dhikrById('prayer-peace')!.content;
   await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '' }).first().click();
-  await expect(page.getByRole('button', { name: /^المصدر: الأذكار ٧١ ح١٨٣، / }).filter({ visible: true }).first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: /^المصدر: صحيح مسلم ٥٩١/ }).filter({ visible: true }).first()).toBeInViewport();
 });
