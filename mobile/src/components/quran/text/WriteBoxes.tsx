@@ -51,8 +51,7 @@ export function BlankBoxes({ blank, index, write, size: given, palette, hint, na
   name: string }) {
   const flow = useAyahSize();
   const size = given ?? flow;
-  return <>{blank.words.map((word, at) => {
-    if (at >= blank.write) return <Veil key={at} text={word} size={size} palette={palette} next={false} faint />;
+  return <>{blank.words.slice(0, blank.write).map((word, at) => {
     if (!write) return <Veil key={at} text={word} size={size} palette={palette} next />;
     const box = write.box(index, at);
     return <WriteBox key={at} text={word} size={size} palette={palette} typed={box.typed} active={box.active} onPress={box.pick} hint={at === 0 ? hint : undefined} label={`${name}، الكلمة ${num(at + 1)}`} wide={BLANK_WIDTH} />;
