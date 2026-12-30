@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
 import { loadModel } from './load';
-import { closureOf, revisionOf, selectForProd, unitLookup, type ReviewRecord } from './review';
+import { closureOf, revisionOf, unitLookup } from './review';
 import type { Assertion } from './types';
 
 const ROOT = 'src/lib/model/fixtures/jibril';
@@ -71,29 +71,12 @@ describe('a review and a foreign basis', () => {
     const lookup = unitLookup(folders);
     const closure = closureOf(file, probe, [], lookup);
     expect(closure.foreign.map((f) => `${f.unit}#${f.span.id}`)).toEqual(['fath-iman-50#sp_note']);
+    expect(closure.foreign[0].linkSpans.map(span => span.id)).toContain('sp_number');
     expect(closure.foreign[0].links[0].explains).toBe('bukhari-jibril');
     const before = revisionOf(bukhari, file, probe, ROOT, [], lookup);
     const note = fathFile.spans.find((s) => s.id === 'sp_note')!;
     note.exact = note.exact.slice(0, note.exact.indexOf(')') + 1);
     expect(revisionOf(bukhari, file, probe, ROOT, [], lookup)).not.toBe(before);
-  });
-
-  it('brings the note into the prod set, which still passes model:check', () => {
-    const { folders, bukhari, file } = setup();
-    file.assertions.push(probe);
-    const review: ReviewRecord = {
-      record: probe.id,
-      revision: revisionOf(bukhari, file, probe, ROOT, [], unitLookup(folders)),
-      reviewer: 'test-scholar',
-      qualification: 'test',
-      date: '2026-01-01',
-    };
-    const prod = selectForProd(folders, [review], ROOT);
-    expect(prod.map((f) => f.work.slug).sort()).toEqual(['test-bukhari', 'test-fath']);
-    const fath = prod.find((f) => f.work.slug === 'test-fath')!;
-    expect(fath.units[0].spans.map((s) => s.id).sort()).toEqual(['sp_note', 'sp_number']);
-    expect(fath.units[0].sharhLinks?.[0].explains).toBe('bukhari-jibril');
-    expect(checkModel(prod, ROOT)).toEqual([]);
   });
 });
 

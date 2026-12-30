@@ -11,7 +11,9 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Reference from '@/ui/Reference';
 import { sourcesOf } from '@/ui/SourceLine';
-import { citeSource, uniqueSources } from '@shared/quiz/sources';
+import QuoteBar from '@/ui/QuoteBar';
+import { citationKey } from '@shared/placeTies';
+import { citeSource, judgmentCaption, uniqueSources } from '@shared/quiz/sources';
 import Folded from '@/ui/Folded';
 import TapRow from '@/ui/TapRow';
 import SplitBar from '@/ui/SplitBar';
@@ -23,6 +25,14 @@ import { DOUBT } from '@/lib/tieColours';
 export const PROSE_INSET = 18;
 
 export { battleLine } from '@shared/battles/battle';
+
+export function PlaceQuotes({ refs, palette }: { refs: AppCite[]; palette: Palette }) {
+  return <>{refs.map(ref => {
+    const caption = judgmentCaption(ref);
+    return <QuoteBar key={citationKey(ref)} isnad={ref.isnad} pieces={[{ text: ref.text }]} size={17} palette={palette}
+      foot={caption && <Text style={{ color: palette.muted, fontSize: 14 }}>{caption}</Text>} />;
+  })}</>;
+}
 
 export function Refs({ refs, palette }: { refs: AppCite[]; palette: Palette }) {
   return <Reference sources={sourcesOf(uniqueSources(refs.map(citeSource)))} palette={palette} />;

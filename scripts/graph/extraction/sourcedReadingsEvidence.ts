@@ -5,6 +5,8 @@ import { headedEntries, type ItqanBookData } from '../../../shared/readerBooks';
 import { surahName } from '../../../shared/quran/surahNames';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { canonical, digest } from '../assembly/records';
+import { readYearHeading } from '../../../src/lib/model/dateReader';
+import { eventPassages } from './entry';
 import { verifiedPassages } from './eventReadings';
 import { inputSchema, type Actor, type Input, type ItqanReading, type ReadingEvidence, type SiyarReading, type Span } from './sourcedReadingsSchema';
 
@@ -109,6 +111,31 @@ function checkEvent(input: Input['siyar'], reading: Extract<SiyarReading, { even
   }
 }
 
+function isYearHeading(text: string) {
+  return /^\[?(?:ثم دخلت )?(?:السنة|سنة) [^\n]+:\]?$/.test(text) && readYearHeading(text) !== undefined;
+}
+
+function inYearChapter(heading: Span, anchors: string[]) {
+  if (!isYearHeading(heading.passage)) return false;
+  const [volume, first] = heading.anchor.split(/\/|-p/);
+  if (anchors.some(anchor => !anchor.startsWith(volume + '/'))) return false;
+  const pending = new Set(anchors);
+  const last = Math.max(...anchors.map(anchor => Number(anchor.split(/\/|-p/)[1])));
+  let started = false;
+  for (let page = Number(first); page <= last; page++) {
+    for (const paragraph of eventPassages([volume + '/' + page]).paragraphs) {
+      if (!started) {
+        started = paragraph.anchor === heading.anchor;
+        continue;
+      }
+      if (isYearHeading(paragraph.text)) return false;
+      pending.delete(paragraph.anchor);
+      if (!pending.size) return true;
+    }
+  }
+  return false;
+}
+
 function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
   const { source, paragraphs } = verifiedPassages(Object.entries(input.pins).map(([anchor, hash]) => ({ anchor, hash })));
   const byAnchor = new Map(paragraphs.map(p => [p.anchor, p.passage]));
@@ -125,7 +152,8 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
     for (const anchor of reading.context ?? []) span(anchor);
     if ('heading' in reading) {
       span(reading.heading);
-      if (!reading.basis.startsWith('وفيها') || !spans.at(-1)!.passage.includes('من الهجرة') ||
+      if (!inYearChapter(spans.at(-1)!, [reading.anchor, ...reading.context ?? []])) throw Error('Wrong year chapter');
+      if (!reading.basis.startsWith('وفيها') ||
           !reading.context?.some(a => byAnchor.get(a)?.includes(reading.attribution))) throw Error('Missing date context');
     }
     if ('from' in reading) {

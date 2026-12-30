@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
-import { checkModel } from './check';
 import { loadModel } from './load';
-import { closureOf, lapsedReviews, revisionOf, selectForProd, type ReviewRecord } from './review';
+import { closureOf, lapsedReviews, revisionOf, type ReviewRecord } from './review';
 
 const scholar = { reviewer: 'test-scholar', qualification: 'test', date: '2026-01-01' };
 
@@ -65,56 +63,6 @@ describe('lapsedReviews', () => {
     file.assertions.find((a) => a.id === 'a_age16')!.value = { parsed: 17, spans: ['sp_age16'] };
     expect(lapsedReviews(folders, reviews, '.').map((r) => r.record)).toEqual(['a_age16']);
     expect(lapsedReviews(folders, [{ ...review('a_name'), record: 'gone' }], '.')).toHaveLength(1);
-  });
-});
-
-describe('selectForProd', () => {
-  it('holds nothing without a review', () => {
-    expect(selectForProd(setup().folders, [], '.')).toEqual([]);
-  });
-
-  it('holds a reviewed assertion with its closure and nothing else', () => {
-    const { folders, review } = setup();
-    const [folder] = selectForProd(folders, [review('a_child')], '.');
-    const [file] = folder.units;
-    expect(file.assertions.map((a) => a.id)).toEqual(['a_child']);
-    expect(file.statements.map((s) => s.id)).toEqual(['st_name']);
-    expect(file.mentions.map((m) => m.id).sort()).toEqual(['m_awwam', 'm_zb']);
-    expect(file.identifications.map((i) => i.id).sort()).toEqual(['i_awwam', 'i_zb']);
-    expect(file.spans.map((s) => s.id)).toContain('sp_zb_nasab_tail');
-    expect(file.reports.map((r) => r.id)).toEqual(['r_zb0']);
-  });
-
-  it('drops a review that lapsed, and a LEGACY or REJECTED assertion even if reviewed', () => {
-    const { folders, file, review } = setup();
-    const lapsed = review('a_age16');
-    file.assertions.find((a) => a.id === 'a_age16')!.value = { parsed: 17, spans: ['sp_age16'] };
-    expect(selectForProd(folders, [lapsed], '.')).toEqual([]);
-    const rejected = review('a_name');
-    file.assertions.find((a) => a.id === 'a_name')!.status = 'REJECTED';
-    expect(
-      selectForProd(
-        folders,
-        [{ ...rejected, revision: revisionOf(folders.find((each) => each.work.slug === 'siyar-alam-al-nubala')!, file, file.assertions[0], '.') }],
-        '.',
-      ),
-    ).toEqual([]);
-  });
-
-  it('keeps a record in prod when any reviewer holds its current revision', () => {
-    const { folders, review } = setup();
-    const stale = { ...review('a_child'), revision: 'stale', reviewer: 'late-reviewer' };
-    expect(selectForProd(folders, [review('a_child'), stale], '.')).not.toEqual([]);
-  });
-
-  it('passes model:check as a whole, including the Jibril-free real data', async () => {
-    const { folders, file, review } = setup();
-    const set = selectForProd(
-      folders,
-      file.assertions.map((a) => review(a.id)),
-      '.',
-    );
-    expect(checkModel(set, '.', await eventSlugs(), await placeSlugs())).toEqual([]);
   });
 });
 

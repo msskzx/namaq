@@ -10,6 +10,7 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { holds, splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
+import { saysExpedition } from './eventKind';
 import { validateJudgments } from './reportJudgment';
 import { endpointMentions } from './referents';
 import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
@@ -497,9 +498,9 @@ function checkUnit(
     if ((assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
     if (assertion.predicate === 'event.kind') {
       const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;
-      const quote = 'classified' in value ? matchForm(value.spans.map((id) => rendered.get(id) ?? '').join(' ')).replace(HARAKAT, '') : '';
+      const quote = 'classified' in value ? value.spans.map((id) => rendered.get(id) ?? '').join(' ') : '';
       if (!word) fail(`${owner}: event.kind needs one of ${Object.keys(eventKinds).join(', ')}`);
-      else if (!new RegExp(`(^|[^\\p{L}])(ال)?${word}(?!\\p{L})`, 'u').test(quote)) fail(`${owner}: its quote does not say «${word}»`);
+      else if (!saysExpedition(quote, word)) fail(`${owner}: its quote does not say «${word}»`);
     }
     if ((isCount(assertion.predicate) || assertion.predicate === 'event.year') && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
       const read = dateReaders[assertion.predicate]?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));

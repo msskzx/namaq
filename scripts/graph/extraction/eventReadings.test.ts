@@ -35,3 +35,9 @@ it('rejects changed source paragraphs and a missing part of a multi-paragraph re
   const graph=eventLayer(readings.map(r=>r===row?{...r,passages:r.passages.slice(1)}:r));
   expect(()=>verifyEventReadings(graph)).toThrow(/event reading mismatch/);
 });
+
+it('requires the selected passages to say the expedition label',()=>{
+  const row=readings.find(r=>r.slug==='ghazwah-al-abwa')!;
+  const graph=eventLayer([{...row,expedition:'SARIYYAH'}]);
+  expect(()=>classifications(graph,vocabulary(),[])).toThrow(/سرية/);
+});

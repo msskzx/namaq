@@ -4,7 +4,7 @@ import { revision } from '../../../src/lib/knowledge/closure';
 import { select } from '../../../src/lib/knowledge/publication';
 import { checkModel } from '../../../src/lib/model/check';
 import { loadModel } from '../../../src/lib/model/load';
-import { revisionOf, selectForProd, unitLookup } from '../../../src/lib/model/review';
+import { unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
 import { checkReadings, readingSnapshot } from '../../../src/lib/model/verification';
 import { projectRejection, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
@@ -25,7 +25,7 @@ function sample() {
 }
 
 const folders = (source: UnitFile) => [{ ...folder, units: [source] }];
-function publication(source: UnitFile) {
+function publication(source: UnitFile, target: 'preview' | 'prod' = 'preview') {
   const unit = source.unit.id;
   if (source.assertions.some(a => a.verification === 'CHECKED')) {
     const revisions = readingSnapshot(folders(source), '.');
@@ -36,7 +36,9 @@ function publication(source: UnitFile) {
   const lookup = unitLookup(folders(UnitFileSchema.parse(source)));
   const records = source.assertions.map(a => resolveEvidence({ unit, assertion: a.id, predicate: a.predicate }, lookup));
   const publications = records.map(e => ({ id: e.id, record: e.id, revision: revision(e) }));
-  return select(records, { target: 'preview', publications });
+  if (target === 'preview') return select(records, { target, publications });
+  const reviews = publications.map(p => ({ ...p, id: 'review-' + p.id, reviewer: 'reader', qualification: 'test', date: '2026-12-25' }));
+  return select(records, { target, publications, reviews });
 }
 
 it('holds all five dependent readings despite explicit publication, and only the affected ones for a partial judgment', () => {
@@ -70,6 +72,7 @@ it('retains disputed attribution and its judge while publishing only independent
   expect(publication(source).selected).toEqual([]);
   claim.supportRoutes = [[first], [independent]];
   const { selected } = publication(source);
+  expect(publication(source, 'prod').selected.map(row => row.evidence)).toEqual(selected.map(row => row.evidence));
   expect(selected.map(s => s.evidence.statements.map(s => s.statement.id))).toEqual([[independent]]);
   expect(selected[0].evidence.withheldStatements?.map(s => s.statement.id)).toEqual([first]);
   expect(selected[0].evidence.reportJudgments).toMatchObject([{
@@ -152,19 +155,13 @@ it('holds a relationship when a surviving route lacks either endpoint', () => {
   expect(publication(source).selected).toEqual([]);
 });
 
-it('keeps a matching review from releasing a challenged or as-printed claim in the model export', () => {
+it('holds challenged and as-printed claims even with a current publication and review', () => {
   const source = sample();
-  const [claim] = source.assertions;
-  function selected() {
-    const revision = revisionOf(folder, source, claim, '.', [], unitLookup(folders(source)));
-    return selectForProd(folders(source), [{
-      record: claim.id, revision, reviewer: 'reader', qualification: 'test', date: '2026-12-25',
-    }], '.');
-  }
+  const selected = () => publication(source, 'prod').selected;
   expect(selected()).toHaveLength(0);
   source.reportJudgments = [];
-  expect(selected()).toHaveLength(1);
-  claim.verification = 'AS_PRINTED';
+  expect(selected().length).toBeGreaterThan(0);
+  for (const claim of source.assertions) claim.verification = 'AS_PRINTED';
   expect(selected()).toHaveLength(0);
 });
 

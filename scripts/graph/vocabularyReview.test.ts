@@ -13,7 +13,7 @@ const predicate='event.type';
 const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
 const values=sourceValues(loadGlossary(),{},()=>definitions);
 const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
-  event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,value,quote:'passage '+i,
+  event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,value,quote:'غَزْوَةٌ passage '+i,
 }));
 const witnesses=rows.map(({event,report,quote})=>{
   const id=keyOf('CATALOG_STORY',keyOf('EVENT',event),keyOf(...report));
@@ -71,6 +71,8 @@ it('keeps action evidence separate when the expedition has the same value',()=>{
   expect([...facts.values()].map(r=>r.fact)).toContainEqual(expect.objectContaining({
     predicate:'event.type',value:action.value,evidence:[witnesses[0].id],
   }));
+  expect(()=>classifications(input,terms,[{...expedition,value:'SARIYYAH'}])).toThrow(/سرية/);
+  expect(()=>classifications(input,terms,[{...expedition,quote:'passage 0'}])).toThrow(/غزوة/);
   expect(()=>classifications(input,terms,[{...expedition,value:'MARRIAGE'}])).toThrow(/Unknown expedition/);
 });
 

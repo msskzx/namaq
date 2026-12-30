@@ -17,7 +17,7 @@ export function tieQualifiers(evidence:Evidence):Relation['qualifiers'] {
     qualifiers.push({id:keyOf('qualifier',id,predicate),predicate,value:text,evidence:[id]});
   }
   if (value.said) add('said',evidence.citations.find(c=>c.unit===evidence.unit.id && c.selector.id===value.said)?.selector.exact);
-  if (value.with) add('with',evidence.mentions.find(m=>m.id===value.with)?.exact);
+  if (value.with) add('with',(evidence.withheldStatements ? evidence.beside : evidence.mentions.find(m=>m.id===value.with))?.exact);
   return qualifiers;
 }
 

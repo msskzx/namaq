@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { citeSource, judgmentCaption, sourceEntries } from '../../../../shared/quiz/sources';
 import { historyCites } from './historyCites';
 import { mapPassages, resolvePassages } from './passages';
 
@@ -76,4 +77,30 @@ it('preserves each scope when one verdict covers different reports and drops onl
   expect(sources.refs([input.id]).filter(ref => ref.text === 'وهذا صحيح').map(ref => ref.cite)).toEqual([
     expect.stringContaining('حكم المؤلف على الرواية'), expect.stringContaining('حكم المؤلف على نسبة القول'),
   ]);
+});
+
+it('identifies every judged passage even when an independent report separates them', async () => {
+  const input = structuredClone(claim);
+  const last = statement('last', 'تتمة الخبر الأول');
+  input.statements.push(last);
+  const judgment = input.reportJudgments[0];
+  judgment.target = { kind: 'statements', ids: ['first', 'last'] };
+  judgment.matched.push('last');
+  judgment.affected.push(last);
+  const refs = (await read(input)).refs([input.id]);
+  expect(refs.filter(ref => ref.judgment?.scope === 'statements').map(ref => ref.judgment?.support.map(item => item.text)))
+    .toEqual([['الخبر الأول', 'تتمة الخبر الأول']]);
+});
+
+it('identifies the judged page on the place card and in the sources when the words repeat elsewhere', async () => {
+  const input = structuredClone(claim);
+  input.statements[1].quotes[0].raw = input.statements[0].quotes[0].raw;
+  input.statements[1].quotes[0].page = '4';
+  const refs = (await read(input)).refs([input.id]);
+  const [first, verdict, other] = refs;
+  const caption = judgmentCaption(verdict);
+  expect(caption).toContain(first.text);
+  expect(caption).toContain(first.cite);
+  expect(caption).not.toContain(other.cite);
+  expect(sourceEntries(refs.map(citeSource))[0].quotes.map(q => q.text)).toContain(caption);
 });

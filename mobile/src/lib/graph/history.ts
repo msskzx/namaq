@@ -6,7 +6,7 @@ import { placeQuote } from '../../../../shared/battles/places';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
-import { PERSON_AT, type PersonAt, type PlaceTies } from '../../../../shared/placeTies';
+import { citationKey, PERSON_AT, type PersonAt, type PlaceTies } from '../../../../shared/placeTies';
 import type { GraphDb } from './db';
 import { graphEvents, placeSources, type GraphEvent } from './events';
 import { graphStories } from './stories';
@@ -92,7 +92,7 @@ function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sour
       const person = slug(edge.source);
       const refs = people.get(person) ?? [];
       for (const ref of sources.refs(edge.evidence)) {
-        if (!refs.some(r => r.cite === ref.cite && r.text === ref.text && r.url === ref.url)) refs.push(ref);
+        if (!refs.some(r => citationKey(r) === citationKey(ref))) refs.push(ref);
       }
       people.set(person, refs);
     }

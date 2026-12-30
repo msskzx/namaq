@@ -4012,7 +4012,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 167,
+  "line": 177,
   "owner": "People",
   "key": "onPress",
   "label": null,
@@ -4036,7 +4036,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 183,
+  "line": 193,
   "owner": "Names",
   "key": "onPress",
   "label": null,
@@ -4056,7 +4056,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 54,
+  "line": 55,
   "owner": "BattleParts",
   "key": "onPress",
   "label": null,
@@ -4070,7 +4070,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -4084,7 +4084,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -4098,7 +4098,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل من استشهد في ‹›",
@@ -4112,7 +4112,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "AyatHereCard",
   "key": "onPress",
   "label": null,
@@ -4126,7 +4126,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 117,
+  "line": 118,
   "owner": "PlaceBody",
   "key": "onPress",
   "label": null,
@@ -4140,7 +4140,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 133,
+  "line": 134,
   "owner": "PlaceBody",
   "key": "way",
   "label": null,
@@ -4154,7 +4154,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 139,
+  "line": 140,
   "owner": "PlaceBody",
   "key": "onPress",
   "label": null,

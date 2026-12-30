@@ -35,7 +35,7 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'|'witnesses'>
         }
         if(!record)throw Error('missing roster assertion '+ref);
         const {unit:{id:unit},assertion:{id,value,status}}=record;
-        const beside='with' in value?value.with:undefined;
+        const beside=record.withheldStatements?record.beside?.id:'with' in value?value.with:undefined;
         tie.run(event,agent,edge.kind,status,unit,id);
         statement.run(unit,id,beside??null);
         if(!beside)continue;

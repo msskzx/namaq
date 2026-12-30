@@ -226,14 +226,6 @@ export function revisionOf(
   );
 }
 
-const reviewedRevisions = (reviews: ReviewRecord[]) => {
-  const byRecord = new Map<string, Set<string>>();
-  for (const { record, revision } of reviews) {
-    byRecord.set(record, (byRecord.get(record) ?? new Set()).add(revision));
-  }
-  return byRecord;
-};
-
 export function lapsedReviews(
   folders: WorkFolder[],
   reviews: ReviewRecord[],
@@ -253,98 +245,4 @@ export function lapsedReviews(
     }
   }
   return reviews.filter((r) => current.get(r.record) !== r.revision);
-}
-
-export function selectForProd(
-  folders: WorkFolder[],
-  reviews: ReviewRecord[],
-  root: string,
-  inferences: Inference[] = [],
-) {
-  const reviewed = reviewedRevisions(reviews);
-  const lookup = unitLookup(folders);
-  const extra = new Map<string, Map<string, UnitFile>>();
-  const out: WorkFolder[] = folders
-    .map((folder) => ({
-      ...folder,
-      units: folder.units.flatMap((file) => {
-        const kept = file.assertions.filter(
-          (a) =>
-            a.status !== 'LEGACY' &&
-            a.status !== 'REJECTED' &&
-            a.verification !== 'AS_PRINTED' &&
-            !judgmentsFor(file, a).some(j => j.effect !== 'AFFIRM') &&
-            reviewed.get(a.id)?.has(revisionOf(folder, file, a, root, inferences, lookup)),
-        );
-        if (kept.length === 0) return [];
-        const closures = kept.map((a) => closureOf(file, a, inferences, lookup, root));
-        for (const { unit, span, links, linkSpans } of closures.flatMap((c) => c.foreign)) {
-          const target = lookup(unit)!;
-          const slices = extra.get(target.folder.work.slug) ?? new Map<string, UnitFile>();
-          const slice = slices.get(unit) ?? {
-            unit: target.file.unit,
-            spans: [],
-            reports: [],
-            statements: [],
-            mentions: [],
-            identifications: [],
-            assertions: [],
-            sharhLinks: [],
-          };
-          for (const kept of [span, ...linkSpans]) {
-            if (!slice.spans.some((s) => s.id === kept.id)) slice.spans.push(kept);
-          }
-          for (const link of links) {
-            if (!slice.sharhLinks!.some((l) => l.id === link.id)) slice.sharhLinks!.push(link);
-          }
-          slices.set(unit, slice);
-          extra.set(target.folder.work.slug, slices);
-        }
-        const ids = (pick: (c: (typeof closures)[number]) => { id: string }[]) =>
-          new Set(closures.flatMap((c) => pick(c).map((r) => r.id)));
-        const spans = ids((c) => c.spans);
-        const mentions = ids((c) => c.mentions);
-        const statements = ids((c) => c.statements);
-        const reportJudgments = (file.reportJudgments ?? []).flatMap(scope => {
-          if (!statements.has(scope.judgment)) return [];
-          if (scope.target.kind === 'statements') {
-            const covered = scope.target.ids.filter(id => statements.has(id));
-            return covered.length ? [{ ...scope, target: { ...scope.target, ids: covered } }] : [];
-          }
-          return file.statements.some(s => s.report === scope.report && statements.has(s.id)) ? [scope] : [];
-        });
-        const reports = ids((c) => c.reports);
-        const identifications = ids((c) => c.identifications);
-        return [
-          {
-            unit: file.unit,
-            spans: file.spans.filter((r) => spans.has(r.id)),
-            reports: file.reports.filter((r) => reports.has(r.id)),
-            statements: file.statements.filter((r) => statements.has(r.id)),
-            mentions: file.mentions.filter((r) => mentions.has(r.id)),
-            identifications: file.identifications.filter((r) => identifications.has(r.id)),
-            assertions: kept,
-            ...(reportJudgments.length && { reportJudgments }),
-          },
-        ];
-      }),
-    }))
-    .filter((folder) => folder.units.length > 0);
-  for (const [slug, slices] of extra) {
-    const home = out.find((f) => f.work.slug === slug);
-    const original = folders.find((f) => f.work.slug === slug)!;
-    const folder = home ?? { ...original, units: [] };
-    for (const [id, slice] of slices) {
-      const present = folder.units.find((u) => u.unit.id === id);
-      if (present) {
-        for (const span of slice.spans)
-          if (!present.spans.some((s) => s.id === span.id)) present.spans.push(span);
-        present.sharhLinks = [...(present.sharhLinks ?? []), ...(slice.sharhLinks ?? [])];
-      } else {
-        folder.units.push(slice);
-      }
-    }
-    if (!home) out.push(folder);
-  }
-  return out;
 }

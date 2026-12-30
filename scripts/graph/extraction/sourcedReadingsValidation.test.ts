@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { headedEntries, type ItqanBookData } from '../../../shared/readerBooks';
+import { eventPassages } from './entry';
 import { sourcedReadings } from './sourcedReadings';
 import { inputSchema } from './sourcedReadingsSchema';
 
@@ -78,5 +79,47 @@ it('keeps the holder and transmitter of a place name tied to its own Itqan quota
   for (const role of ['holder', 'transmitter'] as const) {
     input.itqan.readings = [{ ...name, [role]: 'الْوَاقِدِيُّ' }];
     expect(() => sourcedReadings(input)).toThrow(/Missing or ambiguous reading/);
+  }
+});
+
+it.each(['2/111', '1/375'])('rejects a real year heading outside the chapter of «وفيها» at %s', page => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => 'heading' in r);
+  if (!row || !('heading' in row)) throw Error('Missing year reading');
+  const heading = eventPassages([page]).paragraphs.find(p => p.text.includes('من الهجرة'))!;
+  input.siyar.pins[heading.anchor] = heading.hash;
+  row.heading = heading.anchor;
+  expect(() => sourcedReadings(input)).toThrow(/chapter/);
+});
+
+it('rejects context at the opening paragraph of the next year', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => 'heading' in r && r.heading === '2/5-p2');
+  if (!row?.context) throw Error('Missing year-six context');
+  const next = eventPassages(['2/61']).paragraphs[0];
+  input.siyar.pins[next.anchor] = next.hash;
+  row.context.push(next.anchor);
+  expect(() => sourcedReadings(input)).toThrow(/chapter/);
+});
+
+it('reads year ten directly from the printed heading and rejects an earlier chapter or a narrative date', () => {
+  const input = structuredClone(readings);
+  const { paragraphs } = eventPassages(['2/5', '2/20', '2/269', '2/288']);
+  for (const p of paragraphs) input.siyar.pins[p.anchor] = p.hash;
+  const event = 'local-death-of-buran';
+  const name = 'بوران بنت كسرى';
+  const anchor = '2/288-p5';
+  const basis = paragraphs.find(p => p.anchor === anchor)!.text;
+  input.siyar.eventNames[event] = [name];
+  const row = {
+    kind: 'EVENT_DATE' as const, event, name, anchor, basis, heading: '2/269-p1', calendar: 'AH' as const,
+    context: [anchor], attribution: 'قاله أبو عبيدة',
+  };
+  input.siyar.readings = [row];
+  const facts = sourcedReadings(input).entities.flatMap(e => e.facts);
+  expect(facts).toContainEqual(expect.objectContaining({ predicate: 'EVENT_DATE', value: 10 }));
+  for (const heading of ['2/5-p2', '2/20-p2']) {
+    row.heading = heading;
+    expect(() => sourcedReadings(input)).toThrow(/chapter/);
   }
 });

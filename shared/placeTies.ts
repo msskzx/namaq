@@ -14,12 +14,13 @@ export const HER_PLACES: Record<PersonAt, string> = {
 };
 export const PERSON_AT_ORDER = Object.keys(PERSON_AT) as PersonAt[];
 
-const unique = (refs: AppCite[]) => refs.filter((ref, i) => refs.findIndex(each => each.text === ref.text && each.cite === ref.cite && each.isnad === ref.isnad) === i);
+export const citationKey = (ref: AppCite) => JSON.stringify([ref.text, ref.cite, ref.url, ref.isnad, ref.judgment]);
+export const uniqueCitations = (refs: AppCite[]) => [...new Map(refs.map(ref => [citationKey(ref), ref])).values()];
 
 export const tiesOfAyah = ({ ayat }: PlaceTies, key: string) => ayat.filter(tie => tie.ayah === key);
 
 export function contested(ties: AyahTie[]): boolean {
-  const targets = [...Map.groupBy(ties, tie => tie.place ?? tie.event?.slug).values()].map(told => told.flatMap(tie => tie.refs.map(ref => ref.cite + ref.text)));
+  const targets = [...Map.groupBy(ties, tie => tie.place ?? tie.event?.slug).values()].map(told => told.flatMap(tie => tie.refs.filter(ref => !ref.judgment).map(citationKey)));
   return targets.length > 1 && !targets[0].some(ref => targets.every(refs => refs.includes(ref)));
 }
 
@@ -34,7 +35,7 @@ export function ayatAt(ties: PlaceTies, place: string): AyatHere[] {
   const groups = new Map<string, AyatHere>();
   for (const key of here) {
     const told = tiesOfAyah(ties, key);
-    const refs = unique([...told.filter(tie => tie.place === place), ...told].flatMap(tie => tie.refs));
+    const refs = uniqueCitations([...told.filter(tie => tie.place === place), ...told].flatMap(tie => tie.refs));
     const id = JSON.stringify(refs);
     const group = groups.get(id);
     if (group) group.keys.push(key); else groups.set(id, { keys: [key], refs });
@@ -48,7 +49,7 @@ function placed({ people, within }: PlaceTies, person: string, kind: PersonAt, p
   const all = people.filter(tie => tie.person === person && tie.kind === kind);
   const here = all.filter(tie => tie.place === place);
   const elsewhere = ONE_PLACE.has(kind) && all.some(tie => tie.place !== place && !isWithin(within, tie.place, place) && !isWithin(within, place, tie.place));
-  return { disputed: elsewhere || here.some(tie => tie.disputed), refs: unique(here.flatMap(tie => tie.refs)) };
+  return { disputed: elsewhere || here.some(tie => tie.disputed), refs: uniqueCitations(here.flatMap(tie => tie.refs)) };
 }
 
 const byKind = <T>(ties: PersonTie[], rowOf: (tie: PersonTie) => T, idOf: (tie: PersonTie) => string) => PERSON_AT_ORDER.flatMap(kind => {

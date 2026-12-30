@@ -4,6 +4,7 @@ import { battleLine, type AppBattle } from '@shared/battles/battle';
 import { placeQuote } from '@shared/battles/places';
 import { bukhariOrder } from '@shared/battles/roster';
 import { BATTLES, placeOf, placeSlugOf, placeTies } from '@shared/history';
+import { PlaceQuotes } from './BattleParts';
 import { ayatAt, peopleAt, PERSON_AT, type AyatHere } from '@shared/placeTies';
 import { placeWords } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
@@ -75,7 +76,7 @@ function AyatHereCard({ item: { keys, refs }, palette }: { item: AyatHere; palet
       <LitAyat named read="tap" edge={CARD_PAD} onOpen={{ onPress: () => openAyahPage(keys[0]), hint: 'يفتح صفحة الآية' }}
         ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
       <View style={{ gap: 12, paddingVertical: CARD_PAD }}>
-        {refs.map(ref => <QuoteBar key={ref.text} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
+        <PlaceQuotes refs={refs} palette={palette} />
       </View>
     </CardWithRow>
   );
@@ -118,7 +119,7 @@ export default function PlaceBody({ name, onOpening, palette }: { name: string; 
                   <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{personName(who)}</Text>
                   {disputed && <Text style={{ color: palette.muted, fontSize: 14 }}>على خلاف</Text>}
                 </TapRow>
-                {refs.map(ref => <QuoteBar key={`${ref.isnad} ${ref.text}`} isnad={ref.isnad} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
+                <PlaceQuotes refs={refs} palette={palette} />
                 <Reference sources={sourcesOf(refs.map(citeSource))} palette={palette} />
               </View>
             );

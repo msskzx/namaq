@@ -3,7 +3,7 @@ import { matchForm } from '../model/span';
 import { createHash } from 'node:crypto';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { supportedStatements } from '../model/reportJudgment';
-import { standingAgent } from '../model/referents';
+import { endpointMentions, standingAgent } from '../model/referents';
 import { splitRef } from '../model/refs';
 import { locateSpanRecord } from '../model/render';
 import { closureOf, type UnitLookup } from '../model/review';
@@ -79,6 +79,20 @@ export function attestation(lookup: UnitLookup, unit: string, id: string, root =
     basis:identification?.basis.map(b => citation(lookup,unit,b.span,root)) ?? [] };
 }
 
+type Citation = ReturnType<typeof citation>;
+
+export function citedSpans(unit: string, citations: Citation[], quotes: Citation[]) {
+  return (id: string) => {
+    const citation = citations.find(c => c.unit === unit && c.selector.id === id);
+    if (!citation) return false;
+    const [page, start, end] = JSON.parse(citation.anchor);
+    return quotes.some(q => {
+      const [key, from, to] = JSON.parse(q.anchor);
+      return key === page && Number(from) <= Number(start) && Number(end) <= Number(to);
+    });
+  };
+}
+
 export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.') {
   const {unit} = ref;
   const file = lookup(unit)?.file;
@@ -109,7 +123,21 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   for (const i of closure.identifications) for (const b of i.basis) refs.add(b.span);
   const citations = [...refs].map(quote);
   for (const link of closure.foreign) for (const span of link.linkSpans) citations.push(citation(lookup,link.unit,span.id,root));
-  return { id:keyOf('assertion',unit,assertion.id), unit:file.unit, assertion, subject, object, statements,
+  const covered = citedSpans(unit, citations, statements.flatMap(s => s.quotes));
+  function surviving(id: string) {
+    const matches = endpointMentions(closure, id).filter(m => covered(m.parent));
+    return matches.find(m => m.id === id) ?? matches[0];
+  }
+  function endpoint(original: ReturnType<typeof attestation>) {
+    if (!withheld.length) return original;
+    const current = surviving(original.mention.id);
+    return current && current.id !== original.mention.id
+      ? attestation(lookup, unit, current.id, root, original.key) : original;
+  }
+  const beside = withheld.length && 'object' in value && value.with ? surviving(value.with) : undefined;
+  return { id:keyOf('assertion',unit,assertion.id), unit:file.unit, assertion,
+    subject:endpoint(subject), object:object && endpoint(object), statements,
+    ...(beside && { beside }),
     ...(withheld.length && { withheldStatements: withheld.map(statementOf) }),
     ...(judgments && { reportJudgments: judgments.map(j => ({ ...j, verdict: statementOf(j.judgment),
       affected: j.matched.map(statementOf) })) }),

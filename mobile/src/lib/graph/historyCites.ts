@@ -85,9 +85,14 @@ function quoted(statement: Statement, citations: Citation[]): AppCite[] {
 
 function citations(source: HistorySource, reports: Reports): AppCite[] {
   if (source.evidence) {
-    const { citations: cited = [] } = source.evidence;
-    return citationStatements(source.evidence).flatMap(({ statement, scope }) =>
-      quoted(statement, cited).map(ref => scope && scope !== 'legacy' ? { ...ref, cite: ref.cite + '، ' + judgmentScope[scope] } : ref));
+    const { citations: cited = [], statements } = source.evidence;
+    return citationStatements(source.evidence).flatMap(({ statement, scope, support }) => {
+      const refs = quoted(statement, cited);
+      if (!scope) return refs;
+      const targets = support ?? statements;
+      const judgment = { scope, support: targets.flatMap(target => quoted(target, cited)) };
+      return refs.map(ref => ({ ...ref, judgment, cite: scope === 'legacy' ? ref.cite : ref.cite + '، ' + judgmentScope[scope] }));
+    });
   }
   const p = source.witness?.payload;
   if (!p) return [];

@@ -74,3 +74,9 @@ describe('placesOfPerson', () => {
     expect(rowsOf([death('damascus'), death('al-sham')])).toEqual([['DIED_AT', false, ['damascus', 'al-sham']]]);
   });
 });
+
+it('keeps conflicting places disputed even when the same judgment accompanies both reports', () => {
+  const judgment = { ...ref('وهذا صحيح'), judgment: { scope: 'report' as const, support: [ref('نزلت بأحد')] } };
+  const accounts = tiesOfAyah(ties, '2:196').map(tie => ({ ...tie, refs: [...tie.refs, judgment] }));
+  expect(contested(accounts)).toBe(true);
+});

@@ -3,7 +3,7 @@ import { CHOICE_KINDS } from './kinds';
 import { seededRandom } from './feedQuiz';
 import { branchQuestions } from './branchQuestions';
 import { quizTrees } from './treeScope';
-import { ayahPlace, citeSource, editionsOf, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, withNote, type QuizSource } from './sources';
+import { ayahPlace, citeSource, editionsOf, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, uniqueSources, withNote, type QuizSource } from './sources';
 import { caliphSources, umarSources } from '../scenes/caliphSources';
 import { CALIPHS } from '../scenes/caliphs';
 import { BOOK_SCENES, bookSource, SURAH_SCENES } from '../scenes/drawn';
@@ -127,4 +127,21 @@ describe('a note on a list of books', () => {
   it('is said once when lists that carry it are merged', () => {
     expect(notesOf(mergeSources([...withNote(books, note), ...withNote(books, note)]))).toEqual([note]);
   });
+});
+
+it('shows the chain above the words on a biography map without changing the quotation', () => {
+  const isnad = 'عن أبي الدرداء';
+  const text = 'فَنَزَلَ بِدَارَيَّا فِي خَوْلاَنَ';
+  const source = citeSource({ text, isnad, cite: 'سير أعلام النبلاء، ج ١، ص ٣٥٨', url: 'https://shamela.ws/book/10906/1' });
+  expect(sourceEntries([source])[0].quotes.slice(0, 2)).toMatchObject([{ text: isnad }, { text }]);
+});
+
+it('distinguishes judgments of matching words on the same page by their transmission chains', () => {
+  const cite = 'السير، ٤/٣٥٨';
+  const chains = ['عن عروة', 'عن الزهري'];
+  const sources = chains.map(isnad => citeSource({
+    cite, text: 'صحيح', judgment: { scope: 'report', support: [{ cite, text: 'الخبر', isnad }] },
+  }));
+  const quotes = sourceEntries(uniqueSources(sources))[0].quotes;
+  for (const chain of chains) expect(quotes.some(q => q.text.includes(chain))).toBe(true);
 });

@@ -1,3 +1,4 @@
+import { saysExpedition } from '../../../src/lib/model/eventKind';
 import { eventKinds } from '../../../src/lib/model/types';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -39,7 +40,11 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
   function classifyEvent(predicate:string,raw:string,use:Use){
     const {entity,ref}=use;
     const expedition=predicate==='event.kind';
-    if(expedition&&!Object.hasOwn(eventKinds,raw))throw Error('Unknown expedition '+raw);
+    if(expedition){
+      if(!Object.hasOwn(eventKinds,raw))throw Error('Unknown expedition '+raw);
+      const word=eventKinds[raw as keyof typeof eventKinds];
+      if(!saysExpedition(use.quote,word))throw Error(use.citation+' does not say «'+word+'»');
+    }
     const value=expedition?raw:resolve(predicate,raw,use);
     if(!value)return;
     const id=keyOf('classification',entity,predicate,value);

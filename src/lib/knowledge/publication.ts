@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { supportedRoutes } from '../model/reportJudgment';
 import { endpointMentions } from '../model/referents';
 import { revision } from './closure';
-import type { Evidence } from './evidence';
+import { citedSpans, type Evidence } from './evidence';
 
 const required = z.string().trim().min(1);
 const publication = z.strictObject({id:required,record:required,revision:required});
@@ -60,15 +60,7 @@ export function evidenceHold(evidence: Evidence) {
   const mentions = endpoints.map(id => endpointMentions(evidence, id));
   for (const route of routes) {
     const quotes = evidence.statements.filter(s => route.includes(s.statement.id)).flatMap(s => s.quotes);
-    function covered(id: string) {
-      const citation = evidence.citations.find(c => c.unit === evidence.unit.id && c.selector.id === id);
-      if (!citation) return false;
-      const [page, start, end] = JSON.parse(citation.anchor);
-      return quotes.some(q => {
-        const [key, from, to] = JSON.parse(q.anchor);
-        return key === page && Number(from) <= Number(start) && Number(end) <= Number(to);
-      });
-    }
+    const covered = citedSpans(evidence.unit.id, evidence.citations, quotes);
     if (!spans.every(covered)) return 'challenged support';
     if (!mentions.every(group => group.some(m => covered(m.parent)))) return 'challenged support';
   }

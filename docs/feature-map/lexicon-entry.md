@@ -29,7 +29,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:167](../../mobile/src/components/battles/BattleParts.tsx#L167) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:177](../../mobile/src/components/battles/BattleParts.tsx#L177) |
 | `LexiconEntryScreen` | ‹›، ‹› | [الكلمة](word.md) | [screens/lexiconEntry.tsx:72](../../mobile/src/screens/lexiconEntry.tsx#L72) |
 
 ## Sheets

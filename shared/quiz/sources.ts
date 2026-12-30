@@ -1,3 +1,4 @@
+import { judgmentScope } from '../citationStatements';
 import type { AppCite } from '../battles/battle';
 import type { Citation } from '../quran/mutashabih/types';
 import { digitsOf, num } from '../quran/arabicNumber';
@@ -9,7 +10,7 @@ import { SOURCES } from '../sources';
 
 export type InBook = { book: ReaderBookId; printed: string; words?: string };
 
-export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; cited?: string; by?: string; url?: string; edition?: string; read?: InBook };
+export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; cited?: string; by?: string; isnad?: string; url?: string; edition?: string; read?: InBook };
 
 export const booksOnly = (sources: QuizSource[]): QuizSource[] => sources.map(({ book, author, edition }) => ({ book, ...(author && { author }), ...(edition && { edition }) }));
 
@@ -25,12 +26,21 @@ export const mushafSource = (key: string, page?: number): QuizSource => ({
   at: page ? `${ayahPlace(key)}، ص ${num(page)}` : ayahPlace(key),
 });
 
+export function judgmentCaption({ judgment }: AppCite) {
+  if (!judgment || judgment.scope === 'legacy') return;
+  const targets = judgment.support.map(ref => [ref.isnad, '«' + ref.text + '» (' + ref.cite + ')'].filter(Boolean).join(' '));
+  return [judgmentScope[judgment.scope], ...targets].join(' · ');
+}
+
 export function citeSource(ref: AppCite): QuizSource {
+  const caption = judgmentCaption(ref);
   const at = ref.cite.indexOf('، ');
   return {
     book: at < 0 ? ref.cite : ref.cite.slice(0, at),
     ...(at >= 0 && { at: ref.cite.slice(at + 2) }),
     ...(ref.text && { quote: ref.text }),
+    ...(ref.isnad && { isnad: ref.isnad }),
+    ...(caption && { by: caption }),
     ...(ref.url && { url: ref.url }),
   };
 }
@@ -38,7 +48,7 @@ export function citeSource(ref: AppCite): QuizSource {
 export function uniqueSources(sources: QuizSource[]): QuizSource[] {
   const seen = new Set<string>();
   return sources.filter(source => {
-    const id = JSON.stringify([source.book, source.at, source.quote]);
+    const id = JSON.stringify([source.book, source.at, source.quote, source.by, source.isnad]);
     return !seen.has(id) && !!seen.add(id);
   });
 }
@@ -111,6 +121,7 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (at && !cited.includes(at)) cited.push(at);
     placesOf.set(title, cited);
     if (source.by) lines.push({ text: source.by });
+    if (source.isnad) lines.push({ text: source.isnad });
     const words = source.quote && (source.words || source.cited) ? { ...(source.words && { words: source.words }), ...(source.cited && { cited: source.cited }) } : {};
     if (source.url) lines.push({ text: source.quote ?? '', ...words, cite: at, url: source.url, ...(source.read && { read: source.read }) });
     else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at, ...words, ...((words.words || words.cited) && at ? { cite: at } : {}) });
