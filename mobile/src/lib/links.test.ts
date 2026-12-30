@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { linkKey } from '@shared/scenes/links';
 import { allStories } from '@shared/history';
+import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { reportHadith } from '@shared/stories/story';
 import { bookPagesOf, spotOnPage, pageOfPrinted } from '@shared/bookReader';
 import { headedEntries, type SiyarBookData } from '@shared/readerBooks';
@@ -36,6 +37,8 @@ describe('pages that open each other', () => {
           drawn++;
           expect(scenesOfStory(story), `${story.slug} ${id}`).toContain(id);
           expect(storyDrawn([link]), id).toBeDefined();
+          const fought = battleOf(CHAPTER_BATTLE[story.chapter] ?? '');
+          if (fought) expect(scenesOfBattle(fought), `${fought.slug} ${id}`).toContain(id);
         }
       }
     }
