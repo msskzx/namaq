@@ -335,7 +335,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-          {(several || single) && <CheckHalf empty={empty} rule={lookable(question.look)} onPress={submit} />}
+          {(several || single) && <CheckHalf empty={empty} onPress={submit} />}
         </CardStrip>
         : !question.map && <View />)}
       {question.nasabLine && <Animated.View ref={frame} collapsable={false} pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: 1, height: 1 }} />}
