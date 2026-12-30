@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr, type SahihCitation } from './adhkar';
+import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type AdhkarCitation, type Dhikr, type SahihCitation } from './adhkar';
 import { bookText } from './bookText';
 import { tafsirRuns } from './quran/tafsirSadi';
 import witness from './adhkar/author-excerpts.json';
@@ -29,6 +29,7 @@ const sahihRoute = ({ book, n, shamela }: SahihCitation) => {
   if (!route) throw new Error(`no hadith ${book} ${n} on page ${shamela}`);
   return route;
 };
+const pageOf = ({ source: book, volume, page, report }: AdhkarCitation) => (book === 'nataij-afkar' ? grading.get(`nataij-${volume}-${page}`) : authorReport(report));
 const source = (item: Dhikr) => (item.sahih ? sahihRoute(item.sahih).text : authorReport(item.citation.report));
 
 describe('the al-Adhkar selection', () => {
@@ -124,7 +125,10 @@ describe('the al-Adhkar selection', () => {
     for (const narration of ADHKAR.flatMap(item => item.narrations ?? [])) {
       const { lead = '', quote, differs } = narration;
       if ('book' in narration) expect(sahihRoute(narration).text).toContain(quote);
-      else if (narration.citation.source === 'adhkar-nawawi') expect(authorReport(narration.citation.report)).toContain(quote);
+      else {
+        expect(pageOf(narration.citation)).toContain(quote);
+        expect(pageOf(narration.judgment.citation)).toContain(narration.judgment.quote);
+      }
       expect(quote.startsWith(lead), quote).toBe(true);
       for (const words of differs) expect(quote.slice(lead.length)).toContain(words);
     }

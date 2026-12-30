@@ -19,7 +19,7 @@ export const sahihCite = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => `${
 export const sahihUrl = ({ book, shamela }: SahihCitation) => `${SAHIH[book].link.url}/${shamela}`;
 const recorded = (item: Dhikr): readonly SahihCitation[] => (item.sahih ? [item.sahih, ...item.sahih.also] : []);
 
-const citedBooks = (item: Dhikr) => (item.sahih ? recorded(item).map(sahihCite) : [adhkarCite(item.citation), ...item.collections]);
+const citedBooks = (item: Dhikr) => (item.sahih ? [sahihCite(item.sahih)] : [adhkarCite(item.citation), ...item.collections]);
 
 export const adhkarTitle = (item: Dhikr) => (item.sahih ? citedBooks(item).join(' · ') : `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`);
 

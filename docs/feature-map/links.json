@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 264,
+  "line": 262,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -49,6 +49,7 @@
   "opens": "حديث الصحيح",
   "on": [
    "الرئيسية",
+   "تفاصيل الذكر",
    "الذكر",
    "جواب السؤال",
    "سؤال من البحث",
@@ -60,7 +61,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 297,
+  "line": 294,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
@@ -69,6 +70,7 @@
   "opens": "حديث الصحيح",
   "on": [
    "الرئيسية",
+   "تفاصيل الذكر",
    "الذكر",
    "جواب السؤال",
    "سؤال من البحث",
@@ -80,13 +82,13 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 326,
+  "line": 323,
   "owner": "DhikrCard",
   "key": "onPress",
   "label": "افتح تفاصيل الذكر",
   "how": "goTo",
   "route": "/dhikr-details",
-  "opens": null,
+  "opens": "تفاصيل الذكر",
   "on": [
    "الرئيسية",
    "الذكر",
@@ -5226,14 +5228,16 @@
  },
  {
   "file": "mobile/src/screens/dhikrDetails.tsx",
-  "line": 16,
+  "line": 19,
   "owner": "DhikrDetailsScreen",
   "key": "back",
   "label": null,
   "how": "goTo",
   "route": "/utilities",
   "opens": "القبلة والأذكار",
-  "on": []
+  "on": [
+   "تفاصيل الذكر"
+  ]
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
@@ -6680,6 +6684,7 @@
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",
+   "تفاصيل الذكر",
    "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
@@ -6760,6 +6765,7 @@
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",
+   "تفاصيل الذكر",
    "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
@@ -6840,6 +6846,7 @@
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",
+   "تفاصيل الذكر",
    "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
