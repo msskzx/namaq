@@ -10,7 +10,7 @@ flowchart RL
   me -- "…" --> out1["مشاهدة الحديث"]
   me -- "افتح ‹›" --> out2["حديث الصحيح"]
   me -- "…" --> out3["الترجمة"]
-  me -- "افتح مشهد ‹›" --> out4["المشهد"]
+  me -- "…" --> out4["المشهد"]
   me -.-> sheet0{{"MoreMenu"}}
   me -.-> sheet1{{"VideoSheet"}}
 ```
@@ -51,7 +51,7 @@ flowchart RL
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:113](../../mobile/src/components/StoryView.tsx#L113) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:167](../../mobile/src/components/battles/BattleParts.tsx#L167) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
+| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 
 ## Sheets
 
