@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useHoldPager } from '@/ui/Pager';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 export type RowSpot = { from: number; width: number };
@@ -14,6 +15,7 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
   const moved = useRef(false);
   const sizes = useRef({ content: 0, view: 0 });
   const [runsOver, setRunsOver] = useState(false);
+  const holdPager = useHoldPager();
   const measure = (size: Partial<typeof sizes.current>) => {
     Object.assign(sizes.current, size);
     const { content, view } = sizes.current;
@@ -27,7 +29,8 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
   };
   useOnChange([keep?.from, keep?.width], () => { moved.current = false; show(true); });
   return (
-    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { measure({ view: e.nativeEvent.layout.width }); if (!moved.current) show(false); }}>
+    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onTouchStart={() => holdPager(runsOver)} onTouchEnd={() => holdPager(false)} onTouchCancel={() => holdPager(false)}
+      onLayout={e => { measure({ view: e.nativeEvent.layout.width }); if (!moved.current) show(false); }}>
       <HoldTabSwipe on={runsOver}>
         <ScrollView ref={row} horizontal alwaysBounceHorizontal={runsOver} showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
           onContentSizeChange={width => {
