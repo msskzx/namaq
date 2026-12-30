@@ -39,12 +39,6 @@ export function mukhtarHead(index: number): Passage {
   return passage('mukhtar', index, head, head !== text);
 }
 
-export function mukhtarRootMark(index: number) {
-  const head = mukhtarDirectory().entry(index).raw.match(ROOT_HEAD)?.[0];
-  return (text: string): { text: string; mark?: 'root' }[] =>
-    head && text.startsWith(head) ? [{ text: head, mark: 'root' }, { text: text.slice(head.length) }] : [{ text }];
-}
-
 const plain = (text: string) => fold(text.replace(/[()]/gu, ''));
 
 export function mukhtarSentence(index: number, holding: string): Passage | null {

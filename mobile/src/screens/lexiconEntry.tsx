@@ -32,16 +32,14 @@ export default function LexiconEntryScreen() {
   const on = bookState('mukhtar') === 'on';
   const at = /^\d+$/.test(raw) ? Number(raw) : -1;
   const real = on && at >= 0 && at < mukhtarSize();
-  const pointed = useMemo(() => (real ? mukhtarPointsAt(at) : []), [real, at]);
-  const told = useMemo(() => (real ? [at, ...pointed] : []), [real, at, pointed]);
-  const shown = pointed.length ? pointed : told;
-  const roots = useMemo(() => [...new Set(told.flatMap(mukhtarRootOf))], [told]);
+  const shown = useMemo(() => (real ? [at, ...mukhtarPointsAt(at)] : []), [real, at]);
+  const roots = useMemo(() => [...new Set(shown.flatMap(mukhtarRootOf))], [shown]);
   const faris = useMaqayis(roots);
   const lemmas = useMemo(() => {
     const known = new Set(roots);
     return words.lemmas.flatMap(([name, count, root], id) => (known.has(root) ? [{ id, name, count }] : []));
   }, [roots]);
-  const described = useMemo(() => [...new Set(told.flatMap(peopleDescribedWith))], [told]);
+  const described = useMemo(() => [...new Set(shown.flatMap(peopleDescribedWith))], [shown]);
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
@@ -50,13 +48,13 @@ export default function LexiconEntryScreen() {
         {!real && <Empty text={on ? 'لا مادة بهذا الرقم في مختار الصحاح.' : 'مختار الصحاح مخفي. أظهره من المكتبة.'} palette={palette} />}
         {real && (
           <View style={{ gap: 2, paddingHorizontal: 4 }}>
-            <Preserved passage={pointed.length ? mukhtarEntry(at).passage : mukhtarHead(at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 28, lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }} />
+            <Preserved passage={mukhtarHead(at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 28, lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }} />
             {roots.length > 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الجذر: ${roots.join('، ')}`}</Text>}
           </View>
         )}
-        {shown.map(index => (
+        {shown.map((index, place) => (
           <View key={index} style={{ gap: 4 }}>
-            <PostHead Icon={FEATURE_ICON.lexicon} title={`المادة في ${MUKHTAR_BOOK}`} palette={palette} />
+            <PostHead Icon={FEATURE_ICON.lexicon} title={place === 0 ? `المادة في ${MUKHTAR_BOOK}` : 'المادة التي تشير إليها'} palette={palette} />
             <MukhtarCard found={mukhtarEntry(index)} palette={palette} />
           </View>
         ))}

@@ -5728,7 +5728,7 @@
  },
  {
   "file": "mobile/src/screens/lexicon.tsx",
-  "line": 25,
+  "line": 24,
   "owner": "EntryRow",
   "key": "onPress",
   "label": null,
@@ -5741,7 +5741,7 @@
  },
  {
   "file": "mobile/src/screens/lexicon.tsx",
-  "line": 50,
+  "line": 49,
   "owner": "LexiconScreen",
   "key": "onPress",
   "label": null,
@@ -5754,7 +5754,7 @@
  },
  {
   "file": "mobile/src/screens/lexicon.tsx",
-  "line": 61,
+  "line": 60,
   "owner": "LexiconScreen",
   "key": "wayOf",
   "label": null,
@@ -5767,7 +5767,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 74,
+  "line": 72,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹›",

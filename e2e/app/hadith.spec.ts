@@ -404,14 +404,15 @@ test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page',
 // had counted as length; now it follows what is really cut.
 test('«افتح» under the bab\'s words shows only when some are hidden, and shows them all', async ({ page }) => {
   const whole = page.getByRole('button', { name: 'ترجمة البخاري للباب كاملة' });
-  const card = page.getByTestId('feed-card').first();
-  await open(page, '/hadith-kitab?book=bukhari&kitab=63&bab=44');
-  await expect(card).toBeVisible();
+  const hadith = (n: number) => page.getByText(`الحديث ${num(n)}`, { exact: true });
+  await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
+  await expect(hadith(5994)).toBeVisible();
   await expect(whole).toHaveCount(0);
   await open(page, '/hadith-kitab?book=bukhari&kitab=91&bab=8');
   await expect(whole).toBeVisible();
-  const cut = (await card.boundingBox())!.height;
+  const top = async () => (await hadith(6992).boundingBox())!.y;
+  const cut = await top();
   await whole.click();
   await expect(whole).toHaveCount(0);
-  await expect.poll(async () => (await card.boundingBox())!.height).toBeGreaterThan(cut * 2);
+  await expect.poll(top).toBeGreaterThan(cut + 100);
 });
