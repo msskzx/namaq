@@ -348,7 +348,9 @@
       "restsOn": [
         "st_sr_name"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "1fa0f136a12829e1dd8cb2fce26a51ece7d3c5b4137a8307453e4d0e6eddaa4e"
     },
     {
       "id": "a_sr_badr",

@@ -614,7 +614,9 @@
       "restsOn": [
         "st_as50"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9c8c5fdb628b0720fc132c0e11e621594592fe5ffc9da4ef400c72c498f870de"
     },
     {
       "id": "a_as60",

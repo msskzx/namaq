@@ -39,11 +39,11 @@ const ledger = z.strictObject({
 });
 export function readingLog(input:unknown) {
   const log = ledger.parse(input);
-  for (const {id,outcome,evidence,complete,review,...work} of log.runs) {
+  for (const {id,outcome,evidence:_evidence,complete,review,...work} of log.runs) {
     if (id!==hash(work)) throw new Error('invalid work ID');
     if (outcome==='ambiguous') {
-      if (!review.issue || !review.issue.quote.trim() || complete || evidence.length || log.intervals.some(i=>i.work===id))
-        throw Error('An ambiguous reading needs an open question and no completed work');
+      if (!review.issue || !review.issue.quote.trim() || complete || log.intervals.some(i=>i.work===id))
+        throw Error('An ambiguous reading needs an open question and no page coverage');
     } else if (review.issue) throw Error('Resolve the question before completing the reading');
   }
   if (new Set(log.runs.map(r=>r.id)).size!==log.runs.length) throw new Error('duplicate work ID');
@@ -73,28 +73,46 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const keys = new Set(paths);
     if (run.review.issue) {
       const {page,quote} = run.review.issue;
-      return keys.has(page) && source.has(page) && readFileSync(page,'utf8').includes(quote) ? run : incomplete;
+      if (!keys.has(page) || !source.has(page) || !readFileSync(page,'utf8').includes(quote)) return incomplete;
+      if (!run.evidence.length) return run;
     }
     if (range!=='whole-unit') return incomplete;
-    if (!run.complete || !['found','absent'].includes(run.outcome)) return incomplete;
+    const pending = run.outcome==='ambiguous';
+    if (!pending && (!run.complete || !['found','absent'].includes(run.outcome))) return incomplete;
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
     if (intervals.some(i=>!keys.has(i.key)||source.get(i.key)?.hash!==i.hash)) return incomplete;
-    if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
-    if (intervals.some(i=>i.outcome==='found') !== (run.outcome==='found')) return incomplete;
-    const claims = file.assertions.filter(a=>a.predicate===run.predicate && a.status!=='REJECTED');
-    if (run.outcome==='absent') return claims.length ? incomplete : run;
+    if (required.length!==keys.size || !pending && !progress(required,intervals).complete) return incomplete;
+    const found = intervals.filter(i=>i.outcome==='found');
+    if (!!found.length !== (run.outcome==='found')) return incomplete;
+    if (intervals.some(i=>i.outcome==='absent' && found.some(f=>f.key===i.key && i.from<f.to && f.from<i.to))) return incomplete;
+    const supported = new Set<typeof found[number]>();
     const ids = new Set(run.evidence);
+    const claims = file.assertions.filter(a=>a.predicate===run.predicate && a.status!=='REJECTED' &&
+      (!pending || ids.has(keyOf('assertion',run.unit,a.id))));
+    if (run.outcome==='absent') return claims.length ? incomplete : run;
     if (!claims.length || ids.size!==claims.length || ids.size!==run.evidence.length) return incomplete;
     for (const a of claims) {
       const id = keyOf('assertion',run.unit,a.id);
       if (!ids.has(id) || a.verification!=='CHECKED' || !a.checkedRevision) return incomplete;
       revisions ??= readingSnapshot(folders,'.');
       if (revisions.get(id)?.revision!==a.checkedRevision) return incomplete;
-      try {resolveEvidence({unit:run.unit,assertion:a.id,predicate:a.predicate},lookup);}
-      catch (err) {if (err instanceof UnresolvedMention) return incomplete;throw err;}
+      try {
+        const evidence = resolveEvidence({unit:run.unit,assertion:a.id,predicate:a.predicate},lookup);
+        const statements = [...evidence.statements,...evidence.counterEvidence??[],...evidence.withheldStatements??[]];
+        for (const quote of statements.flatMap(s=>s.quotes)) {
+          if (!keys.has(quote.source.filePath)) return incomplete;
+          if (pending) continue;
+          const [,start,end] = JSON.parse(quote.anchor);
+          const overlaps = (i:typeof intervals[number]) => i.key===quote.source.filePath && i.from<Number(end) && Number(start)<i.to;
+          if (intervals.some(i=>i.outcome==='absent' && overlaps(i))) return incomplete;
+          const covering = found.filter(overlaps);
+          if (!covering.length) return incomplete;
+          for (const interval of covering) supported.add(interval);
+        }
+      } catch (err) {if (err instanceof UnresolvedMention) return incomplete;throw err;}
     }
-    return run;
+    return found.every(i=>supported.has(i)) ? run : incomplete;
   });
 }
 

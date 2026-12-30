@@ -83,6 +83,49 @@
       "page": "107",
       "layer": "MAIN",
       "exact": "سنة ثلاث عشرة وأراه وهما"
+    },
+    {
+      "id": "yarmuk_kalbi_by",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "وقال ابن الكلبي"
+    },
+    {
+      "id": "yarmuk_kalbi",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "وقال ابن الكلبي: كانت الروم ثلاث مائة ألف، عليهم ماهان، رجل من أبناء فارس تنصر ولحق بالروم، قال: وضم أبو عبيدة إليه أطرافه، وأمده عمر بسعيد بن عامر بن حذيم، فهزم الله المشركين بعد قتال شديد في خامس رجب سنة خمس عشرة."
+    },
+    {
+      "id": "yarmuk_kalbi_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "سنة خمس عشرة",
+      "prefix": "في خامس رجب "
+    },
+    {
+      "id": "yarmuk_kalbi_month",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "رجب",
+      "prefix": "ديد في خامس "
+    },
+    {
+      "id": "yarmuk_kalbi_day",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "خامس رجب",
+      "prefix": "تال شديد في "
     }
   ],
   "reports": [
@@ -107,6 +150,19 @@
       ],
       "origin": {
         "mention": "m_qil_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_yarmuk_kalbi",
+      "unit": "siyar-khulafa-sanah-15",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "yarmuk_kalbi_by"
+      ],
+      "origin": {
+        "mention": "m_yarmuk_kalbi"
       },
       "chainState": "DEFERRED"
     }
@@ -135,6 +191,14 @@
         "wahm"
       ],
       "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_yarmuk_kalbi",
+      "report": "r_yarmuk_kalbi",
+      "spans": [
+        "yarmuk_kalbi"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -149,6 +213,13 @@
       "id": "m_qil_by",
       "parent": "qil_frame",
       "exact": "قيل",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_yarmuk_kalbi",
+      "parent": "yarmuk_kalbi_by",
+      "exact": "ابن الكلبي",
       "occurrence": 1,
       "role": "NARRATOR"
     }
@@ -182,7 +253,9 @@
       "restsOn": [
         "st_yarmuk"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "e46e1d579b6a6b58c4523f425d71cbda94dba82ee5ad8c67c62a3f29ad30a47a"
     },
     {
       "id": "a_qil_yarmuk_year",
@@ -201,6 +274,78 @@
       "status": "DISPUTED",
       "verification": "CHECKED",
       "checkedRevision": "ffeeec1f55e70a3cfaf30ee0473911048ffceb213fae8c3ffaa528fdc76465bb"
+    },
+    {
+      "id": "a_yarmuk_arrival_month",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "yarmuk_yarmuk_year"
+        ]
+      },
+      "restsOn": [
+        "st_yarmuk"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "a3310c252d0e5e818b90fade3e3d8ac1f91176f16fa3683899a0937c7133cb12"
+    },
+    {
+      "id": "a_yarmuk_kalbi_year",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 15,
+        "spans": [
+          "yarmuk_kalbi_year"
+        ]
+      },
+      "restsOn": [
+        "st_yarmuk_kalbi"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "762e8fb1ead6d1f10207a889c9f21852486b00921325e0b46451ac5b78a63cf7"
+    },
+    {
+      "id": "a_yarmuk_kalbi_month",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "yarmuk_kalbi_month"
+        ]
+      },
+      "restsOn": [
+        "st_yarmuk_kalbi"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "fa0d2167fd45a8c3dbc313cc2573d2e14b10543f2873fdb9cb5c84ae8664e315"
+    },
+    {
+      "id": "a_yarmuk_kalbi_day",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "EVENT_DATE",
+      "role": "day",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "yarmuk_kalbi_day"
+        ]
+      },
+      "restsOn": [
+        "st_yarmuk_kalbi"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "e2d31ddb229c0e13eaa27b53a0aaaeb8447c0fe9c160283ffe2a19371d685814"
     }
   ],
   "reportJudgments": [

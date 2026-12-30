@@ -32,7 +32,7 @@ type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
 type Quote = { volume: number; page: string; raw: string; anchor: string; work: { slug: string } };
 type Statement = { statement: { id: string }; quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
-type Citation = { selector: { id: string }; raw: string };
+type Citation = { selector: { id: string }; raw: string; anchor: string };
 type HistorySource = {
   evidence?: Parameters<typeof citationStatements<Statement>>[0] & { assertion: { status: string }; citations?: Citation[] };
   witness?: { id: string; payload: Printed & {
@@ -69,8 +69,16 @@ function isnadOf({ quotes, report }: Statement, citations: Citation[]): string |
   const words = ids.map(id => {
     const found = citations.find(({ selector }) => selector.id === id);
     if (!found) throw Error('Missing isnad ' + id);
-    return found.raw;
-  }).filter(raw => !quotes.some(quote => quote.raw.includes(raw)));
+    const [page, start, end] = JSON.parse(found.anchor);
+    let length = found.raw.length;
+    for (const quote of quotes) {
+      const [source, from, to] = JSON.parse(quote.anchor);
+      if (source === page && Number(to) >= Number(end) && Number(from) < Number(end)) {
+        length = Math.min(length, Math.max(0, Number(from) - Number(start)));
+      }
+    }
+    return found.raw.slice(0, length);
+  }).filter(Boolean);
   return words.length ? flat(withoutNoteMarks(words.join(' '))) : undefined;
 }
 

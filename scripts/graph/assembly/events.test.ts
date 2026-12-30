@@ -84,3 +84,23 @@ it('keeps a rival year open unless the author sets aside all its support',async(
   file.reportJudgments.push({judgment:'st_11',effect:'WEAK',target:{kind:'statements',ids:['copy']},report:'r_6'});
   compare(true);
 });
+
+it('shows the judged passage and scope for partial and attribution judgments in quiz sources',()=>{
+  const unit='siyar-sira-sanah-5',assertion='a_khandaq_year_2';
+  const {folder,file:original}=unitLookup(loadModel('.'))(unit)!;
+  const file=structuredClone(original);
+  const lookup=unitLookup([{...folder,units:[file]}]);
+  file.reportJudgments=[
+    {judgment:'st_11',effect:'AFFIRM',report:'r_5',target:{kind:'statements',ids:['st_5']}},
+    {judgment:'st_11',effect:'AFFIRM',report:'r_5',target:{kind:'attribution',mention:'m_4'}},
+  ];
+  const evidence=resolveEvidence({unit,assertion,predicate:'EVENT_DATE'},lookup);
+  const sources=siyarSources([evidence]);
+  const part=sources.find(s=>s.by?.includes('هذا الجزء من الرواية'));
+  const attribution=sources.find(s=>s.by?.includes('نسبة القول'));
+  expect(part?.quote).toBeTruthy();
+  expect(attribution?.quote).toBe(part?.quote);
+  expect(part?.by).toContain('موسى بن عقبة');
+  expect(part?.by).not.toContain('عروة');
+  expect(attribution?.by).toContain('عروة');
+});

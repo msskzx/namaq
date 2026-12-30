@@ -755,7 +755,9 @@
       "restsOn": [
         "st_ht_name"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "4d6173f37167e2af0e48bbbc459b3d7a9f233d05a478a25b65e54c27177e0376"
     },
     {
       "id": "a_ht_badr",
@@ -877,7 +879,9 @@
       "restsOn": [
         "st_ht_son"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "7f4d8da1a725b3826620d75ad8af455f336650949c13d09b844d870e444a1547"
     },
     {
       "id": "a_ht_died",

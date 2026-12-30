@@ -1281,7 +1281,9 @@
       "restsOn": [
         "st_62"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "85cce01dacd855bcffa3a7ef280245519976734dff1426d1e482029bd14e6d02"
     },
     {
       "id": "a_70",
@@ -1297,10 +1299,10 @@
       ],
       "status": "DISPUTED",
       "counterEvidence": [
-        "st_69"
+        "st_62"
       ],
       "verification": "CHECKED",
-      "checkedRevision": "27e15dae86a70c6296232bfd74c0d552984e74a51465579b8c05ae7ab3f52eab"
+      "checkedRevision": "2a74dee0f362001256a9e77d5e3f4cd7b76f34e1dc2d41506afde7ad16be228e"
     },
     {
       "id": "a_74",

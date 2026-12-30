@@ -658,7 +658,7 @@ test('a tap on the map of a person, away from its pins, opens the map on its own
 
 test('the biography map keeps the chain and the author’s verdict beside the disputed place account', async ({ page }) => {
   await open(page, '/person?slug=bilal-ibn-rabah');
-  await page.getByRole('button', { name: 'أماكنه', exact: true }).click();
+  await page.getByRole('link', { name: 'أماكنه', exact: true }).click();
   await page.getByRole('button', { name: /^المصدر: سير أعلام النبلاء، السيرة النبوية/ }).first().click();
   const sheet = page.locator('[aria-modal]').last();
   await expect(sheet.getByText(loose(/عن أم الدرداء، عن أبي الدرداء/)).first()).toBeVisible();

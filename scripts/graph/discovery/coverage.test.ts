@@ -26,7 +26,11 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   const [job]=currentPlan('CHILD_OF',folders);
   const {pages}=inventory();
   const keys=new Set(readingPages(folder,file));
-  const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'found' as const}));
+  const cited = new Set(file.statements.filter(s=>file.assertions.some(a=>a.predicate==='CHILD_OF' && a.restsOn.includes(s.id))).flatMap(s=>s.spans));
+  const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({
+    key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,
+    outcome:file.spans.some(s=>cited.has(s.id) && p.key.endsWith('/v'+s.volume+'/'+s.page+'.md'))?'found' as const:'absent' as const,
+  }));
   const run={...job,review:{readers:['a','b'],verifier:'c'},evidence,complete:true,outcome:'found' as const};
   expect(()=>readingLog({runs:[run,run],intervals})).toThrow(/duplicate/);
   expect(()=>readingLog({runs:[{...run,review:undefined}],intervals})).toThrow();
@@ -36,10 +40,17 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   expect(confirmedRuns([job],{runs:[missed],intervals},pages,folders)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
+  const page=intervals[0].key;
+  const issue={page,quote:readFileSync(page,'utf8').trim().slice(0,30),question:'Which event does the other account refer to?'};
+  const open=readingLog({runs:[{...run,review:{...run.review,issue},complete:false,outcome:'ambiguous',evidence:evidence.slice(0,1)}],intervals:[]});
+  const partial=confirmedRuns([job],open,pages,folders);
+  expect(partial[0].outcome).toBe('ambiguous');
+  expect(pendingReadings([job],partial,new Set([job.unit]),new Set([job.predicate])).reusable).toBe(0);
   const checkedRevision=claim.checkedRevision;
   for (const verification of [undefined,'AS_PRINTED','CHECKED'] as const) {
     claim.verification=verification;
     claim.checkedRevision=verification==='CHECKED'?'expired':undefined;
+    expect(confirmedRuns([job],open,pages,folders)[0].outcome).toBe('failed');
     const checked=confirmedRuns([job],{runs:[run],intervals},pages,folders);
     expect(pendingReadings([job],checked,new Set([job.unit]),new Set([job.predicate])).reusable).toBe(0);
     expect(()=>mergeReadings({runs:[],intervals:[]},{runs:[run],intervals},[job],checked)).toThrow(/incomplete/);
@@ -48,6 +59,12 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   claim.checkedRevision=checkedRevision;
   const empty=intervals.map(i=>({...i,outcome:'absent' as const}));
   expect(confirmedRuns([job],{runs:[run],intervals:empty},pages,folders)[0].complete).toBe(false);
+  const positive=intervals.find(i=>i.outcome==='found')!;
+  expect(confirmedRuns([job],{runs:[run],intervals:[...empty,positive]},pages,folders)[0].complete).toBe(false);
+  const split=intervals.flatMap(i=>i===positive?[{...i,to:1},{...i,from:1,outcome:'absent' as const}]:[i]);
+  expect(confirmedRuns([job],{runs:[run],intervals:split},pages,folders)[0].complete).toBe(false);
+  const reversed=intervals.map(i=>({...i,outcome:i.outcome==='found'?'absent' as const:'found' as const}));
+  expect(confirmedRuns([job],{runs:[run],intervals:reversed},pages,folders)[0].complete).toBe(false);
   const other=pages.find(p=>!keys.has(p.key))!;
   for (const extra of [{...intervals[0],key:other.key,hash:other.hash,to:other.length},{...intervals[0],hash:'stale'}])
     expect(confirmedRuns([job],{runs:[run],intervals:[...intervals,extra]},pages,folders)[0].complete).toBe(false);

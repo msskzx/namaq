@@ -34,7 +34,7 @@ export function citationStatements<T extends Statement>(evidence: {
     if (shown.has(key)) return;
     shown.add(key);
     const support = judgment && judgment.target.kind !== 'readings' ? statements.filter(each => judgment.matched.includes(each.statement.id)) : undefined;
-    rows.push({ statement, scope: target?.kind, support: judgment && wholeAccount.has(judgment) ? [] : support });
+    rows.push({ statement, scope: target?.kind, support });
   }
   for (const each of statements) {
     append(each);

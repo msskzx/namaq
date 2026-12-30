@@ -698,7 +698,9 @@
       "restsOn": [
         "st_sy_d94"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "74d52d0ed5ca336ad659ee7c300f894ef185480e3d0be8da03e9f9f392043637"
     },
     {
       "id": "a_sy_d91",
@@ -716,7 +718,9 @@
         "st_sy_d91m",
         "st_sy_d91j"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "677f3dd7417e375da82a0bfca60cf1de1ee1e59fe153d78a12c27dd5c40e3eff"
     },
     {
       "id": "a_sy_d80",

@@ -796,6 +796,79 @@
       "layer": "MAIN",
       "exact": "تُوُفِّيَ بِلاَلٌ سَنَةَ عِشْرِيْنَ بِ",
       "suffix": "دِمَشْقَ"
+    },
+    {
+      "id": "bl_sham_chain",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "مُحَمَّدُ بنُ نَصْرٍ المَرْوَزِيُّ: حَدَّثَنَا أَحْمَدُ بنُ عَبْدِ الرَّحْمَنِ القُرَشِيُّ، حَدَّثَنَا الوَلِيْدُ بنُ مُسلمٍ، أَخْبَرَنِي سَعِيْدُ بنُ عَبْدِ العَزِيْزِ، وَابْنُ جَابِرٍ، وَغَيْرُهُمَا:"
+    },
+    {
+      "id": "bl_sham_name",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "أَنَّ بِلاَلاً لَمْ يُؤَذِّنْ لأَحَدٍ بَعْدَ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- وَأَرَادَ الجِهَادَ، فَأَرَادَ أَبُو بَكْرٍ مَنْعَهُ."
+    },
+    {
+      "id": "bl_stay",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "قَالَ: فَكَانَ بِالشَّامِ، حَتَّى قَدِمَ عُمَرُ الجَابِيَةَ، فَسَأَلَ المُسْلِمُوْنَ عُمَرَ أَنْ يَسْأَلَ لَهُم بِلاَلاً يُؤَذِّنُ لَهُم."
+    },
+    {
+      "id": "bl_madina_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "354",
+      "layer": "MAIN",
+      "exact": "قَالَتْ عَائِشَةُ",
+      "suffix": ": لَمَّا قَدِمَ"
+    },
+    {
+      "id": "bl_arrival",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "354",
+      "layer": "MAIN",
+      "exact": "قَالَتْ عَائِشَةُ: لَمَّا قَدِمَ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- المَدِيْنَةَ، وُعِكَ أَبُو بَكْرٍ وَبِلاَلٌ"
+    },
+    {
+      "id": "bl_prayer_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "354",
+      "layer": "MAIN",
+      "exact": "وَكَانَ بِلاَلٌ إِذَا أَقْلَعَ عَنْهُ يَرْفَعُ عَقِيْرَتَهُ، وَيَقُوْلُ:"
+    },
+    {
+      "id": "bl_exile",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "354",
+      "layer": "MAIN",
+      "exact": "اللَّهُمَّ الْعَنْ عُتْبَةَ، وَشَيْبَةَ، وَأُمَيَّةَ بنَ خَلَفٍ، كَمَا أَخْرَجُوْنَا مِنْ أَرْضِنَا إِلَى أَرْضِ الوَبَاءِ"
+    },
+    {
+      "id": "bl_stay_basis",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "فَكَانَ بِالشَّامِ، حَتَّى قَدِمَ عُمَرُ الجَابِيَةَ"
+    },
+    {
+      "id": "bl_arrived_basis",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "354",
+      "layer": "MAIN",
+      "exact": "لَمَّا قَدِمَ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- المَدِيْنَةَ"
     }
   ],
   "reports": [
@@ -1082,6 +1155,47 @@
         "mention": "m_bl_ahad"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_sham_chain",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 24,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "bl_sham_chain"
+      ],
+      "origin": {
+        "mention": "m_bl_sham_chain"
+      },
+      "chainState": "DEFERRED",
+      "isnadSpan": "bl_sham_chain"
+    },
+    {
+      "id": "r_bl_madina",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 25,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "bl_madina_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_madina"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_prayer",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 26,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "bl_prayer_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_prayer"
+      },
+      "chainState": "DEFERRED",
+      "isnadSpan": "bl_madina_frame"
     }
   ],
   "statements": [
@@ -1365,6 +1479,30 @@
         "sp_bl_munkar"
       ],
       "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_bl_stay",
+      "report": "r_bl_sham_chain",
+      "spans": [
+        "bl_stay"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_arrival",
+      "report": "r_bl_madina",
+      "spans": [
+        "bl_arrival"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_exile",
+      "report": "r_bl_prayer",
+      "spans": [
+        "bl_exile"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -1941,6 +2079,69 @@
       "exact": "وَكُنْتُ أَنَا، وَابْنُ مَسْعُوْدٍ، وَبِلاَلٌ، وَرَجُلٌ مِنْ هُذَيْلٍ، وَآخَرَانِ.",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_sham_chain",
+      "parent": "bl_sham_chain",
+      "exact": "سَعِيْدُ بنُ عَبْدِ العَزِيْزِ، وَابْنُ جَابِرٍ، وَغَيْرُهُمَا",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_bl_stay",
+      "parent": "bl_stay",
+      "exact": "فَكَانَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_stay_place",
+      "parent": "bl_stay",
+      "exact": "الشَّامِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_madina",
+      "parent": "bl_madina_frame",
+      "exact": "عَائِشَةُ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_bl_arrival",
+      "parent": "bl_arrival",
+      "exact": "النَّبِيُّ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_arrived_place",
+      "parent": "bl_arrival",
+      "exact": "المَدِيْنَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_prayer",
+      "parent": "bl_prayer_frame",
+      "exact": "بِلاَلٌ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_bl_exile",
+      "parent": "bl_exile",
+      "exact": "أَخْرَجُوْنَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_land",
+      "parent": "bl_exile",
+      "exact": "أَرْضِ الوَبَاءِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -2727,6 +2928,74 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_stay",
+      "mention": "m_bl_stay",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "bl_sham_name",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_stay_place",
+      "mention": "m_bl_stay_place",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "bl_stay_basis",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_arrived_place",
+      "mention": "m_bl_arrived_place",
+      "place": "madinah",
+      "basis": [
+        {
+          "span": "bl_arrived_basis",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_exile",
+      "mention": "m_bl_exile",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "bl_prayer_frame",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_land",
+      "mention": "m_bl_land",
+      "place": "madinah",
+      "basis": [
+        {
+          "span": "bl_arrival",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -3236,7 +3505,9 @@
       "restsOn": [
         "st_bl_musayyab"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "8dfce3136220eb0ab8caf973842a11d4a614b3c6e242872deeb3867deb07160a"
     },
     {
       "id": "a_bl_di_sham2",
@@ -3414,6 +3685,48 @@
       "status": "DISPUTED",
       "verification": "CHECKED",
       "checkedRevision": "fcb7dcaf9fb5580853f292d0ac28326ece37d1f595d01bee7e313230a04fcbe3"
+    },
+    {
+      "id": "a_bl_stay",
+      "subject": "m_bl_stay",
+      "predicate": "LIVED_AT",
+      "value": {
+        "object": "m_bl_stay_place"
+      },
+      "restsOn": [
+        "st_bl_stay"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "e27a67eff8c1105ed1056c8bd95614b538f1950db24398b781e6a02dec237836"
+    },
+    {
+      "id": "a_bl_arrival",
+      "subject": "m_bl_arrival",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_bl_arrived_place"
+      },
+      "restsOn": [
+        "st_bl_arrival"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "2c3a8ef4137031868a717625c2eb76ed0cca33e507ccefe41864a6440516ce23"
+    },
+    {
+      "id": "a_bl_exile",
+      "subject": "m_bl_exile",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_bl_land"
+      },
+      "restsOn": [
+        "st_bl_exile"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "6fed319ca9fad42956a74aba045b0393e3c9404885ac7da3c063f6030f776486"
     }
   ],
   "reportJudgments": [

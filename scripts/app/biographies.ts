@@ -28,7 +28,7 @@ export function biographyJudgments(record:Graph['evidence'][number]['evidence'])
       const holder='mention' in origin?record.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
       const sameReport=record.statements.some(s=>s.report.id===statement.report.id);
       const label=sameReport?'في سياق الرواية':holder;
-      return quotes(statement).map(source=>({...source,by:[judgmentScope.counter,label??('workAuthor' in origin?source.author:undefined)].filter(Boolean).join(' · ')}));
+      return quotes(statement).map(source=>({...source,by:[judgmentScope.counter,label??('workAuthor' in origin?source.author:undefined)].filter(Boolean).join('، ')}));
     }
     const targets=(support??[]).flatMap(quotes).map(source=>({...source,by:'موضع الحكم'}));
     const verdict=quotes(statement).map(source=>({
@@ -54,7 +54,7 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
     return {by:row.by,isnad:row.isnad,...sahih.length&&{sahih}};
   }
   const claims=new Map(graph.evidence.map(row=>[row.evidence.id,row.evidence]));
-  const entries=new Map<string,{subject:string;entry:BiographyEntry}>();
+  const entries=new Map<string,{subject:string;rows:BiographyEntry[]}>();
   const ties:PersonTie[]=[];
   function add(ref:string,subject:string,target?:string){
     const record=claims.get(ref);
@@ -80,7 +80,9 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
       ...target&&(revealed?{classified:slug(target)}:{object:slug(target),objectMention:record.object?.mention.exact}),
       ...'word' in value&&{word:value.word}};
-    entries.set(ref,{subject:slug(subject),entry});
+    const prior=entries.get(ref);
+    if(prior&&revealed)prior.rows.push(entry);
+    else entries.set(ref,{subject:slug(subject),rows:[entry]});
     if(target&&(predicate==='CHILD_OF'||predicate==='MARRIED'||predicate==='PATERNAL_COUSIN'||predicate==='SIBLING_OF')){
       ties.push({unit:unit.id,assertion:assertion.id,predicate,subject:slug(subject),object:slug(target)});
     }
@@ -102,11 +104,11 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
   const profiles=new Map<string,BiographyEntry[]>();
   for(const folder of folders)for(const file of folder.units)for(const assertion of file.assertions){
     const row=entries.get(keyOf('assertion',file.unit.id,assertion.id));
-    if(row)profiles.set(row.subject,[...profiles.get(row.subject)??[],row.entry]);
+    if(row)profiles.set(row.subject,[...profiles.get(row.subject)??[],...row.rows]);
   }
   for(const [id,{accounts}] of directory){
     const rows=profiles.get(slug(id))!;
-    const names=accounts.map(a=>entries.get(a.ref)!.entry);
+    const names=accounts.map(a=>entries.get(a.ref)!.rows[0]);
     profiles.set(slug(id),[...names,...rows.filter(e=>!isFullName(e))]);
   }
   const people=presentPeople(profiles,ties,folders,await loadCatalog());
@@ -146,6 +148,9 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
   }
   const forward=direction('source','display');
   const reverse=direction('target','reverse_display');
+  const revelation=db.prepare(`INSERT INTO app_citation(edge,ordinal,reverse_display)
+    SELECT c.edge,c.ordinal,? FROM citation c JOIN relation r ON r.id=c.edge
+    WHERE c.ref=? AND r.target=? AND r.kind='REVEALED_ABOUT' AND r.source=?`);
   function refOf(fact:PersonFact){
     if(!fact.id)throw Error('missing biography source');
     return keyOf('assertion',...fact.id.split('#'));
@@ -164,6 +169,7 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
         delete reading.inApp;
         const display=JSON.stringify({position,reading});
         const writes=predicate?property.run(display,ref,id,predicate,role).changes:
+          'kind' in item&&item.kind==='REVEALED_ABOUT'?revelation.run(display,ref,id,keyOf('AYAH',String(item.value))).changes:
           forward.run(display,ref,id).changes||reverse.run(display,ref,id).changes;
         if(writes!==1)throw Error('unresolved display '+id+' '+ref+' '+predicate+' '+writes);
       });

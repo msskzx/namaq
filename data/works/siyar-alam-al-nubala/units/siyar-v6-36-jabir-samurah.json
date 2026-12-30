@@ -614,7 +614,9 @@
       "restsOn": [
         "st_js49"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "c8030e4fd4bbb1ea9cb1b980e83f649bb3428cf8211169a9a105cc7193e39d50"
     },
     {
       "id": "a_js59",

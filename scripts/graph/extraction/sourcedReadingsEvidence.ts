@@ -21,28 +21,43 @@ function letters(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
-function precedingSources(reading: SiyarReading) {
+function precedingSources(reading: SiyarReading, claim: Span) {
   const pinned = new Set(reading.context);
   const [volume, page] = reading.anchor.split(/\/|-p/);
-  const prior = [...pinned].filter(id => id.startsWith(volume + '/'));
-  if (!prior.length) return [];
-  const first = Math.min(...prior.map(id => Number(id.split(/\/|-p/)[1])));
+  const boundary = /^(?:\[|\p{N}+ -|وفيها(?: |:)|وفي سنة )/u;
+  if (!('heading' in reading) && boundary.test(letters(claim.passage))) return [];
   const sources: string[] = [];
-  for (let i = Number(page); i >= first; i--) {
+  for (let i = Number(page); i > 0; i--) {
     const { paragraphs } = eventPassages([volume + '/' + i]);
     const end = i === Number(page) ? paragraphs.findIndex(p => p.anchor === reading.anchor) : paragraphs.length;
     for (const { anchor, text } of paragraphs.slice(0, end).reverse()) {
       const line = letters(text);
-      if (pinned.has(anchor)) sources.push(line);
-      else if (/^(?:\[|\p{N}+ -|و?(?:قال|ذهب|ذكر|روي|يروى|عن) )/u.test(line)) return sources;
+      const included = pinned.delete(anchor);
+      if (included) sources.push(line);
+      if (boundary.test(line)) return sources;
+      if (/^و?(?:قال|ذهب|ذكر|روي|يروى|عن) /u.test(line) || printedChain(line)) {
+        if (!included) throw Error('Unbound reading context ' + anchor);
+        if (!pinned.size) return sources;
+      }
     }
   }
   return sources;
 }
 
+function printedChain(text: string) {
+  if (!/^و?قال |^[^،:]+، انبانا /u.test(text)) return;
+  const link = /(?:، عن |: قال |، قال: سمعت )/gu;
+  for (const part of text.matchAll(link)) {
+    const route = text.slice(0, part.index);
+    if (!/^[^،:]+(?:(?:، |: |، قال: )(?:حدثنا|حدثني|اخبرنا|انبانا|عن) [^،:]+)*$/u.test(route)) break;
+    const tail = text.slice(part.index + part[0].length);
+    const holder = /^([\p{L} ]+?)(?:، قال:| يحدث قال:|:)/u.exec(tail)?.[1];
+    if (holder && !holder.endsWith(' قال') && !holder.includes(' يقول ')) return { route, holder };
+  }
+}
+
 function checkAttribution(reading: SiyarReading, claim: Span) {
   const { holder, route } = reading;
-  if (!holder && !route) return;
   const basis = letters(reading.basis);
   const prefix = letters(claim.passage.slice(0, claim.start));
   const opening = /(?:^|\s)و(?:قال|ذهب|ذكر|روي|يروى|عن) /u;
@@ -53,9 +68,18 @@ function checkAttribution(reading: SiyarReading, claim: Span) {
   const chain = /^(?:وبه، )?و?(?:قاله?|ذهب|ذكره?|روي|يروى|عن|سمعت|زعم|حدثنا|حدثني|اخبرنا) /u;
   const shortName = /^قال (\p{L}+):/u.exec(local)?.[1];
   const continuation = shortName && route && letters(route).startsWith(shortName + ' ');
-  const sources = chain.test(local) && !continuation ? [local] : [local, ...precedingSources(reading)];
+  const sources = chain.test(local) && !continuation ? [local] : [local, ...precedingSources(reading, claim)];
   const cue = /(?:^|\s)[وف]?(?:قاله?|ذهب|ذكره?|روي|يروى|عن|سمعت|زعم|حدثنا|حدثني|اخبرنا) $/u;
-  if (holder === 'الذهبي' && !route && !sources.some(text => chain.test(text))) return;
+  const printed = (/^(?:عن|قال) /u.test(basis) && printedChain((lead + basis).trimStart())) ||
+    sources.map(printedChain).find(account => account !== undefined);
+  if (printed) {
+    const path = route && letters(route);
+    if (holder && letters(holder) === printed.holder &&
+        (path === printed.route || path === printed.route.replace(/^و?قال /u, ''))) return;
+    throw Error('Unbound reading context ' + reading.anchor);
+  }
+  if (!sources.some(text => chain.test(text)) && !route && (!holder || holder === 'الذهبي')) return;
+  if (!holder && !route) throw Error('Unbound reading context ' + reading.anchor);
   for (const text of sources) {
     const path = route && letters(route);
     const offset = path ? text.indexOf(path) : 0;
@@ -208,7 +232,34 @@ function checkActor(input: Input['siyar'], event: string, basis: string, actor: 
   if (local?.kind !== actor.kind || !local.names.includes(actor.wording)) throw Error('Unbound event actor ' + actor.key);
 }
 
-function checkEvent(input: Input['siyar'], reading: Extract<SiyarReading, { event: string }>) {
+function checkActionRoles(claim: Span, kind: 'SENT' | 'COMMANDED', from: Actor, to: Actor) {
+  const text = letters(claim.passage);
+  const start = letters(claim.passage.slice(0, claim.start)).length;
+  const end = letters(claim.passage.slice(0, claim.end)).length;
+  const actor = letters(from.wording);
+  const group = letters(to.wording);
+  if (kind === 'SENT') {
+    for (const cue of text.matchAll(/(?<!\S)[وف]?(?:بعث|ارسل) /gu)) {
+      const afterCue = cue.index + cue[0].length;
+      if (cue.index < start || afterCue >= end) continue;
+      const clause = text.slice(afterCue).split(/[،,.؛]/u)[0];
+      const explicit = /^(.+?) -[^-]+- /u.exec(clause);
+      const subject = explicit?.[1] ?? /(?:^|: )(?:ثم )?اقام (.+?)(?: -| بال|،)/u.exec(text.slice(0, cue.index))?.[1];
+      const object = clause.slice(explicit?.[0].length ?? 0);
+      const party = /^(?:الى .+? )?(\S+ من \S+)(?: (?:الى|حتى) .+)?$/u.exec(object)?.[1];
+      if (from.kind === 'PERSON' && actor === subject && to.kind === 'GROUP' && party === group &&
+          afterCue + clause.indexOf(party) + party.length <= end) return;
+    }
+    throw Error('Unbound dispatch ' + actor);
+  }
+  const command = /(?<!\S)(\S+ من \S+)[،,] عليهم ([^،,.؛]+)/u.exec(text) ??
+    /(?<!\S)جعل [^،,.؛]+? على (\S+) يوم [^،,.؛]+[،,] وكانوا \S+[،,] ([^،,.؛]+)/u.exec(text);
+  if (from.kind === 'PERSON' && to.kind === 'GROUP' && command?.[1] === group && command[2] === actor &&
+      command.index >= start && command.index + command[0].length <= end) return;
+  throw Error('Unbound command ' + actor);
+}
+
+function checkEvent(input: Input['siyar'], reading: Extract<SiyarReading, { event: string }>, claim: Span) {
   const names = input.eventNames;
   if (!names[reading.event]?.includes(reading.name)) throw Error('Unbound event ' + reading.event);
   const targets = 'earlier' in reading ? reading.earlier : 'later' in reading ? [reading.later] :
@@ -224,7 +275,10 @@ function checkEvent(input: Input['siyar'], reading: Extract<SiyarReading, { even
   if (reading.kind === 'ACTION') {
     for (const action of reading.actions) {
       checkActor(input, reading.event, reading.basis, action.from);
-      if ('to' in action) checkActor(input, reading.event, reading.basis, action.to);
+      if ('to' in action) {
+        checkActor(input, reading.event, reading.basis, action.to);
+        checkActionRoles(claim, action.kind, action.from, action.to);
+      }
     }
   }
 }
@@ -330,7 +384,7 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
     for (const word of 'name' in reading ? reading.name.split(' … ') : [reading.cue]) {
       if (word && word !== 'الذهبي' && !context.includes(letters(word))) throw Error('Unbound reading context ' + word);
     }
-    if ('event' in reading) checkEvent(input, reading);
+    if ('event' in reading) checkEvent(input, reading, claim);
     const id = keyOf('SOURCED_READING', source, reading.anchor, String(spans[0].start), reading.kind,
       ...('from' in reading ? [reading.from[0], reading.to[0]] : []));
     return { id, source, reading, spans, ...status };

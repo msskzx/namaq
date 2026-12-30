@@ -101,7 +101,8 @@ CREATE VIEW event_fact_quote AS
   SELECT f.n, r.rowid AS ord, f.unit, r.statement FROM event_fact f JOIN rests_on r ON r.unit = f.unit AND r.assertion = f.assertion
   UNION ALL SELECT f.n, 1000000000 + s.rowid, f.unit, s.statement FROM event_fact f JOIN set_aside s ON s.unit = f.unit AND s.assertion = f.assertion;
 CREATE VIEW undecided_fact AS SELECT event, fact, role, COUNT(DISTINCT CASE WHEN status <> 'DISPUTED' THEN COALESCE(number, kind, place) END) AS accepted
-  FROM event_fact GROUP BY event, fact, role HAVING accepted <> 1;
+  FROM event_fact GROUP BY event, fact, role HAVING accepted <> 1
+    AND (fact <> 'EVENT_DATE' OR MAX(status <> 'DISPUTED') = 1);
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;

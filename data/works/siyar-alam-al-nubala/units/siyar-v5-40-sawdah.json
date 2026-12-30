@@ -701,7 +701,9 @@
       "restsOn": [
         "st_sw_d54"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "878c54ded4fae77eb0ad9b28b72075bc69c6913176943569f4be471fa1c8ed97"
     },
     {
       "id": "a_sw_d54_p",

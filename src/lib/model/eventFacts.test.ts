@@ -135,6 +135,15 @@ describe('the event facts the app reads', async () => {
     expect(quotes.filter((quote) => !quote.text.startsWith('[') && quote.cite.includes('المحققين'))).toEqual([]);
   });
 
+  it('keeps disputed months in the evidence without choosing one for the catalog', () => {
+    withDatabase(catalog, db => {
+      const months = db.prepare("SELECT DISTINCT number FROM event_fact WHERE event = 'khandaq' AND fact = 'EVENT_DATE' AND role = 'month'").all();
+      expect(months.length).toBeGreaterThan(1);
+      expect(facts.get('khandaq')!.has('EVENT_DATE:month')).toBe(false);
+      return {};
+    });
+  });
+
   it('refuses an event with two accepted values for one fact', () => {
     const { problems } = withDatabase(catalog, (db) => {
       db.exec("UPDATE assertion SET status = 'PROPOSED' WHERE id LIKE 'a_khaybar_year%' AND status = 'DISPUTED'");

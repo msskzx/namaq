@@ -354,6 +354,74 @@
       "layer": "MAIN",
       "exact": "سَنَةَ ثَمَانٍ وَخَمْسِيْنَ",
       "prefix": "وَقَالَ:"
+    },
+    {
+      "id": "hasan_some_by",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "277",
+      "layer": "MAIN",
+      "exact": "وَزَادَ بَعْضُهُم",
+      "suffix": ": فِي رَبِيْعٍ"
+    },
+    {
+      "id": "hasan_some",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "277",
+      "layer": "MAIN",
+      "exact": "وَزَادَ بَعْضُهُم: فِي رَبِيْعٍ الأَوَّلِ."
+    },
+    {
+      "id": "hasan_istiab_49",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "قَالَ: وَمَاتَ - فِيْمَا قِيْلَ - سَنَةَ تِسْعٍ وَأَرْبَعِيْنَ."
+    },
+    {
+      "id": "hasan_istiab_49_by",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو عُمَرَ:",
+      "suffix": " وَسَلَّمَ"
+    },
+    {
+      "id": "hasan_istiab_50",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "وَقِيْلَ: فِي رَبِيْعٍ الأَوَّلِ، سَنَةَ خَمْسِيْنَ."
+    },
+    {
+      "id": "hasan_istiab_50_by",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو عُمَرَ:",
+      "suffix": " وَسَلَّمَ"
+    },
+    {
+      "id": "hasan_istiab_51",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "وَقِيْلَ: سَنَةَ إِحْدَى وَخَمْسِيْنَ (٣) ."
+    },
+    {
+      "id": "hasan_istiab_51_by",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 6,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو عُمَرَ:",
+      "suffix": " وَسَلَّمَ"
     }
   ],
   "reports": [
@@ -491,6 +559,61 @@
         "mention": "m_hs104"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hasan_some",
+      "unit": "siyar-v6-47-hasan",
+      "ordinal": 12,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "hasan_some_by"
+      ],
+      "origin": {
+        "mention": "m_hasan_some"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hasan_istiab_49",
+      "unit": "siyar-v6-47-hasan",
+      "ordinal": 13,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "hasan_istiab_49"
+      ],
+      "origin": {
+        "mention": "m_hasan_istiab_49"
+      },
+      "chainState": "DEFERRED",
+      "isnadSpan": "hasan_istiab_49_by"
+    },
+    {
+      "id": "r_hasan_istiab_50",
+      "unit": "siyar-v6-47-hasan",
+      "ordinal": 14,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "hasan_istiab_50"
+      ],
+      "origin": {
+        "mention": "m_hasan_istiab_50"
+      },
+      "chainState": "DEFERRED",
+      "isnadSpan": "hasan_istiab_50_by"
+    },
+    {
+      "id": "r_hasan_istiab_51",
+      "unit": "siyar-v6-47-hasan",
+      "ordinal": 15,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "hasan_istiab_51"
+      ],
+      "origin": {
+        "mention": "m_hasan_istiab_51"
+      },
+      "chainState": "DEFERRED",
+      "isnadSpan": "hasan_istiab_51_by"
     }
   ],
   "statements": [
@@ -604,6 +727,39 @@
       "report": "r_hs105",
       "spans": [
         "sp_hs106"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hasan_some",
+      "report": "r_hasan_some",
+      "spans": [
+        "sp_hs92",
+        "hasan_some"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hasan_istiab_49",
+      "report": "r_hasan_istiab_49",
+      "spans": [
+        "hasan_istiab_49"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hasan_istiab_50",
+      "report": "r_hasan_istiab_50",
+      "spans": [
+        "hasan_istiab_50"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hasan_istiab_51",
+      "report": "r_hasan_istiab_51",
+      "spans": [
+        "hasan_istiab_51"
       ],
       "role": "TRANSMITTED"
     }
@@ -748,6 +904,34 @@
       "exact": "أَبُو نُعَيْمٍ المُلاَئِيُّ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_hasan_some",
+      "parent": "hasan_some_by",
+      "exact": "بَعْضُهُم",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_hasan_istiab_49",
+      "parent": "hasan_istiab_49",
+      "exact": "قِيْلَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_hasan_istiab_50",
+      "parent": "hasan_istiab_50",
+      "exact": "قِيْلَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_hasan_istiab_51",
+      "parent": "hasan_istiab_51",
+      "exact": "قِيْلَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -1083,7 +1267,9 @@
       "restsOn": [
         "st_hs87"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "abc28981707aa7e2682b31a727d3d8e279c9144d9a06f6eddf5e371eec6729cf"
     },
     {
       "id": "a_hs95",
@@ -1099,7 +1285,9 @@
       "restsOn": [
         "st_hs94"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "e232e384cb9d6dcc14a7f59296507d0d8b217495d0577610430b18b1aaba6401"
     },
     {
       "id": "a_hs102",
@@ -1115,7 +1303,9 @@
       "restsOn": [
         "st_hs101"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "075ee07f1e77d2810466e6e358a47049e12ad4bf4e90c6ff9f591954a2f81f58"
     },
     {
       "id": "a_hs111",
@@ -1137,6 +1327,114 @@
       ],
       "verification": "CHECKED",
       "checkedRevision": "cbbd6d0673d3685d438c2856cebf4d35d9e8c8eca1f4b722b9faecf01fc2dbf6"
+    },
+    {
+      "id": "a_hasan_some_year",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 50,
+        "spans": [
+          "sp_hs93"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_some"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "7ed96566524b280ff783f4e7156a6151737178bffb56b4af66ed19deb9b36d1d"
+    },
+    {
+      "id": "a_hasan_some_month",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 3,
+        "spans": [
+          "hasan_some"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_some"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "ce257c8534cfebd65bc733a7a6c171656f25ce7f9cde00eee1cdc636920b4647"
+    },
+    {
+      "id": "a_hasan_istiab_49_year",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 49,
+        "spans": [
+          "hasan_istiab_49"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_istiab_49"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "63c38ab6a5f711c51812d5234bd1d54e7e9b4d7b97d20621436934948d7f4ee4"
+    },
+    {
+      "id": "a_hasan_istiab_50_year",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 50,
+        "spans": [
+          "hasan_istiab_50"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_istiab_50"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "4afd7cda516585b6899b9e54da3e2d138792684fc51c569bcc99a61e609ca72e"
+    },
+    {
+      "id": "a_hasan_istiab_50_month",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 3,
+        "spans": [
+          "hasan_istiab_50"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_istiab_50"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "13ff38b92a2b7cb5040f42fe04666b9a4f342650908577eab6846b827ee20177"
+    },
+    {
+      "id": "a_hasan_istiab_51_year",
+      "subject": "m_hs3",
+      "predicate": "DEATH_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 51,
+        "spans": [
+          "hasan_istiab_51"
+        ]
+      },
+      "restsOn": [
+        "st_hasan_istiab_51"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9436be22cebc7f8ad35e66cfbf159c8694246aaf9033c7f99b6e41ca345ea5c5"
     }
   ]
 }

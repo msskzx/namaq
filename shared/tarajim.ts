@@ -189,24 +189,38 @@ export function volumeLabel(volume: number) {
 
 const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
-export function ayatByQuote(ayat: AppPerson['ayat']): { facts: AppPerson['ayat']; keys: string[] }[] {
-  const byQuote = new Map<string, { facts: AppPerson['ayat']; keys: string[] }>();
+type AyahQuote = { facts: AppPerson['ayat']; readings: AppPerson['ayat']; keys: string[] };
+
+export function ayatByQuote(ayat: AppPerson['ayat']): AyahQuote[] {
+  const byQuote = new Map<string, AyahQuote>();
   for (const fact of ayat) {
     const quote = `${fact.kind} ${fact.text}`;
-    const group = byQuote.get(quote) ?? byQuote.set(quote, { facts: [fact], keys: [] }).get(quote)!;
+    const group = byQuote.get(quote) ?? byQuote.set(quote, { facts: [fact], readings: [], keys: [] }).get(quote)!;
+    group.readings.push(fact);
     if (!group.keys.includes(fact.value as string)) group.keys.push(fact.value as string);
   }
-  const byKeys = new Map<string, { facts: AppPerson['ayat']; keys: string[] }>();
+  const byKeys = new Map<string, AyahQuote>();
   for (const group of byQuote.values()) {
     group.keys.sort((a, b) => ayahOrder(a) - ayahOrder(b));
     const same = byKeys.get(group.keys.join(' '));
-    if (same) same.facts.push(...group.facts);
-    else byKeys.set(group.keys.join(' '), group);
+    if (same) {
+      same.facts.push(...group.facts);
+      same.readings.push(...group.readings);
+    } else byKeys.set(group.keys.join(' '), group);
   }
   return [...byKeys.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
 }
 
-export type AyahGroup = { keys: string[]; quotes: { facts: AppPerson['ayat']; keys: string[] }[] };
+export type AyahGroup = { keys: string[]; quotes: AyahQuote[] };
+
+export function ayahGroupSources(group: AyahGroup, label: (keys: string[]) => string): QuizSource[] {
+  const claims = Map.groupBy(group.quotes.flatMap(quote => quote.readings), fact => fact.id ?? fact);
+  return [...claims.values()].flatMap(rows => {
+    const sources = factSources([rows[0]], true);
+    const scope = label(group.keys.filter(key => rows.some(row => row.value === key)));
+    return sources.map(source => ({ ...source, by: [scope, source.by].filter(Boolean).join('، ') }));
+  });
+}
 
 export function ayahGroups(ayat: AppPerson['ayat']): AyahGroup[] {
   const groups: AyahGroup[] = [];

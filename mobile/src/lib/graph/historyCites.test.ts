@@ -16,7 +16,7 @@ const objection = statement('objection', 'وفيه نظر');
 type Scope = { kind: 'attribution'; mention: string } | { kind: 'statements' | 'readings'; ids: string[] } | { kind: 'report' };
 const claim = {
   id: 'claim', assertion: { status: 'DISPUTED' }, subject: { quote: first.quotes[0], basis: [] },
-  citations: [], statements: [first, other], withheldStatements: [withheld],
+  citations: [] as { selector: { id: string }; anchor: string; raw: string }[], statements: [first, other], withheldStatements: [withheld],
   reportJudgments: [
     { report: 'a', effect: 'AFFIRM', target: { kind: 'statements', ids: ['first'] } as Scope, matched: ['first'], verdict, affected: [first] },
     { report: 'c', effect: 'WEAK', target: { kind: 'attribution', mention: 'speaker' } as Scope, matched: ['held'], verdict: weak, affected: [withheld] },
@@ -73,12 +73,27 @@ it('shows the objection only beside the disputed report and leaves independent s
   const alone = (await read(input)).refs([input.id]);
   expect(alone.map(ref => ref.text)).toEqual(['الخبر الأول', 'وفيه نظر']);
   expect(citedPages(alone[1].cite)).toEqual({ volume: 1, pages: [2] });
-  expect(judgmentCaption(alone[1])).toBe('حكم المؤلف على الرواية');
+  expect(judgmentCaption(alone[1])).toContain('الخبر الأول');
   input.statements.push(statement('last', 'تتمة الخبر الأول'));
   input.reportJudgments[0].matched.push('last');
   const complete = (await read(input)).refs([input.id]);
   expect(complete.map(ref => ref.text)).toEqual(['الخبر الأول', 'تتمة الخبر الأول', 'وفيه نظر']);
-  expect(judgmentCaption(complete[2])).toBe('حكم المؤلف على الرواية');
+  expect(complete[2].judgment?.support.map(ref => ref.text)).toEqual(['الخبر الأول', 'تتمة الخبر الأول']);
+});
+
+it('prints the overlapping end of an isnad only once at the same source position', async () => {
+  const input = structuredClone(claim);
+  const prefix = 'قال: ';
+  const raw = prefix + 'كان افتتاح';
+  const anchor = (page: string, start: number, length: number) => JSON.stringify([page, String(start), String(start + length)]);
+  input.citations.push({ selector: { id: 'chain' }, raw, anchor: anchor('p', 0, raw.length) });
+  const words = 'كان افتتاح خيبر';
+  for (const [index, page] of ['p', 'q'].entries()) {
+    Object.assign(input.statements[index], { report: { frame: ['chain'] } });
+    Object.assign(input.statements[index].quotes[0], { raw: words, anchor: anchor(page, prefix.length, words.length) });
+  }
+  const refs = (await read(input)).refs([input.id]);
+  expect(refs.filter(ref => ref.text === words).map(ref => ref.isnad)).toEqual(['قال:', raw]);
 });
 
 it('refuses challenged support in a published citation', async () => {

@@ -20,7 +20,7 @@ export function siyarSources(records:Evidence[]){
   const pieces=passages(records.flatMap(record=>record.statements));
   if(!pieces.length)throw Error('missing Siyar passages');
   const verdicts=records.flatMap(record=>citationStatements(record).flatMap(({statement,scope,support})=>{
-    if(scope!=='report')return [];
+    if(!scope)return [];
     const judgment={scope,support:quotesOf(passages(support??[]))} as const;
     return quotesOf(passages([statement])).map(ref=>citeSource({...ref,judgment}));
   }));

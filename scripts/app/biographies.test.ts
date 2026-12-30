@@ -11,7 +11,7 @@ import {keyOf,resolveEvidence} from '../../src/lib/knowledge/evidence';
 import {sqliteWriter} from '../graph/writers/sqlite';
 import {sourceEntries} from '../../shared/quiz/sources';
 import {biographyJudgments,presentBiographies,writeBiographies} from './biographies';
-import {factSources,type AppPerson} from '../../shared/tarajim';
+import {ayahGroups,ayahGroupSources,ayatByQuote,factSources,type AppPerson} from '../../shared/tarajim';
 
 it('reads both sides of parenthood and the incoming revelation, rejecting detached displays',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'phone-people-'));
@@ -52,6 +52,15 @@ it('reads both sides of parenthood and the incoming revelation, rejecting detach
       db.prepare("INSERT INTO relation VALUES ('verse','REVEALED_ABOUT',?,?)").run(ayah,id('child'));
       db.prepare("INSERT INTO citation VALUES (NULL,'verse',NULL,0,?)").run(revelation);
       child.ayat.push({id:'child#revelation',kind:'REVEALED_ABOUT',value:'33:23',text:'نزلت فيه',by:[],refs:[{volume:1,page:'1'}]});
+      const range=keyOf('assertion','child','range');
+      db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(range);
+      for(const key of ['6:52','6:53']){
+        const from=keyOf('AYAH',key);
+        db.prepare("INSERT INTO entity VALUES (?,'AYAH')").run(from);
+        db.prepare("INSERT INTO relation VALUES (?,'REVEALED_ABOUT',?,?)").run(key,from,id('child'));
+        db.prepare("INSERT INTO citation VALUES (NULL,?,NULL,0,?)").run(key,range);
+        child.ayat.push({id:'child#range',kind:'REVEALED_ABOUT',value:key,text:'نزلتا فيه',by:[],refs:[{volume:1,page:'2'}]});
+      }
       people[0].fullName={...child.fullName!,text:'parent'};
       people[0].otherNames=[{...people[0].fullName,id:'parent#name'}];
       db.prepare("INSERT INTO entity VALUES (?,'PERSON')").run(id('unprofiled'));
@@ -79,7 +88,9 @@ it('reads both sides of parenthood and the incoming revelation, rejecting detach
       child.parents[0].id='child#parent';
       writeBiographies(db,people,pages);
       const read=()=>readDirectory(nodeGraphDb(db));
-      expect(await read()).toEqual(people);
+      const result=await read();
+      expect(result).toEqual(people);
+      expect(ayatByQuote(result[1].ayat)[0]).toMatchObject({keys:['6:52','6:53'],facts:[child.ayat[1]]});
       db.exec("UPDATE relation SET source=target,target=source WHERE id='verse'");
       await expect(read()).rejects.toThrow(/Incomplete biography/);
       db.exec("UPDATE relation SET source=target,target=source WHERE id='verse'");
@@ -99,9 +110,43 @@ it('keeps the author’s verdict and page separate from the speaker and the word
   const sources=factSources([fact],true);
   expect(sources).toMatchObject([
     {by:'قال أبو الدرداء:',quote:raw},
+    {by:'موضع الحكم',quote:raw},
     {by:'حكم الذهبي على الرواية',quote:'إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ',at:'١/٣٥٨'},
   ]);
-  expect(factSources([fact])).toContainEqual(sources[1]);
+  expect(factSources([fact])).toContainEqual(sources[2]);
+});
+
+it('shows identical wording once with each judgment limited to the verses its assertion covers',()=>{
+  const range={kind:'REVEALED_ABOUT' as const,id:'unit#range',text:'نزلت فيه',by:['سعد'],refs:[{volume:1,page:'1'}]};
+  const judgment={book:'سير أعلام النبلاء',by:'حكم الذهبي',quote:'ضعيف'};
+  const single={...range,id:'unit#single',value:'6:53',by:['بلال'],refs:[{volume:4,page:'2',judgments:[judgment]}]};
+  const [item]=ayahGroups([{...range,value:'6:52'},{...range,value:'6:53'},single]);
+  expect(item.quotes.flatMap(q=>q.facts)).toEqual([{...range,value:'6:52'}]);
+  const sources=ayahGroupSources(item,keys=>keys.join('، '));
+  expect(sources).toMatchObject([
+    {by:'6:52، 6:53، قال سعد:',quote:range.text,at:'١/١'},
+    {by:'6:53، قال بلال:',quote:single.text,at:'١/٢'},
+    {by:'6:53، حكم الذهبي',quote:'ضعيف'},
+  ]);
+});
+
+it('keeps every verse of a single revelation claim in the biography',async()=>{
+  const unit='siyar-v4-76-bilal';
+  const lookup=unitLookup(loadModel('.'));
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'NAME'},lookup);
+  const claim=resolveEvidence({unit,assertion:'a_bl_an52',predicate:'REVEALED_ABOUT'},lookup);
+  claim.subject.identification!.ayat='6:52-53';
+  const id=name.subject.key;
+  const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
+  const [person]=await presentBiographies({
+    schema:1,projection:'people',target:'preview',
+    relations:['6:53','6:52'].map(key=>({id:key,kind:'REVEALED_ABOUT',from:keyOf('AYAH',key),to:id,evidence:[claim.id],qualifiers:[]})),
+    evidence:[name,claim].map(evidence=>({evidence,hash:'test'})),
+    entities:[{id,kind:'PERSON',attestations:[name.id],facts:[
+      {id:'name',predicate:'NAME',role:'full',value:name.statements[0].quotes[0].raw,evidence:[name.id]},
+    ]}],
+  },selection);
+  expect(ayatByQuote(person.ayat)).toMatchObject([{keys:['6:52','6:53'],facts:[{id:unit+'#a_bl_an52'}]}]);
 });
 
 it('shows which of two printed accounts a judgment covers in the biography source sheet',async()=>{
@@ -138,7 +183,7 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
 
 it('does not assign an ambiguous closing comparison to the preceding speaker',()=>{
   const record=resolveEvidence({unit:'siyar-v6-36-jabir-samurah',assertion:'a_js59',predicate:'DEATH_DATE'},unitLookup(loadModel('.')));
-  expect(biographyJudgments(record)).toMatchObject([{by:'وجه الخلاف · في سياق الرواية',quote:'وَالأَوَّلُ أَصَحُّ.'}]);
+  expect(biographyJudgments(record)).toMatchObject([{by:'وجه الخلاف، في سياق الرواية',quote:'وَالأَوَّلُ أَصَحُّ.'}]);
 });
 
 it('keeps rival ages and their speakers off the supporting page of a disputed age',()=>{
@@ -146,7 +191,7 @@ it('keeps rival ages and their speakers off the supporting page of a disputed ag
   expect(record.statements.map(s=>s.report.origin)).toEqual([{mention:'m_ft_baqir_by'}]);
   expect(record.statements.flatMap(s=>s.quotes.map(q=>q.page))).toEqual(['128']);
   expect(biographyJudgments(record)).toMatchObject([
-    {at:'٢/١٢١',by:'وجه الخلاف · الذهبي',quote:'وَعَاشَتْ أَرْبَعاً أَوْ خَمْساً وَعِشْرِيْنَ سَنَةً'},
+    {at:'٢/١٢١',by:'وجه الخلاف، الذهبي',quote:'وَعَاشَتْ أَرْبَعاً أَوْ خَمْساً وَعِشْرِيْنَ سَنَةً'},
   ]);
 });
 

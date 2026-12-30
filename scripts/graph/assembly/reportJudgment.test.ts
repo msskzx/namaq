@@ -25,6 +25,18 @@ function unmarked() {
   return source;
 }
 
+it('limits a judgment to the intended date component or side even when numbers coincide', () => {
+  for (const [predicate, first, second] of [['DEATH_DATE','year','month'],['COUNT','muslims','others']] as const) {
+    const source = unmarked();
+    const statement = source.statements.find(s => s.report === scope.report)!;
+    const row = {subject:source.mentions[0].id, predicate, value:{parsed:12, spans:statement.spans},
+      status:'PROPOSED' as const, restsOn:[statement.id]};
+    source.assertions = [{...row,id:'target',role:first},{...row,id:'other',role:second},{...row,id:'copy',role:first}];
+    const result = traceJudgment(source,{...scope,unit,target:{kind:'statements',ids:[statement.id],assertion:'target'}});
+    expect(result.impacts.map(i=>i.assertion.id)).toEqual(['target','copy']);
+  }
+});
+
 function sample() {
   const source = unmarked();
   source.reportJudgments = [scope];

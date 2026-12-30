@@ -342,7 +342,7 @@ test('every section of the longest ayah stops at the cap or says why it is drawn
 
 test('the ayah page distinguishes complementary place and time from competing accounts', async ({ page }) => {
   await open(page, '/ayah?key=5:6&at=place');
-  await expect(shown(page.getByText('البيداء · غزوة بني المصطلق', { exact: true }))).toBeVisible();
+  await expect(shown(page.getByText('البيداء، غزوة بني المصطلق', { exact: true }))).toBeVisible();
   await open(page, '/ayah?key=16:126&at=place');
-  await expect(shown(page.getByText('أحد · فتح مكة · على خلاف', { exact: true }))).toBeVisible();
+  await expect(shown(page.getByText('أحد، فتح مكة، على خلاف', { exact: true }))).toBeVisible();
 });

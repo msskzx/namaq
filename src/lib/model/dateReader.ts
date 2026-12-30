@@ -180,6 +180,9 @@ export function readDay(text: string): number | undefined {
   const words = tokens(text);
   if (words.some((w) => NOT_A_DAY.has(w))) return undefined;
   let joined = monthText(text);
+  const [ordinal, ...rest] = joined.split(' ');
+  if (MONTHS.some(([name]) => new RegExp('^' + name + '$').test(rest.join(' '))) &&
+      Object.hasOwn(ORDINALS, 'ال' + ordinal)) return ORDINALS['ال' + ordinal];
   for (const [name] of MONTHS) joined = joined.replace(monthPattern(name), ' ');
   const digits = words.filter((w) => /^\d+$/.test(w));
   if (digits.length === 1) return Number(digits[0]) >= 1 && Number(digits[0]) <= 30 ? Number(digits[0]) : undefined;

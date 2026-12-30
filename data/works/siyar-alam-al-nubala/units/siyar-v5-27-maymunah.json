@@ -935,12 +935,9 @@
       "restsOn": [
         "st_my_waqidi"
       ],
-      "status": "DISPUTED",
-      "counterEvidence": [
-        "st_my_rej61"
-      ],
+      "status": "PROPOSED",
       "verification": "CHECKED",
-      "checkedRevision": "853e9571cce8067dc67834900b06774b9e4992b32f24f5b9426e74021e09be3e"
+      "checkedRevision": "8c267fe76557f6a2864fed5bfc478bdda24215ab014821c8d85b5cbe42c20cbd"
     },
     {
       "id": "a_my_d51",
@@ -956,7 +953,9 @@
       "restsOn": [
         "st_my_khalifah"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "0ee883fec89c78c78682d40269783e89412cebc1f356b32859d477752086dbfa"
     }
   ]
 }

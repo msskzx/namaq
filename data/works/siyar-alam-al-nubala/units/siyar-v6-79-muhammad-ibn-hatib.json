@@ -617,7 +617,9 @@
       "restsOn": [
         "st_mh_name"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "5dab3b837e86ac86ec38c542f6fe6d2dc42b00cecb7bbfb90157e110f167eddf"
     },
     {
       "id": "a_mh_brother",
@@ -641,7 +643,9 @@
       "restsOn": [
         "st_mh_mother"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "585ab9fa5b8d3e252c62c7215f53317857512706d2976f4fe43cc880c4ef2455"
     },
     {
       "id": "a_mh_comp",
@@ -682,7 +686,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "afe7f7d2f1658425398c8ccf80de0af743508da465ffeaad5a0d65ab3df8489c"
     },
     {
       "id": "a_mh_c_umar_0",
@@ -694,7 +700,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "35e36dcbec7a15b8825ac2e576f38bc8d217ce0e0a4112f838f28bba00b51080"
     },
     {
       "id": "a_mh_c_ibrahim_0",
@@ -706,7 +714,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9504ec88655adb615389881b2618eb535ef7b9fe1b81ffdce601e5b9a3c77b0d"
     },
     {
       "id": "a_mh_c_luqman_0",
@@ -718,7 +728,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "914ab64fcd878bd2c395df1e6bb377b6f9e483644846a27feac1304f2f7d5152"
     },
     {
       "id": "a_mh_v_awwal",

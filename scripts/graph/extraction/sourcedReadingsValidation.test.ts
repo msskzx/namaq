@@ -461,3 +461,107 @@ it('keeps Bakkah tied to the place named in each reading', () => {
     expect(() => sourcedReadings(input)).toThrow(/Unbound place/);
   }
 });
+
+it.each([
+  ['1/397-p5', 'عبد الله'],
+  ['1/397-p5', 'جبير'],
+  ['1/397-p5', 'خمسين'],
+  ['2/14-p3', 'عبد الله'],
+])('requires the complete printed commander at %s instead of %s', (anchor, wording) => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === anchor);
+  if (row?.kind !== 'ACTION') throw Error('Missing action');
+  const command = row.actions.find(a => a.kind === 'COMMANDED');
+  if (!command) throw Error('Missing command');
+  input.siyar.eventActors[row.event].fragment = { kind: 'PERSON', names: [wording] };
+  command.from = { scope: 'event', key: 'fragment', kind: 'PERSON', wording };
+  expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
+  if (wording === 'عبد الله') {
+    row.basis = row.basis.slice(0, row.basis.indexOf(wording) + wording.length);
+    expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
+  }
+});
+
+it('distinguishes the sender from the commander in the same account', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === '2/14-p3');
+  if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
+  input.siyar.readings = [row];
+  const sent = row.actions.find(a => a.kind === 'SENT');
+  const command = row.actions.find(a => a.kind === 'COMMANDED');
+  if (!sent || !command || !('to' in command)) throw Error('Missing command');
+  const leader = command.from;
+  command.from = sent.from;
+  expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
+  command.from = command.to;
+  command.to = leader;
+  expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
+  row.actions = [{ ...sent, from: leader }];
+  expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
+});
+
+it('binds an implicit dispatch to the earlier subject rather than a person mentioned in passing', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => r.kind === 'ACTION' && r.event === 'local-banu-lihyan');
+  if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
+  input.siyar.readings = [row];
+  const sender = row.actions[0].from.wording;
+  input.siyar.eventActors[row.event].party = { kind: 'GROUP', names: [sender] };
+  row.actions[0].from = { scope: 'event', key: 'party', kind: 'GROUP', wording: sender };
+  expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
+  const wording = 'خبيب بن عدي';
+  input.siyar.eventActors[row.event].khubayb = { kind: 'PERSON', names: [wording] };
+  row.actions[0].from = { scope: 'event', key: 'khubayb', kind: 'PERSON', wording };
+  expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
+});
+
+it('recovers the beginning of a chain when the selection starts midway through it', () => {
+  const row = readings.siyar.readings.find(r => r.anchor === '2/14-p3' && r.kind === 'ACTION')!;
+  for (const cue of ['عن أبي إسحاق', 'عن البراء']) {
+    const basis = row.basis.slice(row.basis.indexOf(cue));
+    const siyar = { ...readings.siyar, readings: [{ ...row, basis, route: undefined }] };
+    expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound reading context/);
+  }
+});
+
+it('requires the complete transmission route and holder for each narrated account', () => {
+  const accounts = readings.siyar.readings.filter(r => r.route && r.holder);
+  expect(accounts.length).toBeGreaterThan(0);
+  for (const row of accounts) {
+    const routes = row.route!.split(/، عن |: حدثنا /u);
+    const changes = [{ holder: undefined }, { route: undefined }, { holder: undefined, route: undefined }];
+    for (const change of [...changes, ...routes.filter(route => route !== row.route).map(route => ({ route }))]) {
+      const siyar = { ...readings.siyar, readings: [{ ...row, ...change }] };
+      expect(() => sourcedReadings({ ...readings, siyar }), row.anchor + ' ' + row.kind).toThrow(/Unbound reading context/);
+    }
+  }
+});
+
+it('keeps the full dispatched party separate from the destination in either word order', () => {
+  for (const anchor of ['2/14-p2', '2/14-p3', '2/5-p3']) {
+    const input = structuredClone(readings);
+    const row = input.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === anchor);
+    if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
+    input.siyar.readings = [row];
+    const sent = row.actions.find(a => a.kind === 'SENT');
+    if (!sent || !('to' in sent)) throw Error('Missing party');
+    const phrases = [sent.to.wording.split(' ')[0], sent.to.wording.split(' ').at(-1)!];
+    if (row.basis.includes('إلى أبي رافع')) phrases.push('أبي رافع');
+    if (row.basis.includes('يعني ابن عتيك')) phrases.push('عبد الله -يعني ابن عتيك');
+    for (const wording of phrases) {
+      const kind = wording === 'أبي رافع' ? 'PERSON' : 'GROUP';
+      input.siyar.eventActors[row.event].replacement = { kind, names: [wording] };
+      sent.to = { scope: 'event', key: 'replacement', kind, wording };
+      expect(() => sourcedReadings(input), anchor + ' ' + wording).toThrow(/Unbound dispatch/);
+    }
+  }
+});
+
+it('requires the preceding chain even if the reading omits both context and attribution', () => {
+  for (const anchor of ['4/76-p2', '1/346-p3', '1/106-p2']) {
+    const row = readings.siyar.readings.find(r => r.anchor === anchor)!;
+    const context = anchor === '1/106-p2' ? ['1/106-p1'] : undefined;
+    const siyar = { ...readings.siyar, readings: [{ ...row, context, holder: undefined, route: undefined }] };
+    expect(() => sourcedReadings({ ...readings, siyar }), anchor).toThrow(/Unbound reading context/);
+  }
+});

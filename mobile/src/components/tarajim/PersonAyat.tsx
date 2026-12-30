@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { View } from 'react-native';
-import { ayahGroups, factSources, namePieces, type AppPerson, type AyahGroup } from '@shared/tarajim';
+import { ayahGroups, ayahGroupSources, namePieces, type AppPerson, type AyahGroup } from '@shared/tarajim';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
@@ -39,7 +39,7 @@ export function personAyat(person: AppPerson) {
 }
 
 export const itemSources = (item: PersonAyahItem): QuizSource[] =>
-  [...item.quotes.flatMap(quote => factSources(quote.facts, true)), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
+  [...ayahGroupSources(item, ayatName), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
 
 const runsOf = (keys: string[]) => ayahRuns(keys, key => key);
 

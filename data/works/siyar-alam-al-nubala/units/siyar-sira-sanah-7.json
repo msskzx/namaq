@@ -33,7 +33,7 @@
       "volume": 2,
       "page": "61",
       "layer": "MAIN",
-      "exact": "حدثني عبد الله بن أبي بكر، قال: كان افتتاح"
+      "exact": "قال عبد الله بن إدريس، عن ابن إسحاق: حدثني عبد الله بن أبي بكر، قال: كان افتتاح"
     },
     {
       "id": "sp_3",
@@ -151,6 +151,72 @@
       "layer": "MAIN",
       "exact": "النبي -صلى الله عليه وسلم",
       "prefix": "في خروج "
+    },
+    {
+      "id": "sp_khaybar_heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "[غزوة خيبر:]",
+      "prefix": "[السنة السابعة:] "
+    },
+    {
+      "id": "sp_khaybar_month",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "كان افتتاح خيبر في عقب المحرم"
+    },
+    {
+      "id": "sp_umrah_nafi",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "103",
+      "layer": "MAIN",
+      "exact": "روى نافع بن أبي نعيم، عن نافع مولى ابن عمر، قال: كانت"
+    },
+    {
+      "id": "sp_umrah_date",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "104",
+      "layer": "MAIN",
+      "exact": "عمرة القضية في ذي القعدة سنة سبع."
+    },
+    {
+      "id": "sp_umrah_departure",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "104",
+      "layer": "MAIN",
+      "exact": "وقال ابن شهاب: ثم خرج رسول الله صلى الله عليه وسلم في ذي القعدة حتى بلغ يأجج"
+    },
+    {
+      "id": "sp_umrah_bara",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "109",
+      "layer": "MAIN",
+      "exact": "وقال إسرائيل، عن أبي إسحاق، عن البراء، قال: اعتمر رسول الله صلى الله عليه وسلم في ذي القعدة. فذكر الحديث بطوله. وفيه: فخرج رسول الله صلى الله عليه وسلم يعني من مكة، فتبعتهم ابنة"
+    },
+    {
+      "id": "sp_umrah_bara_end",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "109",
+      "layer": "MAIN",
+      "exact": "حمزة، فنادت: يا عم يا عم."
+    },
+    {
+      "id": "sp_umrah_heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "103",
+      "layer": "MAIN",
+      "exact": "[عمرة القضية:]",
+      "suffix": " روى نافع بن أبي نعيم"
     }
   ],
   "reports": [
@@ -176,7 +242,7 @@
         "sp_4"
       ],
       "origin": {
-        "mention": "m_2"
+        "mention": "m_waqidi_teachers"
       },
       "chainState": "DEFERRED"
     },
@@ -203,6 +269,55 @@
         "workAuthor": true
       },
       "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_editor",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 5,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_umrah_nafi",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_umrah_nafi"
+      ],
+      "origin": {
+        "mention": "m_nafi"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_umrah_departure",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_umrah_departure"
+      ],
+      "origin": {
+        "mention": "m_ibn_shihab"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_umrah_bara",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_umrah_bara"
+      ],
+      "origin": {
+        "mention": "m_bara"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -245,6 +360,49 @@
         "sp_7"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_khaybar_heading",
+      "report": "r_editor",
+      "spans": [
+        "sp_8",
+        "sp_khaybar_heading"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_umrah_nafi",
+      "report": "r_umrah_nafi",
+      "spans": [
+        "sp_umrah_nafi",
+        "sp_umrah_date"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_umrah_departure",
+      "report": "r_umrah_departure",
+      "spans": [
+        "sp_umrah_departure"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_umrah_bara",
+      "report": "r_umrah_bara",
+      "spans": [
+        "sp_umrah_bara",
+        "sp_umrah_bara_end"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_year_heading",
+      "report": "r_editor",
+      "spans": [
+        "sp_8"
+      ],
+      "role": "EDITOR_ANALYSIS"
     }
   ],
   "mentions": [
@@ -294,6 +452,48 @@
       "id": "at_m2",
       "parent": "sp_3",
       "exact": "النبي -صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_waqidi_teachers",
+      "parent": "sp_4",
+      "exact": "شيوخه",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_umrah",
+      "parent": "sp_umrah_date",
+      "exact": "عمرة القضية",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nafi",
+      "parent": "sp_umrah_nafi",
+      "exact": "نافع مولى ابن عمر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_ibn_shihab",
+      "parent": "sp_umrah_departure",
+      "exact": "ابن شهاب",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_bara",
+      "parent": "sp_umrah_bara",
+      "exact": "البراء",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_khaybar_fighting",
+      "parent": "sp_14",
+      "exact": "يوم خيبر",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -346,12 +546,44 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_umrah",
+      "mention": "m_umrah",
+      "event": "umrat-al-qada",
+      "basis": [
+        {
+          "span": "sp_umrah_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_umrah_bara",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_umrah_bara_end",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khaybar_fighting",
+      "mention": "m_khaybar_fighting",
+      "event": "khaybar",
+      "basis": [
+        {
+          "span": "sp_10",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_khaybar_year",
-      "subject": "m_khaybar",
+      "subject": "at_m1",
       "predicate": "EVENT_DATE",
       "role": "year",
       "value": {
@@ -363,11 +595,13 @@
       "restsOn": [
         "st_2"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "c09975676ecb5212d249d8fd71600c234ce2814fec7229807b3ee8889c30dcc6"
     },
     {
       "id": "a_khaybar_year_2",
-      "subject": "m_khaybar",
+      "subject": "m_khaybar_fighting",
       "predicate": "EVENT_DATE",
       "role": "year",
       "value": {
@@ -381,7 +615,7 @@
       ],
       "status": "DISPUTED",
       "verification": "CHECKED",
-      "checkedRevision": "6a984731101c32cec34e19090e1bfdef2cd93efb59d7acbba983d6bb27d569a0"
+      "checkedRevision": "08cb7ab75611751114b9fbbc8996d3dd05cb084b86cfaa58bfaa89a5a0a5373e"
     },
     {
       "id": "a_khaybar_place",
@@ -403,9 +637,163 @@
         "object": "at_m1"
       },
       "restsOn": [
-        "st_2"
+        "st_2",
+        "st_3"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "02fab94815fe411fb6a61ad03ac424d732cc02147698dc239cdc6b8d8038719f"
+    },
+    {
+      "id": "a_khaybar_chapter_year",
+      "subject": "m_khaybar",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "sp_khaybar_heading",
+          "sp_12"
+        ],
+        "yearFrom": "sp_8"
+      },
+      "restsOn": [
+        "st_khaybar_heading",
+        "st_1"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "abde422383606e7847141013f8078e71768bc8bd7a18fdbb1cadc336101f15a6"
+    },
+    {
+      "id": "a_khaybar_conquest_month",
+      "subject": "m_khaybar",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_khaybar_month"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "a197288bc1307bab0155be05f8e65e385fd7c274c7a7fc3178f8ae7ecf209d9f"
+    },
+    {
+      "id": "a_umrah_year",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "sp_umrah_date"
+        ]
+      },
+      "restsOn": [
+        "st_umrah_nafi"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "fbcba750b14f2673f5766da0d41789bb836993f41c52f28a6a3338ed628fc457"
+    },
+    {
+      "id": "a_umrah_month_nafi",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_umrah_date"
+        ]
+      },
+      "restsOn": [
+        "st_umrah_nafi"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "375231577be243dd515060b236fecdbcae439e5db23d62bf8327538f1c233556"
+    },
+    {
+      "id": "a_umrah_month_departure",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_umrah_departure"
+        ]
+      },
+      "restsOn": [
+        "st_umrah_departure"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "95c64f9b9ba6d2631448f9159816a8b296811db36a26ab2b488a2a6f63386508"
+    },
+    {
+      "id": "a_umrah_month_bara",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_umrah_bara"
+        ]
+      },
+      "restsOn": [
+        "st_umrah_bara"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "0d934aa0ac3bebb81f82b9c723358ea8dcd5b79d3c41359dcc070d1e2f083e83"
+    },
+    {
+      "id": "a_umrah_year_departure",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "sp_umrah_departure"
+        ],
+        "yearFrom": "sp_8"
+      },
+      "restsOn": [
+        "st_umrah_departure",
+        "st_year_heading"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "6f3c597f47b17de7fc4e6af1099e194a6a22b8132532033cbcdbb4da14d885f2"
+    },
+    {
+      "id": "a_umrah_year_bara",
+      "subject": "m_umrah",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "sp_umrah_bara"
+        ],
+        "yearFrom": "sp_8"
+      },
+      "restsOn": [
+        "st_umrah_bara",
+        "st_year_heading"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "fb78c15cb4e8e9dd3f8ac4b172f8b30f166ee0180169163393aaaea7b7395f47"
     }
   ],
   "reportJudgments": [

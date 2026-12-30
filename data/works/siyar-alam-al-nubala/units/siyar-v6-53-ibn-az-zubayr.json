@@ -1062,7 +1062,9 @@
       "restsOn": [
         "st_iz93"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9cc442f598803c0271acfe021e438b99ebed46d02137824b1abe8385816022e4"
     },
     {
       "id": "a_iz97",
@@ -1078,7 +1080,9 @@
       "restsOn": [
         "st_iz93"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "8cf691df38e8d535b6e859eaa574e990480ee0f2db6cf020241a3e042ef2200e"
     },
     {
       "id": "a_iz106",

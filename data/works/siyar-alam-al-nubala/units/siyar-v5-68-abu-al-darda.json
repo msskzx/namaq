@@ -1532,7 +1532,9 @@
         "st_dr_d32m",
         "st_dr_d32n"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "2847cda500849ba886c3e703c935d51a67b4c3692d41abbc0f38c2f5056ba044"
     },
     {
       "id": "a_dr_died31",

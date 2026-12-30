@@ -53,7 +53,7 @@ function valuePassages(ids: string[], passageKey: PassageKey) {
 
 function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey: PassageKey) {
   const sameEnd = (x: string, y: string) => x === y || endpointMentions(file, x, 'identity').some(m => m.id === y);
-  if (a.predicate !== b.predicate) return false;
+  if (a.predicate !== b.predicate || a.role !== b.role) return false;
   const x = a.value;
   const y = b.value;
   if ('object' in x || 'object' in y) {

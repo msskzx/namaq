@@ -85,7 +85,10 @@ export function eventFacts(db: DatabaseSync, folders: readonly WorkFolder[], roo
 
   const facts = new Map<string, Map<string, { value?: number | Engagement | string; pieces: Piece[]; rivals: Reading[] }>>();
   type Row = { n: number; unit: string; assertion: string; event: string; fact: string; role: string | null; status: string; number: number | null; kind: string | null; place: string | null; set_aside: number };
-  for (const row of db.prepare('SELECT * FROM event_fact ORDER BY n').all() as unknown as Row[]) {
+  const rows = db.prepare('SELECT * FROM event_fact ORDER BY n').all() as unknown as Row[];
+  const preferredDates = new Set(rows.filter(r => r.fact === 'EVENT_DATE' && r.status !== 'DISPUTED').map(r => JSON.stringify([r.event, r.role])));
+  for (const row of rows) {
+    if (row.fact === 'EVENT_DATE' && row.status === 'DISPUTED' && !preferredDates.has(JSON.stringify([row.event, row.role]))) continue;
     const ofEvent = facts.get(row.event) ?? facts.set(row.event, new Map()).get(row.event)!;
     const key = row.role ? `${row.fact}:${row.role}` : row.fact;
     const fact = ofEvent.get(key) ?? ofEvent.set(key, { pieces: [], rivals: [] }).get(key)!;
