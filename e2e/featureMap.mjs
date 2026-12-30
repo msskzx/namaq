@@ -22,6 +22,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/lexicon-entry`, name: 'مادة المعجم', section: 'القرآن', from: [['المعجم', '‹مادة›'], ['الكلمة', 'مختار الصحاح', 'افتح المادة']], sample: '?at=2780' },
   { file: `${IN_EVERY_TAB}/word`, name: 'الكلمة', section: 'القرآن', from: [['غريب القرآن', '‹الكلمة›']], sample: '?ids=814' },
   { file: `${IN_EVERY_TAB}/oaths`, name: 'الأقسام', section: 'القرآن', from: [['القرآن', 'الأقسام']] },
+  { file: `${IN_EVERY_TAB}/oath-part`, name: 'نوع من الأقسام', section: 'القرآن', from: [['الأقسام', '‹النوع›']], sample: '?part=jaza' },
   { file: `${IN_EVERY_TAB}/terms`, name: 'مصطلحات البلاغة', section: 'القرآن', from: [['القرآن', 'مصطلحات البلاغة']] },
   { file: `${IN_EVERY_TAB}/term`, name: 'المصطلح', section: 'القرآن', from: [['مصطلحات البلاغة', '‹اسم المصطلح›']], sample: '?name=الجناس' },
   { file: `${IN_EVERY_TAB}/qiraat`, name: 'القراءات', section: 'القرآن', from: [['القرآن', 'القراءات']] },

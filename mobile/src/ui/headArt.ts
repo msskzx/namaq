@@ -34,6 +34,7 @@ export const HEAD_ART = {
   nasab: require('../../assets/heads/nasab.webp') as number,
   oath_insan: require('../../assets/heads/oath_insan.webp') as number,
   oath_jaza: require('../../assets/heads/oath_jaza.webp') as number,
+  oath_other: require('../../assets/heads/oath_other.webp') as number,
   oath_quran: require('../../assets/heads/oath_quran.webp') as number,
   oath_rasul: require('../../assets/heads/oath_rasul.webp') as number,
   oath_tawhid: require('../../assets/heads/oath_tawhid.webp') as number,

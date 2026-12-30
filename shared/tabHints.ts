@@ -1,8 +1,8 @@
 export type TextHintId = 'read' | 'branches' | 'compare' | 'prophets' | 'utilities' | 'watch';
-export type MoveHintId = 'sceneUp' | 'sceneTouch' | 'hold' | 'words' | 'twice' | 'fasila' | 'index' | 'settings' | 'paragraph';
+export type MoveHintId = 'sceneUp' | 'sceneTouch' | 'hold' | 'words' | 'twice' | 'fasila' | 'index' | 'settings' | 'paragraph' | 'babDown' | 'babNext';
 export type HintId = TextHintId | MoveHintId;
 
-export const HINT_IDS: HintId[] = ['read', 'branches', 'compare', 'prophets', 'utilities', 'watch', 'sceneUp', 'sceneTouch', 'hold', 'words', 'twice', 'fasila', 'index', 'settings', 'paragraph'];
+export const HINT_IDS: HintId[] = ['read', 'branches', 'compare', 'prophets', 'utilities', 'watch', 'sceneUp', 'sceneTouch', 'hold', 'words', 'twice', 'fasila', 'index', 'settings', 'paragraph', 'babDown', 'babNext'];
 
 export const HINTS_SEEN = 'hints-seen';
 

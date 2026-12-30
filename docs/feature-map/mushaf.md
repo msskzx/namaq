@@ -22,12 +22,13 @@ flowchart RL
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
+- [نوع من الأقسام](oath-part.md)
+- [الأقسام](oaths.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
-- [الأقسام](oaths.md)
 
 ## What it opens
 

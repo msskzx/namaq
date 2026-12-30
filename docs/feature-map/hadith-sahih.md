@@ -33,7 +33,6 @@ flowchart RL
 - [حديث الأربعين](hadith-forty.md)
 - [مدونتي](library.md)
 - [الحديث](hadith.md)
-- [أبواب الكتاب](hadith-kitab.md)
 - [آيات في الشخص](person-ayat.md)
 - [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
@@ -46,6 +45,7 @@ flowchart RL
 - [المشهد](scene.md)
 - [المشاهد](scenes.md)
 - [المناقب](virtues.md)
+- [أبواب الكتاب](hadith-kitab.md)
 
 ## What it opens
 
@@ -57,14 +57,14 @@ flowchart RL
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
-| `SahihPage` | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:68](../../mobile/src/screens/hadithSahih.tsx#L68) |
-|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:70](../../mobile/src/screens/hadithSahih.tsx#L70) |
-|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:77](../../mobile/src/screens/hadithSahih.tsx#L77) |
-|  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:95](../../mobile/src/screens/hadithSahih.tsx#L95) |
-|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:97](../../mobile/src/screens/hadithSahih.tsx#L97) |
-| `StoryOfHadith` | ‹›، ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:124](../../mobile/src/screens/hadithSahih.tsx#L124) |
-|  | (onPress) | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:129](../../mobile/src/screens/hadithSahih.tsx#L129) |
-| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:164](../../mobile/src/screens/hadithSahih.tsx#L164) |
+| `SahihPage` | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:66](../../mobile/src/screens/hadithSahih.tsx#L66) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:68](../../mobile/src/screens/hadithSahih.tsx#L68) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:75](../../mobile/src/screens/hadithSahih.tsx#L75) |
+|  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:93](../../mobile/src/screens/hadithSahih.tsx#L93) |
+|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:95](../../mobile/src/screens/hadithSahih.tsx#L95) |
+| `StoryOfHadith` | ‹›، ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:122](../../mobile/src/screens/hadithSahih.tsx#L122) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:127](../../mobile/src/screens/hadithSahih.tsx#L127) |
+| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:143](../../mobile/src/screens/hadithSahih.tsx#L143) |
 
 ## Sheets
 
