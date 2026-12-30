@@ -27,10 +27,10 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 111,
+  "line": 122,
   "owner": "DhikrRow",
   "key": "onPress",
-  "label": "‹›‹›",
+  "label": "‹›‹›‹›",
   "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 259,
+  "line": 282,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -61,7 +61,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 291,
+  "line": 314,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
@@ -82,7 +82,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 336,
+  "line": 359,
   "owner": "DhikrCard",
   "key": "onPress",
   "label": "افتح تفاصيل الذكر",

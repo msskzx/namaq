@@ -22,6 +22,8 @@ export type SaidToday = { day: string; counts: Readonly<Record<string, { n: numb
 export const localDay = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
 export const saidKey = (occasion: string, id: string) => `${occasion}:${id}`;
+const NOT_COUNTED = ['in-prayer', 'wudu', 'adhan', 'mosque', 'distress', 'illness', 'death', 'weather'];
+export const isCounted = (occasion: string) => !NOT_COUNTED.includes(occasion);
 const eachPrayer = (key: string) => key.startsWith(saidKey('after-prayer', ''));
 
 export const countsOnDay = (saved: SaidToday | null | undefined, day: string, prayer: string): SaidToday['counts'] =>

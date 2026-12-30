@@ -13,7 +13,7 @@ const CHOICES = 4;
 
 const bare = plainText;
 
-const TIME: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'دبر الصلاة', clothing: 'لبس الثوب', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
+const TIME: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'دبر الصلاة', clothing: 'لبس الثوب', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر', wudu: 'الخلاء والوضوء', adhan: 'الأذان', mosque: 'المسجد', 'in-prayer': 'داخل الصلاة', distress: 'الاستخارة والكرب', illness: 'المرض', death: 'الموت والعزاء', weather: 'الريح والمطر' };
 export const adhkarTimes = (item: Dhikr) => {
   const times = item.occasions.map(occasion => TIME[occasion]);
   return `أذكار ${times.join(' و')}`;
@@ -60,7 +60,7 @@ const byLikeness = <T extends { end: string }>(right: string, pool: T[]) => [...
 
 export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
   const all = ADHKAR.flatMap(item => {
-    if (item.content.kind !== 'text') return [];
+    if (item.content.kind !== 'text' || item.instructionQuote === item.content.text) return [];
     const cut = dhikrEnding(item.content.text);
     return cut ? [{ item, text: item.content.text, ...cut }] : [];
   });
