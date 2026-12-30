@@ -14,8 +14,8 @@ import LoadingDots from '@/ui/LoadingDots';
 import QuizExplainer from '@/components/QuizExplainer';
 import Toggle from '@/ui/Toggle';
 import { quizPageBefore } from '@/lib/settings';
+import PickRow from '@/ui/PickRow';
 import { SubjectPicker } from '@/components/SubjectPicker';
-import { PickRow } from '@/components/SubjectPicker';
 import Sheet from '@/ui/Sheet';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { SUPPORTED_TAGS } from '@shared/quran/mutashabih/evidence';
@@ -26,7 +26,7 @@ import { applyDraft, draftOf, EMPTY_LIST, type FilterDraft } from '@/lib/branchL
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/memorized';
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
-import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { DEFAULT_LEAVES, PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import Card from '@/ui/Card';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
@@ -36,7 +36,7 @@ export default function SoloSetup() {
   const { palette, onScroll, atHead } = usePicturePage('solo');
   const bottom = useTabBarSpace();
   const [settings, setSettings] = useState<SoloSettings>(() => {
-    const saved = { ...readSettings(), kinds: [] as QuizTopic[] };
+    const saved = readSettings();
     const memorized = readMemorized();
     return memorized && memorizedQuestions.read() && !saved.list.saved ? { ...saved, list: { ...saved.list, filters: withMemorizedScope(saved.list.filters, memorized), range: null } } : saved;
   });
@@ -44,8 +44,7 @@ export default function SoloSetup() {
   const [building, setBuilding] = useState(false);
   const unfinished = useRun();
   const change = (next: Partial<SoloSettings>) => {
-    const asked = { ...settings, ...next };
-    const clean = { ...cleanSolo(asked), kinds: asked.kinds };
+    const clean = cleanSolo({ ...settings, ...next });
     setSettings(clean);
     writeSettings(clean);
   };
@@ -62,8 +61,7 @@ export default function SoloSetup() {
   const [pageBefore, setPageBefore] = quizPageBefore.use();
   const ranged = settings.kinds.some(kind => RANGED_TOPICS.includes(kind));
   const toggleKind = (kind: QuizTopic) => {
-    const kinds = settings.kinds.includes(kind) ? settings.kinds.filter(item => item !== kind) : [...settings.kinds, kind];
-    change({ kinds });
+    change({ kinds: settings.kinds.includes(kind) ? settings.kinds.filter(item => item !== kind) : [...settings.kinds, kind] });
   };
   const hasOptions = ranged || onPage || usesDifficulty(settings.kinds) || settings.kinds.includes('ORDER');
   const { filters, range, saved: onlySaved } = settings.list;
@@ -73,6 +71,9 @@ export default function SoloSetup() {
     ...(trees && onlySaved ? ['المحفوظة فقط'] : []),
     ...(trees && filters.differences ? filters.differences.split(',').map(id => SUPPORTED_TAGS[id as keyof typeof SUPPORTED_TAGS]?.ar).filter(Boolean) : []),
     ...(usesDifficulty(settings.kinds) && settings.difficulty !== DEFAULT_DIFFICULTY ? [DIFFICULTY_NAMES[settings.difficulty]] : []),
+    ...(trees && settings.leaves !== DEFAULT_LEAVES ? [counted(settings.leaves, ['إجابة واحدة', 'إجابتان', 'إجابات', 'إجابة'])] : []),
+    ...(settings.kinds.includes('ORDER') && settings.apart ? ['سور متباعدة'] : []),
+    ...(onPage && pageBefore ? ['الآيات قبلها في الصفحة'] : []),
   ].join('، ');
   const later = useLater();
   const start = () => {
@@ -110,25 +111,27 @@ export default function SoloSetup() {
           {settings.kinds.length > 0 && available < settings.length && <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{available > 0 ? `المتاح ${counted(available, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالًا'])} فقط` : hasOptions ? 'لا أسئلة لهذا الاختيار. وسّعه من «خيارات أخرى».' : 'لا أسئلة لهذا الاختيار.'}</Text>}
         </Section>
         {hasOptions && <PickRow title="خيارات أخرى" line={changed} palette={palette} onPress={() => setMore(true)} />}
-        <Sheet open={more} onClose={() => setMore(false)} title="خيارات أخرى" palette={palette}><ScrollView contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingBottom: 24 }}>
-        {ranged && <Section uncapped="task" title={trees ? 'المتشابه اللفظي' : 'النطاق'} palette={palette}>
-          <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
-          {trees && <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />}
-        </Section>}
-        {usesDifficulty(settings.kinds) && <Section uncapped="task" title="الصعوبة" palette={palette}>
-          <DifficultyPicker value={settings.difficulty} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.kinds} />
-        </Section>}
-        {settings.kinds.includes('ORDER') && <Section uncapped="task" title="رتّب السور" palette={palette}>
-          <Toggle on={!!settings.apart} onChange={apart => change({ apart })} label="سور متباعدة" palette={palette} />
-        </Section>}
-        {onPage && <Section uncapped="task" title="صفحة المصحف" palette={palette}>
-          <Toggle on={pageBefore} onChange={setPageBefore} label="اكتب الآيات قبلها في الصفحة" palette={palette} />
-        </Section>}
-        {trees && <Section uncapped="task" title="مثال على سؤال المتشابهات" palette={palette}>
-          <QuizExplainer leaves={settings.leaves} palette={palette} />
-        </Section>}
-          <Row><Button big variant="primary" label="تم" onPress={() => setMore(false)} /></Row>
-        </ScrollView></Sheet>
+        <Sheet open={more} onClose={() => setMore(false)} title="خيارات أخرى" palette={palette}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingBottom: 24 }}>
+            {ranged && <Section uncapped="task" title={trees ? 'المتشابه اللفظي' : 'النطاق'} palette={palette}>
+              <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
+              {trees && <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />}
+            </Section>}
+            {usesDifficulty(settings.kinds) && <Section uncapped="task" title="الصعوبة" palette={palette}>
+              <DifficultyPicker value={settings.difficulty} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.kinds} />
+            </Section>}
+            {settings.kinds.includes('ORDER') && <Section uncapped="task" title="رتّب السور" palette={palette}>
+              <Toggle on={!!settings.apart} onChange={apart => change({ apart })} label="سور متباعدة" palette={palette} />
+            </Section>}
+            {onPage && <Section uncapped="task" title="صفحة المصحف" palette={palette}>
+              <Toggle on={pageBefore} onChange={setPageBefore} label="اكتب الآيات قبلها في الصفحة" palette={palette} />
+            </Section>}
+            {trees && <Section uncapped="task" title="مثال على سؤال المتشابهات" palette={palette}>
+              <QuizExplainer leaves={settings.leaves} palette={palette} />
+            </Section>}
+            <Row><Button big variant="primary" label="تم" onPress={() => setMore(false)} /></Row>
+          </ScrollView>
+        </Sheet>
         <View style={{ alignItems: 'flex-start', gap: 8, minHeight: 50, justifyContent: 'center' }}>
           {!settings.kinds.length && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>افتح علمًا واختر منه ما تُسأل عنه.</Text>}
           {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={available === 0} onPress={replacing.ask} />}

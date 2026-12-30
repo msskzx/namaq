@@ -10,10 +10,12 @@ export function scopeSummary({ juzFrom, juzTo, filters = {} }: { juzFrom: number
   const n = (value: number | string) => ar ? num(Number(value)) : String(value);
   const list = (value: string, name: (x: number) => string) => value.split(',').map(Number).map(name).join(ar ? '، ' : ', ');
   const to = ar ? 'إلى' : 'to';
-  const part = filters.surahs ? `${ar ? 'سور' : 'Chapters'} ${list(filters.surahs, x => surahName(x, ar))}`
-    : filters.juz ? `${ar ? 'الأجزاء' : "Juz'"} ${list(filters.juz, n)}`
+  const juz = (value: string) => `${ar ? (value.includes(',') ? 'الأجزاء' : 'الجزء') : "Juz'"} ${list(value, n)}`;
+  const part = filters.surahs ? `${ar ? (filters.surahs.includes(',') ? 'سور' : 'سورة') : 'Chapters'} ${list(filters.surahs, x => surahName(x, ar))}`
+    : filters.juz ? juz(filters.juz)
     : filters.surahFrom ? `${ar ? 'السور' : 'Chapters'} ${n(filters.surahFrom)} ${to} ${n(filters.surahTo ?? 114)}`
     : filters.pageFrom ? `${ar ? 'الصفحات' : 'Pages'} ${n(filters.pageFrom)} ${to} ${n(filters.pageTo ?? 604)}`
+    : juzFrom === juzTo ? juz(String(juzFrom))
     : `${ar ? 'الأجزاء' : "Juz'"} ${n(juzFrom)} ${to} ${n(juzTo)}`;
   if (!trees) return part;
   const kinds = (filters.categories ?? QUIZ_CATEGORIES).split(',').map(id => KINDS[id]?.[ar ? 'ar' : 'en']).filter(Boolean).join(ar ? '، ' : ', ');
