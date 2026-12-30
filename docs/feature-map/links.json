@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 245,
+  "line": 253,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -60,10 +60,10 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 261,
+  "line": 269,
   "owner": "OtherNarrations",
   "key": "onPress",
-  "label": "‹›، يفتح الحديث",
+  "label": "‹›، ‹›، يفتح الحديث",
   "how": "inTab",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",

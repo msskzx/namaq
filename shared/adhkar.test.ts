@@ -122,7 +122,11 @@ describe('the al-Adhkar selection', () => {
     expect(linked.length).toBeGreaterThan(0);
     for (const sahih of linked) {
       for (const place of [sahih, ...sahih.also, ...sahih.variants]) expect(place.shamela, `${place.book} ${place.n}`).toBe(sahihRoute(place).shamela);
-      for (const variant of sahih.variants) expect(sahihRoute(variant).text).toContain(variant.quote);
+      for (const { lead = '', quote, differs, ...place } of sahih.variants) {
+        expect(sahihRoute(place).text).toContain(quote);
+        expect(quote.startsWith(lead), quote).toBe(true);
+        expect(quote.slice(lead.length)).toContain(differs);
+      }
       const { citation, quote } = sahih.judgment;
       expect(grading.get(`nataij-${citation.volume}-${citation.page}`)).toContain(quote);
     }

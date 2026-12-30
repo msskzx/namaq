@@ -235,11 +235,19 @@ function NawawiReport({ item, palette }: { item: Dhikr; palette: Palette }) {
   );
 }
 
-function SahihReport({ item, sahih, palette }: { item: Dhikr; sahih: DhikrSahih; palette: Palette }) {
+function SahihReports({ item, sahih, palette }: { item: Dhikr; sahih: DhikrSahih; palette: Palette }) {
   const hadith = useLinkedHadith(sahih.book, sahih.n);
-  const said = hadith && routeWords(sahih.book, sahih.n, hadith.routes[0]);
+  if (!hadith) return null;
+  return (
+    <>
+      <SahihReport item={item} sahih={sahih} said={routeWords(sahih.book, sahih.n, hadith.routes[0])} palette={palette} />
+      <OtherNarrations sahih={sahih} palette={palette} />
+    </>
+  );
+}
+
+function SahihReport({ item, sahih, said, palette }: { item: Dhikr; sahih: DhikrSahih; said: ReturnType<typeof routeWords>; palette: Palette }) {
   const place = sahihCite(sahih);
-  if (!said) return null;
   return (
     <SharedCard uncapped="home" palette={palette} pad={18} source={[sahihReportSource(sahih)]} shareLabel="شارك الحديث"
       row={<OpenButton what="الحديث" label={`افتح ${place}`} onPress={() => openSahih(sahih.book, sahih.n)} />}>
@@ -254,14 +262,17 @@ function SahihReport({ item, sahih, palette }: { item: Dhikr; sahih: DhikrSahih;
 function OtherNarrations({ sahih, palette }: { sahih: DhikrSahih; palette: Palette }) {
   if (!sahih.variants.length) return null;
   return (
-    <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18 }}>روايات أخرى</Text>
+    <View style={{ marginTop: 16 }}>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18 }}>روايات أخرى في الصحيحين</Text>
       <Card uncapped="home" palette={palette} pad={[2, 18]} gap={0}>
         {sahih.variants.map((variant, i) => (
-          <TapRow key={variant.quote} role="link" label={`${sahihCite(variant)}، يفتح الحديث`} onPress={() => openSahih(variant.book, variant.n)}
+          <TapRow key={variant.quote} role="link" label={`${variant.quote}، ${sahihCite(variant)}، يفتح الحديث`} onPress={() => openSahih(variant.book, variant.n)}
             style={{ alignItems: 'center', gap: 12, paddingVertical: 14, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Preserved passage={sahihWords(variant, variant.quote)} quran={palette.quote} selectable={false} style={{ ...REPORT, color: palette.ink }} />
+              <Text style={{ ...REPORT, color: palette.ink }}>
+                {variant.lead ? <Preserved inline passage={sahihWords(variant, variant.lead)} quran={palette.quote} selectable={false} style={{ color: palette.muted }} /> : null}
+                <Preserved inline passage={sahihWords(variant, variant.quote.slice(variant.lead?.length ?? 0))} quran={palette.quote} selectable={false} lit={[variant.differs]} band={bandTone(palette, 'mark')} />
+              </Text>
               <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{sahihCite(variant)}</Text>
             </View>
             <ChevronLeft size={18} color={palette.muted} />
@@ -296,7 +307,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
       </CardWithRow>
       <Parted line={!!counter} gap={16}>
         {item.sahih
-          ? <><SahihReport item={item} sahih={item.sahih} palette={palette} /><OtherNarrations sahih={item.sahih} palette={palette} /></>
+          ? <SahihReports item={item} sahih={item.sahih} palette={palette} />
           : <NawawiReport item={item} palette={palette} />}
       </Parted>
     </View>
