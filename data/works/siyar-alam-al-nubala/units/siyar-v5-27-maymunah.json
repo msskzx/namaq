@@ -911,10 +911,14 @@
         ]
       },
       "restsOn": [
-        "st_my_waqidi",
+        "st_my_waqidi"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_my_rej61"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "e31402efec018972a9fbc78ab913505afda359ff131ccf490db98072d09033c0"
     },
     {
       "id": "a_my_age80",
@@ -927,10 +931,14 @@
         ]
       },
       "restsOn": [
-        "st_my_waqidi",
+        "st_my_waqidi"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_my_rej61"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "eaa3df355c04f6bb4f6c5af6f8c75f651f3f6b34d50982c17e32dd901bf1b6dd"
     },
     {
       "id": "a_my_d51",

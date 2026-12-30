@@ -1700,10 +1700,14 @@
         ]
       },
       "restsOn": [
-        "st_ft_baqir",
+        "st_ft_baqir"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_ft_age2425"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "f3999550a1c60177aad806b18ec93f9e55f9903e3b46ff5009bfc8260a9c4656"
     },
     {
       "id": "a_ft_age29",
@@ -1716,10 +1720,14 @@
         ]
       },
       "restsOn": [
-        "st_ft_age29",
+        "st_ft_age29"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_ft_age2425"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "a10a7d3bab4b392142bf5ef9d9ccb3d948e113b20137026b86cee0b4dcea0c28"
     }
   ]
 }

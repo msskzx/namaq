@@ -38,9 +38,9 @@ flowchart RL
 |  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/battles/PlaceBody.tsx:60](../../mobile/src/components/battles/PlaceBody.tsx#L60) |
 |  | كل من استشهد في ‹› | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:66](../../mobile/src/components/battles/PlaceBody.tsx#L66) |
 | `AyatHereCard` | (onPress) | [صفحة الآية](ayah.md) | [components/battles/PlaceBody.tsx:76](../../mobile/src/components/battles/PlaceBody.tsx#L76) |
-| `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:118](../../mobile/src/components/battles/PlaceBody.tsx#L118) |
-|  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:134](../../mobile/src/components/battles/PlaceBody.tsx#L134) |
-|  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:140](../../mobile/src/components/battles/PlaceBody.tsx#L140) |
+| `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:119](../../mobile/src/components/battles/PlaceBody.tsx#L119) |
+|  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:135](../../mobile/src/components/battles/PlaceBody.tsx#L135) |
+|  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:141](../../mobile/src/components/battles/PlaceBody.tsx#L141) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
 | `PlaceScreen` | ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [screens/place.tsx:31](../../mobile/src/screens/place.tsx#L31) |
 

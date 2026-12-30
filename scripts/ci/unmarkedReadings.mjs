@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const path = 'data/graph/decisions/unmarked-readings.json';
-const initial = '510a36c642a7a57eca168b1febb73c61a9291b86e178c0107b4e8909ebdcc265';
+const initial = '7520426abb4c220754fddeaacf0210621aa11116b29292569113fdcdc561b7f4';
 
 function entries(text) {
   const revisions = new Map();

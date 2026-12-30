@@ -136,6 +136,20 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
   }
 });
 
+it('does not assign an ambiguous closing comparison to the preceding speaker',()=>{
+  const record=resolveEvidence({unit:'siyar-v6-36-jabir-samurah',assertion:'a_js59',predicate:'died.year'},unitLookup(loadModel('.')));
+  expect(biographyJudgments(record)).toMatchObject([{by:'وجه الخلاف · في سياق الرواية',quote:'وَالأَوَّلُ أَصَحُّ.'}]);
+});
+
+it('keeps rival ages and their speakers off the supporting page of a disputed age',()=>{
+  const record=resolveEvidence({unit:'siyar-v5-18-fatimah',assertion:'a_ft_age28',predicate:'died.age'},unitLookup(loadModel('.')));
+  expect(record.statements.map(s=>s.report.origin)).toEqual([{mention:'m_ft_baqir_by'}]);
+  expect(record.statements.flatMap(s=>s.quotes.map(q=>q.page))).toEqual(['128']);
+  expect(biographyJudgments(record)).toMatchObject([
+    {at:'٢/١٢١',by:'وجه الخلاف · الذهبي',quote:'وَعَاشَتْ أَرْبَعاً أَوْ خَمْساً وَعِشْرِيْنَ سَنَةً'},
+  ]);
+});
+
 it('includes each supporting page once and omits a withheld account from a death date',async()=>{
   const unit='siyar-v4-76-bilal';
   const lookup=unitLookup(loadModel('.'));

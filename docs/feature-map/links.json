@@ -4126,7 +4126,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 118,
+  "line": 119,
   "owner": "PlaceBody",
   "key": "onPress",
   "label": null,
@@ -4140,7 +4140,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 134,
+  "line": 135,
   "owner": "PlaceBody",
   "key": "way",
   "label": null,
@@ -4154,7 +4154,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceBody.tsx",
-  "line": 140,
+  "line": 141,
   "owner": "PlaceBody",
   "key": "onPress",
   "label": null,

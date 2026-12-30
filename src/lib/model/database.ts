@@ -71,6 +71,8 @@ CREATE TABLE rests_on (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TE
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
 CREATE TABLE set_aside (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
+CREATE TABLE counter_evidence (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
+  ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
 CREATE TABLE sharh_link (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, explains TEXT NOT NULL REFERENCES unit,
   PRIMARY KEY (unit, id), UNIQUE (unit, explains));
 CREATE TABLE sharh_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('link', 'sharh_link')}, ${inUnit('span', 'span')});
@@ -224,6 +226,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : [value.word?.span, value.said].filter((span) => span !== undefined);
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
+        for (const statement of assertion.counterEvidence ?? []) add('counter_evidence', { unit, assertion: id, statement });
         for (const statement of assertion.rejectedBy ?? []) add('set_aside', { unit, assertion: id, statement });
         if ((predicate === 'REVEALED_ABOUT' || predicate === 'ABOUT_AYAH') && 'classified' in value) add('assertion_ayah', { unit, assertion: id, ayah: value.classified });
         if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });

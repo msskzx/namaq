@@ -726,10 +726,14 @@
         ]
       },
       "restsOn": [
-        "st_sy_d80",
+        "st_sy_d80"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_sy_shadhdha"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "665ec3e8df5e22db3913cee0617984c94acb806df09c17d9885b1e18711b0c88"
     }
   ]
 }

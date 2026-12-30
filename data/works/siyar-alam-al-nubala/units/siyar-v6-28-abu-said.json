@@ -625,10 +625,14 @@
         ]
       },
       "restsOn": [
-        "st_as56",
+        "st_as56"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_as58"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "d4ff605ab2a4c8c0d8cae317e88093b602f6ca99e8cfb594fed5e4480ddad801"
     }
   ]
 }

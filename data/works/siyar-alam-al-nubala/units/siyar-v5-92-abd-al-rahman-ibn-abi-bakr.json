@@ -359,10 +359,14 @@
         ]
       },
       "restsOn": [
-        "st_16",
+        "st_16"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_18"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "dc122e8bbe4ce33ab17a12b93f0b6194e0fbad5eaba64f9caed7d32bfc6ab712"
     }
   ]
 }

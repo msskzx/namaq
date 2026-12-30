@@ -1,6 +1,7 @@
 import type { Assertion, UnitFile } from './types';
 
 type Judgment = {
+  effect?: NonNullable<UnitFile['reportJudgments']>[number]['effect'];
   unit: string;
   judgment: string;
   report: string;
@@ -9,7 +10,9 @@ type Judgment = {
 
 type Support = ReadonlyMap<string, readonly (readonly string[])[]>;
 
-export function traceJudgment(file: UnitFile, scope: Judgment, support: Support = new Map()) {
+type PassageKey = (id: string) => string;
+
+export function traceJudgment(file: UnitFile, scope: Judgment, support: Support = new Map(), { passageKey = id => id, assertion: only }: { passageKey?: PassageKey; assertion?: Assertion } = {}) {
   const { unit, judgment, report } = scope;
   if (file.unit.id !== unit) throw Error('Wrong judgment unit ' + unit);
   const reports = new Map(file.reports.map(row => [row.id, row]));
@@ -33,8 +36,21 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
     if (sources.get(id)?.report !== report) throw Error('Statement outside judged report ' + id);
   }
 
-  const impacts = file.assertions.flatMap(assertion => {
-    const matched = assertion.restsOn.filter(id => covered.has(id));
+  const passages = scope.target.kind === 'statements' && scope.effect !== 'AFFIRM'
+    ? scope.target.ids.map(id => ({
+      id, parts: sources.get(id)!.spans.map(passageKey),
+      used: file.assertions.some(row => row.restsOn.includes(id)),
+    })) : [];
+
+  const impacts = (only ? [only] : file.assertions).flatMap(assertion => {
+    const matched = assertion.restsOn.filter(id => {
+      if (covered.has(id)) return true;
+      const source = sources.get(id);
+      if (!passages.length || source?.report !== report || id === judgment) return false;
+      const cited = new Set(source.spans.map(passageKey));
+      return passages.some(({ id, used, parts }) => (!used || assertion.restsOn.includes(id)) &&
+        parts.length && parts.every(key => cited.has(key)));
+    });
     if (!matched.length) return [];
     for (const id of assertion.restsOn) {
       const source = sources.get(id);
@@ -44,7 +60,7 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
     }
     const groups = support.get(assertion.id) ?? assertion.supportRoutes;
     validateRoutes(assertion, groups);
-    const routes = groups?.map(group => ({ statements: group, affected: group.filter(id => covered.has(id)) }));
+    const routes = groups?.map(group => ({ statements: group, affected: group.filter(id => matched.includes(id)) }));
     const reach: 'all' | 'partial' | 'unresolved' = routes
       ? routes.every(route => route.affected.length) ? 'all' : 'partial'
       : matched.length === assertion.restsOn.length ? 'all' : 'unresolved';
@@ -71,9 +87,9 @@ export function validateJudgments(file: UnitFile) {
   for (const scope of file.reportJudgments ?? []) traceJudgment(file, { ...scope, unit: file.unit.id });
 }
 
-export function judgmentsFor(file: UnitFile, assertion: Assertion) {
+export function judgmentsFor(file: UnitFile, assertion: Assertion, passageKey?: PassageKey) {
   return (file.reportJudgments ?? []).flatMap(scope => {
-    const [impact] = traceJudgment({ ...file, assertions: [assertion] }, { ...scope, unit: file.unit.id }).impacts;
+    const [impact] = traceJudgment(file, { ...scope, unit: file.unit.id }, undefined, { passageKey, assertion }).impacts;
     return impact ? [{ ...scope, matched: impact.matched, reach: impact.reach }] : [];
   });
 }

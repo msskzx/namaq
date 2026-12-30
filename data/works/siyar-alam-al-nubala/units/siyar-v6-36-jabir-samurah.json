@@ -625,10 +625,14 @@
         ]
       },
       "restsOn": [
-        "st_js55",
+        "st_js55"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_js57"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "5f1a56ee456caa71b45f40ee259fc8348c7f9532d0cf684c8646133be12d34ae"
     }
   ]
 }

@@ -6,6 +6,7 @@ import { surahName } from '../../../shared/quran/surahNames';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { canonical, digest } from '../assembly/records';
 import { readYearHeading } from '../../../src/lib/model/dateReader';
+import { cutsWord } from '../../../src/lib/model/span';
 import { eventPassages } from './entry';
 import { verifiedPassages } from './eventReadings';
 import { inputSchema, type Actor, type Input, type ItqanReading, type ReadingEvidence, type SiyarReading, type Span } from './sourcedReadingsSchema';
@@ -139,9 +140,17 @@ function inYearChapter(heading: Span, reading: Extract<SiyarReading, { heading: 
       }
       if (isYearHeading(paragraph.text)) return false;
       if (!/^(?:و?قال: )?وفيها(?:[ :،]|$)/u.test(paragraph.text)) attributed = false;
-      const cites = context.includes(paragraph.anchor) && paragraph.text.includes(attribution);
+      let cites = false;
+      if (context.includes(paragraph.anchor)) {
+        const text = paragraph.text;
+        for (let start = text.indexOf(attribution); start >= 0; start = text.indexOf(attribution, start + 1)) {
+          const end = start + attribution.length;
+          if (cutsWord(text, start, end)) continue;
+          cites = true;
+          if (text[end] === ':') attributed = true;
+        }
+      }
       if (paragraph.anchor === anchor) dateContext = attributed || cites;
-      if (cites && paragraph.text.includes(attribution + ':')) attributed = true;
       pending.delete(paragraph.anchor);
       if (!pending.size) {
         if (!dateContext) throw Error('Missing date context');

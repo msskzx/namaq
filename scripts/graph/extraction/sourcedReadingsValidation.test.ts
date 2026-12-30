@@ -118,6 +118,9 @@ it('reads year ten directly from the printed heading and rejects an earlier chap
   input.siyar.readings = [row];
   const facts = sourcedReadings(input).entities.flatMap(e => e.facts);
   expect(facts).toContainEqual(expect.objectContaining({ predicate: 'EVENT_DATE', value: 10 }));
+  row.attribution = 'قاله أبو عبيد';
+  expect(() => sourcedReadings(input)).toThrow(/date context/);
+  row.attribution = 'قاله أبو عبيدة';
   for (const heading of ['2/5-p2', '2/20-p2']) {
     row.heading = heading;
     expect(() => sourcedReadings(input)).toThrow(/chapter/);

@@ -77,9 +77,14 @@ export function closureOf(
   root = '.',
   folder = lookup?.(file.unit.id)?.folder,
 ) {
-  const judgments = judgmentsFor(file, assertion);
+  const judgments = judgmentsFor(file, assertion, id => {
+    const span = file.spans.find(s => s.id === id);
+    if (!span || !folder) return id;
+    const { key, start, end } = locateSpanRecord(folder, span, root);
+    return JSON.stringify([key, start, end]);
+  });
   const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
-    assertion.rejectedBy?.includes(s.id) || judgments.some(j => j.judgment === s.id));
+    assertion.counterEvidence?.includes(s.id) || assertion.rejectedBy?.includes(s.id) || judgments.some(j => j.judgment === s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);

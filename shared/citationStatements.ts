@@ -11,12 +11,14 @@ export const judgmentScope = {
   report: 'حكم المؤلف على الرواية',
   statements: 'حكم المؤلف على هذا الجزء من الرواية',
   attribution: 'حكم المؤلف على نسبة القول',
+  counter: 'وجه الخلاف',
   legacy: 'حكم المؤلف',
 };
 
 export function citationStatements<T extends Statement>(evidence: {
   id: string;
   statements: readonly T[];
+  counterEvidence?: readonly T[];
   judgments?: readonly T[];
   reportJudgments?: readonly Judgment<T>[];
 }) {
@@ -43,5 +45,6 @@ export function citationStatements<T extends Statement>(evidence: {
     }
   }
   for (const each of judgments) if (!scoped.has(each.statement.id)) append(each, 'legacy');
+  for (const statement of evidence.counterEvidence ?? []) rows.push({ statement, scope: 'counter' });
   return rows;
 }

@@ -1288,10 +1288,14 @@
         ]
       },
       "restsOn": [
-        "st_66",
+        "st_66"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_69"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "e37ade91edd560c64d0ac644e6cff1e377d61e59966cf0844ff686dc87d4da28"
     },
     {
       "id": "a_74",

@@ -1089,10 +1089,14 @@
         "decadeFrom": "sp_iz94"
       },
       "restsOn": [
-        "st_iz105",
+        "st_iz105"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_iz103"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "3bcf8b6d5356cdcfd72f66812e99303cce3655276a35afdb870377d1bdee4a29"
     }
   ]
 }

@@ -51,6 +51,15 @@ The phone build now selects source assertions, then projects one graph with the 
 | Relations | Read REVEALED_ABOUT from a verse to a person or event. Preserve the direction of the displayed citation and keep recitation separate. | [Biography tests](../../../scripts/app/biographies.test.ts) and [story tests](../../../mobile/src/lib/graph/historyStories.test.ts) |
 | Research | Bind group actions, ties, revelation opinions, names, dates and consequences to pinned passages. Keep these readings out of the phone selection pending review. | [Source tests](../../../scripts/graph/extraction/sourcedReadings.test.ts) |
 
-The frozen phone selection at `48f090457` was `ca42eba501e473a12a647517a58a777c535a327a623f0741a09557d3c48cd3a6`. The comparison matched 33,236 entities, 3,520 entity facts, 7,260 relations, 90 qualifiers and 37,911 evidence hashes. It checked 145 revelation links. The new report format facts add 12,292 rows and 12,292 citations. The comparison digest was `6a86a7cdeea911419093ee9e27e365f696d9b7ccb6356c88f2e7e089e328df05`.
+The frozen phone selection at `48f090457` was `ca42eba501e473a12a647517a58a777c535a327a623f0741a09557d3c48cd3a6`. Its comparison digest was `6a86a7cdeea911419093ee9e27e365f696d9b7ccb6356c88f2e7e089e328df05`.
+
+The [frozen comparison](../../../scripts/graph/APP.md#compare-glossary-queries) applies these corrections to the old records before comparing them with the new database.
+
+- The place reading guide changed. Its revision affects 73 evidence hashes. The passages stay the same.
+- The readings for الأبواء and السويق and the classifications from al-Bukhari 4340 and 4128 describe expeditions. The two classifications change IDs because the predicate forms part of each ID.
+- Two accounts about سورة النحل are disputed. Both accounts carry verification, as do the three recovered family ties.
+- Fourteen disputed accounts of deaths distinguish the statement supporting each claim from the statements that challenge it.
+
+The corrected snapshot and the rebuilt phone database share digest `87603b67b1a155b0e2859d61659e6c6427bec9b2bc1a699b1d3dbbfa8e034ac2`. The comparison covers 33,236 entities, 3,520 entity facts, 7,260 relations, 90 qualifiers and 37,911 evidence hashes. It checks 145 revelation links. The new report format facts add 12,292 rows and 12,292 citations.
 
 Publication of the pending passages still needs editorial decisions. The phone database, asset metadata and application code must travel together in a release or rollback.

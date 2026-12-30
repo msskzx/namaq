@@ -337,10 +337,14 @@
         ]
       },
       "restsOn": [
-        "st_sa_q59",
+        "st_sa_q59"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_sa_asahh"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "e36bf559ade5a415b609b5b00b15d6bf0a5bf7e58cd63fd68b5c7c9d8cdb5677"
     }
   ]
 }

@@ -1534,10 +1534,14 @@
         ]
       },
       "restsOn": [
-        "st_dr_d31",
+        "st_dr_d31"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_dr_d31_khata"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "ede01e4cb442270e073f3c0df9dfb759853516f7756917b0d583fb9e7aea14af"
     }
   ]
 }

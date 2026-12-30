@@ -370,6 +370,48 @@ it('refuses to reject the whole claim on disputed attribution or independent sup
   expect(traceJudgment(source, whole).impacts[0].reach).toBe('all');
 });
 
+it('keeps a marriage judgment off separate parentage claims from the same sentence', () => {
+  const source = structuredClone(lookup('siyar-sira-prophet')!.file);
+  source.statements.push({ id: 'verdict', role: 'AUTHOR_SYNTHESIS', report: 'r_p0', spans: ['sp_p_heading'] });
+  source.reportJudgments = [{ report: 'r_p0', judgment: 'verdict', effect: 'WEAK',
+    target: { kind: 'statements', ids: ['st_p_khadijah'] } }];
+  source.assertions = source.assertions.filter(a => a.restsOn.some(id => ['st_p_children', 'st_p_khadijah'].includes(id)));
+  const { selected, excluded } = publication(source);
+  const children = source.assertions.filter(a => a.predicate === 'CHILD_OF');
+  expect(children.length).toBeGreaterThan(0);
+  expect(selected.map(s => s.evidence.assertion.id)).toEqual(children.map(a => a.id));
+  expect(excluded.map(e => e.reason)).toEqual(['challenged support']);
+});
+
+it('does not count the same passage in the same report twice to escape a judgment', () => {
+  const source = sample();
+  const claim = source.assertions.find(a => a.id === 'a_bl_li_sham')!;
+  source.assertions = [claim];
+  const [first] = claim.restsOn;
+  const original = source.statements.find(s => s.id === first)!;
+  const passage = source.spans.find(s => s.id === original.spans[0])!;
+  source.spans.push({ ...passage, id: 'same_passage' });
+  const duplicate = { ...original, id: 'duplicate', spans: ['same_passage'] };
+  source.statements.push(duplicate);
+  claim.verification = 'CHECKED';
+  claim.restsOn.push(duplicate.id);
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  source.reportJudgments = [{ ...scope, target: { kind: 'statements', ids: [first] } }];
+  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
+  duplicate.spans.push('sp_bl_darda_mad');
+  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
+  const [challenge] = source.reportJudgments;
+  source.reportJudgments = [{ ...challenge, effect: 'AFFIRM' }];
+  expect(publication(source, 'prod').selected[0].evidence.reportJudgments?.[0].matched).toEqual([first]);
+  source.reportJudgments = [challenge];
+  duplicate.spans.pop();
+  claim.restsOn = [duplicate.id];
+  delete claim.supportRoutes;
+  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
+  duplicate.report = 'r_bl_musayyab';
+  expect(publication(source, 'prod').selected.map(s => s.evidence.assertion.id)).toEqual([claim.id]);
+});
+
 it('holds a name when the surviving passage names someone else', () => {
   const source = structuredClone(file);
   source.reportJudgments = [{ ...scope, report: 'r_bl_saad' }];

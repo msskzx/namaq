@@ -82,16 +82,26 @@ revision with itself. Changes to the glossary still need a comparison against pr
 
 ## Compare glossary queries
 
-Run the comparison with the previous database first and the new one second.
+By default the projected records must match exactly. Put the previous database first.
 
 ```sh
 node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts /path/to/previous/namaq.db .cache/graph/phone/namaq.db
 ```
 
+For the migration from commit `48f090457`, use the database built at that commit.
+
+```sh
+node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts --from=48f090457 /path/to/frozen/namaq.db .cache/graph/phone/namaq.db
+```
+
+This mode verifies the frozen digest before applying the [reviewed corrections](evaluation/reviewedGlossary.ts)
+to the previous records in memory. It verifies the evidence hashes on both sides and compares the full result
+with the candidate. A missing correction or any other difference fails the comparison.
+
 The tool opens both files read-only. It uses the fact role column to recognize the new schema.
 It translates the previous records independently, including report formats and reversed links.
 It compares entity and relation IDs, roles, values, endpoints, qualifiers and evidence references
-against the generated graph. It trusts stored evidence hashes. Use the frozen builds above to
+against the generated graph. The default mode trusts stored evidence hashes. Use the frozen builds above to
 verify the source contents. Compare the two revisions’ answers and review files separately.
 
 [Graph definitions](../../data/glossary/graph.json) specify the output kinds, fact roles and relation directions.

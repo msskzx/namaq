@@ -36,7 +36,7 @@ function isWithin(within: PlaceTies['within'], place: string, outer: string): bo
   return within.some(tie => tie.place === place && (tie.outer === outer || isWithin(within, tie.outer, outer)));
 }
 
-export type AyatHere = { keys: string[]; refs: AppCite[] };
+export type AyatHere = { keys: string[]; refs: AppCite[]; disputed: boolean };
 
 export function ayatAt(ties: PlaceTies, place: string): AyatHere[] {
   const here = [...new Set(ties.ayat.filter(tie => tie.place === place).map(tie => tie.ayah))];
@@ -44,9 +44,10 @@ export function ayatAt(ties: PlaceTies, place: string): AyatHere[] {
   for (const key of here) {
     const told = tiesOfAyah(ties, key);
     const refs = uniqueCitations([...told.filter(tie => tie.place === place), ...told].flatMap(tie => tie.refs));
-    const id = JSON.stringify(refs);
+    const disputed = contested(told);
+    const id = JSON.stringify([refs, disputed]);
     const group = groups.get(id);
-    if (group) group.keys.push(key); else groups.set(id, { keys: [key], refs });
+    if (group) group.keys.push(key); else groups.set(id, { keys: [key], refs, disputed });
   }
   return [...groups.values()];
 }

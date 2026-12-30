@@ -49,6 +49,12 @@ seed is `legacy-unreviewed`, never evidence.
 
 ## Historical evidence
 
+On a disputed reading, put the statements supporting the value in `restsOn`.
+Use `counterEvidence` for statements giving another account or questioning it.
+For example, the report giving Fatimah’s age as 28 cites the Siyar, 2/128.
+The age of 24 or 25 on 2/121 appears separately under «وجه الخلاف».
+The verification revision covers both passages.
+
 Each page belongs to its [edition](adr/0018-a-page-belongs-to-the-edition.md).
 `data/history/sources/<source>/source.json` names the edition and its volumes.
 The author's text is in `v<N>/<printedPage>.md`. The editor's notes are in

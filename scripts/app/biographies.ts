@@ -26,6 +26,13 @@ export function biographyJudgments(record:Graph['evidence'][number]['evidence'])
   }
   return citationStatements(record).flatMap(({statement,scope,support})=>{
     if(!scope)return [];
+    if(scope==='counter'){
+      const {origin}=statement.report;
+      const holder='mention' in origin?record.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
+      const sameReport=record.statements.some(s=>s.report.id===statement.report.id);
+      const label=sameReport?'في سياق الرواية':holder;
+      return quotes(statement).map(source=>({...source,by:[judgmentScope.counter,label??('workAuthor' in origin?source.author:undefined)].filter(Boolean).join(' · ')}));
+    }
     const targets=(support??[]).flatMap(quotes).map(source=>({...source,by:'موضع الحكم'}));
     const verdict=quotes(statement).map(source=>({
       ...source,...'workAuthor' in statement.report.origin&&{by:judgmentScope[scope].replace('المؤلف',source.author!)},
@@ -53,7 +60,7 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       if(!quote)throw Error('missing span '+ref+' '+id);
       return quote.rendered;
     });
-    const judgments=record.judgments||record.reportJudgments?biographyJudgments(record):[];
+    const judgments=record.counterEvidence||record.judgments||record.reportJudgments?biographyJudgments(record):[];
     const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
       ...judgments.length&&{judgments},
       text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),

@@ -1122,10 +1122,14 @@
         ]
       },
       "restsOn": [
-        "st_hs110",
+        "st_hs110"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_hs108"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "1b19db93aaacb728169909996674a66298b5740cf4b077d4a5e87d7e8933988d"
     }
   ]
 }

@@ -437,6 +437,15 @@ function checkUnit(
     for (const id of assertion.restsOn) {
       if (!statementIds.has(id)) fail(`${owner}: unknown statement ${id}`);
     }
+    if (assertion.counterEvidence) {
+      if (assertion.status !== 'DISPUTED') fail(`${owner}: counterEvidence requires a disputed reading`);
+      const seen = new Set([...assertion.restsOn, ...assertion.rejectedBy ?? []]);
+      for (const id of assertion.counterEvidence) {
+        if (!statementIds.has(id)) fail(`${owner}: unknown counterEvidence statement ${id}`);
+        if (seen.has(id)) fail(`${owner}: repeated counterEvidence statement ${id}`);
+        seen.add(id);
+      }
+    }
     if (assertion.rejectedBy) {
       const setAside = assertion.rejectedBy.map((id) => file.statements.find((s) => s.id === id));
       if (assertion.status !== 'DISPUTED') fail(`${owner}: only a DISPUTED reading is set aside by its book`);

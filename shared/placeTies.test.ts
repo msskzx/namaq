@@ -24,11 +24,19 @@ const ties: PlaceTies = {
 
 describe('ayatAt', () => {
   it('puts ayat told by the same words on one card', () => {
-    expect(ayatAt(ties, 'uhud')[0]).toEqual({ keys: ['16:126', '16:127'], refs: [ref('نزلت بأحد')] });
+    expect(ayatAt(ties, 'uhud')[0]).toEqual({ keys: ['16:126', '16:127'], disputed: false, refs: [ref('نزلت بأحد')] });
+  });
+
+  it('separates ayat with the same place quotation when only one is disputed', () => {
+    const ayat = [{ ...ties.ayat[0], disputed: true }, ties.ayat[1]];
+    expect(ayatAt({ ...ties, ayat }, 'uhud')).toMatchObject([
+      { keys: ['16:126'], disputed: true },
+      { keys: ['16:127'], disputed: false },
+    ]);
   });
 
   it('shows the other views of an ayah after the one about this place', () => {
-    expect(ayatAt(ties, 'hudaybiyah')).toEqual([{ keys: ['2:196'], refs: [ref('نزلت بالحديبية'), ref('رواية أخرى')] }]);
+    expect(ayatAt(ties, 'hudaybiyah')).toEqual([{ keys: ['2:196'], disputed: true, refs: [ref('نزلت بالحديبية'), ref('رواية أخرى')] }]);
   });
 });
 
@@ -38,6 +46,7 @@ describe('contested', () => {
     const place = { ayah: '5:6', place: 'al-bayda', refs: [ref('نزلت بالبيداء')] };
     const during = { ayah: '5:6', event, refs: [ref('في غزوة بني المصطلق')] };
     expect(contested([place, during])).toBe(false);
+    expect(ayatAt({ ...ties, ayat: [place, during] }, place.place)).toMatchObject([{ keys: ['5:6'], disputed: false }]);
     expect(contested([{ ...place, disputed: true }, during])).toBe(true);
     expect(contested([place, during, { ...during, event: { ...event, slug: 'other' }, refs: [ref('رواية أخرى')] }])).toBe(true);
   });

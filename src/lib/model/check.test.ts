@@ -115,6 +115,15 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('checkModel', () => {
+  it('keeps opposing statements distinct from a disputed reading’s support', () => {
+    const issues = issuesFor(file => {
+      file.assertions[0].counterEvidence = ['st1', 'unknown'];
+    }).join('\n');
+    expect(issues).toContain('counterEvidence requires a disputed reading');
+    expect(issues).toContain('repeated counterEvidence statement st1');
+    expect(issues).toContain('unknown counterEvidence statement unknown');
+  });
+
   it('accepts a unit whose spans resolve and whose records agree', () => {
     expect(issuesFor(() => {})).toEqual([]);
   });

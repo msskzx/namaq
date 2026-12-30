@@ -675,11 +675,15 @@
         ]
       },
       "restsOn": [
-        "st_sw_d54",
+        "st_sw_d54"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_sw_dmad",
         "st_sw_hilal"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "5d3e68abe1865d8fd14d46cefe96b598b01515146d1340e00eb35834beee989e"
     },
     {
       "id": "a_sw_d54_m",

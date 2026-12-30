@@ -70,12 +70,13 @@ function BattleParts({ battle, palette }: { battle: AppBattle; palette: Palette 
   );
 }
 
-function AyatHereCard({ item: { keys, refs }, palette }: { item: AyatHere; palette: Palette }) {
+function AyatHereCard({ item: { keys, refs, disputed }, palette }: { item: AyatHere; palette: Palette }) {
   return (
     <CardWithRow palette={palette} pad={[0, CARD_PAD]} gap={0} clip uncapped="later" source={sourcesOf(refs.map(citeSource))}>
       <LitAyat named read="tap" edge={CARD_PAD} onOpen={{ onPress: () => openAyahPage(keys[0]), hint: 'يفتح صفحة الآية' }}
         ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
       <View style={{ gap: 12, paddingVertical: CARD_PAD }}>
+        {disputed && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>على خلاف</Text>}
         <PlaceQuotes refs={refs} palette={palette} />
       </View>
     </CardWithRow>
