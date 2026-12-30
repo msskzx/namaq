@@ -11,7 +11,7 @@ const question = (kind: string, seed: string) => ({ pathname: '/quiz/science', p
 let opened: Href[] = [];
 const press = (href: Href) => openOnce(href, () => opened.push(href));
 
-beforeEach(() => { vi.useFakeTimers(); opened = []; });
+beforeEach(() => { vi.useFakeTimers(); opened = []; pageShown('home'); });
 afterEach(() => { vi.advanceTimersByTime(NEVER_SHOWN_MS); vi.useRealTimers(); });
 
 describe('opening a page', () => {
@@ -24,7 +24,8 @@ describe('opening a page', () => {
   it('drops the second press of a slow page, handled only once the page is drawn', () => {
     press(person('umar'));
     vi.advanceTimersByTime(NEVER_SHOWN_MS - 1);
-    pageShown();
+    pageShown('person');
+    pageShown('person');
     vi.advanceTimersByTime(SLIDE_MS - 1);
     press(person('umar'));
     expect(opened).toHaveLength(1);
@@ -32,7 +33,7 @@ describe('opening a page', () => {
 
   it('opens the same page again after it has slid in', () => {
     press(person('umar'));
-    pageShown();
+    pageShown('person');
     vi.advanceTimersByTime(SLIDE_MS);
     press(person('umar'));
     expect(opened).toHaveLength(2);
@@ -40,12 +41,19 @@ describe('opening a page', () => {
 
   it('opens the page again when the reader went back early and pressed its link once more', () => {
     press(person('umar'));
-    pageShown();
-    vi.advanceTimersByTime(300);
-    pageShown();
-    vi.advanceTimersByTime(SLIDE_MS - 300);
+    pageShown('person');
+    pageShown('home');
     press(person('umar'));
     expect(opened).toHaveLength(2);
+  });
+
+  it('keeps a second destination guarded when an earlier navigation finishes first', () => {
+    press(person('umar'));
+    press(person('hafsah'));
+    pageShown('umar');
+    pageShown('hafsah');
+    press(person('hafsah'));
+    expect(opened).toEqual([person('umar'), person('hafsah')]);
   });
 
   it('takes a link that carries the time of its press for one page', () => {
