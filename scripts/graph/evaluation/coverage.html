@@ -92,7 +92,7 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <nav id="domains" aria-label="Glossary domain"></nav>
 <section id="overview" class="panel">
 <div class="line"><h2>Overview</h2><div id="summaryStats"></div></div>
-<table><thead><tr><th>Records</th><th>Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="totals"></tbody></table>
+<table><thead><tr><th>Records</th><th>Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Outside baseline</th></tr></thead><tbody id="totals"></tbody></table>
 </section>
 <section class="panel" id="inspect">
 <div class="line"><h2 id="heading">Differences</h2><button id="reset">Clear filters</button></div>
@@ -100,12 +100,12 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <div class="tools"><select id="scope" aria-label="Record type"></select><select id="family" aria-label="Family"></select><input type="search" id="search" placeholder="Search names, sources or reasons" aria-label="Search"></div>
 <div class="line" id="pager"><span id="count" aria-live="polite"></span><nav><button id="prev">Previous</button><button id="next">Next</button></nav></div>
 <p id="hint"></p>
-<table id="records"><thead><tr><th style="width:25%">Change</th><th>Phone and catalog</th><th>Research graph</th></tr></thead><tbody id="list"></tbody></table>
+<table id="records"><thead><tr><th style="width:25%">Change</th><th>Phone and catalog baseline</th><th>Research graph</th></tr></thead><tbody id="list"></tbody></table>
 </section>
 <details id="vocabulary" class="panel" hidden></details>
 <details id="breakdown" class="panel"><summary>Breakdown by type</summary>
 <section id="matrix"><div class="line"><nav id="tabs"></nav></div>
-<div class="scroll"><table><thead><tr><th>Family</th><th id="baseline">Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="families"></tbody></table></div></section>
+<div class="scroll"><table><thead><tr><th>Family</th><th id="baseline">Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Outside baseline</th></tr></thead><tbody id="families"></tbody></table></div></section>
 </details>
 <details id="diagnostics"><summary>Extraction and source diagnostics</summary>
 <label>Inspect records <select id="status" aria-label="Detailed filter"></select></label>
@@ -120,9 +120,9 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <section id="people" class="tools"></section>
 <section id="review"></section></details>
 <details id="method"><summary>Comparison scope, excluded records and build IDs</summary>
-<p>Source tabs use the baseline’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Graph-only counts exclude records present anywhere in the full baseline.</p>
+<p>Source tabs use the baseline’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Records outside the baseline may already appear on the phone. The baseline covers only the fields listed below.</p>
 <p>The commit checks only the catalog, entities, history decisions and works. The phone selection comes from the current local lock. The verified phone database supplies battle rosters and profile ties, attendance and verse links. The catalog and source units supply story links, battle assertions and stated places. Entities include registry and catalog IDs plus linked verses and reports. The comparison excludes pending research readings before matching records.</p>
-<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Additions are outside the baseline. Proposed and disputed evidence still counts toward structural coverage. Evidence filters can overlap. Status unavailable means the export supplies no review status for that claim.</p>
+<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Proposed and disputed evidence still counts toward structural coverage. Evidence filters can overlap. Status unavailable means the export supplies no review status for that claim.</p>
 <p>Catalog selections guided the review. Coverage measures overlap, not independent discovery, source agreement or publication approval.</p>
 <p id="outside"></p><small id="hash"></small></details>
 <script>
@@ -139,9 +139,9 @@ function add(parent,tag,text,click){
  return node;
 }
 const scopes={'Main links':'Relationships',Entities:'Entities',Titles:'Titles'};
-const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Added',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
-const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Added'};
-const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Added',equivalent:'Role match'};
+const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Outside baseline',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
+const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Outside baseline'};
+const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Outside baseline',equivalent:'Role match'};
 function evidenceLabels(r){
  const labels=[];
  if(r.proposed)labels.push('Proposed');
@@ -337,14 +337,15 @@ function render(){
   }
   add(el('events'),'small','Each match identifies an event described in the source. Dates and participants require separate evidence.');
  }
- const places=items('Entities').filter(r=>r.family==='place'&&r.after);
+ const places=items('Entities').filter(r=>r.family==='place');
  if(places.length){
   add(el('places'),'b','Places');
-  for(const [key,label] of [['total','in the baseline'],['added','added'],['proposed','proposed']]){
+  for(const [key,label] of [['total','in the baseline'],['added','outside baseline'],['proposed','proposed']]){
    const n=places.filter(filters[key][1]).length;
    if(n)add(el('places'),'button',fmt(n)+' '+label,()=>openRows('Entities',key,'place'));
   }
-  add(el('places'),'small',fmt(places.filter(r=>r.readings.some(x=>!x.reused)).length)+' with additional readings · '+fmt(places.filter(r=>!r.hasPin).length)+' without map pins');
+  const present=places.filter(r=>r.after);
+  add(el('places'),'small',fmt(present.filter(r=>r.readings.some(x=>!x.reused)).length)+' with additional readings · '+fmt(present.filter(r=>!r.hasPin).length)+' without map pins');
  }
  const people=items('Entities').filter(r=>r.personOrigin);
  if(people.length){
@@ -370,7 +371,7 @@ function render(){
  }
 
 const sourceView=phase()==='sahih'||phase()==='siyar';
-el('subtitle').textContent=(sourceView?'Baseline citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Research graph before enrichment':'Phone and catalog against the research graph after excluding pending readings');
+el('subtitle').textContent=(sourceView?'Baseline citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Research graph before enrichment':'Phone and catalog baseline against the research graph after excluding pending readings');
 el('inputs').textContent='Current locked phone selection '+report.phone.slice(0,12)+' · Catalog and works at '+report.main.slice(0,12);
 el('hash').textContent='Catalog and works reference '+report.main+' · Current locked phone selection '+report.phone+' · Initial graph '+report.base+' · Graph '+report.reuse;
 el('outside').hidden=phase()!=='pages';
@@ -382,7 +383,7 @@ const reviewedRoles=items('Main links').filter(isRole);
 for(const k of [...Object.keys(roleLabels),'proposed','held']){
  const matches=reviewedRoles.filter(filters[k][1]);
  const added=matches.filter(r=>r.extra).length;
- if(matches.length)add(el('review'),'button',fmt(matches.length)+' '+filters[k][0]+(added?' (including '+fmt(added)+' graph only)':''),()=>openRows('Main links',k,'IN_EVENT'));
+ if(matches.length)add(el('review'),'button',fmt(matches.length)+' '+filters[k][0]+(added?' (including '+fmt(added)+' outside baseline)':''),()=>openRows('Main links',k,'IN_EVENT'));
 }
  setScope('any');select('diff');
 }
@@ -419,7 +420,7 @@ const filters={
  improved:['Changed roles',r=>r.change==='improved'],
  storyChanges:['Story link corrections',r=>!!r.storyCorrection],
  corrected:['Identity corrections',r=>!!r.correctedPerson],
- gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Added',r=>r.change==='added'],proposed:['Proposed',r=>r.proposed],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],addedToInitial:['Added to initial graph',r=>!r.before&&r.after&&!r.extra],existing:['In initial graph',r=>r.before],all:['All records',()=>true]};
+ gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Outside baseline',r=>r.change==='added'],proposed:['Proposed',r=>r.proposed],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],addedToInitial:['Added to initial graph',r=>!r.before&&r.after&&!r.extra],existing:['In initial graph',r=>r.before],all:['All records',()=>true]};
 function setScope(s){
  scope=s;
  const rows=items(s);
@@ -469,7 +470,7 @@ function reference(text){
   .replace('siyar-alam-al-nubala-risalah','Siyar').replace(/ · (?:narration chain and )?offsets .*/,'');
 }
 function describe(r,newSide){
- if(!newSide&&r.extra)return ['—'];
+ if(!newSide&&r.extra)return ['Outside baseline'];
  if(newSide&&r.change==='missing')return r.elsewhere?['Supported elsewhere',reference(r.elsewhere[0])]:['Missing'];
  if(r.scope==='Titles'){
   const [person,name]=r.item.split(' · ');
@@ -504,7 +505,7 @@ function draw(){
   add(btn,'b',fmt(n));
  }
  el('heading').textContent=filters[status][0];
- el('hint').textContent=({answered:'The source attributes a reply to the person. Answering a question does not by itself establish that they witnessed the event.',asked:'The question prompted an account or asked about what happened. It does not establish that the questioner witnessed the event.',supplication:'The prayer names the person. This alone does not establish that they were there.',discussed:'The passage discusses this person. Check the wording before inferring presence, speech or action.',mapped:'Duplicate IDs share one person. A corrected ID replaces a mislabeled baseline entry and counts once.',candidate:'A matching name is a search result. Check the lineage, context and speaker before proposing an identity.',fresh:'These new readings can corroborate people already in the graph.',legacy:'The reader rechecked the original passage for each legacy selection.',gained:'These records match the baseline after enrichment.',lost:'These records matched the baseline only in the earlier build.',proposed:'At least one proposal supports the record. This filter can overlap with disputed evidence.',added:'These additions fall outside the baseline and do not increase baseline coverage.',missing:'A mention can remain in the source even when the graph lacks a direct link.',held:'Reviewers found the person in the account but held back the event role.',addedToInitial:'Includes proposals. The initial graph uses the same inputs before enrichment.'})[status]||'';
+ el('hint').textContent=({answered:'The source attributes a reply to the person. Answering a question does not by itself establish that they witnessed the event.',asked:'The question prompted an account or asked about what happened. It does not establish that the questioner witnessed the event.',supplication:'The prayer names the person. This alone does not establish that they were there.',discussed:'The passage discusses this person. Check the wording before inferring presence, speech or action.',mapped:'Duplicate IDs share one person. A corrected ID replaces a mislabeled baseline entry and counts once.',candidate:'A matching name is a search result. Check the lineage, context and speaker before proposing an identity.',fresh:'These new readings can corroborate people already in the graph.',legacy:'The reader rechecked the original passage for each legacy selection.',gained:'These records match the baseline after enrichment.',lost:'These records matched the baseline only in the earlier build.',proposed:'At least one proposal supports the record. This filter can overlap with disputed evidence.',added:'These records may already appear on the phone. They do not count toward baseline coverage.',missing:'A mention can remain in the source even when the graph lacks a direct link.',held:'Reviewers found the person in the account but held back the event role.',addedToInitial:'Includes proposals. The initial graph uses the same inputs before enrichment.'})[status]||'';
  el('list').replaceChildren();
  el('prev').disabled=page===0;el('next').disabled=(page+1)*size>=rows.length;
  el('count').textContent=rows.length?fmt(page*size+1)+'–'+fmt(Math.min((page+1)*size,rows.length))+' of '+fmt(rows.length):'No records for these filters';
@@ -519,7 +520,7 @@ function draw(){
   if(badges.length)add(a,'small',badges.join(' · '));
   for(const side of [false,true]){
    const cell=add(tr,'td','');
-   cell.dataset.label=side?'Research graph':'Phone and catalog';
+   cell.dataset.label=side?'Research graph':'Phone and catalog baseline';
    for(const [i,line] of describe(r,side).entries()){
     const value=add(cell,i?'small':'bdi',line);
     value.dir='auto';

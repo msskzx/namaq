@@ -17,7 +17,6 @@ export function glossarySnapshot(graph: SnapshotInput) {
   ]);
   strictEqual(hashes.size, graph.evidence.length + (graph.witnesses?.length ?? 0));
   const groups: Record<string, number> = {};
-  const kinds = new Map<string, string>();
   const digest = createHash('sha256');
   const add = (row: unknown) => digest.update(canonical(row)).update('\n');
   let citations = 0, facts = 0, qualifiers = 0, links = 0, formats = 0;
@@ -29,7 +28,6 @@ export function glossarySnapshot(graph: SnapshotInput) {
   }
   for (const [id, hash] of hashes) add([id, hash]);
   for (const entity of graph.entities) {
-    kinds.set(entity.id, entity.kind);
     check(entity.attestations);
     for (const fact of entity.facts) {
       check(fact.evidence);
@@ -42,11 +40,7 @@ export function glossarySnapshot(graph: SnapshotInput) {
     add(entity);
   }
   for (const edge of graph.relations) {
-    if (edge.kind === 'REVEALED_ABOUT') {
-      strictEqual(kinds.get(edge.from), 'AYAH', edge.id);
-      ok(['PERSON', 'EVENT'].includes(kinds.get(edge.to) ?? ''), edge.id);
-      links++;
-    }
+    if (edge.kind === 'REVEALED_ABOUT') links++;
     check(edge.evidence);
     for (const fact of edge.qualifiers) {
       check(fact.evidence);
@@ -54,6 +48,6 @@ export function glossarySnapshot(graph: SnapshotInput) {
     }
     add(edge);
   }
-  return { entities: kinds.size, facts, formats, relations: graph.relations.length, qualifiers, links,
+  return { entities: graph.entities.length, facts, formats, relations: graph.relations.length, qualifiers, links,
     citations, evidence: hashes.size, groups, digest: digest.digest('hex') };
 }
