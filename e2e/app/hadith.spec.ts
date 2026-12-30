@@ -107,7 +107,7 @@ test('a kitab lists its babs, and a bab opens on its own page with the next one 
 });
 
 // Owner, 2026-12-30: a bab shows one whole hadith at a time, down for the next one, sideways for the next bab; its buttons
-// only after the last hadith.
+// only after the last hadith, and a line down the side that fills as the bab is read.
 test('a bab steps through its hadiths, names its neighbours after the last, and is taken up again where it was left', async ({ page }) => {
   await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
   const place = (at: number) => page.getByText(`${num(at)} من ٦ في هذا الباب`);
@@ -117,9 +117,15 @@ test('a bab steps through its hadiths, names its neighbours after the last, and 
     if (pager) pager.scrollTop = pager.clientHeight * step;
     return Boolean(pager);
   }, at - 1);
+  const readShare = () => page.getByTestId('step-line').filter({ visible: true }).evaluate(line => {
+    const parts = [...line.children];
+    return parts.reduce((sum, part) => sum + part.firstElementChild!.getBoundingClientRect().height / part.getBoundingClientRect().height, 0) / parts.length;
+  });
   await expect(place(1)).toBeInViewport();
   await expect(after).toHaveCount(0);
+  await expect.poll(readShare).toBeLessThan(0.5);
   await swipeTo(4);
+  await expect.poll(readShare).toBeGreaterThan(0.5);
   await expect.poll(async () => (await stored<{ n: number }>(page, 'sahih-last-read'))?.n).toBe(bookDirectory().indexes.bukhari.kitabs[77].babs[17].from + 3);
   await open(page, '/hadith');
   await page.getByRole('button', { name: /^تابع من حيث وقفت/ }).filter({ visible: true }).click();
