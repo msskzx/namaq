@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { courseLine, prophetSaying, unitFor } from './battle';
+import { prophetSaying, unitFor } from './battle';
 import { BATTLES as battles } from '../history';
-
-
-const moments = (n: number) => Array.from({ length: n }, () => ({ title: '', quote: '', grading: '', cite: '', url: '', people: [] }));
-
-describe('courseLine', () => {
-  it('counts one, two, three to ten and eleven on each in its own form', () => {
-    const kind = { value: 'غزوة', refs: [] };
-    expect(courseLine({ kind, moments: moments(1) })).toBe('مجرى الغزوة في مشهد واحد');
-    expect(courseLine({ kind, moments: moments(2) })).toBe('مجرى الغزوة في مشهدين');
-    expect(courseLine({ kind, moments: moments(7) })).toBe('مجرى الغزوة في ٧ مشاهد');
-    expect(courseLine({ kind, moments: moments(11) })).toBe('مجرى الغزوة في ١١ مشهدًا');
-  });
-});
 
 describe('prophetSaying', () => {
   it('takes the first quote when the words just before it name the Prophet ﷺ', () => {

@@ -26,7 +26,7 @@ flowchart RL
 - [الأقسام](oaths.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [قصة النبي](prophets-slug.md)
+- [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
 

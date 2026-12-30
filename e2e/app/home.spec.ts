@@ -12,6 +12,7 @@ import corpus from '../../shared/quran/quranText/corpus';
 import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
+import { BATTLES } from '../../shared/history';
 import { BOOKS } from '../../shared/books';
 import { CARD_CAP_SHARE, listStart } from '../../shared/homeFeed';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '../../shared/quran/tafsirSadiData';
@@ -467,6 +468,28 @@ test.describe('a new user', () => {
   // cap cut it at Mecca and hid the battles under it (owner's phone, 2026-12-19).
   test.describe('with the sira picked', () => {
     test.use({ seed: { interests: '["sira"]', 'interests-surprise': '0' } });
+
+    // The battle's page keeps its narrations behind doors, so the card opens the narration it shows.
+    test('the card of a narration opens that narration', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const more = page.getByRole('button', { name: 'افتح الرواية', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(more).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await more.scrollIntoViewIfNeeded();
+      const card = more.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]');
+      const words = (await card.innerText()).replace(/\s+/g, ' ');
+      await more.click();
+      await expect(page).toHaveURL(/battle-report\?slug=[\w-]+&n=\d+$/);
+      const [, slug, n] = page.url().match(/slug=([\w-]+)&n=(\d+)/)!;
+      const told = BATTLES.find(battle => battle.slug === slug)!.moments[Number(n) - 1];
+      const opening = told.quote.split(/\s+/).slice(0, 4).join(' ');
+      expect(words).toContain(opening);
+      await expect(page.getByRole('button', { name: `خيارات المشهد ${num(Number(n))}`, exact: true })).toBeVisible();
+      await expect(page.getByText(opening).filter({ visible: true }).first()).toBeVisible();
+    });
 
     test('the battles card fits its cap and shows its first battle', async ({ page }) => {
       await open(page, '/');

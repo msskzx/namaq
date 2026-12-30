@@ -24,6 +24,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [قصة النبي](prophets-slug.md)
 - [المشاهد](scenes.md)
+- [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
 - [حديث الأربعين](hadith-forty.md)
 - [حديث الصحيح](hadith-sahih.md)

@@ -67,12 +67,6 @@ const battlesPlaced = nameSearch<Named>(({ place }) => [placeNames(place?.name)]
 export const searchBattles = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesNamed(battles, query) : []);
 export const battlesInPlace = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesPlaced(battles, query) : []);
 
-export function courseLine(battle: Pick<AppBattle, 'kind' | 'moments'>): string {
-  const n = battle.moments.length;
-  const scenes = n === 1 ? 'مشهد واحد' : n === 2 ? 'مشهدين' : n <= 10 ? `${num(n)} مشاهد` : `${num(n)} مشهدًا`;
-  return `${courseTitle(battle.kind?.value)} في ${scenes}`;
-}
-
 export function prophetSaying(quote: string): { lead: string; saying: string; mark: string; rest: string } | undefined {
   const open = quote.indexOf('"');
   const close = open < 0 ? -1 : quote.indexOf('"', open + 1);
