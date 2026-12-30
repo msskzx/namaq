@@ -21,7 +21,7 @@ async function sharedText(page: Page, label: string) {
 
 // Nothing in a picture can be tapped, so the band over an ayah names its place without «اقرأ».
 test('a shared oath names its ayah and leaves out «اقرأ»', async ({ page }) => {
-  await open(page, '/oaths');
+  await open(page, '/oath-part?part=tawhid');
   const band = page.getByTestId('ayah-place').first();
   await expect(band).toContainText('اقرأ');
   const place = (await band.getByRole('heading').innerText()).trim();

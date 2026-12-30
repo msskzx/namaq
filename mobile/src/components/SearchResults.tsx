@@ -131,7 +131,7 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
       const [title, line, open] = hit.kind === 'balagha' ? [hit.title, '', () => goTo({ pathname: '/term', params: { name: hit.name } })]
         : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
           : hit.kind === 'opening' ? [hit.title, hit.label, () => goTo({ pathname: '/opening-kind', params: { at: hit.id } })]
-            : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
+            : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oath-part', params: { at: hit.id } })]
               : hit.kind === 'prophet' ? [hit.name, '', () => (hit.slug ? openProphetStory(hit.slug) : goTo('/stories'))]
                 : [hit.name, '', () => openScene(hit.id)];
       return (

@@ -1015,7 +1015,7 @@ function OathPost({ id, palette: base }: { id: string; palette: Palette }) {
   const oath = oathList().find(each => each.id === id);
   if (!oath) return null;
   const place = oathPlace(oath, num);
-  const open = () => goTo({ pathname: '/oaths', params: { at: id } });
+  const open = () => goTo({ pathname: '/oath-part', params: { at: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} art="oaths" title="من الأقسام" sub={oath.who} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />} place={place}
       open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}

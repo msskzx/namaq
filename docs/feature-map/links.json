@@ -1603,8 +1603,8 @@
   "key": "open",
   "label": "افتح ‹› في الأقسام",
   "how": "goTo",
-  "route": "/oaths",
-  "opens": "الأقسام",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3039,6 +3039,20 @@
   ]
  },
  {
+  "file": "mobile/src/components/OathCard.tsx",
+  "line": 28,
+  "owner": "OathCard",
+  "key": "onPress",
+  "label": "افتح ‹› في المصحف",
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "نوع من الأقسام",
+   "الأقسام"
+  ]
+ },
+ {
   "file": "mobile/src/components/OathScholars.tsx",
   "line": 21,
   "owner": "OathScholarChips",
@@ -3914,8 +3928,8 @@
   "key": "[title, line, open]",
   "label": null,
   "how": "goTo",
-  "route": "/oaths",
-  "opens": "الأقسام",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
   "on": [
    "البحث",
    "القرآن"
@@ -5337,8 +5351,8 @@
   "key": "open",
   "label": "افتح ‹› في الأقسام",
   "how": "goTo",
-  "route": "/oaths",
-  "opens": "الأقسام",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
   "on": [
    "صفحة الآية"
   ]
@@ -6220,13 +6234,26 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 53,
-  "owner": "OathCard",
+  "line": 22,
+  "owner": "DOORS",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
+  "on": [
+   "الأقسام"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/oaths.tsx",
+  "line": 34,
+  "owner": "PartRow",
   "key": "onPress",
-  "label": "افتح ‹› في المصحف",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "label": "‹›، مثل ‹›",
+  "how": "goTo",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
   "on": [
    "الأقسام"
   ]
@@ -7104,6 +7131,7 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نوع من الأقسام",
    "الأقسام",
    "نوع من فواتح السور",
    "فواتح السور",
@@ -7187,6 +7215,7 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نوع من الأقسام",
    "الأقسام",
    "نوع من فواتح السور",
    "فواتح السور",
@@ -7270,6 +7299,7 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نوع من الأقسام",
    "الأقسام",
    "نوع من فواتح السور",
    "فواتح السور",
