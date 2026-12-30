@@ -712,7 +712,7 @@ function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) 
   if (!person) return null;
   const open = () => goTo({ pathname: '/nasab', params: { slug } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} art="nasab" title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={opensNamed(open, herOrHis(slug, 'نسبه', 'نسبها'), personName(person))} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} art="nasab" title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={opensNamed(open, herOrHis(slug, 'نسبه', 'نسبها'))} openSub={() => openPerson(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${ofName(person)}`} onPress={open} palette={palette} />}
       source={withNote(sourcesOf(nasabSources(person, allPeople())), nasabNote(lineOf(person, allPeople())))} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
@@ -729,7 +729,7 @@ function TiesPost({ slug, palette: base }: { slug: string; palette: Palette }) {
   const title = herOrHis(slug, 'صلاته', 'صلاتها');
   const open = () => goTo({ pathname: '/ties', params: { slug } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title={title} sub={personName(person)} open={opensNamed(open, title, personName(person))} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title={title} sub={personName(person)} open={opensNamed(open, title)} openSub={() => openPerson(slug)} palette={palette} />}
       open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={sourcesOf(tiesSources(tiesGraph(), slug))} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
@@ -754,8 +754,10 @@ function GroupPost({ id, palette: base }: { id: string; palette: Palette }) {
   const title = inLaws ? herOrHis(group.slugs[0], 'أصهاره', 'أصهارها') : 'صلة بينهم';
   const sub = inLaws ? personName(tiesGraph().nodes.get(group.slugs[0])!) : group.name;
   const open = () => goTo({ pathname: '/between', params: { slugs: picked.join(',') } });
+  const [kind, about] = group.id.split(':');
+  const openSub = () => (inLaws ? openPerson : kind === 'story' ? openStory : openBattle)(about);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title={title} sub={sub} open={opensNamed(open, title, sub)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} art="ties" title={title} sub={sub} open={opensNamed(open, title)} openSub={openSub} palette={palette} />}
       open={<OpenButton label="ارسم الصلة بينهم" onPress={open} palette={palette} />}
       press={shown === 'text' ? { onPress: open, hint: 'يرسم الصلة بينهم' } : undefined}
       actions={<DrawingSwap value={shown} onChange={setShown} />}
@@ -853,7 +855,7 @@ function RingPost({ id, palette: base }: { id: string; palette: Palette }) {
   const open = ring.by === 'kin' ? () => goTo({ pathname: '/ties', params: { slug: ring.slug } })
     : () => goTo({ pathname: '/people', params: { title: ring.title } });
   const head = ring.by === 'kin'
-    ? <PostHead Icon={Users} art="ties" title={`${title} ${ring.slug === 'prophet-muhammad' ? 'ﷺ' : ''}`.trim()} sub={middle} open={opensNamed(open, title, middle)} palette={palette} />
+    ? <PostHead Icon={Users} art="ties" title={`${title} ${ring.slug === 'prophet-muhammad' ? 'ﷺ' : ''}`.trim()} sub={middle} open={opensNamed(open, title)} openSub={() => openPerson(ring.slug)} palette={palette} />
     : <PostHead Icon={Users} art="person" title={title} sub="كما جمعهم العلماء" open={opensNamed(open, title)} palette={palette} />;
   return (
     <Post palette={palette} head={head}
