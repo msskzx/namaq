@@ -65,7 +65,7 @@ export function StoryHadiths({ story, pages, onStep, onEnd, head, palette }: { s
   if (!hadith) return <LoadingDots fill />;
   const last = hadith.length - 1;
   return (
-    <Steps keys={hadith.map(({ n }) => n)} pages={pages} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
+    <Steps keys={hadith.map(({ n }) => n)} pages={pages} palette={palette} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
         {i === 0 ? head : null}
         {last > 0 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`الحديث ${num(i + 1)} من ${num(hadith.length)}`}</Text> : null}

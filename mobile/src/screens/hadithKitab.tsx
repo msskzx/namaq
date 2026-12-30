@@ -144,7 +144,7 @@ function BabPage({ book, kitab, at, n, open, pages, onBab, onStep, onEnd, palett
   const { hadith } = section;
   const last = Math.max(0, hadith.length - 1);
   return (
-    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} of={String(at)} open={open} pages={pages} next="الحديث التالي في هذا الباب"
+    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} of={String(at)} open={open} pages={pages} palette={palette} next="الحديث التالي في هذا الباب"
       start={n === undefined ? 0 : Math.max(0, hadith.findIndex(each => holdsNumber(each, n)))}
       onStep={(step, turned) => { if (hadith[step]) rememberOpened(book.slug, hadith[step].n); onStep(step, turned); }} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
