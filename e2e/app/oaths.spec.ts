@@ -22,3 +22,17 @@ test('the oaths page searches every oath, by Allah and by others', async ({ page
   await field.fill('إخوة يوسف');
   await expect(page.getByText('إخوة يوسف عليه السلام').first()).toBeVisible();
 });
+
+test('a link to an oath late in its group opens with that oath at the top', async ({ page }) => {
+  await open(page, '/oath-part?at=75:1');
+  const linked = page.getByRole('heading', { name: new RegExp(`^${SURAH_NAMES[75]}`) });
+  const { height } = page.viewportSize()!;
+  await expect.poll(async () => (await linked.boundingBox())?.y).toBeLessThan(height / 4);
+  expect((await linked.boundingBox())!.y).toBeGreaterThan(0);
+});
+
+test('the notes on how the oaths were collected open from the oaths page', async ({ page }) => {
+  await open(page, '/oaths');
+  await page.getByRole('button', { name: /^المصدر/ }).first().click();
+  await expect(page.getByText(/لم يراجع هذا العرض أحد من أهل العلم/)).toBeVisible();
+});

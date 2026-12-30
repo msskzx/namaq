@@ -6260,7 +6260,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "PartRow",
   "key": "onPress",
   "label": "‹›، مثل ‹›",

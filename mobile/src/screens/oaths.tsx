@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { BY_QUOTES, OATH_BY, OATH_SECTIONS, ON_QUOTES, citesOf, type OathBy } from '@shared/quran/oathSources';
+import { BY_QUOTES, OATH_BY, OATH_SECTIONS, ON_QUOTES, citesOf, kindQuotes, type OathBy } from '@shared/quran/oathSources';
 import { oathHolds, oathPlace } from '@shared/quran/oaths';
 import OathCard, { OATHS_BUILT, OATH_ART, UNPLACED_TITLE } from '@/components/OathCard';
 import { goTo } from '@/lib/ways';
@@ -22,6 +22,7 @@ const DOORS = OATH_SECTIONS.map(({ on, title, ours }) => ({
   label: ours ? UNPLACED_TITLE : title.replace(/^على /, ''), art: OATH_ART[on], open: () => openPart(on),
 }));
 const OTHERS = { part: 'others', title: 'أقسم غيره' };
+const ON_AND_NOTES = [...ON_QUOTES, ...kindQuotes('allah')];
 const ALL = [...OATHS_BUILT.allah, ...OATHS_BUILT.others];
 
 const Heading = ({ text, palette }: { text: string; palette: Palette }) => <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{text}</Text>;
@@ -42,7 +43,7 @@ function Parts({ palette }: { palette: Palette }) {
     <View style={{ gap: 22 }}>
       <View style={{ gap: 6 }}>
         <Heading text="ما أقسم الله عليه" palette={palette} />
-        <SourceLine sources={[{ line: citesOf(ON_QUOTES), quotes: ON_QUOTES }]} palette={palette} />
+        <SourceLine sources={[{ line: citesOf(ON_AND_NOTES), quotes: ON_AND_NOTES }]} palette={palette} />
         <DoorWall doors={DOORS} palette={palette} />
       </View>
       <View style={{ gap: 6 }}>

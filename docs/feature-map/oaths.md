@@ -23,7 +23,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:28](../../mobile/src/components/OathCard.tsx#L28) |
 | `DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:22](../../mobile/src/screens/oaths.tsx#L22) |
-| `PartRow` | ‹›، مثل ‹› | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:33](../../mobile/src/screens/oaths.tsx#L33) |
+| `PartRow` | ‹›، مثل ‹› | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:34](../../mobile/src/screens/oaths.tsx#L34) |
 
 ## Sheets
 
