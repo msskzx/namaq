@@ -17,6 +17,7 @@ const ART_WIDEST = 640;
 export const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
 const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
+const WIDE_WORDS_SHARE = 0.6;
 const SUB_GAP = 6;
 const BESIDE_FROM = 360;
 export const useBeside = () => usePageWidth() / useWindowDimensions().fontScale >= BESIDE_FROM;
@@ -60,9 +61,10 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, openSub, door = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, openSub, door = false, wide = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
   door?: boolean;
+  wide?: boolean;
   over?: boolean;
   open?: { onPress: () => void; label: string };
   openSub?: () => void }) {
@@ -90,7 +92,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <HeadPicture art={art} width={drawn} room={width} />
         {join ? <PictureBlend tone={palette.card} /> : null}
-        {beside ? <View style={{ width: width * (door ? DOOR.words : WORDS_SHARE) - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
+        {beside ? <View style={{ width: width * (door ? DOOR.words : wide ? WIDE_WORDS_SHARE : WORDS_SHARE) - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>

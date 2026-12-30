@@ -23,7 +23,19 @@ export default function SectionDoors({ links, palette }: { links: readonly Secti
 const HALF = { shape: 0.42, words: 0.55, name: 21, inset: PAGE_GUTTER - 4 };
 const LONGEST_NAME_EM = 4;
 
-export function HalfDoors({ links, across }: { links: readonly (SectionLink & { open: () => void })[]; across: number }) {
+type Door = SectionLink & { open: () => void };
+
+export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: Palette }) {
+  const odd = doors.length % 2;
+  return (
+    <View style={{ gap: DOOR_GAP }}>
+      <SectionDoors links={doors.slice(0, odd)} palette={palette} />
+      <HalfDoors across={2} links={doors.slice(odd)} />
+    </View>
+  );
+}
+
+export function HalfDoors({ links, across }: { links: readonly Door[]; across: number }) {
   const width = (usePageWidth() - DOOR_GAP * (across - 1)) / across;
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;

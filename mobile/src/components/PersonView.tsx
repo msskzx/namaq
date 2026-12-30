@@ -12,8 +12,7 @@ import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
-import SectionDoors, { HalfDoors } from '@/ui/SectionDoors';
-import { DOOR_GAP } from '@/ui/PictureDoor';
+import { DoorWall } from '@/ui/SectionDoors';
 import Button from '@/ui/Button';
 import { openBookPage, goTo, openBattle } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
@@ -433,20 +432,12 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   return { parts: all.filter(part => !!part), sheet: <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} /> };
 }
 
-const WIDE_DOORS: readonly PartKey[] = ['life', 'virtues'];
+const FIRST_DOORS: readonly PartKey[] = ['life', 'virtues'];
 
 function PartDoors({ parts, palette }: { parts: readonly PersonPart[]; palette: Palette }) {
-  const doorOf = ({ title, door = title, art, open }: PersonPart) => ({ label: door, art, open });
-  const wide = WIDE_DOORS.flatMap(key => parts.filter(part => part.key === key));
-  const rest = parts.filter(part => !wide.includes(part));
-  const paired = rest.length - rest.length % 2;
-  return (
-    <View style={{ gap: DOOR_GAP }}>
-      <SectionDoors links={wide.map(doorOf)} palette={palette} />
-      <HalfDoors across={2} links={rest.slice(0, paired).map(doorOf)} />
-      <SectionDoors links={rest.slice(paired).map(doorOf)} palette={palette} />
-    </View>
-  );
+  const first = FIRST_DOORS.flatMap(key => parts.filter(part => part.key === key));
+  const ordered = [...first, ...parts.filter(part => !first.includes(part))];
+  return <DoorWall doors={ordered.map(({ title, door = title, art, open }) => ({ label: door, art, open }))} palette={palette} />;
 }
 
 const PART_PAGES = { looks: 'صفة', life: 'حياة', places: 'أماكن', ties: 'صلات' } as const satisfies Partial<Record<PartKey, string>>;

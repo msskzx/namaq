@@ -53,7 +53,7 @@ test.describe('a new user', () => {
   test('a tap on the reading card\'s title opens the mushaf where it was left', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
-    await page.getByRole('button', { name: 'تابع القراءة', exact: true }).click();
+    await page.getByRole('button', { name: 'تابع القراءة في المصحف', exact: true }).click();
     await expect(page).toHaveURL(/\/read/);
     expect(await readerPage(page)).toBe(300);
   });
@@ -413,7 +413,7 @@ test.describe('a new user', () => {
     const { width, height } = (await done.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
     await page.reload();
-    await expect(page.getByText('ابدأ القراءة').first()).toBeVisible();
+    await expect(page.getByText('ابدأ القراءة في المصحف').first()).toBeVisible();
     await expect(juz).toHaveCount(0);
   });
 

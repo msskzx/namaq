@@ -3086,7 +3086,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 169,
+  "line": 168,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3107,7 +3107,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 310,
+  "line": 309,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3128,7 +3128,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 333,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3150,7 +3150,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 373,
+  "line": 372,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
@@ -3171,7 +3171,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 374,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3192,7 +3192,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 375,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3213,7 +3213,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 377,
+  "line": 376,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3234,7 +3234,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 381,
+  "line": 380,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3255,7 +3255,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 397,
+  "line": 396,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3276,7 +3276,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 411,
+  "line": 410,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3297,7 +3297,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3310,7 +3310,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3323,7 +3323,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3336,7 +3336,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3349,7 +3349,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3362,7 +3362,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3375,7 +3375,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 458,
+  "line": 449,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3388,7 +3388,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3408,7 +3408,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3428,7 +3428,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3448,7 +3448,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3468,7 +3468,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3488,7 +3488,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3508,7 +3508,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 465,
+  "line": 456,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,

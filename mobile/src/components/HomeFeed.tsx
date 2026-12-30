@@ -376,10 +376,10 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
-  const title = fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة';
+  const title = fasila || page > 1 ? 'تابع القراءة في المصحف' : 'ابدأ القراءة في المصحف';
   const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join('، '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" wide title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
       under={cells}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])}، ص ${num(page)}`} palette={palette} />,
