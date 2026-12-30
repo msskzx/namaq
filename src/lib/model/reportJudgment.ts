@@ -28,6 +28,11 @@ function covers(cited: Passage[], part: Passage) {
   return false;
 }
 
+function overlaps(a: Passage, b: Passage) {
+  if (typeof a === 'string' || typeof b === 'string') return a === b;
+  return a.key === b.key && a.start < b.end && b.start < a.end;
+}
+
 function samePassage(a: Passage, b: Passage) {
   if (typeof a === 'string' || typeof b === 'string') return a === b;
   return a.key === b.key && a.start === b.start && a.end === b.end;
@@ -109,15 +114,28 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
     })) : [];
 
   const impacts = (only ? [only] : file.assertions).flatMap(assertion => {
-    const matched = assertion.restsOn.filter(id => {
-      if (covered.has(id)) return true;
-      const source = sources.get(id);
-      if (!passages.length || source?.report !== report || id === judgment) return false;
-      const cited = source.spans.map(passageKey);
-      return passages.some(({ claims, parts }) => parts.length &&
-        parts.every(part => covers(cited, part)) &&
-        (!claims.length || claims.some(row => sameProposition(file, assertion, row, passageKey))));
-    });
+    const groups = support.get(assertion.id) ?? assertion.supportRoutes;
+    const relevant = passages.filter(({ claims, parts }) => parts.length &&
+      (!claims.length || claims.some(row => sameProposition(file, assertion, row, passageKey))));
+    function affected(group: readonly string[]) {
+      const hits = new Set(group.filter(id => covered.has(id)));
+      if (relevant.length) {
+        const citations = group.flatMap(id => {
+          const source = sources.get(id);
+          return source?.report === report && id !== judgment ? [{ id, spans: source.spans.map(passageKey) }] : [];
+        });
+        const cited = citations.flatMap(c => c.spans);
+        for (const { parts } of relevant) {
+          if (!parts.every(part => covers(cited, part))) continue;
+          for (const { id, spans } of citations) {
+            if (spans.some(span => parts.some(part => overlaps(span, part)))) hits.add(id);
+          }
+        }
+      }
+      return group.filter(id => hits.has(id));
+    }
+    const routes = groups?.map(group => ({ statements: group, affected: affected(group) }));
+    const matched = routes ? assertion.restsOn.filter(id => routes.some(r => r.affected.includes(id))) : affected(assertion.restsOn);
     if (!matched.length) return [];
     for (const id of assertion.restsOn) {
       const source = sources.get(id);
@@ -125,9 +143,7 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
         throw Error('Unknown supporting statement or report ' + id);
       }
     }
-    const groups = support.get(assertion.id) ?? assertion.supportRoutes;
     validateRoutes(assertion, groups);
-    const routes = groups?.map(group => ({ statements: group, affected: group.filter(id => matched.includes(id)) }));
     const reach: 'all' | 'partial' | 'unresolved' = routes
       ? routes.every(route => route.affected.length) ? 'all' : 'partial'
       : matched.length === assertion.restsOn.length ? 'all' : 'unresolved';
@@ -175,7 +191,7 @@ export function validateJudgments(file: UnitFile) {
 }
 
 export function judgmentsFor(file: UnitFile, assertion: Assertion, passageKey?: PassageKey) {
-  return (file.reportJudgments ?? []).flatMap<Scope & { matched: string[]; reach: 'all' | 'partial' | 'unresolved' }>(scope => {
+  return (file.reportJudgments ?? []).flatMap<Scope & { matched: string[]; blockedRoutes?: number[]; reach: 'all' | 'partial' | 'unresolved' }>(scope => {
     if (!('report' in scope)) {
       if (!scope.target.ids.includes(assertion.id)) return [];
       validateObjection(file, scope.judgment, assertion.id);
@@ -183,7 +199,16 @@ export function judgmentsFor(file: UnitFile, assertion: Assertion, passageKey?: 
     }
     const [impact] = traceJudgment(file, { ...scope, unit: file.unit.id }, undefined, { passageKey, assertion }).impacts;
     if (impact && scope.effect === 'SET_ASIDE') validateObjection(file, scope.judgment, assertion.id);
-    return impact ? [{ ...scope, matched: impact.matched, reach: impact.reach }] : [];
+    if (!impact) return [];
+    const { matched, routes, reach } = impact;
+    if (routes && challengesSupport(scope)) {
+      const surviving = new Set(routes.filter(r => !r.affected.length).flatMap(r => r.statements));
+      if (matched.some(id => surviving.has(id))) {
+        const blockedRoutes = routes.flatMap((r, i) => r.affected.length ? [i] : []);
+        return [{ ...scope, matched: matched.filter(id => !surviving.has(id)), blockedRoutes, reach }];
+      }
+    }
+    return [{ ...scope, matched, reach }];
   });
 }
 
@@ -196,9 +221,10 @@ export function challengesSupport(scope: Scope) {
 }
 
 export function supportedRoutes(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
-  const challenged = new Set(judgments.filter(challengesSupport).flatMap(j => j.matched));
+  const challenges = judgments.filter(challengesSupport);
   const routes = assertion.supportRoutes ?? [assertion.restsOn];
-  return routes.filter(route => !route.some(id => challenged.has(id)));
+  return routes.filter((route, i) => !challenges.some(j =>
+    j.blockedRoutes ? j.blockedRoutes.includes(i) : route.some(id => j.matched.includes(id))));
 }
 
 export function supportedStatements(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {

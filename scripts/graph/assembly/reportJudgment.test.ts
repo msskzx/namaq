@@ -7,7 +7,7 @@ import { loadModel } from '../../../src/lib/model/load';
 import { closureOf, unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
 import { checkReadings, readingSnapshot } from '../../../src/lib/model/verification';
-import { objections, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
+import { objections, supportedRoutes, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
 import { corpus } from './corpus';
 
 const unit = 'siyar-v4-76-bilal';
@@ -468,6 +468,33 @@ it('keeps a judgment on reversed symmetric ties while preserving direction for p
   }
   original.predicate = reverse.predicate = 'CHILD_OF';
   expect(publication(source, 'prod').selected.map(s => s.evidence.assertion.id)).toEqual(['reverse']);
+});
+
+it('checks a repeated passage across joint statements without pooling independent routes or reports', () => {
+  const source = structuredClone(file);
+  const original = source.assertions.find(a => a.id === 'a_bl_v_tortured')!;
+  const statement = source.statements.find(s => s.id === 'st_bl_life')!;
+  const span = source.spans.find(s => s.id === 'sp_bl_life')!;
+  source.spans.push({ ...span, id: 'rest', exact: span.exact.slice(span.exact.indexOf('شَهِدَ بَدْراً')) });
+  const last = { ...statement, id: 'last', spans: ['rest'] };
+  source.statements.push({ ...statement, id: 'first', spans: ['sp_bl_v_tortured'] }, last);
+  source.reportJudgments = [{ ...scope, report: statement.report, target: { kind: 'statements', ids: [statement.id] } }];
+  original.verification = 'CHECKED';
+  const copy = { ...original, id: 'copy', restsOn: ['first', 'last'] };
+  source.assertions = [original, copy];
+  const impact = () => closureOf(source, copy, [], lookup).reportJudgments?.[0];
+  expect(publication(source, 'prod').selected).toEqual([]);
+  expect(impact()?.matched).toEqual(copy.restsOn);
+  copy.supportRoutes = [['first', 'last']];
+  expect(impact()?.reach).toBe('all');
+  copy.supportRoutes = [['first'], ['last']];
+  expect(impact()).toBeUndefined();
+  copy.supportRoutes = [['first', 'last'], ['first']];
+  expect(impact()?.reach).toBe('partial');
+  expect(supportedRoutes(copy, [impact()!])).toEqual([['first']]);
+  delete copy.supportRoutes;
+  last.report = 'r_bl_musayyab';
+  expect(impact()).toBeUndefined();
 });
 
 it('keeps a judgment on a quoted value split across adjacent spans without matching reordered or incomplete text', () => {
