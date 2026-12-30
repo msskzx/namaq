@@ -497,10 +497,10 @@ test.describe('a new user', () => {
 
     // Owner, 2026-12-16: cards whose only way on was «افتح» did nothing when tapped. A read-only card opens
     // what its «افتح» opens from anywhere on it, and «افتح» stays under it.
-    test('a tap on a «من أخرجه» card opens the hadith', async ({ page }) => {
+    test('a tap on a «تخريج الحديث» card opens the hadith', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const head = page.getByRole('heading', { name: 'من أخرجه', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'تخريج الحديث', exact: true }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 1500);
         await expect(head).toBeAttached({ timeout: 1000 });
@@ -523,7 +523,7 @@ test.describe('a new user', () => {
       await open(page, '/');
       await page.mouse.move(380, 500);
       const cards = [
-        ['من التفسير', 'التفسير كاملًا', 'التفسير'],
+        ['من تفسير السعدي', 'التفسير كاملًا', 'التفسير'],
         ['من البلاغة', 'البلاغة كاملة', 'البلاغة'],
         ['من الإعراب', 'إعراب الآية', 'الإعراب'],
         ['من القراءات', 'القراءات كاملة', 'القراءات'],
@@ -570,7 +570,7 @@ test.describe('a new user', () => {
         const { day, ayah } = dayWithTafsir(whole);
         await page.clock.setFixedTime(new Date(day * 86_400_000 + 12 * 3_600_000));
         await open(page, '/');
-        const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+        const head = page.getByRole('heading', { name: 'من تفسير السعدي', exact: true }).first();
         await expect(async () => {
           await page.mouse.move(380, 500);
           await page.mouse.wheel(0, 2000);
@@ -595,7 +595,7 @@ test.describe('a new user', () => {
     test('a card\'s buttons sit on the right, open first, the «⋯» of «ليس من اهتماماتي» alone on the left, and its source line opens a sheet', async ({ page }) => {
       // Owner, 2026-11-20 (sketch reference-place/every-card-2-dark.png): like an Instagram post.
       await open(page, '/');
-      const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'من تفسير السعدي', exact: true }).first();
       await expect(async () => {
         await page.mouse.move(380, 500);
         await page.mouse.wheel(0, 2000);

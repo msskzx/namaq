@@ -128,7 +128,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const sectionTabs = sections.length > 1 && <Tabs options={sections.map(at => ({ key: at, label: SECTION_NAMES[at] }))} value={showing}
     onChange={at => { setSection(at); restart(); }} label="أقسام الكلمة" palette={palette} />;
   const charted = showing === 'places' && counts.filter(Boolean).length > 1;
-  const strip = charted && <SurahStrip counts={counts} picked={surah} onPick={setSurah} onLift={pickSurah} onSliding={onSlide} names={surahNames} palette={palette} />;
+  const strip = charted && <SurahStrip word={name} counts={counts} picked={surah} onPick={setSurah} onLift={pickSurah} onSliding={onSlide} names={surahNames} palette={palette} />;
   return (
     <View style={{ flexShrink: 1, flexGrow: 1 }}>
       <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} style={{ flexShrink: 1 }}

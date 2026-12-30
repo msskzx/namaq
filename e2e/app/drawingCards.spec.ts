@@ -158,3 +158,22 @@ test.describe('a saved timeline pair after a role correction', () => {
     await expect(page.getByRole('link', { name: named('افتح ترجمة أنس بن مالك') })).toBeVisible();
   });
 });
+
+// Owner, 2026-12-30: a title that names the thing on the card opens that thing; one that starts with «من» opens its section.
+test.describe('a card\'s title', () => {
+  const saved = (id: string) => ({ bookmarks: [{ id, text: '', href: '', savedAt: Date.now() }] });
+  for (const [id, title, address] of [
+    ['event:badr', /^غزوة بدر/, /\/battle\?slug=badr/],
+    ['view:lives:abu-bakr-as-siddiq,umar-ibn-al-khattab', /^حياتهما، /, /\/life\?slugs=abu-bakr/],
+    ['person:umar-ibn-al-khattab#ties', /^صلاته، /, /\/ties\?slug=umar-ibn-al-khattab/],
+    ['surah:18#aim', /^مقصود السورة، /, /\/order\?juz=15/],
+    ['hadith:nawawi:15#recorded', /^تخريج الحديث، /, /\/hadith-forty\?n=15/],
+  ] as const) test.describe(id, () => {
+    test.use({ seed: saved(id) });
+    test('opens what it names', async ({ page }) => {
+      await open(page, '/library');
+      await page.getByRole('button', { name: title }).first().click();
+      await expect(page).toHaveURL(address);
+    });
+  });
+});

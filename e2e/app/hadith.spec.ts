@@ -330,7 +330,7 @@ for (const slug of ['islam-of-abu-dharr', 'islam-of-amr-ibn-absah', 'islam-of-am
   });
 }
 
-test.describe('the «من أخرجه» card', () => {
+test.describe('the «تخريج الحديث» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
 
   // Owner, 2026-12-06: the card shows the hadith as each collector wrote it, isnad included, and none of al-Nawawi's text;
