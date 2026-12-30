@@ -10,6 +10,7 @@ import { CopyWords } from '@/ui/copySlot';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
+import FadeCut from '@/ui/FadeCut';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import Button, { BUTTON_SIDE } from '@/ui/Button';
@@ -85,12 +86,15 @@ export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: 
   );
 }
 
+const LIST_LINES = 8;
+const LIST_LINE = 34;
+
 export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette }) {
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
     <ZoomOpen way={sahihWay(book, hadith.n)}>{open => <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityHint="يفتح الحديث" onPress={open}>
       <Text accessibilityLabel={`الحديث ${numbers}`} style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
-      <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
+      <FadeCut lines={LIST_LINES} lineHeight={LIST_LINE} palette={palette}><Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 19, lineHeight: LIST_LINE, textAlign: 'right' }} /></FadeCut>
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>}</ZoomOpen>
   );
