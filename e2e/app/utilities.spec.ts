@@ -56,11 +56,12 @@ test('a sideways swipe moves to the adhkar and its icon', async ({ page }) => {
 
 const onScreen = async (page: Page, found: Locator) => {
   const width = page.viewportSize()?.width ?? 0;
-  for (const one of await found.all()) {
-    const box = await one.boundingBox();
-    if (box && box.x >= 0 && box.x + box.width <= width) return one;
-  }
-  throw new Error(`nothing on screen matches ${found}`);
+  const at = async () => {
+    const boxes = await Promise.all((await found.all()).map(one => one.boundingBox()));
+    return boxes.findIndex(box => box && box.x >= 0 && box.x + box.width <= width);
+  };
+  await expect.poll(at, `${found} is on screen`).not.toBe(-1);
+  return found.nth(await at());
 };
 
 // Owner, 2026-12-29: leaving the adhkar and coming back starts at the list of times, not at the last one opened.
