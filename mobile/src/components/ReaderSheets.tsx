@@ -90,11 +90,11 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         {recite && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>اختر سورة أو جزءًا أو آية. تُخفى الآيات في مواضعها من الصفحة، وتُظهر كل لمسة الآية التالية.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو آية برقمها (٢:٢٥٥) أو بكلماتها" label="ابحث عن سورة أو آية" palette={palette}
+          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو ٢:٢٥٥، أو كلمات" label="ابحث عن سورة أو آية" palette={palette}
             onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
           {away && <IconButton name="فاصلتك" Icon={FasilaIcon} label={`عد إلى فاصلتك، ${ayahPlace(away.key)}`} tone="ink" onPress={() => go({ page: away.page, key: away.key, mark: false })}
             render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled />} />}
-          {!recite && memorize && <IconButton name="الحفظ" Icon={History} label={`تابع الحفظ، سورة ${surahName(Number(firstAyahOfPage(memorize.page).split(':')[0]))}، ص ${num(memorize.page)}`} tone="ink" onPress={() => { memorize.go(); onClose(); }} />}
+          {!recite && memorize && <IconButton name="تابع الحفظ" Icon={History} label={`تابع الحفظ، سورة ${surahName(Number(firstAyahOfPage(memorize.page).split(':')[0]))}، ص ${num(memorize.page)}`} tone="ink" onPress={() => { memorize.go(); onClose(); }} />}
         </View>
         {reference && (
           <Pressable style={[button, { alignSelf: 'flex-start' }]} accessibilityRole="button"
