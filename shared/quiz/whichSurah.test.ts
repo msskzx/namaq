@@ -9,6 +9,7 @@ const whole = { range: null, filters: {} };
 describe('which surah', () => {
   it('leaves out ayat too short or found word for word in another surah', () => {
     const keys = new Set(whichSurah.questions(whole, 'medium', seeded(1)).map(question => question.ayahKey));
+    expect(keys.has('1:1')).toBe(false);
     expect(keys.has('2:1')).toBe(false);
     expect(keys.has('20:1')).toBe(false);
     expect(keys.has('2:34')).toBe(true);
@@ -22,6 +23,18 @@ describe('which surah', () => {
       expect(new Set(question.choices.map(choice => choice.value)).size).toBe(4);
       expect(question.choices.map(choice => choice.value)).toContain(question.correctAnswer);
       expect(question.correctAnswer).toBe(question.ayahKey!.split(':')[0]);
+    }
+  });
+
+  it('never offers a surah that says the whole ayah too, inside a longer one (31:2 opens 10:1) or across two (11:39 in 39:39 and 40)', () => {
+    const heldIn: [string, number][] = [['31:2', 10], ['37:182', 6], ['3:2', 2], ['20:116', 2], ['7:78', 29], ['77:18', 37], ['11:39', 39]];
+    for (const [key, surah] of heldIn) {
+      const [own] = key.split(':');
+      for (const surahs of [`${own},${surah}`, `${own},${surah},50,51,52`]) {
+        const question = whichSurah.questions({ range: null, filters: { surahs } }, 'medium', seeded(6)).find(each => each.ayahKey === key)!;
+        expect(question.choices).toHaveLength(4);
+        expect(question.choices.map(choice => choice.value), key).not.toContain(String(surah));
+      }
     }
   });
 
