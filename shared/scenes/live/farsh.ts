@@ -4,7 +4,8 @@ import { stand } from './stand';
 
 const STAR: Rgb = [255, 244, 216];
 const MOON = { x: 190, y: 1050 };
-const PAIRED = 9;
+const PAIRED = [9, 8, 8];
+const EVENING = PAIRED.reduce((sum, length) => sum + length, 1);
 
 const HILLS = 1080;
 export function riverMiddle(u: number) {
@@ -56,7 +57,7 @@ const plain: Frame = (pen, { grown, clock, wind }) => {
 
 const pairs: Frame = (pen, { grown, clock }) => {
   'worklet';
-  const evening = ease(grown / (PAIRED + 1));
+  const evening = ease(grown / EVENING);
   pen.layer('sky');
   STARS.forEach(({ x, y, radius }, i) => pen.dot(x, y, radius, STAR, (0.3 + 0.6 * evening) * (0.7 + 0.3 * Math.sin(clock * 0.9 + i)) * (1 - x / 900)));
   pen.layer('halo', 0.5 + 0.5 * evening);
@@ -68,4 +69,4 @@ const pairs: Frame = (pen, { grown, clock }) => {
   pen.layer('lemons');
 };
 
-export const farshShots = [...overPages(0, sky, ['sky'], [6]), ...overPages(1, plain, ['plain'], [8]), ...overPages(2, pairs, ['pairs'], [PAIRED])];
+export const farshShots = [...overPages(0, sky, ['sky'], [6]), ...overPages(1, plain, ['plain'], [8]), ...overPages(2, pairs, ['pairs'], PAIRED)];
