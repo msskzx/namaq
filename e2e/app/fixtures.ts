@@ -186,7 +186,7 @@ export async function onScreen(page: Page, target: Locator): Promise<number[]> {
 
 /** From home, through the tools page. */
 export async function openTool(page: Page, name: 'مدونتي' | 'المكتبة' | 'الأذكار' | 'القبلة والصلاة') {
-  await page.getByRole('button', { name: 'الأدوات', exact: true }).filter({ visible: true }).click();
+  await page.getByRole('link', { name: 'الأدوات', exact: true }).filter({ visible: true }).click();
   await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
 }
 

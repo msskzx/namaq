@@ -17,6 +17,7 @@ flowchart RL
 - [الرئيسية](home.md)
 - [المكتبة](books.md)
 - [مدونتي](library.md)
+- [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
 - [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)

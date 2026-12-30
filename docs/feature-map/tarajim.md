@@ -25,6 +25,7 @@ flowchart RL
 - [الترجمة](person.md)
 - [آيات في الشخص](person-ayat.md)
 - [خريطة أماكنه](person-map.md)
+- [قسم من الترجمة](person-part.md)
 - [شبكة الصلات](between.md)
 - [الصلات](ties.md)
 - [المناقب](virtues.md)

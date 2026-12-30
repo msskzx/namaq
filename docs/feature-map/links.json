@@ -27,10 +27,10 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 111,
+  "line": 122,
   "owner": "DhikrRow",
   "key": "onPress",
-  "label": "‹›‹›",
+  "label": "‹›‹›‹›",
   "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 259,
+  "line": 282,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -61,7 +61,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 291,
+  "line": 314,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
@@ -82,7 +82,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 336,
+  "line": 359,
   "owner": "DhikrCard",
   "key": "onPress",
   "label": "افتح تفاصيل الذكر",
@@ -2769,6 +2769,7 @@
    "الرئيسية",
    "مدونتي",
    "حياتهم معًا",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -2791,6 +2792,7 @@
    "الرئيسية",
    "مدونتي",
    "حياتهم معًا",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -2813,6 +2815,7 @@
    "الرئيسية",
    "مدونتي",
    "حياتهم معًا",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -2835,6 +2838,7 @@
    "الرئيسية",
    "مدونتي",
    "حياتهم معًا",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -3091,6 +3095,7 @@
   "opens": "مادة المعجم",
   "on": [
    "الرئيسية",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -3123,7 +3128,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 333,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3133,6 +3138,7 @@
   "on": [
    "الرئيسية",
    "حياتهم معًا",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -3145,9 +3151,247 @@
  {
   "file": "mobile/src/components/PersonView.tsx",
   "line": 372,
-  "owner": "PersonPage",
+  "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
+  "how": "goTo",
+  "route": "/person-map",
+  "opens": "خريطة أماكنه",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 374,
+  "owner": "usePersonParts",
+  "key": "openTarjama",
+  "label": "افتح ترجمته",
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 375,
+  "owner": "usePersonParts",
+  "key": "openVirtues",
+  "label": "افتح مناقبه",
+  "how": "goTo",
+  "route": "/virtues",
+  "opens": "المناقب",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 376,
+  "owner": "usePersonParts",
+  "key": "openAyat",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-ayat",
+  "opens": "آيات في الشخص",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 380,
+  "owner": "usePersonParts",
+  "key": "openPart",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-part",
+  "opens": "قسم من الترجمة",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 396,
+  "owner": "usePersonParts",
+  "key": "onPress",
+  "label": "افتح حياته",
+  "how": "goTo",
+  "route": "/life",
+  "opens": "حياتهم معًا",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 410,
+  "owner": "usePersonParts",
+  "key": "onPress",
+  "label": "افتح صلاته",
+  "how": "goTo",
+  "route": "/ties",
+  "opens": "الصلات",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-map",
+  "opens": "خريطة أماكنه",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/virtues",
+  "opens": "المناقب",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-ayat",
+  "opens": "آيات في الشخص",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-part",
+  "opens": "قسم من الترجمة",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/life",
+  "opens": "حياتهم معًا",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 449,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/ties",
+  "opens": "الصلات",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 456,
+  "owner": "PersonPage",
+  "key": "{ parts, sheet }",
+  "label": null,
   "how": "goTo",
   "route": "/person-map",
   "opens": "خريطة أماكنه",
@@ -3164,10 +3408,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 374,
+  "line": 456,
   "owner": "PersonPage",
-  "key": "openTarjama",
-  "label": "افتح ترجمته",
+  "key": "{ parts, sheet }",
+  "label": null,
   "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
@@ -3184,10 +3428,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 456,
   "owner": "PersonPage",
-  "key": "openVirtues",
-  "label": "افتح مناقبه",
+  "key": "{ parts, sheet }",
+  "label": null,
   "how": "goTo",
   "route": "/virtues",
   "opens": "المناقب",
@@ -3204,9 +3448,9 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 456,
   "owner": "PersonPage",
-  "key": "openAyat",
+  "key": "{ parts, sheet }",
   "label": null,
   "how": "goTo",
   "route": "/person-ayat",
@@ -3224,10 +3468,30 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 415,
+  "line": 456,
   "owner": "PersonPage",
-  "key": "onPress",
-  "label": "افتح حياته",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-part",
+  "opens": "قسم من الترجمة",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 456,
+  "owner": "PersonPage",
+  "key": "{ parts, sheet }",
+  "label": null,
   "how": "goTo",
   "route": "/life",
   "opens": "حياتهم معًا",
@@ -3244,10 +3508,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 431,
+  "line": 456,
   "owner": "PersonPage",
-  "key": "onPress",
-  "label": "افتح صلاته",
+  "key": "{ parts, sheet }",
+  "label": null,
   "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
@@ -3400,6 +3664,7 @@
    "الرئيسية",
    "مدونتي",
    "آيات في الشخص",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -4594,6 +4859,7 @@
    "حديث الصحيح",
    "حياتهم معًا",
    "آيات في الشخص",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -4689,6 +4955,7 @@
   "on": [
    "الرئيسية",
    "خريطة أماكنه",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -4710,6 +4977,7 @@
   "on": [
    "الرئيسية",
    "خريطة أماكنه",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -4730,6 +4998,7 @@
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -4750,6 +5019,7 @@
   "opens": "صفحة الموضع",
   "on": [
    "الرئيسية",
+   "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
@@ -5962,7 +6232,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 28,
+  "line": 22,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -5975,7 +6245,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 33,
+  "line": 27,
   "owner": "PersonScreen",
   "key": "onPress",
   "label": null,
@@ -5988,7 +6258,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 41,
+  "line": 34,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -6049,6 +6319,32 @@
   "opens": "التراجم",
   "on": [
    "خريطة أماكنه"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/personPart.tsx",
+  "line": 17,
+  "owner": "PersonPartScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/personPart.tsx",
+  "line": 23,
+  "owner": "PersonPartScreen",
+  "key": "onPerson",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "قسم من الترجمة"
   ]
  },
  {
@@ -6787,6 +7083,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "خريطة أماكنه",
+   "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
@@ -6868,6 +7165,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "خريطة أماكنه",
+   "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
@@ -6949,6 +7247,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "خريطة أماكنه",
+   "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",

@@ -30,7 +30,7 @@ import { backToVisit, continueAfter, freshPicks, growPicks, partsInTurn, type Se
 import { allVirtues, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
 import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan';
 import { dhikrFits, occasionToSay } from '@shared/adhkarTime';
-import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
+import { isCounted, saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import type { DrawingOrText } from '@shared/drawingText';
@@ -376,10 +376,10 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
-  const title = fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة';
+  const title = fasila || page > 1 ? 'تابع القراءة في المصحف' : 'ابدأ القراءة في المصحف';
   const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join('، '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" wide title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
       under={cells}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])}، ص ${num(page)}`} palette={palette} />,
@@ -1655,7 +1655,7 @@ function DhikrPost({ id, palette: base }: { id: string; palette: Palette }) {
   const head = <PostHead Icon={FEATURE_ICON.adhkar} art="adhkar" title="من الأذكار" sub={`${adhkarTimes(item)}${often}`} open={{ onPress: () => openUtility('adhkar'), label: 'افتح الأذكار' }} palette={palette} />;
   return (
     <Post palette={palette} head={head} picture={{ head, body: <View style={DHIKR_PAD}><DhikrBody item={item} palette={palette} /></View> }}
-      foot={<DhikrCounterRow item={item} occasion={occasion} count={count} onTap={() => tap(occasion, item)} palette={palette} />}
+      foot={isCounted(occasion) && <DhikrCounterRow item={item} occasion={occasion} count={count} onTap={() => tap(occasion, item)} palette={palette} />}
       last={count > 0 && <Action Icon={RotateCcw} name="من جديد" label="من جديد" onPress={() => reset(occasion, item)} palette={palette} />}
       open={<OpenButton label="افتح الذكر في الأذكار" onPress={open} palette={palette} />}
       source={[adhkarSource(item)]}>

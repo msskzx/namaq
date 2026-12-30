@@ -135,7 +135,7 @@ describe('the al-Adhkar selection', () => {
   });
 
   it('has only attributed sahih/hasan judgments, quoted within their source context', () => {
-    const words = { 'in-sahih': /^(صحيح (البخاري|مسلم)|الصحيحين|أخرجه البخاري .*)$/, 'sahih': /صحيح/, 'hasan': /حسن/, 'hasan-sahih': /حسن صحيح/, 'isnad-sahih': /بإسناد صحيح|صحيح الإ.?سناد/ };
+    const words = { 'in-sahih': /^(صحيح (البخاري|مسلم|البخاري ومسلم)|صحيحي البخاري ومسلم|الصحيحين|صحيحيهما|رواه (البخاري|مسلم)|ثابت في الصحيح|أخرجه البخاري .*|جميع ما ذكره من ثلاثة أحاديث أخرجها مسلم)$/, 'sahih': /صحيح/, 'hasan': /حسن/, 'hasan-sahih': /حسن صحيح/, 'isnad-sahih': /بإسناد صحيح|صحيح الإ.?سناد/ };
     const pages = new Map(Object.entries(witness.gradingPages));
     for (const item of ADHKAR) {
       for (const grade of item.grades.filter(grade => grade.rank === 'in-sahih')) {
@@ -193,8 +193,10 @@ describe('the al-Adhkar selection', () => {
     expect(stepped.length).toBeGreaterThan(0);
     for (const item of stepped) {
       expect(item.repeat, item.id).toBeUndefined();
-      expect(item.content.kind === 'text' && item.content.text.split(/[،.] /)).toEqual(item.steps!.map(step => step.quote));
-      for (const step of item.steps!) expect(plain(step.quote), `${item.id}: ${step.quote}`).toMatch(said[step.count]);
+      const words = item.content.kind === 'text' ? item.content.text : '';
+      const places = item.steps!.map(step => words.indexOf(step.quote));
+      expect(places, `${item.id}: every step in the words, in their order`).toEqual([...new Set(places)].filter(at => at >= 0).sort((a, b) => a - b));
+      for (const step of item.steps!.filter(each => each.count > 1)) expect(plain(step.quote), `${item.id}: ${step.quote}`).toMatch(said[step.count]);
     }
     const item = stepped[0];
     const [first, second] = item.steps!;
@@ -202,6 +204,13 @@ describe('the al-Adhkar selection', () => {
     expect(stepAt(item, first.count)).toMatchObject({ index: 1, said: 0 });
     expect(stepAt(item, first.count + second.count)?.index).toBe(2);
     expect(stepAt(item, dhikrTarget(item))).toMatchObject({ index: item.steps!.length - 1, said: item.steps!.at(-1)!.count });
+  });
+
+  it('counts the hundred after a prayer to its closing words, beside the form of thirty-four takbirs', () => {
+    const [hundred, muaqqibat] = ['prayer-hundred', 'prayer-after-prayers'].map(id => dhikrById(id)!);
+    expect([hundred, muaqqibat].map(dhikrTarget)).toEqual([100, 100]);
+    expect(hundred.steps!.map(step => step.count)).toEqual([33, 33, 33, 1]);
+    expect(muaqqibat.steps!.map(step => step.count)).toEqual([33, 33, 34]);
   });
 
   it('preserves both printed variants without manufacturing an evening substitution', () => {

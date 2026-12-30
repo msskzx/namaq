@@ -110,9 +110,9 @@ flowchart TB
   s26 -- "المشاهد في صحيح مسلم" --> s29
   s25 -- "شاهد" --> s30
   s29 -- "شاهد" --> s30
-  s48(["القصة"])
-  class s48 elsewhere
-  s48 -- "شاهد" --> s30
+  s49(["القصة"])
+  class s49 elsewhere
+  s49 -- "شاهد" --> s30
   s31 -- "شاهد على الشاشة كاملة" --> s30
   classDef elsewhere stroke-dasharray: 4 3
 ```
@@ -130,11 +130,11 @@ flowchart TB
   s37["مدونتي"]
   s38["المكتبة"]
   s39["الكتاب"]
-  s68["الإعدادات"]
-  s69["عن نمق"]
-  s70["سياسة الخصوصية"]
-  s71["المصادر والتراخيص"]
-  s72["زمن الفتح"]
+  s69["الإعدادات"]
+  s70["عن نمق"]
+  s71["سياسة الخصوصية"]
+  s72["المصادر والتراخيص"]
+  s73["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "الأدوات" --> s33
@@ -150,11 +150,11 @@ flowchart TB
   s33 -- "المكتبة" --> s38
   s38 -- "‹اسم الكتاب›" --> s39
   s31 -- "افتح تفسير السعدي" --> s39
-  s31 -- "الإعدادات" --> s68
-  s68 -- "عن نمق" --> s69
-  s68 -- "سياسة الخصوصية" --> s70
-  s68 -- "المصادر والتراخيص" --> s71
-  s68 -- "زمن الفتح" --> s72
+  s31 -- "الإعدادات" --> s69
+  s69 -- "عن نمق" --> s70
+  s69 -- "سياسة الخصوصية" --> s71
+  s69 -- "المصادر والتراخيص" --> s72
+  s69 -- "زمن الفتح" --> s73
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -165,19 +165,20 @@ flowchart TB
   s40["التراجم"]
   s41["كل التراجم"]
   s42["الترجمة"]
-  s43["آيات في الشخص"]
-  s44["المناقب"]
-  s45["الصلات"]
-  s46["قصص السيرة"]
-  s47["باب من قصص السيرة"]
-  s48["القصة"]
-  s49["الغزوة"]
-  s50["صفحة الموضع"]
-  s51["الغزوات والمعارك"]
-  s52["النسب"]
-  s53["شبكة الصلات"]
-  s54["خريطة أماكنه"]
-  s55["حياتهم معًا"]
+  s43["قسم من الترجمة"]
+  s44["آيات في الشخص"]
+  s45["المناقب"]
+  s46["الصلات"]
+  s47["قصص السيرة"]
+  s48["باب من قصص السيرة"]
+  s49["القصة"]
+  s50["الغزوة"]
+  s51["صفحة الموضع"]
+  s52["الغزوات والمعارك"]
+  s53["النسب"]
+  s54["شبكة الصلات"]
+  s55["خريطة أماكنه"]
+  s56["حياتهم معًا"]
   bars40{{"شريط التبويب: التراجم"}} --> s40
   s40 -- "كل التراجم" --> s41
   s40 -- "‹اسم المجموعة›" --> s41
@@ -189,22 +190,23 @@ flowchart TB
   s14(["مادة المعجم"])
   class s14 elsewhere
   s14 -- "‹اسم الشخص›" --> s42
-  s42 -- "‹افتح آيات فيه، أو آية منها›" --> s43
-  s42 -- "افتح مناقبه" --> s44
-  s42 -- "افتح صلاته" --> s45
-  s40 -- "قصص السيرة" --> s46
-  s46 -- "‹اسم الباب›" --> s47
-  s47 -- "‹اسم القصة›" --> s48
-  s51 -- "‹اسم الغزوة›" --> s49
-  s49 -- "صفحة الموضع" --> s50
-  s40 -- "الغزوات والمعارك" --> s51
-  s49 -- "‹خريطة سنة الغزوة›" --> s51
-  s50 -- "‹الخريطة أعلى الصفحة›" --> s51
-  s40 -- "النسب" --> s52
-  s40 -- "شبكة الصلات" --> s53
-  s42 -- "افتح خريطة أماكنه" --> s54
-  s40 -- "حياتهم معًا" --> s55
-  s42 -- "افتح حياته" --> s55
+  s42 -- "‹باب القسم، مثل حياته أو أماكنه›" --> s43
+  s42 -- "آيات فيه" --> s44
+  s42 -- "مناقبه" --> s45
+  s42 -- "صلاته ← افتح صلاته" --> s46
+  s40 -- "قصص السيرة" --> s47
+  s47 -- "‹اسم الباب›" --> s48
+  s48 -- "‹اسم القصة›" --> s49
+  s52 -- "‹اسم الغزوة›" --> s50
+  s50 -- "صفحة الموضع" --> s51
+  s40 -- "الغزوات والمعارك" --> s52
+  s50 -- "‹خريطة سنة الغزوة›" --> s52
+  s51 -- "‹الخريطة أعلى الصفحة›" --> s52
+  s40 -- "النسب" --> s53
+  s40 -- "شبكة الصلات" --> s54
+  s42 -- "أماكنه ← افتح خريطة أماكنه" --> s55
+  s40 -- "حياتهم معًا" --> s56
+  s42 -- "حياته ← افتح حياته" --> s56
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -212,22 +214,22 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s56["المشاهد"]
-  s57["المشهد"]
-  s58["لعبة الأطفال"]
-  bars56{{"شريط التبويب: المشاهد"}} --> s56
-  s56 -- "‹غلاف المشهد›" --> s57
+  s57["المشاهد"]
+  s58["المشهد"]
+  s59["لعبة الأطفال"]
+  bars57{{"شريط التبويب: المشاهد"}} --> s57
+  s57 -- "‹غلاف المشهد›" --> s58
   s5(["صفحة الآية"])
   class s5 elsewhere
-  s5 -- "‹غلاف المشهد›" --> s57
+  s5 -- "‹غلاف المشهد›" --> s58
   s25(["حديث الصحيح"])
   class s25 elsewhere
-  s25 -- "‹غلاف المشهد›" --> s57
+  s25 -- "‹غلاف المشهد›" --> s58
   s9(["قصة النبي"])
   class s9 elsewhere
-  s9 -- "شاهد القصة" --> s57
-  s9 -- "‹مشهد من القصة›" --> s57
-  s56 -- "‹غلاف اللعبة›" --> s58
+  s9 -- "شاهد القصة" --> s58
+  s9 -- "‹مشهد من القصة›" --> s58
+  s57 -- "‹غلاف اللعبة›" --> s59
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -235,27 +237,27 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s59["الاختبارات"]
-  s60["العلم"]
-  s61["عادت إليك"]
-  s62["سؤال من البحث"]
-  s63["جواب السؤال"]
-  s64["اختبار فردي"]
-  s65["الاختبار"]
-  s66["اختبار جماعي"]
-  s67["غرفة الاختبار الجماعي"]
+  s60["الاختبارات"]
+  s61["العلم"]
+  s62["عادت إليك"]
+  s63["سؤال من البحث"]
+  s64["جواب السؤال"]
+  s65["اختبار فردي"]
+  s66["الاختبار"]
+  s67["اختبار جماعي"]
+  s68["غرفة الاختبار الجماعي"]
   s31(["الرئيسية"])
   class s31 elsewhere
-  s31 -- "الاختبارات" --> s59
-  s59 -- "‹اسم العلم›" --> s60
-  s59 -- "عادت إليك" --> s61
-  s59 -- "ابحث في الاختبارات ← ‹سؤال›" --> s62
-  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s63
-  s59 -- "اختبار فردي" --> s64
-  s64 -- "ابدأ الاختبار" --> s65
-  s59 -- "اختبار جماعي" --> s66
-  s66 -- "ابدأ" --> s67
-  s66 -- "انضم" --> s67
+  s31 -- "الاختبارات" --> s60
+  s60 -- "‹اسم العلم›" --> s61
+  s60 -- "عادت إليك" --> s62
+  s60 -- "ابحث في الاختبارات ← ‹سؤال›" --> s63
+  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s64
+  s60 -- "اختبار فردي" --> s65
+  s65 -- "ابدأ الاختبار" --> s66
+  s60 -- "اختبار جماعي" --> s67
+  s67 -- "ابدأ" --> s68
+  s67 -- "انضم" --> s68
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -263,8 +265,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s73["صفحة غير موجودة"]
-  s74["مقاسات الأشجار"]
+  s74["صفحة غير موجودة"]
+  s75["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -315,9 +317,10 @@ flowchart TB
 | [التراجم](feature-map/tarajim.md) | `/tarajim` | shown | شريط التبويب: التراجم | `mobile/src/app/(tabs)/(tarajim)/tarajim.tsx` |
 | [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم<br>التراجم ← ‹اسم المجموعة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/people.tsx` |
 | [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص›<br>حديث الصحيح ← ‹اسم الشخص›<br>مادة المعجم ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person.tsx` |
-| [آيات في الشخص](feature-map/person-ayat.md) | `/person-ayat?slug=abu-bakr-as-siddiq` | shown | الترجمة ← ‹افتح آيات فيه، أو آية منها› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-ayat.tsx` |
-| [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/virtues.tsx` |
-| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ties.tsx` |
+| [قسم من الترجمة](feature-map/person-part.md) | `/person-part?slug=abu-bakr-as-siddiq&part=life` | shown | الترجمة ← ‹باب القسم، مثل حياته أو أماكنه› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-part.tsx` |
+| [آيات في الشخص](feature-map/person-ayat.md) | `/person-ayat?slug=abu-bakr-as-siddiq` | shown | الترجمة ← آيات فيه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-ayat.tsx` |
+| [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/virtues.tsx` |
+| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← صلاته ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/stories.tsx` |
 | [باب من قصص السيرة](feature-map/story-chapter.md) | `/story-chapter?name=%D8%BA%D8%B2%D9%88%D8%A9%20%D8%A8%D8%AF%D8%B1` | shown | قصص السيرة ← ‹اسم الباب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story-chapter.tsx` |
 | [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | باب من قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story.tsx` |
@@ -326,8 +329,8 @@ flowchart TB
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
-| [خريطة أماكنه](feature-map/person-map.md) | `/person-map?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-map.tsx` |
-| [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
+| [خريطة أماكنه](feature-map/person-map.md) | `/person-map?slug=abu-bakr-as-siddiq` | shown | الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-map.tsx` |
+| [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← حياته ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
 | [لعبة الأطفال](feature-map/play.md) | `/play?game=hear` | covered: a child plays it on the whole screen | المشاهد ← ‹غلاف اللعبة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/play.tsx` |
