@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { graphGlossary } from '../../../shared/graphGlossary';
 import type { Entity, Relation } from '../../../src/lib/knowledge/types';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
@@ -7,7 +8,31 @@ import { corpus } from '../assembly/corpus';
 import { ordered } from '../assembly/records';
 import { roundTrip } from '../writers/roundTrip';
 import { projectGraph } from '../assembly/projection';
-import { glossarySnapshot } from './glossarySnapshot';
+import { expectedFacts, expectedKinds, glossarySnapshot } from './glossarySnapshot';
+
+it('checks source mappings even when the phone selection has no instance of a fact or kind', () => {
+  expect(graphGlossary.source).toEqual(expectedFacts);
+  expect(graphGlossary.kindSources).toEqual(expectedKinds);
+});
+
+it('detects a production mapping that turns age at death into age at conversion', () => {
+  const person: Entity = { id: 'p', kind: 'PERSON', attestations: ['a'], facts: [
+    { id: 'age', predicate: 'died.age', value: 70, evidence: ['a'] },
+  ] };
+  const original = { schema: 1 as const, projection: 'integrated', target: 'research' as const,
+    entities: [person], relations: [], evidence: [] };
+  const witnesses = [{ id: 'a', hash: 'first' }];
+  const { source } = graphGlossary;
+  const deathAge = source['died.age'];
+  try {
+    Object.assign(source, { 'died.age': source['islam.age'] });
+    const converted = projectGraph(original);
+    expect(glossarySnapshot({ ...converted, witnesses }, true).digest)
+      .not.toBe(glossarySnapshot({ ...original, witnesses }, false).digest);
+  } finally {
+    Object.assign(source, { 'died.age': deathAge });
+  }
+});
 
 it('detects changed evidence, order and side even when every count stays the same', () => {
   const witnesses = [{ id: 'a', hash: 'first' }, { id: 'b', hash: 'second' }];

@@ -2,7 +2,7 @@ import type { AppCite } from './battles/battle';
 
 export type PersonAt = 'ORIGIN' | 'LIVED_AT' | 'WENT_TO' | 'GOVERNED' | 'BORN_AT' | 'DIED_AT' | 'BURIED_AT';
 
-export type AyahTie = { ayah: string; place?: string; event?: { slug: string; name: string; kind: 'battle' | 'story' | 'event' }; refs: AppCite[] };
+export type AyahTie = { ayah: string; disputed?: boolean; place?: string; event?: { slug: string; name: string; kind: 'battle' | 'story' | 'event' }; refs: AppCite[] };
 export type PersonTie = { person: string; place: string; kind: PersonAt; disputed: boolean; refs: AppCite[] };
 export type PlaceTies = { ayat: AyahTie[]; people: PersonTie[]; within: { place: string; outer: string }[] };
 
@@ -20,8 +20,16 @@ export const uniqueCitations = (refs: AppCite[]) => [...new Map(refs.map(ref => 
 export const tiesOfAyah = ({ ayat }: PlaceTies, key: string) => ayat.filter(tie => tie.ayah === key);
 
 export function contested(ties: AyahTie[]): boolean {
-  const targets = [...Map.groupBy(ties, tie => tie.place ?? tie.event?.slug).values()].map(told => told.flatMap(tie => tie.refs.filter(ref => !ref.judgment).map(citationKey)));
-  return targets.length > 1 && !targets[0].some(ref => targets.every(refs => refs.includes(ref)));
+  if (ties.some(tie => tie.disputed)) return true;
+  const groups = Map.groupBy(ties, tie => tie.place ? 'place' : 'event');
+  for (const group of groups.values()) {
+    const targets = Map.groupBy(group, tie => tie.place ?? tie.event?.slug);
+    if (targets.size < 2) continue;
+    const supports = [...targets.values()].map(rows =>
+      new Set(rows.flatMap(row => row.refs.filter(ref => !ref.judgment).map(citationKey))));
+    if (![...supports[0]].some(key => supports.every(refs => refs.has(key)))) return true;
+  }
+  return false;
 }
 
 function isWithin(within: PlaceTies['within'], place: string, outer: string): boolean {

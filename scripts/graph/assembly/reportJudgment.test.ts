@@ -83,6 +83,22 @@ it('retains disputed attribution and its judge while publishing only independent
   expect(() => validateJudgments(source)).toThrow(/exactly/);
 });
 
+it.each([false, true])('requires each independent account to name both parties even without a challenge (affirmed: %s)', affirmed => {
+  const source = structuredClone(file);
+  const claim = source.assertions.find(a => a.id === 'a_bl_mother2')!;
+  source.assertions = [claim];
+  if (affirmed) source.reportJudgments = [{ ...scope, report: 'r_bl_saad', effect: 'AFFIRM' }];
+  const [first] = claim.restsOn;
+  const readWith = (second: string) => {
+    claim.restsOn = [first, second];
+    claim.supportRoutes = claim.restsOn.map(id => [id]);
+    return publication(source);
+  };
+  expect(readWith('st_bl_musayyab').excluded.map(e => e.reason)).toEqual(['challenged support']);
+  expect(readWith('st_bl_mother').selected.map(s => s.evidence.statements.map(t => t.statement.id)))
+    .toEqual([[first, 'st_bl_mother']]);
+});
+
 it('accepts independent mentions of the same place only with unambiguous support', () => {
   const source = structuredClone(file);
   const claim = source.assertions.find(a => a.id === 'a_bl_di_sham')!;

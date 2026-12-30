@@ -119,12 +119,13 @@ function tiesOf(edges: GraphEvent['links'], events: Map<string, GraphEvent>, sou
   for (const { kind, source, target, evidence } of edges) {
     const refs = sources.refs(evidence);
     if (!refs.length) throw Error('Missing place tie source ' + source + ' ' + target);
-    if (kind === 'REVEALED_AT') ayat.push({ ayah: slug(source), place: slug(target), refs });
+    const disputed = evidence.some(sources.disputed);
+    if (kind === 'REVEALED_AT') ayat.push({ ayah: slug(source), place: slug(target), refs, ...(disputed && { disputed }) });
     else if (kind === 'REVEALED_DURING') {
       const { label, category } = events.get(target)!;
-      ayat.push({ ayah: slug(source), event: { slug: slug(target), name: label, kind: category }, refs });
+      ayat.push({ ayah: slug(source), event: { slug: slug(target), name: label, kind: category }, refs, ...(disputed && { disputed }) });
     }
-    else people.push({ person: slug(source), place: slug(target), kind: kind as PersonAt, disputed: evidence.some(sources.disputed), refs });
+    else people.push({ person: slug(source), place: slug(target), kind: kind as PersonAt, disputed, refs });
   }
   return { ayat, people };
 }

@@ -123,3 +123,43 @@ it('reads year ten directly from the printed heading and rejects an earlier chap
     expect(() => sourcedReadings(input)).toThrow(/chapter/);
   }
 });
+
+it('does not attribute an expedition to an unrelated report in the same year', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => 'heading' in r);
+  if (!row || !('heading' in row)) throw Error('Missing year reading');
+  const other = eventPassages(['2/5']).paragraphs.find(p => p.anchor === '2/5-p3')!;
+  input.siyar.pins[other.anchor] = other.hash;
+  row.holder = 'ابن إسحاق';
+  row.context = [other.anchor];
+  row.attribution = 'قال البكائي، عن ابن إسحاق';
+  expect(() => sourcedReadings(input)).toThrow(/date context/);
+});
+
+it('ends a list attribution when the narrative resumes even within the same year', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => 'heading' in r);
+  if (!row || !('heading' in row)) throw Error('Missing year reading');
+  const later = eventPassages(['2/59']).paragraphs.find(p => p.anchor === '2/59-p7')!;
+  input.siyar.pins[later.anchor] = later.hash;
+  row.event = 'local-hisham-death';
+  row.name = 'قتل هشام بن صبابة';
+  input.siyar.eventNames[row.event] = [row.name];
+  row.anchor = later.anchor;
+  row.basis = later.text;
+  expect(() => sourcedReadings(input)).toThrow(/date context/);
+});
+
+it('keeps an expedition distinct from actors named in adjacent entries under the same heading', () => {
+  const input = structuredClone(readings);
+  const row = input.siyar.readings.find(r => 'heading' in r);
+  if (!row || !('heading' in row)) throw Error('Missing year reading');
+  const previous = eventPassages(['2/20']).paragraphs.find(p => p.anchor === '2/20-p4')!;
+  input.siyar.pins[previous.anchor] = previous.hash;
+  const original = structuredClone(row);
+  Object.assign(row, { context: [previous.anchor], attribution: 'سرية أبي عبيدة', holder: 'أبي عبيدة' });
+  expect(() => sourcedReadings(input)).toThrow(/date context/);
+  Object.assign(row, original, { name: 'عُكاشة بن محصن', event: 'local-other' });
+  input.siyar.eventNames[row.event] = [row.name];
+  expect(() => sourcedReadings(input)).toThrow(/date context/);
+});

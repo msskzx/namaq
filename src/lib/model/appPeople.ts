@@ -186,12 +186,24 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
     const file = units.get(unitId)!;
     const refsOf = (entry: ProfileEntry): PageRef[] => {
       const from = units.get(entry.unit)!;
-      const ids = entry.spanIds.length ? entry.spanIds : from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => s.spans);
+      const statements = from.statements.filter(s => entry.statementIds.includes(s.id));
+      const ids = entry.spanIds.length ? entry.spanIds : statements.flatMap(s => s.spans);
       // A page of another book than the Siyar names its book (Zad al-Ma'ad 1/101), so the label does not read it as the Sira.
       const work = folderOf.get(entry.unit)!.work.slug;
       const named = work in OTHER_WORKS ? { work } : {};
-      const pages = ids.map((id) => spans.get(`${id}@${entry.unit}`)).filter((span) => span !== undefined).map((span) => ({ volume: span.volume, page: span.page, ...named }));
+      const pagesOfSpans = (keys: string[]) => keys.flatMap(id => {
+        const span = spans.get(`${id}@${entry.unit}`);
+        return span ? [{ volume: span.volume, page: span.page, ...named }] : [];
+      });
+      const pages = pagesOfSpans(ids);
       const refs = mergeRefs([], pages);
+      if (entry.spanIds.length && statements.length > 1 && entry.predicate.startsWith('died.')) {
+        for (const statement of statements) {
+          const support = pagesOfSpans(statement.spans);
+          if (support.some(page => pages.some(value => sameRef(value, page)))) continue;
+          for (const page of support) if (!refs.some(ref => sameRef(ref, page))) refs.push(page);
+        }
+      }
       if (entry.judgments && refs.length) refs[0] = { ...refs[0], judgments: entry.judgments };
       return refs;
     };

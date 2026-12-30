@@ -135,3 +135,26 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
     ]);
   }
 });
+
+it('includes each supporting page once and omits a withheld account from a death date',async()=>{
+  const unit='siyar-v4-76-bilal';
+  const lookup=unitLookup(loadModel('.'));
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
+  const death=resolveEvidence({unit,assertion:'a_bl_d20',predicate:'died.year'},lookup);
+  const id=name.subject.key;
+  const selection={history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}} as Parameters<typeof presentBiographies>[1];
+  async function pages(){
+    const [person]=await presentBiographies({
+      schema:1,projection:'people',target:'preview',relations:[],
+      evidence:[name,death].map(evidence=>({evidence,hash:'test'})),
+      entities:[{id,kind:'PERSON',attestations:[name.id],facts:[
+        {id:'name',predicate:'NAME',role:'full',value:name.statements[0].quotes[0].raw,evidence:[name.id]},
+        {id:'death',predicate:'DEATH_DATE',role:'year',value:20,evidence:[death.id]},
+      ]}],
+    },selection);
+    return person.died.year[0].refs.map(ref=>ref.page);
+  }
+  expect(await pages()).toEqual(['359','347']);
+  death.withheldStatements=death.statements.splice(0,1);
+  expect(await pages()).toEqual(['359']);
+});

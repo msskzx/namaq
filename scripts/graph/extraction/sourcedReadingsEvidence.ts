@@ -115,13 +115,22 @@ function isYearHeading(text: string) {
   return /^\[?(?:ثم دخلت )?(?:السنة|سنة) [^\n]+:\]?$/.test(text) && readYearHeading(text) !== undefined;
 }
 
-function inYearChapter(heading: Span, anchors: string[]) {
+function inYearChapter(heading: Span, reading: Extract<SiyarReading, { heading: string }>) {
+  const { anchor, context = [], attribution, holder } = reading;
+  const anchors = [anchor, ...context];
   if (!isYearHeading(heading.passage)) return false;
+  const speaker = /^(?:على ما )?(?:زعم|قاله?|ذكره?|روى) ([\p{L} ]+)$/u.exec(letters(attribution))?.[1];
+  if (!speaker || (holder && speaker !== letters(holder)) ||
+      !/^وفيها(?:[ :،]|$)/u.test(reading.basis) || !letters(reading.basis).includes(letters(reading.name))) {
+    throw Error('Missing date context');
+  }
   const [volume, first] = heading.anchor.split(/\/|-p/);
   if (anchors.some(anchor => !anchor.startsWith(volume + '/'))) return false;
   const pending = new Set(anchors);
   const last = Math.max(...anchors.map(anchor => Number(anchor.split(/\/|-p/)[1])));
   let started = false;
+  let attributed = false;
+  let dateContext = false;
   for (let page = Number(first); page <= last; page++) {
     for (const paragraph of eventPassages([volume + '/' + page]).paragraphs) {
       if (!started) {
@@ -129,8 +138,15 @@ function inYearChapter(heading: Span, anchors: string[]) {
         continue;
       }
       if (isYearHeading(paragraph.text)) return false;
+      if (!/^(?:و?قال: )?وفيها(?:[ :،]|$)/u.test(paragraph.text)) attributed = false;
+      const cites = context.includes(paragraph.anchor) && paragraph.text.includes(attribution);
+      if (paragraph.anchor === anchor) dateContext = attributed || cites;
+      if (cites && paragraph.text.includes(attribution + ':')) attributed = true;
       pending.delete(paragraph.anchor);
-      if (!pending.size) return true;
+      if (!pending.size) {
+        if (!dateContext) throw Error('Missing date context');
+        return true;
+      }
     }
   }
   return false;
@@ -152,9 +168,7 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
     for (const anchor of reading.context ?? []) span(anchor);
     if ('heading' in reading) {
       span(reading.heading);
-      if (!inYearChapter(spans.at(-1)!, [reading.anchor, ...reading.context ?? []])) throw Error('Wrong year chapter');
-      if (!reading.basis.startsWith('وفيها') ||
-          !reading.context?.some(a => byAnchor.get(a)?.includes(reading.attribution))) throw Error('Missing date context');
+      if (!inYearChapter(spans.at(-1)!, reading)) throw Error('Wrong year chapter');
     }
     if ('from' in reading) {
       for (const [key, phrase, anchor = reading.anchor] of [reading.from, reading.to]) {

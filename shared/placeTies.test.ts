@@ -33,6 +33,15 @@ describe('ayatAt', () => {
 });
 
 describe('contested', () => {
+  it('distinguishes complementary place and time reports from explicit disagreement', () => {
+    const event = { slug: 'banu-al-mustaliq', name: 'غزوة بني المصطلق', kind: 'battle' as const };
+    const place = { ayah: '5:6', place: 'al-bayda', refs: [ref('نزلت بالبيداء')] };
+    const during = { ayah: '5:6', event, refs: [ref('في غزوة بني المصطلق')] };
+    expect(contested([place, during])).toBe(false);
+    expect(contested([{ ...place, disputed: true }, during])).toBe(true);
+    expect(contested([place, during, { ...during, event: { ...event, slug: 'other' }, refs: [ref('رواية أخرى')] }])).toBe(true);
+  });
+
   it('is an ayah whose places come from different words, not one told with its place and its event', () => {
     const both = ref('نزلت يوم الفتح في جوف الكعبة');
     expect(contested(tiesOfAyah(ties, '2:196'))).toBe(true);

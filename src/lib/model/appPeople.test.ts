@@ -12,6 +12,12 @@ import { bareName } from '@shared/tarajimLine';
 const withoutEndings = (text: string) => text.replace(/[\u064B-\u0650\u0652]+(?=\u0651?(?: |$))|(?<=\u0651)[\u064B-\u0650](?= |$)/gu, '');
 
 describe('the phone app people', () => {
+  it('keeps a precise value page when one statement spans an appearance and a death age', () => {
+    const saad = allPeople().find(p => p.entry.unit === 'siyar-v4-56-saad-ibn-muadh')!;
+    expect(saad.appearance.find(f => f.id?.endsWith('#a_sm_look_wq'))?.refs.map(r => r.page)).toEqual(['289']);
+    expect(saad.died.age.find(f => f.id?.endsWith('#a_sm_age37'))?.refs.map(r => r.page)).toEqual(['290']);
+  });
+
   it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
     const people = allPeople();
     const suhayl = people.find((person) => person.slug === 'suhail-ibn-amr')!;

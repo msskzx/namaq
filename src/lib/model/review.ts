@@ -118,7 +118,7 @@ export function closureOf(
     spans(inference.premises.map((p) => ('span' in p ? p.span : undefined)));
     if (inference.value.kind === 'TURN_SPEAKER') mentions([inference.value.speaker]);
   }
-  if (judgments.some(j => j.effect !== 'AFFIRM')) {
+  if (assertion.supportRoutes || judgments.some(j => j.effect !== 'AFFIRM')) {
     const cited = new Set(statements.filter(s => assertion.restsOn.includes(s.id)).flatMap(s => s.spans));
     if (folder) {
       const parents = new Set(file.mentions.map(m => m.parent));

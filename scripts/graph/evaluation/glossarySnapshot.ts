@@ -1,29 +1,58 @@
 import { ok, strictEqual } from 'node:assert';
 import { createHash } from 'node:crypto';
-import { graphGlossary } from '../../../shared/graphGlossary';
 import type { Entity, Fact, Relation } from '../../../src/lib/knowledge/types';
 import { canonical, type Graph } from '../assembly/records';
 
-const components = new Map(Object.entries({
-  BIRTH_DATE: 'born', DEATH_DATE: 'died', EVENT_DATE: 'event',
-  COUNT: 'event.force', KILLED_COUNT: 'event.killed', CAPTURED_COUNT: 'event.captives',
-  NAME: 'name',
-}));
+export const expectedFacts = {
+  'name.kunya': { predicate: 'KUNYA' },
+  'name.laqab': { predicate: 'LAQAB' },
+  title: { predicate: 'LAQAB' },
+  'name.full': { predicate: 'NAME', role: 'full' },
+  'name.variant': { predicate: 'NAME', role: 'variant' },
+  'born.year': { predicate: 'BIRTH_DATE', role: 'year' },
+  'born.month': { predicate: 'BIRTH_DATE', role: 'month' },
+  'born.day': { predicate: 'BIRTH_DATE', role: 'day' },
+  'died.year': { predicate: 'DEATH_DATE', role: 'year' },
+  'died.month': { predicate: 'DEATH_DATE', role: 'month' },
+  'died.day': { predicate: 'DEATH_DATE', role: 'day' },
+  'died.age': { predicate: 'DEATH_AGE' },
+  'died.place': { predicate: 'DEATH_PLACE_WORDING' },
+  'islam.age': { predicate: 'ISLAM_AGE' },
+  appearance: { predicate: 'APPEARANCE' },
+  sex: { predicate: 'SEX' },
+  virtue: { predicate: 'VIRTUE' },
+  office: { predicate: 'OFFICE' },
+  latitude: { predicate: 'LATITUDE' },
+  longitude: { predicate: 'LONGITUDE' },
+  'location.description': { predicate: 'LOCATION_DESCRIPTION' },
+  'location.precision': { predicate: 'LOCATION_PRECISION' },
+  'place.type': { predicate: 'TYPE', role: 'place' },
+  'event.kind': { predicate: 'TYPE', role: 'expedition' },
+  'event.type': { predicate: 'TYPE', role: 'action' },
+  'event.year': { predicate: 'EVENT_DATE', role: 'year' },
+  'event.month': { predicate: 'EVENT_DATE', role: 'month' },
+  'event.day': { predicate: 'EVENT_DATE', role: 'day' },
+  'event.force.muslims': { predicate: 'COUNT', role: 'muslims' },
+  'event.force.others': { predicate: 'COUNT', role: 'others' },
+  'event.killed.muslims': { predicate: 'KILLED_COUNT', role: 'muslims' },
+  'event.killed.others': { predicate: 'KILLED_COUNT', role: 'others' },
+  'event.captives.others': { predicate: 'CAPTURED_COUNT', role: 'others' },
+  TYPE: { predicate: 'TYPE' },
+} as const;
+
+export const expectedKinds = {
+  HADITH: 'REPORT', COMMENTARY: 'REPORT', UTTERANCE: 'REPORT', BATTLE: 'EVENT', TRIBE: 'GROUP',
+} as const;
 
 function originalFact(fact: Fact): Fact {
-  const { source } = graphGlossary;
-  ok(Object.hasOwn(source, fact.predicate), 'Unknown original predicate ' + fact.predicate);
-  const shape = source[fact.predicate as keyof typeof source];
-  const prefix = components.get(shape.predicate);
-  if (prefix) strictEqual(prefix + '.' + ('role' in shape && shape.role), fact.predicate);
-  return { ...fact, ...shape };
+  ok(Object.hasOwn(expectedFacts, fact.predicate), 'Unknown original predicate ' + fact.predicate);
+  return { ...fact, ...expectedFacts[fact.predicate as keyof typeof expectedFacts] };
 }
 
 function originalEntity(entity: Entity): Entity {
-  const { kindSources } = graphGlossary;
   const facts = entity.facts.map(originalFact);
-  if (!Object.hasOwn(kindSources, entity.kind)) return { ...entity, facts };
-  const kind = kindSources[entity.kind as keyof typeof kindSources];
+  if (!Object.hasOwn(expectedKinds, entity.kind)) return { ...entity, facts };
+  const kind = expectedKinds[entity.kind as keyof typeof expectedKinds];
   facts.push({ id: JSON.stringify(['fact', entity.id, 'TYPE', entity.kind]),
     predicate: 'TYPE', role: 'format', value: entity.kind, evidence: entity.attestations });
   return { ...entity, kind, facts };

@@ -1,3 +1,5 @@
+import { saysExpedition } from '../../../src/lib/model/eventKind';
+import { eventPassages } from './entry';
 import { expect,it } from 'vitest';
 import readings from '../../../data/graph/readings/siyar-events.json';
 import { classifications,vocabulary } from './vocabulary';
@@ -40,4 +42,13 @@ it('requires the selected passages to say the expedition label',()=>{
   const row=readings.find(r=>r.slug==='ghazwah-al-abwa')!;
   const graph=eventLayer([{...row,expedition:'SARIYYAH'}]);
   expect(()=>classifications(graph,vocabulary(),[])).toThrow(/سرية/);
+});
+
+it('recognizes attached conjunctions on expedition labels without matching longer words', () => {
+  const { paragraphs } = eventPassages(['1/383', '1/467']);
+  const passage = (anchor: string) => paragraphs.find(p => p.anchor === anchor)!.text;
+  expect(saysExpedition(passage('1/383-p6'), 'سرية')).toBe(true);
+  expect(saysExpedition(passage('1/467-p2'), 'غزوة')).toBe(true);
+  expect(saysExpedition('فالسَّرِيَّة', 'سرية')).toBe(true);
+  expect(saysExpedition('والأسرية ومسرية وسريته', 'سرية')).toBe(false);
 });

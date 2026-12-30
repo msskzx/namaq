@@ -45,11 +45,11 @@ export function selectRevisions<T>(records: T[], input: Policy, describe:(record
 export function evidenceHold(evidence: Evidence) {
   const { assertion, reportJudgments, withheldStatements } = evidence;
   if (assertion.verification === 'AS_PRINTED') return 'as printed';
-  if (!reportJudgments) return;
-  const routes = supportedRoutes(assertion, reportJudgments);
+  if (!assertion.supportRoutes && !reportJudgments) return;
+  const routes = supportedRoutes(assertion, reportJudgments ?? []);
   if (!routes.length) return 'challenged support';
-  if (!withheldStatements) return;
-  if (assertion.verification !== 'CHECKED') return 'challenged support';
+  if (!assertion.supportRoutes) return;
+  if (withheldStatements && assertion.verification !== 'CHECKED') return 'challenged support';
   const { value } = assertion;
   const spans = 'spans' in value ? [...value.spans] : [];
   if ('parsed' in value && value.yearFrom) spans.push(value.yearFrom);
