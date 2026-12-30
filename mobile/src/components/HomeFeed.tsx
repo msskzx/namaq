@@ -612,7 +612,7 @@ function OpeningPost({ seed, palette: base }: { seed: number; palette: Palette }
 }
 
 function TarajimPost({ id, palette: base }: { id: string; palette: Palette }) {
-  const palette = usePictured(base, 'person');
+  const palette = usePictured(base, 'people');
   const pick = virtueOf(id);
   if (!pick) return null;
   return (
@@ -1786,7 +1786,7 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
 }
 
 function SavedPersonPost({ slug, save, palette: base }: { slug: string; save: React.ReactNode; palette: Palette }) {
-  const palette = usePictured(base, 'person');
+  const palette = usePictured(base, 'people');
   const person = findPerson(slug);
   if (!person) return null;
   return (
