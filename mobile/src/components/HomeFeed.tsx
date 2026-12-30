@@ -616,7 +616,7 @@ function TarajimPost({ id, palette: base }: { id: string; palette: Palette }) {
   const pick = virtueOf(id);
   if (!pick) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="person" title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="people" title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(pick.person)}`, way: personWay(pick.person.slug) }}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       {openIt => <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />}
@@ -1790,7 +1790,7 @@ function SavedPersonPost({ slug, save, palette: base }: { slug: string; save: Re
   const person = findPerson(slug);
   if (!person) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="person" title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="people" title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(person)}`, way: personWay(slug) }} actions={save}>
       {openIt => <PersonHero person={person} palette={palette} onOpen={openIt} headed />}
     </Post>
