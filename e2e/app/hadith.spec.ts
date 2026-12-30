@@ -408,9 +408,9 @@ test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page',
 });
 
 // Owner, 2026-12-26: «افتح» under al-Bukhari's words stood there with nothing hidden, and a press only made it go. Vowel marks
-// had counted as length; now it follows what is really cut.
-test('«افتح» under the bab\'s words shows only when some are hidden, and shows them all', async ({ page }) => {
-  const whole = page.getByRole('button', { name: 'ترجمة البخاري للباب كاملة' });
+// had counted as length; now it follows what is really cut. Owner, 2026-12-30: a tap opens and closes them, so no «افتح».
+test('the bab\'s words open and close with a tap when some are hidden', async ({ page }) => {
+  const whole = page.getByRole('button', { name: 'ترجمة البخاري للباب، افتحها كاملة' });
   const hadith = (n: number) => page.getByText(`الحديث ${num(n)}`, { exact: true });
   await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
   await expect(hadith(5994)).toBeVisible();
@@ -422,4 +422,6 @@ test('«افتح» under the bab\'s words shows only when some are hidden, and s
   await whole.click();
   await expect(whole).toHaveCount(0);
   await expect.poll(top).toBeGreaterThan(cut + 100);
+  await page.getByRole('button', { name: 'ترجمة البخاري للباب، اطوِها' }).click();
+  await expect(whole).toBeVisible();
 });
