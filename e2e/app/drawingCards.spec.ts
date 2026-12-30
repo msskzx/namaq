@@ -158,3 +158,38 @@ test.describe('a saved timeline pair after a role correction', () => {
     await expect(page.getByRole('link', { name: named('افتح ترجمة أنس بن مالك') })).toBeVisible();
   });
 });
+
+// Owner, 2026-12-30: a title that names the thing on the card opens that thing; one that starts with «من» opens its section.
+test.describe('a card\'s title', () => {
+  const saved = (id: string) => ({ bookmarks: [{ id, text: '', href: '', savedAt: Date.now() }] });
+  for (const [id, title, address] of [
+    ['event:badr', /^غزوة بدر/, /\/battle\?slug=badr/],
+    ['view:lives:abu-bakr-as-siddiq,umar-ibn-al-khattab', /^حياتهما، /, /\/life\?slugs=abu-bakr/],
+    ['surah:18#aim', /^مقصود السورة، /, /\/order\?juz=15/],
+    ['hadith:nawawi:15#recorded', /^تخريج الحديث، /, /\/hadith-forty\?n=15/],
+  ] as const) test.describe(id, () => {
+    test.use({ seed: saved(id) });
+    test('opens what it names', async ({ page }) => {
+      await open(page, '/library');
+      await page.getByRole('button', { name: title }).first().click();
+      await expect(page).toHaveURL(address);
+    });
+  });
+});
+
+test.describe("the name under a card's title", () => {
+  for (const [kind, item, title, name, address] of [
+    ['group', 'story:those-who-answered-after-uhud', 'صلة بينهم', /استجابوا/, /\/story\?slug=those-who-answered-after-uhud/],
+    ['ties', 'umar-ibn-al-khattab', 'صلاته', loose(/^عمر/), /\/person\?slug=umar-ibn-al-khattab/],
+  ] as const) test.describe(kind, () => {
+    test.use({ seed: saved(kind, item) });
+    test('opens its own page, and the title opens the drawing', async ({ page }) => {
+      await open(page, '/library');
+      await page.getByRole('button', { name }).first().click();
+      await expect(page).toHaveURL(address);
+      await page.goBack();
+      await page.getByRole('button', { name: title, exact: true }).click();
+      await expect(page).toHaveURL(/\/(between|ties)\?/);
+    });
+  });
+});
