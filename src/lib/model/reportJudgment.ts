@@ -13,7 +13,25 @@ type Judgment = {
 
 type Support = ReadonlyMap<string, readonly (readonly string[])[]>;
 
-type PassageKey = (id: string) => string;
+type Passage = string | { key: string; start: number; end: number };
+type PassageKey = (id: string) => Passage;
+
+function covers(cited: Passage[], part: Passage) {
+  if (typeof part === 'string') return cited.includes(part);
+  const spans = cited.filter(span => typeof span !== 'string').sort((a, b) => a.start - b.start);
+  let cursor = part.start;
+  for (const span of spans) {
+    if (span.key !== part.key || span.start > cursor) continue;
+    cursor = Math.max(cursor, span.end);
+    if (cursor >= part.end) return true;
+  }
+  return false;
+}
+
+function samePassage(a: Passage, b: Passage) {
+  if (typeof a === 'string' || typeof b === 'string') return a === b;
+  return a.key === b.key && a.start === b.start && a.end === b.end;
+}
 
 function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey: PassageKey) {
   const sameEnd = (x: string, y: string) => x === y || endpointMentions(file, x, 'identity').some(m => m.id === y);
@@ -23,7 +41,7 @@ function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey:
   if ('object' in x || 'object' in y) {
     if (!('object' in x && 'object' in y)) return false;
     if (x.with !== y.with && (!x.with || !y.with || !sameEnd(x.with, y.with))) return false;
-    if (x.said !== y.said && (!x.said || !y.said || passageKey(x.said) !== passageKey(y.said))) return false;
+    if (x.said !== y.said && (!x.said || !y.said || !samePassage(passageKey(x.said), passageKey(y.said)))) return false;
     const direct = sameEnd(a.subject, b.subject) && sameEnd(x.object, y.object);
     const reverse = ['MARRIED', 'SIBLING_OF', 'PATERNAL_COUSIN', 'NEAR'].includes(a.predicate) &&
       sameEnd(a.subject, y.object) && sameEnd(x.object, b.subject);
@@ -36,7 +54,7 @@ function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey:
   if (!sameEnd(a.subject, b.subject)) return false;
   if ('parsed' in x || 'parsed' in y) return 'parsed' in x && 'parsed' in y && x.parsed === y.parsed;
   if ('classified' in x || 'classified' in y) return 'classified' in x && 'classified' in y && x.classified === y.classified;
-  return x.spans.length === y.spans.length && x.spans.every((span, i) => passageKey(span) === passageKey(y.spans[i]));
+  return x.spans.length === y.spans.length && x.spans.every((span, i) => samePassage(passageKey(span), passageKey(y.spans[i])));
 }
 
 function authorJudgment(file: UnitFile, judgment: string) {
@@ -80,8 +98,9 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
       if (covered.has(id)) return true;
       const source = sources.get(id);
       if (!passages.length || source?.report !== report || id === judgment) return false;
-      const cited = new Set(source.spans.map(passageKey));
-      return passages.some(({ claims, parts }) => parts.length && parts.every(key => cited.has(key)) &&
+      const cited = source.spans.map(passageKey);
+      return passages.some(({ claims, parts }) => parts.length &&
+        parts.every(part => covers(cited, part)) &&
         (!claims.length || claims.some(row => sameProposition(file, assertion, row, passageKey))));
     });
     if (!matched.length) return [];

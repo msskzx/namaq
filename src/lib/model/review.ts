@@ -80,8 +80,11 @@ export function closureOf(
   const judgments = judgmentsFor(file, assertion, id => {
     const span = file.spans.find(s => s.id === id);
     if (!span || !folder) return id;
-    const { key, start, end } = locateSpanRecord(folder, span, root);
-    return JSON.stringify([key, start, end]);
+    const { key, start, end, body } = locateSpanRecord(folder, span, root);
+    const length = (text: string) => text.replace(/[\s\p{P}]/gu, '').length;
+    const offset = length(body.slice(0, start));
+    const size = length(body.slice(start, end));
+    return size ? { key, start: offset, end: offset + size } : id;
   });
   const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
     assertion.counterEvidence?.includes(s.id) || judgments.some(j => j.judgment === s.id));
