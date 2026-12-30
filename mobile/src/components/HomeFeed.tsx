@@ -127,7 +127,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -1527,18 +1527,18 @@ function MomentPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'battles');
   const item = moments().find(each => momentId(each) === id);
   if (!item) return null;
-  const { battle, moment } = item;
+  const { battle, moment, n } = item;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} art="battles" title={`من ${battle.name}`} open={{ onPress: () => openBattle(battle.slug), label: `افتح ${battle.name}` }} palette={palette} />}
-      opens={{ label: `افتح ${battle.name}`, way: battleWay(battle.slug), first: () => continueAfter('moment', id) }}
+      opens={{ label: 'افتح الرواية', way: battleReportWay(battle.slug, n), first: () => continueAfter('moment', id) }}
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
       {openIt => <>
-        <OpenPart onPress={openIt} hint={`يفتح ${battle.name}`}>
+        <OpenPart onPress={openIt} hint="يفتح الرواية">
           <FactCells palette={palette} top={false}
             cells={[...yearCell(battle.year ? [`${num(battle.year.value)} للهجرة`] : []), ...placeCell(battleOf(battle.slug)?.place?.name)]} />
         </OpenPart>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-          <OpenPart onPress={openIt} hint={`يفتح ${battle.name}`} style={{ gap: 12 }}><MomentWords moment={moment} palette={palette} people={false} selectable={false} /></OpenPart>
+          <OpenPart onPress={openIt} hint="يفتح الرواية" style={{ gap: 12 }}><MomentWords moment={moment} palette={palette} people={false} selectable={false} /></OpenPart>
           {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
         </View>
       </>}

@@ -5,7 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams, usePreventZoomTransitionDismissal } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, yearBox, type AtlasStop } from '@shared/battles/atlas';
 import { battleKind, kindBesideName, yearTitle } from '@shared/battles/timeline';
-import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
+import { searchBattles, type AppBattle } from '@shared/battles/battle';
 import { centreView, homeView, worldOf, zoomApart, type LonLat } from '@shared/battles/map';
 import { LANDS } from '@shared/battles/lands';
 import { lastYear } from '@shared/battles/states';
@@ -116,7 +116,6 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
-        {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
       </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
@@ -139,7 +138,6 @@ function BattleCard({ battle, height, least, peeks, dated, onTall, palette }: { 
             </View>
             {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
             {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
-            {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
           </TapRow>
           <ArmyNumbers battle={battle} palette={palette} />
         </CutWindow>

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "925c8128c58fa0702725b6ad7de11b55e0ea79ba17b803c9681ca1ee443d97e4",
+    "dependenciesHash": "7e53d89afeb93c1713dad69c86b3749351332cf479262dfbd3f6f57ff06fd5da",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -115,7 +115,7 @@
         "metadata": "f9d42a021d61d8fd1de18c4065a4a7549b5c6a3779ad7ccc65b5172641d46019",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "b080dad3c6d74261fdeed938b8ace745dde792eb9dccd2e8ead8ecd9b7f9b90b",
-        "quiz_pool": "b625ed59ee927addb7855691d6746180b416c9508fb8ede7f13d860bfdda6551",
+        "quiz_pool": "a87d6431f12e4077d4f6f3046a15e5e9148ab3d56c9960df67e3b3c148ca9e34",
         "quran_item": "5a116e502d3d22d8651b873fa704b2c55a4e0cc708f7df5f518d3d9b6a98b5b9",
         "rajab_chapter": "4c9c1295699e2ac23e42ba389200bd1ad226593d90d4599ff2d40848dc12ebd8",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",

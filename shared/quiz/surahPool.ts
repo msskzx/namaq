@@ -4,6 +4,7 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import {wordShare} from './difficulty';
 import type {TreeGroup} from '../quran/phraseTrees';
 const MIN_WORDS = 3;
+const BASMALA = '1:1';
 const names=SURAH_NAMES;
 const surahOf = (key:string)=>Number(key.split(':')[0]);
 export type Alike = { key: string; share: number };
@@ -34,7 +35,7 @@ export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
       add(keys[j], keys[i], share);
     }
   }
-  const asked = all.filter(ayah => answerable(ayah) && !namesItsSurah(ayah));
+  const asked = all.filter(ayah => ayah.key !== BASMALA && answerable(ayah) && !namesItsSurah(ayah));
   return {
     asked: asked.map(ayah => ayah.key),
     held: heldElsewhere(asked, all),
@@ -43,18 +44,24 @@ export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
 }
 
 function heldElsewhere(asked: BranchAyah[], all: BranchAyah[]): Record<string, number[]> {
-  const words = new Map(all.map(ayah => [ayah.key, ayah.words.map(normalizeWord)]));
-  const opening = (from: string[], at: number) => from.slice(at, at + MIN_WORDS).join(' ');
-  const places = new Map<string, { key: string; at: number }[]>();
-  for (const [key, own] of words) for (let at = 0; at + MIN_WORDS <= own.length; at++) {
-    const run = opening(own, at);
-    places.set(run, [...places.get(run) ?? [], { key, at }]);
+  const surahs = new Map<number, string[]>();
+  for (const ayah of all) {
+    const said = surahs.get(surahOf(ayah.key)) ?? [];
+    said.push(...ayah.words.map(normalizeWord));
+    surahs.set(surahOf(ayah.key), said);
   }
-  return Object.fromEntries(asked.flatMap(({ key }) => {
-    const own = words.get(key)!;
-    const surahs = places.get(opening(own, 0))!.filter(place => surahOf(place.key) !== surahOf(key)
-      && own.every((word, i) => words.get(place.key)![place.at + i] === word)).map(place => surahOf(place.key));
-    return surahs.length ? [[key, [...new Set(surahs)]]] : [];
+  const opening = (from: string[], at: number) => from.slice(at, at + MIN_WORDS).join(' ');
+  const places = new Map<string, { surah: number; at: number }[]>();
+  for (const [surah, said] of surahs) for (let at = 0; at + MIN_WORDS <= said.length; at++) {
+    const run = opening(said, at);
+    if (!places.has(run)) places.set(run, []);
+    places.get(run)!.push({ surah, at });
+  }
+  return Object.fromEntries(asked.flatMap(({ key, words }) => {
+    const own = words.map(normalizeWord);
+    const held = (places.get(opening(own, 0)) ?? []).filter(({ surah, at }) => surah !== surahOf(key)
+      && own.every((word, i) => surahs.get(surah)![at + i] === word)).map(({ surah }) => surah);
+    return held.length ? [[key, [...new Set(held)]]] : [];
   }));
 }
 
