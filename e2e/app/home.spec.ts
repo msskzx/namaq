@@ -719,7 +719,7 @@ test.describe('a new user', () => {
       const card = heading.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
       const rows = card.getByLabel(/^[٠-٩]+، /).and(page.locator(':not([aria-hidden="true"] *)'));
       await rows.first().scrollIntoViewIfNeeded();
-      const names = async () => Promise.all((await rows.all()).map(async row => (await row.getAttribute('aria-label'))!.split('، ')[1]));
+      const names = () => rows.evaluateAll(all => all.map(row => ({ y: row.getBoundingClientRect().y, name: row.getAttribute('aria-label')!.split('، ')[1] })).sort((a, b) => a.y - b.y).map(row => row.name));
       const before = await names();
       const box = (await rows.first().boundingBox())!;
       const touch = await page.context().newCDPSession(page);
@@ -733,7 +733,8 @@ test.describe('a new user', () => {
       await touch.detach();
       await page.waitForTimeout(500);
       expect(await names()).toEqual(before);
-      await drag(page, rows.nth(0), await middle(rows.last()));
+      const named = (name: string) => rows.and(page.locator(`[aria-label$="، ${name}"]`));
+      await drag(page, named(before[0]), await middle(named(before.at(-1)!)));
       await expect.poll(names).not.toEqual(before);
       expect((await names()).at(-1)).toBe(before[0]);
     });

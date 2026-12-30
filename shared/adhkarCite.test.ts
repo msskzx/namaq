@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from './adhkar';
-import { adhkarCite, adhkarSource } from './adhkarCite';
+import { adhkarCite, adhkarSource, sahihCite } from './adhkarCite';
 
 describe('a dhikr\'s source: books on the line, grades in the sheet', () => {
   it('names only whole books on the line, so it can end with «وغيرها» rather than cut a name', () => {
-    for (const item of ADHKAR) expect(adhkarSource(item).fit).toEqual([adhkarCite(item.citation), ...item.collections]);
+    for (const item of ADHKAR) expect(adhkarSource(item).fit).toEqual(item.sahih ? [item.sahih, ...item.sahih.also].map(sahihCite) : [adhkarCite(item.citation), ...item.collections]);
   });
 
   it('gives every grade in the sheet with the scholar who made it', () => {

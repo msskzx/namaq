@@ -1,4 +1,4 @@
-import { citedWords, dhikrGradeWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from './adhkar';
+import { citedWords, dhikrGradeWords, sahihWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr, type SahihCitation } from './adhkar';
 import type { Passage } from './bookText';
 import { num } from './quran/arabicNumber';
 import { sourceById } from './sources';
@@ -14,9 +14,33 @@ export const adhkarCite = (citation: AdhkarCitation) =>
 
 export const ADHKAR_TITLES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'ما بعد الصلاة', clothing: 'اللباس', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
 
-export const adhkarTitle = (item: Dhikr) => `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`;
+export const SAHIH = { bukhari: sourceById('sahih-bukhari')!, muslim: sourceById('sahih-muslim')! };
+export const sahihCite = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => `${SAHIH[book].title.ar} ${num(n)}`;
+export const sahihUrl = ({ book, shamela }: SahihCitation) => `${SAHIH[book].link.url}/${shamela}`;
+const recorded = (item: Dhikr): readonly SahihCitation[] => (item.sahih ? [item.sahih, ...item.sahih.also] : []);
+
+const citedBooks = (item: Dhikr) => (item.sahih ? recorded(item).map(sahihCite) : [adhkarCite(item.citation), ...item.collections]);
+
+export const adhkarTitle = (item: Dhikr) => (item.sahih ? citedBooks(item).join(' · ') : `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`);
+
+const gradeQuotes = (item: Dhikr) => item.grades.map(grade => ({
+  text: grade.quote,
+  words: dhikrGradeWords(grade),
+  cite: `${grade.scholar}${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`,
+  url: grade.citation.url,
+}));
+
+function sahihQuotes(item: Dhikr, sahih: NonNullable<Dhikr['sahih']>) {
+  const { scholar, quote, about, citation } = sahih.judgment;
+  return [
+    { text: item.occasionQuote, words: sahihWords(sahih, item.occasionQuote), cite: sahihCite(sahih), url: sahihUrl(sahih) },
+    { text: quote, words: citedWords(citation, quote), cite: `${scholar} في ${about}، ${adhkarCite(citation)}`, url: citation.url },
+    ...gradeQuotes(item),
+  ];
+}
 
 export function adhkarQuotes(item: Dhikr): { text: string; words: Passage; cite: string; url: string }[] {
+  if (item.sahih) return sahihQuotes(item, item.sahih);
   const at = { cite: adhkarCite(item.citation), url: item.citation.url };
   const own = (text: string) => ({ text, words: citedWords(item.citation, text), ...at });
   return [
@@ -30,23 +54,22 @@ export function adhkarQuotes(item: Dhikr): { text: string; words: Passage; cite:
       cite: `${copy} «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
       url: fix.citation.url,
     })),
-    ...item.grades.map(grade => ({
-      text: grade.quote,
-      words: dhikrGradeWords(grade),
-      cite: `${grade.scholar}${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`,
-      url: grade.citation.url,
-    })),
+    ...gradeQuotes(item),
   ];
 }
 
 export const ADHKAR_NAMES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', sleep: 'النوم', waking: 'الاستيقاظ', 'after-prayer': 'الصلاة', clothing: 'اللباس', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
 
 export function adhkarSource(item: Dhikr): SourceEntry {
-  const books = [...new Set([item.citation.source, ...item.grades.map(grade => grade.citation.source)])];
+  const books = [...new Set([...(item.sahih ? [] : [item.citation.source]), ...item.grades.map(grade => grade.citation.source)])];
   return {
-    line: adhkarTitle(item), fit: [adhkarCite(item.citation), ...item.collections], quotes: adhkarQuotes(item),
+    line: adhkarTitle(item), fit: citedBooks(item), quotes: adhkarQuotes(item),
+    ...(item.sahih && { links: item.sahih.also.map(place => ({ label: sahihCite(place), url: sahihUrl(place) })) }),
     places: item.grades.map(grade => `${grade.quote.startsWith('قال ') ? '' : `${grade.scholar}: `}«${grade.quote}»${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`),
-    editions: books.flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
+    editions: [
+      ...[...new Set(recorded(item).map(place => place.book))].map(book => `${SAHIH[book].title.ar}: ${SAHIH[book].edition}`),
+      ...books.flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
+    ],
   };
 }
 
@@ -59,3 +82,10 @@ export function adhkarReportSource(item: Dhikr): SourceEntry {
     editions: edition ? [`${BOOK[item.citation.source]}: ${edition}`] : [],
   };
 }
+
+export const sahihReportSource = (place: SahihCitation): SourceEntry => ({
+  line: sahihCite(place),
+  quotes: [],
+  links: [{ label: sahihCite(place), url: sahihUrl(place) }],
+  editions: [`${SAHIH[place.book].title.ar}: ${SAHIH[place.book].edition}`],
+});

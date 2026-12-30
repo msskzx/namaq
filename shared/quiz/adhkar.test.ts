@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from '../adhkar';
+import { SAHIH, sahihUrl } from '../adhkarCite';
 import { askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
@@ -8,7 +9,7 @@ const bare = plainText;
 const questions = completeDhikrQuestions(seededRandom(7));
 
 describe('«أكمل الذكر»', () => {
-  it('asks the words al-Nawawi prints: the shown start and the right ending make the whole dhikr', () => {
+  it('asks the words its book prints: the shown start and the right ending make the whole dhikr', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;
       expect(item.content.kind).toBe('text');
@@ -42,10 +43,11 @@ describe('«أكمل الذكر»', () => {
     }
   });
 
-  it('cites al-Adhkar at the asked dhikr and the scholar who grades it', () => {
+  it('cites the book the asked dhikr is read from and the scholar who grades it', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;
-      expect(question.sources.some(source => source.url === item.citation.url && source.book === 'الأذكار')).toBe(true);
+      const from = item.sahih ? { book: SAHIH[item.sahih.book].title.ar, url: sahihUrl(item.sahih) } : { book: 'الأذكار', url: item.citation.url };
+      expect(question.sources.some(source => source.url === from.url && source.book === from.book)).toBe(true);
       for (const grade of item.grades) expect(question.sources.some(source => source.quote === grade.quote && source.by === grade.scholar)).toBe(true);
     }
   });
