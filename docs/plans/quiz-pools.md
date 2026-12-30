@@ -16,7 +16,8 @@ only the questions it draws.
 
 `shared/quiz/firstQuestion.test.ts` loads fresh modules for each kind in
 `CHOICE_KINDS`, wraps the items of the large sources in counting proxies and
-asks the kind for one question twice (two seeds). It counts the loading of
+asks the kind for one question, then for its `count()`, twice (two seeds).
+It counts the loading of
 the kinds' modules the same way, so a scan moved to a module's top level fails
 too. It fails a kind that touches 90% or more of a source of 500 items or
 more:
@@ -42,6 +43,13 @@ LEXICON_ROOT, TARAJIM_NASAB_FILL, TARAJIM_VIRTUE). Their scans now run at build 
 
 The second seed catches a scan that only some draws reach; most scans are
 cached after the first call.
+
+`count()` came in on 2026-12-30. The quiz setup page calls it to say how many
+questions are available. The guard had not run it, so `LEXICON_ROOT` still
+scanned all 6,236 ayat there, with 51,727 database reads. In the browser each
+read takes a 1 MB buffer, and the page failed. `rootPool()` in
+[lexiconRootPool.ts](../../shared/quiz/lexiconRootPool.ts) now finds its places
+at build time.
 
 ## Not caught
 
