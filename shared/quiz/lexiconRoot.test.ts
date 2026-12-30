@@ -4,7 +4,8 @@ import { lemmasAtMushafWord } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeading, LETTER_GAP } from '../lexicon/mukhtar';
 import { rootLetters } from '../quran/normalize';
 import { spelledIn } from './lexiconScan';
-import { lexiconRootQuiz, lexiconWordForms } from './lexiconRoot';
+import { lexiconRootQuiz } from './lexiconRoot';
+import { lexiconWordForms } from './lexiconRootPool';
 
 
 const words = wordData();

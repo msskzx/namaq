@@ -1,12 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { History } from '../../shared/history';
 import { graphForty } from '../../mobile/src/lib/graph/hadithSelections';
+import { graphMukhtar } from '../../mobile/src/lib/graph/dictionaries';
 import { quranStudyReader } from '../../mobile/src/lib/graph/quranStudy';
 import { readDirectory } from '../../mobile/src/lib/graph/people';
 import { nodeGraphDb } from '../graph/nodeGraphDb';
 import { kunyaFacts, laqabFacts } from '../../shared/tarajimNames';
 import { peoplePairs, tiesFor } from '../../shared/peoplePairs';
 import { buildFeedLists } from '../../shared/buildFeedLists';
+import { fold, headingOf } from '../../shared/lexicon/entry';
+import { rootPool } from '../../shared/quiz/lexiconRootPool';
 import type { PhonePools } from '../../shared/quiz/poolData';
 import type { readerSelection } from '../graph/assembly/readerSelection';
 
@@ -45,9 +48,15 @@ export async function writePools(db: DatabaseSync, selection: ReturnType<typeof 
     .map(r => [String(r.root), Number(r.ordinal)]));
   const lengths = new Map(quran.study.read.map(({ key, words }) => [key, words.length]));
   const { gharib, questions } = quran;
-  const feed = buildFeedLists(gharib, lengths, await quranStudyReader(source).words(), root => roots.get(root));
+  const words = await quranStudyReader(source).words();
+  const feed = buildFeedLists(gharib, lengths, words, root => roots.get(root));
+  const mukhtar = graphMukhtar(source);
+  const folded = Array.from({ length: mukhtar.size() }, (_, at) => fold(mukhtar.entry(at).raw));
+  const lexiconRoot = rootPool(quran.study.corpus.ayat, words, {
+    roots: lexicon.roots, heading: at => headingOf(mukhtar.entry(at).heading, mukhtar.entry(at).raw), folded: at => folded[at],
+  }, root => roots.get(root));
   const pools: PhonePools = {
-    ...questions, ...selection.pools, lexicon, virtue, hadithChain, ties, pairs, feed,
+    ...questions, ...selection.pools, lexicon, lexiconRoot, virtue, hadithChain, ties, pairs, feed,
     kunya: namesOf('kunya'), laqab: namesOf('laqab'), nasabFill: lineage.nasabFill,
     nasabFathers: lineage.nasabFathers, fatherKeys: lineage.fatherKeys,
   };
