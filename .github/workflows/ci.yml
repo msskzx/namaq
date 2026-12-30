@@ -135,9 +135,10 @@ jobs:
           script=scripts/ci/verifyReadings.ts
           prior=HEAD^1
           if [[ -z "$(git ls-tree "$prior" -- "$script")" ]]; then
-            prior=eeac06a7cff07c252721980491495d42f9d11f97
+            prior=7791c4b7a4c0af2c48737ef4a7efa5bda07570e8
             git cat-file -e "$prior:$script" 2>/dev/null || git fetch --no-tags --depth=1 origin "$prior"
           fi
+          git cat-file -e "$prior:data/graph/readings/ledger.json"
           base=$(mktemp -d)
           git archive "$prior" data scripts src shared tsconfig.json package.json | tar -x -C "$base"
           ln -s "$PWD/node_modules" "$base/node_modules"

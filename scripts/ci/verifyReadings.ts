@@ -14,12 +14,8 @@ if (action === '--snapshot') {
   reviewedExcerpts(excerpts);
   const previous = readingLog(ledger);
   const verified = checkSavedReadings(previous);
-  const before = new Map<string, { revision: string; verification?: "CHECKED" | "AS_PRINTED" }>(readings);
   const priorEvidence = new Set(previous.runs.flatMap(run => run.evidence));
-  for (const [id, entry] of before) {
-    if (entry.verification === 'CHECKED' && !priorEvidence.has(id)) before.set(id, {revision:entry.revision});
-  }
-  checkReadings(before, current, verified, priorEvidence);
+  checkReadings(new Map(readings), current, verified, priorEvidence);
 } else {
   throw Error('Expected --snapshot FILE or --compare FILE');
 }
