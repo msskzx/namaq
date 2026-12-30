@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { holdsNumber, plainText, type SahihBab, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import PageHead from '@/ui/PageHead';
@@ -96,11 +97,14 @@ function BabSaid({ book, said, palette }: { book: SahihIndex; said: string; pale
   const [whole, setWhole] = useState(false);
   const [tall, setTall] = useState(0);
   const cut = tall > SAID_LINES * LINE + 1;
+  const Chevron = whole ? ChevronUp : ChevronDown;
   const by = book.headingsBy === 'author' ? 'ترجمة البخاري للباب' : 'ما قبل أحاديث الباب';
   return (
-    <CardWithRow uncapped={whole ? 'opened' : 'short'} palette={palette} gap={6} {...(cut ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${by}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}
-      lead={cut && !whole ? <OpenButton label={`${by} كاملة`} onPress={() => setWhole(true)} /> : undefined}>
-      <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{by}</Text>
+    <CardWithRow uncapped={whole ? 'opened' : 'short'} palette={palette} gap={6} {...(cut ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${by}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={{ flex: 1, color: palette.amber, fontSize: 14, textAlign: 'right' }}>{by}</Text>
+        {cut ? <Chevron size={18} color={palette.muted} /> : null}
+      </View>
       <CutWindow most={whole ? tall : SAID_LINES * LINE} fade={LINE} palette={palette} onTall={setTall}>
         <Text style={{ color: palette.muted, fontSize: 17, lineHeight: LINE, textAlign: 'right' }}>{said}</Text>
       </CutWindow>
@@ -144,7 +148,7 @@ function BabPage({ book, kitab, at, n, open, pages, onBab, onStep, onEnd, palett
   const { hadith } = section;
   const last = Math.max(0, hadith.length - 1);
   return (
-    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} of={String(at)} open={open} pages={pages} next="الحديث التالي في هذا الباب"
+    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} of={String(at)} open={open} pages={pages} palette={palette} next="الحديث التالي في هذا الباب"
       start={n === undefined ? 0 : Math.max(0, hadith.findIndex(each => holdsNumber(each, n)))}
       onStep={(step, turned) => { if (hadith[step]) rememberOpened(book.slug, hadith[step].n); onStep(step, turned); }} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
