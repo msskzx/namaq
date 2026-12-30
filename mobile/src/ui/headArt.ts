@@ -48,6 +48,7 @@ export const HEAD_ART = {
   openings: require('../../assets/heads/openings.webp') as number,
   order: require('../../assets/heads/order.webp') as number,
   party: require('../../assets/heads/party.webp') as number,
+  people: require('../../assets/heads/people.webp') as number,
   person: require('../../assets/heads/person.webp') as number,
   praise: require('../../assets/heads/praise.webp') as number,
   prayer: require('../../assets/heads/prayer.webp') as number,

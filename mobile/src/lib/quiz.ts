@@ -48,7 +48,7 @@ function cleanList(settings: Partial<SoloSettings> & { juzFrom?: number; juzTo?:
 export function cleanSolo(settings: Partial<SoloSettings> & { juzFrom?: number; juzTo?: number } | undefined): SoloSettings {
   const kinds = Array.isArray(settings?.kinds) ? SOLO_KINDS.filter(kind => currentTopics(settings!.kinds!).includes(kind)) : [];
   return {
-    kinds: kinds.length ? kinds : DEFAULT_SOLO.kinds,
+    kinds,
     list: cleanList(settings),
     difficulty: parseDifficulty(settings?.difficulty),
     leaves: (QUIZ_LEAVES as readonly number[]).includes(settings?.leaves as number) ? settings!.leaves! : DEFAULT_SOLO.leaves,

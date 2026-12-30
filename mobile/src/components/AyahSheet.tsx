@@ -105,7 +105,7 @@ function AyahParts({ start, onStrip, actions, onClose, palette }: { start: AyahS
       ) : null}
       {page === 'places' && actions?.phrase && <Button label={actions.phrase.label} Icon={ScanSearch} onPress={actions.phrase.onOpen} />}
       {WORD_PARTS.has(page) && words.length > 0 && (
-        <WordChips words={words} picked={word} onPick={setWord} dashed={page === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
+        <WordChips oneRow words={words} picked={word} onPick={setWord} dashed={page === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
       )}
     </View>
   );

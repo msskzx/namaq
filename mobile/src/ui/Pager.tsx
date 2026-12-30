@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewProps } from 'react-native';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import type { SharedValue } from 'react-native-reanimated';
@@ -8,9 +8,9 @@ const Hold = createContext<(held: boolean) => void>(() => {});
 
 export const useHoldPager = () => useContext(Hold);
 
-export function HoldPagerWhileTouched({ children }: { children: ReactNode }) {
+export function HoldPagerWhileTouched({ on = true, ...view }: ViewProps & { on?: boolean }) {
   const hold = useHoldPager();
-  return <View onTouchStart={() => hold(true)} onTouchEnd={() => hold(false)} onTouchCancel={() => hold(false)}>{children}</View>;
+  return <View {...view} onTouchStart={() => hold(on)} onTouchEnd={() => hold(false)} onTouchCancel={() => hold(false)} />;
 }
 
 export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked, progress, peek = 0, vertical = false }: {
