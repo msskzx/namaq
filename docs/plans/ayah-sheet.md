@@ -28,7 +28,7 @@ sheet, `AyahSheet` (`mobile/src/components/AyahSheet.tsx`), at the item pressed.
 name as in the menu (`StripTabs` with `icons`), sits under the band; tapping a section, or swiping the sheet sideways,
 changes the section in place. The sections are pages of the shared `ui/Pager` (R0078): the next section comes in under the finger and lands whole. The menu and the mushaf host the same sheet, so the sections and their order are the menu's.
 
-The word sections (الإعراب، المعنى، المواضع) share one row of the ayah's words as chips (`WordChips`, the i'rab look the owner
+The word sections (الإعراب، المعنى، المواضع) share one sliding row of the ayah's words as chips (`WordChips` with `oneRow`, owner 2026-12-30; the i'rab look the owner
 likes). The picked word stays picked across sections. The sheet keeps one height (`tall`), so switching does not jump.
 
 Swipe is off on المتشابهات (`Pager`'s `locked`), whose tree pager swipes between trees itself; the strip still switches there.
