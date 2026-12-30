@@ -6352,7 +6352,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 21,
+  "line": 20,
   "owner": "DOORS",
   "key": "open",
   "label": null,
@@ -6365,7 +6365,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 34,
+  "line": 27,
   "owner": "BY_DOORS",
   "key": "open",
   "label": null,
@@ -6378,10 +6378,10 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 35,
+  "line": 28,
   "owner": "OTHERS_DOOR",
   "key": "open",
-  "label": "أقسم غيره",
+  "label": "إخوة يوسف وغيرهم",
   "how": "goTo",
   "route": "/oath-part",
   "opens": "نوع من الأقسام",
