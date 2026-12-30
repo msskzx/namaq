@@ -1,5 +1,4 @@
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ArrowDown } from 'lucide-react-native';
 import { FlatList, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { plainText, type SahihBab, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
@@ -9,7 +8,6 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Pager from '@/ui/Pager';
-import IconButton from '@/ui/IconButton';
 import { SharedCard } from '@/ui/CardShare';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
@@ -23,6 +21,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, useSahihSection } from '@/lib/sahih';
+import { hasDetails } from '@/lib/sahihMore';
+import { stepStops, type Stretch } from '@/lib/stepStops';
 import { SahihHadithView } from '@/components/Sahih';
 
 const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
@@ -97,7 +97,7 @@ function BabStep({ book, kitab, at, hadith, place, count, height, head, foot, pa
           <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{`الحديث ${[hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ')}`}</Text>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{where}</Text>
         </View>
-        <SharedCard uncapped="home" palette={palette} lead={<OpenButton what="التفاصيل" label={`افتح تفاصيل ${book.title} ${num(hadith.n)}`} onPress={() => openSahih(book.slug, hadith.n)} />}
+        <SharedCard uncapped="home" palette={palette} lead={hasDetails(book.slug, hadith) ? <OpenButton what="التفاصيل" label={`افتح تفاصيل ${book.title} ${num(hadith.n)}`} onPress={() => openSahih(book.slug, hadith.n)} /> : undefined}
           shareLabel={`شارك ${book.title} ${num(hadith.n)}`} saves={{ kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` }}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} />
         </SharedCard>
@@ -111,7 +111,7 @@ function BabStep({ book, kitab, at, hadith, place, count, height, head, foot, pa
 function BabPage({ book, kitab, at, height, onBab }: { book: SahihIndex; kitab: SahihKitab; at: number; height: number; onBab: (at: number) => void }) {
   const { palette, onScroll } = usePicturePage(book.slug);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [starts, setStarts] = useState<number[]>([]);
+  const [placed, setPlaced] = useState<Stretch[]>([]);
   const section = useSahihSection(book.slug, kitab.n, at);
   const bab = kitab.babs[at];
   const said = section?.said ?? '';
@@ -123,15 +123,14 @@ function BabPage({ book, kitab, at, height, onBab }: { book: SahihIndex; kitab: 
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, lineHeight: 42, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
     {said ? <FadeCut lines={3} lineHeight={LINE} palette={palette}><Text style={{ color: palette.muted, fontSize: 17, lineHeight: LINE, textAlign: 'right' }}>{said}</Text></FadeCut> : null}
   </>;
-  const next = kitab.babs[at + 1];
   return (
-    <ScrollView ref={scroll} style={{ height }} onScroll={onScroll} scrollEventThrottle={16} snapToOffsets={starts} snapToEnd={false} decelerationRate="fast">
+    <ScrollView ref={scroll} style={{ height }} onScroll={onScroll} scrollEventThrottle={16} snapToOffsets={placed.filter(Boolean).length === steps.length ? stepStops(placed, height, 2 * LINE) : undefined} disableIntervalMomentum decelerationRate="fast">
       {!section ? <LoadingDots /> : steps.map((each, i) => (
-        <View key={each?.n ?? 'none'} onLayout={event => { const y = event.nativeEvent.layout.y; setStarts(was => { const now = [...was]; now[i] = y; return now; }); }}>
+        <View key={each?.n ?? 'none'} onLayout={event => { const { y: top, height: tall } = event.nativeEvent.layout; setPlaced(was => { const now = [...was]; now[i] = { top, height: tall }; return now; }); }}>
           <BabStep book={book} kitab={kitab} at={at} hadith={each} place={i} count={hadith.length} height={height} head={head} palette={palette}
-            foot={i + 1 < steps.length
-              ? <View style={{ alignItems: 'center' }}><IconButton tone="ink" Icon={ArrowDown} name="الحديث التالي" label="الحديث التالي في هذا الباب" onPress={() => scroll.current?.scrollTo({ y: starts[i + 1], animated: true })} /></View>
-              : <PrevNext before={at > 0 ? { name: 'الباب السابق', label: kitab.babs[at - 1].title, onPress: () => onBab(at - 1) } : undefined} after={next ? { name: 'الباب التالي', label: next.title, onPress: () => onBab(at + 1) } : undefined} />} />
+            foot={<PrevNext before={kitab.babs[at - 1] && { name: 'الباب السابق', label: kitab.babs[at - 1].title || 'أول الكتاب', onPress: () => onBab(at - 1) }}
+              below={i + 1 < steps.length ? { name: 'الحديث التالي', label: 'الحديث التالي في هذا الباب', onPress: () => scroll.current?.scrollTo({ y: placed[i + 1].top, animated: true }) } : undefined}
+              after={kitab.babs[at + 1] && { name: 'الباب التالي', label: kitab.babs[at + 1].title, onPress: () => onBab(at + 1) }} />} />
         </View>
       ))}
     </ScrollView>
