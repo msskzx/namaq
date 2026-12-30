@@ -7,9 +7,9 @@ flowchart RL
   me["الأدوات"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  me -- "مدونتي" --> out0["مدونتي"]
+  me -- "الأذكار" --> out0["القبلة والأذكار"]
   me -- "المكتبة" --> out1["المكتبة"]
-  me -- "الأذكار" --> out2["القبلة والأذكار"]
+  me -- "مدونتي" --> out2["مدونتي"]
   me -- "…" --> out3["الرئيسية"]
 ```
 
@@ -21,10 +21,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TOOLS` | مدونتي | [مدونتي](library.md) | [screens/tools.tsx:13](../../mobile/src/screens/tools.tsx#L13) |
-|  | المكتبة | [المكتبة](books.md) | [screens/tools.tsx:14](../../mobile/src/screens/tools.tsx#L14) |
-|  | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:15](../../mobile/src/screens/tools.tsx#L15) |
-|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:16](../../mobile/src/screens/tools.tsx#L16) |
+| `TOOLS` | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:13](../../mobile/src/screens/tools.tsx#L13) |
+|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:14](../../mobile/src/screens/tools.tsx#L14) |
+|  | المكتبة | [المكتبة](books.md) | [screens/tools.tsx:15](../../mobile/src/screens/tools.tsx#L15) |
+|  | مدونتي | [مدونتي](library.md) | [screens/tools.tsx:16](../../mobile/src/screens/tools.tsx#L16) |
 | `ToolsScreen` | (back) | [الرئيسية](home.md) | [screens/tools.tsx:26](../../mobile/src/screens/tools.tsx#L26) |
 
 ## Sheets
