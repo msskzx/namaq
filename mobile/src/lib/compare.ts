@@ -61,7 +61,7 @@ export const EARLIER = 'قبلُ في السورة';
 
 export function stripNote(rows: BesideRow[], row: number, side: 0 | 1, back?: boolean) {
   const tells = (at: BesideRow) => 'lanes' in at || at.side === side;
-  return [back && rows.findIndex(tells) === row && EARLIER, 'alone' in rows[row] && 'وحدها'].filter(Boolean).join(' · ') || undefined;
+  return [back && rows.findIndex(tells) === row && EARLIER, 'alone' in rows[row] && 'وحدها'].filter(Boolean).join('، ') || undefined;
 }
 
 export function rowSides(sides: [CardSide, CardSide]): [CardSide, CardSide][] {

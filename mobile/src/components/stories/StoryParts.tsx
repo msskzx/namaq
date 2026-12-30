@@ -29,7 +29,7 @@ export function Report({ report, palette, plain, selectable = true }: { report: 
     <View style={{ gap: 12 }}>
       <SahihWords {...(isnad ? { chain: isnad } : {})} words={words} palette={palette} big selectable={selectable} />
       {plain ? (report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null)
-        : <LeadLink lead={report.grading ? `${report.grading} ·` : undefined} url={report.url} color={palette.muted} lineHeight={22}>{report.cite}</LeadLink>}
+        : <LeadLink lead={report.grading ? `${report.grading}،` : undefined} url={report.url} color={palette.muted} lineHeight={22}>{report.cite}</LeadLink>}
     </View>
   );
 }
@@ -93,7 +93,7 @@ export function StoryShare({ story, report, palette }: { story: AppStory; report
 export function StoryLinkRow({ story, palette, first = false, cited = true }: { story: AppStory; palette: Palette;
   first?: boolean;
   cited?: boolean }) {
-  const line = [whenName(story), cited && story.reports[0]?.cite].filter(Boolean).join(' · ');
+  const line = [whenName(story), cited && story.reports[0]?.cite].filter(Boolean).join('، ');
   const linked = useLinked();
   if (!linked) return (
     <View style={{ gap: 2, paddingVertical: 8, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) }}>

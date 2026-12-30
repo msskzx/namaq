@@ -235,7 +235,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
         <TopBar shelf middle={<BookName id={id} />} below={fasila && !onFasila && (
           <GlassPill small onPress={() => goTo(fasila, false)} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`}
-            icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${pageName(id, fasila.part, fasila.page)}`} style={{ position: 'relative' }} />
+            icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`} style={{ position: 'relative' }} />
         )}>
           <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="ink"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
@@ -394,7 +394,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
             renderItem={({ item }) => (
               <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
                 <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
-                <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
+                <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)}، ${labelOf(entries[item.entry])}`}</Text>
               </Pressable>
             )} />
         )}
@@ -421,7 +421,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
                     <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
                       {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
                     </Text>
-                    <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
+                    <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)}، ${labelOf(entries[hit.entry])}`}</Text>
                   </Pressable>
                 );
               }} />

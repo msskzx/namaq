@@ -100,7 +100,7 @@ function PackRow({ reciter, kind, title, detail, keys, bytes, onRemove, palette 
     <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{title}</Text>
-        <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{`${detail} · ${progress?.failed ? 'تعذّر التنزيل' : (have ? '' : 'نحو ') + sizeLabel(bytes)}`}</Text>
+        <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{`${detail}، ${progress?.failed ? 'تعذّر التنزيل' : (have ? '' : 'نحو ') + sizeLabel(bytes)}`}</Text>
         {going && (
           <View style={{ height: 3, borderRadius: 2, backgroundColor: palette.rule, overflow: 'hidden', marginTop: 4 }}>
             <View style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`, height: 3, backgroundColor: palette.accent }} />
@@ -171,7 +171,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
                     <View style={{ width: 20 }}>{chosen && <Check size={20} color={palette.accent} />}</View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{reciterName(item)}</Text>
-                      <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{held ? `${RIWAYA} · على الهاتف ${sizeLabel(held)}` : RIWAYA}</Text>
+                      <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{held ? `${RIWAYA}، على الهاتف ${sizeLabel(held)}` : RIWAYA}</Text>
                     </View>
                   </Pressable>
                   {chosen && (

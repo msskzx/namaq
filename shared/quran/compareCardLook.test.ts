@@ -11,7 +11,7 @@ describe('the compare card shared by the app and its video', () => {
   it('splits a side into stretches named on dotted rules', () => {
     const card: PairCard = { id: 'c', sides: [{ surah: 2, ayah: 1, ayat: [ayah(1), ayah(2), ayah(5)] }, { surah: 7, ayah: 1, ayat: [ayah(1)] }] };
     expect(sideView(card, 0).pieces.map(piece => piece.kind)).toEqual(['range', 'ayat', 'gap', 'ayat']);
-    expect(sideTitle(sideView(card, 0).name, n => `س${n}`)).toBe('س2 ١–٢ · ٥');
+    expect(sideTitle(sideView(card, 0).name, n => `س${n}`)).toBe('س2 ١–٢، ٥');
   });
 
   it('lists every partner of a one-to-many side, the picked one marked and the others plain', () => {
@@ -19,7 +19,7 @@ describe('the compare card shared by the app and its video', () => {
       many: { side: 0, options: [{ id: 'x', ayah: ayah(15, ['قل']), shared: ayah(5) }, { id: 'y', ayah: ayah(198, ['لكن']), shared: ayah(5) }] } };
     const view = sideView(card, 0, 1);
     expect(view.pieces.filter(piece => piece.kind === 'ayat')).toMatchObject([{ plain: true, picked: false }, { picked: true }]);
-    expect(sideTitle(view.name, n => `س${n}`)).toBe('س3 ١٥ · ١٩٨');
+    expect(sideTitle(view.name, n => `س${n}`)).toBe('س3 ١٥، ١٩٨');
     const video = videoCard(card, readPlan(card), 1, names);
     expect(video.options).toHaveLength(2);
     expect(video.options[1][0].pieces.map(piece => piece.kind)).toEqual(['ayat', 'dash', 'ayat']);
@@ -40,7 +40,7 @@ describe('the compare card shared by the app and its video', () => {
     const input = compareVideoInput({ title: 't', cards: [videoCard(card, readPlan(card), 1, names)], look });
     expect(input.measures).toBe(COMPARE_CARD);
     expect(input.timeline.map(segment => segment.kind)).toEqual(['card', 'end']);
-    expect(runsLabel([3, 4, 5, 9])).toBe('٣–٥ · ٩');
+    expect(runsLabel([3, 4, 5, 9])).toBe('٣–٥، ٩');
   });
 });
 
@@ -49,7 +49,7 @@ describe('a pair whose two sides say the same words', () => {
   it('names every place of a refrain once, in one surah title', () => {
     const card: PairCard = { id: 'r', sides: [{ surah: 55, ayah: 13, ayat: [ayah(13, refrain)] }, { surah: 55, ayah: 16, ayat: [ayah(16, refrain)] }],
       many: { side: 1, options: [16, 18, 21].map(n => ({ id: `o${n}`, ayah: ayah(n, refrain), shared: ayah(13, refrain) })) } };
-    expect(oneText(card)?.map(name => sideTitle(name, n => `س${n}`))).toEqual(['س55 ١٣ · ١٦ · ١٨ · ٢١']);
+    expect(oneText(card)?.map(name => sideTitle(name, n => `س${n}`))).toEqual(['س55 ١٣، ١٦، ١٨، ٢١']);
   });
 
   it('keeps both surahs named when the same words stand in two surahs', () => {

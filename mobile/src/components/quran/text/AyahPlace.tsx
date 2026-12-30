@@ -24,7 +24,7 @@ export function PlaceName({ keys, note, palette }: { keys: string[]; note?: stri
           {i > 0 ? '، ' : ''}<Text style={{ color: palette.ink, fontWeight: '700' }}>{surahName(place.surah)}</Text>{` ${place.ayat}`}
         </Fragment>
       ))}
-      {note ? ` · ${note}` : ''}
+      {note ? `، ${note}` : ''}
     </Text>
   );
 }

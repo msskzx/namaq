@@ -10,6 +10,7 @@ import { withoutOpeningQuote } from '../quran/ayahNotes';
 import itqan from '../data/quran/itqanBalagha';
 import type { ItqanData } from '../quran/itqanBalagha';
 import { irabWordsAt } from '../quran/irabData';
+import { morphLines } from '../quran/irab';
 import { corpusWords } from '../quran/words';
 import { qiraatOf } from '../quran/qiraatData';
 import { READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
@@ -127,7 +128,7 @@ export const irabQuiz = bankKind(IRAB_QUIZ, () => data.irab.questions, ([key, ..
     correctAnswer: String(right),
     ayahKey: key,
     look: { view: 'irab', key, word: at },
-    note: { label: 'صرفها', text: line?.morph ?? '' },
+    note: { label: 'صرفها', text: morphLines(line?.morph ?? '') },
     sources: irabSources(key),
     evidence: { claimKeys: [] },
   };

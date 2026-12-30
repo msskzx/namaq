@@ -12,7 +12,7 @@ export default function CompareTargetsSheet({ targets, onPick, onClose, palette 
       {targets && <View style={{ paddingHorizontal: 16, paddingBottom: 20, gap: 8 }}>
         {targets.map(target => {
           const label = target.lead === target.other ? `${surahName(target.lead)} مع نفسها` : `${surahName(target.lead)} مع ${surahName(target.other)}`;
-          const ayat = `${num(target.ayat[0])} · ${num(target.ayat[1])}`;
+          const ayat = `${num(target.ayat[0])} و${num(target.ayat[1])}`;
           return (
             <Pressable key={`${target.lead}:${target.other}`} onPress={() => onPick(target)} accessibilityRole="button" accessibilityLabel={`${label} ${ayat}`}
               style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: palette.rule }}>

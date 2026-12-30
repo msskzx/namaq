@@ -196,7 +196,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       const { passage } = section;
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
-        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب" press source={tafsirSources(passage)}
+        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي، ${surahName(surah)} ${run}`} label="التفسير في الكتاب" press source={tafsirSources(passage)}
           open={() => openBookAt('sadi', ayah)} saves={{ kind: 'note-tafsir', item: ayah, text: `تفسير السعدي: ${surahName(surah)} ${run}` }}>
           <QuoteBar palette={palette}><TafsirPassage inline ayah={ayah} palette={palette} selectable={false} /></QuoteBar>
         </Part>
@@ -287,7 +287,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       const refs = [...new Map(ties.flatMap(tie => tie.refs).map(ref => [ref.text, ref])).values()];
       const [place] = places;
       return (
-        <Part {...common} Icon={FEATURE_ICON.place} title={places.length ? 'أين نزلت' : 'متى نزلت'} sub={[...[...places, ...events].map(each => each.name), ...(contested(ties) ? ['على خلاف'] : [])].join(' · ')} press
+        <Part {...common} Icon={FEATURE_ICON.place} title={places.length ? 'أين نزلت' : 'متى نزلت'} sub={[...[...places, ...events].map(each => each.name), ...(contested(ties) ? ['على خلاف'] : [])].join('، ')} press
           label={place ? `افتح ${place.name}` : ''} open={place && (() => openPlace(place.name))} source={sourcesOf(refs.map(citeSource))}>
           {refs.map(ref => <QuoteBar key={ref.text} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
         </Part>
@@ -300,7 +300,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       const at = Number(ayah.split(':')[1]);
       const count = topics?.sections.length ?? 0;
       return (
-        <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
+        <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)}، ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
           open={() => onTopic({ surah, section: section.section, ayah: at })}
           saves={{ kind: 'surah-topics', item: String(surah), text: `مسار السورة: ${surahName(surah)}` }} source={topics ? surahTopicsSource(topics) : undefined}>
           <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={(from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
@@ -317,7 +317,7 @@ function OathPart({ section, surah, scholar, palette, onAt }: { section: Extract
   const reading = section.oath === `${surah}:1` ? readingOf(surah, picked) : undefined;
   const open = () => goTo({ pathname: '/oaths', params: { at: section.oath } });
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join('، ')} label={`افتح ${place} في الأقسام`}
       open={open} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}
       saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
       <OpenPart onPress={open} hint={`يفتح ${place} في الأقسام`}>
@@ -340,7 +340,7 @@ function ProphetPart({ section: { slug, at, scene }, palette, onAt }: { section:
   const title = storyName(findProphet(slug)!);
   const told = scene.explain.length > 0;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} press flush open={() => openProphetScene(slug, at)} saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء · ${title}` }} source={sceneSources(scene)}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} press flush open={() => openProphetScene(slug, at)} saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء، ${title}` }} source={sceneSources(scene)}
       row={<IconButton tone="ink" Icon={BookOpenText} name="القصة كاملة" label={`${title} كاملة`} onPress={() => openProphetStory(slug)} />}>
       {scene.drawn ? <PictureBand picture={scenePicture(slug, scene)} shape={PICTURE_SHAPE} /> : null}
       {told ? <View style={{ paddingVertical: 10, paddingHorizontal: 14 }}><QuoteBar palette={palette}><Explained scene={scene} palette={palette} /></QuoteBar></View> : null}
@@ -356,7 +356,7 @@ function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSe
   const books = [itqanOn && 'الإتقان للسيوطي', kashshafOn && 'الكشاف للزمخشري'];
   const inItqan = itqanOn && shown === 'itqan';
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join('، ')}
       label={inItqan && term ? `${plainName(term)}: تعريفه وأمثلته` : 'الكشاف في الكتاب'}
       open={inItqan ? (term ? () => goTo({ pathname: '/term', params: { name: term } }) : undefined) : kashshafOn ? () => openBookAt('kashshaf', ayah) : undefined}
       saves={itqanOn ? { kind: 'note-balagha', item: ayah, text: `البلاغة: ${ayahName(ayah)}` } : undefined}>
@@ -373,7 +373,7 @@ function IrabPart({ section, ayah, word, palette, onAt }: { section: Extract<Aya
   const [picked, setPicked] = useState(start);
   const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="العكبري في الكتاب"
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join('، ')} label="العكبري في الكتاب"
       open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} saves={short ? { kind: 'irab-word', item: `${ayah}:${picked}`, text: `الإعراب: ${ayahName(ayah)}` } : undefined} source={body ? sourcesOf(body.sources) : undefined}>
       <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} />
     </Part>

@@ -16,7 +16,7 @@ export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette })
         <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{tie.link.text || personName(tiesGraph().nodes.get(tie.to) ?? tie.link)}</Text>
       </Saying>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
-        {tie.link.refs.length ? pageLabel(tie.link.refs) : ''}{tie.reversed ? ' · من ترجمة الآخر' : ''}
+        {tie.link.refs.length ? pageLabel(tie.link.refs) : ''}{tie.reversed ? '، من ترجمة الآخر' : ''}
       </Text>
     </View>
   );

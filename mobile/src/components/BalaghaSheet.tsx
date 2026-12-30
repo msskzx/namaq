@@ -121,7 +121,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
 function ItqanText({ paragraph, palette }: { paragraph: ItqanParagraph; palette: Palette }) {
   return (
     <>
-      <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}»، ${paragraph.kind}` : paragraph.kind}</Text>
       <Preserved passage={itqanPassage(paragraph)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </>
   );
@@ -174,7 +174,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
       {passage && devices.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
           {devices.map(({ said, devices: names }) => (
-            <Chip key={said} small label={names.join(' · ')} on={said === lit} onPress={() => setPicked(said)} palette={palette}
+            <Chip key={said} small label={names.join('، ')} on={said === lit} onPress={() => setPicked(said)} palette={palette}
               accessibilityLabel={`${names.join(' و')}، أضئ جملته في كلام الزمخشري`} />
           ))}
         </View>

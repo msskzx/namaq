@@ -41,8 +41,8 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [look] = mushafLook.use();
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
-  const lookLabel = `${MUSHAF_LOOK_NAMES[look]} · ${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const viewLabel = `${AROUND_NAMES[surround ? 'on' : 'off']} · ${BESIDE_NAMES[beside ? 'on' : 'off']}`;
+  const lookLabel = `${MUSHAF_LOOK_NAMES[look]}، ${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''}، ${MARK_MODE_NAMES[marks].ar}`;
+  const viewLabel = `${AROUND_NAMES[surround ? 'on' : 'off']}، ${BESIDE_NAMES[beside ? 'on' : 'off']}`;
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>

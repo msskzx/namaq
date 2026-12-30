@@ -8,7 +8,7 @@ export const TAFSIR_SADI_VERSION = '2026-12-22';
 const arabicDigits = (text: string) => text.replace(/\d+/g, d => num(Number(d)).padStart(d.length, '٠'));
 
 export const tafsirSadiCredit = (passage: TafsirPassage) =>
-  `تيسير الكريم الرحمن للسعدي، ص ${num(passage.pages[0])} · الموسوعة القرآنية، إصدار ${arabicDigits(TAFSIR_SADI_VERSION)}`;
+  `تيسير الكريم الرحمن للسعدي، ص ${num(passage.pages[0])}، من الموسوعة القرآنية، إصدار ${arabicDigits(TAFSIR_SADI_VERSION)}`;
 
 export const SADI = { book: 'تيسير الكريم الرحمن', author: 'السعدي' };
 export const sadiPage = (page: number) => `https://quranpedia.net/book/3/1/${page}`;

@@ -23,7 +23,7 @@ export const heldGroups = (people: AppPerson[]) =>
 
 export function personLine(person: AppPerson) {
   const title = person.titles.find(t => !t.shared) ?? person.titles[0];
-  return [person.kunya[0] && kunyaName(person.kunya[0].text), title?.name].filter(Boolean).map(text => unvowelled(text!)).join(' · ');
+  return [person.kunya[0] && kunyaName(person.kunya[0].text), title?.name].filter(Boolean).map(text => unvowelled(text!)).join('، ');
 }
 
 export const kunyaLine = (person: AppPerson) => (person.kunya[0] ? unvowelled(kunyaName(person.kunya[0].text)) : '');

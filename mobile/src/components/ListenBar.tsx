@@ -44,7 +44,7 @@ export default function ListenBar({ width, onRepeat, onFold, palette }: { width:
       <Tap onPress={onRepeat} accessibilityRole="button" accessibilityLabel={`${named(listening.key)}، ${reciterName(reciterOf(listening.reciter))}`} style={{ flex: 1, paddingHorizontal: 4, minHeight: 2 * roundCentre(), justifyContent: 'center' }}>
         <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{named(listening.key)}</Text>
         <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>
-          {note ?? `${reciterOf(listening.reciter).name} · ${rangeText(listening.keys[0], listening.keys[listening.keys.length - 1])}`}
+          {note ?? `${reciterOf(listening.reciter).name}، ${rangeText(listening.keys[0], listening.keys[listening.keys.length - 1])}`}
         </Text>
       </Tap>
       <IconButton centre={roundCentre()} name="اطوِ" Icon={Minimize2} label="اطوِ الشريط في دائرة" onPress={onFold} />

@@ -107,7 +107,7 @@ describe('PairCompare', () => {
     expect(document.querySelector('[data-book-quote]')!.textContent).toContain('﴿عاملة ناصبة﴾ في مقابل');
     // No run of two shared words: the book makes the pair, so the card stays its matrix, with no tree button.
     expect(screen.queryByRole('button', { name: 'عرض المصفوفة' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^المصدر: تناسق الدرر في تناسب السور · السيوطي/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^المصدر: تناسق الدرر في تناسب السور للسيوطي/ }));
     expect(screen.getByRole('link', { name: /السيوطي، تناسق الدرر ص/ }).getAttribute('href')).toMatch(/^https:\/\/shamela\.ws\/book\/9992\//);
   });
 

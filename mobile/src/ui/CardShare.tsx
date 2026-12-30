@@ -42,18 +42,18 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, bleed
   );
 }
 
-const bookOf = (line: string) => line.split(' · ')[0];
+const bookOf = (source: Source) => source.book ?? source.line;
 const unnamed = (place: string, book: string) => (place.startsWith(`${book}، `) ? place.slice(book.length + 2)
   : /^ [٠-٩]/.test(place.slice(book.length)) && place.startsWith(book) ? `رقم${place.slice(book.length)}`
   : numbered(place, book));
-const lineOf = (book: Source) => [book.line, ...(book.places ?? []).map(place => unnamed(place, bookOf(book.line)))].join('، ');
+const lineOf = (book: Source) => [book.line, ...(book.places ?? []).map(place => unnamed(place, bookOf(book)))].join('، ');
 
 function citedBooks(sources: Source[]): Source[] {
   const merged = mergeSources(sources);
-  const placed = new Set(merged.filter(book => book.places?.length).map(book => bookOf(book.line)));
-  const dropped = merged.filter(book => !book.places?.length && placed.has(bookOf(book.line)));
+  const placed = new Set(merged.filter(book => book.places?.length).map(book => bookOf(book)));
+  const dropped = merged.filter(book => !book.places?.length && placed.has(bookOf(book)));
   return merged.filter(book => !dropped.includes(book)).map(book => {
-    const more = dropped.filter(other => bookOf(other.line) === bookOf(book.line)).flatMap(other => other.editions ?? []);
+    const more = dropped.filter(other => bookOf(other) === bookOf(book)).flatMap(other => other.editions ?? []);
     return more.length ? { ...book, editions: [...new Set([...(book.editions ?? []), ...more])] } : book;
   });
 }
@@ -79,7 +79,7 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
             <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right' }}>
               {lineOf(book)}
             </Text>
-            {[...new Set((book.editions ?? []).map(edition => printing(edition, bookOf(book.line))))].map(edition => (
+            {[...new Set((book.editions ?? []).map(edition => printing(edition, bookOf(book))))].map(edition => (
               <Text key={edition} style={{ color: palette.muted, fontSize: 11, lineHeight: 18, textAlign: 'right' }}>{edition}</Text>
             ))}
           </View>
