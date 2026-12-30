@@ -25,6 +25,18 @@ describe('which surah', () => {
     }
   });
 
+  it('never offers a surah that holds the whole ayah inside a longer one (31:2 opens 10:1)', () => {
+    const heldIn: [string, number][] = [['31:2', 10], ['37:182', 6], ['3:2', 2], ['20:116', 2], ['7:78', 29], ['77:18', 37]];
+    for (const [key, surah] of heldIn) {
+      const [own] = key.split(':');
+      for (const surahs of [`${own},${surah}`, `${own},${surah},50,51,52`]) {
+        const question = whichSurah.questions({ range: null, filters: { surahs } }, 'medium', seeded(6)).find(each => each.ayahKey === key)!;
+        expect(question.choices).toHaveLength(4);
+        expect(question.choices.map(choice => choice.value), key).not.toContain(String(surah));
+      }
+    }
+  });
+
   it('asks close look-alikes when hard and offers the look-alike surah', () => {
     const hard = whichSurah.questions(whole, 'hard', seeded(3), 30);
     for (const question of hard) expect(Object.keys(question.alike ?? {}).length).toBeGreaterThan(0);

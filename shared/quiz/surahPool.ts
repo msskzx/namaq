@@ -7,7 +7,7 @@ const MIN_WORDS = 3;
 const names=SURAH_NAMES;
 const surahOf = (key:string)=>Number(key.split(':')[0]);
 export type Alike = { key: string; share: number };
-export type WhichSurahPool = { asked: string[]; alike: Record<string, [key: string, share: number][]> };
+export type WhichSurahPool = { asked: string[]; held: Record<string, number[]>; alike: Record<string, [key: string, share: number][]> };
 
 export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
   const ayat = new Map(all.map(ayah => [ayah.key, ayah]));
@@ -34,10 +34,28 @@ export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
       add(keys[j], keys[i], share);
     }
   }
+  const asked = all.filter(ayah => answerable(ayah) && !namesItsSurah(ayah));
   return {
-    asked: all.filter(ayah => answerable(ayah) && !namesItsSurah(ayah)).map(ayah => ayah.key),
+    asked: asked.map(ayah => ayah.key),
+    held: heldElsewhere(asked, all),
     alike: Object.fromEntries([...alike].map(([key, list]) => [key, [...list].sort((a, b) => b.share - a.share).map(item => [item.key, item.share] as [string, number])])),
   };
+}
+
+function heldElsewhere(asked: BranchAyah[], all: BranchAyah[]): Record<string, number[]> {
+  const words = new Map(all.map(ayah => [ayah.key, ayah.words.map(normalizeWord)]));
+  const opening = (from: string[], at: number) => from.slice(at, at + MIN_WORDS).join(' ');
+  const places = new Map<string, { key: string; at: number }[]>();
+  for (const [key, own] of words) for (let at = 0; at + MIN_WORDS <= own.length; at++) {
+    const run = opening(own, at);
+    places.set(run, [...places.get(run) ?? [], { key, at }]);
+  }
+  return Object.fromEntries(asked.flatMap(({ key }) => {
+    const own = words.get(key)!;
+    const surahs = places.get(opening(own, 0))!.filter(place => surahOf(place.key) !== surahOf(key)
+      && own.every((word, i) => words.get(place.key)![place.at + i] === word)).map(place => surahOf(place.key));
+    return surahs.length ? [[key, [...new Set(surahs)]]] : [];
+  }));
 }
 
 const nameWord = (word: string) => normalizeWord(word).replace(/[^ء-ي]/g, '').replace(/^[وفبلك](?=ال)/, '').replace(/^ال/, '');
