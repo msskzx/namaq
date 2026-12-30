@@ -13,8 +13,9 @@ import { People } from '@/components/battles/BattleParts';
 import PostHead from '@/ui/PostHead';
 import { Layers } from 'lucide-react-native';
 import { Report, ReportScene, reportSource, StoryAyat, StoryAyatOthers, StoryShare } from '@/components/stories/StoryParts';
-import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from '@shared/stories/story';
+import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip, storyReportItem } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
+import type { Saves } from '@/ui/SaveButton';
 import { SahihBab } from '@/components/Sahih';
 import { sahihIndex } from '@/lib/sahih';
 import type { DrawMode } from '@shared/hadith';
@@ -89,10 +90,14 @@ export function StoryView({ story, palette, textOnly, toTop }: { story: AppStory
         <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />
         {rest.map((report, i) => {
           const hadith = reportHadith(report);
-          return <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} uncapped={hadith && linked ? undefined : 'home'} lead={hadith && linked ? <HadithOpen report={report} /> : undefined}
-            onPress={hadith ? () => openSahih(hadith.book, hadith.n) : undefined} accessibilityHint={hadith ? `يفتح ${report.cite}` : undefined}>
+          const opens = !!hadith && linked;
+          const saves: Saves = hadith ? { kind: hadith.book, item: String(hadith.n), text: report.cite }
+            : { kind: 'story-report', item: storyReportItem(story, i + 1), text: `${story.name}، ${report.cite}` };
+          return <SharedCard key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} uncapped={opens ? undefined : 'home'} lead={opens ? <HadithOpen report={report} /> : undefined}
+            onPress={hadith ? () => openSahih(hadith.book, hadith.n) : undefined} accessibilityHint={hadith ? `يفتح ${report.cite}` : undefined}
+            shareLabel={`شارك ${report.cite}`} saves={saves} shareHead={<ShareHead title={story.name} sub={report.cite} palette={palette} />}>
             <Report report={report} palette={palette} plain selectable={!hadith} />
-          </CardWithRow>;
+          </SharedCard>;
         })}
       </View>
     ) : null}

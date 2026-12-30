@@ -963,6 +963,9 @@ test.describe('a returning user', () => {
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
     await expect.poll(async () => (await stored<Record<string, unknown>>(page, 'ayah-forgot'))?.['18:10']).toBeUndefined();
+    // Whoever is memorizing needs the page around the ayah (owner, 2026-12-30).
+    await page.getByRole('button', { name: 'افتح الآية في المصحف', exact: true }).first().click();
+    await mushafAt(page, '18:10', 294);
   });
 
   test('no name of a section at the top of Home breaks onto a second line on a narrow phone', async ({ page }) => {
@@ -985,7 +988,7 @@ test.describe('a returning user', () => {
     await expect(card).toBeVisible();
     await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
     const post = card.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
-    const openButton = await post.getByRole('button', { name: 'افتح صفحة الآية' }).first().elementHandle();
+    const openButton = await post.getByRole('button', { name: 'افتح الآية في المصحف' }).first().elementHandle();
     // Both places in one read: the feed is still drawing, and between two reads it can push the card down.
     const places = await card.evaluate((el, button) => {
       const { bottom, width } = el.getBoundingClientRect();
@@ -1064,7 +1067,6 @@ test.describe('the forgotten list', () => {
   // Owner, 2026-11-23: each forgotten ayah is asked as recite mode asks it, one card per ayah however many of its words were forgotten.
   test('asks each forgotten ayah once, and its tick removes every forgotten word of it until taken back', async ({ page }) => {
     await open(page, '/library?tab=forgotten');
-    await expect(page.getByRole('button', { name: 'افتح الآية في المصحف' })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
     const whole = page.getByRole('button', { name: 'أظهر الآية التالية' });
     await expect(async () => {

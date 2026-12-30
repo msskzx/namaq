@@ -6,7 +6,7 @@
 flowchart RL
   me["الحديث"]
   style me stroke-width:3px
-  me -- "…" --> out0["حديث الصحيح"]
+  me -- "افتح ‹›" --> out0["حديث الصحيح"]
   me -- "…" --> out1["كتاب الحديث"]
   me -- "…" --> out2["القبلة والأذكار"]
   me -- "…" --> out3["منظومة البيقوني"]
@@ -34,14 +34,15 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ContinueCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:42](../../mobile/src/screens/hadith.tsx#L42) |
-| `Books` | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:56](../../mobile/src/screens/hadith.tsx#L56) |
-|  | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:57](../../mobile/src/screens/hadith.tsx#L57) |
-|  | (onPress) | [القبلة والأذكار](utilities.md) | [screens/hadith.tsx:58](../../mobile/src/screens/hadith.tsx#L58) |
-|  | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:59](../../mobile/src/screens/hadith.tsx#L59) |
-| `Hit` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:79](../../mobile/src/screens/hadith.tsx#L79) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:79](../../mobile/src/screens/hadith.tsx#L79) |
-| `HadithScreen` | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:125](../../mobile/src/screens/hadith.tsx#L125) |
+| `ContinueHadithPost` | (open) | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1366](../../mobile/src/components/HomeFeed.tsx#L1366) |
+|  | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1371](../../mobile/src/components/HomeFeed.tsx#L1371) |
+| `Books` | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:39](../../mobile/src/screens/hadith.tsx#L39) |
+|  | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:40](../../mobile/src/screens/hadith.tsx#L40) |
+|  | (onPress) | [القبلة والأذكار](utilities.md) | [screens/hadith.tsx:41](../../mobile/src/screens/hadith.tsx#L41) |
+|  | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:42](../../mobile/src/screens/hadith.tsx#L42) |
+| `Hit` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:62](../../mobile/src/screens/hadith.tsx#L62) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:62](../../mobile/src/screens/hadith.tsx#L62) |
+| `HadithScreen` | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:108](../../mobile/src/screens/hadith.tsx#L108) |
 
 ## Sheets
 
