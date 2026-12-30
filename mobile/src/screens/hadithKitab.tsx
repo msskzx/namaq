@@ -1,28 +1,29 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { ArrowDown } from 'lucide-react-native';
 import { FlatList, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { plainText, type SahihBab, type SahihIndex, type SahihKitab } from '@shared/sahih';
+import { plainText, type SahihBab, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
-import Chip from '@/ui/Chip';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import Pager from '@/ui/Pager';
+import IconButton from '@/ui/IconButton';
+import { SharedCard } from '@/ui/CardShare';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
 import Button, { BUTTON_SIDE } from '@/ui/Button';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext from '@/ui/PrevNext';
-import { CardWithRow } from '@/ui/Card';
-import { CutWindow } from '@/ui/FadeCut';
+import FadeCut from '@/ui/FadeCut';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo, openBab, replaceInTab } from '@/lib/ways';
+import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, useSahihSection } from '@/lib/sahih';
-import { SahihHadithCard } from '@/components/Sahih';
+import { SahihHadithView } from '@/components/Sahih';
 
 const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
 
@@ -82,57 +83,70 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
   );
 }
 
-const SAID_LINES = 6;
-const SAID_LINE = 32;
+const LINE = 36;
 
-function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at: number }) {
-  const { palette, onScroll, atHead } = usePicturePage(book.slug);
+function BabStep({ book, kitab, at, hadith, place, count, height, head, foot, palette }: { book: SahihIndex; kitab: SahihKitab; at: number; hadith?: SahihHadith; place: number; count: number; height: number; head: ReactNode; foot: ReactNode; palette: Palette }) {
+  const top = useTopBarSpace();
   const bottom = useTabBarSpace();
+  const where = count > 1 ? `${num(place + 1)} من ${num(count)} في هذا الباب` : 'حديث الباب الوحيد';
+  return (
+    <View style={{ minHeight: height, paddingHorizontal: 16, paddingTop: place === 0 ? 0 : top, paddingBottom: bottom, gap: 12 }}>
+      {place === 0 ? head : <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{kitab.babs[at].title}</Text>}
+      {hadith && <>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{`الحديث ${[hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ')}`}</Text>
+          <Text style={{ color: palette.muted, fontSize: 14 }}>{where}</Text>
+        </View>
+        <SharedCard uncapped="home" palette={palette} lead={<OpenButton what="التفاصيل" label={`افتح تفاصيل ${book.title} ${num(hadith.n)}`} onPress={() => openSahih(book.slug, hadith.n)} />}
+          shareLabel={`شارك ${book.title} ${num(hadith.n)}`} saves={{ kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` }}>
+          <SahihHadithView book={book} hadith={hadith} palette={palette} />
+        </SharedCard>
+      </>}
+      <View style={{ flex: 1 }} />
+      {foot}
+    </View>
+  );
+}
+
+function BabPage({ book, kitab, at, height, onBab }: { book: SahihIndex; kitab: SahihKitab; at: number; height: number; onBab: (at: number) => void }) {
+  const { palette, onScroll } = usePicturePage(book.slug);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [starts, setStarts] = useState<number[]>([]);
   const section = useSahihSection(book.slug, kitab.n, at);
-  const [whole, setWhole] = useState(false);
-  const [tall, setTall] = useState(0);
-  const cut = tall > SAID_LINES * SAID_LINE + 1;
   const bab = kitab.babs[at];
   const said = section?.said ?? '';
   const hadith = section?.hadith ?? [];
-  const headed = kitab.babs.filter(each => each.title).length;
+  const steps: (SahihHadith | undefined)[] = hadith.length ? hadith : [undefined];
+  const head = <>
+    <PageHead art={book.slug} title={book.title} palette={palette} />
+    <View style={{ flexDirection: 'row', marginRight: -BUTTON_SIDE }}><Button variant="plain" label={kitab.title} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} /></View>
+    <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, lineHeight: 42, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
+    {said ? <FadeCut lines={3} lineHeight={LINE} palette={palette}><Text style={{ color: palette.muted, fontSize: 17, lineHeight: LINE, textAlign: 'right' }}>{said}</Text></FadeCut> : null}
+  </>;
+  const next = kitab.babs[at + 1];
+  return (
+    <ScrollView ref={scroll} style={{ height }} onScroll={onScroll} scrollEventThrottle={16} snapToOffsets={starts} snapToEnd={false} decelerationRate="fast">
+      {!section ? <LoadingDots /> : steps.map((each, i) => (
+        <View key={each?.n ?? 'none'} onLayout={event => { const y = event.nativeEvent.layout.y; setStarts(was => { const now = [...was]; now[i] = y; return now; }); }}>
+          <BabStep book={book} kitab={kitab} at={at} hadith={each} place={i} count={hadith.length} height={height} head={head} palette={palette}
+            foot={i + 1 < steps.length
+              ? <View style={{ alignItems: 'center' }}><IconButton tone="ink" Icon={ArrowDown} name="الحديث التالي" label="الحديث التالي في هذا الباب" onPress={() => scroll.current?.scrollTo({ y: starts[i + 1], animated: true })} /></View>
+              : <PrevNext before={at > 0 ? { name: 'الباب السابق', label: kitab.babs[at - 1].title, onPress: () => onBab(at - 1) } : undefined} after={next ? { name: 'الباب التالي', label: next.title, onPress: () => onBab(at + 1) } : undefined} />} />
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+function BabPages({ book, kitab, first }: { book: SahihIndex; kitab: SahihKitab; first: number }) {
+  const { palette, atHead } = usePicturePage(book.slug);
+  const [at, setAt] = useState(first);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
-  const go = (to: number) => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n), bab: String(to) } });
-  const neighbour = (to: number) => kitab.babs[to] && (kitab.babs[to].title || to === 0) ? to : undefined;
-  const before = neighbour(at - 1);
-  const after = neighbour(at + 1);
-  const saidBy = book.headingsBy === 'author' ? 'ترجمة البخاري للباب' : 'ما قبل أحاديث الباب';
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art={book.slug} title={book.title} palette={palette} />
-        <View style={{ flexDirection: 'row', marginRight: -BUTTON_SIDE }}>
-          <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
-        </View>
-        {bab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{bab.opening}</Text>}
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
-        {book.headingsBy === 'nawawi' && bab.title !== '' && <View style={{ flexDirection: 'row' }}><Chip label="تبويب النووي" on={false} small role="text" palette={palette} /></View>}
-        {!section ? <LoadingDots /> : <>
-          {said !== '' && (
-            <CardWithRow uncapped={whole ? 'opened' : 'short'} palette={palette} gap={6} {...(cut ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${saidBy}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}
-              lead={cut && !whole ? <OpenButton label={`${saidBy} كاملة`} onPress={() => setWhole(true)} /> : undefined}>
-              <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{saidBy}</Text>
-              <CutWindow most={whole ? tall : SAID_LINES * SAID_LINE} fade={SAID_LINE} palette={palette} onTall={setTall}>
-                <Text style={{ color: palette.muted, fontSize: 17, lineHeight: SAID_LINE, textAlign: 'right' }}>{said}</Text>
-              </CutWindow>
-            </CardWithRow>
-          )}
-          <Parted line={said !== ''}><Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{hadith.length > 1 ? 'أحاديث الباب' : hadith.length ? 'حديث الباب' : 'لم يسند في هذا الباب حديثًا'}</Text></Parted>
-          <View style={{ gap: 12 }}>
-            {hadith.map((each, i) => (
-              <Parted key={each.n} line={i > 0}><SahihHadithCard book={book.slug} hadith={each} palette={palette} /></Parted>
-            ))}
-          </View>
-        </>}
-        <PrevNext before={before !== undefined ? { name: 'افتح الباب السابق', label: kitab.babs[before].title || 'أول الكتاب', onPress: () => go(before) } : undefined}
-          after={after !== undefined ? { name: 'افتح الباب التالي', label: kitab.babs[after].title, onPress: () => go(after) } : undefined} />
-      </ScrollView>
+      <Pager data={kitab.babs.map((_, i) => i)} index={at} onIndex={setAt} keyOf={String}
+        renderPage={(each, size) => <BabPage book={book} kitab={kitab} at={each} height={size.height} onBab={setAt} />} />
     </PicturePage>
   );
 }
@@ -144,6 +158,6 @@ export default function HadithKitabScreen() {
   const kitab = book?.kitabs.find(each => each.n === Number(n));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!book || !kitab) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
-  if (at !== undefined && kitab.babs[Number(at)]) return <BabPage key={at} book={book} kitab={kitab} at={Number(at)} />;
+  if (at !== undefined && kitab.babs[Number(at)]) return <BabPages book={book} kitab={kitab} first={Number(at)} />;
   return <KitabIndex book={book} kitab={kitab} />;
 }
