@@ -55,7 +55,7 @@ describe('«أكمل الذكر»', () => {
   it('asks every text dhikr long enough to hide an ending, and no Quran passage', () => {
     const asked = new Set(questions.map(question => askedDhikr(question.key)!.id));
     for (const item of ADHKAR) {
-      const askable = item.content.kind === 'text' && dhikrEnding(item.content.text) !== null;
+      const askable = item.content.kind === 'text' && item.instructionQuote !== item.content.text && dhikrEnding(item.content.text) !== null;
       expect(asked.has(item.id), item.id).toBe(askable);
     }
   });
