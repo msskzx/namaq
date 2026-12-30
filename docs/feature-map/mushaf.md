@@ -24,7 +24,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [قصة النبي](prophets-slug.md)
+- [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)

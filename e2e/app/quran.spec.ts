@@ -523,6 +523,12 @@ test('a prophet found by an ayah of his story opens as scenes with the book\'s w
   await expect(page).toHaveURL(/\/prophet-text\?slug=nuh/);
   await expect(shown(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false }))).toBeAttached();
   await page.goBack();
+  await expect(shown(page.getByRole('button', { name: new RegExp(`^${S(54)} `) }))).toHaveCount(0);
+  await shown(page.getByRole('link', { name: 'القصة في الأحاديث', exact: true })).click();
+  await expect(shown(page.getByRole('heading', { name: 'القصة في الأحاديث' }))).toBeVisible();
+  await expect(shown(page.getByRole('button', { name: /^افتح صحيح البخاري / })).first()).toBeVisible();
+  await page.goBack();
+  await shown(page.getByRole('link', { name: 'القصة في القرآن', exact: true })).click();
   await shown(page.getByRole('button', { name: new RegExp(`^${S(54)} `) })).click();
   await page.getByRole('button', { name: new RegExp(`^اقرأ ${S(54)} .* في المصحف$`) }).click();
   await mushafAt(page, '54', 529);

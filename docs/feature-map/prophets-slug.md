@@ -6,11 +6,11 @@
 flowchart RL
   me["قصة النبي"]
   style me stroke-width:3px
-  me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "…" --> out1["قصص السيرة"]
-  me -- "شاهد القصة" --> out2["المشهد"]
-  me -- "اقرأ القصة" --> out3["نص قصة النبي"]
-  me -- "…" --> out4["المصحف عند آية"]
+  me -- "…" --> out0["قصص السيرة"]
+  me -- "شاهد القصة" --> out1["المشهد"]
+  me -- "اقرأ القصة" --> out2["نص قصة النبي"]
+  me -- "…" --> out3["قسم من قصة النبي"]
+  me -- "افتح الحديث كاملًا: ‹›" --> out4["حديث الصحيح"]
   me -- "…" --> out5["قصص الأنبياء"]
   me -.-> sheet0{{"MoreMenu"}}
 ```
@@ -34,15 +34,13 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:35](../../mobile/src/components/prophets/ProphetPage.tsx#L35) |
-|  | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
-|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
-|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:72](../../mobile/src/components/prophets/ProphetPage.tsx#L72) |
-|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:73](../../mobile/src/components/prophets/ProphetPage.tsx#L73) |
+| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:76](../../mobile/src/components/prophets/ProphetPage.tsx#L76) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:76](../../mobile/src/components/prophets/ProphetPage.tsx#L76) |
+|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:88](../../mobile/src/components/prophets/ProphetPage.tsx#L88) |
+|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:89](../../mobile/src/components/prophets/ProphetPage.tsx#L89) |
+|  | (open) | [قسم من قصة النبي](prophet-part.md) | [components/prophets/ProphetPage.tsx:94](../../mobile/src/components/prophets/ProphetPage.tsx#L94) |
 | `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:15](../../mobile/src/components/prophets/SceneCards.tsx#L15) |
-| `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
-|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
 | `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:17](../../mobile/src/screens/prophets/slug.tsx#L17) |
 

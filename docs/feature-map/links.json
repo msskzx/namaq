@@ -4630,7 +4630,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 35,
+  "line": 37,
   "owner": "Hadith",
   "key": "open",
   "label": "افتح ‹›",
@@ -4638,12 +4638,12 @@
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
-   "قصة النبي"
+   "قسم من قصة النبي"
   ]
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 60,
+  "line": 76,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4656,7 +4656,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 60,
+  "line": 76,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4669,7 +4669,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 72,
+  "line": 88,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "شاهد القصة",
@@ -4682,13 +4682,26 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 73,
+  "line": 89,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "اقرأ القصة",
   "how": "inTab",
   "route": "/prophet-text",
   "opens": "نص قصة النبي",
+  "on": [
+   "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/ProphetPage.tsx",
+  "line": 94,
+  "owner": "ProphetPage",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/prophet-part",
+  "opens": "قسم من قصة النبي",
   "on": [
    "قصة النبي"
   ]
@@ -4742,7 +4755,7 @@
   "route": "/scene",
   "opens": "المشهد",
   "on": [
-   "قصة النبي"
+   "قسم من قصة النبي"
   ]
  },
  {
@@ -4755,7 +4768,7 @@
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
-   "قصة النبي"
+   "قسم من قصة النبي"
   ]
  },
  {
@@ -7145,6 +7158,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "قسم من قصة النبي",
    "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",
@@ -7228,6 +7242,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "قسم من قصة النبي",
    "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",
@@ -7311,6 +7326,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "قسم من قصة النبي",
    "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",

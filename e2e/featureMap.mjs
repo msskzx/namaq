@@ -15,6 +15,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/prophets`, name: 'قصص الأنبياء', section: 'القرآن', from: [['القرآن', 'قصص الأنبياء']] },
   { file: `${IN_EVERY_TAB}/prophets/[slug]`, name: 'قصة النبي', section: 'القرآن', from: [['قصص الأنبياء', '‹اسم النبي›']], sample: '/nuh' },
   { file: `${IN_EVERY_TAB}/prophet-text`, name: 'نص قصة النبي', section: 'القرآن', from: [['قصة النبي', 'اقرأ القصة']], sample: '?slug=nuh' },
+  { file: `${IN_EVERY_TAB}/prophet-part`, name: 'قسم من قصة النبي', section: 'القرآن', from: [['قصة النبي', '‹القصة في القرآن أو القصة في الأحاديث›']], sample: '?slug=nuh&part=surahs' },
   { file: `${IN_EVERY_TAB}/tuhfa`, name: 'تحفة الأطفال', section: 'القرآن', from: [['القرآن', 'تحفة الأطفال']] },
   { file: `${IN_EVERY_TAB}/words`, name: 'غريب القرآن', section: 'القرآن', from: [['القرآن', 'غريب القرآن']] },
   { file: `${IN_EVERY_TAB}/lexicon`, name: 'المعجم', section: 'القرآن', from: [['القرآن', 'المعجم'], ['المكتبة', 'مختار الصحاح']] },
