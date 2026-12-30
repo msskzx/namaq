@@ -6305,7 +6305,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 20,
+  "line": 21,
   "owner": "DOORS",
   "key": "open",
   "label": null,
@@ -6318,7 +6318,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 30,
+  "line": 34,
   "owner": "BY_DOORS",
   "key": "open",
   "label": null,
@@ -6331,7 +6331,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 31,
+  "line": 35,
   "owner": "OTHERS_DOOR",
   "key": "open",
   "label": "أقسم غيره",

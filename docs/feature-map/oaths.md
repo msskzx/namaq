@@ -22,9 +22,9 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:29](../../mobile/src/components/OathCard.tsx#L29) |
-| `DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:20](../../mobile/src/screens/oaths.tsx#L20) |
-| `BY_DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:30](../../mobile/src/screens/oaths.tsx#L30) |
-| `OTHERS_DOOR` | أقسم غيره | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:31](../../mobile/src/screens/oaths.tsx#L31) |
+| `DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:21](../../mobile/src/screens/oaths.tsx#L21) |
+| `BY_DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:34](../../mobile/src/screens/oaths.tsx#L34) |
+| `OTHERS_DOOR` | أقسم غيره | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:35](../../mobile/src/screens/oaths.tsx#L35) |
 
 ## Sheets
 
