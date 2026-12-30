@@ -21,6 +21,8 @@ that leads somewhere opens from anywhere on it):
    1.3.1); where it goes is said in `accessibilityHint` («يفتح الحديث»), with «أنت هنا» first when it is the current item.
    A button never sits inside a pressable (R0055: the web disables it and VoiceOver hides it), so where a part of a
    card has buttons (name chips, «النص كاملًا»), only the parts without them open.
+   A scene in a list of scenes («المشاهد», a prophet's page, a battle's scenes) is its `SceneCard`: the picture opens it, with no
+   «افتح» under it (owner 2026-12-30).
 3. A card whose content has its own taps keeps them: quiz choices, recite boxes, word chips, name chips, trees, maps and
    drawings. Every other part of it, its title, a book's words and an ayah whose words only answer a long press (the
    selection menu), opens what its «افتح» opens (owner 2026-12-20): each such part sits in an `OpenPart`, padding included, so

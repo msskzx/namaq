@@ -23,7 +23,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleReport` | قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:256](../../mobile/src/components/BattleView.tsx#L256) |
+| `BattleReport` | قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:257](../../mobile/src/components/BattleView.tsx#L257) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:183](../../mobile/src/components/battles/BattleParts.tsx#L183) |
 
 ## Sheets
