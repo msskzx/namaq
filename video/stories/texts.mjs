@@ -22,7 +22,7 @@ export const AYAT = {
   saba: [34, 15, 17],
   maeen: [67, 30, 30],
   mahd: [43, 10, 14],
-  farsh: [51, 47, 49],
+  farsh: [51, 47, 51],
 };
 
 export const HADITH = {
