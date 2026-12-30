@@ -9,6 +9,7 @@ import Preserved from '@/ui/Preserved';
 import { CopyWords } from '@/ui/copySlot';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
+import { ShareHead } from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
@@ -21,12 +22,11 @@ import Ring from '@/ui/Ring';
 import ShareBar from '@/ui/ShareBar';
 import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
-import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import { lastOpened } from '@/lib/sahih';
 import { babsFound } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
-import { openBab, openKitab, sahihWay } from '@/lib/ways';
+import { openBab, openKitab } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
 
@@ -63,10 +63,16 @@ export function SahihBab({ book, n, palette }: { book: SahihIndex; n: number; pa
   const where = place && `${place.kitab.title}${bab ? ` › ${bab.title}` : ''}`;
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 }}>
     {place && (linked
-      ? <View style={{ flexDirection: 'row', flexShrink: 1, marginRight: -BUTTON_SIDE }}><Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} /></View>
+      ? <View style={{ flexDirection: 'row', flexShrink: 1, marginRight: -BUTTON_SIDE }}><Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab), n) : openKitab(book.slug, place.kitab.n))} /></View>
       : <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{where}</Text>)}
     {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>تبويب النووي</Text>}
   </View>;
+}
+
+export function SahihShareHead({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {
+  const place = placeOf(book, hadith.n);
+  const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
+  return <ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />;
 }
 
 export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string; drawn?: { route: number; node: ReactNode } }) {
@@ -82,17 +88,6 @@ export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: 
         </Folded>
       )}
     </View>
-  );
-}
-
-export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette }) {
-  const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
-  return (
-    <ZoomOpen way={sahihWay(book, hadith.n)}>{open => <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityHint="يفتح الحديث" onPress={open}>
-      <Text accessibilityLabel={`الحديث ${numbers}`} style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
-      <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
-      {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
-    </Card>}</ZoomOpen>
   );
 }
 

@@ -25,6 +25,7 @@ const LOW_ALONE = 0.66;
 const EDGE = 110;
 const NEAR_EDGE = 30;
 const HIGH = 0.3;
+const TURN: Partial<Record<Move, string>> = { up: '0deg', side: '90deg', down: '180deg' };
 const ABOVE_HAND = 60;
 const BESIDE_HAND = 76;
 
@@ -83,7 +84,7 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
   const x = Math.max(edge, Math.min(size.width - edge, at?.x ?? size.width / 2));
   const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * (move === 'down' ? HIGH : label ? LOW : LOW_ALONE));
   const beside = !label && move === 'up';
-  const chevrons = beside ? { left: BESIDE_HAND, top: CHEVRON_STEP - RISE / 2 } : { left: 0, top: move === 'up' ? -RISE - ABOVE_HAND : RISE + PALM + ABOVE_HAND };
+  const chevrons = beside ? { left: BESIDE_HAND, top: CHEVRON_STEP - RISE / 2 } : { left: 0, top: move === 'up' ? -RISE - ABOVE_HAND : move === 'side' ? -ABOVE_HAND : RISE + PALM + ABOVE_HAND };
   return (
     <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)} style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }]}
       onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize({ width, height }); }}>
@@ -91,7 +92,7 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
       {size.height > 0 && <>
         <View accessible={!label} accessibilityLabel={label ? undefined : spoken} style={{ position: 'absolute', left: beside ? x - BESIDE_HAND / 2 : x, top: y, width: PALM, height: PALM }}>
           {move === 'words' && <Band beat={beat} />}
-          {(move === 'up' || move === 'down') && <View style={{ position: 'absolute', ...chevrons, transform: [{ rotate: move === 'up' ? '0deg' : '180deg' }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
+          {TURN[move] && <View style={{ position: 'absolute', ...chevrons, transform: [{ rotate: TURN[move] }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
           <Hand move={move} beat={beat} />
         </View>
         {label ? <View style={{ position: 'absolute', left: 0, right: 0, top: y + PALM + (move === 'down' ? RISE + 2 * ABOVE_HAND : 0), alignItems: 'center' }}>
