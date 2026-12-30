@@ -2,7 +2,7 @@ import { citationStatements } from '../../../../shared/citationStatements';
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
-import { flat, withoutNoteMarks } from '../../../../shared/siyarCites';
+import { isnadOf, withoutNoteMarks } from '../../../../shared/siyarCites';
 import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
 import { graphStories, type GraphStory } from './stories';
 import { readSources, type GraphDb } from './db';
@@ -62,24 +62,6 @@ function besideAyah(quotes: Quote[]): AppCite[] {
   }, '');
   const { title, link } = sourceById('itqan')!;
   return [{ text, cite: title.ar + '، ' + digits(said[0].volume + '/' + said[0].page), url: link.url }];
-}
-
-function isnadOf({ quotes, report }: Statement, citations: Citation[]): string | undefined {
-  const ids = report?.frame ?? (report?.isnadSpan ? [report.isnadSpan] : []);
-  const words = ids.map(id => {
-    const found = citations.find(({ selector }) => selector.id === id);
-    if (!found) throw Error('Missing isnad ' + id);
-    const [page, start, end] = JSON.parse(found.anchor);
-    let length = found.raw.length;
-    for (const quote of quotes) {
-      const [source, from, to] = JSON.parse(quote.anchor);
-      if (source === page && Number(to) >= Number(end) && Number(from) < Number(end)) {
-        length = Math.min(length, Math.max(0, Number(from) - Number(start)));
-      }
-    }
-    return found.raw.slice(0, length);
-  }).filter(Boolean);
-  return words.length ? flat(withoutNoteMarks(words.join(' '))) : undefined;
 }
 
 function quoted(statement: Statement, citations: Citation[]): AppCite[] {

@@ -37,7 +37,7 @@ For unit jobs, record final supported readings in the work's unit. Run the same 
 
 Build a temporary JSON ledger outside the repository. Keep only final records in the saved ledger. Discard the two drafts after reconciliation.
 
-- Copy the pending job into `runs`, removing `reason`. Its `id` binds the unit, source pages, dependencies, guide and extractor.
+- Copy the pending job into `runs`, removing `reason`. Keep `base` from the initial request, including a null value. If the saved review changed while you worked, compare the new review before retrying. Its `id` binds the unit, source pages, dependencies, guide and extractor.
 - Add `review` with `readers` containing the two actual run IDs and `verifier` containing the third. Use fresh runs for a changed revision.
 - For `outcome: "found"`, set `complete` to true. Include every active assertion for this reading in `evidence`. Each key is the string produced by `JSON.stringify(["assertion", unitId, assertionId])`. For a verified `"absent"`, use an empty evidence array.
 - For either completed outcome, add an entry to `intervals` for each fully read segment. Copy `key`, `from` and `to` from `segments`, and `hash` from the matching page. Set `work` to the job ID. A page may contain several segments. Keep questions and evidence within the unit’s segments. Include pages cited by counterevidence and withheld statements. Record the segment outcome as `"found"` or `"absent"`.

@@ -110,7 +110,7 @@ it('keeps the author’s verdict and page separate from the speaker and the word
   const sources=factSources([fact],true);
   expect(sources).toMatchObject([
     {by:'قال أبو الدرداء:',quote:raw},
-    {by:'موضع الحكم',quote:raw},
+    {by:'موضع الحكم — أَبِي الدَّرْدَاءِ',quote:raw,isnad:expect.any(String)},
     {by:'حكم الذهبي على الرواية',quote:'إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ',at:'١/٣٥٨'},
   ]);
   expect(factSources([fact])).toContainEqual(sources[2]);
@@ -160,6 +160,8 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
   const verdict={...author,statement:{...author.statement,id:'test-verdict',role:'AUTHOR_SYNTHESIS' as const},
     quotes:[{...author.quotes[0],raw:'حكم للاختبار'}]};
   const [first,second]=kunya.statements;
+  second.quotes=first.quotes;
+  const chains=new Set<string>();
   for(const target of [first,second]){
     const matched=[target.statement.id];
     kunya.reportJudgments=[{report:target.report.id,judgment:verdict.statement.id,effect:'AFFIRM',
@@ -173,12 +175,17 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
       ]}],
     },selection);
     const quotes=sourceEntries(factSources(person.kunya,true)).flatMap(group=>group.quotes);
-    const at=quotes.findIndex(q=>q.text==='موضع الحكم');
+    const {origin}=target.report;
+    if(!('mention' in origin))throw Error('Expected a named speaker');
+    const holder=kunya.mentions.find(m=>m.id===origin.mention)!.exact;
+    const at=quotes.findIndex(q=>q.text==='موضع الحكم — '+holder);
     expect(at).toBeGreaterThanOrEqual(0);
-    expect(quotes.slice(at+1,at+4)).toMatchObject([
+    chains.add(quotes[at+1].text);
+    expect(quotes.slice(at+2,at+5)).toMatchObject([
       {text:target.quotes[0].raw},{text:'حكم الذهبي على هذا الجزء من الرواية'},{text:'حكم للاختبار'},
     ]);
   }
+  expect(chains.size).toBe(2);
 });
 
 it('does not assign an ambiguous closing comparison to the preceding speaker',()=>{

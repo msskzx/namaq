@@ -3510,9 +3510,7 @@
       "restsOn": [
         "st_nahl_1"
       ],
-      "status": "DISPUTED",
-      "verification": "CHECKED",
-      "checkedRevision": "0ea4f6ccc41c7cc2b6e0b9af414b9e51b02752fb265626d5ede83a86ba4a5816"
+      "status": "DISPUTED"
     },
     {
       "id": "a_nahl_2_during",
@@ -3524,9 +3522,7 @@
       "restsOn": [
         "st_nahl_2"
       ],
-      "status": "DISPUTED",
-      "verification": "CHECKED",
-      "checkedRevision": "238eb7d280e124d11e81903afb0cecaa410178261f57a04932d82a8182e349c4"
+      "status": "DISPUTED"
     },
     {
       "id": "a_istifzaz_1_at",

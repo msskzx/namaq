@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {mergeReadings,pendingReadings} from './request';
+import {mergeReadings,pendingReadings,reviewBases,preserveQuestions} from './request';
 import {isBounded} from '../../../src/lib/model/coverage';
 import {readingSnapshot} from '../../../src/lib/model/verification';
 import {loadModel} from '../../../src/lib/model/load';
@@ -51,11 +51,11 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   const expanded=structuredClone(open);
   expanded.runs[0].evidence.push(evidence[1]);
   const checkedExpansion=confirmedRuns([job],expanded,pages,folders);
-  expect(()=>mergeReadings(open,expanded,[job],checkedExpansion)).toThrow(/fresh/);
+  expect(()=>mergeReadings(open,expanded,[job],checkedExpansion,reviewBases(open))).toThrow(/fresh/);
   expanded.runs[0].review={readers:['d','e'],verifier:'f',issue};
-  const saved=structuredClone(mergeReadings(open,expanded,[job],checkedExpansion));
+  const saved=structuredClone(mergeReadings(open,expanded,[job],checkedExpansion,reviewBases(open)));
   expanded.runs[0].evidence.reverse();
-  expect(()=>mergeReadings(saved,expanded,[job],checkedExpansion)).not.toThrow();
+  expect(()=>mergeReadings(saved,expanded,[job],checkedExpansion,reviewBases(saved))).not.toThrow();
   const checkedRevision=claim.checkedRevision;
   for (const verification of [undefined,'AS_PRINTED','CHECKED'] as const) {
     claim.verification=verification;
@@ -63,7 +63,7 @@ it('binds a whole reading to all its findings without counting an incomplete pag
     expect(confirmedRuns([job],open,pages,folders)[0].outcome).toBe('failed');
     const checked=confirmedRuns([job],{runs:[run],intervals},pages,folders);
     expect(pendingReadings([job],checked,new Set([job.unit]),new Set([job.predicate])).reusable).toBe(0);
-    expect(()=>mergeReadings({runs:[],intervals:[]},{runs:[run],intervals},[job],checked)).toThrow(/incomplete/);
+    expect(()=>mergeReadings({runs:[],intervals:[]},{runs:[run],intervals},[job],checked,new Map())).toThrow(/incomplete/);
   }
   claim.verification='CHECKED';
   claim.checkedRevision=checkedRevision;
@@ -97,20 +97,28 @@ it('keeps a source question open until a complete reading replaces it',()=>{
   const open={...job,review,evidence:[],complete:false,outcome:'ambiguous' as const};
   const log=readingLog({runs:[open],intervals:[]});
   const checked=confirmedRuns([job],log,pages,folders);
-  const saved=mergeReadings({runs:[],intervals:[]},log,[job],checked);
+  const saved=mergeReadings({runs:[],intervals:[]},log,[job],checked,reviewBases({runs:[],intervals:[]},[job]));
   expect(pendingReadings([job],checked,new Set([job.unit]),new Set([job.predicate])).pending).toHaveLength(1);
   const invalid=structuredClone(log);
   invalid.runs[0].review.issue!.quote='invented quotation';
-  expect(()=>mergeReadings(saved,invalid,[job],confirmedRuns([job],invalid,pages,folders))).toThrow(/incomplete/);
+  expect(()=>mergeReadings(saved,invalid,[job],confirmedRuns([job],invalid,pages,folders),reviewBases(saved))).toThrow(/incomplete/);
   const final={...job,review:{readers:['d','e'],verifier:'f'},evidence:[],complete:true,outcome:'absent' as const};
   const intervals=segments.map(p=>({...p,hash:pages.find(page=>page.key===p.key)!.hash,work:job.id,outcome:'absent' as const}));
   const wrong=intervals.map(i=>({...i,outcome:'found' as const}));
   expect(confirmedRuns([job],{runs:[final],intervals:wrong},pages,folders)[0].complete).toBe(false);
   const completed=readingLog({runs:[final],intervals});
-  const resolved=mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders));
+  const resolved=mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders),reviewBases(saved));
   expect(resolved.runs).toEqual([final]);
+  expect(()=>preserveQuestions(saved,{runs:[],intervals:[]})).toThrow(/Unresolved/);
+  expect(()=>preserveQuestions(saved,resolved)).not.toThrow();
+  const stale=structuredClone(log);
+  stale.runs[0].review={...review,readers:['g','h'],verifier:'i'};
+  expect(()=>mergeReadings(resolved,stale,[job],checked,reviewBases(saved))).toThrow(/Refresh/);
+  const changed=structuredClone(log);
+  changed.runs[0].review.issue!.question='Which date?';
+  expect(()=>mergeReadings(saved,changed,[job],checked,reviewBases(saved))).toThrow(/fresh/);
   completed.runs[0].review.verifier='a';
-  expect(()=>mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders))).toThrow(/fresh/);
+  expect(()=>mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders),reviewBases(saved))).toThrow(/fresh/);
 });
 
 it('rejects a completed reading that marks the author’s verdict absent',()=>{

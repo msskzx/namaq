@@ -4,9 +4,10 @@ import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
-import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
+import { confirmedRuns,coverage,readingLog,loadLedger,savedLedger,type Run } from './coverage';
 import { supportsUnit,unitEndpoints } from '../../../src/lib/glossary/capabilities';
-import { readingGuide,currentPlan,readingExtent,type Work } from './plan';
+import { readFileSync } from 'node:fs';
+import { hash,readingGuide,currentPlan,readingExtent,type Work } from './plan';
 
 export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
 
@@ -26,26 +27,43 @@ export function pendingReadings(work:Work[],runs:Run[],units:Set<string>,predica
 }
 
 type Ledger = ReturnType<typeof loadLedger>;
-const key = (r:Run)=>JSON.stringify([r.unit,r.predicate]);
+const key = (r:Work)=>JSON.stringify([r.unit,r.predicate]);
+export function reviewBases(log:Ledger, jobs:Work[] = []) {
+  const bases=new Map<string,string|null>(jobs.map(job=>[key(job),null]));
+  for(const run of log.runs) bases.set(key(run),hash({run,intervals:log.intervals.filter(i=>i.work===run.id)}));
+  return bases;
+}
+
+export function preserveQuestions(previous:Ledger,current:Ledger) {
+  const keys=new Set(current.runs.map(key));
+  for(const run of previous.runs) {
+    if(run.review.issue && !keys.has(key(run))) throw Error('Unresolved reading removed '+key(run));
+  }
+}
+
 function assertFreshRuns(saved:Ledger,update:Ledger) {
   const prior = new Map(saved.runs.map(r=>[key(r),r]));
   for (const run of update.runs) {
     const old = prior.get(key(run));
     if (!old) continue;
     const evidence = new Set(old.evidence);
-    if (old.id===run.id && old.outcome===run.outcome &&
+    if (old.id===run.id && old.outcome===run.outcome && hash(old.review)===hash(run.review) &&
         evidence.size===run.evidence.length && run.evidence.every(id=>evidence.has(id))) continue;
     requireFreshReview([old.review],run.review);
   }
 }
 
-export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked:Run[]) {
+export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked:Run[],bases:ReadonlyMap<string,string|null>) {
   const current = new Set(selected.map(job=>job.id));
   const accepted = new Set(checked.filter(recordable).map(r=>r.id));
   if (!update.runs.length || update.runs.some(r=>!accepted.has(r.id)) ||
     update.runs.some(r=>!current.has(r.id))) throw Error('Reading is incomplete, stale or outside the requested scope');
   const ids = new Set(update.runs.map(r=>r.id));
   if (update.intervals.some(i=>!i.work||!ids.has(i.work))) throw Error('Unrelated reading interval');
+  const currentBases=reviewBases(saved);
+  for(const run of update.runs) {
+    if(bases.get(key(run))!==(currentBases.get(key(run))??null)) throw Error('Reading changed. Refresh '+key(run));
+  }
   assertFreshRuns(saved,update);
   const replacements = new Set(update.runs.map(key));
   const retired = new Set(saved.runs.filter(r=>replacements.has(key(r))).map(r=>r.id));
@@ -59,9 +77,8 @@ function recordable(run:Run) {
   return run.outcome==='ambiguous' || coverage([run],[run]).complete===1;
 }
 
-export function staleReadings(log=loadLedger()) {
+export function staleReadings(log=loadLedger(),folders=loadModel('.')) {
   if (!log.runs.length) return [];
-  const folders = loadModel('.');
   const work = currentPlan(undefined,folders);
   const checked = confirmedRuns(work,log,inventory().pages,folders);
   const current = new Set(work.map(job=>job.id));
@@ -71,10 +88,24 @@ export function staleReadings(log=loadLedger()) {
 
 export function checkSavedReadings(previous?:Ledger) {
   const log = loadLedger();
-  if (previous) assertFreshRuns(previous,log);
-  const stale = staleReadings(log);
+  if (previous) {
+    preserveQuestions(previous,log);
+    assertFreshRuns(previous,log);
+  }
+  const folders=loadModel('.');
+  const stale = staleReadings(log,folders);
   if (stale.length) throw Error('Recheck saved readings: '+stale.map(r=>r.unit+'/'+r.predicate).join(', '));
-  return new Set(log.runs.flatMap(r=>r.evidence));
+  return verifiedEvidence(log,folders);
+}
+
+export function verifiedEvidence(log:Ledger,folders:ReturnType<typeof loadModel>) {
+  const verified=new Set(log.runs.flatMap(r=>r.evidence));
+  for(const folder of folders) for(const file of folder.units) for(const assertion of file.assertions) {
+    if(assertion.verification!=='CHECKED') continue;
+    const id=keyOf('assertion',file.unit.id,assertion.id);
+    if(!verified.has(id)) throw Error('Missing verified extraction '+id);
+  }
+  return verified;
 }
 
 export function updateLedger(path:string, merge:(saved:Ledger)=>Ledger) {
@@ -91,17 +122,28 @@ export function requestReadings(request:Request) {
     (!request.domain || d.domain===request.domain || d.kind==='property' && unitEndpoints(d).source.some(id=>owners.has(id))) &&
     (!request.predicate || d.id===request.predicate)).map(d=>d.id));
   if (!units.size||!predicates.size) throw Error('No readings match the requested scope');
-  const log = loadLedger(request.ledger);
+  const bases=new Map<string,string|null>();
+  function incoming(path:string) {
+    const input=JSON.parse(readFileSync(path,'utf8'));
+    for(const run of input.runs) {
+      bases.set(key(run),run.base);
+      delete run.base;
+    }
+    return readingLog(input);
+  }
+  const log = request.save && request.ledger ? incoming(request.ledger) : loadLedger(request.ledger);
   const work = currentPlan(undefined,folders);
   const pages = log.runs.length || !request.plan ? inventory().pages : [];
   const runs = log.runs.length?confirmedRuns(work,log,pages,folders):[];
   if (request.save) {
     if (!request.ledger||request.plan) throw Error('Use --save with --ledger and without --plan');
     const selected = work.filter(job=>units.has(job.unit)&&predicates.has(job.predicate));
-    updateLedger(savedLedger, saved=>mergeReadings(saved,log,selected,runs));
+    updateLedger(savedLedger, saved=>mergeReadings(saved,log,selected,runs,bases));
     return {saved:log.runs.length};
   }
-  const report = pendingReadings(work,runs,units,predicates);
+  const summary = pendingReadings(work,runs,units,predicates);
+  const prior=reviewBases(request.ledger ? loadLedger() : log);
+  const report = {...summary,pending:summary.pending.map(job=>({...job,base:prior.get(key(job))??null}))};
   if (request.plan) return report;
   const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>readingGuide(definitions,id));
   const pending = new Set(report.pending.map(job=>job.unit));

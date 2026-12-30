@@ -1,3 +1,4 @@
+import {isnadOf} from '../../shared/siyarCites';
 import {isFullName} from '../../shared/biographyEvidence';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
 import {loadModel} from '../../src/lib/model/load';
@@ -30,7 +31,15 @@ export function biographyJudgments(record:Graph['evidence'][number]['evidence'])
       const label=sameReport?'في سياق الرواية':holder;
       return quotes(statement).map(source=>({...source,by:[judgmentScope.counter,label??('workAuthor' in origin?source.author:undefined)].filter(Boolean).join('، ')}));
     }
-    const targets=(support??[]).flatMap(quotes).map(source=>({...source,by:'موضع الحكم'}));
+    const targets=(support??[]).flatMap(target=>{
+      const {origin}=target.report;
+      const holder='mention' in origin?record.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
+      const isnad=isnadOf(target,record.citations);
+      return quotes(target).map(source=>({
+        ...source,by:['موضع الحكم',holder??('workAuthor' in origin?source.author:undefined)].filter(Boolean).join(' — '),
+        ...(isnad&&{isnad}),
+      }));
+    });
     const verdict=quotes(statement).map(source=>({
       ...source,...'workAuthor' in statement.report.origin&&{by:judgmentScope[scope].replace('المؤلف',source.author!)},
     }));
