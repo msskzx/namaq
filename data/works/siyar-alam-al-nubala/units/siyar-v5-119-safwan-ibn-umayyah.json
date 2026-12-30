@@ -391,7 +391,8 @@
     {
       "id": "a_su_name",
       "subject": "m_su",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_su_n1",
@@ -407,7 +408,7 @@
     {
       "id": "a_su_sex",
       "subject": "m_su",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -458,7 +459,7 @@
     {
       "id": "a_su_kunya",
       "subject": "m_su_w",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_su_kunya"
@@ -472,7 +473,8 @@
     {
       "id": "a_su_died",
       "subject": "m_su",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 41,
         "spans": [

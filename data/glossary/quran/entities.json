@@ -1,17 +1,5 @@
 [
   {
-    "id": "AYAH",
-    "kind": "entity",
-    "domain": "quran",
-    "label": "آية",
-    "definition": "Verse at its verified Quran address",
-    "adr": "0039",
-    "revision": 1,
-    "status": "active",
-    "handler": "manual",
-    "evidence": "attestation"
-  },
-  {
     "id": "SURAH",
     "kind": "entity",
     "domain": "quran",
@@ -21,19 +9,34 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "types": {}
+  },
+  {
+    "id": "AYAH",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "آية",
+    "definition": "Verse at its verified Quran address",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation",
+    "types": {}
   },
   {
     "id": "WORD",
     "kind": "entity",
     "domain": "quran",
-    "label": "كلمة",
+    "label": "كلمة قرآنية",
     "definition": "One written token at a specific surah, ayah and position in the cited reading",
     "adr": "0039",
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "types": {}
   },
   {
     "id": "READING",
@@ -45,6 +48,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "types": {}
   }
 ]

@@ -470,7 +470,8 @@
     {
       "id": "a_jw_name",
       "subject": "m_jw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_jw_n1",
@@ -485,7 +486,7 @@
     {
       "id": "a_jw_sex",
       "subject": "m_jw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -512,7 +513,7 @@
     {
       "id": "a_jw_umm",
       "subject": "m_jw_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -527,7 +528,7 @@
     {
       "id": "a_jw_app",
       "subject": "m_jw_aj",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_jw_ajmal"
@@ -553,7 +554,7 @@
     {
       "id": "a_jw_v_baraka",
       "subject": "m_jw_b",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jw_baraka"
@@ -579,7 +580,8 @@
     {
       "id": "a_jw_d50",
       "subject": "m_jw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 50,
         "spans": [
@@ -594,7 +596,8 @@
     {
       "id": "a_jw_d56",
       "subject": "m_jw",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 56,
         "spans": [

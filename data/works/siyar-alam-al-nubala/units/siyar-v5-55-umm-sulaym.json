@@ -815,7 +815,8 @@
     {
       "id": "a_sl_name",
       "subject": "m_sl",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sl_name1",
@@ -830,7 +831,7 @@
     {
       "id": "a_sl_sex",
       "subject": "m_sl",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -857,7 +858,7 @@
     {
       "id": "a_sl_kunya",
       "subject": "m_sl",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sl_kunya"
@@ -871,7 +872,7 @@
     {
       "id": "a_sl_laqab",
       "subject": "m_sl",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_sl_laqab"
@@ -885,7 +886,7 @@
     {
       "id": "a_sl_laqab2",
       "subject": "m_sl_r",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_sl_ramisa_n"
@@ -1019,7 +1020,7 @@
     {
       "id": "a_sl_v_mahr",
       "subject": "m_sl_mahr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_mahr"
@@ -1033,7 +1034,7 @@
     {
       "id": "a_sl_v_arham",
       "subject": "m_sl_arham",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_arham"
@@ -1047,7 +1048,7 @@
     {
       "id": "a_sl_v_arham2",
       "subject": "m_sl_arham2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_arham2",
@@ -1062,7 +1063,7 @@
     {
       "id": "a_sl_v_jannah",
       "subject": "m_sl_jannah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_jannah"

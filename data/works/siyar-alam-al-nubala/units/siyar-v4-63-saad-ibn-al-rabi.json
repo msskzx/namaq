@@ -116,6 +116,15 @@
       "layer": "MAIN",
       "exact": "يَوْمَ أُحُدٍ شَهِيْداً",
       "prefix": "مَعَكَ "
+    },
+    {
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "318",
+      "layer": "MAIN",
+      "id": "sp_recovered_basis",
+      "exact": "عَمْرِو بنِ أَبِي زُهَيْرٍ",
+      "prefix": "الرَّبِيْعِ بنِ"
     }
   ],
   "reports": [
@@ -214,6 +223,13 @@
       "exact": "أُحُدٍ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_recovered",
+      "parent": "sp_sr1",
+      "exact": "عَمْرِو",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -276,13 +292,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_recovered",
+      "mention": "m_recovered",
+      "agent": "amr-ibn-abi-zuhayr",
+      "basis": [
+        {
+          "span": "sp_recovered_basis",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_sr_name",
       "subject": "m_sr",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sr1",
@@ -297,7 +326,7 @@
     {
       "id": "a_sr_sex",
       "subject": "m_sr",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -319,7 +348,9 @@
       "restsOn": [
         "st_sr_name"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "1fa0f136a12829e1dd8cb2fce26a51ece7d3c5b4137a8307453e4d0e6eddaa4e"
     },
     {
       "id": "a_sr_badr",
@@ -336,7 +367,7 @@
     {
       "id": "a_sr_v_akha",
       "subject": "m_sr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sr_akha"
@@ -350,7 +381,7 @@
     {
       "id": "a_sr_v_naqib",
       "subject": "m_sr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sr_naqib"
@@ -372,6 +403,20 @@
         "st_sr_uhud"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_recovered",
+      "subject": "m_sr_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_recovered"
+      },
+      "restsOn": [
+        "st_sr_name"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "12a5590d2b59a3873d561f4828316af8867ba33f93326b1b02b49eda811cdddd"
     }
   ]
 }

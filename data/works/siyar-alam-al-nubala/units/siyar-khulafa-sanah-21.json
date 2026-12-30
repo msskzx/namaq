@@ -128,7 +128,8 @@
     {
       "id": "a_alexandria_fath_alexandria_year",
       "subject": "m_alexandria_fath_alexandria",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 21,
         "spans": [

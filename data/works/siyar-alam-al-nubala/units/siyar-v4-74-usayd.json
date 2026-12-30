@@ -869,7 +869,8 @@
     {
       "id": "a_us_name",
       "subject": "m_us",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_us1",
@@ -884,7 +885,7 @@
     {
       "id": "a_us_sex",
       "subject": "m_us",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -911,7 +912,7 @@
     {
       "id": "a_us_kunya",
       "subject": "m_us",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_us_kunya"
@@ -926,7 +927,7 @@
     {
       "id": "a_us_kunya2",
       "subject": "m_us_k2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_us_kunya2"
@@ -940,7 +941,7 @@
     {
       "id": "a_us_v_naqib",
       "subject": "m_us_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_naqib"
@@ -954,7 +955,7 @@
     {
       "id": "a_us_v_aql",
       "subject": "m_us_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_aql_v"
@@ -968,7 +969,7 @@
     {
       "id": "a_us_v_nima",
       "subject": "m_us_ni",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_nima"
@@ -982,7 +983,7 @@
     {
       "id": "a_us_v_aisha",
       "subject": "m_us_ai",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_us_aisha"
@@ -1023,7 +1024,8 @@
     {
       "id": "a_us_d20",
       "subject": "m_us_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 20,
         "spans": [

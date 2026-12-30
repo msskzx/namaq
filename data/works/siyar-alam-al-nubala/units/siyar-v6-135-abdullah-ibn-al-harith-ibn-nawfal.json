@@ -225,7 +225,7 @@
     {
       "id": "a_hn_kunya",
       "subject": "m_hn_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hn_kunya"
@@ -239,7 +239,7 @@
     {
       "id": "a_hn_v_tahnik",
       "subject": "m_hn_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hn_tahnik"
@@ -266,7 +266,7 @@
     {
       "id": "a_hn_v_sadah",
       "subject": "m_hn_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hn_sadah"

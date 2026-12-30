@@ -30,7 +30,7 @@ function issues(change: (file: UnitFile) => void) {
 }
 const [events, places] = await Promise.all([eventSlugs(), placeSlugs()]);
 
-const fact = (over: Partial<Assertion>): Assertion => ({ id: 't_fact', subject: 't_event', predicate: 'event.force.others', value: { parsed: 10000, spans: ['t_army'] }, restsOn: ['t_says'], status: 'PROPOSED', ...over });
+const fact = (over: Partial<Assertion>): Assertion => ({ id: 't_fact', subject: 't_event', predicate: 'COUNT', role: over.predicate ? undefined : 'others', value: { parsed: 10000, spans: ['t_army'] }, restsOn: ['t_says'], status: 'PROPOSED', ...over });
 const add = (over: Partial<Assertion>) => issues((file) => file.assertions.push(fact(over)));
 
 describe('facts about an event', () => {
@@ -42,11 +42,11 @@ describe('facts about an event', () => {
 
   it('keeps event facts to events and other facts away from them', () => {
     expect(add({ subject: 't_person' })).toMatch(/needs a subject identified as an event/);
-    expect(add({ predicate: 'virtue', value: { spans: ['t_army'] } })).toMatch(/subject is identified as an event/);
+    expect(add({ predicate: 'VIRTUE', value: { spans: ['t_army'] } })).toMatch(/subject is identified as an event/);
   });
 
   it('takes a year from the heading its own chapter opens with, and from nowhere else', () => {
-    const year = (parsed: number, yearFrom: string, restsOn = ['t_says', 'st_1']) => add({ predicate: 'event.year', value: { parsed, spans: ['t_army'], yearFrom }, restsOn });
+    const year = (parsed: number, yearFrom: string, restsOn = ['t_says', 'st_1']) => add({ predicate: 'EVENT_DATE', role: 'year', value: { parsed, spans: ['t_army'], yearFrom }, restsOn });
     expect(year(5, 'sp_1')).toBe('');
     expect(year(4, 'sp_1')).toMatch(/heading does not read 4/);
     expect(year(5, 'sp_1', ['t_says'])).toMatch(/does not rest on the heading/);
@@ -61,8 +61,8 @@ describe('facts about an event', () => {
   });
 
   it('takes a kind only where the book says the word', () => {
-    expect(add({ predicate: 'event.kind', value: { classified: 'GHAZWAH', spans: ['t_year_six'] } })).toBe('');
-    expect(add({ predicate: 'event.kind', value: { classified: 'SARIYYAH', spans: ['t_year_six'] } })).toMatch(/does not say «سرية»/);
+    expect(add({ predicate: 'TYPE', role: 'expedition', value: { classified: 'GHAZWAH', spans: ['t_year_six'] } })).toBe('');
+    expect(add({ predicate: 'TYPE', role: 'expedition', value: { classified: 'SARIYYAH', spans: ['t_year_six'] } })).toMatch(/does not say «سرية»/);
   });
 
   it('ties a place through a name the book prints, identified as one of our places', () => {
@@ -70,12 +70,12 @@ describe('facts about an event', () => {
       issues((file) => {
         file.identifications = file.identifications.filter((i) => i.id !== 't_i_person');
         file.identifications.push({ id: 't_i_place', mention: 't_person', [key]: slug, basis: [{ span: 't_army', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED' });
-        file.assertions.push(fact({ predicate: 'event.place', value: { object: 't_person' } }));
+        file.assertions.push(fact({ predicate: 'HAPPENED_AT', value: { object: 't_person' } }));
       });
     expect(place('makkah')).toBe('');
     expect(place('nowhere')).toMatch(/no place "nowhere"/);
     expect(place('makkah', 'agent')).toMatch(/must be identified as place, not agent/);
-    expect(add({ predicate: 'event.place', value: { classified: 'makkah', spans: ['t_army'] } })).toMatch(/needs its place as an identified mention/);
+    expect(add({ predicate: 'HAPPENED_AT', value: { classified: 'makkah', spans: ['t_army'] } })).toMatch(/needs its place as an identified mention/);
   });
 
   it('adds up a count the book prints in parts, and refuses another total', () => {
@@ -93,16 +93,17 @@ describe('facts about an event', () => {
     const rejecting = (over: Partial<Assertion>) =>
       issues((file) => Object.assign(file.assertions.find((a) => a.id === 'a_banu_qurayzah_year_2')!, over));
     expect(rejecting({})).toBe('');
-    expect(rejecting({ status: 'PROPOSED' })).toMatch(/only a DISPUTED reading/);
-    expect(rejecting({ rejectedBy: ['st_2'] })).toMatch(/needs the author's own judgment/);
-    expect(rejecting({ rejectedBy: ['st_none'] })).toMatch(/names an unknown statement/);
+    expect(rejecting({ status: 'PROPOSED' })).toMatch(/Only a DISPUTED reading/);
+    for (const id of ['st_2', 'st_none']) {
+      expect(issues(file => { file.reportJudgments![0].judgment = id; })).toMatch(/explicit author judgment/);
+    }
   });
 });
 
 describe('the event facts the app reads', async () => {
   const catalog = await loadCatalog();
   const facts = catalogFacts(catalog);
-  const khaybar = facts.get('khaybar')!.get('year')!;
+  const khaybar = facts.get('khaybar')!.get('EVENT_DATE:year')!;
 
   it('gives the accepted value, and a rival with its own quote that the book sets aside', () => {
     expect(khaybar.value).toBe(7);
@@ -111,7 +112,7 @@ describe('the event facts the app reads', async () => {
   });
 
   it("shows the Khandaq's other year beside the one the author decides for", () => {
-    const year = facts.get('khandaq')!.get('year')!;
+    const year = facts.get('khandaq')!.get('EVENT_DATE:year')!;
     expect(year.value).toBe(5);
     expect(year.refs.some((ref) => ref.text.includes('فهذا هو المقطوع به'))).toBe(true);
     expect(year.rivals).toEqual([expect.objectContaining({ ref: 'siyar-sira-sanah-5#a_khandaq_year_2', setAside: true })]);
@@ -119,8 +120,8 @@ describe('the event facts the app reads', async () => {
 
   it('reads neighbouring statements as one quote', () => {
     const quoted = (event: string, fact: string) => facts.get(event)!.get(fact)!;
-    expect(quoted('ghazwah-bahran', 'year').refs).toHaveLength(2);
-    const rival = quoted('banu-qurayzah', 'year').rivals[0].refs;
+    expect(quoted('ghazwah-bahran', 'EVENT_DATE:year').refs).toHaveLength(2);
+    const rival = quoted('banu-qurayzah', 'EVENT_DATE:year').rivals[0].refs;
     expect(rival).toHaveLength(2);
     expect(rival[0].text).toContain('وبني قريظة، في شوال سنة أربع');
     expect(rival[1].text).toContain('وهم بين');
@@ -132,6 +133,15 @@ describe('the event facts the app reads', async () => {
     expect(headed.length).toBeGreaterThan(0);
     expect(headed.filter((quote) => !quote.text.endsWith(']') || !quote.cite.endsWith('من عناوين المحققين'))).toEqual([]);
     expect(quotes.filter((quote) => !quote.text.startsWith('[') && quote.cite.includes('المحققين'))).toEqual([]);
+  });
+
+  it('keeps disputed months in the evidence without choosing one for the catalog', () => {
+    withDatabase(catalog, db => {
+      const months = db.prepare("SELECT DISTINCT number FROM event_fact WHERE event = 'khandaq' AND fact = 'EVENT_DATE' AND role = 'month'").all();
+      expect(months.length).toBeGreaterThan(1);
+      expect(facts.get('khandaq')!.has('EVENT_DATE:month')).toBe(false);
+      return {};
+    });
   });
 
   it('refuses an event with two accepted values for one fact', () => {

@@ -663,7 +663,8 @@
     {
       "id": "a_ah_name",
       "subject": "m_ah",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah1",
@@ -678,7 +679,8 @@
     {
       "id": "a_ah_name2",
       "subject": "m_ah_n2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah_mihsham"
@@ -692,7 +694,7 @@
     {
       "id": "a_ah_sex",
       "subject": "m_ah",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -707,7 +709,7 @@
     {
       "id": "a_ah_kunya",
       "subject": "m_ah",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ah_kunya"
@@ -734,7 +736,7 @@
     {
       "id": "a_ah_v_sayyid",
       "subject": "m_ah_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_titles"
@@ -760,7 +762,7 @@
     {
       "id": "a_ah_sabiq",
       "subject": "m_ah_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -775,7 +777,7 @@
     {
       "id": "a_ah_v_early",
       "subject": "m_ah_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_early"
@@ -789,7 +791,7 @@
     {
       "id": "a_ah_v_hijra",
       "subject": "m_ah_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_hijra"
@@ -815,7 +817,7 @@
     {
       "id": "a_ah_app",
       "subject": "m_ah_ap",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ah_app"
@@ -829,7 +831,8 @@
     {
       "id": "a_ah_d12",
       "subject": "m_ah_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -844,7 +847,8 @@
     {
       "id": "a_ah_salim_d12",
       "subject": "m_ah_salim",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -859,7 +863,7 @@
     {
       "id": "a_ah_age",
       "subject": "m_ah_ag",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 53,
         "spans": [

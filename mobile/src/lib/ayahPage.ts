@@ -50,7 +50,18 @@ function topicOf(surah: number, ayah: number): Extract<AyahSection, { id: 'topic
   return { id: 'topic', section };
 }
 
-let byAyah: Map<string, { slug: string; kind: string }[]> | undefined;
+type PersonAyah = Pick<Extract<AyahSection, { id: 'person' }>, 'slug' | 'kind'>;
+export function ayahPeople(people: PersonAyah[], stories: AppStoryAyat[]) {
+  const named = new Set(stories.flatMap(ayat => revealedIn(ayat) && ayat.about ? [ayat.about.slug] : []));
+  const shown = new Map<string, PersonAyah>();
+  for (const person of people) {
+    if (named.has(person.slug)) continue;
+    if (!shown.has(person.slug) || person.kind === 'REVEALED_ABOUT') shown.set(person.slug, person);
+  }
+  return [...shown.values()];
+}
+
+let byAyah: Map<string, PersonAyah[]> | undefined;
 function personAyat() {
   if (byAyah) return byAyah;
   byAyah = new Map();
@@ -58,8 +69,8 @@ function personAyat() {
     for (const fact of person.ayat) {
       if (typeof fact.value !== 'string') continue;
       const here = byAyah.get(fact.value) ?? [];
-      const same = here.find(each => each.slug === person.slug);
-      if (same) { if (fact.kind === 'REVEALED_ABOUT') same.kind = fact.kind; } else byAyah.set(fact.value, [...here, { slug: person.slug, kind: fact.kind }]);
+      here.push({ slug: person.slug, kind: fact.kind });
+      byAyah.set(fact.value, here);
     }
   }
   return byAyah;
@@ -96,8 +107,8 @@ function scan(key: string): AyahSection[] {
   for (const story of storiesOfAyah(key)) {
     for (const ayat of story.ayat.filter(each => inAyat(key, each.from, each.to))) sections.push({ id: 'sira', story, ayat });
   }
-  const named = new Set(sections.flatMap(section => (section.id === 'sira' && revealedIn(section.ayat) && section.ayat.about ? [section.ayat.about.slug] : [])));
-  for (const { slug, kind } of personAyat().get(key) ?? []) if (!named.has(slug)) sections.push({ id: 'person', slug, kind });
+  const stories = sections.flatMap(section => section.id === 'sira' ? [section.ayat] : []);
+  for (const person of ayahPeople(personAyat().get(key) ?? [], stories)) sections.push({ id: 'person', ...person });
   const ties = tiesOfAyah(placeTies(), key);
   if (ties.length) sections.push({ id: 'place', ties });
   for (const scene of scenesOf({ ayah: key })) sections.push({ id: 'scene', scene });

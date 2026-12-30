@@ -9,11 +9,11 @@ import type { EventIndex } from '../assembly/events';
 type RecordSource={evidence:Evidence}|{witness:Witness};
 
 type Support = { ref: string; status: string | null };
-type Property = Support & { id: string; predicate: string; value: string };
+type Property = Support & { id: string; predicate: string; role: string | null; value: string };
 type Link = Support & { id: string; kind: string; source: string; target: string };
 
 const propertiesSql = `
-  SELECT f.id, f.predicate, f.value, c.ref, json_extract(e.record, '$.evidence.assertion.status') AS status
+  SELECT f.id, f.predicate, f.role, f.value, c.ref, json_extract(e.record, '$.evidence.assertion.status') AS status
   FROM fact f JOIN citation c ON c.property = f.id JOIN evidence e ON e.id = c.ref
   WHERE f.subject = ?
   ORDER BY f.ordinal, c.ordinal`;
@@ -59,11 +59,11 @@ export function historyReader(db: DatabaseSync) {
   function biography(slug: string) {
     const id = JSON.stringify(['PERSON', slug]);
     const facts = properties(id);
-    const sexes = facts.filter(f => f.predicate === 'sex');
+    const sexes = facts.filter(f => f.predicate === 'SEX');
     const excluded = new Set(sexes.filter(f => !f.status || f.status === 'DISPUTED').map(f => f.id));
     if (new Set(sexes.map(f => f.value)).size !== 1 || !sexes.some(f => !excluded.has(f.id))) return undefined;
     const readings = facts.flatMap(f => {
-      if (f.predicate !== 'name.full') return [];
+      if (f.predicate !== 'NAME' || f.role !== 'full') return [];
       const record = source(f.ref);
       const account = biographyEvidence(id, 'evidence' in record ? record.evidence : undefined);
       return account ? [{ ...account, text: f.value, status: f.status }] : [];

@@ -4135,7 +4135,8 @@
     {
       "id": "a_badr_al_ula_year",
       "subject": "m_badr_al_ula",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4152,7 +4153,8 @@
     {
       "id": "a_badr_year",
       "subject": "m_badr",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4182,7 +4184,8 @@
     {
       "id": "a_badr_kind",
       "subject": "m_badr",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -4197,7 +4200,8 @@
     {
       "id": "a_badr_force_muslims",
       "subject": "m_badr",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 313,
         "spans": [
@@ -4212,7 +4216,8 @@
     {
       "id": "a_badr_force_muslims_2",
       "subject": "m_badr",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 313,
         "spans": [
@@ -4227,7 +4232,8 @@
     {
       "id": "a_badr_force_muslims_3",
       "subject": "m_badr",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "spans": [
           "sp_80"
@@ -4241,7 +4247,8 @@
     {
       "id": "a_badr_force_muslims_4",
       "subject": "m_badr",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 319,
         "spans": [
@@ -4256,7 +4263,8 @@
     {
       "id": "a_badr_force_muslims_5",
       "subject": "m_badr",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 315,
         "spans": [
@@ -4271,7 +4279,8 @@
     {
       "id": "a_badr_force_others",
       "subject": "m_badr",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 950,
         "spans": [
@@ -4286,7 +4295,8 @@
     {
       "id": "a_badr_force_others_2",
       "subject": "m_badr",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 1000,
         "spans": [
@@ -4301,7 +4311,8 @@
     {
       "id": "a_badr_killed_muslims",
       "subject": "m_badr",
-      "predicate": "event.killed.muslims",
+      "predicate": "KILLED_COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 14,
         "spans": [
@@ -4318,7 +4329,8 @@
     {
       "id": "a_badr_killed_muslims_2",
       "subject": "m_badr",
-      "predicate": "event.killed.muslims",
+      "predicate": "KILLED_COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 11,
         "spans": [
@@ -4334,7 +4346,8 @@
     {
       "id": "a_badr_killed_others",
       "subject": "m_badr",
-      "predicate": "event.killed.others",
+      "predicate": "KILLED_COUNT",
+      "role": "others",
       "value": {
         "parsed": 70,
         "spans": [
@@ -4349,7 +4362,8 @@
     {
       "id": "a_badr_killed_others_2",
       "subject": "m_badr",
-      "predicate": "event.killed.others",
+      "predicate": "KILLED_COUNT",
+      "role": "others",
       "value": {
         "parsed": 70,
         "spans": [
@@ -4364,7 +4378,8 @@
     {
       "id": "a_badr_killed_others_3",
       "subject": "m_badr",
-      "predicate": "event.killed.others",
+      "predicate": "KILLED_COUNT",
+      "role": "others",
       "value": {
         "spans": [
           "sp_91"
@@ -4378,7 +4393,8 @@
     {
       "id": "a_badr_captives_others",
       "subject": "m_badr",
-      "predicate": "event.captives.others",
+      "predicate": "CAPTURED_COUNT",
+      "role": "others",
       "value": {
         "parsed": 70,
         "spans": [
@@ -4393,7 +4409,8 @@
     {
       "id": "a_badr_captives_others_2",
       "subject": "m_badr",
-      "predicate": "event.captives.others",
+      "predicate": "CAPTURED_COUNT",
+      "role": "others",
       "value": {
         "parsed": 70,
         "spans": [
@@ -4408,7 +4425,8 @@
     {
       "id": "a_badr_captives_others_3",
       "subject": "m_badr",
-      "predicate": "event.captives.others",
+      "predicate": "CAPTURED_COUNT",
+      "role": "others",
       "value": {
         "parsed": 44,
         "spans": [
@@ -4423,7 +4441,8 @@
     {
       "id": "a_al_abwa_year",
       "subject": "m_al_abwa",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4440,7 +4459,8 @@
     {
       "id": "a_al_abwa_kind",
       "subject": "m_al_abwa",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -4455,7 +4475,8 @@
     {
       "id": "a_al_ushayrah_year",
       "subject": "m_al_ushayrah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4472,7 +4493,8 @@
     {
       "id": "a_as_sawiq_year",
       "subject": "m_as_sawiq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4491,7 +4513,8 @@
     {
       "id": "a_as_sawiq_kind",
       "subject": "m_as_sawiq",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -4506,7 +4529,8 @@
     {
       "id": "a_bani_sulaym_year",
       "subject": "m_bani_sulaym",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4523,7 +4547,8 @@
     {
       "id": "a_buwat_year",
       "subject": "m_buwat",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4540,7 +4565,8 @@
     {
       "id": "a_hamzah_year",
       "subject": "m_hamzah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4557,7 +4583,8 @@
     {
       "id": "a_nakhlah_year",
       "subject": "m_nakhlah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4576,7 +4603,8 @@
     {
       "id": "a_saad_ibn_abi_waqqas_year",
       "subject": "m_saad_ibn_abi_waqqas",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4593,7 +4621,8 @@
     {
       "id": "a_ubaydah_year",
       "subject": "m_ubaydah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4610,7 +4639,8 @@
     {
       "id": "a_change_of_the_qiblah_year",
       "subject": "m_change_of_the_qiblah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4627,7 +4657,8 @@
     {
       "id": "a_death_of_ruqayyah_year",
       "subject": "m_death_of_ruqayyah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4644,7 +4675,8 @@
     {
       "id": "a_death_of_uthman_ibn_mazun_year",
       "subject": "m_death_of_uthman_ibn_mazun",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4663,7 +4695,8 @@
     {
       "id": "a_marriage_of_ali_and_fatimah_year",
       "subject": "m_marriage_of_ali_and_fatimah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [
@@ -4682,7 +4715,8 @@
     {
       "id": "a_obligation_of_fasting_ramadan_year",
       "subject": "m_obligation_of_fasting_ramadan",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 2,
         "spans": [

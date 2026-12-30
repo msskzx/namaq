@@ -463,7 +463,8 @@
     {
       "id": "a_sh_name",
       "subject": "m_sh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sh_name"
@@ -477,7 +478,7 @@
     {
       "id": "a_sh_sex",
       "subject": "m_sh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -504,7 +505,7 @@
     {
       "id": "a_sh_kunya",
       "subject": "m_sh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sh_kunya"
@@ -554,7 +555,8 @@
     {
       "id": "a_sh_died",
       "subject": "m_sh_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 38,
         "spans": [
@@ -569,7 +571,7 @@
     {
       "id": "a_sh_place",
       "subject": "m_sh_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sh_death_p"
@@ -583,7 +585,7 @@
     {
       "id": "a_sh_k2",
       "subject": "m_sh_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sh_k2"
@@ -597,7 +599,7 @@
     {
       "id": "a_sh_k3",
       "subject": "m_sh_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sh_k3"
@@ -611,7 +613,7 @@
     {
       "id": "a_sh_v_takbir",
       "subject": "m_sh_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh_takbir"

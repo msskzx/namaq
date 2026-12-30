@@ -485,7 +485,8 @@
     {
       "id": "a_dh4",
       "subject": "m_dh2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_dh_name"
@@ -499,7 +500,7 @@
     {
       "id": "a_dh6",
       "subject": "m_dh2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -526,7 +527,7 @@
     {
       "id": "a_dh14",
       "subject": "m_dh2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_dh12"
@@ -540,7 +541,7 @@
     {
       "id": "a_dh20",
       "subject": "m_dh2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_dh18"
@@ -554,7 +555,7 @@
     {
       "id": "a_dh26",
       "subject": "m_dh2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_dh24"
@@ -568,7 +569,7 @@
     {
       "id": "a_dh32",
       "subject": "m_dh2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_dh30"
@@ -606,7 +607,7 @@
     {
       "id": "a_dh54",
       "subject": "m_dh50",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

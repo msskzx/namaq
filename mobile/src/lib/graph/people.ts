@@ -2,24 +2,24 @@ import type { GraphDb } from './db';
 import type { AppPerson as Person, PersonFact as Fact, PersonLink } from '@shared/tarajim';
 
 type Header = Pick<Person, 'entry' | 'name' | 'vowelled' | 'nasab' | 'fullName'>;
-type Row = { owner: string; other: string | null; predicate: string; direction: string; ref: string; display: string };
+type Row = { owner: string; other: string | null; predicate: string; role: string | null; direction: string; ref: string; display: string };
 
 const directorySql = `
   SELECT p.person AS id, p.biography, f.value AS sex
-  FROM app_biography p JOIN evidence h ON h.id = p.heading JOIN fact f ON f.subject = p.person AND f.predicate = 'sex'
+  FROM app_biography p JOIN evidence h ON h.id = p.heading JOIN fact f ON f.subject = p.person AND f.predicate = 'SEX'
   GROUP BY p.person HAVING count(DISTINCT f.value) = 1
   ORDER BY json_extract(p.biography, '$.position')`;
 
 const accountsSql = `
-  SELECT f.subject AS owner, NULL AS other, f.predicate, 'fact' AS direction, c.ref, a.display
+  SELECT f.subject AS owner, NULL AS other, f.predicate, f.role, 'fact' AS direction, c.ref, a.display
   FROM fact f JOIN app_citation a ON a.property = f.id
   JOIN citation c ON c.property = a.property AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.display IS NOT NULL
   UNION ALL
-  SELECT r.source, r.target, r.kind, 'outgoing', c.ref, a.display
+  SELECT r.source, r.target, r.kind, NULL, 'outgoing', c.ref, a.display
   FROM relation r JOIN app_citation a ON a.edge = r.id
   JOIN citation c ON c.edge = a.edge AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.display IS NOT NULL
   UNION ALL
-  SELECT r.target, r.source, r.kind, 'incoming', c.ref, a.reverse_display
+  SELECT r.target, r.source, r.kind, NULL, 'incoming', c.ref, a.reverse_display
   FROM relation r JOIN app_citation a ON a.edge = r.id
   JOIN citation c ON c.edge = a.edge AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.reverse_display IS NOT NULL`;
 
@@ -40,14 +40,14 @@ export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<P
     });
   }
   if (!profiles.size || !rows.length) throw Error('Empty biography directory');
-  for (const { owner, other, predicate, direction, ref, display } of rows) {
+  for (const { owner, other, predicate, role, direction, ref, display } of rows) {
     const person = profiles.get(owner);
     if (!person) throw Error('Missing biography ' + owner);
     const { position, reading } = JSON.parse(display) as { position: number; reading: Fact };
     const [, unit, assertion] = JSON.parse(ref);
     const fact = { ...reading, id: unit + '#' + assertion };
     if (other) {
-      if (predicate === 'ABOUT_AYAH' || predicate === 'REVEALED_ABOUT') {
+      if ((predicate === 'ABOUT_AYAH' && direction === 'outgoing') || (predicate === 'REVEALED_ABOUT' && direction === 'incoming')) {
         person.ayat[position] = { ...fact, kind: predicate === 'ABOUT_AYAH' ? 'ABOUT' : predicate };
         continue;
       }
@@ -65,20 +65,25 @@ export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<P
       continue;
     }
     switch (predicate) {
-      case 'name.full': (person.otherNames ??= [])[position] = fact; break;
-      case 'name.variant': person.nameVariants[position] = fact; break;
-      case 'name.kunya': person.kunya[position] = fact; break;
-      case 'name.laqab':
+      case 'NAME':
+        if (role === 'full') (person.otherNames ??= [])[position] = fact;
+        else if (role === 'variant') person.nameVariants[position] = fact;
+        else throw Error('Unexpected name role ' + role);
+        break;
+      case 'KUNYA': person.kunya[position] = fact; break;
+      case 'LAQAB':
         if ('title' in fact) person.titles[position] = fact as Person['titles'][number];
         else person.laqab[position] = fact;
         break;
-      case 'appearance': person.appearance[position] = fact; break;
-      case 'virtue': person.virtues[position] = fact; break;
-      case 'islam.age': person.islamAge[position] = fact; break;
-      case 'died.year': person.died.year[position] = fact; break;
-      case 'died.month': person.died.month[position] = fact; break;
-      case 'died.age': person.died.age[position] = fact; break;
-      case 'died.place': person.died.place[position] = fact; break;
+      case 'APPEARANCE': person.appearance[position] = fact; break;
+      case 'VIRTUE': person.virtues[position] = fact; break;
+      case 'ISLAM_AGE': person.islamAge[position] = fact; break;
+      case 'DEATH_DATE':
+        if (role !== 'year' && role !== 'month') throw Error('Unexpected death date role ' + role);
+        person.died[role][position] = fact;
+        break;
+      case 'DEATH_AGE': person.died.age[position] = fact; break;
+      case 'DEATH_PLACE_WORDING': person.died.place[position] = fact; break;
       default: throw Error('Unexpected biography fact ' + predicate);
     }
   }

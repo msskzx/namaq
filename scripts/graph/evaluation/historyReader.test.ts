@@ -13,8 +13,8 @@ import { historyReader } from './historyReader';
 it('returns the same evidence for both directions of kinship and keeps the name on its own subject',async()=>{
   const folders=loadModel('.');
   const unit=folders.flatMap(f=>f.units).find(file=>file.assertions.some(a=>a.predicate==='CHILD_OF'&&a.status==='PROPOSED')&&
-    file.assertions.some(a=>a.predicate==='sex'&&a.status==='PROPOSED')&&
-    file.assertions.some(a=>a.predicate==='name.full'&&a.status==='PROPOSED'))!;
+    file.assertions.some(a=>a.predicate==='SEX'&&a.status==='PROPOSED')&&
+    file.assertions.some(a=>a.predicate==='NAME'&&a.role==='full'&&a.status==='PROPOSED'))!;
   const {graph}=corpus(folders,[unit]);
   const edge=graph.relations.find(r=>r.kind==='CHILD_OF')!;
   const dir=mkdtempSync(join(tmpdir(),'graph-history-'));
@@ -27,12 +27,12 @@ it('returns the same evidence for both directions of kinship and keeps the name 
     try{
       const reader=historyReader(db);
       expect(reader.person('missing')).toBeUndefined();
-      const child=reader.person(JSON.parse(edge.from)[1])!;
-      expect(child.id).toBe(edge.from);
+      const child=reader.person(JSON.parse(edge.source)[1])!;
+      expect(child.id).toBe(edge.source);
       const forward=child.links.find(link=>link.id===edge.id)!;
-      const reverse=reader.person(JSON.parse(edge.to)[1])!.links.find(link=>link.id===edge.id)!;
-      expect(forward).toMatchObject({direction:'outgoing',other:edge.to,ref:edge.evidence[0]});
-      expect(reverse).toMatchObject({direction:'incoming',other:edge.from,ref:forward.ref});
+      const reverse=reader.person(JSON.parse(edge.target)[1])!.links.find(link=>link.id===edge.id)!;
+      expect(forward).toMatchObject({direction:'outgoing',other:edge.target,ref:edge.evidence[0]});
+      expect(reverse).toMatchObject({direction:'incoming',other:edge.source,ref:forward.ref});
       const proof=reader.source(reverse.ref);
       const ids = graph.evidence.map(row => row.evidence.id);
       const sources = await readSources(nodeGraphDb(db), ids);
@@ -45,10 +45,10 @@ it('returns the same evidence for both directions of kinship and keeps the name 
       db.exec('ROLLBACK TO missing; RELEASE missing');
       expect(forward.status).toBe(reverse.status);
       expect(proof).toMatchObject({evidence:{assertion:{status:forward.status}}});
-      expect(proof).toMatchObject({evidence:{subject:{key:edge.from},object:{key:edge.to},assertion:{predicate:'CHILD_OF'}}});
-      const named=graph.entities.find(e=>e.facts.some(f=>f.predicate==='name.full'))!;
-      const name=reader.properties(named.id).find(f=>f.predicate==='name.full')!;
-      expect(reader.source(name.ref)).toMatchObject({evidence:{subject:{key:named.id},assertion:{predicate:'name.full'}}});
+      expect(proof).toMatchObject({evidence:{subject:{key:edge.source},object:{key:edge.target},assertion:{predicate:'CHILD_OF'}}});
+      const named=graph.entities.find(e=>e.facts.some(f=>f.predicate==='NAME'&&f.role==='full'))!;
+      const name=reader.properties(named.id).find(f=>f.predicate==='NAME'&&f.role==='full')!;
+      expect(reader.source(name.ref)).toMatchObject({evidence:{subject:{key:named.id},assertion:{predicate:'NAME',role:'full'}}});
       const profile=graph.entities.map(e=>reader.biography(JSON.parse(e.id)[1])).find(p=>p)!;
       expect(profile).toBeDefined();
       const slug=JSON.parse(profile.id)[1];

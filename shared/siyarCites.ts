@@ -67,3 +67,24 @@ export function heldQuotes(cites: readonly Cite[], pageText: (volume: number, pa
   }
   return out;
 }
+
+export function isnadOf({ quotes, report }: {
+  quotes: { anchor: string }[];
+  report?: { frame?: string[]; isnadSpan?: string };
+}, citations: { selector: { id: string }; raw: string; anchor: string }[]): string | undefined {
+  const ids = report?.isnadSpan ? [report.isnadSpan] : report?.frame ?? [];
+  const words = ids.map(id => {
+    const found = citations.find(({ selector }) => selector.id === id);
+    if (!found) throw Error('Missing isnad ' + id);
+    const [page, start, end] = JSON.parse(found.anchor);
+    let length = found.raw.length;
+    for (const quote of quotes) {
+      const [source, from, to] = JSON.parse(quote.anchor);
+      if (source === page && Number(to) >= Number(end) && Number(from) < Number(end)) {
+        length = Math.min(length, Math.max(0, Number(from) - Number(start)));
+      }
+    }
+    return found.raw.slice(0, length);
+  }).filter(Boolean);
+  return words.length ? flat(withoutNoteMarks(words.join(' '))) : undefined;
+}

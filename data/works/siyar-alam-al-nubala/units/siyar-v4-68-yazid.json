@@ -664,7 +664,8 @@
     {
       "id": "a_yz_name",
       "subject": "m_yz",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_yz1",
@@ -679,7 +680,7 @@
     {
       "id": "a_yz_sex",
       "subject": "m_yz",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -718,7 +719,7 @@
     {
       "id": "a_yz_laqab",
       "subject": "m_yz_b",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_yz_laqab"
@@ -756,7 +757,7 @@
     {
       "id": "a_yz_v_aql",
       "subject": "m_yz_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_yz_v_aql"
@@ -770,7 +771,7 @@
     {
       "id": "a_yz_v_islam",
       "subject": "m_yz_l",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_yz_v_islam"
@@ -796,7 +797,7 @@
     {
       "id": "a_yz_off_rum",
       "subject": "m_yz_a",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -811,7 +812,7 @@
     {
       "id": "a_yz_v_abubakr",
       "subject": "m_yz_a",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_yz_v_abubakr"
@@ -825,7 +826,7 @@
     {
       "id": "a_yz_off_dim",
       "subject": "m_yz_a",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -840,7 +841,7 @@
     {
       "id": "a_yz_v_qay",
       "subject": "m_yz_q",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_yz_qay"
@@ -867,7 +868,8 @@
     {
       "id": "a_yz_death",
       "subject": "m_yz_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 18,
         "spans": [

@@ -1,5 +1,7 @@
 # Status and office beside title
 
+> #2141 supersedes the proposed `status` rename below. See [ADR 0025](../adr/0025-title-status-and-office-are-separate-predicates.md) for the current `PERSON` and `TYPE` authoring rule.
+
 Status: `office` is built ([ADR 0025](../adr/0025-title-status-and-office-are-separate-predicates.md), accepted). The `status` rename and the removal of the `companion` title are not, and wait on the open issue marked as a blocker below.
 
 Vocabulary is in [CONTEXT.md](../../CONTEXT.md) under "A person's standing". The

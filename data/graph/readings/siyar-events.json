@@ -480,7 +480,7 @@
   {
     "slug": "ghazwah-al-abwa",
     "name": "غزوة الأبواء",
-    "type": "GHAZWAH",
+    "expedition": "GHAZWAH",
     "basis": "The author names the expedition to al-Abwa and describes the journey to Waddan.",
     "passages": [
       {
@@ -492,7 +492,7 @@
   {
     "slug": "ghazwah-as-sawiq",
     "name": "غزوة السويق",
-    "type": "GHAZWAH",
+    "expedition": "GHAZWAH",
     "basis": "The account of Abu Sufyan’s raid and the pursuit explains the name al-Sawiq.",
     "passages": [
       {

@@ -113,7 +113,8 @@
     {
       "id": "a_fa_name",
       "subject": "m_fa",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_fa_name"
@@ -127,7 +128,7 @@
     {
       "id": "a_fa_sex",
       "subject": "m_fa",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [

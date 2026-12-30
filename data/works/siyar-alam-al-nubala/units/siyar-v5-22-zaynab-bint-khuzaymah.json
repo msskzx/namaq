@@ -441,7 +441,8 @@
     {
       "id": "a_zk_name",
       "subject": "m_zk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zk_name1",
@@ -456,7 +457,7 @@
     {
       "id": "a_zk_sex",
       "subject": "m_zk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -483,7 +484,7 @@
     {
       "id": "a_zk_umm",
       "subject": "m_zk",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -498,7 +499,7 @@
     {
       "id": "a_zk_laqab",
       "subject": "m_zk",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_zk_masakin_n"
@@ -512,7 +513,7 @@
     {
       "id": "a_zk_v_maruf",
       "subject": "m_zk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zk_masakin"

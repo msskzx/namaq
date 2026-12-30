@@ -247,7 +247,8 @@
     {
       "id": "a_aj_name",
       "subject": "m_aj",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_aj_name"
@@ -261,7 +262,7 @@
     {
       "id": "a_aj_sex",
       "subject": "m_aj",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -324,7 +325,7 @@
     {
       "id": "a_aj_v_rumah",
       "subject": "m_aj_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_aj_rumah"

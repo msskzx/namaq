@@ -412,7 +412,8 @@
     {
       "id": "a_sb_name",
       "subject": "m_sb",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sb1"
@@ -426,7 +427,7 @@
     {
       "id": "a_sb_sex",
       "subject": "m_sb",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -465,7 +466,7 @@
     {
       "id": "a_sb_v_rami",
       "subject": "m_sb_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sb_rami"
@@ -493,7 +494,8 @@
     {
       "id": "a_sb_d12",
       "subject": "m_sb_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [

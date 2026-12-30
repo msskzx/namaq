@@ -823,6 +823,13 @@
       "exact": "زَيْدِ بنِ حَارِثَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_z_ayah5",
+      "parent": "sp_z_ahzab5",
+      "exact": "مَا كُنَّا نَدْعُوْ زَيْدَ بنَ حَارِثَةَ إِلاَّ زَيْدَ بنَ مُحَمَّدٍ، فَنَزَلَتْ: {ادْعُوْهُم لآبَائِهِم، هُوَ أَقْسَطُ عِنْدَ اللهِ}",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -1045,13 +1052,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_z_ayah5",
+      "mention": "m_ayah_a_z_ayah5",
+      "ayat": "33:5",
+      "basis": [
+        {
+          "span": "sp_z_ahzab5",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_z_name",
       "subject": "m_z",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_z1",
@@ -1066,7 +1086,7 @@
     {
       "id": "a_z_sex",
       "subject": "m_z",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1093,7 +1113,7 @@
     {
       "id": "a_z_kunya",
       "subject": "m_z_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_z_kunya"
@@ -1107,7 +1127,7 @@
     {
       "id": "a_z_v_mawali",
       "subject": "m_z_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_v_mawali"
@@ -1121,7 +1141,7 @@
     {
       "id": "a_z_v_asbaq",
       "subject": "m_z_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_v_asbaq"
@@ -1135,7 +1155,7 @@
     {
       "id": "a_z_v_hibb",
       "subject": "m_z_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_v_hibb"
@@ -1165,7 +1185,7 @@
     {
       "id": "a_z_v_named",
       "subject": "m_z_n",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_named"
@@ -1179,7 +1199,7 @@
     {
       "id": "a_z_app",
       "subject": "m_z_a",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_z_app_v"
@@ -1204,13 +1224,10 @@
     },
     {
       "id": "a_z_ayah5",
-      "subject": "m_z_5",
+      "subject": "m_ayah_a_z_ayah5",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "33:5",
-        "spans": [
-          "sp_z_ahzab5"
-        ]
+        "object": "m_z_5"
       },
       "restsOn": [
         "st_z_ahzab5"
@@ -1232,7 +1249,7 @@
     {
       "id": "a_z_v_choice",
       "subject": "m_z_jz",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_jab_choice"
@@ -1258,7 +1275,7 @@
     {
       "id": "a_z_v_mawla",
       "subject": "m_z_mw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_mawla"
@@ -1272,7 +1289,7 @@
     {
       "id": "a_z_v_imarah",
       "subject": "m_z_im",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_imarah_v"
@@ -1286,7 +1303,7 @@
     {
       "id": "a_z_v_aisha",
       "subject": "m_z_ai",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_aisha"
@@ -1312,7 +1329,8 @@
     {
       "id": "a_z_year",
       "subject": "m_z_mz",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -1327,7 +1345,8 @@
     {
       "id": "a_z_month",
       "subject": "m_z_mz",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 5,
         "spans": [
@@ -1342,7 +1361,7 @@
     {
       "id": "a_z_age",
       "subject": "m_z_mz",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 55,
         "spans": [
@@ -1357,7 +1376,7 @@
     {
       "id": "a_z_v_jariyah",
       "subject": "m_z_jr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_z_jariyah"

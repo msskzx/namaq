@@ -26,7 +26,7 @@ it('anchors page selections to events without fabricating hadith nodes or report
     entities:[...verses].map(id=>({id,kind:'AYAH',facts:[],attestations:[id]}))};
   const layer=additions(base,stories);
   expect(layer.relations.length).toBeGreaterThan(0);
-  expect(layer.relations.every(e=>['SPEAKS_IN','INVOLVED_IN'].includes(e.kind)?JSON.parse(e.to)[0]==='EVENT':e.kind==='REVEALED_ABOUT'?JSON.parse(e.from)[0]==='PERSON'&&verses.has(e.to):e.kind!=='TOLD_IN'&&verses.has(e.from))).toBe(true);
+  expect(layer.relations.every(e=>['SPEAKS_IN','INVOLVED_IN'].includes(e.kind)?JSON.parse(e.target)[0]==='EVENT':e.kind==='REVEALED_ABOUT'?['PERSON','EVENT'].includes(JSON.parse(e.target)[0])&&verses.has(e.source):e.kind!=='TOLD_IN'&&verses.has(e.source))).toBe(true);
   for(const story of stories)
     expect(graphAnswer(layer,{kind:'story',event:JSON.parse(story.event)[1]})).toContain(story);
   expect([...storyReferences(layer)].some(r=>r.kind==='speaker')).toBe(true);

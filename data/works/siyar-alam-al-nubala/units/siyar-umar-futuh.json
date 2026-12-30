@@ -219,7 +219,8 @@
     {
       "id": "a_amwas_year",
       "subject": "amwas",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 18,
         "spans": [
@@ -234,7 +235,8 @@
     {
       "id": "a_yarmuk_year",
       "subject": "m_yarmuk",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 15,
         "spans": [
@@ -249,7 +251,8 @@
     {
       "id": "a_fath_jerusalem_year",
       "subject": "m_fath_jerusalem",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 17,
         "spans": [
@@ -264,7 +267,8 @@
     {
       "id": "a_nahavand_year",
       "subject": "m_nahavand",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 21,
         "spans": [
@@ -279,7 +283,8 @@
     {
       "id": "a_fath_alexandria_year",
       "subject": "m_fath_alexandria",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 22,
         "spans": [

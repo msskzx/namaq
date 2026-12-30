@@ -142,12 +142,6 @@ export function matchRoutes(name: SahihBook, n: number, fact: string, routes: re
   return best;
 }
 
-export function sahihByNumber(name: SahihBook, n: number, fact: string): SahihQuote | undefined {
-  const best = bestRoute(name, n, fact);
-  return best && best.share >= SHARE_OPEN ? quoteOf(best) : undefined;
-}
-
-/** A route as the person page shows it: its chain folded, the last narrator on and the words, and where it is printed. */
 export function quoteOf(found: SahihMatch): SahihQuote {
   const hadith = findHadith(sahihBook(found.book), found.n)!.hadith;
   return routeQuote(found, hadith.routes[found.route]);

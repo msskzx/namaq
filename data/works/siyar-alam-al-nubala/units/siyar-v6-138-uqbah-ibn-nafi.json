@@ -374,7 +374,8 @@
     {
       "id": "a_un_name",
       "subject": "m_un",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_un_name"
@@ -388,7 +389,7 @@
     {
       "id": "a_un_sex",
       "subject": "m_un",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -415,7 +416,7 @@
     {
       "id": "a_un_office",
       "subject": "m_un_o",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -430,7 +431,7 @@
     {
       "id": "a_un_v_qayrawan",
       "subject": "m_un_q",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_un_amir",
@@ -445,7 +446,7 @@
     {
       "id": "a_un_v_desc",
       "subject": "m_un_d",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_un_desc_v"
@@ -471,7 +472,8 @@
     {
       "id": "a_un_d63",
       "subject": "m_un_k",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 63,
         "spans": [

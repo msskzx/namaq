@@ -366,7 +366,8 @@
     {
       "id": "a_uk_name",
       "subject": "m_uk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_uk1"
@@ -380,7 +381,7 @@
     {
       "id": "a_uk_sex",
       "subject": "m_uk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -395,7 +396,7 @@
     {
       "id": "a_uk_kunya",
       "subject": "m_uk",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_uk_kunya"
@@ -409,7 +410,7 @@
     {
       "id": "a_uk_sabiq",
       "subject": "m_uk",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -437,7 +438,7 @@
     {
       "id": "a_uk_v_jannah",
       "subject": "m_uk",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_uk_jannah"
@@ -451,7 +452,7 @@
     {
       "id": "a_uk_office",
       "subject": "m_uk_g",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -466,7 +467,8 @@
     {
       "id": "a_uk_death",
       "subject": "m_uk_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 11,
         "spans": [
@@ -481,7 +483,8 @@
     {
       "id": "a_uk_death_uq",
       "subject": "m_uk_q",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -496,7 +499,7 @@
     {
       "id": "a_uk_place_uq",
       "subject": "m_uk_q",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_uk_uq_place"
@@ -510,7 +513,7 @@
     {
       "id": "a_uk_app",
       "subject": "m_uk_a",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_uk_uq_app"

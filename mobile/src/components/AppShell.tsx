@@ -13,6 +13,7 @@ import PictureGrow from '@/ui/PictureGrow';
 import AyahMenuHost from '@/components/AyahMenuHost';
 import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
+import { leafKey } from '@/lib/routeLeaf';
 import { pageShown } from '@/lib/openOnce';
 import { leave } from '@/lib/storage';
 import { reportError } from '@shared/errors';
@@ -33,7 +34,9 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
     if (Platform.OS !== 'web' && !isTablet(width, height) && !readerHoldsOrientation()) void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(error => reportError('app: lock portrait', error));
     const sub = AppState.addEventListener('change', state => { if (state !== 'active') leave(); });
     const stopWarming = warmScreens(WARM_AFTER_MS);
-    const stopWatching = navigation.addListener('state', pageShown);
+    const notePage = () => pageShown(leafKey(navigation.getRootState()));
+    if (navigation.isReady()) notePage();
+    const stopWatching = navigation.addListener('state', notePage);
     return () => { sub.remove(); stopWarming(); stopWatching(); };
   });
   const base = palette.scheme === 'dark' ? DarkTheme : DefaultTheme;

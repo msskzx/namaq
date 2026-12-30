@@ -7,7 +7,7 @@ header,nav,.line,.tools,.legend,.bar{display:flex;align-items:center;gap:8px;fle
 header,.line{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d6dedb}header b,.tag,th{font-size:11px;letter-spacing:1px;text-transform:uppercase}
 h1{font:normal clamp(30px,4vw,44px) Georgia;margin:22px 0 4px;letter-spacing:-1px}h2{font-size:19px;margin:0}p{margin:5px 0 16px}small,p,.tag,th,#count{color:#53676a}small{font-size:12px}
 button,a,input,select{font:inherit;color:inherit;background:white;padding:7px 11px;border:1px solid #ccd7d5;border-radius:7px;text-decoration:none}
-button,summary{cursor:pointer}button:hover,a:hover{background:#edf4f2;border-color:#628b85}button:disabled{opacity:.5;cursor:default}
+button,summary{cursor:pointer}button:not(.active):hover,a:not([aria-current]):hover{background:#edf4f2;border-color:#628b85}button:disabled{opacity:.5;cursor:default}
 .active,[aria-current]{background:#193f42;color:white;border-color:#193f42}
 article,#matrix,.panel{background:white;border:1px solid #dae2df;border-radius:13px;padding:20px}
 #nameAudit{margin:14px 0}#nameAudit small{display:block;margin-top:5px}
@@ -85,13 +85,14 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
  #search{flex-basis:100%}#domains button,#chips button{padding:6px 8px;font-size:12px}
 }
 </style>
-<header><b>Namaq &nbsp; / &nbsp; Graph research</b><nav><a href="#pages" id="full">Full graph</a><a href="#sahih" id="subset">Sahih only</a><a href="#siyar" id="siyarTab">Siyar only</a></nav></header>
+<header><b>Namaq &nbsp; / &nbsp; Graph research</b><nav><a href="#pages" id="full">All sources</a><a href="#sahih" id="subset">Sahih only</a><a href="#siyar" id="siyarTab">Siyar only</a></nav></header>
 <h1>Graph pipeline comparison</h1>
 <p id="subtitle"></p>
+<small id="inputs"></small>
 <nav id="domains" aria-label="Glossary domain"></nav>
 <section id="overview" class="panel">
 <div class="line"><h2>Overview</h2><div id="summaryStats"></div></div>
-<table><thead><tr><th>Records</th><th>Old</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="totals"></tbody></table>
+<table><thead><tr><th>Records</th><th>Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Outside baseline</th></tr></thead><tbody id="totals"></tbody></table>
 </section>
 <section class="panel" id="inspect">
 <div class="line"><h2 id="heading">Differences</h2><button id="reset">Clear filters</button></div>
@@ -99,12 +100,12 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <div class="tools"><select id="scope" aria-label="Record type"></select><select id="family" aria-label="Family"></select><input type="search" id="search" placeholder="Search names, sources or reasons" aria-label="Search"></div>
 <div class="line" id="pager"><span id="count" aria-live="polite"></span><nav><button id="prev">Previous</button><button id="next">Next</button></nav></div>
 <p id="hint"></p>
-<table id="records"><thead><tr><th style="width:25%">Change</th><th>Old pipeline · main</th><th>New pipeline</th></tr></thead><tbody id="list"></tbody></table>
+<table id="records"><thead><tr><th style="width:25%">Change</th><th>Phone and catalog baseline</th><th>Research graph</th></tr></thead><tbody id="list"></tbody></table>
 </section>
 <details id="vocabulary" class="panel" hidden></details>
 <details id="breakdown" class="panel"><summary>Breakdown by type</summary>
 <section id="matrix"><div class="line"><nav id="tabs"></nav></div>
-<div class="scroll"><table><thead><tr><th>Family</th><th id="baseline">Main</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="families"></tbody></table></div></section>
+<div class="scroll"><table><thead><tr><th>Family</th><th id="baseline">Baseline</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Outside baseline</th></tr></thead><tbody id="families"></tbody></table></div></section>
 </details>
 <details id="diagnostics"><summary>Extraction and source diagnostics</summary>
 <label>Inspect records <select id="status" aria-label="Detailed filter"></select></label>
@@ -119,9 +120,9 @@ blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#m
 <section id="people" class="tools"></section>
 <section id="review"></section></details>
 <details id="method"><summary>Comparison scope, excluded records and build IDs</summary>
-<p>Source tabs use main’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Graph-only counts exclude records present anywhere in the full baseline.</p>
-<p>Main covers navigation links, battle assertions and rosters, profile ties, attendance and verse links. Entities include registry and catalog IDs plus linked verses and reports. The optional frozen sample covers navigation and rosters and overlaps current main.</p>
-<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Additions are outside the baseline. Proposed and disputed evidence still counts toward structural coverage. Evidence filters can overlap. Status unavailable means the export supplies no review status for that claim.</p>
+<p>Source tabs use the baseline’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Records outside the baseline may already appear on the phone. The baseline covers only the fields listed below.</p>
+<p>The commit checks only the catalog, entities, history decisions and works. The phone selection comes from the current local lock. The verified phone database supplies battle rosters and profile ties, attendance and verse links. The catalog and source units supply story links, battle assertions and stated places. Entities include registry and catalog IDs plus linked verses and reports. The comparison excludes pending research readings before matching records.</p>
+<p>Each relationship counts once across sources. Battle deaths, injuries, captures, participation and absence count separately. A martyr listing supports the death claim. Only an independent participation record also counts as attendance. Opposing participants remain in the source comparison. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Proposed and disputed evidence still counts toward structural coverage. Evidence filters include the displayed properties of an entity. An entity counts once in each matching filter. Status unavailable means the export supplies no review status for that claim.</p>
 <p>Catalog selections guided the review. Coverage measures overlap, not independent discovery, source agreement or publication approval.</p>
 <p id="outside"></p><small id="hash"></small></details>
 <script>
@@ -137,34 +138,36 @@ function add(parent,tag,text,click){
  parent.append(node);
  return node;
 }
-const scopes={'Main links':'Relationships',Entities:'Entities',Titles:'Titles','Frozen links':'Frozen sample'};
-const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Added',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
-const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Added'};
-const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Added',equivalent:'Role match'};
+const scopes={'Main links':'Relationships',Entities:'Entities',Titles:'Titles'};
+const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Outside baseline',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
+const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Outside baseline'};
+const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Outside baseline',equivalent:'Role match'};
+const evidenceStatuses={proposed:'Proposed',disputed:'Disputed',reviewed:'Reviewed'};
+const hasStatus=(r,key)=>r[key]||r.propertyStatus?.[key];
 function evidenceLabels(r){
  const labels=[];
- if(r.proposed)labels.push('Proposed');
- if(r.disputed)labels.push('Disputed');
- if(r.reviewed)labels.push('Reviewed');
+ for(const [key,name] of Object.entries(evidenceStatuses)){
+  if(r[key])labels.push(name);
+  if(r.propertyStatus?.[key])labels.push(name+' property');
+ }
  if(!labels.length&&r.after)labels.push('Status unavailable');
  if(r.conflicting)labels.push('Conflicting accounts');
  if(r.elsewhere)labels.push('Supported elsewhere');
  return labels;
 }
 const changed=r=>['correction','record','improved'].includes(r.change);
-const labels={INVOLVED_IN:'Involvement only','name.laqab':'Title on a person',IN_EVENT:'Event involvement',TOLD_IN:'Event → hadith',SPEAKS_IN:'Event speakers', 'SPEAKS_IN · hadith':'Hadith speakers','REVEALED_ABOUT · event':'Revelation about an event','REVEALED_ABOUT · person':'Revelation about a person',RECITED:'Verse recited',PARTICIPATED_IN:'Battle participation',ABSENT_FROM:'Battle absence',ABOUT_AYAH:'Person → verse',CHILD_OF:'Parentage',SIBLING_OF:'Siblings',MARRIED:'Marriage',COMPANION_OF:'Companionship',PATERNAL_COUSIN:'Paternal cousins'};
+const labels={INVOLVED_IN:'Involvement only',LAQAB:'Title on a person',IN_EVENT:'Event involvement',TOLD_IN:'Event → hadith',SPEAKS_IN:'Event speakers', 'SPEAKS_IN · hadith':'Hadith speakers','REVEALED_ABOUT · event':'Revelation about an event','REVEALED_ABOUT · person':'Revelation about a person',RECITED:'Verse recited',PARTICIPATED_IN:'Battle participation',ABSENT_FROM:'Battle absence',ABOUT_AYAH:'Person → verse',CHILD_OF:'Parentage',SIBLING_OF:'Siblings',MARRIED:'Marriage',COMPANION_OF:'Companionship',PATERNAL_COUSIN:'Paternal cousins'};
 const title=f=>labels[f]||f[0].toUpperCase()+f.slice(1).replaceAll('_',' ');
 function prepare(report){
 for(const r of report.extra){
  r.extra=true;
  if(r.family==='INVOLVED_IN')r.family='IN_EVENT';
  if(r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:'))r.family+=' · hadith';
- if(r.family==='REVEALED_ABOUT_EVENT')r.family='REVEALED_ABOUT · event';
 }
 }
 for(const build of Object.values(reports))prepare(build);
 const applies=r=>domain==='all'||r.domain===domain;
-const items=s=>data.filter(r=>(s==='any'?r.scope!=='Frozen links':r.scope===s)&&applies(r));
+const items=s=>data.filter(r=>(s==='any'||r.scope===s)&&applies(r));
 function counts(rows){
  const c={matched:0,equivalent:0,changed:0,missing:0,added:0,total:0};
  for(const r of rows){
@@ -177,6 +180,7 @@ function counts(rows){
 let scope='any',page=0;
 const size=30;
 const chosen=new Set();
+const drafts=new Map();
 function renderVocabulary(queue){
  const panel=el('vocabulary');
  panel.replaceChildren();
@@ -189,7 +193,9 @@ function renderVocabulary(queue){
  const controls=add(panel,'div','');
  controls.className='tools';
  const download=add(controls,'button','Export approvals',()=>{
-  const approve=groups.filter(g=>chosen.has(g)).map(({predicate,value})=>({predicate,value}));
+  const approve=groups.filter(g=>chosen.has(g)).map(g=>({
+   predicate:g.predicate,role:g.role,value:g.value,label:g.label??drafts.get(g).trim()
+  }));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({revision,approve},null,2)],{type:'application/json'}));
   a.download='vocabulary-approvals.json';
@@ -199,8 +205,10 @@ function renderVocabulary(queue){
  const status=add(controls,'span','');
  status.setAttribute('aria-live','polite');
  function update(){
-  download.disabled=!chosen.size;
-  status.textContent=chosen.size+' selected';
+  const selected=groups.filter(g=>chosen.has(g));
+  const missing=selected.filter(g=>!g.label&&!/(?=\p{Script=Arabic})\p{L}/u.test(drafts.get(g)??'')).length;
+  download.disabled=!selected.length||missing>0;
+  status.textContent=selected.length+' selected'+(missing?' · '+missing+' need an Arabic label':'');
  }
  update();
  add(panel,'p','Export saves a file. To apply it, run this command from the repository with the path to your download.');
@@ -208,13 +216,22 @@ function renderVocabulary(queue){
  for(const group of groups){
   const {predicate,value,uses}=group;
   const detail=add(panel,'details','');
-  add(detail,'summary',predicate+' · '+value+' · '+uses.length+(uses.length===1?' reading':' readings'));
+  add(detail,'summary',predicate+' · '+group.role+' · '+value+' · '+uses.length+(uses.length===1?' reading':' readings'));
   const label=add(detail,'label','');
   const box=add(label,'input','');
   box.type='checkbox';
   box.checked=chosen.has(group);
   box.onchange=()=>{if(box.checked)chosen.add(group);else chosen.delete(group);update()};
   label.append('Approve '+value+' for '+predicate);
+  if(group.label)add(detail,'bdi',group.label);
+  else{
+   const field=add(detail,'label','Arabic label ');
+   const input=add(field,'input','');
+   input.dir='rtl';
+   input.lang='ar';
+   input.value=drafts.get(group)??'';
+   input.oninput=()=>{drafts.set(group,input.value);update()};
+  }
   for(const use of uses){
    const line=add(detail,'div','');
    add(line,'bdi',use.name);
@@ -238,7 +255,7 @@ function overview(){
   add(tr,'td',scopes[s]);
   for(const k of ['total',...Object.keys(names)]){
    const td=add(tr,'td',c[k]?'':c.total||c.added?'0':'—');
-   td.dataset.label=names[k]??'Old';
+   td.dataset.label=names[k]??'Baseline';
    if(c[k])add(td,'button',fmt(c[k]),()=>openRows(s,k)).className=k;
   }
  }
@@ -290,7 +307,7 @@ function render(){
   add(line,'h2','People and source names');
   const corrected=mapped.filter(r=>r.replacement).length;
   add(line,'button',fmt(mapped.length-corrected)+' duplicate IDs · '+fmt(corrected)+' corrected ID'+(corrected===1?'':'s'),()=>openRows('Entities','mapped'));
-  add(nameAudit,'small',fmt(covered.length)+' of '+fmt(people.length)+' person IDs on main · '+fmt(distinct(covered))+' of '+fmt(distinct(people))+' people after combining duplicate IDs');
+  add(nameAudit,'small',fmt(covered.length)+' of '+fmt(people.length)+' person IDs in the baseline · '+fmt(distinct(covered))+' of '+fmt(distinct(people))+' people after combining duplicate IDs');
   const audited=covered.filter(r=>r.nameAudit);
   if(audited.length){
     const missing=audited.filter(r=>!r.nameAudit.derived).length;
@@ -299,12 +316,6 @@ function render(){
       const n=audited.filter(filters[k][1]).length;
       if(n)add(nameAudit,'button',fmt(n)+' '+filters[k][0],()=>openRows('Entities',k));
     }
-  }
-  if(report.comparison){
-    const {before,after,build}=report.comparison;
-    add(nameAudit,'small','Before and after the extraction updates · '+build.slice(0,8)+' → '+report.reuse.slice(0,8));
-    const fields=domain==='all'?['people','named','entities','links']:['people','named'];
-    add(nameAudit,'div',fields.map(k=>k+' '+fmt(before[k])+' → '+fmt(after[k])).join(' · '));
   }
   if(report.decisions?.length){
     const decisions=report.decisions,unique=rows=>new Set(rows.map(r=>r.agent)).size;
@@ -326,7 +337,7 @@ function render(){
  }
  const reviewed=items('Entities').filter(r=>r.classification);
  if(reviewed.length){
-  add(el('types'),'b','Stories labeled OTHER on main · '+fmt(reviewed.length));
+  add(el('types'),'b','Stories labeled OTHER in the baseline · '+fmt(reviewed.length));
   for(const key of Object.keys(typeLabels)){
    const n=reviewed.filter(filters[key][1]).length;
    if(n)add(el('types'),'button',fmt(n)+' '+typeLabels[key],()=>openRows('Entities',key,'event'));
@@ -342,14 +353,15 @@ function render(){
   }
   add(el('events'),'small','Each match identifies an event described in the source. Dates and participants require separate evidence.');
  }
- const places=items('Entities').filter(r=>r.family==='place'&&r.after);
+ const places=items('Entities').filter(r=>r.family==='place');
  if(places.length){
   add(el('places'),'b','Places');
-  for(const [key,label] of [['total','on main'],['added','added'],['proposed','proposed']]){
+  for(const [key,label] of [['total','in the baseline'],['added','outside baseline'],['proposed','proposed']]){
    const n=places.filter(filters[key][1]).length;
    if(n)add(el('places'),'button',fmt(n)+' '+label,()=>openRows('Entities',key,'place'));
   }
-  add(el('places'),'small',fmt(places.filter(r=>r.readings.some(x=>!x.reused)).length)+' with additional readings · '+fmt(places.filter(r=>!r.properties?.some(p=>p.startsWith('latitude ·'))).length)+' without map pins');
+  const present=places.filter(r=>r.after);
+  add(el('places'),'small',fmt(present.filter(r=>r.readings.some(x=>!x.reused)).length)+' with additional readings · '+fmt(present.filter(r=>!r.hasPin).length)+' without map pins');
  }
  const people=items('Entities').filter(r=>r.personOrigin);
  if(people.length){
@@ -375,8 +387,9 @@ function render(){
  }
 
 const sourceView=phase()==='sahih'||phase()==='siyar';
-el('subtitle').textContent=(sourceView?'Main citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Earlier build · Before enrichment':'Main and the full research graph');
-el('hash').textContent='Main '+report.main+' · Recovered '+report.base+' · Graph '+report.reuse;
+el('subtitle').textContent=(sourceView?'Baseline citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Earlier graph with saved story links':'Phone and catalog baseline against the research graph after excluding pending readings');
+el('inputs').textContent='Current locked phone selection '+report.phone.slice(0,12)+' · Catalog and works at '+report.main.slice(0,12);
+el('hash').textContent='Catalog and works reference '+report.main+' · Current locked phone selection '+report.phone+' · Initial graph '+report.base+' · Graph '+report.reuse;
 el('outside').hidden=phase()!=='pages';
 el('outside').textContent='Outside the comparison · '+Object.entries(report.outside).map(([k,v])=>fmt(v)+' '+k.toLowerCase().replaceAll('_',' ')).join(' · ');
 const review=add(el('review'),'div','');
@@ -386,7 +399,7 @@ const reviewedRoles=items('Main links').filter(isRole);
 for(const k of [...Object.keys(roleLabels),'proposed','held']){
  const matches=reviewedRoles.filter(filters[k][1]);
  const added=matches.filter(r=>r.extra).length;
- if(matches.length)add(el('review'),'button',fmt(matches.length)+' '+filters[k][0]+(added?' (including '+fmt(added)+' graph only)':''),()=>openRows('Main links',k,'IN_EVENT'));
+ if(matches.length)add(el('review'),'button',fmt(matches.length)+' '+filters[k][0]+(added?' (including '+fmt(added)+' outside baseline)':''),()=>openRows('Main links',k,'IN_EVENT'));
 }
  setScope('any');select('diff');
 }
@@ -398,9 +411,8 @@ const roleLabels={acted:'Acted',exchange:'Spoke or was addressed',eyewitness:'Wi
 const filters={
  equivalent:['Role matches',r=>r.change==='equivalent'],
  elsewhere:['Supported elsewhere',r=>!!r.elsewhere],
- reviewed:['Reviewed',r=>r.reviewed],
- unavailable:['Status unavailable',r=>r.after&&!r.proposed&&!r.disputed&&!r.reviewed],
- disputed:['Disputed',r=>r.disputed],
+ ...Object.fromEntries(Object.entries(evidenceStatuses).map(([key,name])=>[key,[name,r=>hasStatus(r,key)]])),
+ unavailable:['Status unavailable',r=>r.after&&!Object.keys(evidenceStatuses).some(key=>hasStatus(r,key))],
  extras:['Additional records',r=>r.extra],
  diff:['All differences',r=>!['matched','equivalent'].includes(r.change)],
  changed:['Changed',changed],
@@ -423,7 +435,7 @@ const filters={
  improved:['Changed roles',r=>r.change==='improved'],
  storyChanges:['Story link corrections',r=>!!r.storyCorrection],
  corrected:['Identity corrections',r=>!!r.correctedPerson],
- gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Added',r=>r.change==='added'],proposed:['Proposed',r=>r.proposed],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],recovered:['Gained since recovery',r=>!r.before&&r.after&&!r.extra],existing:['In recovered graph',r=>r.before],all:['All records',()=>true]};
+ gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Outside baseline',r=>r.change==='added'],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],addedToInitial:['Added to initial graph',r=>!r.before&&r.after&&!r.extra],existing:['In initial graph',r=>r.before],all:['All records',()=>true]};
 function setScope(s){
  scope=s;
  const rows=items(s);
@@ -433,11 +445,11 @@ function setScope(s){
   add(el('tabs'),'button',name,()=>{setScope(k);select('diff')}).className=k===s?'active':'';
  }
  el('scope').value=s;
- el('baseline').textContent=s==='Frozen links'?'Frozen sample':['pages','reuse'].includes(phase())?'Main':'Cited on main';
+ el('baseline').textContent=['pages','reuse'].includes(phase())?'Baseline':'Cited in the baseline';
  el('families').replaceChildren();
  el('family').replaceChildren(new Option('All families',''));
  el('status').replaceChildren();
- for(const [k,[name,fn]] of Object.entries(filters))if((!(k in gapLabels)||phase()==='pages'&&rows.some(fn))&&(![...Object.keys(typeLabels),...Object.keys(roleLabels),'conflicting','corrected','storyChanges','improved','directEvents','derivedNames','disputedNames','missingNames','mapped','legacy','fresh','candidate','unlocated'].includes(k)||rows.some(fn))&&(k!=='added'||s!=='Frozen links')&&(!['gained','lost'].includes(k)||phase()==='pages'))el('status').add(new Option(name+' · '+fmt(rows.filter(fn).length),k));
+ for(const [k,[name,fn]] of Object.entries(filters))if((!(k in gapLabels)||phase()==='pages'&&rows.some(fn))&&(![...Object.keys(typeLabels),...Object.keys(roleLabels),'reviewed','conflicting','corrected','storyChanges','improved','directEvents','derivedNames','disputedNames','missingNames','mapped','legacy','fresh','candidate','unlocated'].includes(k)||rows.some(fn))&&(!['gained','lost'].includes(k)||phase()==='pages'))el('status').add(new Option(name+' · '+fmt(rows.filter(fn).length),k));
  const groups=Object.entries(Object.groupBy(rows,r=>r.family)).map(([f,list])=>[f,counts(list)]).sort((a,b)=>b[1].missing-a[1].missing||b[1].added-a[1].added||b[1].total-a[1].total);
  for(const [f,c] of [['',counts(rows)],...groups]){
   const tr=add(el('families'),'tr','');
@@ -473,7 +485,7 @@ function reference(text){
   .replace('siyar-alam-al-nubala-risalah','Siyar').replace(/ · (?:narration chain and )?offsets .*/,'');
 }
 function describe(r,newSide){
- if(!newSide&&r.extra)return ['—'];
+ if(!newSide&&r.extra)return ['Outside baseline'];
  if(newSide&&r.change==='missing')return r.elsewhere?['Supported elsewhere',reference(r.elsewhere[0])]:['Missing'];
  if(r.scope==='Titles'){
   const [person,name]=r.item.split(' · ');
@@ -484,12 +496,11 @@ function describe(r,newSide){
   return [display(id),...(r.canonicalItem?[id.slice(7).replaceAll('-',' ')]:[])];
  }
  const [first,second]=r.item.split(' → ');
- const eventFirst=first.startsWith('event:')||first.startsWith('battle:');
+ const [from,to]=r.reverseEndpoints?[second,first]:[first,second];
  const role=newSide&&r.storyCorrection;
- const person=newSide&&r.correctedPerson?'person:'+r.correctedPerson:eventFirst?second:first;
- const context=eventFirst?first:second;
- const subjects=[display(person),display(context)];
- if(r.correctedPerson&&display('person:'+r.correctedPerson)===display(second))subjects[0]+=' · '+person.slice(7).replaceAll('-',' ');
+ const subject=newSide&&r.correctedPerson?'person:'+r.correctedPerson:from;
+ const subjects=[display(subject),display(to)];
+ if(r.correctedPerson&&display('person:'+r.correctedPerson)===display(from))subjects[0]+=' · '+subject.slice(7).replaceAll('-',' ');
  return [role||title(newSide&&r.newFamily||r.family),...subjects];
 }
 function draw(){
@@ -508,7 +519,7 @@ function draw(){
   add(btn,'b',fmt(n));
  }
  el('heading').textContent=filters[status][0];
- el('hint').textContent=({answered:'The source attributes a reply to the person. Answering a question does not by itself establish that they witnessed the event.',asked:'The question prompted an account or asked about what happened. It does not establish that the questioner witnessed the event.',supplication:'The prayer names the person. This alone does not establish that they were there.',discussed:'The passage discusses this person. Check the wording before inferring presence, speech or action.',mapped:'Duplicate IDs share one person. A corrected ID replaces a mislabeled baseline entry and counts once.',candidate:'A matching name is a search result. Check the lineage, context and speaker before proposing an identity.',fresh:'These new readings can corroborate people already in the graph.',legacy:'The reader rechecked the original passage for each legacy selection.',gained:'These records match main after enrichment.',lost:'These records matched main only in the earlier build.',proposed:'At least one proposal supports the record. This filter can overlap with disputed evidence.',added:'These additions fall outside the main comparison and do not increase baseline coverage.',missing:'A mention can remain in the source even when the graph lacks a direct link.',held:'Reviewers found the person in the account but held back the event role.',recovered:'Includes proposals. The recovered graph is an earlier research build.'})[status]||'';
+ el('hint').textContent=({answered:'The source attributes a reply to the person. Answering a question does not by itself establish that they witnessed the event.',asked:'The question prompted an account or asked about what happened. It does not establish that the questioner witnessed the event.',supplication:'The prayer names the person. This alone does not establish that they were there.',discussed:'The passage discusses this person. Check the wording before inferring presence, speech or action.',mapped:'Duplicate IDs share one person. A corrected ID replaces a mislabeled baseline entry and counts once.',candidate:'A matching name is a search result. Check the lineage, context and speaker before proposing an identity.',fresh:'These new readings can corroborate people already in the graph.',legacy:'The reader rechecked the original passage for each legacy selection.',gained:'These records match the baseline after enrichment.',lost:'These records matched the baseline only in the earlier build.',proposed:'At least one proposal supports the record. This filter can overlap with disputed evidence.',added:'These records may already appear on the phone. They do not count toward baseline coverage.',missing:'A mention can remain in the source even when the graph lacks a direct link.',held:'Reviewers found the person in the account but held back the event role.',addedToInitial:'Includes proposals. The initial graph uses the same inputs before enrichment.'})[status]||'';
  el('list').replaceChildren();
  el('prev').disabled=page===0;el('next').disabled=(page+1)*size>=rows.length;
  el('count').textContent=rows.length?fmt(page*size+1)+'–'+fmt(Math.min((page+1)*size,rows.length))+' of '+fmt(rows.length):'No records for these filters';
@@ -523,7 +534,7 @@ function draw(){
   if(badges.length)add(a,'small',badges.join(' · '));
   for(const side of [false,true]){
    const cell=add(tr,'td','');
-   cell.dataset.label=side?'New pipeline':'Old pipeline';
+   cell.dataset.label=side?'Research graph':'Phone and catalog baseline';
    for(const [i,line] of describe(r,side).entries()){
     const value=add(cell,i?'small':'bdi',line);
     value.dir='auto';
@@ -546,8 +557,8 @@ function draw(){
   }
   if(!r.extra&&r.source){
    const sources=r.source.split(', ').filter(x=>/^(hadith:|siyar-alam-al-nubala-risalah:)/.test(x)).map(reference);
-   const source=(sourceViewLabel(r)||sources.join(', '))||(r.source.includes('battles.json#')?'Battle roster':r.scope==='Titles'?'Title record':r.scope==='Entities'?'Entity catalog':'Catalog link');
-   add(c,'small','Main · '+source);
+   const source=(sourceViewLabel(r)||sources.join(', '))||(r.source.includes('phone:battle#')?'Battle roster':r.source.includes('phone:person#')?'Phone profile':r.scope==='Titles'?'Title record':r.scope==='Entities'?'Entity catalog':'Catalog link');
+   add(c,'small','Baseline · '+source);
   }
   if(r.classification){
    const {state,detail,name}=r.classification;
@@ -582,7 +593,7 @@ function draw(){
   if(r.missing.length)add(c,'div','Missing endpoint · '+r.missing.join(', '));
   const metadata=add(c,'details','');
   add(metadata,'summary','Record details');
-  for(const [label,values] of [['Record IDs',[r.item,r.newItem||r.canonicalItem].filter(Boolean)],['References',[r.source,r.review?.citation].filter(Boolean)],['Properties',r.properties],[r.candidate?'All candidate paragraphs':'Report locations',r.locations],['Evidence IDs',r.evidence],['Graph IDs',r.edges],['Missing in recovered build',r.missingBefore]])if(values?.length){
+  for(const [label,values] of [['Record IDs',[r.item,r.newItem||r.canonicalItem].filter(Boolean)],['References',[r.source,r.review?.citation].filter(Boolean)],['Properties',r.properties],[r.candidate?'All candidate paragraphs':'Report locations',r.locations],['Evidence IDs',r.evidence],['Graph IDs',r.edges],['Missing in initial graph',r.missingBefore]])if(values?.length){
    add(metadata,'small',label);
    add(metadata,'pre',values.join('\n'));
   }

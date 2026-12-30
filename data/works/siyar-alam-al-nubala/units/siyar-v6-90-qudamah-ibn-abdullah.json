@@ -256,7 +256,8 @@
     {
       "id": "a_qu_name",
       "subject": "m_qu",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_qu_name"
@@ -270,7 +271,7 @@
     {
       "id": "a_qu_sex",
       "subject": "m_qu",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -310,7 +311,7 @@
     {
       "id": "a_qu_kunya",
       "subject": "m_qu",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_qu_kunya"

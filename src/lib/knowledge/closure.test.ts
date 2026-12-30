@@ -33,7 +33,7 @@ it('ignores unrelated records and retains competing source IDs', () => {
   for (const a of file.assertions.filter(a => a.id === ref.assertion)) {
     a.status='REJECTED';
     expect(()=>resolve(ref.assertion)).toThrow();
-    a.status='LEGACY';
+    a.status='PROPOSED';
     a.restsOn=[];
     expect(()=>resolve(ref.assertion)).toThrow();
     a.restsOn=['missing'];

@@ -72,7 +72,7 @@ export interface RivalReading {
   readonly of: readonly string[];
 }
 
-/** Only what no quote says in words: a fact the book states is a model assertion (`event.*`), never repeated here. */
+/** Only what no quote says in words: a fact the book states is a model assertion, never repeated here. */
 export interface CatalogBattleFields {
   readonly hijriYear?: Cited<number>;
   readonly engagement?: Cited<Engagement>;
@@ -117,7 +117,7 @@ export interface CatalogBattle {
   /** Required because the projector creates the row when none exists. */
   readonly name: string;
   readonly nameTransliterated?: string;
-  /** Where it was fought (data/entities/places), when no quote ties it there yet; a stated place is an `event.place` assertion. */
+  /** Where it was fought (data/entities/places), when no quote ties it there yet; a stated place is a `HAPPENED_AT` relation. */
   readonly place?: Cited<string>;
   readonly fields?: CatalogBattleFields;
   readonly readings?: readonly RivalReading[];

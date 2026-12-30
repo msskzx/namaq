@@ -427,7 +427,8 @@
     {
       "id": "a_ab_name",
       "subject": "m_ab",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab1",
@@ -443,7 +444,7 @@
     {
       "id": "a_ab_sex",
       "subject": "m_ab",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -470,7 +471,7 @@
     {
       "id": "a_ab_v",
       "subject": "m_ab_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab_sadah_v"
@@ -496,7 +497,7 @@
     {
       "id": "a_ab_death_place",
       "subject": "m_ab_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ab_death_place"

@@ -164,7 +164,8 @@
     {
       "id": "a_br_name",
       "subject": "m_br",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_br_name"
@@ -178,7 +179,7 @@
     {
       "id": "a_br_sex",
       "subject": "m_br",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

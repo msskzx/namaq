@@ -335,7 +335,8 @@
     {
       "id": "a_uk_name",
       "subject": "m_uk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_uk_name"
@@ -349,7 +350,7 @@
     {
       "id": "a_uk_sex",
       "subject": "m_uk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -364,7 +365,7 @@
     {
       "id": "a_uk_title",
       "subject": "m_uk",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "daughter-of-prophet",
         "spans": [
@@ -427,7 +428,8 @@
     {
       "id": "a_uk_died",
       "subject": "m_uk_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 9,
         "spans": [
@@ -442,7 +444,8 @@
     {
       "id": "a_uk_died_m",
       "subject": "m_uk_d",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 8,
         "spans": [

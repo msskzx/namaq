@@ -471,7 +471,8 @@
     {
       "id": "a_js4",
       "subject": "m_js2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_js_name"
@@ -485,7 +486,7 @@
     {
       "id": "a_js6",
       "subject": "m_js2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -512,7 +513,7 @@
     {
       "id": "a_js14",
       "subject": "m_js2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_js12"
@@ -526,7 +527,7 @@
     {
       "id": "a_js21",
       "subject": "m_js2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_js19"
@@ -588,7 +589,7 @@
     {
       "id": "a_js43",
       "subject": "m_js2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_js41"
@@ -602,7 +603,8 @@
     {
       "id": "a_js50",
       "subject": "m_js2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 76,
         "spans": [
@@ -612,12 +614,15 @@
       "restsOn": [
         "st_js49"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "c8030e4fd4bbb1ea9cb1b980e83f649bb3428cf8211169a9a105cc7193e39d50"
     },
     {
       "id": "a_js59",
       "subject": "m_js2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 66,
         "spans": [
@@ -625,10 +630,14 @@
         ]
       },
       "restsOn": [
-        "st_js55",
+        "st_js55"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_js57"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "8949057d61e16cdcedd0a2c7342e32e1454cb9c0bad051e10a8c7ec996f8adb8"
     }
   ]
 }

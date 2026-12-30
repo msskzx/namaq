@@ -35,7 +35,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:183](../../mobile/src/components/battles/BattleParts.tsx#L183) |
+| `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
 | `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
 |  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
 |  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:49](../../mobile/src/screens/storyChapter.tsx#L49) |

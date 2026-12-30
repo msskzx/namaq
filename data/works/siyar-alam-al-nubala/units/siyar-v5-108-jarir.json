@@ -864,7 +864,8 @@
     {
       "id": "a_jr_name",
       "subject": "m_jr",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_jr_n1",
@@ -880,7 +881,7 @@
     {
       "id": "a_jr_sex",
       "subject": "m_jr",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -907,7 +908,7 @@
     {
       "id": "a_jr_kunya",
       "subject": "m_jr",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_jr_kunya"
@@ -921,7 +922,7 @@
     {
       "id": "a_jr_kunya2",
       "subject": "m_jr",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_jr_kunya2"
@@ -983,7 +984,7 @@
     {
       "id": "a_jr_v_nush",
       "subject": "m_jr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jr_nush"
@@ -997,7 +998,7 @@
     {
       "id": "a_jr_app",
       "subject": "m_jr",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_jr_husn"
@@ -1011,7 +1012,7 @@
     {
       "id": "a_jr_v_tabassam",
       "subject": "m_jr_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jr_tabassam"
@@ -1025,7 +1026,7 @@
     {
       "id": "a_jr_v_masha",
       "subject": "m_jr_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jr_masha"
@@ -1039,7 +1040,7 @@
     {
       "id": "a_jr_v_hadi",
       "subject": "m_jr_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_jr_hadi"
@@ -1065,7 +1066,7 @@
     {
       "id": "a_jr_died_p",
       "subject": "m_jr_sh",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_jr_sharat_p"
@@ -1079,7 +1080,8 @@
     {
       "id": "a_jr_died51",
       "subject": "m_jr_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [
@@ -1096,7 +1098,8 @@
     {
       "id": "a_jr_died54",
       "subject": "m_jr",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 54,
         "spans": [

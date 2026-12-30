@@ -951,7 +951,8 @@
     {
       "id": "a_as_name",
       "subject": "m_as",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as1",
@@ -966,7 +967,7 @@
     {
       "id": "a_as_sex",
       "subject": "m_as",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -981,7 +982,7 @@
     {
       "id": "a_as_kunya",
       "subject": "m_as",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_as_kunya"
@@ -1019,7 +1020,7 @@
     {
       "id": "a_as_v_sayyid",
       "subject": "m_as_sy",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as_sayyid"
@@ -1033,7 +1034,7 @@
     {
       "id": "a_as_sabiq",
       "subject": "m_as_sb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -1048,7 +1049,7 @@
     {
       "id": "a_as_v_hijra",
       "subject": "m_as_hj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as_hijra"
@@ -1086,7 +1087,8 @@
     {
       "id": "a_as_d3",
       "subject": "m_as_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -1101,7 +1103,7 @@
     {
       "id": "a_as_v_first",
       "subject": "m_as_i",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as_first_hijra"
@@ -1115,7 +1117,7 @@
     {
       "id": "a_as_v_us",
       "subject": "m_as_u",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as_us"
@@ -1153,7 +1155,7 @@
     {
       "id": "a_as_office",
       "subject": "m_as_sr",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1168,7 +1170,8 @@
     {
       "id": "a_as_month",
       "subject": "m_as_a",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 6,
         "spans": [
@@ -1183,7 +1186,8 @@
     {
       "id": "a_as_d4",
       "subject": "m_as_a",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -1198,7 +1202,8 @@
     {
       "id": "a_as_d3q",
       "subject": "m_as_q",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -1216,7 +1221,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_as_prophet",
-        "word": { "span": "sp_as_cousin", "exact": "وَابْنُ عَمَّتِهِ", "of": "subject", "kind": "IBN_AMMA" }
+        "word": {
+          "span": "sp_as_cousin",
+          "exact": "وَابْنُ عَمَّتِهِ",
+          "of": "subject",
+          "kind": "IBN_AMMA"
+        }
       },
       "restsOn": [
         "st_as_cousin"

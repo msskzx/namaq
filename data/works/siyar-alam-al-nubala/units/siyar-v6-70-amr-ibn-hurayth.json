@@ -508,7 +508,8 @@
     {
       "id": "a_ah_name",
       "subject": "m_ah",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah_n1",
@@ -523,7 +524,7 @@
     {
       "id": "a_ah_sex",
       "subject": "m_ah",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -550,7 +551,8 @@
     {
       "id": "a_ah_death",
       "subject": "m_ah",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 85,
         "spans": [

@@ -2720,6 +2720,13 @@
       "exact": "رفاعة بن عبد المنذر",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2zj_a0_33_37",
+      "parent": "p2zj_q",
+      "exact": "ثم تزوج بعدها بأيام يسيرة، بنت عمته أم الحكم؛ زينب بنت جحش بن رئاب الأسدي، وكان اسمها برة فسماها زينب. وكانت هي وإخوتها من المهاجرين، وأمهم أميمة بنت عبد المطلب، وهي التي نزلت هذه الآية فيها: {فَلَمَّا قَضَى زَيْدٌ مِنْهَا وَطَرًا زَوَّجْنَاكَهَا} [الأحزاب: ٣٧]",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -3658,13 +3665,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2zj_a0_33_37",
+      "mention": "m_ayah_p2zj_a0_33_37",
+      "ayat": "33:37",
+      "basis": [
+        {
+          "span": "p2zj_q",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_p_name",
       "subject": "m_p",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_p_name"
@@ -3678,7 +3698,7 @@
     {
       "id": "a_p_sex",
       "subject": "m_p",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -3718,7 +3738,7 @@
     {
       "id": "a_p_kunya",
       "subject": "m_p",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_p_kunya"
@@ -3936,7 +3956,7 @@
     {
       "id": "a_t_ahmad",
       "subject": "m_t_names_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "ahmad",
         "spans": [
@@ -3951,7 +3971,7 @@
     {
       "id": "a_t_mahi",
       "subject": "m_t_names_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-mahi",
         "spans": [
@@ -3966,7 +3986,7 @@
     {
       "id": "a_t_hashir",
       "subject": "m_t_names_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-gatherer",
         "spans": [
@@ -3981,7 +4001,7 @@
     {
       "id": "a_t_aqib",
       "subject": "m_t_names_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-last",
         "spans": [
@@ -3996,7 +4016,7 @@
     {
       "id": "a_t_tawbah",
       "subject": "m_t_tawbah_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "prophet-of-repentance",
         "spans": [
@@ -4011,7 +4031,7 @@
     {
       "id": "a_t_rahmah",
       "subject": "m_t_rahmah_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "prophet-of-mercy",
         "spans": [
@@ -4026,7 +4046,7 @@
     {
       "id": "a_t_khatam",
       "subject": "m_t_khatam_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "seal-of-the-prophets",
         "spans": [
@@ -4041,7 +4061,7 @@
     {
       "id": "a_v_khatam",
       "subject": "m_t_khatam_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_t_khatam"
@@ -4055,7 +4075,7 @@
     {
       "id": "a_v_istifa",
       "subject": "m_t_istifa_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_t_istifa"
@@ -4069,7 +4089,7 @@
     {
       "id": "a_t_rasul",
       "subject": "m_t_wasf_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "messenger",
         "spans": [
@@ -4084,7 +4104,7 @@
     {
       "id": "a_t_nabi",
       "subject": "m_t_wasf_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "prophet",
         "spans": [
@@ -4099,7 +4119,7 @@
     {
       "id": "a_t_amin",
       "subject": "m_t_amin_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "truthful-trustworthy",
         "spans": [
@@ -4114,7 +4134,7 @@
     {
       "id": "a_t_sadiq",
       "subject": "m_t_sadiq_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "truthful-trustworthy",
         "spans": [
@@ -4129,7 +4149,7 @@
     {
       "id": "a_t_sayyid",
       "subject": "m_t_sayyid_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "master-of-children-of-adam",
         "spans": [
@@ -4144,7 +4164,7 @@
     {
       "id": "a_t_shafi",
       "subject": "m_t_sayyid_s",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-intercessor",
         "spans": [
@@ -4159,7 +4179,7 @@
     {
       "id": "a_v_sayyid",
       "subject": "m_t_sayyid_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_t_sayyid"
@@ -4173,7 +4193,7 @@
     {
       "id": "a_ap_bara",
       "subject": "m_ap_bara_s",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ap_bara"
@@ -4187,7 +4207,7 @@
     {
       "id": "a_ap_anas",
       "subject": "m_ap_anas_s",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ap_anas"
@@ -4201,7 +4221,7 @@
     {
       "id": "a_v_sitt",
       "subject": "m_v_sitt_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_v_sitt",
@@ -4216,7 +4236,8 @@
     {
       "id": "a_d_year",
       "subject": "m_d_s",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 11,
         "spans": [
@@ -4669,13 +4690,10 @@
     },
     {
       "id": "p2zj_a0_33_37",
-      "subject": "p2zj_s0",
+      "subject": "m_ayah_p2zj_a0_33_37",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "33:37",
-        "spans": [
-          "p2zj_q"
-        ]
+        "object": "p2zj_s0"
       },
       "restsOn": [
         "p2zj_st"
@@ -4685,7 +4703,7 @@
     {
       "id": "nq_a0",
       "subject": "nq_m0",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4700,7 +4718,7 @@
     {
       "id": "nq_a1",
       "subject": "nq_m1",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4715,7 +4733,7 @@
     {
       "id": "nq_a2",
       "subject": "nq_m2",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4730,7 +4748,7 @@
     {
       "id": "nq_a3",
       "subject": "nq_m3",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4745,7 +4763,7 @@
     {
       "id": "nq_a4",
       "subject": "nq_m4",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4760,7 +4778,7 @@
     {
       "id": "nq_a5",
       "subject": "nq_m5",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4775,7 +4793,7 @@
     {
       "id": "nq_a6",
       "subject": "nq_m6",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4791,7 +4809,7 @@
     {
       "id": "nq_a7",
       "subject": "nq_m7",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4806,7 +4824,7 @@
     {
       "id": "nq_a8",
       "subject": "nq_m8",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -4822,7 +4840,7 @@
     {
       "id": "nq_a9",
       "subject": "nq_m9",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [

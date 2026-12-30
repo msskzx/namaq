@@ -245,7 +245,8 @@
     {
       "id": "a_sa_name",
       "subject": "m_sa",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sa_head"
@@ -259,7 +260,7 @@
     {
       "id": "a_sa_sex",
       "subject": "m_sa",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -286,7 +287,7 @@
     {
       "id": "a_sa_kunya",
       "subject": "m_sa",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sa_kunya"
@@ -300,7 +301,7 @@
     {
       "id": "a_sa_office",
       "subject": "m_sa_misr",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -315,7 +316,7 @@
     {
       "id": "a_sa_v_ifriqiyah",
       "subject": "m_sa",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sa_ifriqiyah"
@@ -329,7 +330,8 @@
     {
       "id": "a_sa_d59",
       "subject": "m_sa",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 59,
         "spans": [
@@ -337,10 +339,14 @@
         ]
       },
       "restsOn": [
-        "st_sa_q59",
+        "st_sa_q59"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_sa_asahh"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "86ca7d6119f89a2219cac838b9d2ed996fcccb3ac3a899e3742a70bc3538ed95"
     }
   ]
 }

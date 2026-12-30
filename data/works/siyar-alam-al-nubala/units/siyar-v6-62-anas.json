@@ -806,7 +806,8 @@
     {
       "id": "a_an_name",
       "subject": "m_an",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_an_n1",
@@ -821,7 +822,7 @@
     {
       "id": "a_an_sex",
       "subject": "m_an",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -848,7 +849,7 @@
     {
       "id": "a_an_kunya",
       "subject": "m_an",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_an_kunya"
@@ -862,7 +863,7 @@
     {
       "id": "a_an_v_khadim",
       "subject": "m_an",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_an_khadim"
@@ -900,7 +901,7 @@
     {
       "id": "a_an_v_suhbah",
       "subject": "m_an_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_an_suhbah"
@@ -914,7 +915,7 @@
     {
       "id": "a_an_v_dua",
       "subject": "m_an_d",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_an_dua",
@@ -941,7 +942,7 @@
     {
       "id": "a_an_v_rain",
       "subject": "m_an_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_an_rain"
@@ -955,7 +956,7 @@
     {
       "id": "a_an_v_qiblatayn",
       "subject": "m_an_q",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_an_qiblatayn"
@@ -969,7 +970,8 @@
     {
       "id": "a_an_d91",
       "subject": "m_an",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 91,
         "spans": [
@@ -984,7 +986,8 @@
     {
       "id": "a_an_d92",
       "subject": "m_an",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 92,
         "spans": [
@@ -999,7 +1002,8 @@
     {
       "id": "a_an_d93",
       "subject": "m_an",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 93,
         "spans": [
@@ -1014,7 +1018,7 @@
     {
       "id": "a_an_age103",
       "subject": "m_an",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 103,
         "spans": [
@@ -1029,7 +1033,7 @@
     {
       "id": "a_an_age107",
       "subject": "m_an",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 107,
         "spans": [

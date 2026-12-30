@@ -5,18 +5,16 @@ import { stable } from '../../model/review';
 import type { Predicate, UnitFile } from '../../model/types';
 import type { Evidence } from '../evidence';
 import type { Selected } from '../publication';
-import type { Entity, EvidenceRef, Relation, Some } from '../types';
+import type { Entity, Relation, Some } from '../types';
 import { peopleRecords } from './people';
 
 export type ReadingScope = {unit:string; revision:string; start:number; end:number};
 type Registry = typeof predicateMetadata;
-type CandidateBatch = {suggestions:EvidenceRef[]; unresolved:string[]; proposals:string[]};
 type ValidatedInput = {file:UnitFile;scope:ReadingScope;records:Pick<Selected,'hash'|'evidence'>[]};
 export type GraphRecord = Entity | Relation | Evidence;
 export interface DomainAdapter {
   id:string;
   applies(scope:ReadingScope,glossary:Registry):readonly Predicate[];
-  extract(scope:ReadingScope,definitions:readonly Predicate[]):CandidateBatch;
   project(input:ValidatedInput,glossary:Registry):Iterable<GraphRecord>;
 }
 
@@ -37,16 +35,17 @@ export function project(input:ValidatedInput,adapters:DomainAdapter[]) {
   if (!scope.unit || !scope.revision || !Number.isSafeInteger(scope.start) || !Number.isSafeInteger(scope.end) ||
       scope.start<0 || scope.end<=scope.start || input.records.some(r=>r.evidence.unit.id!==scope.unit || revision(r.evidence)!==r.hash))
     throw new Error('invalid scope');
-  const runs = new Map<string,CandidateBatch>();
+  const adapterIds = new Set<string>();
   const seen = new Map<string,{record:GraphRecord;owner:string}>();
   for (const adapter of adapters.toSorted((a,b)=>compare(a.id,b.id))) {
-    if (runs.has(adapter.id)) throw new Error('duplicate adapter '+adapter.id);
+    if (adapterIds.has(adapter.id)) throw new Error('duplicate adapter '+adapter.id);
     const definitions = adapter.applies(scope,predicateMetadata);
     if (!definitions.length) continue;
     if (definitions.some(d=>!Object.hasOwn(predicateMetadata,d) || predicateMetadata[d].shape==='reserved'))
       throw new Error('unsupported predicate');
-    runs.set(adapter.id,adapter.extract(scope,definitions));
-    const records = input.records.filter(r=>definitions.includes(r.evidence.assertion.predicate));
+    adapterIds.add(adapter.id);
+    const records = input.records.filter(({evidence:{assertion}}) => definitions.includes(assertion.predicate) &&
+      (assertion.predicate !== 'TYPE' || adapter.id === (assertion.role ? 'history' : 'people')));
     const selected = new Map(records.map(r=>[r.evidence.id,r.evidence]));
     for (const record of adapter.project(structuredClone({file,scope,records}),predicateMetadata)) {
       const outside = (refs:readonly string[])=>!refs.length || refs.some(id=>!selected.has(id));
@@ -72,13 +71,12 @@ export function project(input:ValidatedInput,adapters:DomainAdapter[]) {
       } else if (!same(prior,record)) throw conflict();
     }
   }
-  return {runs,records:[...seen.values()].map(v=>v.record).sort((a,b)=>compare(a.id,b.id))};
+  return [...seen.values()].map(v=>v.record).sort((a,b)=>compare(a.id,b.id));
 }
 
 export const peopleAdapter:DomainAdapter = {
   id:'people',
   applies:(_,glossary)=>(Object.keys(glossary) as Predicate[]).filter(p=>glossary[p].domain==='people'),
-  extract:()=>({suggestions:[],unresolved:[],proposals:[]}),
   project:({records})=>{
     const graph = peopleRecords(records);
     return [...graph.entities,...graph.relations,...records.map(r=>r.evidence)];

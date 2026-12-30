@@ -46,7 +46,7 @@ function rosterNames(db: DatabaseSync, graph: Graph) {
     .find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
   if (!chapter) throw Error('Missing Bukhari roster chapter');
   const identities = loadIdentities();
-  const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='name.full'");
+  const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='NAME' AND role='full'");
   const people = db.prepare("SELECT id, biography FROM entity LEFT JOIN app_biography ON person=id WHERE kind='PERSON'").all().flatMap(row => {
     const slug = JSON.parse(String(row.id))[1];
     const label = identities.get(slug)?.name;
@@ -97,7 +97,7 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
     if (matches.length > 1) throw Error('Ambiguous map pin ' + event);
     const pin = matches[0]?.place ?? (battle?.place ? keyOf('PLACE', battle.place.value) : null);
     const engagement = battle?.fields?.engagement;
-    const grouping = engagement && !facts.some(f => f.predicate === 'event.kind')
+    const grouping = engagement && !facts.some(f => f.predicate === 'TYPE' && f.role === 'expedition')
       ? { value: engagement.value, sources: authoredSources(engagement.claims) } : undefined;
     const heading = reader.passages.get(event);
     const date = item.fields?.hijriYear;

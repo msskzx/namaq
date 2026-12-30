@@ -237,7 +237,8 @@
     {
       "id": "a_hz_name",
       "subject": "m_hz",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hz_name"
@@ -251,7 +252,7 @@
     {
       "id": "a_hz_sex",
       "subject": "m_hz",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -278,7 +279,7 @@
     {
       "id": "a_hz_kunya",
       "subject": "m_hz",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hz_kunya"

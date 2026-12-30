@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
 import { loadModel, ModelShapeError } from './load';
-import type { UnitFile } from './types';
+import { assertionStatuses, type UnitFile } from './types';
 
 const NAME = 'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى';
 const PAGE = `٣ - ${NAME} * (ع)\n\nابْنِ قُصَيِّ بنِ كِلاَبِ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيِّ بنِ غَالِبٍ.\n\nقُتِلَ فِي رَجَبٍ، سَنَةَ سِتٍّ وَثَلاَثِيْنَ مِنَ الْهِجْرَةِ.\n\nوَرَوَى: اللَّيْثُ، عَنْ أَبِي الأَسْوَدِ، عَنْ عُرْوَةَ، قَالَ:\n`;
@@ -58,7 +58,7 @@ function unit(): UnitFile {
       {
         id: 'a1',
         subject: 'm1',
-        predicate: 'name.full',
+        predicate: 'NAME', role: 'full',
         value: { spans: ['sp1'] },
         restsOn: ['st1'],
         status: 'PROPOSED',
@@ -115,6 +115,15 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('checkModel', () => {
+  it('keeps opposing statements distinct from a disputed reading’s support', () => {
+    const issues = issuesFor(file => {
+      file.assertions[0].counterEvidence = ['st1', 'unknown'];
+    }).join('\n');
+    expect(issues).toContain('counterEvidence requires a disputed reading');
+    expect(issues).toContain('repeated counterEvidence statement st1');
+    expect(issues).toContain('unknown counterEvidence statement unknown');
+  });
+
   it('accepts a unit whose spans resolve and whose records agree', () => {
     expect(issuesFor(() => {})).toEqual([]);
   });
@@ -130,15 +139,17 @@ describe('checkModel', () => {
     };
     expect(check().join()).toMatch(/subject is identified as a place/);
     const assertion = file.assertions[0];
-    assertion.predicate = 'place.type';
+    assertion.predicate = 'TYPE';
+    assertion.role = 'place';
     assertion.value = { spans: ['sp1'], classified: 'مدينة' };
-    expect(check().join()).toMatch(/graph reading/);
+    expect(check().join()).toMatch(/invalid PERSON type/);
     assertion.value.classified = 'OTHER';
-    expect(check().join()).toMatch(/place.type.*not one of/);
-    assertion.predicate = 'event.type';
+    expect(check().join()).toMatch(/TYPE.*not one of/);
+    assertion.role = 'action';
     assertion.value.classified = 'BATTLE';
-    expect(check().join()).toMatch(/graph reading/);
-    assertion.predicate = 'latitude';
+    expect(check().join()).toMatch(/subject is identified as a place/);
+    delete assertion.role;
+    assertion.predicate = 'LATITUDE';
     assertion.value = { spans: ['sp1'] };
     expect(check().join()).toMatch(/graph reading/);
   });
@@ -163,16 +174,13 @@ describe('checkModel', () => {
     );
   });
 
-  it('fails an assertion with no statement unless it is LEGACY', () => {
-    expect(issuesFor((f) => (f.assertions[0].restsOn = [])).join()).toMatch(
-      /rests on no statement/,
-    );
+  it.each(assertionStatuses)('requires a statement for a %s assertion', (status) => {
     expect(
       issuesFor((f) => {
+        f.assertions[0].status = status;
         f.assertions[0].restsOn = [];
-        f.assertions[0].status = 'LEGACY';
-      }),
-    ).toEqual([]);
+      }).join(),
+    ).toMatch(/rests on no statement/);
   });
 
   it('fails an AUTHOR report with no voiceBasis, and a role that does not fit the voice', () => {
@@ -274,7 +282,7 @@ describe('checkModel', () => {
     ).toMatch(/already identifies this mention as az-zubayr/);
   });
 
-  it('accepts a died.year assertion with parsed equal to the reader result', () => {
+  it('accepts a death year assertion with parsed equal to the reader result', () => {
     expect(
       issuesFor((f) => {
         f.spans.push({
@@ -288,7 +296,7 @@ describe('checkModel', () => {
         f.assertions.push({
           id: 'a2',
           subject: 'm1',
-          predicate: 'died.year',
+          predicate: 'DEATH_DATE', role: 'year',
           value: { spans: ['sp3'], parsed: 36 },
           restsOn: ['st1'],
           status: 'PROPOSED',
@@ -304,7 +312,7 @@ describe('checkModel', () => {
       f.assertions.push({
         id: 'a2',
         subject: 'm1',
-        predicate: 'died.year',
+        predicate: 'DEATH_DATE', role: 'year',
         value: { spans: ['sp3'], parsed, decadeFrom },
         restsOn: ['st1'],
         status: 'PROPOSED',
@@ -322,7 +330,7 @@ describe('checkModel', () => {
       f.assertions.push({
         id: 'a2',
         subject: 'm1',
-        predicate: 'died.age',
+        predicate: 'DEATH_AGE',
         value: { spans: ['sp3'], parsed },
         restsOn: ['st1'],
         status: 'PROPOSED',
@@ -382,28 +390,71 @@ describe('checkModel', () => {
       f.assertions.push({
         id: 'a2',
         subject: 'm1',
-        predicate: 'office',
+        predicate: 'OFFICE',
         value: { spans: ['sp1'], ...value } as never,
         restsOn: ['st1'],
         status: 'PROPOSED',
       });
     };
     expect(issuesFor(office({ classified: 'caliph' }))).toEqual([]);
-    expect(issuesFor(office({ classified: 'king' })).join()).toMatch(/office kind: "king" is not one of caliph, amir/);
-    expect(issuesFor(office({})).join()).toMatch(/office needs a classified kind/);
+    expect(issuesFor(office({ classified: 'king' })).join()).toMatch(/OFFICE: "king" is not one of caliph, amir/);
+    expect(issuesFor(office({})).join()).toMatch(/OFFICE needs a classified value/);
   });
 
   it('accepts a tie to an ayah of the mushaf and fails one that names no ayah', () => {
-    const tie = (predicate: 'REVEALED_ABOUT' | 'ABOUT_AYAH', value: object) => (f: UnitFile) => {
-      f.assertions.push({ id: 'a2', subject: 'm1', predicate, value: { spans: ['sp1'], ...value } as never, restsOn: ['st1'], status: 'PROPOSED' });
+    const about = (classified?: string) => (f: UnitFile) => {
+      const value = classified ? { spans: ['sp1'], classified } : { spans: ['sp1'] };
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate: 'ABOUT_AYAH', value, restsOn: ['st1'], status: 'PROPOSED' });
     };
-    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '33:37' }))).toEqual([]);
-    expect(issuesFor(tie('ABOUT_AYAH', { classified: '114:6' }))).toEqual([]);
-    expect(issuesFor(tie('ABOUT_AYAH', { classified: '114:7' })).join()).toMatch(/114:7 is not an ayah of the mushaf/);
-    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '115:1' })).join()).toMatch(/115:1 is not an ayah/);
-    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '2:0' })).join()).toMatch(/2:0 is not an ayah/);
-    expect(issuesFor(tie('REVEALED_ABOUT', { classified: 'al-ahzab 37' })).join()).toMatch(/is not an ayah/);
-    expect(issuesFor(tie('ABOUT_AYAH', {})).join()).toMatch(/ABOUT_AYAH needs its ayah as classified surah:ayah/);
+    expect(issuesFor(about('114:6'))).toEqual([]);
+    for (const key of ['114:7', '115:1', '2:0', 'al-ahzab 37'])
+      expect(issuesFor(about(key)).join()).toMatch(/is not an ayah/);
+    expect(issuesFor(about()).join()).toMatch(/ABOUT_AYAH needs its ayah/);
+  });
+
+  it('requires both ends of a revelation link on its supporting route', () => {
+    const issues = (verseOutside: boolean, context?: 'counter' | 'interrupted') => issuesFor(f => {
+      f.spans.push({id:'sp3',edition:'ed',volume:4,page:'41',layer:'MAIN',exact:'رَجَبٍ'});
+      f.mentions.push({...f.mentions[0], id:'m2', parent:'sp3', exact:'رَجَبٍ'});
+      const subject = verseOutside ? 'm2' : 'm1';
+      const object = verseOutside ? 'm1' : 'm2';
+      f.identifications[0].mention = object;
+      f.identifications.push({id:'i2',mention:subject,ayat:'33:37',status:'PROPOSED',
+        basis:[{span:verseOutside ? 'sp3' : 'sp1',role:'VERSE_REFERENCE'}]});
+      f.assertions = [{id:'a2',subject,predicate:'REVEALED_ABOUT',value:{object},restsOn:['st1'],status:'PROPOSED'}];
+      if (context) {
+        f.statements.unshift({...f.statements[0],id:'against'});
+        f.statements[1].spans = ['sp3'];
+        if (context === 'counter') {
+          f.assertions[0].status = 'DISPUTED';
+          f.assertions[0].counterEvidence = ['against'];
+        } else {
+          f.spans.push({...f.spans[2],id:'middle',exact:'قُتِلَ'});
+          f.statements.unshift({...f.statements[0],id:'between',spans:['middle']});
+        }
+      }
+    });
+    expect(issues(true, 'interrupted').join()).toMatch(/route does not identify whom/);
+    expect(issues(true, 'counter').join()).toMatch(/route does not identify whom/);
+    expect(issues(true).join()).toMatch(/route does not quote its ayah/);
+    expect(issues(false).join()).toMatch(/route does not identify whom/);
+  });
+
+  it('requires the verse as the source of a revelation link', () => {
+    expect(issuesFor(f => {
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate: 'REVEALED_ABOUT',
+        value: { classified: '33:37', spans: ['sp1'] }, restsOn: ['st1'], status: 'PROPOSED' });
+    }).join()).toMatch(/subject identified as an ayah/);
+  });
+
+  it('keeps classifications on the owner and role that allow them', () => {
+    const classify = (classified: string, role?: string) => issuesFor(f => {
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate: 'TYPE', role,
+        value: { classified, spans: ['sp1'] }, restsOn: ['st1'], status: 'PROPOSED' });
+    });
+    expect(classify('SAHABI')).toEqual([]);
+    expect(classify('SARIYYAH').join()).toMatch(/invalid PERSON type/);
+    expect(classify('SAHABI', 'action').join()).toMatch(/invalid EVENT type/);
   });
 
   it('takes an event identification for the object of a participation and checks its slug', () => {
@@ -505,7 +556,7 @@ describe('checkModel', () => {
   });
 
   describe('ties from an ayah', () => {
-    const CAME = 'نَزَلَتْ {وَاتَّقُوا يَوْمًا} بِمِنًى يَوْمَ بَدْرٍ';
+    const CAME = 'نَزَلَتْ {وَاتَّقُوا يَوْمًا} بِمِنًى يَوْمَ بَدْرٍ عَلَى النَّبِيِّ';
     const known = (id: string, mention: string, to: { event?: string; place?: string; ayat?: string }): UnitFile['identifications'][number] =>
       ({ id, mention, basis: [{ span: 'sp2', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED', ...to });
     function issues(change: (f: UnitFile) => void) {
@@ -528,6 +579,16 @@ describe('checkModel', () => {
       return checkModel(loadModel(root), root, new Set(['badr']), new Set(['mina'])).join('\n');
     }
 
+    it('accepts a standing person as the target of a revelation link unless explicitly rejected', () => {
+      const about = (rejected: boolean) => issues(f => {
+        f.mentions.push({ id: 'prophet', parent: 'came', exact: 'النَّبِيِّ', occurrence: 1, role: 'REFERENT' });
+        f.assertions.push({ id: 'a4', subject: 'ayah', predicate: 'REVEALED_ABOUT', value: { object: 'prophet' }, restsOn: ['st2'], status: 'PROPOSED' });
+        if (rejected) f.identifications.push({ ...known('i5', 'prophet', {}), agent: 'prophet-muhammad', status: 'REJECTED' });
+      });
+      expect(about(false)).toBe('');
+      expect(about(true)).toMatch(/a4: its object is not identified/);
+    });
+
     it('accepts an ayah or a run of ayat tied to the place and the event the passage names', () => {
       expect(issues(() => {})).toBe('');
       expect(issues((f) => (f.identifications[1].ayat = '2:285-286'))).toBe('');
@@ -542,7 +603,7 @@ describe('checkModel', () => {
       expect(issues((f) => (f.assertions[1].predicate = 'DIED_AT'))).toMatch(/a2: the subject is identified as an ayah/);
       expect(issues((f) => (f.assertions[1].value = { object: 'day' }))).toMatch(/object of REVEALED_AT must be identified as place, not event/);
       expect(issues((f) => f.identifications.splice(3, 1))).toMatch(/a3: its object is not identified as an event/);
-      expect(issues((f) => (f.assertions[2].value = { spans: ['came'] }))).toMatch(/REVEALED_DURING needs its place or event/);
+      expect(issues((f) => (f.assertions[2].value = { spans: ['came'] }))).toMatch(/REVEALED_DURING needs an identified object/);
     });
 
     it('fails a tie resting on words that do not quote the ayah or do not name the place', () => {
@@ -564,7 +625,7 @@ describe('checkModel', () => {
         f.assertions.push({
           id: 'a2',
           subject: 'm1',
-          predicate: 'died.year',
+          predicate: 'DEATH_DATE', role: 'year',
           value: { spans: ['sp3'], parsed: 99 },
           restsOn: ['st1'],
           status: 'PROPOSED',
@@ -581,34 +642,34 @@ describe('checkModel', () => {
     ).toMatch(/no date reader/);
   });
 
-  it('fails a died.month assertion without a died.year on the same statement', () => {
+  it('fails a death month assertion without a death year on the same statement', () => {
     expect(
       issuesFor((f) => {
         f.assertions.push({
           id: 'a2',
           subject: 'm1',
-          predicate: 'died.month',
+          predicate: 'DEATH_DATE', role: 'month',
           value: { spans: ['sp1'] },
           restsOn: ['st1'],
           status: 'PROPOSED',
         });
       }).join(),
-    ).toMatch(/needs a died.year on the same statement/);
+    ).toMatch(/needs a year on the same statement/);
   });
 
-  it('fails a died.day assertion without a died.month on the same statement', () => {
+  it('fails a death day assertion without a death month on the same statement', () => {
     expect(
       issuesFor((f) => {
         f.assertions.push({
           id: 'a2',
           subject: 'm1',
-          predicate: 'died.day',
+          predicate: 'DEATH_DATE', role: 'day',
           value: { spans: ['sp1'] },
           restsOn: ['st1'],
           status: 'PROPOSED',
         });
       }).join(),
-    ).toMatch(/needs a died.month on the same statement/);
+    ).toMatch(/needs a month on the same statement/);
   });
 
   const monthAndYear = (f: UnitFile) => {
@@ -617,12 +678,12 @@ describe('checkModel', () => {
       { id: 'sp4', edition: 'ed', volume: 4, page: '41', layer: 'MAIN', exact: 'رَجَبٍ', prefix: 'فِي ' },
     );
     f.assertions.push(
-      { id: 'a2', subject: 'm1', predicate: 'died.month', value: { spans: ['sp4'], parsed: 7 }, restsOn: ['st1'], status: 'PROPOSED' },
-      { id: 'a3', subject: 'm1', predicate: 'died.year', value: { spans: ['sp3'], parsed: 36 }, restsOn: ['st1'], status: 'PROPOSED' },
+      { id: 'a2', subject: 'm1', predicate: 'DEATH_DATE', role: 'month', value: { spans: ['sp4'], parsed: 7 }, restsOn: ['st1'], status: 'PROPOSED' },
+      { id: 'a3', subject: 'm1', predicate: 'DEATH_DATE', role: 'year', value: { spans: ['sp3'], parsed: 36 }, restsOn: ['st1'], status: 'PROPOSED' },
     );
   };
 
-  it('accepts died.month and died.year on the same statement', () => {
+  it('accepts death month and death year on the same statement', () => {
     expect(issuesFor(monthAndYear)).toEqual([]);
   });
 
@@ -632,26 +693,26 @@ describe('checkModel', () => {
         monthAndYear(f);
         f.assertions[2].value = { spans: ['sp3'] };
       }).join(),
-    ).toMatch(/died.year needs a parsed number/);
+    ).toMatch(/DEATH_DATE needs a parsed number/);
   });
 
-  it('fails a died.month whose died.year belongs to another subject', () => {
+  it('fails a death month whose death year belongs to another subject', () => {
     expect(
       issuesFor((f) => {
         monthAndYear(f);
         f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'SUBJECT' });
         f.assertions[2].subject = 'm2';
       }).join(),
-    ).toMatch(/needs a died.year on the same statement/);
+    ).toMatch(/needs a year on the same statement/);
   });
 
-  it('fails a died.month whose died.year is rejected', () => {
+  it('fails a death month whose death year is rejected', () => {
     expect(
       issuesFor((f) => {
         monthAndYear(f);
         f.assertions[2].status = 'REJECTED';
       }).join(),
-    ).toMatch(/needs a died.year on the same statement/);
+    ).toMatch(/needs a year on the same statement/);
   });
 
   it('fails a date predicate whose value is an object and not a quote', () => {
@@ -661,23 +722,13 @@ describe('checkModel', () => {
         f.assertions.push({
           id: 'a2',
           subject: 'm1',
-          predicate: 'died.year',
+          predicate: 'DEATH_DATE', role: 'year',
           value: { object: 'm2' },
           restsOn: ['st1'],
           status: 'PROPOSED',
         });
       }).join(),
-    ).toMatch(/died.year needs a parsed number/);
-  });
-
-  it('does not ask a legacy date part for a statement', () => {
-    expect(
-      issuesFor((f) => {
-        monthAndYear(f);
-        f.assertions[1].status = 'LEGACY';
-        f.assertions[1].restsOn = [];
-      }).join(),
-    ).not.toMatch(/died.month needs a died.year/);
+    ).toMatch(/DEATH_DATE needs a parsed number/);
   });
 
   const declare = (volumes: number[]) =>

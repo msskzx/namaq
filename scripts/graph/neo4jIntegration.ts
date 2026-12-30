@@ -12,10 +12,10 @@ const literal = (value:string[][])=>JSON.stringify(value);
 
 async function integration(fixture:string) {
   let root = '.cache/graph/research/'+fixture;
-  if (fixture==='integrated' || fixture==='recovered') {
+  if (fixture==='integrated') {
     const {reviewHash,build}=JSON.parse(readFileSync(join(root,'current.json'),'utf8'));
     if (!/^[a-f0-9]{64}$/.test(reviewHash)) throw new Error('invalid review ID');
-    root=join(root,reviewHash,fixture==='recovered'?'history':'');
+    root=join(root,reviewHash);
     if (readFileSync(join(root,'current'),'utf8')!==build) throw new Error('wrong graph build');
   }
   const {build,graph} = openPackage(root,neo4jWriter,'research');
@@ -40,7 +40,7 @@ async function integration(fixture:string) {
       ...grouped(graph.entities,e=>[e.id,e.kind,canonical(e.attestations),canonical(e.facts)],
         `MATCH (n:Entity {id:item[0]}) WHERE item[1] IN labels(n) AND n.graphBuild='${build}'
           AND n.attestations=item[2] AND n.facts=item[3]`),
-      ...grouped(graph.relations,r=>[r.id,r.kind,r.from,r.to,canonical(r.evidence),canonical(r.qualifiers)],
+      ...grouped(graph.relations,r=>[r.id,r.kind,r.source,r.target,canonical(r.evidence),canonical(r.qualifiers)],
         `MATCH (a)-[r {id:item[0]}]->(b) WHERE type(r)=item[1] AND r.graphBuild='${build}'
           AND a.id=item[2] AND b.id=item[3] AND r.evidence=item[4] AND r.qualifiers=item[5]`),
     ];
@@ -64,6 +64,13 @@ function grouped<T>(items:T[],fields:(item:T)=>string[],query:string) {
 }
 
 async function run() {
-  for (const name of process.argv.includes('--pages') ? ['pages'] : process.argv.includes('--reuse') ? ['reuse'] : process.argv.includes('--recovered') ? ['recovered'] : process.argv.includes('--integrated') ? ['integrated'] : process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
+  const [mode,...extra] = process.argv.slice(2);
+  const fixtures = new Map([
+    ['--pages',['pages']], ['--integrated',['integrated']], ['--corpus',['corpus']],
+    ['--all',['people','books','history']],
+  ]);
+  const selected = mode === undefined ? ['people'] : fixtures.get(mode);
+  if (!selected || extra.length) throw Error('Expected one of --pages, --integrated, --corpus or --all');
+  for (const name of selected) await integration(name);
 }
 void run();

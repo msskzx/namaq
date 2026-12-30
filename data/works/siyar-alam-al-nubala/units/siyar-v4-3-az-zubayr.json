@@ -1886,7 +1886,8 @@
     {
       "id": "a_name",
       "subject": "m_zb",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zb1",
@@ -1913,7 +1914,7 @@
     {
       "id": "a_age16",
       "subject": "m_zb",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 16,
         "spans": [
@@ -1928,7 +1929,7 @@
     {
       "id": "a_age8",
       "subject": "m_zb2",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 8,
         "spans": [
@@ -1943,7 +1944,7 @@
     {
       "id": "a_kunya",
       "subject": "m_zb",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_kunya"
@@ -1957,7 +1958,7 @@
     {
       "id": "a_title_hawari",
       "subject": "m_zb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "hawari-al-ummah",
         "spans": [
@@ -1972,7 +1973,7 @@
     {
       "id": "a_title_ten",
       "subject": "m_zb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -1987,7 +1988,7 @@
     {
       "id": "a_title_six",
       "subject": "m_zb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-six-of-the-shura",
         "spans": [
@@ -2014,7 +2015,7 @@
     {
       "id": "a_virtue_sword",
       "subject": "m_zb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_first_sword"
@@ -2028,7 +2029,7 @@
     {
       "id": "a_app_author",
       "subject": "m_zb",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_app_author"
@@ -2042,7 +2043,7 @@
     {
       "id": "a_app_urwa",
       "subject": "m_zb3",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_app_urwa"
@@ -2056,7 +2057,8 @@
     {
       "id": "a_death_year",
       "subject": "m_zb",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 36,
         "spans": [
@@ -2071,7 +2073,8 @@
     {
       "id": "a_death_month",
       "subject": "m_zb",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 7,
         "spans": [
@@ -2098,7 +2101,7 @@
     {
       "id": "a_sex",
       "subject": "m_zb",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -2194,7 +2197,7 @@
     {
       "id": "a_title_sabiqoon",
       "subject": "m_zb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -2209,7 +2212,7 @@
     {
       "id": "a_death_place",
       "subject": "m_zb",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_death_place"
@@ -2284,19 +2287,9 @@
       "status": "PROPOSED"
     },
     {
-      "id": "a_cousin_hakim",
-      "subject": "m_zb",
-      "predicate": "PATERNAL_COUSIN",
-      "value": {
-        "object": "m_hakim"
-      },
-      "restsOn": [],
-      "status": "LEGACY"
-    },
-    {
       "id": "a_death_age",
       "subject": "m_zb",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 64,
         "spans": [

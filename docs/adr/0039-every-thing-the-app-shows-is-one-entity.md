@@ -12,8 +12,8 @@ files can later fill a database for the phone and the website.
 
 People and titles are files under `data/entities/` (docs/person-identity.md). A person's file holds the name and sex.
 Everything else about them is an assertion in `data/works`. A title's file holds its chip name. A person holds a
-title through an assertion in the book's words. Every person an identification names has a file, so
-`data/known-failures.json` is empty, and a title, an identification or a record's `nameFrom` that points at nothing
+title through an assertion in the book's words. Every person an identification names has a file.
+A title, an identification or a record's `nameFrom` that points at nothing
 fails as a foreign key.
 
 This replaces the step in ADR 0023 that archives the whole catalog at once. Catalog person files go in three steps.

@@ -5,6 +5,7 @@ export interface ModelEntryDto {
   unit: string;
   assertionId: string;
   predicate: string;
+  role?: string;
   parts: string[];
   text: string;
   parsed: number | null;
@@ -29,47 +30,47 @@ export interface ModelSpanDto {
 type Pair = { ar: string; en: string };
 
 export const predicateOrder = [
-  'name.full',
-  'name.kunya',
-  'sex',
-  'title',
+  'NAME:full',
+  'KUNYA',
+  'SEX',
+  'LAQAB',
   'CHILD_OF',
   'MARRIED',
   'PATERNAL_COUSIN',
   'COMPANION_OF',
   'ABOUT_AYAH',
-  'appearance',
-  'virtue',
-  'islam.age',
-  'office',
-  'died.year',
-  'died.month',
-  'died.day',
-  'died.age',
+  'APPEARANCE',
+  'VIRTUE',
+  'ISLAM_AGE',
+  'OFFICE',
+  'DEATH_DATE:year',
+  'DEATH_DATE:month',
+  'DEATH_DATE:day',
+  'DEATH_AGE',
   'PARTICIPATED_IN',
 ];
 
 export const predicateLabels: Record<string, Pair> = {
-  'name.full': { ar: 'الاسم الكامل', en: 'Full name' },
-  'name.kunya': { ar: 'الكنية', en: 'Kunya' },
-  sex: { ar: 'الجنس', en: 'Sex' },
-  title: { ar: 'الألقاب', en: 'Titles' },
+  'NAME:full': { ar: 'الاسم الكامل', en: 'Full name' },
+  'KUNYA': { ar: 'الكنية', en: 'Kunya' },
+  SEX: { ar: 'الجنس', en: 'Sex' },
+  LAQAB: { ar: 'الألقاب', en: 'Titles' },
   CHILD_OF: { ar: 'النسب', en: 'Parentage' },
   MARRIED: { ar: 'الزواج', en: 'Marriage' },
   PATERNAL_COUSIN: { ar: 'القرابة (ابن/ابنة عمة)', en: 'Kinship (child of a paternal aunt)' },
   COMPANION_OF: { ar: 'الصحبة', en: 'Companionship' },
   ABOUT_AYAH: { ar: 'الآيات', en: 'Verses about him' },
-  appearance: { ar: 'الصفة', en: 'Appearance' },
-  virtue: { ar: 'من فضائله', en: 'Virtues' },
-  'islam.age': { ar: 'عمره عند إسلامه', en: 'Age at Islam' },
-  'died.year': { ar: 'سنة وفاته', en: 'Year of death' },
-  'died.month': { ar: 'شهر وفاته', en: 'Month of death' },
-  'died.day': { ar: 'يوم وفاته', en: 'Day of death' },
-  'died.age': { ar: 'عمره عند وفاته', en: 'Age at death' },
-  office: { ar: 'المنصب', en: 'Office' },
-  'born.year': { ar: 'سنة ولادته', en: 'Year of birth' },
-  'born.month': { ar: 'شهر ولادته', en: 'Month of birth' },
-  'born.day': { ar: 'يوم ولادته', en: 'Day of birth' },
+  APPEARANCE: { ar: 'الصفة', en: 'Appearance' },
+  VIRTUE: { ar: 'من فضائله', en: 'Virtues' },
+  'ISLAM_AGE': { ar: 'عمره عند إسلامه', en: 'Age at Islam' },
+  'DEATH_DATE:year': { ar: 'سنة وفاته', en: 'Year of death' },
+  'DEATH_DATE:month': { ar: 'شهر وفاته', en: 'Month of death' },
+  'DEATH_DATE:day': { ar: 'يوم وفاته', en: 'Day of death' },
+  'DEATH_AGE': { ar: 'عمره عند وفاته', en: 'Age at death' },
+  OFFICE: { ar: 'المنصب', en: 'Office' },
+  'BIRTH_DATE:year': { ar: 'سنة ولادته', en: 'Year of birth' },
+  'BIRTH_DATE:month': { ar: 'شهر ولادته', en: 'Month of birth' },
+  'BIRTH_DATE:day': { ar: 'يوم ولادته', en: 'Day of birth' },
   PARTICIPATED_IN: { ar: 'المشاهد', en: 'Battles and expeditions' },
 };
 
@@ -85,27 +86,33 @@ export function predicateLabel(predicate: string, language: Language) {
   return predicateLabels[predicate]?.[language] ?? predicate;
 }
 
-const datePartPredicates = new Set(['born.month', 'born.day', 'died.month', 'died.day']);
+export function entryGroup({ predicate, role }: ModelEntryDto) {
+  return role ? `${predicate}:${role}` : predicate;
+}
+
+function datePart({ predicate, role }: ModelEntryDto) {
+  return (predicate === 'BIRTH_DATE' || predicate === 'DEATH_DATE') && (role === 'month' || role === 'day');
+}
 
 export function isBookText(entry: ModelEntryDto) {
-  return (entry.parsed === null || datePartPredicates.has(entry.predicate)) && entry.classified === null;
+  return (entry.parsed === null || datePart(entry)) && entry.classified === null;
 }
 
 export function valueLines(entry: ModelEntryDto, language: Language) {
   const ar = language === 'ar';
-  if (entry.classified && entry.predicate === 'sex') {
+  if (entry.classified && entry.predicate === 'SEX') {
     return [entry.classified === 'MALE' ? (ar ? 'ذكر' : 'Male') : ar ? 'أنثى' : 'Female'];
   }
-  if (entry.parsed !== null && !datePartPredicates.has(entry.predicate)) {
-    if (entry.predicate === 'died.year' || entry.predicate === 'born.year') return [ar ? `${entry.parsed} هـ` : `${entry.parsed} AH`];
-    if (entry.predicate === 'islam.age' || entry.predicate === 'died.age')
+  if (entry.parsed !== null && !datePart(entry)) {
+    if ((entry.predicate === 'DEATH_DATE' || entry.predicate === 'BIRTH_DATE') && entry.role === 'year') return [ar ? `${entry.parsed} هـ` : `${entry.parsed} AH`];
+    if (entry.predicate === 'ISLAM_AGE' || entry.predicate === 'DEATH_AGE')
       return [ar ? `${entry.parsed} سنة` : `${entry.parsed} years`];
     return [String(entry.parsed)];
   }
   if (entry.object !== null || entry.objectMention !== null) {
     return entry.objectMention ? [entry.objectMention] : entry.parts;
   }
-  return entry.predicate === 'name.full' ? [entry.text] : entry.parts;
+  return entry.predicate === 'NAME' && entry.role === 'full' ? [entry.text] : entry.parts;
 }
 
 export function originLabel(origin: ModelEntryDto['origins'][number], language: Language) {

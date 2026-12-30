@@ -28,7 +28,7 @@ it('binds each decision to a selected passage and keeps held mentions out of the
     const excluded=decisions.filter(r=>r.hold===hold);
     expect(excluded.length).toBeGreaterThan(0);
     for(const decision of excluded){
-      const input=[{from:'event:'+decision.event,to:'person:'+decision.person,t:'IN_EVENT',src:[decision.source]}];
+      const input=[{source:'event:'+decision.event,target:'person:'+decision.person,t:'IN_EVENT',src:[decision.source]}];
       expect(compareRows('Main links',input,before,before,[])[0].storyCorrection).toBeUndefined();
       const [row]=compareRows('Main links',input,before,after,[]);
       expect(row).toMatchObject({after:false,storyCorrection:hold==='narrator'?'Narration only':'Incidental mention',edges:[]});
@@ -37,7 +37,7 @@ it('binds each decision to a selected passage and keeps held mentions out of the
       if(hold==='narrator'&&'chainText' in story&&story.chainText)expect(row.review?.passage).toContain(story.chainText);
     }
   }
-  const roles=new Map(layer.relations.filter(e=>e.kind==='INVOLVED_IN').map(e=>[[e.from,e.to].join('/'),e]));
+  const roles=new Map(layer.relations.filter(e=>e.kind==='INVOLVED_IN').map(e=>[[e.source,e.target].join('/'),e]));
   for(const row of decisions) {
     const k=JSON.stringify(['PERSON',row.person])+'/'+JSON.stringify(['EVENT',row.event]);
     expect(roles.has(k)).toBe(!!row.role);
@@ -54,7 +54,7 @@ it('binds each decision to a selected passage and keeps held mentions out of the
     const first=story.moments[decision.moment],last=story.moments[decision.through??decision.moment];
     const quote=story.quote.slice(first.start-story.start,last.end-story.start);
     expect(quote.trim()).not.toBe('');
-    const result=graphAnswer(layer,{kind:'roles',event:JSON.parse(edges[0].to)[1],person:JSON.parse(payload.person)[1]});
+    const result=graphAnswer(layer,{kind:'roles',event:JSON.parse(edges[0].target)[1],person:JSON.parse(payload.person)[1]});
     expect(result).toContainEqual(expect.objectContaining({criterion:payload.criterion,action:payload.action,quote}));
   }
   const untagged=stories.find(s=>reviews.get(s.id)?.some(r=>r.mention))!;

@@ -11,12 +11,12 @@ it('counts each holder once and keeps another book’s title out of additions',(
   const person=graph.entities[0],slug=JSON.parse(person.id)[1];
   const [first,second]=graph.evidence.map(r=>r.evidence);
   for(const e of [first,second]){
-    e.assertion.predicate='title';
+    e.assertion.predicate='LAQAB';
     e.assertion.value={classified:title,spans:['name']};
   }
   first.assertion.status='PROPOSED';
   second.assertion.status='DISPUTED';
-  person.facts=[{id:'title',predicate:'title',value:title,evidence:[first.id,second.id]}];
+  person.facts=[{id:'title',predicate:'LAQAB',value:title,evidence:[first.id,second.id]}];
   const titles=['hadith:muslim:1','hadith:bukhari:2'].map(id=>({title,name,id,text:name,refs:[],by:[]}));
   const people=[{slug,titles}];
   const full=titleCoverage(graph,people);

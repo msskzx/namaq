@@ -497,7 +497,8 @@
     {
       "id": "a_hn_name",
       "subject": "m_hn",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hn_name1",
@@ -513,7 +514,7 @@
     {
       "id": "a_hn_sex",
       "subject": "m_hn",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -540,7 +541,7 @@
     {
       "id": "a_hn_kunya",
       "subject": "m_hn",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_hn_kunya"
@@ -557,7 +558,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_hn_nabi",
-        "word": { "span": "sp_hn_amm", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
+        "word": {
+          "span": "sp_hn_amm",
+          "exact": "بِنْتُ عَمِّ",
+          "of": "subject",
+          "kind": "BINT_AMM"
+        }
       },
       "restsOn": [
         "st_hn_amm"
@@ -699,7 +705,7 @@
     {
       "id": "a_hn_v_ajarna",
       "subject": "m_hn_aj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hn_ajarna"

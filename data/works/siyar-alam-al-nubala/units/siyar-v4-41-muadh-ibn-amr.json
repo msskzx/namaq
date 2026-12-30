@@ -487,7 +487,8 @@
     {
       "id": "a_ma_name",
       "subject": "m_ma",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ma1"
@@ -501,7 +502,8 @@
     {
       "id": "a_ma_name_ishaq",
       "subject": "m_ma_i",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ma_ishaq_name"
@@ -515,7 +517,7 @@
     {
       "id": "a_ma_sex",
       "subject": "m_ma",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -542,7 +544,7 @@
     {
       "id": "a_ma_killer",
       "subject": "m_ma_e",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "killer-of-abu-jahl",
         "spans": [
@@ -570,7 +572,7 @@
     {
       "id": "a_ma_v_salab",
       "subject": "m_ma_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ma_both",

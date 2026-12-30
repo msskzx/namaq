@@ -440,7 +440,8 @@
     {
       "id": "a_sm_name",
       "subject": "m_sm",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sm_name"
@@ -454,7 +455,7 @@
     {
       "id": "a_sm_sex",
       "subject": "m_sm",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -481,7 +482,7 @@
     {
       "id": "a_sm_kunya",
       "subject": "m_sm",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sm_kunya"
@@ -495,7 +496,7 @@
     {
       "id": "a_sm_v_khayr",
       "subject": "m_sm_k",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sm_khayr"
@@ -509,7 +510,7 @@
     {
       "id": "a_sm_place_saad",
       "subject": "m_sm",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sm_saad_p"
@@ -523,7 +524,7 @@
     {
       "id": "a_sm_place_kh",
       "subject": "m_sm",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sm_khalifah_p"
@@ -537,7 +538,8 @@
     {
       "id": "a_sm_d60",
       "subject": "m_sm_w",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 60,
         "spans": [
@@ -552,7 +554,7 @@
     {
       "id": "a_sm_place_wq",
       "subject": "m_sm_w",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sm_waqidi_p"
@@ -566,7 +568,8 @@
     {
       "id": "a_sm_d19",
       "subject": "m_sm",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 19,
         "spans": [

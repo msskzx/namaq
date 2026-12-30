@@ -1,3 +1,5 @@
+import { objections } from '../model/reportJudgment';
+import { linkedAyat } from '../model/ayat';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import surahs from '@shared/data/quran/surahs.json';
 import { splitRef } from '../model/refs';
@@ -39,11 +41,11 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  role TEXT, object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')});
 CREATE TABLE ayah (address TEXT PRIMARY KEY);
 CREATE TABLE ayah_link (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah,
-  PRIMARY KEY (unit,assertion), ${inUnit('assertion','assertion')});
+  PRIMARY KEY (unit,assertion,ayah), ${inUnit('assertion','assertion')});
 CREATE INDEX by_ayah ON ayah_link(ayah);
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
 CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
@@ -128,14 +130,13 @@ function rowsOf(folders: WorkFolder[], { agents, events, places, titles }: Entit
       }
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
+        add('assertion', { unit, id, subject, predicate, role: assertion.role, object: 'object' in value ? value.object : undefined, status });
         const spans = 'spans' in value ? [...value.spans, ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []), ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
-        for (const statement of assertion.rejectedBy ?? []) add('rejected_by', { unit, assertion: id, statement });
+        for (const statement of objections(file, assertion)) add('rejected_by', { unit, assertion: id, statement });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
-        if (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT')
-          add('ayah_link',{unit,assertion:id,ayah:'classified' in value ? value.classified : undefined});
-        if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
+        for (const ayah of linkedAyat(file, assertion)) add('ayah_link', { unit, assertion: id, ayah });
+        if (predicate === 'LAQAB' && 'classified' in value) add('title_holding', { unit, assertion: id, title: value.classified });
       }
       for (const link of file.sharhLinks ?? []) {
         add('sharh_link', { unit, id: link.id, explains: link.explains });

@@ -14,7 +14,7 @@ function storyReferences(path:string, add:(id:string)=>void) {
       if (key === 'speaker' && ts.isObjectLiteralExpression(value) && value.properties.some(p=>p.name?.getText(source)==='person')) add('SPEAKS_IN');
       if (key === 'kind' && ts.isStringLiteral(value)) {
         if (value.text === 'RECITED') add('RECITED_IN');
-        if (value.text === 'REVEALED_ABOUT') add('REVEALED_ABOUT_EVENT');
+        if (value.text === 'REVEALED_ABOUT') add('REVEALED_ABOUT');
       }
       if (key === 'about') add('REVEALED_ABOUT');
     }
@@ -37,7 +37,7 @@ export function predicateSources(paths = [...['data/works','data/graph'].flatMap
       if (path.endsWith('/event-readings.json') && value?.length) {
         if (key === 'events') add('TOLD_IN');
         if (key === 'roles') add('INVOLVED_IN');
-        if (key === 'verses') add('REVEALED_ABOUT_EVENT');
+        if (key === 'verses') add('REVEALED_ABOUT');
       }
       if (path.endsWith('/event-roles.json') && value?.role) {
         add('INVOLVED_IN');
@@ -45,23 +45,23 @@ export function predicateSources(paths = [...['data/works','data/graph'].flatMap
       }
       if (key === 'predicate' && typeof value === 'string') add(value);
       if ((path.endsWith('/person-readings.json') || path.endsWith('/siyar-v4-16-25.json')) && value?.status === 'accepted') {
-        add('name.full');
-        add('name.kunya');
-        if (value.reportedVariant) add('name.variant');
-        if (value.laqab) add('name.laqab');
+        add('NAME');
+        add('KUNYA');
+        if (value.laqab) add('LAQAB');
       }
       if (path.endsWith('/place-excerpts.json')) {
-        if (key === 'name') add('name.full');
-        if (key === 'at') { add('latitude'); add('longitude'); }
+        if (key === 'name') add('NAME');
+        if (key === 'at') { add('LATITUDE'); add('LONGITUDE'); }
       }
       if (path.endsWith('/place-readings.json')) {
-        if (key === 'type') add('place.type');
-        if (key === 'description') add('location.description');
-        if (key === 'variants' && value.length) add('name.variant');
-        if (key === 'pins' && Object.keys(value).length) add('location.precision');
-        if (key === 'name' || key === 'mentions') add('name.full');
+        if (key === 'type') add('TYPE');
+        if (key === 'description') add('LOCATION_DESCRIPTION');
+        if (key === 'pins' && Object.keys(value).length) add('LOCATION_PRECISION');
+        if (key === 'name' || key === 'mentions') add('NAME');
       }
-      if (path.endsWith('/siyar-events.json') && key === 'type') add('event.type');
+      if (path.endsWith('/siyar-events.json')) {
+        if (key === 'type' || key === 'expedition') add('TYPE');
+      }
       return value;
     });
   }

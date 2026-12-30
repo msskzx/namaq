@@ -441,7 +441,8 @@
     {
       "id": "a_zy_name",
       "subject": "m_zy",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zy1"
@@ -455,7 +456,7 @@
     {
       "id": "a_zy_sex",
       "subject": "m_zy",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -482,7 +483,7 @@
     {
       "id": "a_zy_title",
       "subject": "m_zy",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "daughter-of-prophet",
         "spans": [
@@ -497,7 +498,7 @@
     {
       "id": "a_zy_v_hijra",
       "subject": "m_zy_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zy_hijra_v"
@@ -571,7 +572,7 @@
     {
       "id": "a_zy_v_ua",
       "subject": "m_zy_u",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zy_ua"

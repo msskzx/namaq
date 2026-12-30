@@ -34,7 +34,7 @@ function PersonDetailPage() {
   const { data: person, error, isLoading } = useSWR<PersonFull>(slug ? `/api/people/${slug}` : null, fetcher);
   // A converted entry's drawings (the app's person page): its nasab tree, «حياته» and ties ring take the older parts' place.
   const { view: drawings, loading: drawingsLoading } = useDrawings(slug);
-  const otherModelEntries = (person?.modelEntries ?? []).filter((entry) => entry.predicate !== 'virtue');
+  const otherModelEntries = (person?.modelEntries ?? []).filter((entry) => entry.predicate !== 'VIRTUE');
 
   if (error) {
     return (
@@ -117,7 +117,7 @@ function PersonDetailPage() {
                 <FontAwesomeIcon icon={faSeedling} className="w-7 h-7 text-amber-500 me-2" />
                 {t.virtues}</h2>
               <ul className="flex flex-col gap-3">
-                {(person.modelEntries ?? []).filter((entry) => entry.predicate === 'virtue').flatMap((entry) =>
+                {(person.modelEntries ?? []).filter((entry) => entry.predicate === 'VIRTUE').flatMap((entry) =>
                   valueLines(entry, language).map((line, i) => (
                     <li key={`${entry.assertionId}-${i}`} className="text-gray-800 dark:text-gray-200 text-lg">
                       <span dir="rtl" lang="ar">{line}</span>

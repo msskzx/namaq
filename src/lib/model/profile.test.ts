@@ -1,14 +1,34 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { linkedAyat } from './ayat';
 import { loadModel } from './load';
 import { profilesFromModel } from './profile';
 
+it('keeps ambiguous verse references out of both the ayah index and the profile in either order', () => {
+  const folders = loadModel('.');
+  const file = folders.flatMap(f => f.units).find(f => f.unit.id === 'siyar-v5-107-kaab-ibn-malik')!;
+  const assertion = file.assertions.find(a => a.id === 'a_29')!;
+  const verse = file.identifications.find(i => i.mention === assertion.subject)!;
+  const alternate = { ...verse, id: 'other', ayat: '9:117' };
+  file.identifications.push(alternate);
+  const entries = () => [...profilesFromModel(folders, '.').values()].flat()
+    .filter(e => e.unit === file.unit.id && e.assertionId === assertion.id);
+  for (const order of [file.identifications, [...file.identifications].reverse()]) {
+    file.identifications = order;
+    expect(linkedAyat(file, assertion)).toEqual([]);
+    expect(entries()).toEqual([]);
+  }
+  alternate.status = 'REJECTED';
+  expect(linkedAyat(file, assertion)).toEqual([verse.ayat]);
+  expect(entries().map(e => e.classified)).toEqual([verse.ayat]);
+});
+
 describe('profilesFromModel on the al-Zubayr entry', () => {
   const entries = profilesFromModel(loadModel('.'), '.').get('az-zubayr-ibn-al-awwam') ?? [];
-  const of = (predicate: string) => entries.filter((e) => e.predicate === predicate);
+  const of = (predicate: string, role?: string) => entries.filter(e => e.predicate === predicate && e.role === role);
 
   it('renders the full name from its two spans, as the book prints them', () => {
-    const [name] = of('name.full');
+    const [name] = of('NAME', 'full');
     expect(name.parts).toHaveLength(2);
     expect(name.parts[0]).toBe(
       'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى',
@@ -25,7 +45,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('keeps both ages, each with its own speaker', () => {
-    const ages = of('islam.age');
+    const ages = of('ISLAM_AGE');
     expect(ages.map((a) => a.parsed).sort()).toEqual([16, 8]);
     expect(ages.find((a) => a.parsed === 16)?.origins).toEqual([{ author: 'al-dhahabi' }]);
     expect(ages.find((a) => a.parsed === 8)?.origins).toEqual([{ mention: 'عُرْوَةَ' }]);
@@ -55,23 +75,14 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
     expect(profiles.has('rejected-zubayr')).toBe(false);
   });
 
-  it('skips a rejected assertion, shows a LEGACY one, and keeps every origin of a multi-statement one', () => {
+  it('skips a rejected assertion and keeps every origin of a multi-statement one', () => {
     const folders = loadModel('.');
     const file = folders.find((each) => each.work.slug === 'siyar-alam-al-nubala')!.units.find((u) => u.unit.id === 'siyar-v4-3-az-zubayr')!;
     file.assertions.find((a) => a.id === 'a_age8')!.status = 'REJECTED';
     file.assertions.find((a) => a.id === 'a_age16')!.restsOn = ['st_age16', 'st_age8'];
-    file.assertions.push({
-      id: 'a_legacy',
-      subject: 'm_zb',
-      predicate: 'died.year',
-      value: { spans: ['sp_zb1'] },
-      restsOn: [],
-      status: 'LEGACY',
-    });
     const entries = profilesFromModel(folders, '.').get('az-zubayr-ibn-al-awwam')!;
     expect(entries.find((e) => e.assertionId === 'a_age8')).toBeUndefined();
     expect(entries.find((e) => e.assertionId === 'a_age16')?.origins).toHaveLength(2);
-    expect(entries.find((e) => e.assertionId === 'a_legacy')?.origins).toEqual([]);
   });
 
   it('fails loudly on an unknown span instead of showing an empty value', () => {
@@ -81,20 +92,20 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('reads the sex from the lineage word in the heading, shown with that span', () => {
-    const [sex] = of('sex');
+    const [sex] = of('SEX');
     expect(sex.classified).toBe('MALE');
     expect(sex.parts[0]).toContain('بنُ');
   });
 
   it("keeps the author's and Urwa's descriptions as two entries with their own speakers", () => {
-    const appearance = of('appearance');
+    const appearance = of('APPEARANCE');
     expect(appearance).toHaveLength(2);
     expect(appearance.map((a) => a.origins[0])).toContainEqual({ author: 'al-dhahabi' });
     expect(appearance.map((a) => a.origins[0])).toContainEqual({ mention: 'عُرْوَةَ' });
   });
 
   it('gives the death year as a number with Bukhari as the one it is quoted from', () => {
-    const [death] = of('died.year');
+    const [death] = of('DEATH_DATE', 'year');
     expect(death.parsed).toBe(36);
     expect(death.origins).toEqual([{ mention: 'البُخَارِيُّ' }]);
   });
@@ -126,7 +137,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   });
 
   it('records the age at death once, from the two who report it', () => {
-    const [age] = of('died.age');
+    const [age] = of('DEATH_AGE');
     expect(age.parsed).toBe(64);
     expect(age.origins).toEqual([{ mention: 'الوَاقِدِيُّ' }, { mention: 'ابْنُ نُمَيْرٍ' }]);
   });

@@ -1,3 +1,4 @@
+import { bookEntity } from './projection';
 import { expect,it } from 'vitest';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -19,13 +20,13 @@ it('withdraws every story surface together and never promotes an alternate repor
   const story=storyIndex(readings).find(s=>s.reports.length>1&&s.reports[0].moments.length>1&&
     s.reports.every(r=>graph.relations.some(e=>e.kind==='TOLD_IN'&&e.evidence.includes(r.witness))))!;
   graph.stories=[story];
-  graph.relations=graph.relations.filter(e=>e.from===story.event&&e.kind==='TOLD_IN');
-  for(const {to} of graph.relations){
+  graph.relations=graph.relations.filter(e=>e.source===story.event&&e.kind==='TOLD_IN');
+  for(const {target:to} of graph.relations){
     const [,book,n]=JSON.parse(to);
     const payload=sahih(book,Number(n));
     const id=keyOf('canonical',to);
     graph.witnesses!.push({id,payload,hash:digest(canonical(payload))});
-    graph.entities.push({id:to,kind:'HADITH',attestations:[id],facts:[]});
+    graph.entities.push(bookEntity(payload,id));
   }
   const first=story.reports[0];
   const query=first.moments[0].title;
@@ -51,7 +52,7 @@ it('withdraws every story surface together and never promotes an alternate repor
   expect(preview.search(query)[0].moment).toBe(first.moments[0].id);
   for(const edge of graph.relations){
     expect(preview.byEvent.get(story.event)?.some(e=>e.id===edge.id)).toBe(true);
-    expect(preview.byReport.get(edge.to)?.[0].from).toBe(story.event);
+    expect(preview.byReport.get(edge.target)?.[0].source).toBe(story.event);
   }
   held({target:'prod',publications:[publication],reviews:[]});
   const policy:Policy={target:'prod',publications,
@@ -67,7 +68,7 @@ it('withdraws every story surface together and never promotes an alternate repor
   expect(held(policy)).toEqual([]);
   graph.relations=edges;
   const witnesses=graph.witnesses!;
-  for(const id of [first.witness,story.reports[1].witness,keyOf('canonical',edges[0].to)]){
+  for(const id of [first.witness,story.reports[1].witness,keyOf('canonical',edges[0].target)]){
     graph.witnesses=witnesses.filter(w=>w.id!==id);
     expect(held(policy)).toEqual([]);
   }

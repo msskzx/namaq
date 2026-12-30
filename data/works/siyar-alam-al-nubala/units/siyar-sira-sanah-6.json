@@ -598,7 +598,8 @@
     {
       "id": "a_banu_al_mustaliq_year",
       "subject": "m_banu_al_mustaliq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -615,7 +616,8 @@
     {
       "id": "a_banu_al_mustaliq_year_2",
       "subject": "m_banu_al_mustaliq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -630,7 +632,8 @@
     {
       "id": "a_banu_al_mustaliq_year_3",
       "subject": "m_banu_al_mustaliq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 6,
         "spans": [
@@ -645,7 +648,8 @@
     {
       "id": "a_hudaybiyyah_year",
       "subject": "m_hudaybiyyah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 6,
         "spans": [
@@ -664,7 +668,8 @@
     {
       "id": "a_hudaybiyyah_kind",
       "subject": "m_hudaybiyyah",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -679,7 +684,7 @@
     {
       "id": "a_hudaybiyyah_place",
       "subject": "m_hudaybiyyah",
-      "predicate": "event.place",
+      "predicate": "HAPPENED_AT",
       "value": {
         "object": "m_hudaybiyyah_place"
       },

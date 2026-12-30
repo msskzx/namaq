@@ -11,8 +11,8 @@ export function peopleFixture(folders: WorkFolder[]): Graph {
   const lookup = unitLookup(folders);
   const records = [
     resolveEvidence({unit:fixture.unit,assertion:fixture.assertion,predicate:'MARRIED',
-      from:keyOf('PERSON',fixture.from),to:keyOf('PERSON',fixture.to)},lookup),
-    resolveEvidence({unit:fixture.unit,assertion:'a_ku_name',predicate:'name.full'},lookup),
+      source:keyOf('PERSON',fixture.source),target:keyOf('PERSON',fixture.target)},lookup),
+    resolveEvidence({unit:fixture.unit,assertion:'a_ku_name',predicate:'NAME'},lookup),
   ].map(evidence=>({evidence,hash:revision(evidence)}));
   return {schema:1,target:'research',projection:'people',...peopleRecords(records)};
 }
@@ -20,8 +20,8 @@ export function peopleFixture(folders: WorkFolder[]): Graph {
 export function checkPilot(graph: Graph) {
   const f = fixture;
   const edge = graph.relations.find(r => r.kind === f.predicate);
-  assert.equal(edge?.from,keyOf('PERSON',f.from));
-  assert.equal(edge?.to,keyOf('PERSON',f.to));
+  assert.equal(edge?.source,keyOf('PERSON',f.source));
+  assert.equal(edge?.target,keyOf('PERSON',f.target));
   const e = graph.evidence.find(r=>r.evidence.id===edge?.evidence[0])!.evidence;
   assert.equal(e.assertion.id,f.assertion);
   assert.equal(e.assertion.status,'PROPOSED');

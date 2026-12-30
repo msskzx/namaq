@@ -9,7 +9,7 @@ import type { Entity, EvidenceRef, Relation } from '../types';
 
 export function peopleRefs(folders: WorkFolder[]): EvidenceRef[] {
   return folders.flatMap(folder => folder.units.flatMap(file => file.assertions.flatMap(a =>
-    predicateMetadata[a.predicate].domain === 'people'
+    predicateMetadata[a.predicate].domain === 'people' && !(a.predicate === 'TYPE' && a.role)
       ? [{ unit:file.unit.id, assertion:a.id, predicate:a.predicate }] : [])));
 }
 
@@ -26,9 +26,9 @@ export function propertyValue(evidence: Evidence) {
   if ('parsed' in value) {
     const context = value.decadeFrom && evidence.citations.find(c=>c.unit===evidence.unit.id && c.selector.id===value.decadeFrom)?.rendered;
     if (value.decadeFrom && !context) throw new Error('missing decade '+value.decadeFrom);
-    return checkedDate(predicate,value.parsed,parts.join(' '),context);
+    return checkedDate(predicate,value.parsed,parts.join(' '),context,evidence.assertion.role);
   }
-  return predicate === 'name.full' ? joinName(parts) : parts.join(' ');
+  return predicate === 'NAME' && evidence.assertion.role === 'full' ? joinName(parts) : parts.join(' ');
 }
 
 export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
@@ -55,9 +55,9 @@ export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
     if (definition.kind === 'relation') {
       if (!object) throw new Error('missing object '+id);
       const to = person(object,id);
-      relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:[]});
+      relations.push({id:keyOf('edge',id),kind:predicate,source:from.id,target:to.id,evidence:[id],qualifiers:[]});
     } else {
-      from.facts.push({id:keyOf('fact',id),predicate,value:propertyValue(evidence),evidence:[id]});
+      from.facts.push({id:keyOf('fact',id),predicate,...(assertion.role && {role:assertion.role}),value:propertyValue(evidence),evidence:[id]});
     }
   }
   return {entities:[...entities.values()],relations,evidence:records};

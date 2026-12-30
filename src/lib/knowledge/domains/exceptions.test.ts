@@ -5,14 +5,15 @@ import type { CatalogEvent, CatalogOrdering } from '../../catalog/types';
 
 it('separates companionship, status and distinct verse predicates',()=>{
   expect(predicateMetadata.COMPANION_OF.kind).toBe('relation');
-  expect(predicateMetadata['is-sahabi'].kind).toBe('property');
+  expect(predicateMetadata.TYPE).toMatchObject({ kind: 'property', source: expect.arrayContaining(['PERSON']), values: expect.arrayContaining(['SAHABI']) });
+  expect(predicateMetadata).not.toHaveProperty('is-sahabi');
   expect(new Set([predicateMetadata.ABOUT_AYAH.token,predicateMetadata.REVEALED_ABOUT.token,predicateMetadata.EXPLAINS_AYAH.token]).size).toBe(3);
   expect(predicateMetadata.EXPLAINS_AYAH.shape).toBe('reserved');
 });
 it('checks the printed units and identified decade independently',()=>{
-  expect(checkedDate('died.year',68,'سنة ثمان','سنة سبع وستين')).toBe(68);
-  expect(()=>checkedDate('died.year',78,'سنة ثمان','سنة سبع وستين')).toThrow();
-  expect(()=>checkedDate('name.full',8,'ثمان')).toThrow();
+  expect(checkedDate('DEATH_DATE',68,'سنة ثمان','سنة سبع وستين','year')).toBe(68);
+  expect(()=>checkedDate('DEATH_DATE',78,'سنة ثمان','سنة سبع وستين','year')).toThrow();
+  expect(()=>checkedDate('NAME',8,'ثمان')).toThrow();
 });
 it('keeps both cited bounds including same-year ties and withholds disputed placement',()=>{
   const event = (slug:string,year?:number):CatalogEvent=>({slug,name:slug,kind:'EVENT',type:'OTHER',people:[],

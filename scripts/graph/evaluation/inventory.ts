@@ -1,3 +1,4 @@
+import { unitEndpoints } from '../../../src/lib/glossary/capabilities';
 import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -57,7 +58,7 @@ export async function inventory() {
   const identified = units.flatMap(u => u.identifications.filter(i => i.status !== 'REJECTED' && i.basis.length));
   const mentions = new Set(identified.map(i => i.agent));
   const events = new Set(identified.map(i => i.event));
-  const holdings = new Set(assertions.flatMap(a => a.predicate === 'title' && a.status !== 'REJECTED' && a.restsOn.length && 'classified' in a.value ? [a.value.classified] : []));
+  const holdings = new Set(assertions.flatMap(a => a.predicate === 'LAQAB' && a.status !== 'REJECTED' && a.restsOn.length && 'classified' in a.value ? [a.value.classified] : []));
   const missingAttestations = [
     ...Array.from(people.keys()).filter(id => !mentions.has(id)).map(id => 'PERSON/'+id),
     ...Array.from(titles.keys()).filter(id => !holdings.has(id)).map(id => 'TITLE/'+id),
@@ -71,19 +72,20 @@ export async function inventory() {
     return { id, edition: witness?.edition, checkedAgainstPrint: witness?.checkedAgainstPrint,
       missing: ['url','retrievedAt','sha256'].filter(k => !source[k]).concat(witness ? [] : ['modelWitness']) };
   });
-  const rows: { id:string; kind:string; domain:string; source:string; uses:number|null; shape:string; from:string; to:string;
+  const rows: { id:string; kind:string; domain:string; sourcePath:string; uses:number|null; shape:string; source:string; target:string;
     direction:string; evidence:string; adr:string; consumers:string[]; aliases:string[]; disposition:string }[] = [];
-  function add(id:string, kind:string, domain:string, source:string, uses:number|null, disposition:string, evidence:string,
-    adr:string, shape = kind, from = '', to = '', aliases:string[] = []) {
+  function add(id:string, kind:string, domain:string, sourcePath:string, uses:number|null, disposition:string, evidence:string,
+    adr:string, shape = kind, source = '', target = '', aliases:string[] = []) {
     const consumers = Object.keys(builds).filter(b => Object.keys(builds[b].files).some(path =>
-      ((source === model && path === 'data/works') || (source === catalog && path === 'data/catalog')) || path === source || source.startsWith(path+'/')));
-    rows.push({ id, kind, domain, source, uses, shape, from, to, direction: to ? 'as recorded' : 'n/a',
+      ((sourcePath === model && path === 'data/works') || (sourcePath === catalog && path === 'data/catalog')) || path === sourcePath || sourcePath.startsWith(path+'/')));
+    rows.push({ id, kind, domain, sourcePath, uses, shape, source, target, direction: target ? 'as recorded' : 'n/a',
       evidence, adr, consumers, aliases, disposition });
   }
   for (const id of predicates) {
-    const {kind,shape,domain,adr,from,to} = predicateMetadata[id];
-    add(id,kind,domain,model,assertions.filter(a => a.predicate === id).length,shape === 'reserved' ? 'hold':'preserve',
-      'assertion.restsOn → statement.spans + report',adr,shape,from.join('|'),to.join('|'));
+    const {kind,shape,domain,adr} = predicateMetadata[id];
+    const {source,target} = unitEndpoints(predicateMetadata[id]);
+    add(id,kind,domain,model,assertions.filter(a => a.predicate === id).length,!source.length ? 'hold':'preserve',
+      'assertion.restsOn → statement.spans + report',adr,shape,source.join('|'),target.join('|'));
   }
   for (const [id,count] of Object.entries({ PERSON:people.size, TITLE:titles.size })) {
     add(id,'entity','people',id === 'PERSON' ? 'data/entities/people':'data/entities/titles',count,'reuse',
@@ -117,14 +119,14 @@ export async function inventory() {
     ['Model reports with an isnad span', units.flatMap(u=>u.reports).filter(r=>r.isnadSpan).length,'NARRATED_FROM'],
     ['Catalog reports with isnad text', data.events.flatMap(e=>e.reports??[]).filter(r=>r.isnad).length,'NARRATED_FROM'],
     ['People linked to events',data.events.flatMap(e=>e.people).length,'INVOLVED_IN'],
-    ['Battles with place references',data.battles.filter(b=>b.place||facts.get(b.slug)?.has('place')).length,'event.place'],
-    ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SPOKEN_BY'],
+    ['Battles with place references',data.battles.filter(b=>b.place||facts.get(b.slug)?.has('place')).length,'HAPPENED_AT'],
+    ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SAID'],
     ['Utterance subjects',data.utterances.filter(u=>u.subject).length,'ABOUT_PERSON'],
     ['Utterance events',data.utterances.filter(u=>u.event).length,'SAID_DURING'],
     ['Utterance battles',data.utterances.filter(u=>u.battle).length,'SAID_DURING'],
     ['Recited ranges',ranges.filter(r=>r.kind==='RECITED').length,'RECITED_IN'],
     ['Revelation ranges with a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && r.about).length,'REVEALED_ABOUT'],
-    ['Revelation ranges without a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && !r.about).length,'REVEALED_ABOUT_EVENT'],
+    ['Revelation ranges without a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && !r.about).length,'REVEALED_ABOUT'],
     ['Cited orderings',data.orderings?.length??0,'BEFORE'],
   ];
   const summary = {units:units.length,assertions:assertions.length,links};

@@ -353,7 +353,8 @@
     {
       "id": "a_rf_name",
       "subject": "m_rf",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_rf_ism",
@@ -368,7 +369,7 @@
     {
       "id": "a_rf_sex",
       "subject": "m_rf",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -383,7 +384,7 @@
     {
       "id": "a_rf_kunya",
       "subject": "m_rf",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_rf_kunya"
@@ -409,7 +410,8 @@
     {
       "id": "a_rf_variant",
       "subject": "m_rf",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "sp_rf_ism2"
@@ -423,7 +425,7 @@
     {
       "id": "a_rf_v_fudala",
       "subject": "m_rf_kh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rf_khalifah"
@@ -437,7 +439,7 @@
     {
       "id": "a_rf_v_baqarah",
       "subject": "m_rf_bq",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rf_baqarah"
@@ -451,7 +453,7 @@
     {
       "id": "a_rf_v_taabbud",
       "subject": "m_rf_tb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rf_taabbud"

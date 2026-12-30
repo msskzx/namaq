@@ -198,7 +198,7 @@
     "context": "Require the exact directed kin term and both identities. Preserve side and degree. Leave ambiguous terms open. Do not synthesize intermediate parents or duplicate a derived path."
   },
   {
-    "id": "prompt.name.full",
+    "id": "prompt.NAME.full",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الاسم الكامل",
@@ -207,7 +207,8 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "name.full",
+    "predicate": "NAME",
+    "owner": "PERSON",
     "evidence": "reading only",
     "include": [
       "اسمه",
@@ -218,10 +219,11 @@
     "exclude": [
       "عن ابن"
     ],
-    "context": "Read the entry heading and opening lineage. Keep the full printed name and resolve the immediate parent separately. Check whose name occurs in a chain."
+    "context": "Read the entry heading and opening lineage. Keep the full printed name and resolve the immediate parent separately. Check whose name occurs in a chain.",
+    "role": "full"
   },
   {
-    "id": "prompt.name.kunya",
+    "id": "prompt.KUNYA",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الكنية",
@@ -230,7 +232,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "name.kunya",
+    "predicate": "KUNYA",
     "evidence": "reading only",
     "include": [
       "يكنى",
@@ -247,7 +249,7 @@
     "context": "Identify the bearer and keep each attested kunya. Check whether the words describe a parent, a title or a place."
   },
   {
-    "id": "prompt.name.laqab",
+    "id": "prompt.LAQAB",
     "kind": "vocabulary",
     "domain": "people",
     "label": "اللقب",
@@ -256,7 +258,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "name.laqab",
+    "predicate": "LAQAB",
     "evidence": "reading only",
     "include": [
       "لقبه",
@@ -271,7 +273,7 @@
     "context": "Record each attributed epithet, including shared titles. Keep kunyas and offices separate. Resolve the holder from the passage."
   },
   {
-    "id": "prompt.name.variant",
+    "id": "prompt.NAME.variant",
     "kind": "vocabulary",
     "domain": "people",
     "label": "صيغة أخرى للاسم",
@@ -280,7 +282,8 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "name.variant",
+    "predicate": "NAME",
+    "owner": "PERSON",
     "evidence": "reading only",
     "include": [
       "يقال اسمه",
@@ -292,10 +295,11 @@
     "exclude": [
       "اختلف في نسبه"
     ],
-    "context": "Keep the alternative wording with its source. Verify that both names refer to the same person."
+    "context": "Keep the alternative wording with its source. Verify that both names refer to the same person.",
+    "role": "variant"
   },
   {
-    "id": "prompt.appearance",
+    "id": "prompt.APPEARANCE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الصفة",
@@ -304,7 +308,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "appearance",
+    "predicate": "APPEARANCE",
     "evidence": "reading only",
     "include": [
       "كان طويلا",
@@ -323,7 +327,7 @@
     "context": "Identify the person described and quote the physical trait. Exclude figurative descriptions and habits."
   },
   {
-    "id": "prompt.virtue",
+    "id": "prompt.VIRTUE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "المنقبة",
@@ -332,7 +336,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "virtue",
+    "predicate": "VIRTUE",
     "evidence": "reading only",
     "include": [
       "من فضائله",
@@ -349,7 +353,7 @@
     "context": "Record one distinction per statement in the speaker’s own words. Require praise or a deed that raises the person’s standing. A plain biographical fact is insufficient."
   },
   {
-    "id": "prompt.born.year",
+    "id": "prompt.BIRTH_DATE.year",
     "kind": "vocabulary",
     "domain": "people",
     "label": "سنة الميلاد",
@@ -358,7 +362,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "born.year",
+    "predicate": "BIRTH_DATE",
     "evidence": "reading only",
     "include": [
       "ولد سنة",
@@ -370,10 +374,11 @@
     "exclude": [
       "ولدت له"
     ],
-    "context": "Read the birth year from the statement about the subject. Leave relative dates unresolved unless the date reader supports them."
+    "context": "Read the birth year from the statement about the subject. Leave relative dates unresolved unless the date reader supports them.",
+    "role": "year"
   },
   {
-    "id": "prompt.born.month",
+    "id": "prompt.BIRTH_DATE.month",
     "kind": "vocabulary",
     "domain": "people",
     "label": "شهر الميلاد",
@@ -382,7 +387,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "born.month",
+    "predicate": "BIRTH_DATE",
     "evidence": "reading only",
     "include": [
       "ولد في",
@@ -393,10 +398,11 @@
     "exclude": [
       "ولد في مكة"
     ],
-    "context": "Require a named birth month and keep it on the birth statement. A place alone supplies no date."
+    "context": "Require a named birth month and keep it on the birth statement. A place alone supplies no date.",
+    "role": "month"
   },
   {
-    "id": "prompt.born.day",
+    "id": "prompt.BIRTH_DATE.day",
     "kind": "vocabulary",
     "domain": "people",
     "label": "يوم الميلاد",
@@ -405,7 +411,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "born.day",
+    "predicate": "BIRTH_DATE",
     "evidence": "reading only",
     "include": [
       "ولد يوم",
@@ -416,10 +422,11 @@
     "exclude": [
       "يوم ولد"
     ],
-    "context": "Check the printed day with the date reader. A weekday alone supplies no day number."
+    "context": "Check the printed day with the date reader. A weekday alone supplies no day number.",
+    "role": "day"
   },
   {
-    "id": "prompt.died.year",
+    "id": "prompt.DEATH_DATE.year",
     "kind": "vocabulary",
     "domain": "people",
     "label": "سنة الوفاة",
@@ -428,7 +435,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "died.year",
+    "predicate": "DEATH_DATE",
     "evidence": "reading only",
     "include": [
       "مات سنة",
@@ -441,10 +448,11 @@
     "exclude": [
       "مات أبوه"
     ],
-    "context": "Identify the deceased and read the year from the quotation. Keep conflicting dates attributed separately."
+    "context": "Identify the deceased and read the year from the quotation. Keep conflicting dates attributed separately.",
+    "role": "year"
   },
   {
-    "id": "prompt.died.month",
+    "id": "prompt.DEATH_DATE.month",
     "kind": "vocabulary",
     "domain": "people",
     "label": "شهر الوفاة",
@@ -453,7 +461,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "died.month",
+    "predicate": "DEATH_DATE",
     "evidence": "reading only",
     "include": [
       "توفي في",
@@ -465,10 +473,11 @@
     "exclude": [
       "مات في المدينة"
     ],
-    "context": "Require a named month in the death account. Keep it on the same statement as the year when given."
+    "context": "Require a named month in the death account. Keep it on the same statement as the year when given.",
+    "role": "month"
   },
   {
-    "id": "prompt.died.day",
+    "id": "prompt.DEATH_DATE.day",
     "kind": "vocabulary",
     "domain": "people",
     "label": "يوم الوفاة",
@@ -477,7 +486,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "died.day",
+    "predicate": "DEATH_DATE",
     "evidence": "reading only",
     "include": [
       "توفي يوم",
@@ -490,10 +499,11 @@
       "يوم بدر",
       "يوم أحد"
     ],
-    "context": "Require a readable calendar day. An event name or weekday alone cannot establish the number."
+    "context": "Require a readable calendar day. An event name or weekday alone cannot establish the number.",
+    "role": "day"
   },
   {
-    "id": "prompt.died.place",
+    "id": "prompt.DEATH_PLACE_WORDING",
     "kind": "vocabulary",
     "domain": "people",
     "label": "مكان الوفاة",
@@ -502,7 +512,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "died.place",
+    "predicate": "DEATH_PLACE_WORDING",
     "evidence": "reading only",
     "include": [
       "مات بالمدينة",
@@ -520,7 +530,7 @@
     "context": "Keep the wording that locates the death. Distinguish burial, residence and the place where the news arrived."
   },
   {
-    "id": "prompt.died.age",
+    "id": "prompt.DEATH_AGE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "العمر عند الوفاة",
@@ -529,7 +539,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "died.age",
+    "predicate": "DEATH_AGE",
     "evidence": "reading only",
     "include": [
       "مات وهو ابن",
@@ -546,7 +556,7 @@
     "context": "Check the age at death against the quote. Do not turn a duration after another event into a lifespan."
   },
   {
-    "id": "prompt.islam.age",
+    "id": "prompt.ISLAM_AGE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "العمر عند الإسلام",
@@ -555,7 +565,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "islam.age",
+    "predicate": "ISLAM_AGE",
     "evidence": "reading only",
     "include": [
       "أسلم وهو ابن",
@@ -570,7 +580,7 @@
     "context": "Require the age when this person accepted Islam. Distinguish years since conversion."
   },
   {
-    "id": "prompt.title",
+    "id": "prompt.LAQAB.classified",
     "kind": "vocabulary",
     "domain": "people",
     "label": "اللقب المنسوب",
@@ -579,7 +589,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "name.laqab",
+    "predicate": "LAQAB",
     "evidence": "reading only",
     "include": [
       "الصديق",
@@ -591,7 +601,7 @@
     "exclude": []
   },
   {
-    "id": "prompt.is-sahabi",
+    "id": "prompt.TYPE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الصحبة",
@@ -600,7 +610,8 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "is-sahabi",
+    "predicate": "TYPE",
+    "owner": "PERSON",
     "evidence": "reading only",
     "include": [
       "له صحبة",
@@ -617,10 +628,10 @@
       "مختلف في صحبته",
       "كبار التابعين"
     ],
-    "context": "Check the author’s classification, heading and any qualification. Preserve disputes about meeting the Prophet. Distinguish companionship with another person."
+    "context": "For SAHABI, check the author’s classification, heading and any qualification. Preserve disputes about meeting the Prophet. Distinguish companionship with another person."
   },
   {
-    "id": "prompt.sex",
+    "id": "prompt.SEX",
     "kind": "vocabulary",
     "domain": "people",
     "label": "الجنس",
@@ -629,7 +640,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "sex",
+    "predicate": "SEX",
     "evidence": "reading only",
     "include": [
       "رجل",
@@ -645,7 +656,7 @@
     "context": "Resolve whom the source describes. A name or the grammatical gender of a nearby word alone is insufficient."
   },
   {
-    "id": "prompt.office",
+    "id": "prompt.OFFICE",
     "kind": "vocabulary",
     "domain": "people",
     "label": "المنصب",
@@ -654,7 +665,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "office",
+    "predicate": "OFFICE",
     "evidence": "reading only",
     "include": [
       "أمير المؤمنين",

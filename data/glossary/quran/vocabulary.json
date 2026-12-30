@@ -21,7 +21,7 @@
     "context": "Cite the recitation and verified verse address. Keep the range and alternate reports distinct. Never infer revelation from recitation."
   },
   {
-    "id": "prompt.REVEALED_ABOUT_EVENT",
+    "id": "prompt.REVEALED_ABOUT.event",
     "kind": "vocabulary",
     "domain": "quran",
     "label": "نزلت في شأن الحدث",
@@ -30,7 +30,7 @@
     "revision": 2,
     "status": "active",
     "handler": "manual",
-    "predicate": "REVEALED_ABOUT_EVENT",
+    "predicate": "REVEALED_ABOUT",
     "evidence": "reading only",
     "include": [
       "نزلت يوم",
@@ -119,7 +119,7 @@
       "تلاها",
       "قرأها"
     ],
-    "context": "Require explicit revelation wording, the identified person and the verified verse. Preserve the speaker of a first-person claim. Use the event predicate when only an event is identified."
+    "context": "Require explicit revelation wording, the identified person and the verified verse. Preserve the speaker of a first-person claim. Use the event as the target when it alone is identified."
   },
   {
     "id": "prompt.REVEALED_AT",
@@ -167,6 +167,6 @@
     "exclude": [
       "نزلت في شأن"
     ],
-    "context": "Record the event during which the ayah came down. When the source says the ayah is about the event, use REVEALED_ABOUT_EVENT. An event alone gives no place."
+    "context": "Record the event during which the ayah came down. When the source says the ayah is about the event, use REVEALED_ABOUT. An event alone gives no place."
   }
 ]

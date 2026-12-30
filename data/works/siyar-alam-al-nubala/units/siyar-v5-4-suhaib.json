@@ -1174,7 +1174,8 @@
     {
       "id": "a_sh_name",
       "subject": "m_sh_n",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sh_asakir"
@@ -1188,7 +1189,7 @@
     {
       "id": "a_sh_sex",
       "subject": "m_sh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1203,7 +1204,7 @@
     {
       "id": "a_sh_kunya",
       "subject": "m_sh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sh_kunya"
@@ -1217,7 +1218,7 @@
     {
       "id": "a_sh_kunya2",
       "subject": "m_sh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sh_ghassan_k"
@@ -1243,7 +1244,7 @@
     {
       "id": "a_sh_rumi",
       "subject": "m_sh",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_sh_rumi_l"
@@ -1257,7 +1258,7 @@
     {
       "id": "a_sh_sabiq",
       "subject": "m_sh",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -1286,7 +1287,7 @@
     {
       "id": "a_sh_v_fadil",
       "subject": "m_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh_fadil"
@@ -1300,7 +1301,7 @@
     {
       "id": "a_sh_v_salah",
       "subject": "m_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh_salah"
@@ -1314,7 +1315,7 @@
     {
       "id": "a_sh_v_karam",
       "subject": "m_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh_karam"
@@ -1328,7 +1329,7 @@
     {
       "id": "a_sh_v_rum",
       "subject": "m_sh_rum",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sh_sabiq_rum"
@@ -1355,7 +1356,7 @@
     {
       "id": "a_sh_app",
       "subject": "m_sh_mo",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_sh_app"
@@ -1369,7 +1370,8 @@
     {
       "id": "a_sh_died",
       "subject": "m_sh",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 38,
         "spans": [
@@ -1384,7 +1386,8 @@
     {
       "id": "a_sh_died_m",
       "subject": "m_sh",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 10,
         "spans": [
@@ -1399,7 +1402,7 @@
     {
       "id": "a_sh_died_p",
       "subject": "m_sh",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sh_death_p"
@@ -1413,7 +1416,8 @@
     {
       "id": "a_sh_died_wq",
       "subject": "m_sh_wq",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 38,
         "spans": [
@@ -1429,7 +1433,7 @@
     {
       "id": "a_sh_age70",
       "subject": "m_sh_wq",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 70,
         "spans": [
@@ -1444,7 +1448,7 @@
     {
       "id": "a_sh_age73",
       "subject": "m_sh",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 73,
         "spans": [
@@ -1459,7 +1463,7 @@
     {
       "id": "a_sh_age84",
       "subject": "m_sh",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 84,
         "spans": [

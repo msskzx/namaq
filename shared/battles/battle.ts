@@ -1,9 +1,11 @@
+import type { judgmentScope } from '../citationStatements';
 import type { RosterPlace } from './roster';
 import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
 import { nameSearch } from '../search/names';
 
-export type AppCite = { text: string; cite: string; url?: string; isnad?: string };
+type PrintedCitation = { text: string; cite: string; url?: string; isnad?: string };
+export type AppCite = PrintedCitation & { judgment?: { scope: keyof typeof judgmentScope; support: PrintedCitation[] } };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 

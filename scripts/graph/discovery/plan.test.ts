@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
-import { loadGlossary } from '../../../src/lib/glossary/registry';
+import { loadGlossary,readingChecklist } from '../../../src/lib/glossary/registry';
 import { diff } from '../../glossary/diff';
-import { plan } from './plan';
+import { extractorRevision,plan,readingGuide } from './plan';
 import { coverage } from './coverage';
 
 const glossary = loadGlossary();
@@ -31,6 +31,15 @@ it('follows dependent units while keeping unrelated IDs stable',()=>{
   expect(plan(glossary,units,'CHILD_OF','v2').some((w,i)=>w.id===work[i].id)).toBe(false);
 });
 
+it('rechecks the changed predicate without invalidating independent answers from the same passage',()=>{
+  const base={...units[1],assertions:{NAME:'first'}};
+  const edit={...base,assertions:{NAME:'second'}};
+  const jobs=(predicate:string,unit:typeof base)=>plan(glossary,[unit],predicate,'v1');
+  expect(jobs('NAME',base)).not.toEqual(jobs('NAME',edit));
+  expect(jobs('KUNYA',base)).toEqual(jobs('KUNYA',edit));
+  expect(jobs('KUNYA',base)).not.toEqual(jobs('KUNYA',{...base,source:'changed passage'}));
+});
+
 it('falls back to every input for a job with an unresolved dependency while preserving independent jobs',()=>{
   const partial = structuredClone(units);
   partial[0].dependencies.push('unknown');
@@ -47,7 +56,6 @@ it('activates a new predicate without changing unrelated work and ignores propos
   const {tmpdir} = await import('node:os');
   const root = mkdtempSync(join(tmpdir(),'proposal-'));
   try {
-    writeFileSync(join(root,'values.json'),'{}');
     mkdirSync(join(root,'proposals'));
     writeFileSync(join(root,'proposals','candidate.json'),'[{"id":"fixture"}]');
     expect(loadGlossary(root)).toEqual([]);
@@ -59,28 +67,52 @@ it('activates a new predicate without changing unrelated work and ignores propos
   expect(coverage(plan(active,units,'FIXTURE_ONLY','v1'),[]).counts.pending).toBe(3);
 });
 
-it('plans reading-only relations and invalidates jobs when their meaning changes', () => {
-  for (const row of glossary) {
-    if (row.kind !== 'relation' || row.shape !== 'reading') continue;
-    const scope = [units[0]];
-    const jobs = plan(glossary, scope, row.id, 'v1');
-    expect(jobs).toHaveLength(1);
-    const changed = glossary.map(d => d === row ? { ...row, definition: 'Changed meaning' } : d);
-    expect(plan(changed, scope, row.id, 'v1')[0].id).not.toBe(jobs[0].id);
+it('keeps dedicated readings discoverable without offering unsupported unit work',()=>{
+  const dedicated = glossary.filter(row=>'shape' in row && row.shape==='reading');
+  expect(dedicated.length).toBeGreaterThan(0);
+  for (const row of dedicated) {
+    expect(readingChecklist(glossary,row.id).target.id).toBe(row.id);
+    expect(()=>plan(glossary,units,row.id,'v1')).toThrow();
+    expect(()=>readingGuide(glossary,row.id)).toThrow();
   }
 });
 
 it('invalidates only the readings that use a revised classification list',()=>{
-  const before = {'event.type':['BIRTH']};
-  const after = {'event.type':['BIRTH','DEATH']};
+  const before = {'TYPE':['SAHABI']};
+  const after = {'TYPE':['SAHABI','SARIYYAH']};
   const jobs = (predicate:string,values:typeof before)=>plan(glossary,units,predicate,'v1',values);
-  expect(jobs('event.type',before)).not.toEqual(jobs('event.type',after));
-  expect(jobs('place.type',before)).toEqual(jobs('place.type',after));
+  expect(jobs('TYPE',before)).not.toEqual(jobs('TYPE',after));
+  expect(jobs('CHILD_OF',before)).toEqual(jobs('CHILD_OF',after));
 });
 
-it('rechecks the shared epithet reading when its source title revision changes',()=>{
-  const next = structuredClone(glossary);
-  next.find(d=>d.id==='title')!.revision++;
-  expect(diff(glossary,next).reading).toEqual(['name.laqab']);
-  expect(plan(next,units,'name.laqab','v1')).not.toEqual(plan(glossary,units,'name.laqab','v1'));
+it.each([['PARTICIPATED_IN','with'],['ABSENT_FROM','said']])('tracks the meaning of facts used by %s', (predicate,property)=>{
+  const changed = structuredClone(glossary);
+  const fact = changed.find(d=>d.id===property)!;
+  const before = plan(glossary,units,predicate,'v1');
+  fact.label+=' آخر';
+  expect(plan(changed,units,predicate,'v1')).toEqual(before);
+  fact.definition+=' revised';
+  expect(plan(changed,units,predicate,'v1')).not.toEqual(before);
+  expect(diff(glossary,changed).reading).toContain(predicate);
+  expect(plan(changed,units,'CHILD_OF','v1')).toEqual(work);
+});
+
+it('expires a reading when report judgment handling changes',()=>{
+  const before = extractorRevision(()=> 'original');
+  const after = extractorRevision(path=>path==='src/lib/model/reportJudgment.ts' ? 'revised' : 'original');
+  expect(plan(glossary,units,'CHILD_OF',before)).not.toEqual(plan(glossary,units,'CHILD_OF',after));
+});
+
+it('keeps graph-only changes out of unrelated unit reviews',()=>{
+  const changed = structuredClone(glossary);
+  for (const [predicate,id] of [['PARTICIPATED_IN','ROLE'],['REVEALED_ABOUT','said'],['NAME','PLACE']]) {
+    changed.find(d=>d.id===id)!.definition+=' revised';
+    expect(plan(changed,units,predicate,'v1')).toEqual(plan(glossary,units,predicate,'v1'));
+  }
+  const place = readingChecklist(glossary,'NAME','PLACE');
+  const person = readingGuide(glossary,'NAME');
+  expect(place.include).toContain('هو موضع');
+  expect(person.include).not.toContain('هو موضع');
+  expect(person.include).toContain('هو ابن');
+  expect(place.include).not.toContain('هو ابن');
 });

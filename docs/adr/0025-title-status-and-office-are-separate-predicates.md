@@ -20,10 +20,11 @@ text places a person elsewhere, the model records what it says. Marwan ibn
 al-Hakam sits under «كِبَارُ التَّابِعِيْنَ», and the author calls a claimed sight of the
 Prophet only possible, so he is `tabii` and the remark stays a separate statement.
 
-`is-sahabi` is renamed `status`. The app is unreleased, so there is no adapter.
-The rename and the removal of the `companion` title are not built yet; nothing
-else depends on them, so they follow in their own change
-([plan](../plans/status-and-office.md)).
+Under #2141 a person’s classification uses the repeatable `TYPE` predicate.
+For «له صحبة», record `TYPE` with the classified value `SAHABI` and the spans supporting that reading.
+The source and graph both use this form. It replaces `is-sahabi` and the proposed `status` rename.
+The reading checklist keeps the Arabic cues and exceptions. A cue alone cannot establish the classification.
+Use `COMPANION_OF` for a relationship between people.
 
 `office` is built. Its scope could be a linked entity (a place, an army or an
 event) or the span that names it. A span is simpler and matches

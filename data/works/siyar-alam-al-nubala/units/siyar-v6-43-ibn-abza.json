@@ -201,7 +201,8 @@
     {
       "id": "a_ab4",
       "subject": "m_ab2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ab_name"
@@ -215,7 +216,7 @@
     {
       "id": "a_ab6",
       "subject": "m_ab2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -230,7 +231,7 @@
     {
       "id": "a_ab13",
       "subject": "m_ab2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ab11"
@@ -244,7 +245,7 @@
     {
       "id": "a_ab21",
       "subject": "m_ab18",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

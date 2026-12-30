@@ -2,7 +2,7 @@ import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import reviewed from '../../../data/graph/decisions/people-work.json';
 import { extendLineage,nameKey } from '../resolution/identity';
 import { normalizeWord } from '../../../shared/quran/normalize';
-import { fingerprint,guideRevision,siyarBatch } from './entry';
+import { fingerprint,readingFingerprint,siyarBatch } from './entry';
 import { existsSync,mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -254,8 +254,8 @@ export function resolveMention(row:Reading,quote:string,sourceHash:string,rules:
 export function mentionFacts(p:PersonMention,ref:string):Graph['entities'][number]['facts']{
   if(p.status!=='accepted')return [];
   const facts:Graph['entities'][number]['facts']=[];
-  function add(predicate:string,value:string){
-    facts.push({id:canonical(['mention-fact',ref,predicate]),predicate,value,evidence:[ref]});
+  function add(predicate:string,value:string,role?:string){
+    facts.push({id:canonical(['mention-fact',ref,predicate,...(role?[role]:[])]),predicate,...(role && {role}),value,evidence:[ref]});
   }
   const selected=p.resolution==='unique-uncontested'?p.lineage.slice(0,2).join(' بن '):
     p.resolution==='context'?p.variant??p.name:p.name;
@@ -268,17 +268,17 @@ export function mentionFacts(p:PersonMention,ref:string):Graph['entities'][numbe
   }
   if(!expected||nameKey(printed)!==expected)throw Error('missing printed name '+p.anchor);
   const bareKunya=/^(?:ابو|ام) /u.test(expected)&&!/ (?:بن|بنت) /u.test(expected);
-  add(bareKunya?'name.kunya':'name.full',printed);
-  if(p.alternateName)add('name.variant',p.alternateName);
-  if(p.kunya&&!bareKunya)add('name.kunya',p.kunya.name);
-  if(p.laqab)add('name.laqab',p.laqab);
+  if(bareKunya)add('KUNYA',printed);
+  else add('NAME',printed,'full');
+  if(p.alternateName)add('NAME',p.alternateName,'variant');
+  if(p.kunya&&!bareKunya)add('KUNYA',p.kunya.name);
+  if(p.laqab)add('LAQAB',p.laqab);
   return facts;
 }
 
 export function entryReadings(input:unknown,packet=siyarBatch()){
   const batch=z.object({fingerprint:z.string(),rows:readings}).strict().parse(input);
-  const context=fingerprint({...packet,guide:{...packet.guide,guides:packet.guide.guides.map(g=>g.target)}});
-  if(batch.fingerprint!==fingerprint(packet)&&(batch.fingerprint!==reviewed.packet||guideRevision('people',context)!==reviewed.context))throw Error('changed entry context or instructions');
+  if(batch.fingerprint!==readingFingerprint(packet))throw Error('changed entry context or instructions');
   const paragraphs=new Map(packet.entries.flatMap(e=>e.paragraphs.map(p=>[p.anchor,p.text] as const)));
   for(const row of batch.rows){
     const quote=paragraphs.get(row.anchor);

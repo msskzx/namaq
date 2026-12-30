@@ -35,14 +35,14 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleParts` | (onPress) | [القصة](story.md) | [components/battles/PlaceBody.tsx:54](../../mobile/src/components/battles/PlaceBody.tsx#L54) |
-|  | كل قصص ‹› | [القصة](story.md) | [components/battles/PlaceBody.tsx:59](../../mobile/src/components/battles/PlaceBody.tsx#L59) |
-|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/battles/PlaceBody.tsx:59](../../mobile/src/components/battles/PlaceBody.tsx#L59) |
-|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:65](../../mobile/src/components/battles/PlaceBody.tsx#L65) |
-| `AyatHereCard` | (onPress) | [صفحة الآية](ayah.md) | [components/battles/PlaceBody.tsx:75](../../mobile/src/components/battles/PlaceBody.tsx#L75) |
-| `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:117](../../mobile/src/components/battles/PlaceBody.tsx#L117) |
-|  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:133](../../mobile/src/components/battles/PlaceBody.tsx#L133) |
-|  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:139](../../mobile/src/components/battles/PlaceBody.tsx#L139) |
+| `BattleParts` | (onPress) | [القصة](story.md) | [components/battles/PlaceBody.tsx:55](../../mobile/src/components/battles/PlaceBody.tsx#L55) |
+|  | كل قصص ‹› | [القصة](story.md) | [components/battles/PlaceBody.tsx:60](../../mobile/src/components/battles/PlaceBody.tsx#L60) |
+|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/battles/PlaceBody.tsx:60](../../mobile/src/components/battles/PlaceBody.tsx#L60) |
+|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:66](../../mobile/src/components/battles/PlaceBody.tsx#L66) |
+| `AyatHereCard` | (onPress) | [صفحة الآية](ayah.md) | [components/battles/PlaceBody.tsx:76](../../mobile/src/components/battles/PlaceBody.tsx#L76) |
+| `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:119](../../mobile/src/components/battles/PlaceBody.tsx#L119) |
+|  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:135](../../mobile/src/components/battles/PlaceBody.tsx#L135) |
+|  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:141](../../mobile/src/components/battles/PlaceBody.tsx#L141) |
 | `PlaceCard` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:39](../../mobile/src/components/battles/PlaceKinds.tsx#L39) |
 | `PlaceRow` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:57](../../mobile/src/components/battles/PlaceKinds.tsx#L57) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |

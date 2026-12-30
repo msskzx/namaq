@@ -1,4 +1,3 @@
-import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { normalizeWord } from '../../../shared/quran/normalize';
 import type { Graph } from '../assembly/records';
 
@@ -39,21 +38,23 @@ type SearchGraph=Pick<Graph,'entities'>&Partial<Pick<Graph,'evidence'>>;
 export function propertyIndex(graph:SearchGraph){
   const index=new Map<string,Map<string,Set<string>>>();
   const key=(value:string|number|boolean)=>normalizeWord(String(value).trim()).toLowerCase();
-  for(const entity of graph.entities)for(const {predicate,value} of entity.facts){
+  for(const entity of graph.entities)for(const {predicate,role,value} of entity.facts){
     const text=key(value);
     const fields=index.get(text)??new Map<string,Set<string>>();
-    const ids=fields.get(predicate)??new Set<string>();
-    ids.add(entity.id);
-    fields.set(predicate,ids);
+    for(const field of role?[predicate,predicate+'.'+role]:[predicate]){
+      const ids=fields.get(field)??new Set<string>();
+      ids.add(entity.id);
+      fields.set(field,ids);
+    }
     index.set(text,fields);
   }
-  return (value:string|number|boolean,predicate?:string)=>{
+  return (value:string|number|boolean,predicate?:string,role?:string)=>{
     const fields=index.get(key(value));
-    return new Set(predicate?fields?.get(predicate):[...fields?.values()??[]].flatMap(ids=>[...ids]));
+    return new Set(predicate?fields?.get(role?predicate+'.'+role:predicate):[...fields?.values()??[]].flatMap(ids=>[...ids]));
   };
 }
 
-const identifiers=new Set(readingDefinitions().filter(d=>d.kind==='property'&&d.id.startsWith('name.')&&d.status==='active').map(d=>d.id));
+const identifiers=new Set(['NAME','KUNYA','LAQAB']);
 
 export function identityIndex(graph:SearchGraph){
   const disputed=new Set(graph.evidence?.filter(r=>r.evidence.assertion.status==='DISPUTED').map(r=>r.evidence.id));
@@ -69,16 +70,16 @@ export function identityIndex(graph:SearchGraph){
     if(entity.kind!=='PERSON')continue;
     const person=JSON.parse(entity.id)[1];
     for(const fact of entity.facts){
-      if(!identifiers.has(fact.predicate)||typeof fact.value!=='string'||fact.predicate==='name.laqab'&&fact.evidence.every(ref=>disputed.has(ref)))continue;
+      if(!identifiers.has(fact.predicate)||typeof fact.value!=='string'||fact.predicate==='LAQAB'&&fact.evidence.every(ref=>disputed.has(ref)))continue;
       add(person,fact.value);
-      if(fact.predicate==='name.laqab')continue;
+      if(fact.predicate==='LAQAB')continue;
       const short=withoutNisba(fact.value);
       const parts=fact.value.trim().split(/\s+/u);
       while(parts.length>short.split(/\s+/u).length){
         parts.pop();
         add(person,parts.join(' '));
       }
-      if(fact.predicate==='name.full'){
+      if(fact.predicate==='NAME'&&fact.role==='full'){
         const words=nameKey(short).split(' ');
         for(let i=3;i<words.length;i++)if(words[i]==='بن'||words[i]==='بنت')add(person,words.slice(0,i).join(' '));
       }
@@ -96,10 +97,10 @@ export function attendanceCandidates(graph:Graph,lookup=identityIndex(graph)){
   return (name:string,event:string)=>{
     const matches=lookup(name);
     if(matches.size<2)return matches;
-    const excluded=new Set(tooYoung.filter(r=>r.to===event).map(r=>r.from));
+    const excluded=new Set(tooYoung.filter(r=>r.target===event).map(r=>r.source));
     return new Set([...matches].filter(slug=>{
-      const family=parents.filter(r=>r.from===JSON.stringify(['PERSON',slug]));
-      return !family.some(r=>excluded.has(r.to));
+      const family=parents.filter(r=>r.source===JSON.stringify(['PERSON',slug]));
+      return !family.some(r=>excluded.has(r.target));
     }));
   };
 }

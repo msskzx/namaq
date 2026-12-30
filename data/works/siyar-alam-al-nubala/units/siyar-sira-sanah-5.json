@@ -284,6 +284,30 @@
       "layer": "MAIN",
       "exact": "أصيب سعد",
       "prefix": "ة قالت: "
+    },
+    {
+      "id": "sp_28",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "523",
+      "layer": "MAIN",
+      "exact": "وقال الواقدي: أخبرنا عتبة بن جَبيرة، عن الحصين بن عبد الرحمن بن عمرو بن سعد بن معاذ، قال: كان سعد بن معاذ أبيض طوالا، جميلا، حسن الوجه، أعين, حسن اللحية."
+    },
+    {
+      "id": "sp_29",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "523",
+      "layer": "MAIN",
+      "exact": "فرمي يوم الخندق سنة خمس فمات منها، وهو ابن سبع وثلاثين سنة. ودفن بالبقيع."
+    },
+    {
+      "id": "sp_30",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "523",
+      "layer": "MAIN",
+      "exact": "فرمي يوم الخندق سنة خمس"
     }
   ],
   "reports": [
@@ -437,6 +461,19 @@
         "mention": "at_m3"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_10",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_28"
+      ],
+      "origin": {
+        "mention": "m_9"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -553,6 +590,15 @@
         "at_sp4"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_13",
+      "report": "r_10",
+      "spans": [
+        "sp_28",
+        "sp_29"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -660,6 +706,13 @@
       "exact": "سعد",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_9",
+      "parent": "sp_28",
+      "exact": "الحصين بن عبد الرحمن بن عمرو بن سعد بن معاذ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -728,7 +781,8 @@
     {
       "id": "a_banu_qurayzah_year",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -740,12 +794,15 @@
         "st_1",
         "st_9"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "7ed45eb484fe3ff5018d46eb6cb5942683de5b775a6ba483b8895bd6d80a8710"
     },
     {
       "id": "a_banu_qurayzah_kind",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -760,7 +817,8 @@
     {
       "id": "a_banu_qurayzah_year_2",
       "subject": "m_banu_qurayzah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -773,14 +831,14 @@
         "st_7"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_11"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "6007d4201c7a256d0d10fe08392962f5d8b45d5ba09383fa09e3fafba8b12f74"
     },
     {
       "id": "a_khandaq_year",
       "subject": "m_khandaq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 5,
         "spans": [
@@ -798,12 +856,15 @@
         "st_11",
         "st_1"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "586349fca5490d91c1c7cd201d919af01793c3035b30ec7c74ca41f4c9a8a0fc"
     },
     {
       "id": "a_khandaq_kind",
       "subject": "m_khandaq",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -818,7 +879,8 @@
     {
       "id": "a_khandaq_force_muslims",
       "subject": "m_khandaq",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 3000,
         "spans": [
@@ -833,7 +895,8 @@
     {
       "id": "a_khandaq_force_others",
       "subject": "m_khandaq",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 10000,
         "spans": [
@@ -848,7 +911,8 @@
     {
       "id": "a_khandaq_year_2",
       "subject": "m_khandaq",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -861,9 +925,8 @@
         "st_7"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_11"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "633c1a005c0dbc4e9d93cc3ddae1c5fc489d2729bed9eea0122ed8514d55bf4c"
     },
     {
       "id": "at_a1",
@@ -901,6 +964,113 @@
         "at_st2"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_khandaq_year_saad",
+      "subject": "m_khandaq",
+      "predicate": "EVENT_DATE",
+      "role": "year",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "sp_30"
+        ]
+      },
+      "restsOn": [
+        "st_13"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "33b067c1e6a2feb2d5a9d37ba705ac3421767eab136af54f6e5cb4315c17ca8c"
+    },
+    {
+      "id": "a_khandaq_month_waqidi",
+      "subject": "m_khandaq",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_2"
+        ]
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "DISPUTED",
+      "verification": "CHECKED",
+      "checkedRevision": "c1a4961d8b2849e3af35b7ecbe916c82f7c8c3346831c936c1d392b7e192b586"
+    },
+    {
+      "id": "a_khandaq_month_ibn_ishaq",
+      "subject": "m_khandaq",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 10,
+        "spans": [
+          "sp_6"
+        ]
+      },
+      "restsOn": [
+        "st_4"
+      ],
+      "status": "DISPUTED",
+      "verification": "CHECKED",
+      "checkedRevision": "f774c11b72a689f6a3298f8fb2de5b4cbf6f3a16248a0c4be6febf530ffe1309"
+    },
+    {
+      "id": "a_khandaq_month_year_four",
+      "subject": "m_khandaq",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 10,
+        "spans": [
+          "sp_24"
+        ]
+      },
+      "restsOn": [
+        "st_5",
+        "st_6",
+        "st_7"
+      ],
+      "status": "DISPUTED",
+      "verification": "CHECKED",
+      "checkedRevision": "1e7dab0cd26de0f18bdc8cc1bdfaee89ddcb35d886a68ccdac6a5241bc27b571"
+    },
+    {
+      "id": "a_banu_qurayzah_month_year_four",
+      "subject": "m_banu_qurayzah",
+      "predicate": "EVENT_DATE",
+      "role": "month",
+      "value": {
+        "parsed": 10,
+        "spans": [
+          "sp_24"
+        ]
+      },
+      "restsOn": [
+        "st_5",
+        "st_6",
+        "st_7"
+      ],
+      "status": "DISPUTED",
+      "verification": "CHECKED",
+      "checkedRevision": "1baf60a45ba72d6ff3b1bbc2b075265f4268dcbc42b3282ba2d4eb9b31aaa2de"
+    }
+  ],
+  "reportJudgments": [
+    {
+      "judgment": "st_11",
+      "effect": "SET_ASIDE",
+      "target": {
+        "kind": "readings",
+        "ids": [
+          "a_banu_qurayzah_year_2",
+          "a_khandaq_year_2"
+        ]
+      }
     }
   ]
 }

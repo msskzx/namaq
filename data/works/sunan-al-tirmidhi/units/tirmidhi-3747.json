@@ -265,7 +265,7 @@
     {
       "id": "a_tr_ab",
       "subject": "m_tr_ab",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -280,7 +280,7 @@
     {
       "id": "a_tr_um",
       "subject": "m_tr_um",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -295,7 +295,7 @@
     {
       "id": "a_tr_uth",
       "subject": "m_tr_uth",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -310,7 +310,7 @@
     {
       "id": "a_tr_al",
       "subject": "m_tr_al",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -325,7 +325,7 @@
     {
       "id": "a_tr_t",
       "subject": "m_tr_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -340,7 +340,7 @@
     {
       "id": "a_tr_zb",
       "subject": "m_tr_zb",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -355,7 +355,7 @@
     {
       "id": "a_tr_aw",
       "subject": "m_tr_aw",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -370,7 +370,7 @@
     {
       "id": "a_tr_sd",
       "subject": "m_tr_sd",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -385,7 +385,7 @@
     {
       "id": "a_tr_sz",
       "subject": "m_tr_sz",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -400,7 +400,7 @@
     {
       "id": "a_tr_au",
       "subject": "m_tr_au",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [

@@ -1288,7 +1288,8 @@
     {
       "id": "a_l_name",
       "subject": "m_l",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_l_nasab_full",
@@ -1303,7 +1304,7 @@
     {
       "id": "a_l_sex",
       "subject": "m_l",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1318,7 +1319,7 @@
     {
       "id": "a_l_kunya",
       "subject": "m_l",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_l_kunya"
@@ -1332,7 +1333,7 @@
     {
       "id": "a_l_kunya2",
       "subject": "m_l",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_l_turab"
@@ -1358,7 +1359,7 @@
     {
       "id": "a_l_office",
       "subject": "m_l",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "caliph",
         "spans": [
@@ -1409,7 +1410,7 @@
     {
       "id": "a_l_sabiq",
       "subject": "m_l",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -1436,7 +1437,7 @@
     {
       "id": "a_l_app",
       "subject": "m_l_r",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_l_raja"
@@ -1450,7 +1451,7 @@
     {
       "id": "a_l_i8",
       "subject": "m_l_i8",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 8,
         "spans": [
@@ -1465,7 +1466,7 @@
     {
       "id": "a_l_i9",
       "subject": "m_l",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 9,
         "spans": [
@@ -1480,7 +1481,7 @@
     {
       "id": "a_l_i14",
       "subject": "m_l",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 14,
         "spans": [
@@ -1495,7 +1496,7 @@
     {
       "id": "a_l_v_awwal",
       "subject": "m_l_awwal",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_l_awwal"
@@ -1510,7 +1511,7 @@
     {
       "id": "a_l_v_harun",
       "subject": "m_l_harun",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_l_harun_a",
@@ -1525,7 +1526,7 @@
     {
       "id": "a_l_v_mawla",
       "subject": "m_l_mawla",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_l_mawla"
@@ -1539,7 +1540,7 @@
     {
       "id": "a_l_v_hubb",
       "subject": "m_l_hubb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_l_hubb"
@@ -1553,7 +1554,7 @@
     {
       "id": "a_l_d58",
       "subject": "m_l_d58",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 58,
         "spans": [
@@ -1569,7 +1570,7 @@
     {
       "id": "a_l_d63",
       "subject": "m_l",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 63,
         "spans": [
@@ -1596,7 +1597,7 @@
     {
       "id": "a_l_ten_ab",
       "subject": "m_l_ten_ab",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -1611,7 +1612,7 @@
     {
       "id": "a_l_ten_um",
       "subject": "m_l_ten_um",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -1626,7 +1627,7 @@
     {
       "id": "a_l_ten_uth",
       "subject": "m_l_ten_uth",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -1641,7 +1642,7 @@
     {
       "id": "a_l_ten_al",
       "subject": "m_l_ten_al",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [

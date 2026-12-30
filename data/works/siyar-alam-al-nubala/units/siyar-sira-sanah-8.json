@@ -581,7 +581,8 @@
     {
       "id": "a_fath_makkah_year",
       "subject": "m_fath_makkah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -600,7 +601,8 @@
     {
       "id": "a_hunayn_year",
       "subject": "m_hunayn",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -617,7 +619,8 @@
     {
       "id": "a_hunayn_kind",
       "subject": "m_hunayn",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -632,7 +635,8 @@
     {
       "id": "a_mutah_year",
       "subject": "m_mutah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -647,7 +651,8 @@
     {
       "id": "a_taif_year",
       "subject": "m_taif",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 8,
         "spans": [
@@ -666,7 +671,8 @@
     {
       "id": "a_taif_kind",
       "subject": "m_taif",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -681,7 +687,7 @@
     {
       "id": "a_mutah_place",
       "subject": "m_mutah",
-      "predicate": "event.place",
+      "predicate": "HAPPENED_AT",
       "value": {
         "object": "m_mutah_place"
       },

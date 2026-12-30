@@ -1,0 +1,17 @@
+[
+  {
+    "unit": "siyar-v4-3-az-zubayr",
+    "commit": "45e466d45b2d36567aa84bcc116f154011aece62",
+    "assertion": {
+      "id": "a_cousin_hakim",
+      "subject": "m_zb",
+      "predicate": "PATERNAL_COUSIN",
+      "value": {
+        "object": "m_hakim"
+      },
+      "restsOn": [],
+      "status": "LEGACY"
+    },
+    "reason": "No statement cited. The reverse relation has its own source in siyar-v6-12-hakim-ibn-hizam#a_hk_cousin."
+  }
+]

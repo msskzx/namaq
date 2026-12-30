@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { storyMatch } from '../../../shared/stories/storyMatch';
 import { bookPublication } from './bookPublication';
 import { holdsTerms } from '../../../shared/quran/searchAll';
@@ -10,7 +11,7 @@ export function storyPublication(graph:Graph,policy:Policy){
   if(graph.target!=='research'||!graph.stories)throw Error('expected research stories');
   const witnesses=new Map(graph.witnesses?.map(w=>[w.id,w]));
   const entities=new Map(graph.entities.map(e=>[e.id,e]));
-  const edges=new Map(graph.relations.filter(r=>r.kind==='TOLD_IN').map(r=>[keyOf(r.from,r.to),r]));
+  const edges=new Map(graph.relations.filter(r=>r.kind==='TOLD_IN').map(r=>[keyOf(r.source,r.target),r]));
   const missing:{event:string;witness:string}[]=[];
   function verified(id:string){
     const w=witnesses.get(id);
@@ -33,14 +34,14 @@ export function storyPublication(graph:Graph,policy:Policy){
     const endpoint=entities.get(p.report);
     const book=verified(keyOf('canonical',p.report));
     const edge=edges.get(keyOf(event,p.report));
-    if(!book||endpoint?.kind!=='HADITH'||!endpoint.attestations.includes(book.id)||!edge?.evidence.length||edge.qualifiers.length)return;
+    if(!book||!endpoint||!hasFormat(endpoint,'HADITH')||!endpoint.attestations.includes(book.id)||!edge?.evidence.length||edge.qualifiers.length)return;
     const source=book.payload;
     if(!('hadith' in source)||source.id!==p.report||source.source.hash!==p.sourceHash||
       source.hadith.routes[p.route]?.text.slice(p.start,p.end)!==p.quote)return;
     const refs=edge.evidence.map(id=>verified(id)?.hash);
     if(refs.includes(undefined))return;
     return {report:{...report,source:{edition:source.edition,number:source.hadith.n,pages:source.hadith.routes[p.route].pages}},
-      support:[reading.hash,book.hash,edge,...refs],link:{id:edge.id,from:event,to:p.report}};
+      support:[reading.hash,book.hash,edge,...refs],link:{id:edge.id,source:event,target:p.report}};
   }
   const candidates=graph.stories.flatMap(story=>{
     const resolved=story.reports.flatMap(r=>{
@@ -58,7 +59,7 @@ export function storyPublication(graph:Graph,policy:Policy){
   const books=bookPublication(graph,policy);
   const {selected,excluded}=selectRevisions(candidates,policy,r=>r);
   const available=selected.filter(({record})=>{
-    if(record.links.every(l=>books.destinations.has(l.to)))return true;
+    if(record.links.every(l=>books.destinations.has(l.target)))return true;
     excluded.push({id:record.id,reason:'missing attestation'});
     return false;
   });
@@ -75,5 +76,5 @@ export function storyPublication(graph:Graph,policy:Policy){
     }));
   }
   return {target:policy.target,books,revisions,missing,excluded,reader:{stories,feed,sequenceInputs,search,
-    byEvent:Map.groupBy(links,l=>l.from),byReport:Map.groupBy(links,l=>l.to)}};
+    byEvent:Map.groupBy(links,l=>l.source),byReport:Map.groupBy(links,l=>l.target)}};
 }

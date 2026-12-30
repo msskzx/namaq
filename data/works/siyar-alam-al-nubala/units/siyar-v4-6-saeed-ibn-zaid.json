@@ -1288,7 +1288,8 @@
     {
       "id": "a_sz_name",
       "subject": "m_sz",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sz1",
@@ -1303,7 +1304,7 @@
     {
       "id": "a_sz_sex",
       "subject": "m_sz",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1318,7 +1319,7 @@
     {
       "id": "a_sz_kunya",
       "subject": "m_sz",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sz_kunya"
@@ -1345,7 +1346,7 @@
     {
       "id": "a_sz_ten",
       "subject": "m_sz_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -1360,7 +1361,7 @@
     {
       "id": "a_sz_sabiq",
       "subject": "m_sz_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -1375,7 +1376,7 @@
     {
       "id": "a_sz_v_mash",
       "subject": "m_sz",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_mash"
@@ -1401,7 +1402,7 @@
     {
       "id": "a_sz_office",
       "subject": "m_sz",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -1416,7 +1417,7 @@
     {
       "id": "a_sz_v_badr",
       "subject": "m_sz_b",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_badr_share"
@@ -1442,7 +1443,7 @@
     {
       "id": "a_sz_v_early",
       "subject": "m_sz_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_early"
@@ -1456,7 +1457,7 @@
     {
       "id": "a_sz_v_bound",
       "subject": "m_sz_self1",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_bound"
@@ -1506,7 +1507,7 @@
     {
       "id": "a_sz_v_arwa",
       "subject": "m_sz_ar",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_arwa"
@@ -1520,7 +1521,7 @@
     {
       "id": "a_sz_v_shura",
       "subject": "m_sz_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_shura"
@@ -1534,7 +1535,7 @@
     {
       "id": "a_sz_v_hira",
       "subject": "m_sz_self2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sz_hira"
@@ -1560,7 +1561,7 @@
     {
       "id": "a_sz_place",
       "subject": "m_sz_ai",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sz_aqiq1"
@@ -1574,7 +1575,7 @@
     {
       "id": "a_sz_place2",
       "subject": "m_sz_ma",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sz_aqiq2"
@@ -1588,7 +1589,8 @@
     {
       "id": "a_sz_d51",
       "subject": "m_sz_wd",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [
@@ -1606,7 +1608,7 @@
     {
       "id": "a_sz_app",
       "subject": "m_sz_ap",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_sz_app"
@@ -1620,7 +1622,7 @@
     {
       "id": "a_sz_kufa",
       "subject": "m_sz",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sz_kufa"
@@ -1634,7 +1636,8 @@
     {
       "id": "a_sz_d52",
       "subject": "m_sz",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 52,
         "spans": [

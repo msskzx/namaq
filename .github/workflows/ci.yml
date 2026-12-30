@@ -115,6 +115,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -126,6 +128,24 @@ jobs:
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
       - run: npm run graph:ingest
+      - name: Verify new and changed readings against the pull request base
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          script=scripts/ci/verifyReadings.ts
+          prior=HEAD^1
+          if [[ -z "$(git ls-tree "$prior" -- "$script")" ]]; then
+            prior=7791c4b7a4c0af2c48737ef4a7efa5bda07570e8
+            git cat-file -e "$prior:$script" 2>/dev/null || git fetch --no-tags --depth=1 origin "$prior"
+          fi
+          git cat-file -e "$prior:data/graph/readings/ledger.json"
+          base=$(mktemp -d)
+          git archive "$prior" data scripts src shared tsconfig.json package.json | tar -x -C "$base"
+          ln -s "$PWD/node_modules" "$base/node_modules"
+          mkdir -p "$base/.cache"
+          ln -s "$PWD/.cache/inputs" "$base/.cache/inputs"
+          (cd "$base" && node --import tsx "$script" --snapshot "$base/readings.json")
+          node --import tsx "$script" --compare "$base/readings.json"
       - run: npm run graph:typecheck
       - run: npm run graph:lint
       - run: npm run graph:test

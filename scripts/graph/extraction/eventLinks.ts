@@ -7,7 +7,7 @@ import { findHadith } from '../../../shared/sahih';
 import { canonical,digest,type Graph } from '../assembly/records';
 
 export type EventSupport={
-  id:string;predicate:'TOLD_IN'|'INVOLVED_IN'|'REVEALED_ABOUT_EVENT';from:string;to:string;
+  id:string;predicate:'TOLD_IN'|'INVOLVED_IN'|'REVEALED_ABOUT';source:string;target:string;
   event:string;report:string;sourceHash:string;route:number;start:number;end:number;quote:string;
   role?:string;range?:[string,string];verseQuote?:string;
 };
@@ -32,12 +32,12 @@ export function eventLinks(input=readings) {
     }
     function add(predicate:EventSupport['predicate'],from:string,to:string,fields:Partial<Pick<EventSupport,'role'|'range'|'verseQuote'>>={}) {
       const {target}=readingChecklist(entries,predicate);
-      if(target.kind!=='relation'||target.shape!=='reading'||!target.from.includes(JSON.parse(from)[0])||!target.to.includes(JSON.parse(to)[0])) throw Error('invalid glossary endpoints');
+      if(target.kind!=='relation'||target.shape!==(predicate==='REVEALED_ABOUT'?'object':'reading')||!target.source.includes(JSON.parse(from)[0])||!target.target.includes(JSON.parse(to)[0])) throw Error('invalid glossary endpoints');
       const id=keyOf('EVENT_SUPPORT',predicate,from,to,base.report,String(base.route));
-      const payload:EventSupport={id,predicate,from,to,...base,...fields};
+      const payload:EventSupport={id,predicate,source:from,target:to,...base,...fields};
       const ref=keyOf('canonical',id);
       graph.witnesses!.push({id:ref,hash:digest(canonical(payload)),payload});
-      graph.relations.push({id:keyOf('edge',id),kind:predicate,from,to,evidence:[ref],qualifiers:[]});
+      graph.relations.push({id:keyOf('edge',id),kind:predicate,source:from,target:to,evidence:[ref],qualifiers:[]});
       const entity=graph.entities.find(e=>e.id===event);
       if(!entity) graph.entities.push({id:event,kind:'EVENT',attestations:[ref],facts:[]});
       else entity.attestations=[...entity.attestations,ref];
@@ -47,15 +47,19 @@ export function eventLinks(input=readings) {
     for(const v of row.verses) {
       const verse=verses.get(v.from);
       if(!verse||v.from!==v.to||digest(verse.text)!==v.verseHash) throw Error('unverified verse range');
-      add('REVEALED_ABOUT_EVENT',keyOf('AYAH',v.from),event,{range:[v.from,v.to],verseQuote:part(v.span)});
+      add('REVEALED_ABOUT',keyOf('AYAH',v.from),event,{range:[v.from,v.to],verseQuote:part(v.span)});
     }
   }
   return graph;
 }
 
+export function isEventLink(edge: Graph['relations'][number]) {
+  return edge.kind==='TOLD_IN'||edge.kind==='INVOLVED_IN'||
+    (edge.kind==='REVEALED_ABOUT' && JSON.parse(edge.target)[0]==='EVENT' && edge.evidence.some(id=>id.startsWith('["canonical",')));
+}
+
 export function verifyEvents(graph:Graph) {
-  const kinds=['TOLD_IN','INVOLVED_IN','REVEALED_ABOUT_EVENT'];
-  const edges=graph.relations.filter(e=>kinds.includes(e.kind));
+  const edges=graph.relations.filter(isEventLink);
   const supports=graph.witnesses?.filter(w=>w.payload.id&&JSON.parse(w.payload.id)[0]==='EVENT_SUPPORT')??[];
   if(!edges.length&&!supports.length) return;
   if(graph.target!=='research'||graph.projection!=='integrated') throw Error('research event only');

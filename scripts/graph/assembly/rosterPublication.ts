@@ -20,7 +20,7 @@ export function rosterPublication(graph:Graph,people:ReadonlySet<string>,policy:
     const {person,side}=row;
     const links=row.edges.map(id=>{
       const edge=edges.get(id);
-      if(!edge||edge.from!==person||edge.to!==event)throw Error('invalid roster link '+id);
+      if(!edge||edge.source!==person||edge.target!==event)throw Error('invalid roster link '+id);
       return edge;
     });
     if(!links.length)throw Error('missing roster support '+person);
@@ -39,7 +39,7 @@ export function rosterPublication(graph:Graph,people:ReadonlySet<string>,policy:
     roster(event:string){return (byEvent.get(event)??[]).map(r=>r.row);},
     links(id:string){
       return (byEvent.get(id)??byPerson.get(id)??[]).flatMap(r=>r.links.flatMap(e=>e.evidence.map(ref=>({
-        id:e.id,kind:e.kind,ref,qualifiers:e.qualifiers,direction:e.from===id?'outgoing':'incoming',other:e.from===id?e.to:e.from,
+        id:e.id,kind:e.kind,ref,qualifiers:e.qualifiers,direction:e.source===id?'outgoing':'incoming',other:e.source===id?e.target:e.source,
       }))));
     },
     source(ref:string){

@@ -2,16 +2,18 @@ import { findHadith,type SahihRoute } from '../../../shared/sahih';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { scanner } from '../discovery/discover';
-import { verifyMain,type Written } from './compareMain';
+import { storyLinks,type Written } from './compareMain';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import { withDatabase } from '../../../src/lib/model/buildDatabase';
 
 export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entries=loadGlossary()) {
   const {scan}=scanner(entries);
-  const predicates={IN_EVENT:'INVOLVED_IN',REVEALED_ABOUT:'REVEALED_ABOUT_EVENT',TOLD_IN:'TOLD_IN'};
+  const predicates={IN_EVENT:'INVOLVED_IN',REVEALED_ABOUT:'REVEALED_ABOUT',TOLD_IN:'TOLD_IN'};
   return Object.entries(predicates).map(([type,predicate])=>{
     const links=new Map<string,Set<string>>();
     for(const row of rows) {
-      if(row.t!==type||!row.from.startsWith('event:')) continue;
-      const key=JSON.stringify([row.from,row.to]);
+      if(row.t!==type||!row.source.startsWith('event:')) continue;
+      const key=JSON.stringify([row.source,row.target]);
       const refs=links.get(key)??new Set<string>();
       for(const ref of row.src) if(ref.startsWith('hadith:')) refs.add(ref);
       links.set(key,refs);
@@ -27,8 +29,8 @@ export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entrie
   });
 }
 
-if(process.argv[1]?.endsWith('/cueAudit.ts')) {
-  const rows=verifyMain('.cache/graph/evaluation/frozen/main.json');
+async function main() {
+  const rows=withDatabase(await loadCatalog(),storyLinks);
   const books=new Map([['bukhari',sahihVolume('bukhari').data],['muslim',sahihVolume('muslim').data]]);
   console.table(cueAudit(rows,ref=>{
     const [,book,n]=ref.split(':');
@@ -36,3 +38,5 @@ if(process.argv[1]?.endsWith('/cueAudit.ts')) {
     return text?findHadith(text,Number(n))?.hadith.routes??[]:[];
   },loadGlossary(process.argv[2])));
 }
+
+if(process.argv[1]?.endsWith('/cueAudit.ts')) void main();

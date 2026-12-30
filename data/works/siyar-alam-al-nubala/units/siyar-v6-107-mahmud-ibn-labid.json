@@ -350,7 +350,8 @@
     {
       "id": "a_ml_name",
       "subject": "m_ml",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ml_name"
@@ -364,7 +365,7 @@
     {
       "id": "a_ml_sex",
       "subject": "m_ml",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -391,7 +392,7 @@
     {
       "id": "a_ml_kunya",
       "subject": "m_ml_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ml_kunya_v"
@@ -418,7 +419,8 @@
     {
       "id": "a_ml_d97",
       "subject": "m_ml_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 97,
         "spans": [
@@ -433,7 +435,8 @@
     {
       "id": "a_ml_d96",
       "subject": "m_ml_d2",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 96,
         "spans": [

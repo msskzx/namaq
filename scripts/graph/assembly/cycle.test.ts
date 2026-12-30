@@ -14,14 +14,14 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
     const graph = await validated(peopleFixture);
     const entries = loadGlossary();
     const scope = [{unit:graph.evidence[0].evidence.unit.id,source:'fixture',witness:'page',dependencies:[]}];
-    const work = ()=>['MARRIED','name.full'].flatMap(p=>plan(entries,scope,p,'fixture'));
+    const work = ()=>['MARRIED','NAME'].flatMap(p=>plan(entries,scope,p,'fixture'));
     const run = (dir:string,fail=false)=>cycle(dir,entries,work(),graph,w=>{
       if (fail) throw new Error('interrupt');
       return {outcome:'found',complete:true,evidence:graph.evidence.filter(r=>r.evidence.assertion.predicate===w.predicate).map(r=>r.evidence.id)};
     });
     const first = await run(root);
     const limited = entries.map(d => d.id==='CHILD_OF' && d.kind==='relation' ? {...d,shape:'reading' as const} : d);
-    const manual = plan(limited,scope,'CHILD_OF','fixture');
+    const manual = plan(entries,scope,'CHILD_OF','fixture');
     await expect(cycle(root,limited,manual,graph,()=>{throw new Error('unexpected read');})).rejects.toThrow('unsupported assertion work');
     const reading = entries.map(d => d.id==='MARRIED' && d.kind==='relation' ? {...d,shape:'reading' as const} : d);
     await expect(cycle(root,reading,[],graph,()=>{throw new Error('unexpected read');})).rejects.toThrow('inactive predicate');
@@ -31,10 +31,10 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
     await expect(cycle(root,entries,work(),partial,()=>({outcome:'absent',complete:true,evidence:[]}))).rejects.toThrow();
     const resumed = join(root,'partial');
     await expect(cycle(resumed,entries,work(),graph,w=>{
-      if (w.predicate==='name.full') throw new Error('interrupt');
+      if (w.predicate==='NAME') throw new Error('interrupt');
       return {outcome:'found',complete:true,evidence:[graph.evidence[0].evidence.id]};
     })).rejects.toThrow('interrupt');
-    expect((await run(resumed)).scheduled).toEqual(['name.full']);
+    expect((await run(resumed)).scheduled).toEqual(['NAME']);
     const changed = entries.find(d=>d.id==='MARRIED')!;
     changed.definition+=' Fixture refinement';
     await expect(run(root,true)).rejects.toThrow('interrupt');
@@ -60,7 +60,7 @@ it('activates a withheld definition on a copy and withdraws it without deleting 
     const copy = {...graph,...peopleRecords(graph.evidence.slice(1))};
     const run = (active:boolean)=>{
       const glossary = active ? entries:inactive;
-      const work = (active?['name.full','MARRIED']:['name.full']).flatMap(p=>plan(glossary,scope,p,'fixture'));
+      const work = (active?['NAME','MARRIED']:['NAME']).flatMap(p=>plan(glossary,scope,p,'fixture'));
       return cycle(root,glossary,work,active?graph:copy,w=>({outcome:'found',complete:true,
         evidence:graph.evidence.filter(r=>r.evidence.assertion.predicate===w.predicate).map(r=>r.evidence.id)}));
     };

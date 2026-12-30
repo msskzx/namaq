@@ -1,5 +1,4 @@
 import { narratorBasis } from './narratorBasis';
-import { routeReview } from './routeReview';
 import { splitRoute,type SahihRoute } from '@shared/sahih';
 import { loadReviews } from '../../../src/lib/model/review';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
@@ -36,17 +35,7 @@ export function reviewKey(input:RouteInput,index:number,candidate:string) {
     group.map(({person,basis,status})=>({person,basis,status})))}));
 }
 export type Transmission={id:string;isnad:RouteInput;position:number;modeKey:string;disputed:boolean;
-  spans:ReturnType<typeof positions>;from:string;to:string};
-
-export function auditRoutes(graph:Graph) {
-  return (graph.witnesses??[]).flatMap(({id,payload})=>'hadith' in payload?routeReview(payload).map((entry,i)=>{
-    const route=payload.hadith.routes[i];
-    const spans=positions(route);
-    const pairs=spans.slice(1).map((source,j)=>({position:j,transmitter:spans[j],source,
-      reason:!source || !spans[j]?'check printed boundaries':!source.modeKey?'verify mode':'needs reviewed identities and continuity'}));
-    return {witness:id,route:i,pairs,reason:entry.reason};
-  }):[]);
-}
+  spans:ReturnType<typeof positions>;source:string;target:string};
 
 export function isnad(inputs:RouteInput[]):Graph {
   const graph:Graph={schema:1,target:'research',projection:'isnad',entities:[],relations:[],witnesses:[],evidence:[]};
@@ -68,7 +57,7 @@ export function isnad(inputs:RouteInput[]):Graph {
     if (state!=='COMPLETE' || !report || !edition || !Number.isSafeInteger(route) || route<0 ||
         !input.sourceHash || !record.pages.length || !record.volume || !record.isnadEnd || record.isnadEnd>record.text.length) continue;
     const [kind,book,n]=JSON.parse(report);
-    if (kind!=='HADITH' || book!=='bukhari') continue;
+    if (kind!=='REPORT' || book!=='bukhari') continue;
     const registered=sahih(book,Number(n));
     if (registered.id!==report || registered.source.hash!==input.sourceHash || registered.edition.edition!==edition ||
         canonical(registered.hadith.routes[route]??null)!==canonical(record)) continue;
@@ -85,14 +74,14 @@ export function isnad(inputs:RouteInput[]):Graph {
         const from=keyOf('PERSON',a.person),to=keyOf('PERSON',b.person);
         const id=keyOf('NARRATED_FROM',edition,report,String(route),String(j-1),from,to);
         const ref=keyOf('canonical',id);
-        const payload:Transmission={id,isnad:input,position:j-1,modeKey,spans,from,to,
+        const payload:Transmission={id,isnad:input,position:j-1,modeKey,spans,source:from,target:to,
           disputed:a.status==='DISPUTED'||b.status==='DISPUTED'};
         graph.witnesses!.push({id:ref,payload,hash:digest(canonical(payload))});
         for (const key of [from,to]) {
           const prior=entities.get(key);
           entities.set(key,{id:key,kind:'PERSON',facts:[],attestations:[...prior?.attestations??[],ref]});
         }
-        graph.relations.push({id,kind:'NARRATED_FROM',from,to,evidence:[ref],qualifiers:[]});
+        graph.relations.push({id,kind:'NARRATED_FROM',source:from,target:to,evidence:[ref],qualifiers:[]});
       }
     }
   }

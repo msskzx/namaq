@@ -729,7 +729,8 @@
     {
       "id": "a_my_name",
       "subject": "m_my",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_my_n1",
@@ -745,7 +746,7 @@
     {
       "id": "a_my_sex",
       "subject": "m_my",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -772,7 +773,7 @@
     {
       "id": "a_my_umm",
       "subject": "m_my_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -847,7 +848,7 @@
     {
       "id": "a_my_v_sadat",
       "subject": "m_my_sadat",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_my_sadat"
@@ -861,7 +862,7 @@
     {
       "id": "a_my_v_atqa",
       "subject": "m_my_atqa",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_my_atqa"
@@ -875,7 +876,7 @@
     {
       "id": "a_my_died_sarif",
       "subject": "m_my",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_my_sarif_p"
@@ -889,7 +890,7 @@
     {
       "id": "a_my_died_makkah",
       "subject": "m_my",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_my_makkah_p"
@@ -903,7 +904,8 @@
     {
       "id": "a_my_d61",
       "subject": "m_my",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 61,
         "spans": [
@@ -911,15 +913,19 @@
         ]
       },
       "restsOn": [
-        "st_my_waqidi",
+        "st_my_waqidi"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_my_rej61"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "9c0bdc900a7b7b45da5429f496c368acf4a90ca69260fe9b8c46d8e8825cf67e"
     },
     {
       "id": "a_my_age80",
       "subject": "m_my",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 80,
         "spans": [
@@ -927,15 +933,17 @@
         ]
       },
       "restsOn": [
-        "st_my_waqidi",
-        "st_my_rej61"
+        "st_my_waqidi"
       ],
-      "status": "DISPUTED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "8c267fe76557f6a2864fed5bfc478bdda24215ab014821c8d85b5cbe42c20cbd"
     },
     {
       "id": "a_my_d51",
       "subject": "m_my",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 51,
         "spans": [
@@ -945,7 +953,9 @@
       "restsOn": [
         "st_my_khalifah"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "0ee883fec89c78c78682d40269783e89412cebc1f356b32859d477752086dbfa"
     }
   ]
 }

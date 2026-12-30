@@ -3510,7 +3510,7 @@
       "restsOn": [
         "st_nahl_1"
       ],
-      "status": "PROPOSED"
+      "status": "DISPUTED"
     },
     {
       "id": "a_nahl_2_during",
@@ -3522,7 +3522,7 @@
       "restsOn": [
         "st_nahl_2"
       ],
-      "status": "PROPOSED"
+      "status": "DISPUTED"
     },
     {
       "id": "a_istifzaz_1_at",

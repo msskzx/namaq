@@ -825,7 +825,8 @@
     {
       "id": "a_mw7",
       "subject": "m_mw5",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mw3",
@@ -841,7 +842,7 @@
     {
       "id": "a_mw9",
       "subject": "m_mw5",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -868,7 +869,7 @@
     {
       "id": "a_mw17",
       "subject": "m_mw5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mw15"
@@ -906,7 +907,7 @@
     {
       "id": "a_mw37",
       "subject": "m_mw34",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_mw33"
@@ -920,7 +921,7 @@
     {
       "id": "a_mw45",
       "subject": "m_mw42",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mw41"
@@ -934,7 +935,7 @@
     {
       "id": "a_mw53",
       "subject": "m_mw50",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mw49"
@@ -960,7 +961,8 @@
     {
       "id": "a_mw_cyprus_year",
       "subject": "m_mw61",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 25,
         "spans": [
@@ -975,7 +977,7 @@
     {
       "id": "a_mw68",
       "subject": "m_mw5",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -990,7 +992,7 @@
     {
       "id": "a_mw70",
       "subject": "m_mw5",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "caliph",
         "spans": [
@@ -1029,7 +1031,8 @@
     {
       "id": "a_mw98",
       "subject": "m_mw95",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 60,
         "spans": [
@@ -1044,7 +1047,8 @@
     {
       "id": "a_mw100",
       "subject": "m_mw95",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 7,
         "spans": [
@@ -1059,7 +1063,7 @@
     {
       "id": "a_mw104",
       "subject": "m_mw5",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 77,
         "spans": [

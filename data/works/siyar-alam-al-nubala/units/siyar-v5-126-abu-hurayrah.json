@@ -1516,7 +1516,8 @@
     {
       "id": "a_ah_name",
       "subject": "m_ah",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah_ism"
@@ -1530,7 +1531,7 @@
     {
       "id": "a_ah_sex",
       "subject": "m_ah",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1545,7 +1546,7 @@
     {
       "id": "a_ah_kunya",
       "subject": "m_ah",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ah_kunya"
@@ -1583,7 +1584,7 @@
     {
       "id": "a_ah_v_epithets",
       "subject": "m_ah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_epi_a",
@@ -1610,7 +1611,7 @@
     {
       "id": "a_ah_v_ilm",
       "subject": "m_ah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_ilm"
@@ -1624,7 +1625,7 @@
     {
       "id": "a_ah_app_lb",
       "subject": "m_ah_lb",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ah_lubaynah"
@@ -1638,7 +1639,7 @@
     {
       "id": "a_ah_app_sr",
       "subject": "m_ah_sr",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ah_sirin"
@@ -1666,7 +1667,7 @@
     {
       "id": "a_ah_v_hubb",
       "subject": "m_ah_hb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_hubb"
@@ -1681,7 +1682,7 @@
     {
       "id": "a_ah_v_nasiya",
       "subject": "m_ah_ns",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_nasiya"
@@ -1696,7 +1697,7 @@
     {
       "id": "a_ah_v_hirs",
       "subject": "m_ah_hr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_hirs"
@@ -1710,7 +1711,7 @@
     {
       "id": "a_ah_v_shafii",
       "subject": "m_ah_sh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_shafii"
@@ -1724,7 +1725,7 @@
     {
       "id": "a_ah_v_muntaha",
       "subject": "m_ah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_muntaha"
@@ -1738,7 +1739,7 @@
     {
       "id": "a_ah_v_ras",
       "subject": "m_ah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ah_ras"
@@ -1752,7 +1753,7 @@
     {
       "id": "a_ah_age78",
       "subject": "m_ah",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 78,
         "spans": [
@@ -1767,7 +1768,8 @@
     {
       "id": "a_ah_d57",
       "subject": "m_ah_57",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 57,
         "spans": [
@@ -1787,7 +1789,8 @@
     {
       "id": "a_ah_d58",
       "subject": "m_ah",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [
@@ -1805,7 +1808,8 @@
     {
       "id": "a_ah_d59",
       "subject": "m_ah",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 59,
         "spans": [
@@ -1824,7 +1828,7 @@
     {
       "id": "a_ah_office",
       "subject": "m_ah_bh",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

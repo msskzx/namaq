@@ -148,7 +148,8 @@
     {
       "id": "a_kw_name",
       "subject": "m_kw",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kw_name"
@@ -162,7 +163,7 @@
     {
       "id": "a_kw_sex",
       "subject": "m_kw",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

@@ -14,5 +14,5 @@ export function virtueSpeakerLabel(name: string, language: 'ar' | 'en', says: st
 }
 
 export function hasModelVirtues(entries: { predicate: string }[] | undefined): boolean {
-  return (entries ?? []).some((entry) => entry.predicate === 'virtue');
+  return (entries ?? []).some((entry) => entry.predicate === 'VIRTUE');
 }

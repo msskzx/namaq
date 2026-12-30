@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useRootNavigationState } from 'expo-router';
 import { useOnChange } from './hooks/useOnChange';
 
-type NavState = { index?: number; routes: readonly { key: string; state?: NavState }[] };
+type NavState = { index?: number; routes: readonly { key?: string; state?: NavState }[] };
 
 export function leafKey(state: NavState | undefined): string | undefined {
   if (!state?.routes.length) return undefined;

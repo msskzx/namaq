@@ -1,9 +1,10 @@
+import { hasFormat } from './projection';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { canonical,type Graph } from './records';
 
 export function sahihChapters(graph:Graph){
   const reports=new Map((graph.witnesses??[]).flatMap(({payload})=>'hadith' in payload?[[payload.id,payload] as const]:[]));
-  const ids=new Set(graph.entities.filter(e=>e.kind==='HADITH').map(e=>e.id));
+  const ids=new Set(graph.entities.filter(e=>hasFormat(e,'HADITH')).map(e=>e.id));
   const rows=(['bukhari','muslim'] as const).flatMap(book=>{
     const {kitabs,data,record}=sahihVolume(book);
     return kitabs.map((kitab,i)=>{

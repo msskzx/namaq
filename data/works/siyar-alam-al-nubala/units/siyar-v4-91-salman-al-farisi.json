@@ -720,7 +720,8 @@
     {
       "id": "a_5",
       "subject": "m_s4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1"
@@ -734,7 +735,7 @@
     {
       "id": "a_6",
       "subject": "m_s4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -749,7 +750,7 @@
     {
       "id": "a_7",
       "subject": "m_s4",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -763,7 +764,7 @@
     {
       "id": "a_8",
       "subject": "m_s4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sb"
@@ -789,7 +790,7 @@
     {
       "id": "a_17",
       "subject": "m_s16",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "lb"
@@ -803,7 +804,7 @@
     {
       "id": "a_22",
       "subject": "m_s21",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "tq"
@@ -817,7 +818,7 @@
     {
       "id": "a_30",
       "subject": "m_s29",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "wp"
@@ -832,7 +833,8 @@
     {
       "id": "a_38",
       "subject": "m_s37",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 36,
         "spans": [
@@ -848,7 +850,8 @@
     {
       "id": "a_43",
       "subject": "m_s42",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 33,
         "spans": [
@@ -863,7 +866,8 @@
     {
       "id": "a_48",
       "subject": "m_s47",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "v1"
@@ -877,7 +881,8 @@
     {
       "id": "a_53",
       "subject": "m_s52",
-      "predicate": "name.variant",
+      "predicate": "NAME",
+      "role": "variant",
       "value": {
         "spans": [
           "v2"

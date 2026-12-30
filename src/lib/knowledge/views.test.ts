@@ -11,7 +11,7 @@ it('preserves both directions and the original assertion for each selected tie',
     const lookup = unitLookup(folders);
     const records = [...peopleRefs(folders),...historyRefs(folders)].flatMap(ref=>{
       const a = lookup(ref.unit)!.file.assertions.find(a=>a.id===ref.assertion)!;
-      if (!('object' in a.value) || ['LEGACY','REJECTED'].includes(a.status)) return [];
+      if (!('object' in a.value) || a.status === 'REJECTED') return [];
       try {return [resolveEvidence(ref,lookup)];}
       catch (err) {if (err instanceof UnresolvedMention) return [];throw err;}
     });

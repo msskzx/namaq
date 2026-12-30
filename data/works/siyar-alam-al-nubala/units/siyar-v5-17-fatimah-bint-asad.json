@@ -256,7 +256,8 @@
     {
       "id": "a_fa_name",
       "subject": "m_fa",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_fa_name"
@@ -270,7 +271,7 @@
     {
       "id": "a_fa_sex",
       "subject": "m_fa",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -309,7 +310,7 @@
     {
       "id": "a_fa_v_muhajirat",
       "subject": "m_fa_z",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_fa_muhajirat"
@@ -323,7 +324,7 @@
     {
       "id": "a_fa_v_hashimiyya",
       "subject": "m_fa_z",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_fa_hashimiyya"

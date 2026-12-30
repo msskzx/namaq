@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import type { DatabaseSync } from 'node:sqlite';
 import { canonical,type Header } from '../assembly/records';
 import type { Witness } from '../assembly/books';
@@ -29,7 +30,7 @@ export function reportIndexes(db:DatabaseSync,chapters:Header['chapters'],witnes
   const reports=new Map(witnesses.flatMap(w=>'hadith' in w.payload?[[w.payload.id,w] as const]:[]));
   let numbers=0,routes=0;
   for(const {book,kitab,numbers:groups} of chapters??[])groups.forEach((group,position)=>{
-    const report=reports.get(JSON.stringify(['HADITH',book,String(group[0])]));
+    const report=reports.get(reportId(book,group[0]));
     if(!report||!('hadith' in report.payload))throw Error('missing numbered report');
     const {hadith}=report.payload;
     for(const n of group){

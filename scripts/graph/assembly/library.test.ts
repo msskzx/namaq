@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { expect,it } from 'vitest';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
 import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
@@ -26,7 +27,7 @@ it('rejects changed reading evidence, endpoints and non-research use',()=>{
     expect(()=>verify(bad)).toThrow();
   }
   const bad = structuredClone(graph);
-  bad.relations[0].to=bad.relations[1].to;
+  bad.relations[0].target=bad.relations[1].target;
   expect(()=>verify(bad)).toThrow();
   Object.assign(witness.payload,{text:'different'});
   witness.hash=digest(canonical(witness.payload));
@@ -35,7 +36,7 @@ it('rejects changed reading evidence, endpoints and non-research use',()=>{
 it('reuses verified editions and accounts for unusable source records',()=>{
   const {graph,held}=library();
   expect(new Set(graph.entities.map(e=>e.id)).size).toBe(graph.entities.length);
-  const count = (kind:string)=>graph.entities.filter(e=>e.kind===kind).length;
+  const count = (kind:string)=>graph.entities.filter(e=>e.kind===kind||hasFormat(e,kind)).length;
   const index=ayahIndex();
   expect(count('AYAH')).toBe(index.size);
   const entries=[...lexicon('maqayis').entries,...lexicon('mukhtar').entries];
@@ -51,6 +52,6 @@ it('reuses verified editions and accounts for unusable source records',()=>{
     expect(()=>sahih(book,row.index)).toThrow(/unverified/);
   }
   const entry=graph.entities.find(e=>e.kind==='LEXICON_ENTRY')!;
-  expect(JSON.parse(entry.id)[0]).toBe('LEXICON');
+  expect(graph.entities.every(e=>JSON.parse(e.id)[0]===e.kind)).toBe(true);
   expect(graph.witnesses!.some(w=>w.id===entry.attestations[0] && w.payload.id===entry.id)).toBe(true);
 });

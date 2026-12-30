@@ -435,7 +435,8 @@
     {
       "id": "a_h_name",
       "subject": "m_h",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_h1",
@@ -450,7 +451,7 @@
     {
       "id": "a_h_sex",
       "subject": "m_h",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -477,7 +478,7 @@
     {
       "id": "a_h_kunya1",
       "subject": "m_h",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_h_kunya1"
@@ -491,7 +492,7 @@
     {
       "id": "a_h_kunya2",
       "subject": "m_h",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_h_kunya2"
@@ -505,7 +506,7 @@
     {
       "id": "a_h_asad",
       "subject": "m_h",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_h_asad"
@@ -531,7 +532,7 @@
     {
       "id": "a_h_v_islam",
       "subject": "m_h_islam",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_h_islam"
@@ -557,7 +558,7 @@
     {
       "id": "a_h_v_uhud",
       "subject": "m_h_uhud_h",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_h_uhud"

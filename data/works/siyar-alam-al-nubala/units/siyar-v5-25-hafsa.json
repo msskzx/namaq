@@ -396,6 +396,20 @@
       "exact": "عَائِشَةُ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_hf_ayah",
+      "parent": "sp_hf_tahrim",
+      "exact": "وَحَفْصَةُ، وَعَائِشَةُ: هُمَا اللَّتَانِ تَظَاهَرَتَا عَلَى النَّبِيِّ - صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ -؛ فَأَنْزَلَ اللهُ فِيْهِمَا: {إِنْ تَتُوْبَا إِلَى اللهِ فَقَدْ صَغَتْ قُلُوْبُكُمَا، وَإِنْ تَظَاهَرَا عَلَيْهِ فَإِنَّ اللهَ هُوَ مَوْلاَهُ وَجِبْرِيْلُ ... } الآيَةَ (١) ، [التَّحْرِيْمُ: ٤]",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2hf_a0_66_4",
+      "parent": "sp_hf_tahrim",
+      "exact": "وَحَفْصَةُ، وَعَائِشَةُ: هُمَا اللَّتَانِ تَظَاهَرَتَا عَلَى النَّبِيِّ - صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ -؛ فَأَنْزَلَ اللهُ فِيْهِمَا: {إِنْ تَتُوْبَا إِلَى اللهِ فَقَدْ صَغَتْ قُلُوْبُكُمَا، وَإِنْ تَظَاهَرَا عَلَيْهِ فَإِنَّ اللهَ هُوَ مَوْلاَهُ وَجِبْرِيْلُ ... } الآيَةَ (١) ، [التَّحْرِيْمُ: ٤]",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -530,13 +544,38 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_hf_ayah",
+      "mention": "m_ayah_a_hf_ayah",
+      "ayat": "66:4",
+      "basis": [
+        {
+          "span": "sp_hf_tahrim",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2hf_a0_66_4",
+      "mention": "m_ayah_p2hf_a0_66_4",
+      "ayat": "66:4",
+      "basis": [
+        {
+          "span": "sp_hf_tahrim",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_hf_name",
       "subject": "m_hf",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hf_name"
@@ -550,7 +589,7 @@
     {
       "id": "a_hf_sex",
       "subject": "m_hf",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -577,7 +616,7 @@
     {
       "id": "a_hf_umm",
       "subject": "m_hf_umm",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -592,7 +631,7 @@
     {
       "id": "a_hf_v_sitr",
       "subject": "m_hf_sitr",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hf_sitr_v"
@@ -642,7 +681,7 @@
     {
       "id": "a_hf_v_sawwama",
       "subject": "m_hf_saw",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hf_sawwama"
@@ -656,13 +695,10 @@
     },
     {
       "id": "a_hf_ayah",
-      "subject": "m_hf_t",
+      "subject": "m_ayah_a_hf_ayah",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "66:4",
-        "spans": [
-          "sp_hf_tahrim"
-        ]
+        "object": "m_hf_t"
       },
       "restsOn": [
         "st_hf_tahrim"
@@ -672,7 +708,8 @@
     {
       "id": "a_hf_d41",
       "subject": "m_hf",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 41,
         "spans": [
@@ -687,7 +724,8 @@
     {
       "id": "a_hf_d45",
       "subject": "m_hf",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 45,
         "spans": [
@@ -702,7 +740,7 @@
     {
       "id": "a_hf_d45_p",
       "subject": "m_hf",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_hf_d45_p"
@@ -715,13 +753,10 @@
     },
     {
       "id": "p2hf_a0_66_4",
-      "subject": "p2hf_s0",
+      "subject": "m_ayah_p2hf_a0_66_4",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "66:4",
-        "spans": [
-          "sp_hf_tahrim"
-        ]
+        "object": "p2hf_s0"
       },
       "restsOn": [
         "st_hf_tahrim"

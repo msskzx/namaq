@@ -7,15 +7,15 @@ import { sourceBaseline,sourceGraph } from './sourceCoverage';
 
 it('scopes both endpoints by citation and keeps a shared citation in both views',async()=>{
   const sahih='hadith:bukhari:1',siyar='siyar-v4-entry#mention';
-  const link={from:'event:example',to:'person:shared',t:'SPEAKS_IN',src:[sahih,siyar]};
+  const link={source:'event:example',target:'person:shared',t:'SPEAKS_IN',src:[sahih,siyar]};
   const second='siyar-v5-entry#mention';
-  const baseline=sourceBaseline([link,{...link,to:'person:other',src:[second]}],await loadCatalog(),[]);
+  const baseline=sourceBaseline([link,{...link,target:'person:other',src:[second]}],await loadCatalog(),[]);
   expect(baseline('sahih').links).toEqual([{...link,src:[sahih]}]);
   expect(baseline('sahih').entities.has('person:other')).toBe(false);
-  expect([...baseline('sahih').entities.get(link.from)!]).toEqual([sahih]);
-  expect([...baseline('siyar').entities.get(link.from)!]).toEqual([siyar,second]);
+  expect([...baseline('sahih').entities.get(link.source)!]).toEqual([sahih]);
+  expect([...baseline('siyar').entities.get(link.source)!]).toEqual([siyar,second]);
   expect(baseline('siyar').entities.has('person:other')).toBe(true);
-  expect(baseline('sahih').entities.has(link.from)).toBe(true);
+  expect(baseline('sahih').entities.has(link.source)).toBe(true);
 });
 
 it('keeps Siyar paragraph attestations out of the Sahih graph',()=>{

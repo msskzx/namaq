@@ -321,7 +321,8 @@
     {
       "id": "a_ar_name",
       "subject": "m_ar",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ar_name_v"
@@ -335,7 +336,7 @@
     {
       "id": "a_ar_sex",
       "subject": "m_ar",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -422,7 +423,7 @@
     {
       "id": "a_ar_v_islam",
       "subject": "m_ar_3",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ar_islam"

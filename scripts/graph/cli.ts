@@ -27,13 +27,14 @@ export async function run(command:string,args:string[]) {
       return (await import('../glossary/diff')).compareRegistry(v.base);
     }
     if (v.generate) return (await import('../glossary/generate')).generateGlossary();
-    return (await import('../../src/lib/glossary/registry')).loadRegistry();
+    const {readGraphGlossary} = await import('../glossary/graphGlossary');
+    return {...(await import('../../src/lib/glossary/registry')).loadRegistry(), graph:readGraphGlossary()};
   }
   if (command==='validate') {
     const only = first==='--only'?rest[0]:first?.startsWith('--only=')?first.slice(7):undefined;
     if (only!==undefined && only!=='glossary' && only!=='phone') {
       const options = first==='--only'?rest.slice(1):rest;
-      const allowed = ['integrity','unsourced'].includes(only)?'--shrink':only==='adhkar'?'--show':undefined;
+      const allowed = only==='unsourced'?'--shrink':only==='adhkar'?'--show':undefined;
       if (options.length && (options.length!==1 || !(only==='model'&&!options[0].startsWith('-')||options[0]===allowed)))
         throw Error('Unexpected validation options');
       return diagnostic(command,only,options);
@@ -125,14 +126,8 @@ export async function run(command:string,args:string[]) {
       if (rest.length && !(name==='quran:ayah-quizzes'&&rest.length===1&&rest[0]==='--candidates')) throw Error('Unexpected artifact arguments');
       return buildArtifacts(name,rest);
     }
-    if (first==='--mode=recover') return (await import('./assembly/recover')).recover(rest);
     if (first==='--mode=fixture'&&!rest.length) return (await import('./buildFixture')).buildFixture();
     if (first==='--mode=integrate'&&!rest.length) return (await import('./assembly/integrated')).integrate();
-    if (first==='--mode=reuse') {
-      const {values} = parseArgs({args:rest,options:{pages:flag}});
-      const {recovered} = await import('./assembly/reuse');
-      return (await import('./assembly/build')).publishGraph(recovered().graph,!!values.pages);
-    }
     const {values:v} = parseArgs({args,options:{source:scope.source,domain:scope.domain,target:{type:'string',default:'research'},
       offline:{type:'boolean'},'update-lock':{type:'boolean'},'frozen-lock':{type:'boolean'}}});
     if (v['update-lock']&&v['frozen-lock']) throw Error('Incompatible lock flags');
@@ -140,7 +135,7 @@ export async function run(command:string,args:string[]) {
     (await import('./discovery/request')).checkSavedReadings();
     if (v.target==='research'&&!v['update-lock']&&!v['frozen-lock']&&!v.source&&!v.domain) {
       const {publishGraph} = await import('./assembly/build');
-      return publishGraph(await (await import('./assembly/core')).buildHistory(),true);
+      return publishGraph(await (await import('./assembly/core')).buildHistory());
     }
     if (v.target!=='phone') throw Error('Expected --target=phone for lock or scope options');
     if (v.source!==undefined||v.domain!==undefined) {
@@ -156,6 +151,10 @@ export async function run(command:string,args:string[]) {
     return (await import('../app/buildPhone')).buildPhone(undefined,finish);
   }
   if (command==='extract') {
+    if (first==='--excerpts') {
+      const {values} = parseArgs({args:rest,options:{plan:flag,ledger:text,save:flag}});
+      return (await import('./discovery/excerpts')).requestExcerpts(values);
+    }
     if (first==='--discover'&&!rest.length) return (await import('./discovery/discover')).discover();
     if (!args.length||args[0]==='--event-pages'||(args.length===1&&args[0]==='--event-types')) {
       return (await import('./extraction/entry')).extractionPacket(args);
@@ -173,11 +172,11 @@ function help(command:string) {
   const options:Record<string,string> = {
     glossary:'[--diff --base=REF | --generate]',
     ingest:'[--source=ID | --pin ID | --shamela ...]',
-    extract:'[--plan] [--source=ID] [--domain=ID] [--unit=ID] [--predicate=ID] [--ledger=FILE [--save]] | --discover | --people | --identity | --event-pages VOLUME/PAGE ... | --event-types',
+    extract:'[--plan] [--source=ID] [--domain=ID] [--unit=ID] [--predicate=ID] [--ledger=FILE [--save]] | --excerpts [--plan | --ledger=FILE --save] | --discover | --people | --identity | --event-pages VOLUME/PAGE ... | --event-types',
     validate:'[--source=ID] | [--only=glossary|model|catalog|integrity|unsourced|adhkar|sahih|phone]',
     review:'--type=vocabulary|cards|story|compare | --cards | --proposals DIR',
     approve:'--type=vocabulary|cards|story|compare --by=NAME --revision=ID [--file=FILE --base=SHA]',
-    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|recover|integrate|reuse | --artifact=NAME [--candidates]',
+    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|integrate | --artifact=NAME [--candidates]',
     export:'--build=ID --target=research|phone --writer=json|sqlite|neo4j|all',
     coverage:'--base=SHA --build=ID | --readings [--ledger=FILE] | --model UNIT',
     inspect:'--status | --entity=ID | --report=search|sweep|ledger|quotes|story|unsourced|witnesses|roots',

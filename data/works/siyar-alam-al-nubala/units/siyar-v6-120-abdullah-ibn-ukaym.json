@@ -250,7 +250,8 @@
     {
       "id": "a_uk_name",
       "subject": "m_uk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_uk_name"
@@ -264,7 +265,7 @@
     {
       "id": "a_uk_sex",
       "subject": "m_uk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -304,7 +305,8 @@
     {
       "id": "a_uk_d88",
       "subject": "m_uk_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 88,
         "spans": [

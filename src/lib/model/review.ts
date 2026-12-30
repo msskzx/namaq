@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Inference } from './inference';
+import { challengesSupport, judgmentsFor } from './reportJudgment';
 import { standingAgent } from './referents';
-import { splitRef } from './refs';
-import { renderSpanRecord } from './render';
+import { holds, splitRef } from './refs';
+import { locateSpanRecord, renderSpanRecord } from './render';
 import type { Assertion, Chain, SharhLink, SpanRecord, UnitFile, WorkFolder } from './types';
 
 export type UnitLookup = (unit: string) => { folder: WorkFolder; file: UnitFile } | undefined;
@@ -68,13 +69,29 @@ function chainParts(chain: Chain): { spans: string[]; mentions: string[] } {
   };
 }
 
+export function sourceJudgments(file: UnitFile, assertion: Assertion, folder?: WorkFolder, root = '.') {
+  return judgmentsFor(file, assertion, id => {
+    const span = file.spans.find(s => s.id === id);
+    if (!span || !folder) return id;
+    const { key, start, end, body } = locateSpanRecord(folder, span, root);
+    const length = (text: string) => text.replace(/[\s\p{P}]/gu, '').length;
+    const offset = length(body.slice(0, start));
+    const size = length(body.slice(start, end));
+    return size ? { key, start: offset, end: offset + size } : id;
+  });
+}
+
 export function closureOf(
   file: UnitFile,
   assertion: Assertion,
   inferences: Inference[] = [],
   lookup?: UnitLookup,
+  root = '.',
+  folder = lookup?.(file.unit.id)?.folder,
 ) {
-  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) || assertion.rejectedBy?.includes(s.id));
+  const judgments = sourceJudgments(file, assertion, folder, root);
+  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
+    assertion.counterEvidence?.includes(s.id) || judgments.some(j => j.judgment === s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);
@@ -113,6 +130,19 @@ export function closureOf(
     spans(inference.premises.map((p) => ('span' in p ? p.span : undefined)));
     if (inference.value.kind === 'TURN_SPEAKER') mentions([inference.value.speaker]);
   }
+  if (assertion.supportRoutes || judgments.some(challengesSupport)) {
+    const cited = new Set(statements.filter(s => assertion.restsOn.includes(s.id)).flatMap(s => s.spans));
+    if (folder) {
+      const parents = new Set(file.mentions.map(m => m.parent));
+      const quotes = file.spans.filter(s => cited.has(s.id)).map(s => locateSpanRecord(folder, s, root));
+      for (const span of file.spans) {
+        if (!parents.has(span.id) || cited.has(span.id)) continue;
+        const part = locateSpanRecord(folder, span, root);
+        if (quotes.some(quote => holds(quote, part))) cited.add(span.id);
+      }
+    }
+    for (const mention of file.mentions) if (cited.has(mention.parent)) mentionIds.add(mention.id);
+  }
   const mentionRecords = file.mentions.filter((m) => mentionIds.has(m.id));
   const identifications = file.identifications.filter(
     (i) => mentionIds.has(i.mention) && i.status !== 'REJECTED',
@@ -150,6 +180,7 @@ export function closureOf(
   return {
     foreign,
     standing,
+    ...(judgments.length && { reportJudgments: judgments }),
     inferences: approved,
     assertion,
     statements,
@@ -168,7 +199,7 @@ export function revisionOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const closure = closureOf(file, assertion, inferences, lookup);
+  const closure = closureOf(file, assertion, inferences, lookup, root, folder);
   const editions = new Set(closure.spans.map((span) => span.edition));
   const spans = closure.spans.map(({ exact, prefix, suffix, ...place }) => ({
     ...place,
@@ -207,14 +238,6 @@ export function revisionOf(
   );
 }
 
-const reviewedRevisions = (reviews: ReviewRecord[]) => {
-  const byRecord = new Map<string, Set<string>>();
-  for (const { record, revision } of reviews) {
-    byRecord.set(record, (byRecord.get(record) ?? new Set()).add(revision));
-  }
-  return byRecord;
-};
-
 export function lapsedReviews(
   folders: WorkFolder[],
   reviews: ReviewRecord[],
@@ -234,87 +257,4 @@ export function lapsedReviews(
     }
   }
   return reviews.filter((r) => current.get(r.record) !== r.revision);
-}
-
-export function selectForProd(
-  folders: WorkFolder[],
-  reviews: ReviewRecord[],
-  root: string,
-  inferences: Inference[] = [],
-) {
-  const reviewed = reviewedRevisions(reviews);
-  const lookup = unitLookup(folders);
-  const extra = new Map<string, Map<string, UnitFile>>();
-  const out: WorkFolder[] = folders
-    .map((folder) => ({
-      ...folder,
-      units: folder.units.flatMap((file) => {
-        const kept = file.assertions.filter(
-          (a) =>
-            a.status !== 'LEGACY' &&
-            a.status !== 'REJECTED' &&
-            reviewed.get(a.id)?.has(revisionOf(folder, file, a, root, inferences, lookup)),
-        );
-        if (kept.length === 0) return [];
-        const closures = kept.map((a) => closureOf(file, a, inferences, lookup));
-        for (const { unit, span, links, linkSpans } of closures.flatMap((c) => c.foreign)) {
-          const target = lookup(unit)!;
-          const slices = extra.get(target.folder.work.slug) ?? new Map<string, UnitFile>();
-          const slice = slices.get(unit) ?? {
-            unit: target.file.unit,
-            spans: [],
-            reports: [],
-            statements: [],
-            mentions: [],
-            identifications: [],
-            assertions: [],
-            sharhLinks: [],
-          };
-          for (const kept of [span, ...linkSpans]) {
-            if (!slice.spans.some((s) => s.id === kept.id)) slice.spans.push(kept);
-          }
-          for (const link of links) {
-            if (!slice.sharhLinks!.some((l) => l.id === link.id)) slice.sharhLinks!.push(link);
-          }
-          slices.set(unit, slice);
-          extra.set(target.folder.work.slug, slices);
-        }
-        const ids = (pick: (c: (typeof closures)[number]) => { id: string }[]) =>
-          new Set(closures.flatMap((c) => pick(c).map((r) => r.id)));
-        const spans = ids((c) => c.spans);
-        const mentions = ids((c) => c.mentions);
-        const statements = ids((c) => c.statements);
-        const reports = ids((c) => c.reports);
-        const identifications = ids((c) => c.identifications);
-        return [
-          {
-            unit: file.unit,
-            spans: file.spans.filter((r) => spans.has(r.id)),
-            reports: file.reports.filter((r) => reports.has(r.id)),
-            statements: file.statements.filter((r) => statements.has(r.id)),
-            mentions: file.mentions.filter((r) => mentions.has(r.id)),
-            identifications: file.identifications.filter((r) => identifications.has(r.id)),
-            assertions: kept,
-          },
-        ];
-      }),
-    }))
-    .filter((folder) => folder.units.length > 0);
-  for (const [slug, slices] of extra) {
-    const home = out.find((f) => f.work.slug === slug);
-    const original = folders.find((f) => f.work.slug === slug)!;
-    const folder = home ?? { ...original, units: [] };
-    for (const [id, slice] of slices) {
-      const present = folder.units.find((u) => u.unit.id === id);
-      if (present) {
-        for (const span of slice.spans)
-          if (!present.spans.some((s) => s.id === span.id)) present.spans.push(span);
-        present.sharhLinks = [...(present.sharhLinks ?? []), ...(slice.sharhLinks ?? [])];
-      } else {
-        folder.units.push(slice);
-      }
-    }
-    if (!home) out.push(folder);
-  }
-  return out;
 }

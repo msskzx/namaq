@@ -648,6 +648,13 @@
       "exact": "الأَشْعَثُ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ayah_a_as_ayah",
+      "parent": "sp_as_ayah",
+      "exact": "فِيَّ نَزَلَتْ: {إِنَّ الَّذِيْنَ يَشْتَرُوْنَ بِعَهْدِ اللهِ وَأَيْمَانِهِمْ ثَمَناً قَلِيْلاً ... } [آلُ عِمْرَانَ: ٧٧]",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -818,13 +825,26 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_as_ayah",
+      "mention": "m_ayah_a_as_ayah",
+      "ayat": "3:77",
+      "basis": [
+        {
+          "span": "sp_as_ayah",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_as_name",
       "subject": "m_as",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as_n1",
@@ -839,7 +859,7 @@
     {
       "id": "a_as_sex",
       "subject": "m_as",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -866,7 +886,8 @@
     {
       "id": "a_as_name2",
       "subject": "m_as_s",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as_ism"
@@ -880,7 +901,7 @@
     {
       "id": "a_as_app",
       "subject": "m_as_s",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_as_app"
@@ -919,7 +940,7 @@
     {
       "id": "a_as_office",
       "subject": "m_as",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -933,13 +954,10 @@
     },
     {
       "id": "a_as_ayah",
-      "subject": "m_as_ayah_by",
+      "subject": "m_ayah_a_as_ayah",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "3:77",
-        "spans": [
-          "sp_as_ayah"
-        ]
+        "object": "m_as_ayah_by"
       },
       "restsOn": [
         "st_as_ayah"
@@ -985,7 +1003,8 @@
     {
       "id": "a_as_died",
       "subject": "m_as",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 40,
         "spans": [
@@ -1000,7 +1019,7 @@
     {
       "id": "a_as_age",
       "subject": "m_as",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 63,
         "spans": [
@@ -1015,7 +1034,7 @@
     {
       "id": "a_as_died_p",
       "subject": "m_as",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_as_kufa_p"

@@ -646,7 +646,8 @@
     {
       "id": "a_qs6",
       "subject": "m_qs4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_qs2",
@@ -661,7 +662,7 @@
     {
       "id": "a_qs8",
       "subject": "m_qs4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -688,7 +689,7 @@
     {
       "id": "a_qs18",
       "subject": "m_qs15",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_qs17"
@@ -714,7 +715,7 @@
     {
       "id": "a_qs29",
       "subject": "m_qs25",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_qs27"
@@ -728,7 +729,7 @@
     {
       "id": "a_qs36",
       "subject": "m_qs4",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -743,7 +744,7 @@
     {
       "id": "a_qs38",
       "subject": "m_qs4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qs37"
@@ -757,7 +758,7 @@
     {
       "id": "a_qs45",
       "subject": "m_qs4",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -772,7 +773,7 @@
     {
       "id": "a_qs53",
       "subject": "m_qs50",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_qs49"
@@ -786,7 +787,7 @@
     {
       "id": "a_qs61",
       "subject": "m_qs58",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qs57"
@@ -800,7 +801,7 @@
     {
       "id": "a_qs67",
       "subject": "m_qs63",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qs66"
@@ -814,7 +815,7 @@
     {
       "id": "a_qs69",
       "subject": "m_qs63",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_qs68"

@@ -74,7 +74,7 @@
     "context": "Require a statement of the role. Mere mention, a share or an appointment cannot establish attendance. Preserve any explicit absence."
   },
   {
-    "id": "prompt.event.place",
+    "id": "prompt.HAPPENED_AT",
     "kind": "vocabulary",
     "domain": "history",
     "label": "وقع في",
@@ -83,7 +83,7 @@
     "revision": 2,
     "status": "active",
     "handler": "manual",
-    "predicate": "event.place",
+    "predicate": "HAPPENED_AT",
     "evidence": "reading only",
     "include": [
       "وقعت في",
@@ -95,7 +95,7 @@
     "context": "Identify where the event occurred. A departure point, a map pin or a shared name alone cannot establish the location."
   },
   {
-    "id": "prompt.SPOKEN_BY",
+    "id": "prompt.SAID",
     "kind": "vocabulary",
     "domain": "history",
     "label": "قاله",
@@ -104,7 +104,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "SPOKEN_BY",
+    "predicate": "SAID",
     "evidence": "reading only",
     "include": [
       "قال",
@@ -202,7 +202,7 @@
     "context": "Locate the spoken turn in the selected report. Require a named lead, the identified teller speaking in the first person, or cited commentary identifying the speaker. A chain, mention or bare قال is insufficient. Speech in an account alone does not establish attendance."
   },
   {
-    "id": "prompt.location.description",
+    "id": "prompt.LOCATION_DESCRIPTION",
     "domain": "history",
     "label": "تحديد المكان",
     "definition": "Read geographical context",
@@ -212,7 +212,7 @@
     "handler": "manual",
     "kind": "vocabulary",
     "evidence": "reading only",
-    "predicate": "location.description",
+    "predicate": "LOCATION_DESCRIPTION",
     "include": [
       "مدينة",
       "بلدة",
@@ -457,7 +457,7 @@
     "context": "Keep a stated distance in said and attribute it to whoever states it. A distance never gives a map point. A distance used as a comparison is not a location."
   },
   {
-    "id": "prompt.SAME_PLACE_AS",
+    "id": "prompt.NAME.variant.place",
     "kind": "vocabulary",
     "domain": "history",
     "label": "هو نفسه",
@@ -466,7 +466,8 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "SAME_PLACE_AS",
+    "predicate": "NAME",
+    "owner": "PLACE",
     "evidence": "reading only",
     "include": [
       "هو موضع",
@@ -477,6 +478,7 @@
       "يشبه",
       "بجنب"
     ],
-    "context": "Keep the view under the scholar who holds it. Never merge the two records."
+    "context": "Record a sourced NAME on the place in graph readings. Keep disputed names attributed to each scholar. If the places may be distinct, leave their identity unresolved.",
+    "role": "variant"
   }
 ]

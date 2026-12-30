@@ -202,7 +202,8 @@
     {
       "id": "a_ah7",
       "subject": "m_ah5",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ah1",
@@ -217,7 +218,7 @@
     {
       "id": "a_ah8",
       "subject": "m_ah5",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -232,7 +233,7 @@
     {
       "id": "a_ah9",
       "subject": "m_ah5",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ah3"

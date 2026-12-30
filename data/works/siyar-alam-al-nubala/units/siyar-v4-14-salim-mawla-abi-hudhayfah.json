@@ -391,7 +391,8 @@
     {
       "id": "a_sl_name",
       "subject": "m_sl",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sl1"
@@ -405,7 +406,8 @@
     {
       "id": "a_sl_name2",
       "subject": "m_sl_m",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sl_name2"
@@ -419,7 +421,7 @@
     {
       "id": "a_sl_sex",
       "subject": "m_sl",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -434,7 +436,7 @@
     {
       "id": "a_sl_sabiq",
       "subject": "m_sl_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -461,7 +463,7 @@
     {
       "id": "a_sl_v_titles",
       "subject": "m_sl_t",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_virtue"
@@ -475,7 +477,7 @@
     {
       "id": "a_sl_v_imam",
       "subject": "m_sl_i",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_imam_a",
@@ -490,7 +492,7 @@
     {
       "id": "a_sl_v_voice",
       "subject": "m_sl_v",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sl_voice"

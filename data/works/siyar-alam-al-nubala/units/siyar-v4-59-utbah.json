@@ -423,7 +423,8 @@
     {
       "id": "a_ut_name",
       "subject": "m_ut",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ut1",
@@ -438,7 +439,7 @@
     {
       "id": "a_ut_sex",
       "subject": "m_ut",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -465,7 +466,7 @@
     {
       "id": "a_ut_kunya",
       "subject": "m_ut",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ut_kunya"
@@ -479,7 +480,7 @@
     {
       "id": "a_ut_kunya2",
       "subject": "m_ut_k",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ut_kunya2"
@@ -505,7 +506,7 @@
     {
       "id": "a_ut_v_seventh",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_seventh"
@@ -519,7 +520,7 @@
     {
       "id": "a_ut_v_archer",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_archer"
@@ -533,7 +534,7 @@
     {
       "id": "a_ut_v_sayyid",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_sayyid"
@@ -547,7 +548,7 @@
     {
       "id": "a_ut_v_amir",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_amir"
@@ -561,7 +562,7 @@
     {
       "id": "a_ut_v_basra",
       "subject": "m_ut",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_ut_basra"
@@ -575,7 +576,8 @@
     {
       "id": "a_ut_death",
       "subject": "m_ut",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 17,
         "spans": [
@@ -590,7 +592,7 @@
     {
       "id": "a_ut_death_place",
       "subject": "m_ut",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_ut_death_place"
@@ -604,7 +606,8 @@
     {
       "id": "a_ut_death_qila",
       "subject": "m_ut_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 15,
         "spans": [
@@ -619,7 +622,7 @@
     {
       "id": "a_ut_age_qila",
       "subject": "m_ut_d",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 57,
         "spans": [

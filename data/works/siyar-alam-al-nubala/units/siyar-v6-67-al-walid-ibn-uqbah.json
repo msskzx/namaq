@@ -226,7 +226,8 @@
     {
       "id": "a_wu_name",
       "subject": "m_wu",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_wu_n1",
@@ -241,7 +242,7 @@
     {
       "id": "a_wu_sex",
       "subject": "m_wu",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -268,7 +269,7 @@
     {
       "id": "a_wu_kunya",
       "subject": "m_wu",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_wu_kunya"
@@ -294,7 +295,7 @@
     {
       "id": "a_wu_kufa",
       "subject": "m_wu",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

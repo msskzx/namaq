@@ -450,7 +450,8 @@
     {
       "id": "a_ku_name",
       "subject": "m_ku",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ku_head"
@@ -464,7 +465,7 @@
     {
       "id": "a_ku_sex",
       "subject": "m_ku",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -551,7 +552,8 @@
     {
       "id": "a_ku_d52",
       "subject": "m_ku",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 52,
         "spans": [

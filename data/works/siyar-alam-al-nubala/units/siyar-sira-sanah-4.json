@@ -167,7 +167,8 @@
     {
       "id": "a_abi_salamah_qatan_year",
       "subject": "m_abi_salamah_qatan",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 4,
         "spans": [
@@ -186,7 +187,8 @@
     {
       "id": "a_abi_salamah_qatan_kind",
       "subject": "m_abi_salamah_qatan",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "SARIYYAH",
         "spans": [
@@ -201,7 +203,8 @@
     {
       "id": "a_abi_salamah_qatan_force_muslims",
       "subject": "m_abi_salamah_qatan",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 150,
         "spans": [

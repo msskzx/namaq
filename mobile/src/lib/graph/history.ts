@@ -6,7 +6,7 @@ import { placeQuote } from '../../../../shared/battles/places';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
-import { PERSON_AT, type PersonAt, type PlaceTies } from '../../../../shared/placeTies';
+import { citationKey, PERSON_AT, type PersonAt, type PlaceTies } from '../../../../shared/placeTies';
 import type { GraphDb } from './db';
 import { graphEvents, placeSources, type GraphEvent } from './events';
 import { graphStories } from './stories';
@@ -16,8 +16,8 @@ import { storyView } from './historyStories';
 type Sources = Awaited<ReturnType<typeof historyCites>>;
 const slug = (id: string): string => JSON.parse(id)[1];
 
-function stated<T extends string | number>(event: GraphEvent, key: string, sources: Sources): AppCited<T> | undefined {
-  const readings = event.facts.filter(f => f.predicate === 'event.' + key)
+function stated<T extends string | number>(event: GraphEvent, predicate: string, role: string, sources: Sources): AppCited<T> | undefined {
+  const readings = event.facts.filter(f => f.predicate === predicate && f.role === role)
     .flatMap(f => f.evidence.map(ref => ({ value: f.value, ref })));
   const first = readings.find(r => !sources.disputed(r.ref));
   if (!first) return;
@@ -34,12 +34,12 @@ function stated<T extends string | number>(event: GraphEvent, key: string, sourc
     return { text: refs.map(r => r.text).join(' '), refs };
   }));
   const refs = sources.refs(readings.filter(r => !sources.disputed(r.ref) && r.value === first.value).map(r => r.ref));
-  if (!refs.length) throw Error('Missing event source ' + event.id + ' ' + key);
+  if (!refs.length) throw Error('Missing event source ' + event.id + ' ' + predicate + ' ' + role);
   return { value: first.value as T, refs, ...(others.length && { others }) };
 }
 
 function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
-  const year = stated<number | string>(event, 'year', sources);
+  const year = stated<number | string>(event, 'EVENT_DATE', 'year', sources);
   if (year && typeof year.value === 'number') return { ...year, value: year.value };
   const { heading } = event;
   if (heading) return { value: heading.value, refs: heading.sources.map(({ quote }) => anchored({ anchor: heading.anchor, quote: quote! })) };
@@ -49,9 +49,9 @@ function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
 function battleView(event: GraphEvent, sources: Sources, places: History['places'], person: (slug: string) => AppPersonLink,
   year?: AppCited<number>): AppBattle {
   const { grouping, pin, pinEdge } = event;
-  const kind = stated<string>(event, 'kind', sources) ?? (grouping && { value: grouping.value, refs: grouping.sources.map(anchored) });
+  const kind = stated<string>(event, 'TYPE', 'expedition', sources) ?? (grouping && { value: grouping.value, refs: grouping.sources.map(anchored) });
   const site = pin && places[slug(pin)];
-  const tie = event.links.find(r => r.id === pinEdge && r.target === pin && r.kind === 'event.place');
+  const tie = event.links.find(r => r.id === pinEdge && r.target === pin && r.kind === 'HAPPENED_AT');
   if (pin && !site || pinEdge && !tie) throw Error('Detached map pin ' + event.id);
   const people = event.roster.map(row => ({ ...row, link: {
     ...person(slug(row.person)), ...(row.disputed && { disputed: true as const }),
@@ -59,11 +59,11 @@ function battleView(event: GraphEvent, sources: Sources, places: History['places
   const present = (side: string | null) => people.filter(p => !p.killed && p.side === side).map(p => p.link);
   const sides = [...new Set(people.flatMap(p => !p.killed && p.side ? [p.side] : []))]
     .map(side => ({ beside: person(slug(side)), present: present(side) })).sort((a, b) => a.beside.name.localeCompare(b.beside.name, 'ar'));
-  const count = (key: string) => stated<number>(event, key, sources);
+  const count = (measure: 'COUNT' | 'KILLED_COUNT', side: 'muslims' | 'others') => stated<number>(event, measure, side, sources);
   return {
     slug: slug(event.id), name: event.label, year, kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
     place: site ? { ...site, quote: placeQuote(site.refs), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
-    counts: { muslims: count('force.muslims'), others: count('force.others'), muslimsKilled: count('killed.muslims'), othersKilled: count('killed.others') },
+    counts: { muslims: count('COUNT', 'muslims'), others: count('COUNT', 'others'), muslimsKilled: count('KILLED_COUNT', 'muslims'), othersKilled: count('KILLED_COUNT', 'others') },
     martyrs: people.filter(p => p.killed).map(p => p.link), present: present(null), ...(sides.length && { sides }),
     moments: event.moments.map(m => {
       const pages = [...m.chain, ...m.quote, ...m.grading];
@@ -92,7 +92,7 @@ function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sour
       const person = slug(edge.source);
       const refs = people.get(person) ?? [];
       for (const ref of sources.refs(edge.evidence)) {
-        if (!refs.some(r => r.cite === ref.cite && r.text === ref.text && r.url === ref.url)) refs.push(ref);
+        if (!refs.some(r => citationKey(r) === citationKey(ref))) refs.push(ref);
       }
       people.set(person, refs);
     }
@@ -119,12 +119,13 @@ function tiesOf(edges: GraphEvent['links'], events: Map<string, GraphEvent>, sou
   for (const { kind, source, target, evidence } of edges) {
     const refs = sources.refs(evidence);
     if (!refs.length) throw Error('Missing place tie source ' + source + ' ' + target);
-    if (kind === 'REVEALED_AT') ayat.push({ ayah: slug(source), place: slug(target), refs });
+    const disputed = evidence.some(sources.disputed);
+    if (kind === 'REVEALED_AT') ayat.push({ ayah: slug(source), place: slug(target), refs, ...(disputed && { disputed }) });
     else if (kind === 'REVEALED_DURING') {
       const { label, category } = events.get(target)!;
-      ayat.push({ ayah: slug(source), event: { slug: slug(target), name: label, kind: category }, refs });
+      ayat.push({ ayah: slug(source), event: { slug: slug(target), name: label, kind: category }, refs, ...(disputed && { disputed }) });
     }
-    else people.push({ person: slug(source), place: slug(target), kind: kind as PersonAt, disputed: evidence.some(sources.disputed), refs });
+    else people.push({ person: slug(source), place: slug(target), kind: kind as PersonAt, disputed, refs });
   }
   return { ayat, people };
 }
@@ -143,7 +144,7 @@ export async function readHistory(db: GraphDb): Promise<History> {
   for (const event of records) {
     for (const fact of event.facts) for (const ref of fact.evidence) refs.add(ref);
     for (const edge of event.links) {
-      if (edge.kind === 'event.place' || edge.kind === 'INVOLVED_IN' || event.roster.some(p => p.edges.includes(edge.id))) {
+      if (edge.kind === 'HAPPENED_AT' || edge.kind === 'INVOLVED_IN' || event.roster.some(p => p.edges.includes(edge.id))) {
         for (const ref of edge.evidence) refs.add(ref);
       }
     }
@@ -154,8 +155,8 @@ export async function readHistory(db: GraphDb): Promise<History> {
   const mapped = [];
   for (const place of locations) {
     const { id } = place;
-    const get = (predicate: string) => place.facts.find(f => f.predicate === predicate)?.value;
-    const name = get('name.full'), lon = get('longitude'), lat = get('latitude');
+    const get = (predicate: string, role: string | null = null) => place.facts.find(f => f.predicate === predicate && f.role === role)?.value;
+    const name = get('NAME', 'full'), lon = get('LONGITUDE'), lat = get('LATITUDE');
     if (typeof name !== 'string') continue;
     const own = placeSources(place);
     for (const ref of own) refs.add(ref);

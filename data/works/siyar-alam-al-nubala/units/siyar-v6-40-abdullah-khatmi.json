@@ -279,7 +279,8 @@
     {
       "id": "a_kt4",
       "subject": "m_kt2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_kt_name"
@@ -293,7 +294,7 @@
     {
       "id": "a_kt6",
       "subject": "m_kt2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -320,7 +321,7 @@
     {
       "id": "a_kt14",
       "subject": "m_kt2",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_kt12"
@@ -334,7 +335,7 @@
     {
       "id": "a_kt18",
       "subject": "m_kt2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_kt16"
@@ -373,7 +374,7 @@
     {
       "id": "a_kt32",
       "subject": "m_kt21",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [

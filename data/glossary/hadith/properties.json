@@ -1,0 +1,38 @@
+[
+  {
+    "id": "said",
+    "kind": "property",
+    "domain": "hadith",
+    "label": "لفظ القول",
+    "definition": "لفظ القول",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 81,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "source": [
+      "RELATION"
+    ]
+  },
+  {
+    "id": "REPORT_GRADE",
+    "kind": "property",
+    "domain": "hadith",
+    "label": "الحكم على الرواية",
+    "definition": "الحكم على الرواية",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 94,
+    "shape": "graph",
+    "evidence": "statement",
+    "cardinality": "multiple",
+    "source": [
+      "REPORT"
+    ]
+  }
+]

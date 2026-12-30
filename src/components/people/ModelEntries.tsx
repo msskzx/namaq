@@ -5,6 +5,7 @@ import Badge from '@/components/common/Badge';
 import { useLanguage } from '@/components/language/LanguageContext';
 import {
   citationLabel,
+  entryGroup,
   isBookText,
   originLabel,
   predicateLabel,
@@ -28,7 +29,7 @@ export default function ModelEntries({
     const index = predicateOrder.indexOf(predicate);
     return index === -1 ? predicateOrder.length : index;
   };
-  const groups = [...new Set(entries.map((e) => e.predicate))].sort((a, b) => rank(a) - rank(b));
+  const groups = [...new Set(entries.map(entryGroup))].sort((a, b) => rank(a) - rank(b));
 
   return (
     <div className="bg-gray-50 dark:bg-black border border-gray-200 dark:border-white/10 rounded-lg p-4">
@@ -49,7 +50,7 @@ export default function ModelEntries({
             </h3>
             <ul className="flex flex-col gap-3">
               {entries
-                .filter((e) => e.predicate === predicate)
+                .filter((e) => entryGroup(e) === predicate)
                 .map((entry) => (
                   <li key={`${entry.unit}/${entry.assertionId}`} className="flex flex-col gap-1">
                     {valueLines(entry, language).map((line, i) => (

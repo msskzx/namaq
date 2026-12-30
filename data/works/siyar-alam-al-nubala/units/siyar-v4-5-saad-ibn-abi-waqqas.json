@@ -1683,6 +1683,48 @@
       "exact": "سَعْداً",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_ayah_a_sd_anam",
+      "parent": "sp_sd_anam",
+      "exact": "{وَلاَ تَطْرُدِ الَّذِيْنَ يَدْعُوْنَ رَبَّهُم} [الأَنْعَامُ: ٥٢] . قَالَ: نَزَلَتْ فِي سِتَّةٍ: أَنَا وَابْنُ مَسْعُوْدٍ مِنْهُم",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_sd_ankabut",
+      "parent": "sp_sd_mother_ayah",
+      "exact": "نَزَلَتْ هَذِهِ الآيَةُ فِيَّ: {وَإِنْ جَاهَدَاكَ عَلَى أَنْ تُشْرِكَ بِي مَا لَيْسَ لَكَ بِهِ عِلْمٌ فَلاَ تُطِعْهُمَا} [العَنْكَبُوْتُ: ٨]",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_a_sd_luqman",
+      "parent": "sp_sd_mother_ayah",
+      "exact": "نَزَلَتْ هَذِهِ الآيَةُ فِيَّ: {وَإِنْ جَاهَدَاكَ عَلَى أَنْ تُشْرِكَ بِي مَا لَيْسَ لَكَ بِهِ عِلْمٌ فَلاَ تُطِعْهُمَا} [العَنْكَبُوْتُ: ٨]",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2sd_a0_6_52",
+      "parent": "sp_sd_anam",
+      "exact": "{وَلاَ تَطْرُدِ الَّذِيْنَ يَدْعُوْنَ رَبَّهُم} [الأَنْعَامُ: ٥٢] . قَالَ: نَزَلَتْ فِي سِتَّةٍ: أَنَا وَابْنُ مَسْعُوْدٍ مِنْهُم",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2sdm_a0_29_8",
+      "parent": "p2sdm_q",
+      "exact": "يَا سَعْدُ! مَا هَذَا الدِّيْنُ الَّذِي قَدْ أَحْدَثْتَ؟ لَتَدَعَنَّ دِيْنَكَ هَذَا، أَوْ لاَ آكُلُ، وَلاَ أَشْرَبُ حَتَّى أَمُوْتَ، فَتُعَيَّرَ بِي، فَيُقَالُ: يَا قَاتِلَ أُمِّهِ. قُلْتُ: لاَ تَفْعَلِي يَا أُمَّهُ، إِنِّي لاَ أَدَعُ دِيْنِي هَذَا لِشَيْءٍ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ayah_p2sdm_a0_31_15",
+      "parent": "p2sdm_q",
+      "exact": "يَا سَعْدُ! مَا هَذَا الدِّيْنُ الَّذِي قَدْ أَحْدَثْتَ؟ لَتَدَعَنَّ دِيْنَكَ هَذَا، أَوْ لاَ آكُلُ، وَلاَ أَشْرَبُ حَتَّى أَمُوْتَ، فَتُعَيَّرَ بِي، فَيُقَالُ: يَا قَاتِلَ أُمِّهِ. قُلْتُ: لاَ تَفْعَلِي يَا أُمَّهُ، إِنِّي لاَ أَدَعُ دِيْنِي هَذَا لِشَيْءٍ.",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -2093,13 +2135,86 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_sd_anam",
+      "mention": "m_ayah_a_sd_anam",
+      "ayat": "6:52",
+      "basis": [
+        {
+          "span": "sp_sd_anam",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_sd_ankabut",
+      "mention": "m_ayah_a_sd_ankabut",
+      "ayat": "29:8",
+      "basis": [
+        {
+          "span": "sp_sd_mother_ayah",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_a_sd_luqman",
+      "mention": "m_ayah_a_sd_luqman",
+      "ayat": "31:15",
+      "basis": [
+        {
+          "span": "sp_sd_mother_ayah",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2sd_a0_6_52",
+      "mention": "m_ayah_p2sd_a0_6_52",
+      "ayat": "6:52",
+      "basis": [
+        {
+          "span": "sp_sd_anam",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2sdm_a0_29_8",
+      "mention": "m_ayah_p2sdm_a0_29_8",
+      "ayat": "29:8",
+      "basis": [
+        {
+          "span": "p2sdm_q",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ayah_p2sdm_a0_31_15",
+      "mention": "m_ayah_p2sdm_a0_31_15",
+      "ayat": "31:15",
+      "basis": [
+        {
+          "span": "p2sdm_q",
+          "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
     {
       "id": "a_sd_name",
       "subject": "m_sd",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sd1",
@@ -2114,7 +2229,7 @@
     {
       "id": "a_sd_sex",
       "subject": "m_sd",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -2129,7 +2244,7 @@
     {
       "id": "a_sd_kunya",
       "subject": "m_sd",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sd_kunya"
@@ -2156,7 +2271,7 @@
     {
       "id": "a_sd_ten",
       "subject": "m_sd_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -2171,7 +2286,7 @@
     {
       "id": "a_sd_sabiq",
       "subject": "m_sd_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -2186,7 +2301,7 @@
     {
       "id": "a_sd_six",
       "subject": "m_sd_t",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-six-of-the-shura",
         "spans": [
@@ -2239,7 +2354,7 @@
     {
       "id": "a_sd_islam",
       "subject": "m_sd_is",
-      "predicate": "islam.age",
+      "predicate": "ISLAM_AGE",
       "value": {
         "parsed": 17,
         "spans": [
@@ -2254,7 +2369,7 @@
     {
       "id": "a_sd_app",
       "subject": "m_sd",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_sd_app_a",
@@ -2269,7 +2384,7 @@
     {
       "id": "a_sd_place",
       "subject": "m_sd",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sd_place"
@@ -2283,7 +2398,8 @@
     {
       "id": "a_sd_d55m",
       "subject": "m_sd",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 55,
         "spans": [
@@ -2298,7 +2414,7 @@
     {
       "id": "a_sd_v_third",
       "subject": "m_sd_self1",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_third"
@@ -2312,7 +2428,7 @@
     {
       "id": "a_sd_v_abawayh",
       "subject": "m_sd_self2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_abawayh"
@@ -2326,7 +2442,7 @@
     {
       "id": "a_sd_v_arrow",
       "subject": "m_sd_self2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_first_arrow"
@@ -2366,7 +2482,7 @@
     {
       "id": "a_sd_v_guard",
       "subject": "m_sd_g",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_guard"
@@ -2379,13 +2495,10 @@
     },
     {
       "id": "a_sd_anam",
-      "subject": "m_sd_self4",
+      "subject": "m_ayah_a_sd_anam",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:52",
-        "spans": [
-          "sp_sd_anam"
-        ]
+        "object": "m_sd_self4"
       },
       "restsOn": [
         "st_sd_anam"
@@ -2394,13 +2507,10 @@
     },
     {
       "id": "a_sd_ankabut",
-      "subject": "m_sd_self5",
+      "subject": "m_ayah_a_sd_ankabut",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "29:8",
-        "spans": [
-          "sp_sd_mother_ayah"
-        ]
+        "object": "m_sd_self5"
       },
       "restsOn": [
         "st_sd_mayah"
@@ -2409,13 +2519,10 @@
     },
     {
       "id": "a_sd_luqman",
-      "subject": "m_sd_self5",
+      "subject": "m_ayah_a_sd_luqman",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "31:15",
-        "spans": [
-          "sp_sd_mother_ayah"
-        ]
+        "object": "m_sd_self5"
       },
       "restsOn": [
         "st_sd_mayah"
@@ -2425,7 +2532,7 @@
     {
       "id": "a_sd_v_dua",
       "subject": "m_sd_du",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_dua"
@@ -2439,7 +2546,7 @@
     {
       "id": "a_sd_v_iraq",
       "subject": "m_sd_ir",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_iraq"
@@ -2465,7 +2572,7 @@
     {
       "id": "a_sd_office",
       "subject": "m_sd_ir",
-      "predicate": "office",
+      "predicate": "OFFICE",
       "value": {
         "classified": "amir",
         "spans": [
@@ -2506,7 +2613,7 @@
     {
       "id": "a_sd_v_imamah",
       "subject": "m_sd_fi",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_imamah"
@@ -2520,7 +2627,8 @@
     {
       "id": "a_sd_d55",
       "subject": "m_sd",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 55,
         "spans": [
@@ -2536,7 +2644,7 @@
     {
       "id": "a_sd_age82",
       "subject": "m_sd_ib",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 82,
         "spans": [
@@ -2551,7 +2659,8 @@
     {
       "id": "a_sd_d56",
       "subject": "m_sd_ib",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 56,
         "spans": [
@@ -2566,7 +2675,8 @@
     {
       "id": "a_sd_d58",
       "subject": "m_sd",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 58,
         "spans": [
@@ -2581,7 +2691,7 @@
     {
       "id": "a_sd_v_ali",
       "subject": "m_sd_al",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sd_ali"
@@ -2595,7 +2705,7 @@
     {
       "id": "a_sd_ten_ab",
       "subject": "m_sd_ten_ab",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -2610,7 +2720,7 @@
     {
       "id": "a_sd_ten_um",
       "subject": "m_sd_ten_um",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -2625,7 +2735,7 @@
     {
       "id": "a_sd_ten_al",
       "subject": "m_sd_ten_al",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -2640,7 +2750,7 @@
     {
       "id": "a_sd_ten_uth",
       "subject": "m_sd_ten_uth",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "the-ten-promised-paradise",
         "spans": [
@@ -2654,13 +2764,10 @@
     },
     {
       "id": "p2sd_a0_6_52",
-      "subject": "p2sd_s0",
+      "subject": "m_ayah_p2sd_a0_6_52",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "6:52",
-        "spans": [
-          "sp_sd_anam"
-        ]
+        "object": "p2sd_s0"
       },
       "restsOn": [
         "st_sd_anam"
@@ -2669,13 +2776,10 @@
     },
     {
       "id": "p2sdm_a0_29_8",
-      "subject": "p2sdm_s0",
+      "subject": "m_ayah_p2sdm_a0_29_8",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "29:8",
-        "spans": [
-          "p2sdm_q"
-        ]
+        "object": "p2sdm_s0"
       },
       "restsOn": [
         "p2sdm_st"
@@ -2684,13 +2788,10 @@
     },
     {
       "id": "p2sdm_a0_31_15",
-      "subject": "p2sdm_s0",
+      "subject": "m_ayah_p2sdm_a0_31_15",
       "predicate": "REVEALED_ABOUT",
       "value": {
-        "classified": "31:15",
-        "spans": [
-          "p2sdm_q"
-        ]
+        "object": "p2sdm_s0"
       },
       "restsOn": [
         "p2sdm_st"
@@ -2700,7 +2801,8 @@
     {
       "id": "a_qadisiyyah_year",
       "subject": "m_qadisiyyah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 15,
         "spans": [

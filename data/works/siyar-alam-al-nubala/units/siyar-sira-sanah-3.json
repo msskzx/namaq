@@ -3354,7 +3354,8 @@
     {
       "id": "a_bahran_year",
       "subject": "m_bahran",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3375,7 +3376,8 @@
     {
       "id": "a_bahran_force_muslims",
       "subject": "m_bahran",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 300,
         "spans": [
@@ -3390,7 +3392,8 @@
     {
       "id": "a_bani_qaynuqa_year",
       "subject": "m_bani_qaynuqa",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3411,7 +3414,8 @@
     {
       "id": "a_dhi_amar_year",
       "subject": "m_dhi_amar",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3428,7 +3432,8 @@
     {
       "id": "a_hamra_al_asad_year",
       "subject": "m_hamra_al_asad",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3447,7 +3452,8 @@
     {
       "id": "a_uhud_year",
       "subject": "m_uhud",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3466,7 +3472,8 @@
     {
       "id": "a_uhud_kind",
       "subject": "m_uhud",
-      "predicate": "event.kind",
+      "predicate": "TYPE",
+      "role": "expedition",
       "value": {
         "classified": "GHAZWAH",
         "spans": [
@@ -3481,7 +3488,8 @@
     {
       "id": "a_uhud_force_muslims",
       "subject": "m_uhud",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 700,
         "spans": [
@@ -3496,7 +3504,8 @@
     {
       "id": "a_uhud_force_muslims_2",
       "subject": "m_uhud",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 700,
         "spans": [
@@ -3511,7 +3520,8 @@
     {
       "id": "a_uhud_force_muslims_3",
       "subject": "m_uhud",
-      "predicate": "event.force.muslims",
+      "predicate": "COUNT",
+      "role": "muslims",
       "value": {
         "spans": [
           "sp_54",
@@ -3526,7 +3536,8 @@
     {
       "id": "a_uhud_force_others",
       "subject": "m_uhud",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 3000,
         "spans": [
@@ -3541,7 +3552,8 @@
     {
       "id": "a_uhud_force_others_2",
       "subject": "m_uhud",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "parsed": 3000,
         "spans": [
@@ -3556,7 +3568,8 @@
     {
       "id": "a_uhud_force_others_3",
       "subject": "m_uhud",
-      "predicate": "event.force.others",
+      "predicate": "COUNT",
+      "role": "others",
       "value": {
         "spans": [
           "sp_58"
@@ -3570,7 +3583,8 @@
     {
       "id": "a_uhud_killed_muslims",
       "subject": "m_uhud",
-      "predicate": "event.killed.muslims",
+      "predicate": "KILLED_COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 70,
         "spans": [
@@ -3585,7 +3599,8 @@
     {
       "id": "a_uhud_killed_muslims_2",
       "subject": "m_uhud",
-      "predicate": "event.killed.muslims",
+      "predicate": "KILLED_COUNT",
+      "role": "muslims",
       "value": {
         "parsed": 70,
         "spans": [
@@ -3600,7 +3615,8 @@
     {
       "id": "a_birth_of_al_hasan_year",
       "subject": "m_birth_of_al_hasan",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3617,7 +3633,8 @@
     {
       "id": "a_killing_of_kaab_ibn_al_ashraf_year",
       "subject": "m_killing_of_kaab_ibn_al_ashraf",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3636,7 +3653,8 @@
     {
       "id": "a_expulsion_of_banu_nadir_year",
       "subject": "m_expulsion_of_banu_nadir",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 3,
         "spans": [
@@ -3652,7 +3670,7 @@
     {
       "id": "a_bani_qaynuqa_place",
       "subject": "m_bani_qaynuqa",
-      "predicate": "event.place",
+      "predicate": "HAPPENED_AT",
       "value": {
         "object": "m_bani_qaynuqa_place"
       },
@@ -3664,7 +3682,7 @@
     {
       "id": "a_hamra_al_asad_place",
       "subject": "m_hamra_al_asad",
-      "predicate": "event.place",
+      "predicate": "HAPPENED_AT",
       "value": {
         "object": "m_hamra_al_asad_place"
       },

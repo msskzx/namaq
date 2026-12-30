@@ -4,7 +4,7 @@ import { spanKeys, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
-import { ayahSections, ORDER, type AyahSection } from './ayahPage';
+import { ayahPeople, ayahSections, ORDER, type AyahSection } from './ayahPage';
 import { allStories } from '@shared/history';
 import { allPeople } from './tarajim';
 import { inAyat } from './links';
@@ -74,6 +74,17 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
         expect(has(key, section => section.id === 'sira' && section.story.slug === slug && section.ayat === ayat), `${slug} ${key}`).toBe(true);
         for (const section of ayahSections(key)) if (section.id === 'sira') expect(inAyat(key, section.ayat.from, section.ayat.to), `${section.story.slug} on ${key}`).toBe(true);
       }
+    }
+  });
+
+  it('uses the revelation meaning even when a recitation has the same label', () => {
+    const about = { slug: 'person', name: 'أنس' };
+    const mention = { slug: about.slug, kind: 'ABOUT' };
+    const revelation = { slug: about.slug, kind: 'REVEALED_ABOUT' };
+    const range = { about, from: '33:23', to: '33:23', refs: [], reports: [] };
+    for (const people of [[mention, revelation], [revelation, mention]]) {
+      expect(ayahPeople(people, [{ ...range, kind: 'RECITED', label: 'نزل فيه' }])).toEqual([revelation]);
+      expect(ayahPeople(people, [{ ...range, kind: 'REVEALED_ABOUT', label: 'في شأنه' }])).toEqual([]);
     }
   });
 

@@ -20,7 +20,7 @@ it('keeps source-bound roles separate from attendance and rejects a reassigned e
     expect(expected.length).toBeGreaterThan(0);
     expect(scoped.relations).toHaveLength(expected.length);
     for(const r of expected)expect(scoped.relations).toContainEqual(expect.objectContaining({
-      kind:r.predicate,from:keyOf('PERSON',r.person),to:keyOf('EVENT',r.event)
+      kind:r.predicate,source:keyOf('PERSON',r.person),target:keyOf('EVENT',r.event)
     }));
   }
   const role=rows.find(r=>r.predicate==='INVOLVED_IN')!;
@@ -29,7 +29,7 @@ it('keeps source-bound roles separate from attendance and rejects a reassigned e
     expect(graphAnswer(graph,{kind,person:r.person,event:r.event})).toMatchObject([{role:expect.any(String)}]);
   }
   expect(graphAnswer(graph,{kind:'attendance',person:role.person,event:role.event})).toEqual([]);
-  graph.relations[0].from=graph.relations[0].to;
+  graph.relations[0].source=graph.relations[0].target;
   expect(()=>verifyHistoryLinks(graph)).toThrow(/history link mismatch/);
 });
 

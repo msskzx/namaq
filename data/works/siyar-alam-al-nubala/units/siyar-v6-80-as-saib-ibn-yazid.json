@@ -578,7 +578,8 @@
     {
       "id": "a_sy_name",
       "subject": "m_sy",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sy_name"
@@ -592,7 +593,7 @@
     {
       "id": "a_sy_sex",
       "subject": "m_sy",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -619,7 +620,7 @@
     {
       "id": "a_sy_kunya1",
       "subject": "m_sy",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sy_kunya1"
@@ -633,7 +634,7 @@
     {
       "id": "a_sy_kunya2",
       "subject": "m_sy",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_sy_kunya2"
@@ -660,7 +661,7 @@
     {
       "id": "a_sy_v_hajj",
       "subject": "m_sy_hajj_by",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sy_hajj"
@@ -686,7 +687,8 @@
     {
       "id": "a_sy_d94",
       "subject": "m_sy",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 94,
         "spans": [
@@ -696,12 +698,15 @@
       "restsOn": [
         "st_sy_d94"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "74d52d0ed5ca336ad659ee7c300f894ef185480e3d0be8da03e9f9f392043637"
     },
     {
       "id": "a_sy_d91",
       "subject": "m_sy",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 91,
         "spans": [
@@ -713,12 +718,15 @@
         "st_sy_d91m",
         "st_sy_d91j"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "677f3dd7417e375da82a0bfca60cf1de1ee1e59fe153d78a12c27dd5c40e3eff"
     },
     {
       "id": "a_sy_d80",
       "subject": "m_sy",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 80,
         "spans": [
@@ -726,10 +734,14 @@
         ]
       },
       "restsOn": [
-        "st_sy_d80",
+        "st_sy_d80"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_sy_shadhdha"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "4c02f7a53a5923c03f8f6f80a82592b9af14fe5d4fbeb54d1f3e6f1e127c5bb5"
     }
   ]
 }

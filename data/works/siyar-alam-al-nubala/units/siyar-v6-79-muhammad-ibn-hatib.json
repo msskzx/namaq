@@ -578,7 +578,8 @@
     {
       "id": "a_mh_name",
       "subject": "m_mh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_mh_n1",
@@ -594,7 +595,7 @@
     {
       "id": "a_mh_sex",
       "subject": "m_mh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -616,7 +617,9 @@
       "restsOn": [
         "st_mh_name"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "5dab3b837e86ac86ec38c542f6fe6d2dc42b00cecb7bbfb90157e110f167eddf"
     },
     {
       "id": "a_mh_brother",
@@ -640,7 +643,9 @@
       "restsOn": [
         "st_mh_mother"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "585ab9fa5b8d3e252c62c7215f53317857512706d2976f4fe43cc880c4ef2455"
     },
     {
       "id": "a_mh_comp",
@@ -658,7 +663,7 @@
     {
       "id": "a_mh_v_ruqya",
       "subject": "m_mh_ruqya_by",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mh_ruqya",
@@ -681,7 +686,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "afe7f7d2f1658425398c8ccf80de0af743508da465ffeaad5a0d65ab3df8489c"
     },
     {
       "id": "a_mh_c_umar_0",
@@ -693,7 +700,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "35e36dcbec7a15b8825ac2e576f38bc8d217ce0e0a4112f838f28bba00b51080"
     },
     {
       "id": "a_mh_c_ibrahim_0",
@@ -705,7 +714,9 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9504ec88655adb615389881b2618eb535ef7b9fe1b81ffdce601e5b9a3c77b0d"
     },
     {
       "id": "a_mh_c_luqman_0",
@@ -717,12 +728,14 @@
       "restsOn": [
         "st_mh_sons"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "914ab64fcd878bd2c395df1e6bb377b6f9e483644846a27feac1304f2f7d5152"
     },
     {
       "id": "a_mh_v_awwal",
       "subject": "m_mh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_mh_awwal"
@@ -736,7 +749,7 @@
     {
       "id": "a_mh_kunya",
       "subject": "m_mh",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_mh_kunya"
@@ -750,7 +763,8 @@
     {
       "id": "a_mh_death",
       "subject": "m_mh",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 74,
         "spans": [
@@ -761,6 +775,21 @@
         "st_mh_death"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_mh_harith_father",
+      "predicate": "CHILD_OF",
+      "subject": "m_mh_harith",
+      "value": {
+        "object": "m_mh_father"
+      },
+      "restsOn": [
+        "st_mh_name",
+        "st_mh_habasha"
+      ],
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "63a39d78a644a9b58aca640030c6ab854167ec0f62e3ab150e266153634f1fb1"
     }
   ]
 }

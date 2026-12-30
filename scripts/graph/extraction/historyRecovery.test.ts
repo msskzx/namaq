@@ -28,6 +28,20 @@ it('resolves findings without roster or batch endpoints and rejects stale readin
     expect(evidence.object?.key).toBeTruthy();
     expect(evidence.statements.some(s=>s.quotes.length)).toBe(true);
   }
+  const first=annotations[0];
+  const file=model.flatMap(f=>f.units).find(u=>u.unit.id===first.unit)!;
+  const claim=file.assertions.find(a=>a.id===first.assertions[0].id)!;
+  const object=claim.value;
+  if(!('object' in object))throw Error('Expected a parent');
+  const reversed={...claim,subject:object.object,value:{...object,object:claim.subject}};
+  const index=file.assertions.indexOf(claim);
+  file.assertions[index]=reversed;
+  await expect(recoverEvidence(model,annotations)).rejects.toThrow(/Changed archived finding/);
+  file.assertions[index]=claim;
+  claim.checkedRevision='0'.repeat(64);
+  await expect(recoverEvidence(model,annotations)).rejects.toThrow(/expired check/);
+  file.assertions=file.assertions.filter(a=>a!==claim);
+  await expect(recoverEvidence(model,annotations)).rejects.toThrow(/Missing checked finding/);
   annotations[0].work='obsolete';
   await expect(recoverEvidence(model,annotations)).rejects.toThrow(/stale/);
 });

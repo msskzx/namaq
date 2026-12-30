@@ -434,7 +434,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1",
@@ -450,7 +451,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -477,7 +478,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -494,7 +495,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_o10",
-        "word": { "span": "ku_l", "exact": "ابْنُ عَمَّةِ", "of": "subject", "kind": "IBN_AMMA" }
+        "word": {
+          "span": "ku_l",
+          "exact": "ابْنُ عَمَّةِ",
+          "of": "subject",
+          "kind": "IBN_AMMA"
+        }
       },
       "restsOn": [
         "st_7"
@@ -528,7 +534,8 @@
     {
       "id": "a_22",
       "subject": "m_s21",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 34,
         "spans": [
@@ -543,7 +550,8 @@
     {
       "id": "a_27",
       "subject": "m_s26",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 45,
         "spans": [
@@ -558,7 +566,7 @@
     {
       "id": "a_28",
       "subject": "m_s26",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 70,
         "spans": [

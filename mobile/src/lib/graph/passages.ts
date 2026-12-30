@@ -5,7 +5,9 @@ type Claim<T> = {
   subject: Attestation<T>;
   object?: Attestation<T>;
   statements: Statement<T>[];
-  judgments?: Statement<T>[];
+  counterEvidence?: Statement<T>[];
+  withheldStatements?: Statement<T>[];
+  reportJudgments?: { verdict: Statement<T>; affected: Statement<T>[] }[];
   citations: T[];
 };
 
@@ -17,7 +19,11 @@ export function mapPassages<T, U>(claim: Claim<T>, convert: (value: T) => U) {
     subject: attestation(claim.subject),
     ...claim.object && { object: attestation(claim.object) },
     statements: claim.statements.map(statement),
-    ...claim.judgments && { judgments: claim.judgments.map(statement) },
+    ...claim.counterEvidence && { counterEvidence: claim.counterEvidence.map(statement) },
+    ...claim.withheldStatements && { withheldStatements: claim.withheldStatements.map(statement) },
+    ...claim.reportJudgments && { reportJudgments: claim.reportJudgments.map(judgment => ({
+      ...judgment, verdict: statement(judgment.verdict), affected: judgment.affected.map(statement),
+    })) },
     citations: claim.citations.map(convert),
   };
 }

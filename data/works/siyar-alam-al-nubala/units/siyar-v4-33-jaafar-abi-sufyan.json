@@ -196,7 +196,8 @@
     {
       "id": "a_ja_name",
       "subject": "m_ja",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ja_name"
@@ -210,7 +211,7 @@
     {
       "id": "a_ja_sex",
       "subject": "m_ja",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [

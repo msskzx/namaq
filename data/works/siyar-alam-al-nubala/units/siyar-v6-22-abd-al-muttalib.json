@@ -234,7 +234,8 @@
     {
       "id": "a_am6",
       "subject": "m_am4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_am2",
@@ -249,7 +250,7 @@
     {
       "id": "a_am8",
       "subject": "m_am4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -288,7 +289,8 @@
     {
       "id": "a_am25",
       "subject": "m_am4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 61,
         "spans": [

@@ -180,6 +180,9 @@ export function readDay(text: string): number | undefined {
   const words = tokens(text);
   if (words.some((w) => NOT_A_DAY.has(w))) return undefined;
   let joined = monthText(text);
+  const [ordinal, ...rest] = joined.split(' ');
+  if (MONTHS.some(([name]) => new RegExp('^' + name + '$').test(rest.join(' '))) &&
+      Object.hasOwn(ORDINALS, 'ال' + ordinal)) return ORDINALS['ال' + ordinal];
   for (const [name] of MONTHS) joined = joined.replace(monthPattern(name), ' ');
   const digits = words.filter((w) => /^\d+$/.test(w));
   if (digits.length === 1) return Number(digits[0]) >= 1 && Number(digits[0]) <= 30 ? Number(digits[0]) : undefined;
@@ -209,36 +212,18 @@ export function readDay(text: string): number | undefined {
   return readings.size === 1 && numeric === used ? [...readings][0] : undefined;
 }
 
-export const dateReaders: Partial<Record<Predicate, (text: string) => number | undefined>> = {
-  'born.year': readYear,
-  'died.year': readYear,
-  'islam.age': readNumber,
-  'died.age': readNumber,
-  'born.month': readMonth,
-  'died.month': readMonth,
-  'born.day': readDay,
-  'died.day': readDay,
-  'event.year': readYear,
-  'event.month': readMonth,
-  'event.day': readDay,
-  'event.force.muslims': readCount,
-  'event.force.others': readCount,
-  'event.killed.muslims': readCount,
-  'event.killed.others': readCount,
-  'event.captives.others': readCount,
-};
+export const isCount = (predicate: Predicate) =>
+  predicate === 'COUNT' || predicate === 'KILLED_COUNT' || predicate === 'CAPTURED_COUNT';
 
-/** Counts a book may give only roughly, kept then as its words. */
-export const isCount = (predicate: Predicate) => /^event\.(force|killed|captives)\./.test(predicate);
-
-export const dateParts: Partial<Record<Predicate, Predicate>> = {
-  'died.day': 'died.month',
-  'died.month': 'died.year',
-  'born.day': 'born.month',
-  'born.month': 'born.year',
-  'event.day': 'event.month',
-  'event.month': 'event.year',
-};
+export function numberReader(predicate: Predicate, role?: string) {
+  if (isCount(predicate)) return readCount;
+  if (predicate === 'ISLAM_AGE' || predicate === 'DEATH_AGE') return readNumber;
+  if (predicate === 'EVENT_DATE' || predicate === 'BIRTH_DATE' || predicate === 'DEATH_DATE') {
+    if (role === 'year') return readYear;
+    if (role === 'month') return readMonth;
+    if (role === 'day') return readDay;
+  }
+}
 
 const DATE_WORDS = new Set(['سنه', 'عام', 'سنين', 'سنتين', 'عامين']);
 

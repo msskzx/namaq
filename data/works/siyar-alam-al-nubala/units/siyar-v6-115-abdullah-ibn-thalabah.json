@@ -350,7 +350,8 @@
     {
       "id": "a_tb_name",
       "subject": "m_tb",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_tb_name"
@@ -364,7 +365,7 @@
     {
       "id": "a_tb_sex",
       "subject": "m_tb",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -391,7 +392,7 @@
     {
       "id": "a_tb_kunya",
       "subject": "m_tb",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_tb_kunya"
@@ -417,7 +418,7 @@
     {
       "id": "a_tb_v_nassabah",
       "subject": "m_tb_nassabah",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_tb_nassabah"
@@ -431,7 +432,7 @@
     {
       "id": "a_tb_v_nasab",
       "subject": "m_tb_z",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_tb_zuhri"
@@ -445,7 +446,8 @@
     {
       "id": "a_tb_d89",
       "subject": "m_tb_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 89,
         "spans": [

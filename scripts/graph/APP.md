@@ -57,3 +57,69 @@ entries in each quiz pool and the keys of the biographies, battles and stories. 
 If a key is removed or a count goes down, say why in the pull request.
 
 Restart Metro after rebuilding the database. Use `npm run phone -- start` to walk the app.
+
+## Compare two clean generations
+
+Run `bash scripts/graph/evaluation/regenerate.sh` from the repository root with Node 22.16 or later in the 22.x line and
+dependencies installed by `npm ci` for the current commit. The check uses the committed
+HEAD, including the evaluation scripts. It ignores local edits. It prints the revision
+and a temporary directory containing both build logs and comparison files.
+
+Each run extracts a separate Git archive. It reuses installed packages and copies any
+cached source pins. Ingest verifies their checksums and downloads missing inputs.
+Neither run starts with a database or an extracted graph. Both run the frozen build,
+phone validation and phone tests. A lock mismatch fails the run without updating the lock.
+
+The logs record database size, opening time and the elapsed time for the reader queries. Timings are diagnostic and do not affect equality.
+
+The comparison checks the locked graph, selection and logical table contents. It also
+compares the reconciliation report, excluded assertions and their evidence, pending vocabulary, reader holds, ordered biographies,
+battle and place views, verse links and disagreement flags, two search queries and a fixed draw of sira questions.
+A lock failure reports the mismatched keys. Differences between completed snapshots print a unified diff. The files under each run’s `.cache/graph/` are
+`manifest.json`, `review.json` and `answers.json`. Keep them local. They include source text.
+Remove the printed temporary directory after review. This check only compares the same
+revision with itself. Changes to the glossary still need a comparison against prior answers.
+
+## Compare glossary queries
+
+The graph records must match exactly. Put the previous database first.
+
+```sh
+node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts /path/to/previous/namaq.db .cache/graph/phone/namaq.db
+```
+
+The tool opens both files read-only, checks each graph against the glossary and verifies the
+hashes of its source records. It compares entity and relation IDs, roles, values, endpoints,
+qualifiers and ordered citations. Compare reader answers and review files separately.
+
+Commit `50e4cba9d` contains the historical comparison with `48f090457` and the corrections it applied.
+
+[Glossary entries](../../data/glossary/) define kinds, roles, relation directions and reading cues.
+The generator writes [the shared glossary](../../shared/graphGlossary.ts) and [the source constraints](../../src/lib/glossary/generated.ts).
+Source units carry canonical predicates and roles alongside their citation keys.
+Research packages and phone selection use the same [glossary checks](assembly/projection.ts).
+The SQLite writer receives the selected graph directly.
+The three recovered family relationships now live in verified Siyar units. The archived findings
+are used for historical comparison only.
+For example, a verse now points to either a person or an event through REVEALED_ABOUT.
+The phone reads that direction for both subjects.
+
+[Research excerpts](../../data/graph/readings/sourced-readings.json) enter the research graph with their
+source passages. The [review records](../../data/graph/readings/excerpt-reviews.json) bind each
+decision or open question to its reading, source context, identities and glossary meanings.
+Use the [shared extraction workflow](../../agents/extraction/SKILL.md) to recheck changed readings.
+A review covers the excerpt alone. [Publication selection](assembly/researchReadings.ts) checks their contents and removes
+their contributions before selecting phone records, including on shared entities.
+The comparison therefore excludes research readings such as the competing names for «بكة».
+
+### Which lookups to share
+
+| Reader question | Decision | What the original record still supplies |
+| --- | --- | --- |
+| Which names identify this person or place? | Search full names and variants together. | The name role and evidence. A search match alone cannot resolve a disputed name. |
+| What descriptions does this event or place have? | Use TYPE for browsing only. Keep the entity kind. | An expedition label and its principal action answer different questions even when both read «سرية». |
+| When did this happen? | Group components by birth, death or event. | Each year, month and day has its own evidence. Joining unrelated components can invent a date. |
+| How many people were on each side? | Keep the side on each reading and separate force, killed and captured counts. | At Badr two accounts give 313. Both references matter. The view retains the event as owner until a sourced army exists. |
+| Who or what was a verse revealed about? | Start at the verse for both subject lookups. | The verse points to the person or event. Each relation retains its own evidence and qualifiers. Recitation alone establishes neither. |
+
+A shared lookup cannot supply missing evidence or make a reading publishable.

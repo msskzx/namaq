@@ -238,7 +238,8 @@
     {
       "id": "a_yb_name",
       "subject": "m_yb",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_yb_name"
@@ -252,7 +253,7 @@
     {
       "id": "a_yb_sex",
       "subject": "m_yb",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -279,7 +280,7 @@
     {
       "id": "a_yb_age",
       "subject": "m_yb",
-      "predicate": "died.age",
+      "predicate": "DEATH_AGE",
       "value": {
         "parsed": 120,
         "spans": [
@@ -306,7 +307,7 @@
     {
       "id": "a_yb_v_ansab",
       "subject": "m_yb",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_yb_ansab"
@@ -320,7 +321,8 @@
     {
       "id": "a_yb_died",
       "subject": "m_yb",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 54,
         "spans": [

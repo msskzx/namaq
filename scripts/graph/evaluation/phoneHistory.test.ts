@@ -32,8 +32,8 @@ it('keeps competing years and both directions of a qualified roster account', ()
   db.exec(`
     INSERT INTO evidence VALUES ('a','{"evidence":{"id":"a"}}'), ('b','{"evidence":{"id":"b"}}');
     INSERT INTO relation VALUES ('r','PARTICIPATED_IN','p','e');
-    INSERT INTO fact VALUES ('one','e',NULL,0,'event.year','4'), ('two','e',NULL,1,'event.year','5'),
-      ('side',NULL,'r',0,'with','"p"');
+    INSERT INTO fact VALUES ('one','e',NULL,0,'EVENT_DATE','year','4'), ('two','e',NULL,1,'EVENT_DATE','year','5'),
+      ('side',NULL,'r',0,'with',NULL,'"p"');
     INSERT INTO citation VALUES ('e',NULL,NULL,0,'a'),(NULL,'r',NULL,0,'a'),
       (NULL,NULL,'one',0,'a'), (NULL,NULL,'two',0,'b'), (NULL,NULL,'side',0,'b');
   `);
@@ -58,7 +58,7 @@ it('cites for a place the sources that place it, not the report of a man who die
     INSERT INTO entity VALUES ('["PLACE","damascus"]','PLACE');
     INSERT INTO evidence VALUES ('died','{"evidence":{"id":"died"}}'), ('yaqut','{"witness":{"id":"yaqut"}}'), ('geonames','{"witness":{"id":"geonames"}}');
     INSERT INTO relation VALUES ('tie','DIED_AT','p','["PLACE","damascus"]');
-    INSERT INTO fact VALUES ('name','["PLACE","damascus"]',NULL,0,'name.full','"دمشق"'), ('lat','["PLACE","damascus"]',NULL,1,'latitude','33.5');
+    INSERT INTO fact VALUES ('name','["PLACE","damascus"]',NULL,0,'NAME','full','"دمشق"'), ('lat','["PLACE","damascus"]',NULL,1,'LATITUDE',NULL,'33.5');
     INSERT INTO citation VALUES ('e',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,1,'yaqut'),
       (NULL,'tie',NULL,0,'died'), (NULL,NULL,'name',0,'yaqut'), (NULL,NULL,'lat',0,'geonames');
   `);

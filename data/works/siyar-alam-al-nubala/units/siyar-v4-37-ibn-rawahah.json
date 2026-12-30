@@ -765,7 +765,8 @@
     {
       "id": "a_r_name",
       "subject": "m_r",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_r1",
@@ -780,7 +781,7 @@
     {
       "id": "a_r_sex",
       "subject": "m_r",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -807,7 +808,7 @@
     {
       "id": "a_r_kunya1",
       "subject": "m_r_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_r_kunya1"
@@ -821,7 +822,7 @@
     {
       "id": "a_r_kunya2",
       "subject": "m_r",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_r_kunya2"
@@ -835,7 +836,7 @@
     {
       "id": "a_r_kunya3",
       "subject": "m_r",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_r_kunya3"
@@ -873,7 +874,7 @@
     {
       "id": "a_r_v_kuttab",
       "subject": "m_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_r_kuttab"
@@ -887,7 +888,7 @@
     {
       "id": "a_r_v_istikhlaf",
       "subject": "m_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_r_istikhlaf"
@@ -913,7 +914,7 @@
     {
       "id": "a_r_v_fast",
       "subject": "m_r_f",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_r_fast1",
@@ -928,7 +929,7 @@
     {
       "id": "a_r_v_wife",
       "subject": "m_r_w",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_r_wife"

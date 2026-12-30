@@ -49,7 +49,7 @@ CREATE INDEX commentary_range ON evidence(
  WHERE json_extract(record,'$.witness.payload.first') IS NOT NULL;
 ${sahihSchema}
 CREATE TABLE fact(id TEXT PRIMARY KEY, subject TEXT REFERENCES entity, edge TEXT REFERENCES relation, ordinal INTEGER NOT NULL,
- predicate TEXT NOT NULL, value TEXT NOT NULL CHECK(json_valid(value)), CHECK((subject IS NULL) <> (edge IS NULL))) STRICT;
+ predicate TEXT NOT NULL, role TEXT, value TEXT NOT NULL CHECK(json_valid(value)), CHECK((subject IS NULL) <> (edge IS NULL))) STRICT;
 CREATE INDEX by_entity ON fact(subject,ordinal);
 CREATE INDEX by_edge ON fact(edge,ordinal);
 CREATE INDEX by_predicate ON fact(predicate);
@@ -103,12 +103,12 @@ export const sqliteWriter:Writer = {
       }
       const entity = db.prepare('INSERT INTO entity VALUES (?,?)');
       const relation = db.prepare('INSERT INTO relation VALUES (?,?,?,?)');
-      const fact = db.prepare('INSERT INTO fact VALUES (?,?,?,?,?,?)');
+      const fact = db.prepare('INSERT INTO fact VALUES (?,?,?,?,?,?,?)');
       const cite = db.prepare('INSERT INTO citation VALUES (?,?,?,?,?)');
       function support(subject:string|null, edge:string|null, refs:Some<string>, facts:Fact[]) {
         refs.forEach((ref,i)=>cite.run(subject,edge,null,i,ref));
         facts.forEach((f,i)=>{
-          fact.run(f.id,subject,edge,i,f.predicate,canonical(f.value));
+          fact.run(f.id,subject,edge,i,f.predicate,f.role??null,canonical(f.value));
           f.evidence.forEach((ref,j)=>cite.run(null,null,f.id,j,ref));
         });
       }
@@ -118,7 +118,7 @@ export const sqliteWriter:Writer = {
           support(e.id,null,e.attestations,e.facts);
         }
         if (batch.kind === 'relations') for (const r of batch.records) {
-          relation.run(r.id,r.kind,r.from,r.to);
+          relation.run(r.id,r.kind,r.source,r.target);
           support(null,r.id,r.evidence,r.qualifiers);
         }
         if (batch.kind === 'evidence') for (const r of batch.records) evidence.assertion(r);
@@ -127,77 +127,81 @@ export const sqliteWriter:Writer = {
     } finally { db.close(); }
   },
   read(dir,expectedBuild) {
-    const db = new DatabaseSync(join(dir,'content.sqlite'),{readOnly:true});
-    try {
-      if (expectedBuild && db.prepare('SELECT build FROM metadata').get()?.build !== expectedBuild) throw new Error('build mismatch');
-      if (db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
-        db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('invalid SQLite graph');
-      const refs = (column:'subject'|'edge'|'property',id:string) => {
-        const rows = db.prepare('SELECT ref FROM citation WHERE '+column+'=? ORDER BY ordinal').all(id);
-        if (!rows.length) throw new Error('missing citation '+id);
-        return [String(rows[0].ref),...rows.slice(1).map(row=>String(row.ref))] as const;
-      };
-      const facts = (column:'subject'|'edge',id:string) =>
-        db.prepare('SELECT * FROM fact WHERE '+column+'=? ORDER BY ordinal').all(id).map(row=>({
-          id:String(row.id),predicate:String(row.predicate),value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
-        }));
-      const resolve = resolvePassages(db.prepare('SELECT * FROM source_passage').all() as PassageRow[]);
-      const records = db.prepare('SELECT record FROM source_record ORDER BY id').all().map(e=>resolve<{ witness: Witness } | Graph['evidence'][number]>(JSON.parse(String(e.record))));
-      const events=db.prepare('SELECT event,record FROM event_reader ORDER BY event').all().map(row=>({
-        event:String(row.event),...JSON.parse(String(row.record)),
-      }));
-      const stories=db.prepare('SELECT event,chapter,tags,search,place,reports FROM story ORDER BY ordinal').all().map(row=>({
-        event:String(row.event),chapter:String(row.chapter),tags:JSON.parse(String(row.tags)),
-        search:String(row.search),...row.place!==null&&{place:JSON.parse(String(row.place))},reports:JSON.parse(String(row.reports)),
-      }));
-      const witnesses = records.flatMap(r=>'witness' in r ? [r.witness] : []);
-      const metadata=JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header));
-      const pages=db.prepare('SELECT * FROM mushaf_page ORDER BY page').all().map(row=>{
-        const page=JSON.parse(String(row.record));
-        if(page.page!==row.page)throw Error('invalid mushaf page');
-        return page;
-      });
-      if(metadata.mushaf)metadata.mushaf.pages=pages;
-      else if(pages.length)throw Error('unexpected mushaf');
-      const verses=new Map(db.prepare('SELECT * FROM ayah').all().map(row=>[row.ref,row]));
-      if(metadata.mushaf)for(const {payload,id} of witnesses)if('address' in payload){
-        const verse=verses.get(id);
-        if(verse?.address!==payload.address||verse?.page!==payload.start.page||
-            verse?.surah+':'+verse?.verse!==payload.address)throw Error('wrong verse address');
-        verses.delete(id);
-      }
-      if(verses.size)throw Error('extra verse address');
-      const chapters=readKitabs(db);
-      reportIndexes(db,chapters,witnesses,false);
-      const entry=db.prepare('SELECT * FROM dictionary_entry WHERE ref=?');
-      const root=db.prepare('SELECT ref FROM dictionary_root WHERE book=? AND root=?');
-      let entries=0,roots=0;
-      for(const witness of witnesses){
-        const rows=dictionaryRows(witness);
-        if(!rows)continue;
-        entries++;
-        if(canonical(Object.values(entry.get(witness.id)??{}))!==canonical(rows.entry))throw Error('invalid dictionary entry');
-        for(const [book,key,ref] of rows.roots){
-          roots++;
-          if(root.get(book,key)?.ref!==ref)throw Error('invalid dictionary root');
-        }
-      }
-      if(db.prepare('SELECT count(*) AS n FROM dictionary_entry').get()?.n!==entries ||
-         db.prepare('SELECT count(*) AS n FROM dictionary_root').get()?.n!==roots)throw Error('unexpected dictionary rows');
-      return {
-        ...(chapters.length && {chapters}),
-        ...(events.length && {events}),
-        ...(stories.length && {stories}),
-        ...(witnesses.length && {witnesses}),
-        ...metadata,
-        entities:db.prepare('SELECT id, kind FROM entity ORDER BY id').all().map(e=>({
-          ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
-        })),
-        relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({
-          id:r.id,kind:r.kind,from:r.source,to:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
-        })),
-        evidence:records.filter(r=>!('witness' in r)),
-      };
-    } finally { db.close(); }
+    return readGraphFile(join(dir,'content.sqlite'),expectedBuild);
   },
 };
+
+export function readGraphFile(path:string,expectedBuild?:string):Graph {
+  const db = new DatabaseSync(path,{readOnly:true});
+  try {
+    if (expectedBuild && db.prepare('SELECT build FROM metadata').get()?.build !== expectedBuild) throw new Error('build mismatch');
+    if (db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
+      db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('invalid SQLite graph');
+    const refs = (column:'subject'|'edge'|'property',id:string) => {
+      const rows = db.prepare('SELECT ref FROM citation WHERE '+column+'=? ORDER BY ordinal').all(id);
+      if (!rows.length) throw new Error('missing citation '+id);
+      return [String(rows[0].ref),...rows.slice(1).map(row=>String(row.ref))] as const;
+    };
+    const facts = (column:'subject'|'edge',id:string) =>
+      db.prepare('SELECT id,predicate,role,value FROM fact WHERE '+column+'=? ORDER BY ordinal').all(id).map(row=>({
+        id:String(row.id),predicate:String(row.predicate),...row.role!=null&&{role:String(row.role)},value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
+      }));
+    const resolve = resolvePassages(db.prepare('SELECT * FROM source_passage').all() as PassageRow[]);
+    const records = db.prepare('SELECT record FROM source_record ORDER BY id').all().map(e=>resolve<{ witness: Witness } | Graph['evidence'][number]>(JSON.parse(String(e.record))));
+    const events=db.prepare('SELECT event,record FROM event_reader ORDER BY event').all().map(row=>({
+      event:String(row.event),...JSON.parse(String(row.record)),
+    }));
+    const stories=db.prepare('SELECT event,chapter,tags,search,place,reports FROM story ORDER BY ordinal').all().map(row=>({
+      event:String(row.event),chapter:String(row.chapter),tags:JSON.parse(String(row.tags)),
+      search:String(row.search),...row.place!==null&&{place:JSON.parse(String(row.place))},reports:JSON.parse(String(row.reports)),
+    }));
+    const witnesses = records.flatMap(r=>'witness' in r ? [r.witness] : []);
+    const metadata=JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header));
+    const pages=db.prepare('SELECT * FROM mushaf_page ORDER BY page').all().map(row=>{
+      const page=JSON.parse(String(row.record));
+      if(page.page!==row.page)throw Error('invalid mushaf page');
+      return page;
+    });
+    if(metadata.mushaf)metadata.mushaf.pages=pages;
+    else if(pages.length)throw Error('unexpected mushaf');
+    const verses=new Map(db.prepare('SELECT * FROM ayah').all().map(row=>[row.ref,row]));
+    if(metadata.mushaf)for(const {payload,id} of witnesses)if('address' in payload){
+      const verse=verses.get(id);
+      if(verse?.address!==payload.address||verse?.page!==payload.start.page||
+          verse?.surah+':'+verse?.verse!==payload.address)throw Error('wrong verse address');
+      verses.delete(id);
+    }
+    if(verses.size)throw Error('extra verse address');
+    const chapters=readKitabs(db);
+    reportIndexes(db,chapters,witnesses,false);
+    const entry=db.prepare('SELECT * FROM dictionary_entry WHERE ref=?');
+    const root=db.prepare('SELECT ref FROM dictionary_root WHERE book=? AND root=?');
+    let entries=0,roots=0;
+    for(const witness of witnesses){
+      const rows=dictionaryRows(witness);
+      if(!rows)continue;
+      entries++;
+      if(canonical(Object.values(entry.get(witness.id)??{}))!==canonical(rows.entry))throw Error('invalid dictionary entry');
+      for(const [book,key,ref] of rows.roots){
+        roots++;
+        if(root.get(book,key)?.ref!==ref)throw Error('invalid dictionary root');
+      }
+    }
+    if(db.prepare('SELECT count(*) AS n FROM dictionary_entry').get()?.n!==entries ||
+       db.prepare('SELECT count(*) AS n FROM dictionary_root').get()?.n!==roots)throw Error('unexpected dictionary rows');
+    return {
+      ...(chapters.length && {chapters}),
+      ...(events.length && {events}),
+      ...(stories.length && {stories}),
+      ...(witnesses.length && {witnesses}),
+      ...metadata,
+      entities:db.prepare('SELECT id, kind FROM entity ORDER BY id').all().map(e=>({
+        ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
+      })),
+      relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({
+        id:r.id,kind:r.kind,source:r.source,target:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
+      })),
+      evidence:records.filter(r=>!('witness' in r)),
+    };
+  } finally { db.close(); }
+}

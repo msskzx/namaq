@@ -386,7 +386,8 @@
     {
       "id": "a_ks_name",
       "subject": "m_ks",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ks1",
@@ -401,7 +402,7 @@
     {
       "id": "a_ks_sex",
       "subject": "m_ks",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -428,7 +429,7 @@
     {
       "id": "a_ks_kunya",
       "subject": "m_ks_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_ks_kunya"
@@ -442,7 +443,7 @@
     {
       "id": "a_ks_sabiq",
       "subject": "m_ks_e",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "al-sabiqoon",
         "spans": [
@@ -469,7 +470,7 @@
     {
       "id": "a_ks_app",
       "subject": "m_ks_q",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_ks_app"

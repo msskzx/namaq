@@ -36,7 +36,7 @@ describe('one identity record for each person (docs/person-identity.md)', () => 
 
   it('keeps no sex in a record that disagrees with the entry', () => {
     const disagree = [...identities.values()].filter((identity) => {
-      const stated = profiles.get(identity.slug)?.find((entry) => entry.predicate === 'sex')?.classified;
+      const stated = profiles.get(identity.slug)?.find((entry) => entry.predicate === 'SEX')?.classified;
       return identity.sex && stated && stated !== identity.sex.value;
     }).map((identity) => identity.slug);
     expect(disagree).toEqual([]);

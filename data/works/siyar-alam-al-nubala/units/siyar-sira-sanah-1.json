@@ -542,7 +542,8 @@
     {
       "id": "a_brotherhood_of_muhajirun_and_ansar_year",
       "subject": "m_brotherhood_of_muhajirun_and_ansar",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -561,7 +562,8 @@
     {
       "id": "a_building_of_the_prophets_mosque_year",
       "subject": "m_building_of_the_prophets_mosque",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -580,7 +582,8 @@
     {
       "id": "a_death_of_al_baraa_ibn_marur_year",
       "subject": "m_death_of_al_baraa_ibn_marur",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -597,7 +600,8 @@
     {
       "id": "a_death_of_asad_ibn_zurarah_year",
       "subject": "m_death_of_asad_ibn_zurarah",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -614,7 +618,8 @@
     {
       "id": "a_founding_of_masjid_quba_year",
       "subject": "m_founding_of_masjid_quba",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -631,7 +636,8 @@
     {
       "id": "a_islam_of_abdullah_ibn_salam_year",
       "subject": "m_islam_of_abdullah_ibn_salam",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [
@@ -650,7 +656,8 @@
     {
       "id": "a_legislation_of_the_adhan_year",
       "subject": "m_legislation_of_the_adhan",
-      "predicate": "event.year",
+      "predicate": "EVENT_DATE",
+      "role": "year",
       "value": {
         "parsed": 1,
         "spans": [

@@ -1206,7 +1206,8 @@
     {
       "id": "a_su_name",
       "subject": "m_su",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_su1",
@@ -1221,7 +1222,7 @@
     {
       "id": "a_su_sex",
       "subject": "m_su",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -1248,7 +1249,7 @@
     {
       "id": "a_su_kunya",
       "subject": "m_su_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_su_kunya"
@@ -1262,7 +1263,7 @@
     {
       "id": "a_su_naqib",
       "subject": "m_su_e",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "naqib",
         "spans": [
@@ -1277,7 +1278,7 @@
     {
       "id": "a_su_v_sayyid",
       "subject": "m_su_e",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_su_sayyid"
@@ -1341,7 +1342,7 @@
     {
       "id": "a_su_v_saad",
       "subject": "m_su_sv",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_su_saad_v"
@@ -1367,7 +1368,7 @@
     {
       "id": "a_su_v_anas",
       "subject": "m_su_an",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_su_anas_v"
@@ -1381,7 +1382,7 @@
     {
       "id": "a_su_v_malik",
       "subject": "m_su_m",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_su_malik"
@@ -1395,7 +1396,7 @@
     {
       "id": "a_su_place_asakir",
       "subject": "m_su_as",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_su_asakir_place"
@@ -1409,7 +1410,7 @@
     {
       "id": "a_su_place_busra",
       "subject": "m_su_bs",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_su_busra_place"
@@ -1423,7 +1424,8 @@
     {
       "id": "a_su_year14",
       "subject": "m_su_ub",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 14,
         "spans": [
@@ -1438,7 +1440,7 @@
     {
       "id": "a_su_place_ubayd",
       "subject": "m_su_ub",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_su_ubayd_place"
@@ -1452,7 +1454,8 @@
     {
       "id": "a_su_year16",
       "subject": "m_su_16",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 16,
         "spans": [
@@ -1468,7 +1471,7 @@
     {
       "id": "a_su_place16",
       "subject": "m_su_16",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_su_16_place"
@@ -1483,7 +1486,7 @@
     {
       "id": "a_su_kamil",
       "subject": "m_su_k",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_su_kamil_v"

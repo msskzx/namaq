@@ -1,3 +1,4 @@
+import { bookEntity } from '../assembly/projection';
 import { mkdtempSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,7 +20,7 @@ it('keeps alternate numbers, routes and chapter boundaries through export and de
       const payload=record({file,hadith})!;
       const id=keyOf('canonical',payload.id);
       graph.witnesses!.push({id,payload,hash:digest(canonical(payload))});
-      graph.entities.push({id:payload.id,kind:'HADITH',attestations:[id],facts:[]});
+      graph.entities.push(bookEntity(payload,id));
     }
   }
   const chapters=sahihChapters(graph);

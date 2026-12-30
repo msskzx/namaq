@@ -656,7 +656,8 @@
     {
       "id": "a_sf_name",
       "subject": "m_sf",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sf_name"
@@ -670,7 +671,7 @@
     {
       "id": "a_sf_sex",
       "subject": "m_sf",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -817,7 +818,7 @@
     {
       "id": "a_sf_v_patience",
       "subject": "m_sf",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sf_patience"
@@ -831,7 +832,7 @@
     {
       "id": "a_sf_v_muhajirat",
       "subject": "m_sf",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sf_muhajirat"
@@ -857,7 +858,8 @@
     {
       "id": "a_sf_death",
       "subject": "m_sf_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 20,
         "spans": [

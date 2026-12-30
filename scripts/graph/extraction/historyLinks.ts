@@ -42,13 +42,13 @@ export function historyLinks(graph:Graph,input:unknown=JSON.parse(readFileSync('
     const {person:from,event:to,predicate:kind}=payload;
     const definition=glossary.find(d=>d.id===kind);
     if(graph.target!=='research'||definition?.kind!=='relation'||ids.get(from)!=='PERSON'||ids.get(to)!=='EVENT'||
-      !definition.from.includes('PERSON')||!definition.to.includes('EVENT'))throw Error('invalid history endpoints '+payload.id);
+      !definition.source.includes('PERSON')||!definition.target.includes('EVENT'))throw Error('invalid history endpoints '+payload.id);
     const id=keyOf('history-link',payload.id);
     if(seen.has(id))throw Error('duplicate history link '+id);
     seen.add(id);
     const ref=keyOf('canonical',payload.id);
     layer.witnesses!.push({id:ref,hash:digest(canonical(payload)),payload});
-    layer.relations.push({id,kind,from,to,evidence:[ref],qualifiers:[]});
+    layer.relations.push({id,kind,source:from,target:to,evidence:[ref],qualifiers:[]});
   }
   return ordered(layer);
 }

@@ -201,7 +201,8 @@
     {
       "id": "a_rb4",
       "subject": "m_rb2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_rb_name"
@@ -215,7 +216,7 @@
     {
       "id": "a_rb6",
       "subject": "m_rb2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -242,7 +243,7 @@
     {
       "id": "a_rb14",
       "subject": "m_rb2",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_rb12"

@@ -48,6 +48,12 @@ export const storiesOfHadith = (book: string, n: number): AppStory[] =>
 
 export const storiesOfAyah = (key: string): AppStory[] => [...references().verses.get(key) ?? []];
 
+export function storyPassage(story: AppStory, ayat?: AppStoryAyat) {
+  if (ayat) return { reports: ayat.reports, ranges: [ayat] };
+  const reports = story.reports.slice(0, 1);
+  return { reports, ranges: story.ayat.filter(range => reports.some(report => range.reports.includes(report))) };
+}
+
 export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; at: number; story: AppStory } | undefined {
   for (const story of storiesOfHadith(book, hadith.n)) {
     for (const [at, report] of story.reports.entries()) {
@@ -65,7 +71,7 @@ export function storyAyatOf(slug: string, given: readonly string[] = []): { stor
     for (const ayat of story.ayat) {
       if (ayat.about?.slug !== slug) continue;
       const keys = ayatOf(ayat.from, ayat.to).filter(each => !given.includes(each));
-      if (keys.length) sets.set(JSON.stringify([story.slug, ayat.from, ayat.to, ayat.label]), { story, ayat, keys });
+      if (keys.length) sets.set(JSON.stringify([story.slug, ayat.from, ayat.to, ayat.kind, ayat.label]), { story, ayat, keys });
     }
   }
   return [...sets.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));

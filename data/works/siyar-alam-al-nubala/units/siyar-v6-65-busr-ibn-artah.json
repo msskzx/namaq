@@ -200,7 +200,8 @@
     {
       "id": "a_bu_name",
       "subject": "m_bu",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_bu_name"
@@ -214,7 +215,7 @@
     {
       "id": "a_bu_sex",
       "subject": "m_bu",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -241,7 +242,7 @@
     {
       "id": "a_bu_kunya",
       "subject": "m_bu",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_bu_kunya"

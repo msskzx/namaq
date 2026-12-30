@@ -80,5 +80,13 @@ test('an ayah leads to the place it came down at, which leads back to the ayah',
   await open(page, '/ayah?key=16:126');
   await shown(page.getByRole('link', { name: 'افتح أحد' }).or(page.getByRole('button', { name: 'افتح أحد' }))).first().click();
   await expect(page).toHaveURL(/\/place\?/);
-  await expect(shown(page.getByRole('heading', { name: 'آيات نزلت في أحد' }))).toBeVisible();
+  const uhud = shown(page.getByRole('heading', { name: 'آيات نزلت في أحد' }));
+  await expect(uhud).toBeVisible();
+  await expect(uhud.locator('..').getByText('على خلاف', { exact: true })).toBeVisible();
+
+  await open(page, '/ayah?key=5:6&at=place');
+  await shown(page.getByRole('link', { name: 'افتح البيداء' }).or(page.getByRole('button', { name: 'افتح البيداء' }))).first().click();
+  const bayda = shown(page.getByRole('heading', { name: 'آيات نزلت في البيداء' }));
+  await expect(bayda).toBeVisible();
+  await expect(bayda.locator('..').getByText('على خلاف', { exact: true })).toHaveCount(0);
 });

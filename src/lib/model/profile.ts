@@ -1,4 +1,7 @@
 // docs/plans/data-model/plan.md, sections 2.7 and 2.14
+import { isFullName } from '@shared/biographyEvidence';
+import type { QuizSource } from '@shared/quiz/sources';
+import { verseIdentification } from './ayat';
 import { joinName } from './name';
 import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
@@ -10,10 +13,12 @@ export interface ProfileEntry {
   unit: string;
   assertionId: string;
   predicate: Predicate;
+  role?: string;
   parts: string[];
   text: string;
   spanIds: string[];
   statementIds: string[];
+  judgments?: QuizSource[];
   parsed?: number;
   classified?: string;
   object?: string;
@@ -74,20 +79,25 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
       for (const assertion of file.assertions) {
         if (assertion.status === 'REJECTED') continue;
         const { value } = assertion;
-        const spanIds = 'spans' in value ? value.spans : [];
+        const revealed = assertion.predicate === 'REVEALED_ABOUT' && 'object' in value;
+        const from = revealed ? value.object : assertion.subject;
+        const verse = revealed ? verseIdentification(file, assertion.subject) : undefined;
+        if (revealed && !verse) continue;
+        const spanIds = verse ? verse.basis.map(b => b.span) : 'spans' in value ? value.spans : [];
         const origins = assertion.restsOn
           .map(originOf)
           .filter((origin): origin is Origin => origin !== undefined);
         const objects = 'object' in value ? identify(value.object) : [];
-        for (const subject of identify(assertion.subject)) {
+        for (const subject of identify(from)) {
           if (subject.agent === undefined) continue;
           const parts = spanIds.map(textOf);
           const entry: ProfileEntry = {
             unit: file.unit.id,
             assertionId: assertion.id,
             predicate: assertion.predicate,
+            role: assertion.role,
             parts,
-            text: assertion.predicate === 'name.full' ? joinName(parts) : parts.join(' '),
+            text: isFullName(assertion) ? joinName(parts) : parts.join(' '),
             spanIds,
             statementIds: assertion.restsOn,
             origins,
@@ -96,7 +106,8 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
           };
           if ('parsed' in value) entry.parsed = value.parsed;
           if ('classified' in value) entry.classified = value.classified;
-          if ('object' in value) {
+          if (verse) entry.classified = verse.ayat;
+          else if ('object' in value) {
             entry.object = objects[0]?.agent ?? objects[0]?.event;
             entry.objectMention = mentionText.get(value.object);
             if (value.word) entry.word = value.word;

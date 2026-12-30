@@ -1,6 +1,6 @@
 import { findHadith,type SahihSlug } from '@shared/sahih';
 import type { Chain,Report } from '../../model/types';
-import { keyOf,type Evidence } from '../evidence';
+import { reportId, keyOf,type Evidence } from '../evidence';
 import { readFileSync } from 'node:fs';
 import { BOOKS,joined,load } from '../../../../scripts/hadith/buildForty';
 import { buildBukhari,buildMuslim,sahihEdition } from '../../../../scripts/hadith/buildSahihayn';
@@ -63,7 +63,7 @@ function readVolume(book:SahihSlug) {
   function record({file,hadith}:NonNullable<ReturnType<typeof findHadith>>) {
     if (!kitabs.some(k=>k.n===file.n)) throw new Error('unknown kitab '+file.n);
     if (!hadith.routes.length || hadith.routes.some(route=>!route.text.trim() || !route.pages.length)) return;
-    return {id:keyOf('HADITH',book,String(hadith.n)),edition,kitab:file.n,hadith,
+    return {id:reportId(book,hadith.n),edition,kitab:file.n,hadith,
       source:{path:source.path,hash:source.hash,index:metadata.hash,pinned:source.pinned}};
   }
   return {data,kitabs,record,path:source.path,hash:source.hash,index};

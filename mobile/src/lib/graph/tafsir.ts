@@ -1,3 +1,4 @@
+import { reportId } from '@shared/graphIds';
 import type { GraphDb } from './db';
 
 type SadiPassage = {
@@ -31,7 +32,7 @@ const inBookOrder = " ORDER BY json_extract(stored,'$.witness.payload.ordinal')"
 function passageOf({ record }: { record: string }): SadiPassage {
   const passage: SadiPassage = JSON.parse(record).witness.payload;
   const { surah, from, to, first, last, text } = passage;
-  const key = JSON.stringify(['COMMENTARY', 'sadi', ...[surah, from, to, first, last].map(String)]);
+  const key = reportId('sadi', surah, from, to, first, last);
   if (passage.id !== key || !text.trim()) throw Error('Invalid tafsir passage ' + key);
   return passage;
 }

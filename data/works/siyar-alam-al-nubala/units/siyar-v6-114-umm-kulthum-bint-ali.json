@@ -629,7 +629,8 @@
     {
       "id": "a_ku_name",
       "subject": "m_ku",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_ku_n1",
@@ -644,7 +645,7 @@
     {
       "id": "a_ku_sex",
       "subject": "m_ku",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [

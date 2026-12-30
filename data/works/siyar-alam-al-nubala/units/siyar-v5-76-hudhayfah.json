@@ -767,7 +767,8 @@
     {
       "id": "a_3",
       "subject": "m_s2",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "n1"
@@ -781,7 +782,7 @@
     {
       "id": "a_4",
       "subject": "m_s2",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -808,7 +809,7 @@
     {
       "id": "a_9",
       "subject": "m_s8",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "ku"
@@ -834,7 +835,7 @@
     {
       "id": "a_14",
       "subject": "m_s11",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sirr"
@@ -872,7 +873,7 @@
     {
       "id": "a_27",
       "subject": "m_s26",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v1a"
@@ -886,7 +887,7 @@
     {
       "id": "a_28",
       "subject": "m_s26",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v1b"
@@ -900,7 +901,7 @@
     {
       "id": "a_31",
       "subject": "m_s30",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v2"
@@ -926,7 +927,7 @@
     {
       "id": "a_38",
       "subject": "m_s37",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "v3"
@@ -940,7 +941,8 @@
     {
       "id": "a_41",
       "subject": "m_s40",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 36,
         "spans": [
@@ -955,7 +957,7 @@
     {
       "id": "a_42",
       "subject": "m_s40",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dp"
@@ -969,7 +971,7 @@
     {
       "id": "a_47",
       "subject": "m_s46",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "dp2"

@@ -49,6 +49,12 @@ seed is `legacy-unreviewed`, never evidence.
 
 ## Historical evidence
 
+On a disputed reading, put the statements supporting the value in `restsOn`.
+Use `counterEvidence` for statements giving another account or questioning it.
+For example, the report giving Fatimah’s age as 28 cites the Siyar, 2/128.
+The age of 24 or 25 on 2/121 appears separately under «وجه الخلاف».
+The verification revision covers both passages.
+
 Each page belongs to its [edition](adr/0018-a-page-belongs-to-the-edition.md).
 `data/history/sources/<source>/source.json` names the edition and its volumes.
 The author's text is in `v<N>/<printedPage>.md`. The editor's notes are in
@@ -297,24 +303,22 @@ link that names no row. Each failing row is one line that names its table, its u
 of its own, every column), and the missing row; other fields stay out of the line, so editing them does not change it. The
 database is thrown away.
 
-Rows that fail today are in `data/known-failures.json`. The check fails on a row that is not in the list, and on a
-listed row that no longer fails, so the list can only shrink: after fixing data, `npm run graph:validate -- --only=integrity --shrink`
-takes the fixed rows off. The list started with 420 identifications that name a person with no record yet (388 people
-the books name only in passing, such as kin; see docs/person-identity.md, "Not yet in a record"). Each is fixed by
-adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
-check in the tests, so CI runs it with `npm test`.
+Any refused row or missing reference fails the check. `src/lib/model/database.test.ts` runs the same check in CI.
 
 **Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run graph:inspect -- --report=unsourced`,
 `scripts/data/unsourced.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked
 `legacy-unreviewed` (the same values `npm run graph:inspect -- --report=ledger` lists; id = subject and path, a list item named by its
-person or slug rather than its position), model assertions with status `LEGACY` (unit and assertion id), and person
+person or slug rather than its position), battles with no place, and person
 records whose sex has no source (slug). The prophet stories' events (our own annotation, no named source yet) are not
 listed: an event has no source field yet; they get a family once an event can carry a source.
 `scripts/data/unsourced.test.ts` fails when a value is not on the list (give it a source instead) and when a listed value
 got a source without being taken off. Listing ids rather than counting means a new unsourced value cannot hide behind
 one that just got a source. After adding sources, `npm run graph:validate -- --only=unsourced --shrink` takes them off; it refuses while
-any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
-536 person sex values.
+any new value is unlisted.
+
+Every model assertion must cite a statement in `restsOn`. The [archive of retired assertions](../data/graph/decisions/history/retired-assertions.json)
+preserves the unsupported cousin entry from al-Zubayr’s biography. Hakim’s biography supplies the
+[statement on their kinship](../data/history/sources/siyar-alam-al-nubala-risalah/v6/44.md).
 
 **The ayah is an entity** (data plan step 7, 2026-12-19), keyed `surah:ayah`. The database gets one `ayah` row for each
 of the mushaf's 6,236 ayat (`mushafAyat()` in `src/lib/model/checkInputs.ts`, from the ayah counts in
@@ -330,9 +334,10 @@ not have fails `npm run graph:validate -- --only=integrity`. Later ties (Ibn Kat
 among its people (role `STORY`). The integrity check rejects missing place and person records.
 The key on `identification.event` rejects a participation that names no known battle or event.
 
-**A fact about a battle or event** (step 6b) is a model assertion on the words of a book: `event.year`, `event.month`,
-`event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
-statements that name who said it. The model checks the following rules.
+**A fact about a battle or event** rests on statements that identify who said it.
+Use `EVENT_DATE` with a year, month or day role, and `TYPE` with the expedition role for an explicit غزوة or سرية.
+Use `COUNT`, `KILLED_COUNT` or `CAPTURED_COUNT` with the side the book names.
+The `HAPPENED_AT` relation links the event to its place. The model checks the following rules.
 
 - Each statement a fact rests on says it: the fact's own words (or its place, or its year's heading) stand inside the
   statement, or inside one of the same report that it runs on with. So no one is credited with what he did not say.
@@ -343,15 +348,21 @@ statements that name who said it. The model checks the following rules.
   «من عناوين المحققين».
 - A kind is stated only where the quote says «غزوة» or «سرية».
 - Readings that differ are sibling assertions. One value is accepted and each other is `DISPUTED`; two accepted values
-  fail the integrity check (view `undecided_fact`). `rejectedBy` names the statements in which the book's author sets a reading
-  aside in his own words.
+  fail the integrity check (view `undecided_fact`). When a book’s author sets aside a disputed reading,
+  `reportJudgments` records his words with `SET_ASIDE`. An objection to a whole report follows every reading
+  that cites it, including later additions. An objection to a date names the affected reading IDs. The phone
+  shows the attributed account with the objection. A `WEAK` or `REJECT` judgment still blocks that support.
+- A judgment with `target.kind` set to `statements` covers the statements in `target.ids`. If the author
+  judges one claim in a shared sentence, set `target.assertion` to the ID of the assertion that cites those
+  statements. For example, a judgment on a marriage can leave the children’s parentage untouched.
+  Checking another assertion leaves the scope unchanged.
 
 The view `event_fact` holds them, and `src/lib/model/eventFacts.ts` gives each reader (battle page, stories, «حياته»)
 the value, its quotes as printed and its rivals. The entity file keeps what no quote says yet, never a fact the model
 states (the catalog check refuses both). Its `readings` hold our one-line summary of a rival, naming the assertions it
 sums up; a rival with no summary shows the book's words.
 
-**A battle's place** (data plan step 5, PR 3) is an `event.place` assertion, or, where no sentence ties it yet, its place
+**A battle's place** (data plan step 5, PR 3) is a `HAPPENED_AT` assertion, or, where no sentence ties it yet, its place
 key in the entity file: `place: { value: '<place slug>', claims }`. `event_place` holds only the second kind. The place record carries its own book quote for where the place is; the claim
 says the battle was fought there. The free «الموقع» text is gone (owner, 2026-12-12): the line under a battle's name is
 the place record's name. A tie with no sentence yet is `legacy-unreviewed` and on the unsourced list; a battle with no

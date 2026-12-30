@@ -14,20 +14,22 @@ it('preserves source offsets and distinguishes negated attendance from participa
 
 it('finds alternative revelation wording once per position without matching parts of words',()=>{
   const text='فَنَزَلَ فِي ذَلِكَ، فَأَنْزَلَ اللهُ، فنزلتهم';
-  expect(scan(text).filter(h=>h.predicate==='REVEALED_ABOUT_EVENT').map(h=>text.slice(h.start,h.end)))
+  expect(scan(text).filter(h=>h.predicate==='REVEALED_ABOUT').map(h=>text.slice(h.start,h.end)))
     .toEqual(['فَنَزَلَ فِي ذَلِكَ','فَأَنْزَلَ اللهُ']);
 });
 
 it('keeps explicit doubts and marriage denials visible to the reader',()=>{
   const text='مُخْتَلَفٌ فِي صُحْبَتِهِ، وَلَمْ يَتَزَوَّجْهَا';
+  expect(scan('له صحبة').some(h=>h.predicate==='TYPE' && h.kind==='include')).toBe(true);
   const exclusions=scan(text).filter(h=>h.kind==='exclude').map(h=>h.predicate);
-  expect(exclusions).toEqual(expect.arrayContaining(['is-sahabi','MARRIED']));
+  expect(exclusions).toEqual(expect.arrayContaining(['TYPE','MARRIED']));
 });
 
 it('finds personal revelation wording without classifying a recitation as revelation',()=>{
-  const hits=scan('فِيَّ نَزَلَتْ هَذِهِ الآيَةُ، ثُمَّ تَلَاهَا');
-  const cues=hits.filter(h=>h.predicate==='REVEALED_ABOUT');
-  expect(cues.map(h=>h.kind)).toEqual(['include','exclude']);
+  const text='فِيَّ نَزَلَتْ هَذِهِ الآيَةُ، ثُمَّ تَلَاهَا';
+  const cues=scan(text).filter(h=>h.predicate==='REVEALED_ABOUT');
+  expect(cues.some(h=>h.kind==='include' && h.start===0)).toBe(true);
+  expect(cues.filter(h=>h.start>=text.indexOf('ثُمَّ')).map(h=>h.kind)).toEqual(['exclude']);
 });
 
 it('finds attendance candidates in an unnumbered roster through its heading',()=>{
@@ -41,4 +43,9 @@ it('keeps an address separate from an independent statement of kinship',()=>{
     .map(hit=>[hit.kind,text.slice(hit.start,hit.end)]);
   expect(cues(address)).toEqual([['exclude',address]]);
   expect(cues(address+'، وزيد ابن عم خالد')).toEqual([['exclude',address],['include','ابن عم']]);
+});
+
+it('keeps alternate place names as reading cues and excludes proximity',()=>{
+  const cues=scan('هو موضع يقال له بكة بجنب مكة').filter(h=>h.predicate==='NAME');
+  expect(cues.map(h=>h.kind)).toEqual(['include','include','exclude']);
 });

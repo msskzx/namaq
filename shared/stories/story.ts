@@ -11,7 +11,7 @@ export type AppStoryMoment = { title: string; text: string; people: AppPersonLin
 
 export type AppReport = { isnad?: string; moments: AppStoryMoment[]; grading?: string; cite: string; url: string };
 
-export type AppStoryAyat = { label: string; from: string; to: string; refs: AppCite[];
+export type AppStoryAyat = { kind: 'REVEALED_ABOUT' | 'RECITED'; label: string; from: string; to: string; refs: AppCite[]; reports: AppReport[];
   about?: AppPersonLink;
   others?: { text: string; refs: AppCite[] }[] };
 
@@ -77,7 +77,7 @@ export function storyReportAt(stories: readonly AppStory[], item: string): { sto
 export const whenName = (story: Pick<AppStory, 'when'>) =>
   story.when?.pages.map(page => (page === 'before' ? 'قبل الهجرة' : `السنة ${num(page)}`)).join(' أو ');
 
-export const revealedIn = (ayat: Pick<AppStoryAyat, 'label'>) => ayat.label.startsWith('نزل فيه');
+export const revealedIn = (ayat: Pick<AppStoryAyat, 'kind'>) => ayat.kind === 'REVEALED_ABOUT';
 
 export function ayatOf(from: string, to: string): string[] {
   let [surah, ayah] = from.split(':').map(Number);

@@ -22,7 +22,7 @@ export async function historyPilot() {
         excluded.push({ref:keyOf(ref.unit,ref.assertion),reason});
         return [];
       };
-      if (status==='REJECTED' || status==='LEGACY') return skip(status);
+      if (status==='REJECTED') return skip(status);
       try {
         const evidence = resolveEvidence(ref,lookup);
         return [{evidence,hash:revision(evidence)}];

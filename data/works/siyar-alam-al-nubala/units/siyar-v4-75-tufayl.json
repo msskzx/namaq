@@ -565,7 +565,8 @@
     {
       "id": "a_tf_name",
       "subject": "m_tf",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_tf1"
@@ -579,7 +580,7 @@
     {
       "id": "a_tf_sex",
       "subject": "m_tf",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -618,7 +619,7 @@
     {
       "id": "a_tf_v_sayyid",
       "subject": "m_tf_s",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_tf_sayyid"
@@ -632,7 +633,7 @@
     {
       "id": "a_tf_laqab",
       "subject": "m_tf_l",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_tf_laqab"

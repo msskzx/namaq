@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { countLemmas } from '../../quran/lemmas';
 import { sha256 } from '../../../../scripts/inputs/pinned';
 import { maqayisDictionary,mukhtarDictionary } from '../../../../scripts/lexicon/dictionaries';
-import { keyOf } from '../evidence';
+import { lexiconEntryId } from '../evidence';
 
 export type Dictionary='maqayis'|'mukhtar';
 
@@ -27,7 +27,7 @@ export function lexicon(book:Dictionary) {
     const [volume,from,to,page]=row.length===6?[row[1],row[2],row[3],row[5]]:[1,row[1],row[2],row[3]];
     const offset=offsets.get(page)??0;
     offsets.set(page,offset+1);
-    const id=keyOf('LEXICON',path,String(page),String(offset));
+    const id=lexiconEntryId(path,page,offset);
     return {id,book,ordinal,heading,volume,from,to,page,raw,source,roots:roots.get(ordinal)??[]};
   });
   const entries=candidates.map(e=>{

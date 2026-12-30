@@ -1,4 +1,5 @@
 // docs/plans/data-model/plan.md, section 2; docs/plans/data-pipeline/plan.md, L3
+import { graphGlossary } from '../../../shared/graphGlossary';
 import { z } from 'zod';
 import { predicateMetadata, predicates } from '../glossary/generated';
 
@@ -13,13 +14,15 @@ export const statementRoles = [
   'EDITOR_ANALYSIS',
 ] as const;
 export const basisRoles = [
+  'VERSE_REFERENCE',
   'EDITOR_NOTE',
   'RIJAL_ENTRY',
   'SAME_WORK_EXPLICIT',
   'NASAB',
   'COMMENTATOR_NOTE',
 ] as const;
-export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const;
+const { GHAZWAH, SARIYYAH } = graphGlossary.kinds.EVENT.types;
+export const eventKinds = { GHAZWAH, SARIYYAH };
 
 /** What befell a man in a battle: each its own fact, since who says he was there and who says he fell there may differ. */
 export const fates = ['KILLED_IN', 'INJURED_IN', 'CAPTURED_IN'] as const;
@@ -29,27 +32,27 @@ export const ofBattle = (predicate: string) => predicate === 'PARTICIPATED_IN' |
 const definitionOf = (predicate: string) =>
   Object.hasOwn(predicateMetadata, predicate) ? predicateMetadata[predicate as Predicate] : undefined;
 
-/** A tie from a person or a place to a place. An event has its own, `event.place`, and an ayah its own, `REVEALED_AT`. */
+/** A tie from a person or a place to a place. An event has its own, `HAPPENED_AT`, and an ayah its own, `REVEALED_AT`. */
 export const isPlaceTie = (predicate: string) => {
   const definition = definitionOf(predicate);
-  const [from, to]: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
-  return to.includes('PLACE') && !from.includes('EVENT') && !from.includes('AYAH');
+  const [source, target]: readonly (readonly string[])[] = [definition?.source ?? [], definition?.target ?? []];
+  return target.includes('PLACE') && !source.includes('EVENT') && !source.includes('AYAH');
 };
 
 /** A tie from an ayah a passage quotes to a place or an event the passage names. */
 export const isAyahTie = (predicate: string) => {
   const definition = definitionOf(predicate);
-  const from: readonly string[] = definition?.from ?? [];
-  return from.includes('AYAH') && definition?.shape === 'object';
+  const source: readonly string[] = definition?.source ?? [];
+  return source.includes('AYAH') && definition?.shape === 'object';
 };
 
-export const officeKinds = ['caliph', 'amir'] as const;
+export const officeKinds = predicateMetadata.OFFICE.values;
 
 export const mentionRoles = ['SPEAKER', 'NARRATOR', 'SUBJECT', 'REFERENT'] as const;
 export const chainStates = ['COMPLETE', 'DEFERRED'] as const;
 export const layers = ['MAIN', 'NOTES'] as const;
 export const identificationStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
-export const assertionStatuses = ['LEGACY', 'PROPOSED', 'DISPUTED', 'REJECTED'] as const;
+export const assertionStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
 
 export type Voice = (typeof voices)[number];
 export type StatementRole = (typeof statementRoles)[number];
@@ -202,16 +205,46 @@ export const AssertionValueSchema = z.xor(
   { error: 'a value is one of { spans }, { object, word?, with?, said? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
 );
 
+const ReportJudgmentSchema = z.union([
+  z.strictObject({
+    report: z.string(),
+    judgment: z.string(),
+    effect: z.enum(['AFFIRM', 'WEAK', 'REJECT', 'DOUBT']),
+    target: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('report') }),
+      z.strictObject({ kind: z.literal('statements'), ids: ids.min(1), assertion: z.string().min(1).optional() }),
+      z.strictObject({ kind: z.literal('attribution'), mention: z.string() }),
+    ]),
+  }),
+  z.strictObject({
+    report: z.string(),
+    judgment: z.string(),
+    effect: z.literal('SET_ASIDE'),
+    target: z.strictObject({ kind: z.literal('report') }),
+  }),
+  z.strictObject({
+    judgment: z.string(),
+    effect: z.literal('SET_ASIDE'),
+    target: z.strictObject({ kind: z.literal('readings'), ids: ids.min(1) }),
+  }),
+]);
+
 export const AssertionSchema = z.strictObject({
   id: z.string(),
   subject: z.string(),
   predicate: z.enum(predicates),
+  role: z.string().min(1).optional(),
   value: AssertionValueSchema,
   restsOn: ids,
+  supportRoutes: z.array(ids.min(1)).min(1).optional(),
+  verification: z.enum(['AS_PRINTED', 'CHECKED']).optional(),
+  checkedRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   status: z.enum(assertionStatuses),
-  /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
-  rejectedBy: ids.optional(),
-});
+  counterEvidence: ids.min(1).optional(),
+}).refine(row => (row.verification === 'CHECKED') === (row.checkedRevision !== undefined),
+  'Only CHECKED readings require a checkedRevision')
+  .refine(row => !row.verification || row.status !== 'REJECTED',
+    'Inactive assertions cannot be marked');
 
 export const SharhLinkSchema = z.strictObject({ id: z.string(), explains: z.string(), basis: ids });
 export const EventLinkSchema = z.strictObject({ id: z.string(), units: ids, basis: ids });
@@ -219,6 +252,7 @@ export const EventLinkSchema = z.strictObject({ id: z.string(), units: ids, basi
 export const UnitFileSchema = z.strictObject({
   unit: UnitSchema,
   spans: z.array(SpanRecordSchema).default([]),
+  reportJudgments: z.array(ReportJudgmentSchema).optional(),
   reports: z.array(ReportSchema).default([]),
   statements: z.array(StatementSchema).default([]),
   mentions: z.array(MentionSchema).default([]),

@@ -36,7 +36,7 @@ export function battleQuiz(reader:Reader){
     const date=reader.battleYears.get(event);
     const places=reader.battlePlaces.filter(p=>p.event===event);
     const place=places.length===1?places[0]:undefined;
-    const labels=place?.facts.filter(f=>f.predicate==='name.full');
+    const labels=place?.facts.filter(f=>f.predicate==='NAME'&&f.role==='full');
     const label=labels?.length===1&&typeof labels[0].value==='string'?labels[0].value:undefined;
     const heading=reader.passages.get(event);
     const accounts=reader.yearAccounts.get(event);

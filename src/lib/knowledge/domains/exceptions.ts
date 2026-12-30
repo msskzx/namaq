@@ -1,10 +1,10 @@
 import { orderingProblems } from '../../catalog/ordering';
 import { legacyUnreviewed,type Catalog } from '../../catalog/types';
-import { dateReaders } from '../../model/dateReader';
+import { numberReader } from '../../model/dateReader';
 import type { Predicate } from '../../model/types';
 
-export function checkedDate(predicate:Predicate,parsed:number,text:string,decade?:string) {
-  const read = dateReaders[predicate];
+export function checkedDate(predicate:Predicate,parsed:number,text:string,decade?:string,role?:string) {
+  const read = numberReader(predicate,role);
   if (!read) throw new Error('missing date reader '+predicate);
   const value = read(text);
   const context = decade===undefined ? undefined : read(decade);

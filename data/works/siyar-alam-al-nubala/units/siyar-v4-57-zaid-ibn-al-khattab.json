@@ -399,7 +399,8 @@
     {
       "id": "a_zk_name",
       "subject": "m_zk",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zk1"
@@ -413,7 +414,7 @@
     {
       "id": "a_zk_sex",
       "subject": "m_zk",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -440,7 +441,7 @@
     {
       "id": "a_zk_kunya",
       "subject": "m_zk_e",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_zk_kunya"
@@ -466,7 +467,7 @@
     {
       "id": "a_zk_v_older",
       "subject": "m_zk_o",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zk_older"
@@ -480,7 +481,7 @@
     {
       "id": "a_zk_look",
       "subject": "m_zk_l",
-      "predicate": "appearance",
+      "predicate": "APPEARANCE",
       "value": {
         "spans": [
           "sp_zk_look"
@@ -506,7 +507,7 @@
     {
       "id": "a_zk_v_raya",
       "subject": "m_zk_r",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zk_raya"
@@ -520,7 +521,7 @@
     {
       "id": "a_zk_place",
       "subject": "m_zk_r",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_zk_place"
@@ -534,7 +535,8 @@
     {
       "id": "a_zk_year",
       "subject": "m_zk_d",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 12,
         "spans": [
@@ -549,7 +551,8 @@
     {
       "id": "a_zk_month",
       "subject": "m_zk_d",
-      "predicate": "died.month",
+      "predicate": "DEATH_DATE",
+      "role": "month",
       "value": {
         "parsed": 3,
         "spans": [

@@ -218,7 +218,8 @@
     {
       "id": "a_sj_name",
       "subject": "m_sj",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_sj_name"
@@ -232,7 +233,7 @@
     {
       "id": "a_sj_sex",
       "subject": "m_sj",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -259,7 +260,7 @@
     {
       "id": "a_sj_v_istighfar",
       "subject": "m_sj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_sj_istighfar"
@@ -286,7 +287,7 @@
     {
       "id": "a_sj_place",
       "subject": "m_sj_d",
-      "predicate": "died.place",
+      "predicate": "DEATH_PLACE_WORDING",
       "value": {
         "spans": [
           "sp_sj_death_place"

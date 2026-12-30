@@ -5,12 +5,13 @@ export interface EvidenceRef {
   unit: string;
   assertion: string;
   predicate: Predicate;
-  from?: Ref;
-  to?: Ref;
+  source?: Ref;
+  target?: Ref;
 }
 export interface Fact {
   id: Ref;
   predicate: string;
+  role?: string;
   value: string | number | boolean;
   evidence: Some<Ref>;
 }
@@ -23,8 +24,8 @@ export interface Entity {
 export interface Relation {
   id: Ref;
   kind: string;
-  from: Ref;
-  to: Ref;
+  source: Ref;
+  target: Ref;
   evidence: Some<Ref>;
   qualifiers: Fact[];
 }

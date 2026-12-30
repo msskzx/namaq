@@ -16,10 +16,35 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 | `approve` | Apply a reviewed revision with `--type`, `--by` and `--revision`. Vocabulary also requires the approvals file and baseline commit. |
 | `build` | Assemble saved readings for research or the [phone](APP.md). Use `--artifact=manifest` to regenerate the declared data files, or name one [builder](../build/artifacts.ts). |
 | `export` | Reopen a verified research package and write the selected formats under `.cache/graph/exports`. The phone target uses SQLite. |
-| `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. Use `--lists` to [compare a reading with the free lists](../../docs/data-pass/README.md). |
+| `coverage` | Compare the verified phone database and the catalog against a research build with `--base=SHA --build=ID`. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. Use `--lists` to [compare a reading with the free lists](../../docs/data-pass/README.md). |
 | `inspect` | Check generation status or run a named report, for example `--report=story SLUG`. |
 
 To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- --artifact=quran:ayah-quizzes` after ingestion. Add `--candidates` to write the review list to `.cache/ayah-quiz-candidates.json`. This builder works without an installed phone database.
+
+## Compare coverage
+
+Run `npm run graph:inspect -- --status` to check the phone database against the lock. The dashboard uses its biographies and battle rosters. It reads story links, battle assertions and places from the catalog and source units. Each link keeps the references from all its sources.
+
+```sh
+npm run graph:coverage -- --base="$(git rev-parse HEAD)" --build="$(cat .cache/graph/research/pages/current)"
+```
+
+`--base` checks only the catalog, entities, history decisions and works against the given commit. The phone selection always comes from the **current local lock**. Coverage stops if those source inputs differ or the current phone database fails verification. The dashboard lists the commit and phone selection separately. It excludes pending research readings before comparing the selected build. Open `.cache/graph/evaluation/coverage.html` to compare the baseline against the selected research build.
+
+## Approve an event or place type
+
+Run `npm run graph:build` first to create the research package. The phone build has a separate output. Then run `npm run graph:review -- --type=vocabulary` and check the cited passages. Copy the revision into the approvals file. For a new type, include its Arabic label.
+
+```json
+{"revision":"<revision>","approve":[{"predicate":"TYPE","role":"action","value":"ILLNESS","label":"مرض"}]}
+```
+
+Run `npm run graph:approve -- --type=vocabulary --by=NAME --revision=REVISION --file=FILE --base=SHA`.
+Use the full commit SHA that matches the source data and glossary. The command checks the batch before updating [the entity definition](../../data/glossary/).
+It rebuilds the research graph and checks each approved use against its evidence. If generation, the build or the comparison fails, it restores the glossary, generated files and previous research build pointer.
+Types listed under `pendingTypes` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
+
+The [glossary](../../data/glossary/) defines each relation's `source` and `target`. The research graph and phone database use those names for entity IDs. A report ID starts with `REPORT`. Its `TYPE` fact distinguishes a hadith from a commentary or a saying. A dictionary entry ID starts with `LEXICON_ENTRY`.
 
 ## Replay a build
 
@@ -35,8 +60,6 @@ npm run graph:export -- --build="$id" --target=research --writer=all
 
 The build reads the source units and [saved decisions](../../data/graph/README.md), resolves identities, adds claims and their evidence, then validates the graph before writing it. Inspect the package under `.cache/graph/research/pages/`. Checking JSON, SQLite and Neo4j files does not exercise a running Neo4j server. Run `npm run graph:neo4j-test -- --pages` with Docker to import the full package twice in a disposable container.
 
-For a comparison, set `base` to the full Git commit whose production inputs match this checkout. Save any previous dashboard first. Running `npm run graph:coverage -- "$base" "$id"` replaces reports under `.cache/graph/evaluation/`. Open `coverage.html` there. A matched link measures coverage. Check its source and review status before drawing conclusions about accuracy.
-
 For the small people fixture, run `npm run graph:build -- --mode=fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
 
 ## Plan a reading
@@ -45,7 +68,7 @@ For the small people fixture, run `npm run graph:build -- --mode=fixture` then `
 npm run graph:extract -- --source=siyar-alam-al-nubala --domain=people --predicate=CHILD_OF --plan
 ```
 
-Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. By default it reads `data/graph/readings/ledger.json` if present. With no recorded intervals it reports pending work. To import completed readings, use the same scope with `--ledger=FILE --save` instead of `--plan`. This verifies each run and replaces only the matching unit and predicate. The phone build refuses stale saved runs. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. A reader still needs to record the findings.
+Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. By default it reads `data/graph/readings/ledger.json` if present. With no recorded intervals it reports pending work. To import completed readings, use the same scope with `--ledger=FILE --save` instead of `--plan`. This verifies each run and replaces only the matching unit and predicate. The phone build refuses stale saved runs. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. The [shared extraction skill](../../agents/extraction/SKILL.md) runs the readers in Codex and Claude Code.
 
 ## Battle evidence
 
@@ -61,4 +84,11 @@ When a work unit replaces a saved reading, compare the person, event, wording, a
 
 Use `npm run graph:extract -- --discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
 
-Two readers independently check the passage and its context in the same edition. Each records the wording, locator, identity, role, direction and any uncertainty. Compare both readings with the passage. Preserve competing accounts with their own references and hold unresolved differences for review.
+Use [namaq-extract](../../agents/extraction/SKILL.md) for two independent readings and a third check against the page. A scoped extraction returns the guide and source page locations. The ledger keeps the three run IDs, final evidence and revision, or a pending question with its exact quote. The CLI checks these records offline. The coordinator must supply real run IDs and keep the two initial readings independent.
+
+When a report is challenged, mark an assertion `CHECKED` only after verifying
+that each surviving support route states the claim and its qualifications.
+The graph checks that the route covers the subject, any other endpoints and
+the cited values. A passage can name a person and a place without saying the
+person lived there. The older whole-unit export withholds partially challenged
+claims because it cannot separate the routes.

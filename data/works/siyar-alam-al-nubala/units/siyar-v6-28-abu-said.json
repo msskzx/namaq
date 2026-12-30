@@ -482,7 +482,8 @@
     {
       "id": "a_as6",
       "subject": "m_as4",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_as1",
@@ -497,7 +498,7 @@
     {
       "id": "a_as8",
       "subject": "m_as4",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -512,7 +513,7 @@
     {
       "id": "a_as13",
       "subject": "m_as9",
-      "predicate": "name.kunya",
+      "predicate": "KUNYA",
       "value": {
         "spans": [
           "sp_as11"
@@ -526,7 +527,7 @@
     {
       "id": "a_as17",
       "subject": "m_as4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as15"
@@ -588,7 +589,7 @@
     {
       "id": "a_as44",
       "subject": "m_as4",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_as42"
@@ -602,7 +603,8 @@
     {
       "id": "a_as51",
       "subject": "m_as4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 74,
         "spans": [
@@ -612,12 +614,15 @@
       "restsOn": [
         "st_as50"
       ],
-      "status": "PROPOSED"
+      "status": "PROPOSED",
+      "verification": "CHECKED",
+      "checkedRevision": "9c8c5fdb628b0720fc132c0e11e621594592fe5ffc9da4ef400c72c498f870de"
     },
     {
       "id": "a_as60",
       "subject": "m_as4",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 63,
         "spans": [
@@ -625,10 +630,14 @@
         ]
       },
       "restsOn": [
-        "st_as56",
+        "st_as56"
+      ],
+      "status": "DISPUTED",
+      "counterEvidence": [
         "st_as58"
       ],
-      "status": "DISPUTED"
+      "verification": "CHECKED",
+      "checkedRevision": "99105dc2d8949e083fa30905a4a1c9aed2537d7d91ae279100eeef78452d7be5"
     }
   ]
 }

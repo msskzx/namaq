@@ -43,9 +43,9 @@ export function virtuePublication(history:ReturnType<typeof historyPublication>,
     return [];
   }
   const candidates=history.reader.directory.flatMap(({id:person})=>history.reader.properties(person).flatMap(f=>{
-    if(f.predicate!=='virtue'||typeof f.value!=='string')return [];
+    if(f.predicate!=='VIRTUE'||typeof f.value!=='string')return [];
     const e=history.reader.source(f.ref).evidence;
-    if(!e||e.subject.key!==person||e.assertion.predicate!=='virtue'||!('spans' in e.assertion.value))throw Error('invalid virtue '+f.ref);
+    if(!e||e.subject.key!==person||e.assertion.predicate!=='VIRTUE'||!('spans' in e.assertion.value))throw Error('invalid virtue '+f.ref);
     const key=e.unit.id+'#'+e.assertion.id;
     if(plain.has(key))return hold(f.ref,'not praise');
     const reports=attributedReports(e);
@@ -86,7 +86,7 @@ export function virtuePublication(history:ReturnType<typeof historyPublication>,
       const {ref,hash,hadith}=routes.get(keyOf(m.book,String(m.n)))!;
       return {ref,hash,quote:routeQuote(m,hadith.routes[m.route])};
     });
-    const id=keyOf('virtue',person,f.ref);
+    const id=keyOf('VIRTUE',person,f.ref);
     const record={person,by,isnad,ref:f.ref,passages:passages.map(p=>p.span),sahih,attributed:e.assertion.status==='DISPUTED'};
     return {id,hash:digest(canonical({record,e})),...record};
   }));

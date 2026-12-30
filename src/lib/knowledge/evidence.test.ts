@@ -1,3 +1,5 @@
+import { evidenceHold } from './publication';
+import { tieQualifiers } from './domains/history';
 import { hadithText, SAHIH_SOURCE } from '../catalog/sahihText';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,7 +39,7 @@ it('rejects missing support, mismatched endpoints and ambiguity', () => {
     if (mode === 'rejected') match.status = 'REJECTED';
     expect(() => resolveEvidence(ref, () => ({folder,file:copy}))).toThrow(/m_ku_i/);
   }
-  expect(() => resolveEvidence({...ref, to:'wrong'},lookup)).toThrow(/endpoint/);
+  expect(() => resolveEvidence({...ref, target:'wrong'},lookup)).toThrow(/endpoint/);
 });
 
 it('requires context for duplicates and keeps the page layer', () => {
@@ -91,4 +93,39 @@ it('resolves a basis in another unit despite duplicate local IDs', () => {
   const result = resolveEvidence(ref, unit => ({folder,file:unit === id ? local : foreign}));
   expect(result.object?.basis[0].unit).toBe('second');
   expect(result.object?.basis[0].metadataGaps).toContain('retrievedAt');
+});
+
+it('takes the battle side wording from the surviving excerpt', () => {
+  const unit = 'siyar-v6-108-hashim-ibn-utbah';
+  const { folder, file } = structuredClone(lookup(unit)!);
+  const claim = file.assertions.find(a => a.id === 'a_hu_siffin')!;
+  const span = file.spans.find(s => s.id === 'sp_hu_siffin')!;
+  const original = file.mentions.find(m => m.id === 'm_a_hu_siffin_with')!;
+  const identity = file.identifications.find(i => i.mention === original.id)!;
+  const statement = file.statements.find(s => s.id === 'st_hu_siffin')!;
+  file.spans.push({ ...span, id: 'excerpt', exact: span.exact.split('،')[0] });
+  for (const mention of file.mentions) {
+    if (mention.parent === span.id && mention !== original) mention.parent = 'excerpt';
+  }
+  file.mentions.push({ ...original, id: 'side', parent: 'excerpt' });
+  file.identifications.push({ ...identity, id: 'side_identity', mention: 'side' });
+  original.exact = 'الإِمَامِ عَلِيٍّ';
+  file.statements.push({ ...statement, id: 'short', spans: ['excerpt'] },
+    { ...statement, id: 'verdict', role: 'AUTHOR_SYNTHESIS', spans: ['sp_hu_heading'] });
+  file.reportJudgments = [{ report: statement.report, judgment: 'verdict', effect: 'WEAK',
+    target: { kind: 'statements', ids: [statement.id] } }];
+  claim.verification = 'CHECKED';
+  claim.restsOn.push('short');
+  claim.supportRoutes = claim.restsOn.map(id => [id]);
+  const evidence = () => resolveEvidence({ unit, assertion: claim.id, predicate: claim.predicate },
+    id => id === unit ? { folder, file } : lookup(id));
+  const result = evidence();
+  expect(evidenceHold(result)).toBeUndefined();
+  expect(tieQualifiers(result)).toMatchObject([{ predicate: 'with', value: 'عَلِيٍّ' }]);
+  file.mentions.pop();
+  file.identifications.pop();
+  expect(evidenceHold(evidence())).toBe('challenged support');
+  if (!('object' in claim.value)) throw Error('Expected participation');
+  delete claim.value.with;
+  expect(evidenceHold(evidence())).toBeUndefined();
 });

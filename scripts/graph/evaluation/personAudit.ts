@@ -22,7 +22,7 @@ export function personAudit(graph:Graph,folders=loadModel('.')){
     const assertions=u.assertions.filter(a=>a.subject===i.mention||'object' in a.value&&a.value.object===i.mention);
     const reason=refs.length?'In graph evidence':!assertions.length?'No assertion uses the mention':
       assertions.map(a=>{
-        if(a.status==='LEGACY'||a.status==='REJECTED')return a.status+' assertion';
+        if(a.status==='REJECTED')return a.status+' assertion';
         try{
           resolveEvidence({unit,assertion:a.id,predicate:a.predicate},lookup);
           return 'Outside the graph projection';

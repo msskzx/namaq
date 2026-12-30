@@ -9,7 +9,7 @@ import { tieQualifiers } from '../../../src/lib/knowledge/domains/history';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
 import { keyOf,resolveEvidence,UnresolvedMention } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
-import { select,type Policy } from '../../../src/lib/knowledge/publication';
+import { evidenceHold,select,type Policy } from '../../../src/lib/knowledge/publication';
 import type { Entity,Relation } from '../../../src/lib/knowledge/types';
 import { canonical,digest,type Graph } from './records';
 import { bookFixture } from './books';
@@ -24,8 +24,7 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
   const books = index && bookFixture(index);
   for (const entity of books?.entities??[]) entities.set(entity.id,entity);
   const quran:DomainAdapter = {
-    id:'quran',applies:()=>predicates.filter(p=>p==='ABOUT_AYAH'||p==='REVEALED_ABOUT'||isAyahTie(p)),
-    extract:()=>({suggestions:[],proposals:[],unresolved:[]}),
+    id:'quran',applies:()=>predicates.filter(p=>p==='ABOUT_AYAH'||isAyahTie(p)),
     *project({records}) {
       const ayah = (address:string)=>{
         if (!index || !books) throw new Error('unsupported verse '+address);
@@ -42,18 +41,18 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
         if (isAyahTie(predicate)) {
           const ayat = ayatIn(e.subject.identification?.ayat??'');
           const target = e.object?.identification;
-          const kind = target?.place ? 'PLACE' : 'EVENT';
-          if (!ayat || !e.object || !(target?.place??target?.event)) throw new Error('unsupported verse endpoint '+e.id);
+          const kind = target?.place ? 'PLACE' : target?.event ? 'EVENT' : 'PERSON';
+          if (!ayat || !e.object || !(target?.place??target?.event??target?.agent??e.object.standing)) throw new Error('unsupported verse endpoint '+e.id);
           yield {id:e.object.key,kind,attestations:[e.id],facts:[]} satisfies Entity;
           for (const address of ayat)
-            yield {id:keyOf('edge',e.id,address),kind:predicate,from:ayah(address),to:e.object.key,evidence:[e.id],qualifiers:tieQualifiers(e)} satisfies Relation;
+            yield {id:predicate==='REVEALED_ABOUT' && ayat.length===1 ? keyOf('edge',e.id) : keyOf('edge',e.id,address),kind:predicate,source:ayah(address),target:e.object.key,evidence:[e.id],qualifiers:tieQualifiers(e)} satisfies Relation;
           yield e;
           continue;
         }
         if (!('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
           throw new Error('unsupported verse endpoint '+e.id);
         yield {id:e.subject.key,kind:'PERSON',attestations:[e.id],facts:[]} satisfies Entity;
-        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
+        yield {id:keyOf('edge',e.id),kind:predicate,source:e.subject.key,target:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
         yield e;
       }
     },
@@ -62,12 +61,15 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     const unit = file.unit.id;
     const records = file.assertions.flatMap(a=>{
       const skip = (reason:string)=>{excluded.push({unit,assertion:a.id,reason});return [];};
-      if (a.status==='LEGACY' || a.status==='REJECTED') return skip(a.status);
+      if (a.status==='REJECTED') return skip(a.status);
+      if (a.verification==='AS_PRINTED') return skip('AS_PRINTED');
       const definition = predicateMetadata[a.predicate];
       if (definition.shape==='reserved') return skip('reserved');
       if (policy && definition.domain==='quran') return skip('canonical witness research only');
       try {
         const claim = resolveEvidence({unit,assertion:a.id,predicate:a.predicate},lookup);
+        const hold = evidenceHold(claim);
+        if (hold) return skip(hold);
         if (!policy) return [{evidence:claim,hash:revision(claim)}];
         const result = select([claim],policy);
         if (!result.selected.length) return skip(result.excluded[0].reason);
@@ -80,9 +82,9 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     if (!records.length) continue;
     const output = project({file,scope:unitScope(file),records},[peopleAdapter,historyAdapter,quran]);
     const emitted = new Set<string>();
-    for (const record of output.records) {
+    for (const record of output) {
       if ('assertion' in record) emitted.add(record.id);
-      else if ('from' in record) relations.push(record);
+      else if ('source' in record) relations.push(record);
       else {
         const prior = entities.get(record.id);
         if (!prior) entities.set(record.id,record);

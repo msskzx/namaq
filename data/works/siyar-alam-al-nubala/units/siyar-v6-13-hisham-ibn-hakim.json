@@ -156,7 +156,8 @@
     {
       "id": "a_hh_name",
       "subject": "m_hh",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_hh_head"
@@ -170,7 +171,7 @@
     {
       "id": "a_hh_sex",
       "subject": "m_hh",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "MALE",
         "spans": [
@@ -197,7 +198,7 @@
     {
       "id": "a_hh_v_salib",
       "subject": "m_hh",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_hh_saad"

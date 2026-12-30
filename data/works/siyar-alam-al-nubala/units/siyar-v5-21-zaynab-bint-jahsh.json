@@ -710,7 +710,8 @@
     {
       "id": "a_zj_name",
       "subject": "m_zj",
-      "predicate": "name.full",
+      "predicate": "NAME",
+      "role": "full",
       "value": {
         "spans": [
           "sp_zj_name"
@@ -724,7 +725,7 @@
     {
       "id": "a_zj_sex",
       "subject": "m_zj",
-      "predicate": "sex",
+      "predicate": "SEX",
       "value": {
         "classified": "FEMALE",
         "spans": [
@@ -751,7 +752,7 @@
     {
       "id": "a_zj_umm",
       "subject": "m_zj",
-      "predicate": "title",
+      "predicate": "LAQAB",
       "value": {
         "classified": "mother-of-believers",
         "spans": [
@@ -769,7 +770,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_zj_prophet_c",
-        "word": { "span": "sp_zj_cousin", "exact": "وَابْنَةُ عَمَّةِ", "of": "subject", "kind": "BINT_AMMA" }
+        "word": {
+          "span": "sp_zj_cousin",
+          "exact": "وَابْنَةُ عَمَّةِ",
+          "of": "subject",
+          "kind": "BINT_AMMA"
+        }
       },
       "restsOn": [
         "st_zj_cousin"
@@ -854,7 +860,7 @@
     {
       "id": "a_zj_v_zawwaja",
       "subject": "m_zj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zj_zawwaja"
@@ -868,7 +874,7 @@
     {
       "id": "a_zj_v_sadah",
       "subject": "m_zj",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zj_sadah"
@@ -882,7 +888,8 @@
     {
       "id": "a_zj_died",
       "subject": "m_zj",
-      "predicate": "died.year",
+      "predicate": "DEATH_DATE",
+      "role": "year",
       "value": {
         "parsed": 20,
         "spans": [
@@ -897,7 +904,7 @@
     {
       "id": "a_zj_v_yad",
       "subject": "m_zj_yad",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zj_yad"
@@ -911,7 +918,7 @@
     {
       "id": "a_zj_v_aisha",
       "subject": "m_zj_ai",
-      "predicate": "virtue",
+      "predicate": "VIRTUE",
       "value": {
         "spans": [
           "sp_zj_aisha",
@@ -926,7 +933,7 @@
     {
       "id": "a_zj_laqab",
       "subject": "m_zj_ms",
-      "predicate": "name.laqab",
+      "predicate": "LAQAB",
       "value": {
         "spans": [
           "sp_zj_masakin_n"

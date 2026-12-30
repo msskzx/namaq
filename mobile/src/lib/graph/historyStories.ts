@@ -45,30 +45,8 @@ export function storyView(story: GraphStory, event: GraphEvent, person: (slug: s
   const people = new Set(event.links.filter(e => e.kind === 'INVOLVED_IN' || e.kind === 'SPEAKS_IN').map(e => JSON.parse(e.source)[1] as string));
   const reports = story.reports.map((report): AppReport => {
     const { cite, url } = reportSource(report);
-    for (const verse of report.verses) {
-      const { kind, from, to, attribution, about, others } = verse;
-      const relation = kind === 'RECITED' ? 'RECITED_IN' : 'REVEALED_ABOUT_EVENT';
-      for (const address of ayatOf(from, to)) {
-        if (!event.links.some(e => e.kind === relation && e.source === JSON.stringify(['AYAH', address]))) {
-          throw Error('Missing story verse ' + address + ' ' + event.id);
-        }
-      }
-      const key = JSON.stringify([kind, from, to, attribution, about]);
-      const refs = verse.evidence?.map(citation) ?? [{ text: verse.quote, cite, url }];
-      const previous = ranges.get(key);
-      if (previous) {
-        previous.refs.push(...refs);
-        continue;
-      }
-      const label = kind === 'RECITED' ? 'ما قرأه' : 'نزل فيه';
-      ranges.set(key, {
-        label: attribution ? label + ' ' + attribution : label, from, to, refs,
-        about: about ? person(about) : undefined,
-        others: others?.map(o => ({ text: o.label + ': «' + o.evidence[0].quote + '»', refs: o.evidence.map(citation) })),
-      });
-    }
     const drawn = report.moments.every(m => m.turns?.length);
-    return {
+    const reading: AppReport = {
       cite, url: url!, isnad: report.chainText, grading: report.grading,
       moments: report.moments.map(m => ({
         title: m.title, text: m.text, people: m.people.map(person),
@@ -78,6 +56,31 @@ export function storyView(story: GraphStory, event: GraphEvent, person: (slug: s
         })) : undefined,
       })),
     };
+    for (const verse of report.verses) {
+      const { kind, from, to, attribution, about, others } = verse;
+      const relation = kind === 'RECITED' ? 'RECITED_IN' : 'REVEALED_ABOUT';
+      for (const address of ayatOf(from, to)) {
+        if (!event.links.some(e => e.kind === relation && e.target === event.id && e.source === JSON.stringify(['AYAH', address]) &&
+            (kind !== 'RECITED' || e.evidence.includes(report.witness)))) {
+          throw Error('Missing story verse ' + address + ' ' + event.id);
+        }
+      }
+      const key = JSON.stringify([kind, from, to, attribution, about]);
+      const refs = verse.evidence?.map(citation) ?? [{ text: verse.quote, cite, url }];
+      const previous = ranges.get(key);
+      if (previous) {
+        previous.refs.push(...refs);
+        if (!previous.reports.includes(reading)) previous.reports.push(reading);
+        continue;
+      }
+      const label = kind === 'RECITED' ? 'ما قرأه' : 'نزل فيه';
+      ranges.set(key, {
+        kind, label: attribution ? label + ' ' + attribution : label, from, to, refs, reports: [reading],
+        about: about ? person(about) : undefined,
+        others: others?.map(o => ({ text: o.label + ': «' + o.evidence[0].quote + '»', refs: o.evidence.map(citation) })),
+      });
+    }
+    return reading;
   });
   const { name, chapter, tags, place } = story;
   if (place && event.placeQuote?.slice(place.start, place.end) !== place.term) throw Error('Detached story place ' + story.event);

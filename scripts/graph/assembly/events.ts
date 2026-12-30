@@ -1,3 +1,4 @@
+import { readingSetAside } from '../../../src/lib/model/reportJudgment';
 import { readFileSync } from 'node:fs';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { readYearHeading } from '../../../src/lib/model/dateReader';
@@ -44,18 +45,18 @@ export function eventIndex(graph:Graph){
   for(const entity of graph.entities){
     const readings:YearReading[]=[];
     for(const fact of entity.facts){
-      if(fact.predicate!=='event.year')continue;
+      if(fact.predicate!=='EVENT_DATE'||fact.role!=='year')continue;
       const year=fact.value;
       if(typeof year!=='number'&&typeof year!=='string')throw Error('invalid year '+entity.id);
       for(const ref of fact.evidence){
         const claim=evidence.get(ref);
         if(!claim)throw Error('missing year evidence '+ref);
-        readings.push({year,ref,disputed:claim.assertion.status==='DISPUTED',setAside:!!claim.judgments?.length});
+        readings.push({year,ref,disputed:claim.assertion.status==='DISPUTED',setAside:readingSetAside(claim)});
       }
     }
     if(readings.length)years.set(entity.id,readings);
   }
-  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.to,r.from));
+  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.target,r.source));
   const rosters=Map.groupBy(graphRoster(graph),r=>keyOf('EVENT',r.event));
   const stories=new Set(graph.stories?.map(s=>s.event));
   const moments=graph.projection==='integrated'?battleMoments(new Set(entities.keys())):undefined;

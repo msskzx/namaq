@@ -12,6 +12,12 @@ import { bareName } from '@shared/tarajimLine';
 const withoutEndings = (text: string) => text.replace(/[\u064B-\u0650\u0652]+(?=\u0651?(?: |$))|(?<=\u0651)[\u064B-\u0650](?= |$)/gu, '');
 
 describe('the phone app people', () => {
+  it('keeps a precise value page when one statement spans an appearance and a death age', () => {
+    const saad = allPeople().find(p => p.entry.unit === 'siyar-v4-56-saad-ibn-muadh')!;
+    expect(saad.appearance.find(f => f.id?.endsWith('#a_sm_look_wq'))?.refs.map(r => r.page)).toEqual(['289']);
+    expect(saad.died.age.find(f => f.id?.endsWith('#a_sm_age37'))?.refs.map(r => r.page)).toEqual(['290']);
+  });
+
   it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
     const people = allPeople();
     const suhayl = people.find((person) => person.slug === 'suhail-ibn-amr')!;
@@ -104,7 +110,7 @@ describe('the phone app people', () => {
   it('leaves out of «مناقبه» each line the owner read as no praise, and each one names a virtue in the model', async () => {
     const plain = Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain);
     const virtues = new Set(loadModel('.').flatMap((folder) => folder.units.flatMap((unit) => unit.assertions
-      .filter((assertion) => assertion.predicate === 'virtue').map((assertion) => `${unit.unit.id}#${assertion.id}`))));
+      .filter((assertion) => assertion.predicate === 'VIRTUE').map((assertion) => `${unit.unit.id}#${assertion.id}`))));
     const shown = allPeople().flatMap((person) => person.virtues.map((fact) => fact.id));
     expect(plain.length).toBeGreaterThan(0);
     for (const id of plain) {
@@ -228,8 +234,12 @@ describe('the phone app people', () => {
       const [unit, id] = fact.id!.split('#');
       const assertion = units.get(unit)?.assertions.find((one) => one.id === id);
       expect(assertion?.predicate, `${slug} ${fact.id}`).toBe(fact.kind === 'ABOUT' ? 'ABOUT_AYAH' : 'REVEALED_ABOUT');
-      expect(assertion && 'classified' in assertion.value ? assertion.value.classified : undefined, `${slug} ${fact.id}`).toBe(fact.value);
-      expect(units.get(unit)!.identifications.filter((one) => one.mention === assertion!.subject).map((one) => one.agent), `${slug} ${fact.id}`).toContain(slug);
+      const ids = units.get(unit)!.identifications;
+      const value = assertion!.value;
+      const person = 'object' in value ? value.object : assertion!.subject;
+      const verse = 'classified' in value ? value.classified : ids.find(i => i.mention === assertion!.subject)?.ayat;
+      expect(verse, `${slug} ${fact.id}`).toBe(fact.value);
+      expect(ids.filter(one => one.mention === person).map(one => one.agent), `${slug} ${fact.id}`).toContain(slug);
     }
   }, 30_000);
 });

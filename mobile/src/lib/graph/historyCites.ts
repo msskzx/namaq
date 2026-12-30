@@ -1,7 +1,8 @@
+import { citationStatements } from '../../../../shared/citationStatements';
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
-import { flat, withoutNoteMarks } from '../../../../shared/siyarCites';
+import { isnadOf, withoutNoteMarks } from '../../../../shared/siyarCites';
 import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
 import { graphStories, type GraphStory } from './stories';
 import { readSources, type GraphDb } from './db';
@@ -30,10 +31,10 @@ export function hadith(book: string, number: number, text: string) {
 type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
 type Quote = { volume: number; page: string; raw: string; anchor: string; work: { slug: string } };
-type Statement = { quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
-type Citation = { selector: { id: string }; raw: string };
+type Statement = { statement: { id: string }; quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
+type Citation = { selector: { id: string }; raw: string; anchor: string };
 type HistorySource = {
-  evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[]; citations?: Citation[] };
+  evidence?: Parameters<typeof citationStatements<Statement>>[0] & { assertion: { status: string }; citations?: Citation[] };
   witness?: { id: string; payload: Printed & {
     story?: string; start: number; end: number; report?: string; quote?: string; passages?: { anchor: string; passage: string }[];
   } };
@@ -63,16 +64,6 @@ function besideAyah(quotes: Quote[]): AppCite[] {
   return [{ text, cite: title.ar + '، ' + digits(said[0].volume + '/' + said[0].page), url: link.url }];
 }
 
-function isnadOf({ quotes, report }: Statement, citations: Citation[]): string | undefined {
-  const ids = report?.frame ?? (report?.isnadSpan ? [report.isnadSpan] : []);
-  const words = ids.map(id => {
-    const found = citations.find(({ selector }) => selector.id === id);
-    if (!found) throw Error('Missing isnad ' + id);
-    return found.raw;
-  }).filter(raw => !quotes.some(quote => quote.raw.includes(raw)));
-  return words.length ? flat(withoutNoteMarks(words.join(' '))) : undefined;
-}
-
 function quoted(statement: Statement, citations: Citation[]): AppCite[] {
   const { quotes } = statement;
   const book = quotes[0]?.work.slug;
@@ -84,8 +75,14 @@ function quoted(statement: Statement, citations: Citation[]): AppCite[] {
 
 function citations(source: HistorySource, reports: Reports): AppCite[] {
   if (source.evidence) {
-    const { statements, judgments = [], citations: cited = [] } = source.evidence;
-    return [...statements, ...judgments].flatMap(each => quoted(each, cited));
+    const { citations: cited = [], statements } = source.evidence;
+    return citationStatements(source.evidence).flatMap(({ statement, scope, support }) => {
+      const refs = quoted(statement, cited);
+      if (!scope) return refs;
+      const targets = support ?? statements;
+      const judgment = { scope, support: targets.flatMap(target => quoted(target, cited)) };
+      return refs.map(ref => ({ ...ref, judgment }));
+    });
   }
   const p = source.witness?.payload;
   if (!p) return [];
