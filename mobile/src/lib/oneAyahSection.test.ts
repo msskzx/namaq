@@ -16,7 +16,7 @@ const VIEWS = [
   { feature: 'word meanings', view: 'WordMeanings', sheet: 'components/GharibSheet.tsx' },
   { feature: "i'rab", view: 'IrabBody', sheet: 'components/AyahSheet.tsx' },
   { feature: 'balagha', view: 'BalaghaBody', sheet: 'components/AyahSheet.tsx' },
-  { feature: 'openings', view: 'OpeningRows', sheet: 'screens/openings.tsx' },
+  { feature: 'openings', view: 'OpeningRows', sheet: 'components/OpeningCard.tsx' },
   { feature: 'oaths', view: 'OathWords', sheet: 'screens/oaths.tsx' },
   { feature: 'prophet stories', view: 'Explained', sheet: 'components/prophets/SceneText.tsx' },
   { feature: 'sira', view: 'SiraBody', sheet: 'components/HomeFeed.tsx' },
