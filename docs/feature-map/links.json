@@ -6052,7 +6052,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 72,
+  "line": 69,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹›",
