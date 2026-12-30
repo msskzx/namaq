@@ -73,8 +73,9 @@ async function main() {
     let printed = item.content.kind === 'text' ? item.content.text : undefined;
     for (const fix of item.fixes ?? []) printed = printed?.replace(fix.reads, fix.printed);
     const words = item.content.kind === 'text' && item.content.parts ? item.content.parts : [printed];
-    check(item.id, item.citation, ...words, item.occasionQuote, item.repeat?.quote, item.virtueQuote, item.instructionQuote, item.noteQuote);
+    check(item.id, item.citation, ...(item.sahih ? [] : [...words, item.occasionQuote]), item.repeat?.quote, item.virtueQuote, item.instructionQuote, item.noteQuote);
     for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])]) check(`${item.id} / fix`, fix.citation, fix.quote);
+    if (item.sahih) check(`${item.id} / ${item.sahih.judgment.scholar}`, item.sahih.judgment.citation, item.sahih.judgment.quote);
     for (const grade of item.grades) check(`${item.id} / ${grade.scholar}`, grade.citation, grade.quote);
   }
   console.log(problems.length ? problems.join('\n') : `All ${ADHKAR.length} items match the books, and every difference from the second edition has a recorded decision.`);

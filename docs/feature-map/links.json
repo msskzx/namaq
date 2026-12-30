@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 111,
+  "line": 115,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -36,6 +36,46 @@
   "opens": "الذكر",
   "on": [
    "القبلة والأذكار"
+  ]
+ },
+ {
+  "file": "mobile/src/components/Adhkar.tsx",
+  "line": 245,
+  "owner": "SahihReport",
+  "key": "onPress",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "الذكر",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/Adhkar.tsx",
+  "line": 261,
+  "owner": "OtherNarrations",
+  "key": "onPress",
+  "label": "‹›، يفتح الحديث",
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "الذكر",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
   ]
  },
  {

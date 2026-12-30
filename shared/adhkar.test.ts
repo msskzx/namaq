@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr } from './adhkar';
+import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr, type SahihCitation } from './adhkar';
 import { bookText } from './bookText';
 import { tafsirRuns } from './quran/tafsirSadi';
 import witness from './adhkar/author-excerpts.json';
 import { SOURCES } from './sources';
+import { findHadith } from './sahih';
+import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 
 const reports = new Map(Object.entries(witness.reports));
 const grading = new Map(Object.entries(witness.grading));
@@ -21,6 +23,13 @@ function authorReport(report: number | undefined) {
   expect(text, `missing al-Adhkar report ${report}`).toBeTruthy();
   return text!.join('\n');
 }
+
+const sahihRoute = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => {
+  const route = findHadith(sahihVolume(book).data, n)?.hadith.routes[0];
+  if (!route) throw new Error(`no hadith ${book} ${n}`);
+  return route;
+};
+const source = (item: Dhikr) => (item.sahih ? sahihRoute(item.sahih).text : authorReport(item.citation.report));
 
 describe('the al-Adhkar selection', () => {
   it('holds distinct items, each under the occasions it names', () => {
@@ -44,8 +53,8 @@ describe('the al-Adhkar selection', () => {
   it('keeps every displayed word and supporting claim in its own author-only witness', () => {
     for (const item of ADHKAR) {
       const report = authorReport(item.citation.report);
-      for (const part of printed(item)) expect(report).toContain(part);
-      expect(report).toContain(item.occasionQuote);
+      for (const part of printed(item)) expect(source(item)).toContain(part);
+      expect(source(item)).toContain(item.occasionQuote);
       if (item.noteQuote) expect(report).toContain(item.noteQuote);
       if (item.virtueQuote) expect(report).toContain(item.virtueQuote);
       if (item.instructionQuote) expect(report).toContain(item.instructionQuote);
@@ -100,11 +109,22 @@ describe('the al-Adhkar selection', () => {
   it('bands the said words in the whole report, and each step\'s words in what is said', () => {
     for (const item of ADHKAR) {
       if (item.content.kind !== 'text') continue;
-      const prose = tafsirRuns(bookText(dhikrReport(item).text)).filter(run => !run.quran).map(run => run.text);
+      const prose = tafsirRuns(item.sahih ? source(item) : bookText(dhikrReport(item).text)).filter(run => !run.quran).map(run => run.text);
       for (const phrase of item.content.parts ?? [item.content.text]) {
         expect(prose.some(run => run.includes(phrase)), `${item.id}: «${phrase}» inside one stretch of the report's prose`).toBe(true);
       }
       for (const step of item.steps ?? []) expect(item.content.text, `${item.id}: step «${step.quote}»`).toContain(step.quote);
+    }
+  });
+
+  it("links a dhikr of the Sahihayn to its hadith there: its other narrations are the hadith's own words, and every link opens the page that prints it", () => {
+    const linked = ADHKAR.flatMap(item => item.sahih ?? []);
+    expect(linked.length).toBeGreaterThan(0);
+    for (const sahih of linked) {
+      for (const place of [sahih, ...sahih.also, ...sahih.variants]) expect(place.shamela, `${place.book} ${place.n}`).toBe(sahihRoute(place).shamela);
+      for (const variant of sahih.variants) expect(sahihRoute(variant).text).toContain(variant.quote);
+      const { citation, quote } = sahih.judgment;
+      expect(grading.get(`nataij-${citation.volume}-${citation.page}`)).toContain(quote);
     }
   });
 
