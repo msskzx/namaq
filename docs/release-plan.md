@@ -153,12 +153,10 @@
 - تبسيط التسميع بحذف بعض خياراته (المالك، 2026-12-30): قد تخرج بعض هذه الخيارات من الإصدار الأول، ويُقرَّر بعد رأي المختبرين. التسميع نفسه باقٍ، ولا يُحذف شيء الآن. السبب أن كثرة الخيارات تُربك وتبطئ الاختيار (قانون هيك). الخيارات اليوم:
   - إظهار كلمة، أو آية، أو الرجوع خطوة (`mobile/src/components/recite/RecitePill.tsx`).
   - التسميع بالصوت (`mobile/src/components/recite/useVoiceRecite.ts`).
-  - كتابة أول الآية وآخرها، أو الآية كاملة، أو بلا قلم (`mobile/src/components/recite/ReciteSheet.tsx`).
-  - الخيار نفسه مرة ثانية في الإعدادات (`mobile/src/components/recite/PenSetting.tsx`).
+  - الكتابة بالقلم. قرر المالك (2026-12-30) حذف خيار «أول الآية وآخرها» الآن، فتبقى كتابة الآية كاملة وحدها، ويُحذف معه اختياره من الورقة والإعدادات وإعداد الاختبار (`mobile/src/components/recite/ReciteSheet.tsx`، `mobile/src/components/recite/PenSetting.tsx`).
   - البداية: من أول الصفحة، أو من الآية المختارة، أو من حيث توقفت، أو مما نسيت (`mobile/src/components/recite/ReciteSheet.tsx`).
   - ما نسيت: كله، أو السورة، أو الجزء، أو سور يختارها، ثم ترتيبه من هذه الصفحة أو من أول المصحف (`mobile/src/components/recite/ReciteSheet.tsx`).
   - موضع الحفظ في الورقة نفسها (`mobile/src/components/recite/ReciteSheet.tsx`).
-  - إعداد القلم للاختبار وحده: كما في الإعدادات، أو أول الآية وآخرها، أو الآية كاملة (`mobile/src/components/recite/PenSetting.tsx`).
   - كتابة الآيات التي قبل السؤال في صفحة المصحف (`mobile/src/screens/quiz/solo.tsx`).
   - صفحة المصحف في الاختبار: خانات يُكتب فيها، وباقي الصفحة لا يُكتب فيه (`mobile/src/components/QuizPage.tsx`).
   - «أكمل المتشابهات»: تكفي الكلمتان الأوليان من كل طرف، وعدد الآيات المطلوبة يُختار (`mobile/src/components/QuizExplainer.tsx`، `mobile/src/screens/quiz/solo.tsx`).
