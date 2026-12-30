@@ -1,7 +1,7 @@
 import { num } from '../quran/arabicNumber';
 import type { Branch } from '../quran/branches';
 import { branchNodes, gradeTreeAnswers, LEAF_WORDS, rightWords, spoken, typedMarks, withoutRepeat, wordsBefore } from './branchAnswers';
-import { isAsked, type ScoredQuestion } from './score';
+import { askedInMushafOrder, type ScoredQuestion } from './score';
 
 export type Correction = { index: number; number: number; node: Branch; typed: string; correct: boolean; right: number; marks: boolean[]; needed: number };
 
@@ -10,7 +10,7 @@ export function gradedTree(question: ScoredQuestion, typed: string[]): Correctio
   const nodes = branchNodes(tree);
   const before = wordsBefore(tree);
   const correct = gradeTreeAnswers(tree, typed);
-  return nodes.flatMap((_, index) => isAsked(question, index) ? [index] : []).map((index, at) => {
+  return askedInMushafOrder(question).map((index, at) => {
     const node = nodes[index];
     const words = spoken(node.words);
     const text = withoutRepeat(typed[index] ?? '', words, before.get(node) ?? []);

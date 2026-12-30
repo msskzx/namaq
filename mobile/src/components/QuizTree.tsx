@@ -2,19 +2,18 @@ import { Fragment, useContext, useMemo, useState, useSyncExternalStore } from 'r
 import { ScrollView, View } from 'react-native';
 import { useFitHeight } from '@/lib/useFit';
 import { Bookmark, BookSearch, Send, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
-import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
-import { branchesHref, keys, keysBetween, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
+import { isBookmarked, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
+import { branchesHref, keysBetween, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
+import { byMushaf } from '@shared/quran/growth';
 import { num } from '@shared/quran/arabicNumber';
 import { branchNodes, givenAnswer, leadingSigns } from '@shared/quiz/branchAnswers';
 import { correctionOf, gradedTree, slotOf, untouched } from '@shared/quiz/feedback';
-import { emptyBranchAnswers, isAsked, type ScoredQuestion } from '@shared/quiz/score';
+import { askedInMushafOrder, emptyBranchAnswers, isAsked, mushafAyat, type ScoredQuestion } from '@shared/quiz/score';
 import { addHint, hintsOf, type Hints } from '@shared/quiz/hints';
 import QuizAyah, { QuizAyat } from './quran/text/QuizAyah';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
-import type { BranchPiece } from '@shared/quran/branchInventory';
-import { ayahOf, isSaved, matrixOf, toggleSaved, type Presentation } from '@/lib/branches';
-import { EMPTY_LIST, listShowing } from '@/lib/branchList';
+import { ayahOf, matrixOf, type Presentation } from '@/lib/branches';
 import type { Size } from '@/lib/camera';
 import { around as aroundSetting } from '@/lib/settings';
 import { useKeyboardShown } from '@/lib/keyboard';
@@ -30,8 +29,6 @@ import { writeBlank, type WriteBlank } from '@shared/quiz/writeBlanks';
 import QuizResult, { BlankBadge, BlankMark } from './QuizResult';
 import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
-import { useLater } from '@/lib/hooks/useLater';
-import { useOnChange } from '@/lib/hooks/useOnChange';
 import QuizStrip from './QuizStrip';
 import QuestionScroll, { QuestionMoved } from '@/ui/QuestionScroll';
 import IconButton from '@/ui/IconButton';
@@ -46,7 +43,7 @@ function signsBefore(node: Branch, palette: Palette) {
 
 export function treeBlanks(question: TreeQuestion): WriteBlank[] {
   const nodes = branchNodes(question.tree);
-  return nodes.flatMap((node, index) => isAsked(question, index) ? [writeBlank(index, node.words, node.children.length > 0)] : []);
+  return askedInMushafOrder(question).map(index => writeBlank(index, nodes[index].words, nodes[index].children.length > 0));
 }
 
 type MatrixRow = { leaf: Branch; path: number[]; words: string[]; before: string[]; ayahKeys: string[] };
@@ -59,7 +56,7 @@ function rowsOf(tree: Branch, prefixes: Variant[]): MatrixRow[] {
     const here = [...path, index];
     if (!child.children.length) {
       const byBefore = new Map<string, { before: string[]; ayahKeys: string[] }>();
-      for (const key of child.ayat.length ? child.ayat : keys(child)) {
+      for (const key of mushafAyat(child)) {
         const prefix = prefixes.find(item => item.keys.includes(key));
         const before = prefix?.words ?? (prefix?.word ? prefix.word.split(' ') : []);
         const id = before.join(' ');
@@ -70,7 +67,7 @@ function rowsOf(tree: Branch, prefixes: Variant[]): MatrixRow[] {
     walk(child, here, [...words, ...child.words]);
   });
   walk(tree, [], tree.words);
-  return rows;
+  return rows.sort((a, b) => byMushaf(a.ayahKeys[0], b.ayahKeys[0]));
 }
 
 export function MatrixInputs({ question, values, hints, write, palette }: { question: TreeQuestion; values: string[]; hints: string[]; write?: WriteBlanks; palette: Palette }) {
@@ -145,21 +142,9 @@ function Bar({ name, label, onPress, Icon, on, fill }: { name: string; label: st
   return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} tone="ink" on={on ?? fill} fill={fill} />;
 }
 
-function useTreePiece(phrase: string | undefined) {
-  const [piece, setPiece] = useState<BranchPiece | undefined>(undefined);
-  const find = useLater();
-  useOnChange([phrase], () => {
-    setPiece(undefined);
-    if (phrase) find.after(0, () => setPiece(listShowing(EMPTY_LIST, phrase)?.piece));
-  });
-  return piece;
-}
-
-function TreeSave({ phrase, piece, text }: { phrase: string; piece: BranchPiece | undefined; text: string }) {
-  const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const saved = piece ? isSaved(piece, bookmarks) : bookmarks.some(bookmark => bookmark.id === phrase);
-  const save = () => piece ? toggleSaved(piece) : toggleBookmark({ id: phrase, text, href: branchesHref(phrase) });
-  return <IconButton Icon={Bookmark} name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} tone="ink" on={saved} fill />;
+function TreeSave({ phrase, text }: { phrase: string; text: string }) {
+  const saved = useSyncExternalStore(subscribeBookmarks, () => isBookmarked(phrase));
+  return <IconButton Icon={Bookmark} name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={() => toggleBookmark({ id: phrase, text, href: branchesHref(phrase) })} tone="ink" on={saved} fill />;
 }
 
 const NO_SHEET = () => {};
@@ -173,7 +158,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   const { rows, presentation, drawn } = useMemo(() => {
     const given = JSON.parse(snapshot) as { question: TreeQuestion; typed: string[] };
     const rows = gradedTree(given.question, given.typed);
-    const presentation: Presentation = { tree: given.question.tree, prefixes: given.question.prefixes ?? [], offsets: {}, ayat: keys(given.question.tree).flatMap(key => ayahOf(key) ?? []) };
+    const presentation: Presentation = { tree: given.question.tree, prefixes: given.question.prefixes ?? [], offsets: {}, ayat: mushafAyat(given.question.tree).flatMap(key => ayahOf(key) ?? []) };
     const drawn = matrixOf(presentation, false).rows.map(row => row.ayah?.ayat.map(ayah => ayah.key) ?? []);
     return { rows, presentation, drawn };
   }, [snapshot]);
@@ -184,7 +169,6 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   const hosted = useCardRow();
   const open = useContext(OpenCards);
   const onScroll = useContext(QuestionMoved);
-  const piece = useTreePiece(question.phrase);
   const text = question.tree.words.join(' ');
   const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
   const foot = (
@@ -192,8 +176,8 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
       {scroll && empty && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizResult rows={rows} palette={palette} /></View>}
       {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}
       <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 2 }}>
-        {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
-        {question.phrase && <TreeSave phrase={question.phrase} piece={piece} text={text} />}
+        {!hosted && question.phrase && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: question.phrase! } })} />}
+        {question.phrase && <TreeSave phrase={question.phrase} text={text} />}
         <Bar name="ما حولها" label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
         {!hosted && <Bar name="شارك" label="شارك" onPress={share} Icon={Send} palette={palette} />}
       </View></UnderCard>
@@ -201,7 +185,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   );
   return (
     <View style={scroll ? { flex: 1 } : { height: natural }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={scroll ? undefined : onFit} scrolls={scroll} onScroll={onScroll} frameless={open}
+      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={scroll ? undefined : onFit} scrolls={scroll} onScroll={onScroll} frameless={open} inPager
         head={header ? <View style={{ direction: 'rtl' }}>{header}</View> : undefined} footer={foot}
         note={scroll && !empty ? key => {
           const row = correctionOf(rows, key, drawn);

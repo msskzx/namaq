@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView as PlainScroll, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Gesture, GestureDetector, ScrollView, type GestureType } from 'react-native-gesture-handler';
 import { useFitReport, type OnFit } from '@/lib/useFit';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -34,6 +34,7 @@ type Props = {
   growth?: { now: Set<string> };
   reading?: boolean;
   onColumn?: () => void;
+  inPager?: boolean;
   alongside?: GestureType;
   note?: (key: string) => React.ReactNode;
   badge?: (key: string) => React.ReactNode;
@@ -50,6 +51,8 @@ const PAD = 12;
 const EDGE = 16;
 const SWIPE = 0.2;
 const FLICK = 500;
+const START = 12;
+const NEVER = 100_000;
 
 type Light = { lit: string | null; onWord: (link: string) => void };
 type Read = { row: number; now: Set<string> };
@@ -133,7 +136,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ capped = false, scrolls = !capped, frameless = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ capped = false, scrolls = !capped, frameless = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, inPager = false, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around, capped), [presentation, around, capped]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -163,9 +166,14 @@ export default function MatrixCard({ capped = false, scrolls = !capped, frameles
     setColumn(i);
   };
 
+  const slides = count > 1 || !inPager;
+  const [toLeft, toRight] = [!inPager || column > 0, !inPager || column < count - 1];
+  const Scroll = inPager ? PlainScroll : ScrollView;
   const pan = Gesture.Pan()
+    .enabled(slides)
     .hitSlop(BACK_EDGE_SLOP)
-    .activeOffsetX([-12, 12])
+    .activeOffsetX([toLeft ? -START : -NEVER, toRight ? START : NEVER])
+    .failOffsetX([toLeft ? -NEVER : -START, toRight ? NEVER : START])
     .failOffsetY([-12, 12])
     .onStart(event => {
       const forward = event.translationX > 0;
@@ -212,7 +220,7 @@ export default function MatrixCard({ capped = false, scrolls = !capped, frameles
     onLayout: (event: LayoutChangeEvent) => { fit.onLayout?.(event); const frame = event.nativeEvent.layout.height; setTall(old => (old.frame === frame ? old : { ...old, frame })); },
     onContentSizeChange: (width: number, content: number) => { fit.onContentSizeChange?.(width, content); setTall(old => (old.content === content ? old : { ...old, content })); },
   };
-  const hold = useTabSwipeHold();
+  const hold = useTabSwipeHold(slides);
 
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
   return (
@@ -220,7 +228,7 @@ export default function MatrixCard({ capped = false, scrolls = !capped, frameles
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <View style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: frameless ? palette.card : palette.rule, overflow: 'hidden', ...CARD } : { flex: 1 }}>
         <View style={{ flex: 1 }}>
-        <ScrollView {...sized} scrollEnabled={scrolls} nestedScrollEnabled={scrolls} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+        <Scroll {...sized} scrollEnabled={scrolls} nestedScrollEnabled={scrolls} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: inPager && scrolls ? 1 : undefined, paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
           <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD }, framed && { overflow: 'hidden',  backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
@@ -241,7 +249,7 @@ export default function MatrixCard({ capped = false, scrolls = !capped, frameles
           </Animated.View>
           {!pinFooter && footer}
           {!pinFooter && after}
-        </ScrollView>
+        </Scroll>
         {capped && tall.content > tall.frame + 1 && <FadeEdge height={CARD_FADE} palette={palette} />}
         </View>
         {pinFooter && !inside && strip && <View style={{ direction: 'rtl' }}>{strip}</View>}
