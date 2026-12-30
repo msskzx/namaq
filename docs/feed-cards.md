@@ -164,7 +164,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   is due makes the rest longer (1, 3, 7, then 30 days), and after the last one it is gone. A wrong answer starts the rests
   again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
 - A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
-  reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour.
+  reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour. A line at the card's foot counts it, into the same count as
+  the adhkar page, under the time it is now for a dhikr of two times.
 - Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done. Then the
   item seen longest ago comes first.
 - The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes

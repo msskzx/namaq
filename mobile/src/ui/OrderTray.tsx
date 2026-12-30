@@ -228,7 +228,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
       </>
     );
     return pinned
-      ? <ScrollView style={{ flex: 1 }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 10 }}>{body}</ScrollView>
+      ? <ScrollView style={{ flex: 1 }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: 24, gap: 10 }}>{body}</ScrollView>
       : <View style={{ paddingHorizontal: 16, gap: 10 }}>{body}</View>;
   }
 
@@ -249,7 +249,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
       </View>
       <View style={{ flex: pinned ? 1 : undefined }}>
       <Animated.ScrollView ref={scroller} scrollEnabled={long && held === null} onLayout={event => setRoom(event.nativeEvent.layout.height)} onContentSizeChange={(_, height) => { tall.set(height); setRowsTall(height); }}
-        style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ paddingHorizontal: 16 }}>
+        style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', gap: GAP }}>
           <View style={{ width: NUMBER, gap: GAP }}>
             {numbers.map(n => <View key={n} style={{ height: ROW, justifyContent: 'center' }}><Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>{num(n)}</Text></View>)}

@@ -28,3 +28,15 @@ it('keeps a sibling\'s answer typed in the wrong ayah wrong, on the ayah where i
   expect(correctionOf(rows, '1:1', alone)).toMatchObject({ correct: false, typed: 'يا قوم' });
   expect(correctionOf(rows, '3:1', alone)).toMatchObject({ correct: false, typed: 'ربنا' });
 });
+
+it('numbers the asked branches in the order of the mushaf, not of the tree', () => {
+  const list = { words: ['والذين', 'هم'], ayat: [], children: [
+    { words: ['على', 'صلاتهم'], ayat: [], children: [
+      { words: ['دائمون'], ayat: ['70:23'], children: [] },
+      { words: ['يحافظون'], ayat: ['70:34'], children: [] },
+    ] },
+    { words: ['لأماناتهم'], ayat: ['70:32'], children: [] },
+  ] };
+  const rows = gradedTree({ tree: list, asked: [1, 2, 3] }, ['على صلاتهم', '', '', '']);
+  expect(rows.map(row => [row.number, row.node.ayat[0]])).toEqual([[1, '70:23'], [2, '70:32'], [3, '70:34']]);
+});

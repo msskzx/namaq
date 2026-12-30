@@ -32,7 +32,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:108](../../mobile/src/components/Adhkar.tsx#L108) |
+| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:111](../../mobile/src/components/Adhkar.tsx#L111) |
 | `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:392](../../mobile/src/components/Utilities.tsx#L392) |
 | `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:422](../../mobile/src/components/Utilities.tsx#L422) |
 

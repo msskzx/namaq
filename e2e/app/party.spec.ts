@@ -1,5 +1,6 @@
 import { openContent } from '../phoneContent';
 import type { Locator, Page } from '@playwright/test';
+import { askedInMushafOrder } from '../../shared/quiz/score';
 import { digitsOf, num } from '../../shared/quran/arabicNumber';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import { backToQuestion, expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
@@ -60,7 +61,7 @@ test('a party quiz: host and guest join, answer each question and see the final 
     await expect.poll(() => server.state?.current).toBe(index);
     const question = server.question!;
     const nodes = branchNodes(question.tree!);
-    const right = [...question.asked!].sort((a, b) => a - b).map(node => givenAnswer(nodes[node]));
+    const right = askedInMushafOrder({ tree: question.tree!, asked: question.asked! }).map(node => givenAnswer(nodes[node]));
     for (const [i, answer] of right.entries()) await writeBlank(page, `الطرف ${num(i + 1)}`, answer);
     // «تلميح» | «أرسل» in the card's strip, as in a solo quiz (UX audit fix 5, owner 2026-12-13).
     await page.getByRole('toolbar', { name: 'أدوات السؤال' }).getByRole('button', { name: 'أرسل', exact: true }).click();
