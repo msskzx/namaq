@@ -34,11 +34,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:76](../../mobile/src/components/prophets/ProphetPage.tsx#L76) |
-|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:76](../../mobile/src/components/prophets/ProphetPage.tsx#L76) |
-|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:88](../../mobile/src/components/prophets/ProphetPage.tsx#L88) |
-|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:89](../../mobile/src/components/prophets/ProphetPage.tsx#L89) |
-|  | (open) | [قسم من قصة النبي](prophet-part.md) | [components/prophets/ProphetPage.tsx:94](../../mobile/src/components/prophets/ProphetPage.tsx#L94) |
+| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:84](../../mobile/src/components/prophets/ProphetPage.tsx#L84) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:84](../../mobile/src/components/prophets/ProphetPage.tsx#L84) |
+|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:96](../../mobile/src/components/prophets/ProphetPage.tsx#L96) |
+|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:97](../../mobile/src/components/prophets/ProphetPage.tsx#L97) |
+|  | (open) | [قسم من قصة النبي](prophet-part.md) | [components/prophets/ProphetPage.tsx:102](../../mobile/src/components/prophets/ProphetPage.tsx#L102) |
 | `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:15](../../mobile/src/components/prophets/SceneCards.tsx#L15) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |

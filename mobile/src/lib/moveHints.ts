@@ -16,7 +16,7 @@ export const MOVE_HINTS: Record<MoveHintId, { move: Move; label?: string; spoken
   index: { move: 'down', label: 'اسحب لأسفل', spoken: 'اسحب الصفحة إلى الأسفل ليظهر الفهرس.' },
   settings: { move: 'tap', label: 'طريقة استخدام المصحف في الإعدادات', spoken: 'طريقة استخدام المصحف في إعداداته.' },
   paragraph: { move: 'hold', label: 'أطِل الضغط', spoken: 'أطِل الضغط على الفقرة لتظهر أزرارها.' },
-  babDown: { move: 'up', label: 'اسحب لأعلى للحديث التالي', spoken: 'اسحب الصفحة إلى الأعلى للحديث التالي في الباب.' },
+  babDown: { move: 'up', label: 'اسحب لأعلى للحديث التالي', spoken: 'اسحب الصفحة إلى الأعلى للحديث التالي.' },
   babNext: { move: 'side', label: 'اسحب يمينًا للباب التالي', spoken: 'اسحب الصفحة إلى اليمين للباب التالي.' },
 };
 

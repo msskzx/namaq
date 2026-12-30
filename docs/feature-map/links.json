@@ -4659,7 +4659,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 76,
+  "line": 84,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4672,7 +4672,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 76,
+  "line": 84,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": null,
@@ -4685,7 +4685,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 88,
+  "line": 96,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "شاهد القصة",
@@ -4698,7 +4698,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 89,
+  "line": 97,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "اقرأ القصة",
@@ -4711,7 +4711,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 94,
+  "line": 102,
   "owner": "ProphetPage",
   "key": "open",
   "label": null,
