@@ -55,4 +55,4 @@ A group's card shows something from the group's own story, not a general scene.
 | «النقباء» | sleeping tents, a path, a tree under a moon almost full | «فلما استثقل الناس من النوم تسللنا من فرشنا … حتى اجتمعنا بالعقبة», «أوسط أيام التشريق» (Siyar 1/251), «عند العقبة تحت الشجرة» (Siyar 1/248). The shapes of the mountain and the tents are imagined |
 | «النسب» | an old tree whose limbs part again and again | no text |
 | «شبكة الصلات» | two ropes tied together | no text; the section's own picture |
-| «حياتهم معًا» | two lines of steps that meet and go on together | no text |
+| «حياتهم معًا» | two people's steps in the sand that meet and go on side by side to the top | no text. The owner painted it in Muse from our position sketch (2026-12-30). The steps are one size for both, because the page compares any two people |
