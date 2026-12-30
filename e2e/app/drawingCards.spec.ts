@@ -45,7 +45,7 @@ test.describe('«فواتح السور»', () => {
     await open(page, '/library');
     await expect(page.getByRole('link', { name: `افتح ${SURAH_NAMES[18]} في المصحف` })).toBeVisible();
     await page.getByRole('button', { name: 'افتح «الحمد لله» في فواتح السور' }).click();
-    await expect(page).toHaveURL(/\/openings\?at=hamd/);
+    await expect(page).toHaveURL(/\/opening-kind\?at=hamd/);
     await expect(page.getByRole('link', { name: `افتح ${SURAH_NAMES[34]} في المصحف` })).toBeInViewport();
   });
 });

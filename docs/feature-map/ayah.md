@@ -18,6 +18,7 @@ flowchart RL
 - [المصطلح](term.md)
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
+- [نوع من فواتح السور](opening-kind.md)
 - [فواتح السور](openings.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
@@ -42,7 +43,7 @@ flowchart RL
 |  | القراءات في صفحتها | [القراءات](qiraat.md) | [screens/ayah.tsx:213](../../mobile/src/screens/ayah.tsx#L213) |
 |  | (onOpen) | [القراءات](qiraat.md) | [screens/ayah.tsx:215](../../mobile/src/screens/ayah.tsx#L215) |
 |  | كل مقارنات ‹›، ‹› | [مقارنة السور](compare.md) | [screens/ayah.tsx:226](../../mobile/src/screens/ayah.tsx#L226) |
-|  | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:234](../../mobile/src/screens/ayah.tsx#L234) |
+|  | افتح «‹›» في فواتح السور | [نوع من فواتح السور](opening-kind.md) | [screens/ayah.tsx:234](../../mobile/src/screens/ayah.tsx#L234) |
 |  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:247](../../mobile/src/screens/ayah.tsx#L247) |
 |  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:257](../../mobile/src/screens/ayah.tsx#L257) |
 |  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:275](../../mobile/src/screens/ayah.tsx#L275) |
