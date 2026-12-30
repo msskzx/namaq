@@ -123,16 +123,16 @@ function SceneWords({ moment, bleed, palette }: { moment: AppMoment; bleed: numb
   );
 }
 
-function Scene({ battle, moment, n, bleed, palette }: { battle: AppBattle; moment: AppMoment; n: number; bleed: number; palette: Palette }) {
+function Scene({ battle, moment, n, bleed, whole, palette }: { battle: AppBattle; moment: AppMoment; n: number; bleed: number; whole?: boolean; palette: Palette }) {
   const { height } = useWindowDimensions();
   const sources = sourcesOf(uniqueSources([citeSource({ text: '', cite: moment.cite, url: moment.url })]));
   return (
     <View>
-      <View style={{ marginHorizontal: -bleed }}>
+      {whole ? <SceneWords moment={moment} bleed={bleed} palette={palette} /> : <View style={{ marginHorizontal: -bleed }}>
         <HeightFold most={height * SCENE_SHARE} more="النص كاملًا" tone={palette.paper} palette={palette}>
           <View style={{ paddingHorizontal: bleed }}><SceneWords moment={moment} bleed={bleed} palette={palette} /></View>
         </HeightFold>
-      </View>
+      </View>}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PROSE_INSET }}>
         <View style={{ flex: 1 }}>
           {moment.people.length ? <Names people={moment.people} size={16} palette={palette} /> : null}
@@ -240,11 +240,25 @@ export function BattlePartView({ battle, part, palette }: { battle: AppBattle; p
   ) : null;
 }
 
+export const REPORTS_BOOK = 'من سير أعلام النبلاء';
+
+export function BattleReport({ battle, n, palette }: { battle: AppBattle; n: number; palette: Palette }) {
+  const moment = battle.moments[n - 1];
+  if (!moment) return null;
+  const chapter = battleChapter(battle.slug);
+  return (
+    <View style={{ gap: 32 }}>
+      <Scene whole battle={battle} moment={moment} n={n} bleed={PAGE_GUTTER} palette={palette} />
+      {chapter ? <View style={{ alignItems: 'flex-start' }}><Button label={`قصص ${battle.name}`} Icon={FEATURE_ICON.stories} onPress={() => openStoryChapter(chapter)} /></View> : null}
+    </View>
+  );
+}
+
 export function BattleReports({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   if (!battle.moments.length) return null;
   return (
     <View style={{ gap: PART_GAP, paddingTop: PART_GAP }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right', paddingHorizontal: PROSE_INSET }}>من سير أعلام النبلاء</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right', paddingHorizontal: PROSE_INSET }}>{REPORTS_BOOK}</Text>
       {battle.moments.map((moment, i) => <Scene key={moment.title} battle={battle} moment={moment} n={i + 1} bleed={PAGE_GUTTER} palette={palette} />)}
     </View>
   );

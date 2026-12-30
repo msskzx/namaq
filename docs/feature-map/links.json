@@ -312,7 +312,20 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 255,
+  "line": 252,
+  "owner": "BattleReport",
+  "key": "onPress",
+  "label": "قصص ‹›",
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "رواية من الغزوة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BattleView.tsx",
+  "line": 269,
   "owner": "BattleDoors",
   "key": "openPart",
   "label": null,
@@ -332,7 +345,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 264,
+  "line": 278,
   "owner": "BattleDoors",
   "key": "open",
   "label": "قصصها",
@@ -2305,10 +2318,10 @@
   "line": 1531,
   "owner": "MomentPost",
   "key": "way",
-  "label": "افتح ‹›",
+  "label": "افتح الرواية",
   "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
+  "route": "/battle-report",
+  "opens": "رواية من الغزوة",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -4428,6 +4441,7 @@
   "on": [
    "الرئيسية",
    "قسم من الغزوة",
+   "رواية من الغزوة",
    "الغزوة",
    "جواب السؤال",
    "باب من قصص السيرة",
@@ -5167,7 +5181,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 134,
+  "line": 133,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -7128,6 +7142,7 @@
    "آيات السورة",
    "الآيات",
    "قسم من الغزوة",
+   "رواية من الغزوة",
    "الغزوة",
    "منظومة البيقوني",
    "شبكة الصلات",
@@ -7212,6 +7227,7 @@
    "آيات السورة",
    "الآيات",
    "قسم من الغزوة",
+   "رواية من الغزوة",
    "الغزوة",
    "منظومة البيقوني",
    "شبكة الصلات",
@@ -7296,6 +7312,7 @@
    "آيات السورة",
    "الآيات",
    "قسم من الغزوة",
+   "رواية من الغزوة",
    "الغزوة",
    "منظومة البيقوني",
    "شبكة الصلات",

@@ -139,6 +139,7 @@ export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTa
 export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n));
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
+export const battleReportWay = (slug: string, n: number) => ({ pathname: '/battle-report', params: { slug, n: String(n) } }) as const;
 export const openBattle = (slug: string) => goTo(battleWay(slug));
 export const openScene = (id: string) => openFromCover(id, from => goTo({ pathname: '/scene', params: { id, ...(from ? { cover: from } : {}) } }));
 export const gameCover = (id: GameId) => `game-${id}`;

@@ -31,6 +31,7 @@ flowchart RL
 - [مادة المعجم](lexicon-entry.md)
 - [القصة](story.md)
 - [قسم من الغزوة](battle-part.md)
+- [رواية من الغزوة](battle-report.md)
 - [الغزوة](battle.md)
 - [باب من قصص السيرة](story-chapter.md)
 - [الغزوات والمعارك](atlas.md)
