@@ -94,6 +94,7 @@ const HEADER_ABOVE = 0.01;
 const HEADER_BELOW = 0.02;
 const headerOf = (width: number) => Math.ceil(Math.max(20, smallOf(width) * 1.6)) + 4;
 const footerOf = (width: number) => Math.ceil(smallOf(width) * 1.25) + 4;
+export const blankOf = (width: number) => headerOf(width) + footerOf(width) + width * (HEADER_BELOW + PAGE_MARGIN);
 const bodyOf = (width: number, height: number): Body => ({
   width: width * (1 - 0.04 - 0.025) - 8,
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
@@ -125,7 +126,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
   const rule = printed ? 'transparent' : palette.rule;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
-  const estimate = slice ? { width, height, of: `${width}x${height}` } : bodyOf(width, height);
+  const estimate = slice ? { width, height, of: `${width}x${height}` } : bodyOf(width, anonymous ? height + blankOf(width) : height);
   const fresh = (one?: Body) => (one && one.of === `${width}x${height}` && (!estimate || Math.abs(one.width - estimate.width) < 2) ? one : undefined);
   const laid = (flowing ? fresh(bodies.flow) ?? fresh(bodies.page) : fresh(bodies.page)) ?? estimate ?? bodies.page ?? null;
   const body = useMemo(() => (laid && slice ? { width: laid.width, height } : laid), [laid, slice, height]);
@@ -292,14 +293,14 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
     // see R0058
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
       style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02 }}>
-      {!slice && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
-        <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
+      {!slice && !anonymous && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
+        <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{`الجزء ${juzName(data.juz)}`}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
-          {!anonymous && badges.map(label => (printed
+          {badges.map(label => (printed
             ? <PrintedBadge key={label} label={label} palette={palette} />
             : <Text key={label} style={{ borderWidth: 1, borderColor: label === 'سجدة' ? palette.accent : palette.rule, color: label === 'سجدة' ? palette.ink : palette.muted, borderRadius: 10, paddingHorizontal: 7, fontSize: 11, lineHeight: 18 }}>{label}</Text>))}
         </View>
-        <Text style={[{ flex: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{!anonymous && current && names[current] ? names[current] : ''}</Text>
+        <Text style={[{ flex: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{current && names[current] ? names[current] : ''}</Text>
       </View>}
       <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: rule }}>
         {printed && <PrintedFrame out={1 + width * PAGE_MARGIN} room={width * PAGE_MARGIN + RULES} palette={palette} />}
@@ -410,8 +411,8 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
           </Pressable>
         </View>
       </View>
-      {!slice && <View style={{ height: footerOf(width), marginTop: width * (printed ? PAGE_MARGIN : NUMBER_GAP), marginBottom: width * (printed ? 0 : PAGE_MARGIN - NUMBER_GAP) }}>
-        <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{anonymous ? ' ' : num(page)}</Text>
+      {!slice && !anonymous && <View style={{ height: footerOf(width), marginTop: width * (printed ? PAGE_MARGIN : NUMBER_GAP), marginBottom: width * (printed ? 0 : PAGE_MARGIN - NUMBER_GAP) }}>
+        <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{num(page)}</Text>
       </View>}
     </View>
   );

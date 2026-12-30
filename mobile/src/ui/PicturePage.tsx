@@ -13,16 +13,16 @@ const WORDS_NEAR_BAR = 16;
 
 type Scrolled = NativeSyntheticEvent<NativeScrollEvent>;
 
-export function usePicturePage(art?: PostArt, shown = '') {
+export function usePicturePage(art?: PostArt, shown = '', modal = false) {
   const plain = usePalette();
   const palette = art ? onPicture(plain, art) : plain;
   const shrink = useShrinkOnScroll();
   const [scrolled, setScrolled] = useState<Record<string, boolean>>({});
   const scrollOf = useCallback((key: string) => (event: Scrolled) => {
-    shrink(event);
+    if (!modal) shrink(event);
     const away = event.nativeEvent.contentOffset.y > WORDS_NEAR_BAR;
     setScrolled(now => (!!now[key] === away ? now : { ...now, [key]: away }));
-  }, [shrink]);
+  }, [shrink, modal]);
   const onScroll = useMemo(() => scrollOf(shown), [scrollOf, shown]);
   const forget = useCallback((key: string) => setScrolled(now => (now[key] ? { ...now, [key]: false } : now)), []);
   const pages = useMemo(() => ({ scrollOf, forget }), [scrollOf, forget]);

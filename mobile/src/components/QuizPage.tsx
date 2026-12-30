@@ -4,7 +4,7 @@ import { useWindowDimensions, View } from 'react-native';
 import type { RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
 import { shownCut, type PageAsk, type PenRule } from '@shared/quran/writeAyah';
-import MushafPageView, { type Recite } from './MushafPageView';
+import MushafPageView, { blankOf, type Recite } from './MushafPageView';
 import RecitePill from './recite/RecitePill';
 import { writtenGrade } from '@shared/quiz/score';
 import { useRecite } from './recite/useRecite';
@@ -62,6 +62,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
   const open = shown || !ask.recite || recite.done;
   useOnChange([recite.done], () => { if (recite.done) onShown?.(); });
   const nameless = ask.title === 'hidden';
+  const anonymous = !before || nameless;
   const view = useMemo((): Recite | null => {
     if (!parts) return null;
     const titled = parts.model.titles;
@@ -89,8 +90,8 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
     <View style={{ gap: 10 }}>
       <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ width: '100%', maxWidth: widest, alignSelf: 'center' }}>
         {width > 0 && (
-          <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO} top={surahBefore(page)}
-            names={SURAH_TITLES} recite={view} forgot={NONE} saved={NO_SAVES} onTouch={recite.write ? () => recite.boxes.focus() : noTouch} anonymous={!before || nameless}
+          <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO - (anonymous ? blankOf(width) : 0)} top={surahBefore(page)}
+            names={SURAH_TITLES} recite={view} forgot={NONE} saved={NO_SAVES} onTouch={recite.write ? () => recite.boxes.focus() : noTouch} anonymous={anonymous}
             write={shown ? null : recite.write} checked={marked ?? recite.checked} />
         )}
       </View>
