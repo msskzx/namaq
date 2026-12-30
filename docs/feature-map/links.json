@@ -6559,10 +6559,10 @@
   "line": 13,
   "owner": "TOOLS",
   "key": "open",
-  "label": "مدونتي",
+  "label": "الأذكار",
   "how": "goTo",
-  "route": "/library",
-  "opens": "مدونتي",
+  "route": "/utilities",
+  "opens": "القبلة والأذكار",
   "on": [
    "الأدوات"
   ]
@@ -6570,6 +6570,19 @@
  {
   "file": "mobile/src/screens/tools.tsx",
   "line": 14,
+  "owner": "TOOLS",
+  "key": "open",
+  "label": "القبلة والصلاة",
+  "how": "goTo",
+  "route": "/utilities",
+  "opens": "القبلة والأذكار",
+  "on": [
+   "الأدوات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/tools.tsx",
+  "line": 15,
   "owner": "TOOLS",
   "key": "open",
   "label": "المكتبة",
@@ -6582,26 +6595,13 @@
  },
  {
   "file": "mobile/src/screens/tools.tsx",
-  "line": 15,
-  "owner": "TOOLS",
-  "key": "open",
-  "label": "الأذكار",
-  "how": "goTo",
-  "route": "/utilities",
-  "opens": "القبلة والأذكار",
-  "on": [
-   "الأدوات"
-  ]
- },
- {
-  "file": "mobile/src/screens/tools.tsx",
   "line": 16,
   "owner": "TOOLS",
   "key": "open",
-  "label": "القبلة والصلاة",
+  "label": "مدونتي",
   "how": "goTo",
-  "route": "/utilities",
-  "opens": "القبلة والأذكار",
+  "route": "/library",
+  "opens": "مدونتي",
   "on": [
    "الأدوات"
   ]

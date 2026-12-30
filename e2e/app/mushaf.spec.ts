@@ -175,6 +175,14 @@ test.describe('reading Yasin', () => {
   });
 });
 
+async function openIndex(page: Page) {
+  const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+  await expect(async () => {
+    if (!await index.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
+    await index.click({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+}
+
 // Owner, 2026-12-23: the index has a way back to the فاصلة, wherever the reader has gone since.
 test.describe('the فاصلة in the index', () => {
   test.use({ seed: { 'reader-place': { page: 440, position: null }, 'reading-fasila': { quran: { key: '18:1', page: 293 } } } });
@@ -188,12 +196,24 @@ test.describe('the فاصلة in the index', () => {
     await back.click();
     await expect.poll(() => readerPage(page)).toBe(293);
     await expect(back).toHaveCount(0);
-    await expect(async () => {
-      if (!await index.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
-      await index.click({ timeout: 1500 });
-    }).toPass({ timeout: 15_000 });
+    await openIndex(page);
     await expect(page.getByRole('link', { name: /، أنت هنا$/ })).toHaveAccessibleName(new RegExp(`^${S(18)}،`));
     await expect(back).toHaveCount(0);
+  });
+});
+
+// Owner, 2026-12-30: the index leads to the memorizing page too, beside the فاصلة.
+test.describe('the memorizing place in the index', () => {
+  test.use({ seed: { 'reader-place': { page: 574, position: null }, 'memorize-page': 485 } });
+
+  test('opens the memorizing page and leaves the reading place', async ({ page }) => {
+    await open(page, '/read');
+    await openIndex(page);
+    const memorizing = page.getByRole('dialog').getByRole('button', { name: `تابع الحفظ، سورة ${S(42)}، ص ٤٨٥`, exact: true });
+    await memorizing.click();
+    await expect.poll(() => readerPage(page)).toBe(485);
+    await expect(memorizing).toHaveCount(0);
+    expect(await stored<{ reading: number }>(page, 'reader-place')).toMatchObject({ page: 485, reading: 574 });
   });
 });
 

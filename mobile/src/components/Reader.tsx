@@ -588,7 +588,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>
-      <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} palette={palette} page={page} recite={reciting} />
+      <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} memorize={memorize !== null && !memorizeHere ? { page: memorize, go: goMemorize } : null} palette={palette} page={page} recite={reciting} />
     </View>
   );
 }
