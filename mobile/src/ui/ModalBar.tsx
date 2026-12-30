@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 import { ChevronsLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ALL_ORIENTATIONS } from './column';
-import { SHADE, usePalette } from '@/lib/theme';
+import { dark, ForcePalette, ON_PICTURE, SHADE, usePalette } from '@/lib/theme';
+import { BarOnPicture } from '@/ui/barOnPicture';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 
@@ -56,14 +57,20 @@ export function AskSheet({ ask, onStay, onGo }: { ask: Ask; onStay: () => void; 
   );
 }
 
-export default function ModalBar({ title, middle, end, onEnd }: { title?: string; middle?: React.ReactNode; end: ModalEnd; onEnd: () => void }) {
-  const palette = usePalette();
+const PICTURED = { ...dark, ink: ON_PICTURE.ink, muted: ON_PICTURE.ink };
+
+export default function ModalBar({ title, middle, end, onEnd, over = false }: { title?: string; middle?: React.ReactNode; end: ModalEnd; onEnd: () => void; over?: boolean }) {
+  const plain = usePalette();
+  const onPicture = useContext(BarOnPicture);
+  const palette = onPicture ? PICTURED : plain;
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top, height: insets.top + 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper }}>
+    <ForcePalette value={palette}>
+    <View style={{ ...(over ? { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 } : null), paddingTop: insets.top, height: insets.top + 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: onPicture ? 'transparent' : palette.rule, backgroundColor: onPicture ? 'transparent' : palette.paper }}>
       {title ? <Text accessibilityRole="header" numberOfLines={1} style={{ flexShrink: middle ? 0 : 1, flexGrow: middle ? 0 : 1, color: palette.ink, fontSize: 16, fontWeight: '600', textAlign: 'right' }}>{title}</Text> : null}
       {middle ? <View style={{ flex: 1, minWidth: 0 }}>{middle}</View> : null}
       <Button variant="plain" label={end} Icon={end === 'تخطَّ' ? ChevronsLeft : undefined} onPress={onEnd} />
     </View>
+    </ForcePalette>
   );
 }

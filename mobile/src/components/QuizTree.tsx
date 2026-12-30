@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, useSyncExternalStore } from 'react';
+import { Fragment, useContext, useMemo, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFitHeight } from '@/lib/useFit';
 import { Bookmark, BookSearch, Send, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
@@ -22,6 +22,7 @@ import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import { goTo } from '@/lib/ways';
 import { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
+import { OpenCards } from '@/ui/cardContext';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
@@ -31,7 +32,8 @@ import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import QuizStrip, { QUESTION_PAGE } from './QuizStrip';
+import QuizStrip from './QuizStrip';
+import QuestionScroll, { QuestionMoved } from '@/ui/QuestionScroll';
 import IconButton from '@/ui/IconButton';
 
 export type TreeQuestion = ScoredQuestion & { tree: Branch; prefixes?: Variant[]; sources?: QuizSource[] };
@@ -120,9 +122,9 @@ export function QuizInputs({ question, typed, onType, palette, header, hints: ke
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+      <QuestionScroll>
         <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />{strip}</CardWithRow>
-      </ScrollView>
+      </QuestionScroll>
     </View>
   );
   if (!scroll) return <View>{write.field}{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />{strip}</View>;
@@ -180,6 +182,8 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   const [natural, onFit] = useFitHeight(ANSWER_HEIGHT, Infinity);
   const empty = untouched(rows);
   const hosted = useCardRow();
+  const open = useContext(OpenCards);
+  const onScroll = useContext(QuestionMoved);
   const piece = useTreePiece(question.phrase);
   const text = question.tree.words.join(' ');
   const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
@@ -197,7 +201,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   );
   return (
     <View style={scroll ? { flex: 1 } : { height: natural }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={scroll ? undefined : onFit} scrolls={scroll}
+      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={scroll ? undefined : onFit} scrolls={scroll} onScroll={onScroll} frameless={open}
         head={header ? <View style={{ direction: 'rtl' }}>{header}</View> : undefined} footer={foot}
         note={scroll && !empty ? key => {
           const row = correctionOf(rows, key, drawn);
