@@ -5,8 +5,9 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useMarkIn } from '@/ui/motion';
 import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
-import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
+import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, sahihWords, stepAt, type AdhkarOccasion, type Dhikr, type DhikrSahih } from '@shared/adhkar';
+import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, sahihCite, sahihReportSource } from '@shared/adhkarCite';
+import { routeWords } from '@shared/hadith/reportText';
 import { searchPattern } from '@shared/bookReader';
 import { counted, num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
@@ -15,6 +16,7 @@ import { CARD_EDGE } from '@/ui/cardLook';
 import CountRing from '@/ui/CountRing';
 import Preserved from '@/ui/Preserved';
 import { PassageSave, PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
+import OpenButton from '@/ui/OpenButton';
 import Button, { BUTTON_SIDE } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -25,6 +27,8 @@ import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from 
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { openDhikr, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
 import { saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
+import { useLinkedHadith } from '@/lib/sahih';
+import { openSahih } from '@/lib/ways';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
@@ -221,6 +225,64 @@ const COUNTER_SIDE = 11;
 const COUNTER_PAD: [number, number] = [14, COUNTER_SIDE];
 const COUNTER_OUT = { marginHorizontal: -(COUNTER_SIDE + CARD_EDGE) };
 
+const REPORT = { fontSize: 17, lineHeight: 32, textAlign: 'right' } as const;
+
+function NawawiReport({ item, palette }: { item: Dhikr; palette: Palette }) {
+  return (
+    <SharedCard uncapped="home" palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
+      <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')} style={{ ...REPORT, color: palette.ink }} />
+    </SharedCard>
+  );
+}
+
+function SahihReports({ item, sahih, palette }: { item: Dhikr; sahih: DhikrSahih; palette: Palette }) {
+  const hadith = useLinkedHadith(sahih.book, sahih.n);
+  if (!hadith) return null;
+  return (
+    <>
+      <SahihReport item={item} sahih={sahih} said={routeWords(sahih.book, sahih.n, hadith.routes[0])} palette={palette} />
+      <OtherNarrations sahih={sahih} palette={palette} />
+    </>
+  );
+}
+
+function SahihReport({ item, sahih, said, palette }: { item: Dhikr; sahih: DhikrSahih; said: ReturnType<typeof routeWords>; palette: Palette }) {
+  const place = sahihCite(sahih);
+  return (
+    <SharedCard uncapped="home" palette={palette} pad={18} source={[sahihReportSource(sahih)]} shareLabel="شارك الحديث"
+      row={<OpenButton what="الحديث" label={`افتح ${place}`} onPress={() => openSahih(sahih.book, sahih.n)} />}>
+      <Text style={{ ...REPORT, color: palette.ink }}>
+        <Preserved inline passage={said.chain} quran={palette.quote} style={{ color: palette.muted }} />
+        <Preserved inline passage={said.words} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')} />
+      </Text>
+    </SharedCard>
+  );
+}
+
+function OtherNarrations({ sahih, palette }: { sahih: DhikrSahih; palette: Palette }) {
+  if (!sahih.variants.length) return null;
+  return (
+    <View style={{ marginTop: 16 }}>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18 }}>روايات أخرى في الصحيحين</Text>
+      <Card uncapped="home" palette={palette} pad={[2, 18]} gap={0}>
+        {sahih.variants.map((variant, i) => (
+          <TapRow key={variant.quote} role="link" label={`${variant.quote}، ${sahihCite(variant)}، يفتح الحديث`} onPress={() => openSahih(variant.book, variant.n)}
+            style={{ alignItems: 'center', gap: 12, paddingVertical: 14, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ ...REPORT, color: palette.ink }}>
+                {variant.lead ? <Preserved inline passage={sahihWords(variant, variant.lead)} quran={palette.quote} selectable={false} style={{ color: palette.muted }} /> : null}
+                <Preserved inline passage={sahihWords(variant, variant.quote.slice(variant.lead?.length ?? 0))} quran={palette.quote} selectable={false} lit={[variant.differs]} band={bandTone(palette, 'mark')} />
+              </Text>
+              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{sahihCite(variant)}</Text>
+            </View>
+            <ChevronLeft size={18} color={palette.muted} />
+          </TapRow>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
 export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; occasion: AdhkarOccasion;
   counter?: { count: number; onTap: () => void; onReset: () => void }; palette: Palette }) {
   const count = counter?.count ?? 0;
@@ -243,10 +305,11 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
-      <Parted line={!!counter}><SharedCard uncapped="home" palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
-        <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')}
-          style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
-      </SharedCard></Parted>
+      <Parted line={!!counter} gap={16}>
+        {item.sahih
+          ? <SahihReports item={item} sahih={item.sahih} palette={palette} />
+          : <NawawiReport item={item} palette={palette} />}
+      </Parted>
     </View>
   );
 }

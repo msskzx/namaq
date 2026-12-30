@@ -1,4 +1,5 @@
 import { ADHKAR, dhikrGradeWords, dhikrOpening, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
+import { SAHIH, sahihUrl } from '../adhkarCite';
 import { num } from '../quran/arabicNumber';
 import { plainText } from '../sahih';
 import { shuffle, type Random } from './random';
@@ -24,9 +25,12 @@ const BOOKS: Record<AdhkarCitation['source'], { book: string; author: string }> 
   'nataij-afkar': { book: 'نتائج الأفكار', author: 'ابن حجر العسقلاني' },
   'adhkar-nawawi-mustu': { book: 'الأذكار، تحقيق مستو', author: 'النووي' },
 };
+const saidIn = (item: Dhikr): QuizSource => (item.sahih
+  ? { book: SAHIH[item.sahih.book].title.ar, at: num(item.sahih.n), url: sahihUrl(item.sahih) }
+  : { ...BOOKS[item.citation.source], at: at(item.citation), url: item.citation.url });
 export function dhikrSources(item: Dhikr): QuizSource[] {
   return uniqueSources([
-    { ...BOOKS[item.citation.source], at: at(item.citation), url: item.citation.url },
+    saidIn(item),
     ...item.grades.map(grade => ({ ...BOOKS[grade.citation.source], at: at(grade.citation), quote: grade.quote, words: dhikrGradeWords(grade), by: grade.scholar, url: grade.citation.url })),
   ]);
 }
@@ -75,7 +79,7 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
       correctAnswer: String(choices.findIndex(choice => !choice.of)),
       look: { view: 'dhikr', id: item.id },
       whereOf: Object.fromEntries(choices.flatMap((choice, i) => (choice.of ? [[String(i), `من ذكر آخر في ${adhkarTimes(choice.of)}`]] : []))),
-      sources: uniqueSources([...dhikrSources(item), ...choices.flatMap(choice => (choice.of ? [{ ...BOOKS[choice.of.citation.source], at: at(choice.of.citation), url: choice.of.citation.url }] : []))]),
+      sources: uniqueSources([...dhikrSources(item), ...choices.flatMap(choice => (choice.of ? [saidIn(choice.of)] : []))]),
       evidence: { claimKeys: [] },
     };
     return [question];

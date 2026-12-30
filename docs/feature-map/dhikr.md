@@ -6,7 +6,8 @@
 flowchart RL
   me["الذكر"]
   style me stroke-width:3px
-  me -- "…" --> out0["القبلة والأذكار"]
+  me -- "افتح ‹›" --> out0["حديث الصحيح"]
+  me -- "…" --> out1["القبلة والأذكار"]
 ```
 
 ## Ways in
@@ -25,6 +26,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `SahihReport` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:253](../../mobile/src/components/Adhkar.tsx#L253) |
+| `OtherNarrations` | ‹›، ‹›، يفتح الحديث | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:269](../../mobile/src/components/Adhkar.tsx#L269) |
 | `DhikrScreen` | (back) | [القبلة والأذكار](utilities.md) | [screens/dhikr.tsx:53](../../mobile/src/screens/dhikr.tsx#L53) |
 
 ## Sheets
