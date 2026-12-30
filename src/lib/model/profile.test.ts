@@ -55,23 +55,14 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
     expect(profiles.has('rejected-zubayr')).toBe(false);
   });
 
-  it('skips a rejected assertion, shows a LEGACY one, and keeps every origin of a multi-statement one', () => {
+  it('skips a rejected assertion and keeps every origin of a multi-statement one', () => {
     const folders = loadModel('.');
     const file = folders.find((each) => each.work.slug === 'siyar-alam-al-nubala')!.units.find((u) => u.unit.id === 'siyar-v4-3-az-zubayr')!;
     file.assertions.find((a) => a.id === 'a_age8')!.status = 'REJECTED';
     file.assertions.find((a) => a.id === 'a_age16')!.restsOn = ['st_age16', 'st_age8'];
-    file.assertions.push({
-      id: 'a_legacy',
-      subject: 'm_zb',
-      predicate: 'died.year',
-      value: { spans: ['sp_zb1'] },
-      restsOn: [],
-      status: 'LEGACY',
-    });
     const entries = profilesFromModel(folders, '.').get('az-zubayr-ibn-al-awwam')!;
     expect(entries.find((e) => e.assertionId === 'a_age8')).toBeUndefined();
     expect(entries.find((e) => e.assertionId === 'a_age16')?.origins).toHaveLength(2);
-    expect(entries.find((e) => e.assertionId === 'a_legacy')?.origins).toEqual([]);
   });
 
   it('fails loudly on an unknown span instead of showing an empty value', () => {

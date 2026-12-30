@@ -106,8 +106,9 @@ verify the source contents. Compare the two revisions’ answers and review file
 
 [Graph definitions](../../data/glossary/graph.json) specify the output kinds, fact roles and relation directions.
 The generator writes [the shared glossary](../../shared/graphGlossary.ts). Source units retain their original vocabulary and citation keys.
-[Projection](assembly/projection.ts) converts the publication input once, before preview decisions,
-reader selection and quiz generation. The SQLite writer receives the selected graph in that vocabulary.
+Source readers convert facts and [relations](../../src/lib/knowledge/graphTerms.ts) as they build the graph.
+Research packages and phone selection use the same [glossary checks](assembly/projection.ts).
+The SQLite writer receives the selected graph directly.
 The three recovered family relationships now live in verified Siyar units. The archived findings
 are used for historical comparison only.
 For example, a verse now points to either a person or an event through REVEALED_ABOUT.

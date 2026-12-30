@@ -49,7 +49,7 @@ export const mentionRoles = ['SPEAKER', 'NARRATOR', 'SUBJECT', 'REFERENT'] as co
 export const chainStates = ['COMPLETE', 'DEFERRED'] as const;
 export const layers = ['MAIN', 'NOTES'] as const;
 export const identificationStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
-export const assertionStatuses = ['LEGACY', 'PROPOSED', 'DISPUTED', 'REJECTED'] as const;
+export const assertionStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
 
 export type Voice = (typeof voices)[number];
 export type StatementRole = (typeof statementRoles)[number];
@@ -202,16 +202,29 @@ export const AssertionValueSchema = z.xor(
   { error: 'a value is one of { spans }, { object, word?, with?, said? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
 );
 
-const ReportJudgmentSchema = z.strictObject({
-  report: z.string(),
-  judgment: z.string(),
-  effect: z.enum(['AFFIRM', 'WEAK', 'REJECT', 'DOUBT']),
-  target: z.discriminatedUnion('kind', [
-    z.strictObject({ kind: z.literal('report') }),
-    z.strictObject({ kind: z.literal('statements'), ids: ids.min(1) }),
-    z.strictObject({ kind: z.literal('attribution'), mention: z.string() }),
-  ]),
-});
+const ReportJudgmentSchema = z.union([
+  z.strictObject({
+    report: z.string(),
+    judgment: z.string(),
+    effect: z.enum(['AFFIRM', 'WEAK', 'REJECT', 'DOUBT']),
+    target: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('report') }),
+      z.strictObject({ kind: z.literal('statements'), ids: ids.min(1) }),
+      z.strictObject({ kind: z.literal('attribution'), mention: z.string() }),
+    ]),
+  }),
+  z.strictObject({
+    report: z.string(),
+    judgment: z.string(),
+    effect: z.literal('SET_ASIDE'),
+    target: z.strictObject({ kind: z.literal('report') }),
+  }),
+  z.strictObject({
+    judgment: z.string(),
+    effect: z.literal('SET_ASIDE'),
+    target: z.strictObject({ kind: z.literal('readings'), ids: ids.min(1) }),
+  }),
+]);
 
 export const AssertionSchema = z.strictObject({
   id: z.string(),
@@ -224,11 +237,9 @@ export const AssertionSchema = z.strictObject({
   checkedRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   status: z.enum(assertionStatuses),
   counterEvidence: ids.min(1).optional(),
-  /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
-  rejectedBy: ids.optional(),
 }).refine(row => (row.verification === 'CHECKED') === (row.checkedRevision !== undefined),
   'Only CHECKED readings require a checkedRevision')
-  .refine(row => !row.verification || (row.status !== 'REJECTED' && row.status !== 'LEGACY'),
+  .refine(row => !row.verification || row.status !== 'REJECTED',
     'Inactive assertions cannot be marked');
 
 export const SharhLinkSchema = z.strictObject({ id: z.string(), explains: z.string(), basis: ids });

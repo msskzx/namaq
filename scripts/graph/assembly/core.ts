@@ -20,6 +20,7 @@ export function combine(original:Graph,books:Graph):Graph {
     const prior=entities.get(e.id);
     if (!prior) entities.set(e.id,e);
     else {
+      if (prior.kind==='REPORT' && e.kind==='REPORT' && canonical(prior)===canonical(e)) continue;
       const addingPlace=e.kind==='PLACE' && !prior.facts.length;
       if (prior.kind!==e.kind || (!addingPlace && e.facts.some(f=>!f.id.startsWith('["mention-fact",')))) throw new Error('entity conflict '+e.id);
       const [first,...rest]=prior.attestations;

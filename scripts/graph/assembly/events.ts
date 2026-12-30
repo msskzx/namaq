@@ -44,13 +44,13 @@ export function eventIndex(graph:Graph){
   for(const entity of graph.entities){
     const readings:YearReading[]=[];
     for(const fact of entity.facts){
-      if(fact.predicate!=='event.year')continue;
+      if(fact.predicate!=='EVENT_DATE'||fact.role!=='year')continue;
       const year=fact.value;
       if(typeof year!=='number'&&typeof year!=='string')throw Error('invalid year '+entity.id);
       for(const ref of fact.evidence){
         const claim=evidence.get(ref);
         if(!claim)throw Error('missing year evidence '+ref);
-        readings.push({year,ref,disputed:claim.assertion.status==='DISPUTED',setAside:!!claim.judgments?.length});
+        readings.push({year,ref,disputed:claim.assertion.status==='DISPUTED',setAside:!!claim.reportJudgments?.some(j=>j.effect==='SET_ASIDE')});
       }
     }
     if(readings.length)years.set(entity.id,readings);

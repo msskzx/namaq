@@ -1,5 +1,5 @@
 import { publicationInput } from './researchReadings';
-import { projectGraph } from './projection';
+import { validateProjection } from './projection';
 import { deepStrictEqual as equal,ok } from 'node:assert';
 import { namePools } from './namePools';
 import { quranPools } from './quranPools';
@@ -22,10 +22,10 @@ import { virtuePublication } from './virtuePublication';
 import type { Graph } from './records';
 
 export function selectPreview(research:Graph){
-  const source=publicationInput(research);
-  const graph=projectGraph(source);
+  const graph=publicationInput(research);
+  validateProjection(graph);
   const selection=readerSelection(graph,previewDecisions(graph));
-  return {source,selection,subset:previewSubset(graph,selection)};
+  return {source:graph,selection,subset:previewSubset(graph,selection)};
 }
 
 function previewDecisions(graph:Graph){

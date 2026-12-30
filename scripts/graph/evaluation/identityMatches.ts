@@ -23,7 +23,7 @@ export function reviewedMatches(graph:Graph){
         p.paragraphHash===evidence.hash&&target.attestations.includes(id));
       if(!witness||!('kunya' in witness.payload)||!witness.payload.kunya)continue;
       if(row.replacement&&(!row.passages[1]||witness.payload.nextHash!==row.passages[1].hash||
-        !target.facts.some(f=>f.predicate==='name.full'&&f.evidence.includes(witness.id))))continue;
+        !target.facts.some(f=>f.predicate==='NAME'&&f.role==='full'&&f.evidence.includes(witness.id))))continue;
       citation=witness.payload.kunya.support;
     }else if(!target.attestations.some(ref=>ref.startsWith('["assertion","'+row.unit+'",')))continue;
     const passage=row.passages.map(({anchor,hash})=>{
@@ -47,7 +47,7 @@ export function researchIdentities(graph:Graph,registry=loadIdentities()){
     const legacy=registry.get(row.legacy);
     if(!legacy||(row.replacement?registry.has(row.canonical):!registry.has(row.canonical)))throw Error('recheck identity '+row.legacy);
     if(row.replacement&&!graph.entities.find(e=>e.id===keyOf('PERSON',row.canonical))?.facts.some(f=>
-      f.predicate==='name.full'&&typeof f.value==='string'&&nameKey(f.value)===nameKey(legacy.name)))
+      f.predicate==='NAME'&&f.role==='full'&&typeof f.value==='string'&&nameKey(f.value)===nameKey(legacy.name)))
       throw Error('legacy Arabic name differs '+row.legacy);
     redirects.set(row.legacy,row.canonical);
   }

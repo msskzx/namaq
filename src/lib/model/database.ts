@@ -1,3 +1,4 @@
+import { objections } from './reportJudgment';
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
@@ -227,7 +228,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
         for (const statement of assertion.counterEvidence ?? []) add('counter_evidence', { unit, assertion: id, statement });
-        for (const statement of assertion.rejectedBy ?? []) add('set_aside', { unit, assertion: id, statement });
+        for (const statement of objections(file, assertion)) add('set_aside', { unit, assertion: id, statement });
         if ((predicate === 'REVEALED_ABOUT' || predicate === 'ABOUT_AYAH') && 'classified' in value) add('assertion_ayah', { unit, assertion: id, ayah: value.classified });
         if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
       }

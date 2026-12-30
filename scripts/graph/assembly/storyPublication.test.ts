@@ -1,4 +1,4 @@
-import { projectGraph } from './projection';
+import { bookEntity } from './projection';
 import { expect,it } from 'vitest';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -16,7 +16,7 @@ it('withdraws every story surface together and never promotes an alternate repor
     const [s,a]=v.from.split(':').map(Number);
     for(let n=a;n<=Number(v.to.split(':')[1]);n++)known.add(keyOf('AYAH',s+':'+n));
   }
-  let graph=catalogLayer(readings,known);
+  const graph=catalogLayer(readings,known);
   const story=storyIndex(readings).find(s=>s.reports.length>1&&s.reports[0].moments.length>1&&
     s.reports.every(r=>graph.relations.some(e=>e.kind==='TOLD_IN'&&e.evidence.includes(r.witness))))!;
   graph.stories=[story];
@@ -26,9 +26,8 @@ it('withdraws every story surface together and never promotes an alternate repor
     const payload=sahih(book,Number(n));
     const id=keyOf('canonical',to);
     graph.witnesses!.push({id,payload,hash:digest(canonical(payload))});
-    graph.entities.push({id:to,kind:'HADITH',attestations:[id],facts:[]});
+    graph.entities.push(bookEntity(to,id));
   }
-  graph=projectGraph(graph);
   const first=story.reports[0];
   const query=first.moments[0].title;
   function held(policy:Policy){

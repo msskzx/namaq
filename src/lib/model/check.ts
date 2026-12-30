@@ -431,7 +431,7 @@ function checkUnit(
   for (const assertion of file.assertions) {
     const owner = `assertion ${assertion.id}`;
     if (!mentionIds.has(assertion.subject)) fail(`${owner}: unknown subject`);
-    if (assertion.status !== 'LEGACY' && assertion.restsOn.length === 0) {
+    if (assertion.restsOn.length === 0) {
       fail(`${owner}: rests on no statement`);
     }
     for (const id of assertion.restsOn) {
@@ -439,18 +439,12 @@ function checkUnit(
     }
     if (assertion.counterEvidence) {
       if (assertion.status !== 'DISPUTED') fail(`${owner}: counterEvidence requires a disputed reading`);
-      const seen = new Set([...assertion.restsOn, ...assertion.rejectedBy ?? []]);
+      const seen = new Set(assertion.restsOn);
       for (const id of assertion.counterEvidence) {
         if (!statementIds.has(id)) fail(`${owner}: unknown counterEvidence statement ${id}`);
         if (seen.has(id)) fail(`${owner}: repeated counterEvidence statement ${id}`);
         seen.add(id);
       }
-    }
-    if (assertion.rejectedBy) {
-      const setAside = assertion.rejectedBy.map((id) => file.statements.find((s) => s.id === id));
-      if (assertion.status !== 'DISPUTED') fail(`${owner}: only a DISPUTED reading is set aside by its book`);
-      if (setAside.includes(undefined)) fail(`${owner}: rejectedBy names an unknown statement`);
-      if (!setAside.some((s) => s?.role === 'AUTHOR_SYNTHESIS')) fail(`${owner}: rejectedBy needs the author's own judgment`);
     }
     const { value } = assertion;
     if (isFate(assertion.predicate) && !('object' in value && value.said)) fail(`${owner}: ${assertion.predicate} keeps the book's word for it (said)`);
@@ -571,7 +565,6 @@ function checkUnit(
     const needed = dateParts[assertion.predicate];
     if (
       needed &&
-      assertion.status !== 'LEGACY' &&
       !file.assertions.some(
         (other) =>
           other.predicate === needed &&

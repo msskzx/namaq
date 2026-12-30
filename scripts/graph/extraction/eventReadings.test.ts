@@ -19,7 +19,7 @@ it('attests historical events without inventing a report, participant or type',(
   for(const row of expeditions){
     const event=graph.entities.find(e=>e.id===JSON.stringify(['EVENT',row.slug]))!;
     expect([...facts.values()].filter(f=>f.entity===event.id).map(f=>f.fact)).toContainEqual(
-      expect.objectContaining({predicate:'event.kind',value:row.expedition,evidence:event.attestations}),
+      expect.objectContaining({predicate:'TYPE',role:'expedition',value:row.expedition,evidence:event.attestations}),
     );
   }
   const untyped=readings.filter(r=>!r.type&&!r.expedition);

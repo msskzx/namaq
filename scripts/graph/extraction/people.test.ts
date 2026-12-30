@@ -75,7 +75,7 @@ it('requires accepted names on their own person and rejects altered or missing f
     const selected=facts.filter(f=>f.evidence.includes(id));
     if(payload.status==='accepted'){
       expect(selected.length).toBeGreaterThan(0);
-      if(payload.kunya)expect(selected).toContainEqual(expect.objectContaining({predicate:'name.kunya',value:payload.kunya.name}));
+      if(payload.kunya)expect(selected).toContainEqual(expect.objectContaining({predicate:'KUNYA',value:payload.kunya.name}));
     }else expect(selected).toEqual([]);
   }
   const owner=layer.entities.find(e=>e.facts.length)!;

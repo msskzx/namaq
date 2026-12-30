@@ -1,3 +1,4 @@
+import { graphFact } from '../../../shared/graphGlossary';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -65,9 +66,10 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
     return add;
     function add(predicate:string,value:Fact['value']){
       if(!predicates.includes(predicate))throw Error('unknown place property '+predicate);
-      const prior=facts.find(f=>f.predicate===predicate&&f.value===value);
+      const id=keyOf('fact',place,predicate,String(value));
+      const prior=facts.find(f=>f.id===id);
       if(prior)prior.evidence=[...prior.evidence,ref];
-      else facts.push({id:keyOf('fact',place,predicate,String(value)),predicate,value,evidence:[ref]});
+      else facts.push({id,...graphFact(predicate),value,evidence:[ref]});
     };
   }
   for(const p of records){
@@ -107,8 +109,8 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
   }
   for(const {name,support} of mentions){
     const lookup=propertyIndex(graph);
-    const variants=lookup(name,'name.variant');
-    const ids=new Set([...lookup(name,'name.full'),...variants]);
+    const variants=lookup(name,'NAME','variant');
+    const ids=new Set([...lookup(name,'NAME','full'),...variants]);
     if(ids.size>1)throw Error('ambiguous place '+name);
     const id=ids.values().next().value??keyOf('PLACE',name);
     const add=attest(id,support);

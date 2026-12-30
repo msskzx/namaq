@@ -44,7 +44,7 @@ it('keeps the printed outcome, excuse and side on the assertion that cites them'
   for(const ref of historyRefs(folders)){
     const file=lookup(ref.unit)!.file;
     const a=file.assertions.find(a=>a.id===ref.assertion)!;
-    if(a.status==='REJECTED'||a.status==='LEGACY'||!('object' in a.value))continue;
+    if(a.status==='REJECTED'||!('object' in a.value))continue;
     const {said,with:beside}=a.value;
     if(!said&&!beside)continue;
     const evidence=resolveEvidence(ref,lookup);

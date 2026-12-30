@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Inference } from './inference';
-import { judgmentsFor } from './reportJudgment';
+import { challengesSupport, judgmentsFor } from './reportJudgment';
 import { standingAgent } from './referents';
 import { holds, splitRef } from './refs';
 import { locateSpanRecord, renderSpanRecord } from './render';
@@ -84,7 +84,7 @@ export function closureOf(
     return JSON.stringify([key, start, end]);
   });
   const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) ||
-    assertion.counterEvidence?.includes(s.id) || assertion.rejectedBy?.includes(s.id) || judgments.some(j => j.judgment === s.id));
+    assertion.counterEvidence?.includes(s.id) || judgments.some(j => j.judgment === s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);
@@ -123,7 +123,7 @@ export function closureOf(
     spans(inference.premises.map((p) => ('span' in p ? p.span : undefined)));
     if (inference.value.kind === 'TURN_SPEAKER') mentions([inference.value.speaker]);
   }
-  if (assertion.supportRoutes || judgments.some(j => j.effect !== 'AFFIRM')) {
+  if (assertion.supportRoutes || judgments.some(challengesSupport)) {
     const cited = new Set(statements.filter(s => assertion.restsOn.includes(s.id)).flatMap(s => s.spans));
     if (folder) {
       const parents = new Set(file.mentions.map(m => m.parent));

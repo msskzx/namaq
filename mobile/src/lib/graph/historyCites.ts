@@ -1,4 +1,4 @@
-import { citationStatements, judgmentScope } from '../../../../shared/citationStatements';
+import { citationStatements } from '../../../../shared/citationStatements';
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
@@ -91,7 +91,7 @@ function citations(source: HistorySource, reports: Reports): AppCite[] {
       if (!scope) return refs;
       const targets = support ?? statements;
       const judgment = { scope, support: targets.flatMap(target => quoted(target, cited)) };
-      return refs.map(ref => ({ ...ref, judgment, cite: scope === 'legacy' ? ref.cite : ref.cite + '، ' + judgmentScope[scope] }));
+      return refs.map(ref => ({ ...ref, judgment }));
     });
   }
   const p = source.witness?.payload;

@@ -27,7 +27,7 @@ export const mushafSource = (key: string, page?: number): QuizSource => ({
 });
 
 export function judgmentCaption({ judgment }: AppCite) {
-  if (!judgment || judgment.scope === 'legacy') return;
+  if (!judgment || judgment.scope === 'readings') return;
   const targets = judgment.support.map(ref => [ref.isnad, '«' + ref.text + '» (' + ref.cite + ')'].filter(Boolean).join(' '));
   return [judgmentScope[judgment.scope], ...targets].join(' · ');
 }

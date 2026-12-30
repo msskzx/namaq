@@ -1,7 +1,9 @@
+import { graphFact } from '../../../shared/graphGlossary';
+import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Relation } from '../../../src/lib/knowledge/types';
-import { projectGraph, validateProjection } from './projection';
+import { bookEntity, validateProjection } from './projection';
 import { type Graph, ordered } from './records';
 import { publicationInput, withResearchReadings } from './researchReadings';
 import { sourcedReadings } from '../extraction/sourcedReadings';
@@ -16,18 +18,18 @@ function example(entities: Entity[], relations: Relation[] = []): Graph {
 }
 
 it('retains report IDs, parallel name accounts and date components in the generated SQLite graph', async () => {
-  const report = entity('HADITH', 'report');
   const person = entity('PERSON', 'person');
   const witnesses = sourcedReadings().witnesses!.slice(0, 4);
   const [a, b, c, d] = witnesses.map(w => w.id);
-  person.attestations = report.attestations = [a];
+  const report = bookEntity(keyOf('HADITH', 'report'), a);
+  person.attestations = [a];
   person.facts = [
-    { id: 'full', predicate: 'name.full', value: 'الاسم', evidence: [a] },
-    { id: 'variant', predicate: 'name.variant', value: 'الاسم', evidence: [b] },
-    { id: 'year', predicate: 'died.year', value: 3, evidence: [c] },
-    { id: 'month', predicate: 'died.month', value: 3, evidence: [d] },
+    { id: 'full', ...graphFact('name.full'), value: 'الاسم', evidence: [a] },
+    { id: 'variant', ...graphFact('name.variant'), value: 'الاسم', evidence: [b] },
+    { id: 'year', ...graphFact('died.year'), value: 3, evidence: [c] },
+    { id: 'month', ...graphFact('died.month'), value: 3, evidence: [d] },
   ];
-  const graph = await roundTrip(projectGraph({ ...example([person, report]), witnesses }));
+  const graph = await roundTrip({ ...example([person, report]), witnesses });
   expect(graph.entities.find(e => e.id === report.id)).toMatchObject({
     kind: 'REPORT', facts: [{ predicate: 'TYPE', role: 'format', value: 'HADITH', evidence: [a] }],
   });
@@ -47,11 +49,12 @@ it('normalizes subject direction without reversing event links or changing citat
     evidence: ['source'], qualifiers: [{ id: 'word', predicate: 'said', value: 'فيّ نزلت', evidence: ['source'] }] };
   const second = { ...link, id: 'two', kind: 'REVEALED_ABOUT_EVENT', from: verse.id, to: event.id };
   const graph = example([person, event, verse], [link, second]);
-  expect(projectGraph(graph).relations).toEqual([
+  expect(graph.relations.map(projectRelation)).toEqual([
     { ...link, from: verse.id, to: person.id }, { ...second, kind: 'REVEALED_ABOUT' },
   ]);
-  link.to = event.id;
-  expect(() => projectGraph(graph)).toThrow('Invalid graph endpoints');
+  graph.relations = graph.relations.map(projectRelation);
+  graph.relations[0].from = event.id;
+  expect(() => validateProjection(graph)).toThrow('Invalid graph endpoints');
 });
 
 it('rejects unknown qualifiers, entity-only facts and contexts pointing outside events', () => {
@@ -69,7 +72,7 @@ it('rejects unknown qualifiers, entity-only facts and contexts pointing outside 
 
 it('isolates pending evidence even when it shares an entity with a selected account', () => {
   const place = entity('PLACE', 'makkah');
-  place.facts.push({ id: 'name', predicate: 'name.full', value: 'مكة', evidence: ['a'] });
+  place.facts.push({ id: 'name', ...graphFact('name.full'), value: 'مكة', evidence: ['a'] });
   const graph = { ...example([place]), witnesses: [] };
   const enriched = withResearchReadings(graph);
   const city = enriched.entities.find(e => e.id === place.id)!;
@@ -89,8 +92,8 @@ it('keeps each sourced person classification without a companion flag or role', 
     { id: 'two', predicate: 'TYPE', value: 'SCHOLAR', evidence: [second] },
   ];
   const graph = { ...example([person]), witnesses };
-  const saved = await roundTrip(projectGraph(graph));
+  const saved = await roundTrip(graph);
   expect(saved.entities).toEqual([person]);
   person.facts[0].value = 'SARIYYAH';
-  expect(() => projectGraph(graph)).toThrow('Invalid graph fact one');
+  expect(() => validateProjection(graph)).toThrow('Invalid graph fact one');
 });

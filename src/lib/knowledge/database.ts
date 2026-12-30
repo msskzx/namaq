@@ -1,3 +1,4 @@
+import { objections } from '../model/reportJudgment';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import surahs from '@shared/data/quran/surahs.json';
 import { splitRef } from '../model/refs';
@@ -131,7 +132,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, places, titles }: Entit
         add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
         const spans = 'spans' in value ? [...value.spans, ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []), ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
-        for (const statement of assertion.rejectedBy ?? []) add('rejected_by', { unit, assertion: id, statement });
+        for (const statement of objections(file, assertion)) add('rejected_by', { unit, assertion: id, statement });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
         if (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT')
           add('ayah_link',{unit,assertion:id,ayah:'classified' in value ? value.classified : undefined});

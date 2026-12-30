@@ -1,3 +1,4 @@
+import { graphFact } from '../../../shared/graphGlossary';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import reviewed from '../../../data/graph/decisions/people-work.json';
 import { extendLineage,nameKey } from '../resolution/identity';
@@ -255,7 +256,7 @@ export function mentionFacts(p:PersonMention,ref:string):Graph['entities'][numbe
   if(p.status!=='accepted')return [];
   const facts:Graph['entities'][number]['facts']=[];
   function add(predicate:string,value:string){
-    facts.push({id:canonical(['mention-fact',ref,predicate]),predicate,value,evidence:[ref]});
+    facts.push({id:canonical(['mention-fact',ref,predicate]),...graphFact(predicate),value,evidence:[ref]});
   }
   const selected=p.resolution==='unique-uncontested'?p.lineage.slice(0,2).join(' بن '):
     p.resolution==='context'?p.variant??p.name:p.name;

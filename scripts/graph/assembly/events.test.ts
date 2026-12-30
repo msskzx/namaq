@@ -27,13 +27,13 @@ it('reproduces story placement, preserves textual dates and refuses unresolved r
     }else if('year' in expected)expect(when).toMatchObject({year:expected.year});
   }
   const readings=[...events.values()].flatMap(e=>e.years);
-  const text=graph.entities.flatMap(e=>e.facts).filter(f=>f.predicate==='event.year'&&typeof f.value==='string');
+  const text=graph.entities.flatMap(e=>e.facts).filter(f=>f.predicate==='EVENT_DATE'&&f.role==='year'&&typeof f.value==='string');
   expect(text.length).toBeGreaterThan(0);
   for(const fact of text)for(const ref of fact.evidence)
     expect(readings).toContainEqual(expect.objectContaining({ref,year:fact.value}));
   const used=[...events.values()].flatMap(({when})=>when?.kind==='battle'?[when.event]:[]);
   const rival=used.flatMap(id=>events.get(id)!.years).find(r=>r.disputed&&r.setAside)!;
   const claim=graph.evidence.find(r=>r.evidence.id===rival.ref)!.evidence;
-  claim.judgments=[];
+  claim.reportJudgments=[];
   expect(()=>eventIndex(graph)).toThrow(/unresolved story year/);
 });

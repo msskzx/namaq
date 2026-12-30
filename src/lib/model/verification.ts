@@ -23,7 +23,7 @@ export function readingSnapshot(folders: WorkFolder[], root: string) {
     if (verification !== undefined && verification !== 'CHECKED' && verification !== 'AS_PRINTED') {
       throw Error('Invalid verification ' + id);
     }
-    if (fact.status === 'LEGACY' || fact.status === 'REJECTED') {
+    if (fact.status === 'REJECTED') {
       if (verification !== undefined) throw Error('Inactive assertion cannot be marked ' + id);
       continue;
     }

@@ -10,7 +10,7 @@ import type { Graph } from '../assembly/records';
 
 const person=(slug:string,value:string):Graph['entities'][number]=>({
   id:JSON.stringify(['PERSON',slug]),kind:'PERSON',attestations:['ref'],
-  facts:[{id:slug,predicate:'name.full',value,evidence:['ref']}],
+  facts:[{id:slug,predicate:'NAME',role:'full',value,evidence:['ref']}],
 });
 
 it('accepts an uncontested name with no grandfather and refuses new namesakes',()=>{
@@ -72,8 +72,8 @@ it('splits a corroborated kunya from the selected name before following its prin
   const exact='أَبِي خَالِدٍ زَيْدِ';
   const payload=read(exact,' بن سعد بن عمرو');
   expect(payload.exact).toBe(exact);
-  expect(mentionFacts(payload,'ref').map(f=>[f.predicate,f.value])).toEqual([
-    ['name.full','زَيْدِ بن سعد'],['name.kunya','أبو خالد'],
+  expect(mentionFacts(payload,'ref').map(f=>[f.predicate,f.role,f.value])).toEqual([
+    ['NAME','full','زَيْدِ بن سعد'],['KUNYA',undefined,'أبو خالد'],
   ]);
   expect(()=>read(exact,' بن سعد','')).toThrow(/kunya/);
   expect(()=>read(exact,' بن عمرو')).toThrow(/name/);
@@ -87,8 +87,8 @@ it('keeps explicit alternative readings on one person and checks both for collis
   const payload=resolveMention(row,quote,'source','rules')!;
   const facts=mentionFacts(payload,'ref');
   expect(payload.exact).toBe(exact);
-  expect(facts.map(f=>[f.predicate,f.value,f.evidence])).toEqual([
-    ['name.full','سَلِيم بنِ زَيْدٍ',['ref']],['name.variant','سَالِم بنِ زَيْدٍ',['ref']],
+  expect(facts.map(f=>[f.predicate,f.role,f.value,f.evidence])).toEqual([
+    ['NAME','full','سَلِيم بنِ زَيْدٍ',['ref']],['NAME','variant','سَالِم بنِ زَيْدٍ',['ref']],
   ]);
   const graph:Graph={schema:1,target:'research',projection:'people-mentions',relations:[],evidence:[],
     entities:[{...person('one',row.name),facts}],witnesses:[{id:'ref',payload,hash:digest(quote)}]};
@@ -108,7 +108,7 @@ it('indexes both daughter forms and keeps the printed lineage on a name starting
     name,exact,paragraphHash:digest(exact),basis:'named in a biography'};
   const reading=resolveMention(row,exact,'source','rules')!;
   const facts=mentionFacts(reading,'ref');
-  expect(facts).toMatchObject([{predicate:'name.full',value:exact}]);
+  expect(facts).toMatchObject([{predicate:'NAME',role:'full',value:exact}]);
   const lookup=identityIndex({entities:[{...person('one',name),facts}]});
   expect(lookup(name)).toEqual(new Set(['one']));
   expect(lookup(exact)).toEqual(lookup(name));

@@ -57,8 +57,9 @@ export function graphAnswer(graph:Graph,q:Query):unknown[] {
     (!event||ref.event===key('EVENT',event))&&(!ayah||ref.kind==='about'&&ref.verse===key('AYAH',ayah)));
   if(kind==='story') {
     if(ayah) {
-      const evidence=new Set(graph.relations.filter(e=>e.kind==='REVEALED_ABOUT_EVENT'&&e.from===key('AYAH',ayah)&&
-        (!event||e.to===key('EVENT',event))).flatMap(e=>e.evidence));
+      const events=new Set(graph.entities.filter(e=>e.kind==='EVENT'&&(!event||e.id===key('EVENT',event))).map(e=>e.id));
+      const evidence=new Set(graph.relations.filter(e=>e.kind==='REVEALED_ABOUT'&&e.from===key('AYAH',ayah)&&
+        events.has(e.to)).flatMap(e=>e.evidence));
       return witnesses.filter(w=>evidence.has(w.id)).flatMap<unknown>(({payload})=>{
         if(!('verses' in payload)) return [payload];
         const {verses,...story}=payload;
@@ -76,7 +77,8 @@ export function graphAnswer(graph:Graph,q:Query):unknown[] {
       for(const ref of entity.attestations) refs.add(ref);
     return witnesses.filter(w=>refs.has(w.id)&&!('action' in w.payload)).map(w=>w.payload);
   }
-  const source=key('PERSON',person),target=kind==='revelation'?key('AYAH',ayah):key(kind==='attendance'||kind==='battle'?'EVENT':'PERSON',event);
+  const source=kind==='revelation'?key('AYAH',ayah):key('PERSON',person);
+  const target=kind==='revelation'?key('PERSON',person):key(kind==='attendance'||kind==='battle'?'EVENT':'PERSON',event);
   const selected=graph.relations.filter(e=>kinds[kind]?.includes(e.kind)&&((e.from===source&&e.to===target)||(kind==='marriage'&&e.from===target&&e.to===source)));
   if(kind==='transmission') return graph.evidence.flatMap(({evidence:r})=>r.subject.key===source&&r.object?.key===target&&r.assertion.predicate==='COMPANION_OF'?r.statements.flatMap(s=>s.quotes.filter(q=>q.volume===queryVolume&&q.page===queryPage&&q.witness.slug===queryWitness).map(q=>({text:q.raw,volume:q.volume,page:q.page}))):[]);
   const disagreement=(kind==='attendance'||kind==='battle')&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));

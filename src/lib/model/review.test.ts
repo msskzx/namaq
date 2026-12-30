@@ -1,3 +1,4 @@
+import { objections } from './reportJudgment';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from './load';
 import { closureOf, lapsedReviews, revisionOf, type ReviewRecord } from './review';
@@ -121,13 +122,13 @@ describe('a mention resolved by the standing rule', () => {
 
 it('invalidates a reading when the author’s judgment changes independently of its support', () => {
   const files = loadModel('.').flatMap(folder=>folder.units.map(file=>({folder,file})));
-  const examples = files.flatMap(({folder,file})=>file.assertions.filter(a=>a.rejectedBy?.length)
+  const examples = files.flatMap(({folder,file})=>file.assertions.filter(a=>objections(file,a).length)
     .map(assertion=>({folder,file,assertion})));
   expect(examples.length).toBeGreaterThan(0);
   for (const {folder,file,assertion} of examples) {
     const before = revisionOf(folder,file,assertion,'.');
     const changed = structuredClone(file);
-    const judgment = changed.statements.find(s=>assertion.rejectedBy!.includes(s.id))!;
+    const judgment = changed.statements.find(s=>objections(file,assertion).includes(s.id))!;
     judgment.spans = changed.statements.find(s=>assertion.restsOn.includes(s.id))!.spans;
     expect(revisionOf(folder,changed,assertion,'.')).not.toBe(before);
   }

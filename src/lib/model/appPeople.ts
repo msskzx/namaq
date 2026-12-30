@@ -229,7 +229,6 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
         // A sayer with a record («أبي أمامة», «أبيه» in Salim's words) reads by its name.
         return [agent && identities.has(agent) ? appName(agent) : sayerName(strip(text))];
       })),
-      ...(entry.status === 'LEGACY' && { legacy: true as const }),
       ...(entry.status === 'DISPUTED' && { disputed: true as const }),
       ...(entry.statementIds.length > 0 && entry.statementIds.every((id) => {
         const from = units.get(entry.unit)!;

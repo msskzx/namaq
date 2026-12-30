@@ -28,7 +28,12 @@ function compare(path: string, mode?: 'frozen' | 'candidate') {
     const projected = !!db.prepare("SELECT 1 FROM pragma_table_info('fact') WHERE name='role'").get();
     if (mode === 'frozen') {
       ok(!projected, 'Expected previous schema');
-      return reviewedSnapshot(readPhone(path));
+      const passage = db.prepare('SELECT record FROM source_passage WHERE id = ?');
+      return reviewedSnapshot(readPhone(path), id => {
+        const row = passage.get(id);
+        ok(typeof row?.record === 'string', 'Missing frozen passage ' + id);
+        return JSON.parse(row.record);
+      });
     }
     if (mode === 'candidate') ok(projected, 'Expected projected schema');
     const graph = readPhone(path);

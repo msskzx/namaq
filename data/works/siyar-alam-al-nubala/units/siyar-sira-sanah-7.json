@@ -378,9 +378,8 @@
         "st_3"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_5"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "d10079dd1110952e79f1a59d21af97dc5794a3f61236adf9a53fe6c995f49f08"
     },
     {
       "id": "a_khaybar_place",
@@ -405,6 +404,18 @@
         "st_2"
       ],
       "status": "PROPOSED"
+    }
+  ],
+  "reportJudgments": [
+    {
+      "judgment": "st_5",
+      "effect": "SET_ASIDE",
+      "target": {
+        "kind": "readings",
+        "ids": [
+          "a_khaybar_year_2"
+        ]
+      }
     }
   ]
 }

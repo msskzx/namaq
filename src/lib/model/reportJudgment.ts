@@ -1,8 +1,10 @@
 import { endpointMentions } from './referents';
 import type { Assertion, UnitFile } from './types';
 
+type Scope = NonNullable<UnitFile['reportJudgments']>[number];
+
 type Judgment = {
-  effect?: NonNullable<UnitFile['reportJudgments']>[number]['effect'];
+  effect?: Scope['effect'];
   unit: string;
   judgment: string;
   report: string;
@@ -37,9 +39,8 @@ function sameProposition(file: UnitFile, a: Assertion, b: Assertion, passageKey:
   return x.spans.length === y.spans.length && x.spans.every((span, i) => passageKey(span) === passageKey(y.spans[i]));
 }
 
-export function traceJudgment(file: UnitFile, scope: Judgment, support: Support = new Map(), { passageKey = id => id, assertion: only }: { passageKey?: PassageKey; assertion?: Assertion } = {}) {
-  const { unit, judgment, report } = scope;
-  if (file.unit.id !== unit) throw Error('Wrong judgment unit ' + unit);
+function authorJudgment(file: UnitFile, judgment: string) {
+  const unit = file.unit.id;
   const reports = new Map(file.reports.map(row => [row.id, row]));
   const sources = new Map(file.statements.map(row => [row.id, row]));
   const verdict = sources.get(judgment);
@@ -48,6 +49,13 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
       verdict.role !== 'AUTHOR_SYNTHESIS' || !('workAuthor' in author.origin)) {
     throw Error('Expected an explicit author judgment ' + judgment);
   }
+  return { reports, sources, verdict, author };
+}
+
+export function traceJudgment(file: UnitFile, scope: Judgment, support: Support = new Map(), { passageKey = id => id, assertion: only }: { passageKey?: PassageKey; assertion?: Assertion } = {}) {
+  const { unit, judgment, report } = scope;
+  if (file.unit.id !== unit) throw Error('Wrong judgment unit ' + unit);
+  const { reports, sources, verdict, author } = authorJudgment(file, judgment);
   const target = reports.get(report);
   if (!target || target.unit !== unit) throw Error('Unknown report ' + report);
   if (scope.target.kind === 'attribution' &&
@@ -107,20 +115,54 @@ function validateRoutes(assertion: Assertion, groups: readonly (readonly string[
   }
 }
 
+function validateObjection(file: UnitFile, judgment: string, id: string) {
+  authorJudgment(file, judgment);
+  const reading = file.assertions.find(row => row.id === id);
+  if (!reading || reading.status !== 'DISPUTED') throw Error('Only a DISPUTED reading can be set aside ' + id);
+  if (reading.restsOn.includes(judgment)) throw Error('A reading cannot rest on its own objection ' + id);
+  if (reading.counterEvidence?.includes(judgment)) throw Error('repeated counterEvidence statement ' + judgment);
+}
+
 export function validateJudgments(file: UnitFile) {
+  const seen = new Set<string>();
   for (const assertion of file.assertions) validateRoutes(assertion, assertion.supportRoutes);
-  for (const scope of file.reportJudgments ?? []) traceJudgment(file, { ...scope, unit: file.unit.id });
+  for (const scope of file.reportJudgments ?? []) {
+    const ids = 'report' in scope
+      ? traceJudgment(file, { ...scope, unit: file.unit.id }).impacts.map(hit => hit.assertion.id)
+      : scope.target.ids;
+    if (scope.effect !== 'SET_ASIDE') continue;
+    for (const id of ids) {
+      const key = JSON.stringify([scope.judgment, id]);
+      if (seen.has(key)) throw Error('Repeated objection ' + key);
+      seen.add(key);
+      validateObjection(file, scope.judgment, id);
+    }
+  }
 }
 
 export function judgmentsFor(file: UnitFile, assertion: Assertion, passageKey?: PassageKey) {
-  return (file.reportJudgments ?? []).flatMap(scope => {
+  return (file.reportJudgments ?? []).flatMap<Scope & { matched: string[]; reach: 'all' | 'partial' | 'unresolved' }>(scope => {
+    if (!('report' in scope)) {
+      if (!scope.target.ids.includes(assertion.id)) return [];
+      validateObjection(file, scope.judgment, assertion.id);
+      return [{ ...scope, matched: assertion.restsOn, reach: 'all' }];
+    }
     const [impact] = traceJudgment(file, { ...scope, unit: file.unit.id }, undefined, { passageKey, assertion }).impacts;
+    if (impact && scope.effect === 'SET_ASIDE') validateObjection(file, scope.judgment, assertion.id);
     return impact ? [{ ...scope, matched: impact.matched, reach: impact.reach }] : [];
   });
 }
 
+export function objections(file: UnitFile, assertion: Assertion) {
+  return judgmentsFor(file, assertion).filter(j => j.effect === 'SET_ASIDE').map(j => j.judgment);
+}
+
+export function challengesSupport(scope: Scope) {
+  return scope.effect !== 'AFFIRM' && scope.effect !== 'SET_ASIDE';
+}
+
 export function supportedRoutes(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
-  const challenged = new Set(judgments.filter(j => j.effect !== 'AFFIRM').flatMap(j => j.matched));
+  const challenged = new Set(judgments.filter(challengesSupport).flatMap(j => j.matched));
   const routes = assertion.supportRoutes ?? [assertion.restsOn];
   return routes.filter(route => !route.some(id => challenged.has(id)));
 }
@@ -128,20 +170,4 @@ export function supportedRoutes(assertion: Assertion, judgments: ReturnType<type
 export function supportedStatements(assertion: Assertion, judgments: ReturnType<typeof judgmentsFor>) {
   const independent = new Set(supportedRoutes(assertion, judgments).flat());
   return assertion.restsOn.filter(id => independent.has(id));
-}
-
-export function projectRejection(file: UnitFile, scope: Judgment, support?: Support): UnitFile {
-  if (scope.target.kind === 'attribution') throw Error('Attribution alone cannot reject a claim');
-  const { impacts } = traceJudgment(file, scope, support);
-  const affected = new Set(impacts.map(hit => {
-    if (hit.reach !== 'all' || hit.assertion.status !== 'DISPUTED') {
-      throw Error('Cannot project a claim-wide rejection for ' + hit.assertion.id);
-    }
-    return hit.assertion.id;
-  }));
-  const assertions = file.assertions.map(row =>
-    affected.has(row.id) && !row.rejectedBy?.includes(scope.judgment)
-      ? { ...row, rejectedBy: [...row.rejectedBy ?? [], scope.judgment] }
-      : row);
-  return { ...file, assertions };
 }

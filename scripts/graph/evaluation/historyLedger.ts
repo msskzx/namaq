@@ -67,7 +67,7 @@ async function siyarEvidence() {
   const work = folders.find(f => f.work.slug === 'siyar-alam-al-nubala')!;
   const unresolved: string[] = [];
   const evidence = work.units.flatMap(file => file.assertions.flatMap(a => {
-    if (a.status === 'LEGACY' || a.status === 'REJECTED' || predicateMetadata[a.predicate].shape === 'reserved') return [];
+    if (a.status === 'REJECTED' || predicateMetadata[a.predicate].shape === 'reserved') return [];
     const unit = file.unit.id;
     try {
       return [resolveEvidence({unit, assertion: a.id, predicate: a.predicate}, lookup)];

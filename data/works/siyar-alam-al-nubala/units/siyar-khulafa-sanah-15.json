@@ -197,9 +197,20 @@
         "st_qil"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_wahm"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "5dbef1b7f6f256fe2734ba664541ef8f7e0afe385d79bd0dbd6653fc4e63cd52"
+    }
+  ],
+  "reportJudgments": [
+    {
+      "judgment": "st_wahm",
+      "effect": "SET_ASIDE",
+      "target": {
+        "kind": "readings",
+        "ids": [
+          "a_qil_yarmuk_year"
+        ]
+      }
     }
   ]
 }

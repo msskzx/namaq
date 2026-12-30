@@ -20,13 +20,13 @@ export function titleCoverage(graph:Graph,people:Pick<AppPerson,'slug'|'titles'>
   for(const person of graph.entities){
     if(person.kind!=='PERSON')continue;
     for(const f of person.facts){
-      if(!['name.laqab','title'].includes(f.predicate))continue;
+      if(f.predicate!=='LAQAB')continue;
       for(const ref of f.evidence){
         const e=claims.get(ref);
         if(!e||e.assertion.predicate!=='title'||!('classified' in e.assertion.value))continue;
         if(book&&!e.citations.some(c=>c.unit===e.unit.id&&sourceOf(c.witness.slug)===book))continue;
         const slug=e.assertion.value.classified;
-        if(f.value!==(f.predicate==='title'?slug:titles.get(slug)?.name))throw Error('wrong title '+ref);
+        if(f.value!==(f.id.startsWith('["laqab",')?titles.get(slug)?.name:slug))throw Error('wrong title '+ref);
         const key=JSON.parse(person.id)[1]+':'+slug;
         observed.set(key,[...observed.get(key)??[],ref]);
       }

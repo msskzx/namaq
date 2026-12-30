@@ -66,7 +66,7 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const ids = new Set(run.evidence);
     if (!claims.length || ids.size!==claims.length || ids.size!==run.evidence.length) return incomplete;
     for (const a of claims) {
-      if (a.status==='LEGACY' || !ids.has(keyOf('assertion',run.unit,a.id))) return incomplete;
+      if (!ids.has(keyOf('assertion',run.unit,a.id))) return incomplete;
       try {resolveEvidence({unit:run.unit,assertion:a.id,predicate:a.predicate},lookup);}
       catch (err) {if (err instanceof UnresolvedMention) return incomplete;throw err;}
     }

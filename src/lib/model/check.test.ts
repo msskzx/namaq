@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
 import { loadModel, ModelShapeError } from './load';
-import type { UnitFile } from './types';
+import { assertionStatuses, type UnitFile } from './types';
 
 const NAME = 'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى';
 const PAGE = `٣ - ${NAME} * (ع)\n\nابْنِ قُصَيِّ بنِ كِلاَبِ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيِّ بنِ غَالِبٍ.\n\nقُتِلَ فِي رَجَبٍ، سَنَةَ سِتٍّ وَثَلاَثِيْنَ مِنَ الْهِجْرَةِ.\n\nوَرَوَى: اللَّيْثُ، عَنْ أَبِي الأَسْوَدِ، عَنْ عُرْوَةَ، قَالَ:\n`;
@@ -172,16 +172,13 @@ describe('checkModel', () => {
     );
   });
 
-  it('fails an assertion with no statement unless it is LEGACY', () => {
-    expect(issuesFor((f) => (f.assertions[0].restsOn = [])).join()).toMatch(
-      /rests on no statement/,
-    );
+  it.each(assertionStatuses)('requires a statement for a %s assertion', (status) => {
     expect(
       issuesFor((f) => {
+        f.assertions[0].status = status;
         f.assertions[0].restsOn = [];
-        f.assertions[0].status = 'LEGACY';
-      }),
-    ).toEqual([]);
+      }).join(),
+    ).toMatch(/rests on no statement/);
   });
 
   it('fails an AUTHOR report with no voiceBasis, and a role that does not fit the voice', () => {
@@ -677,16 +674,6 @@ describe('checkModel', () => {
         });
       }).join(),
     ).toMatch(/died.year needs a parsed number/);
-  });
-
-  it('does not ask a legacy date part for a statement', () => {
-    expect(
-      issuesFor((f) => {
-        monthAndYear(f);
-        f.assertions[1].status = 'LEGACY';
-        f.assertions[1].restsOn = [];
-      }).join(),
-    ).not.toMatch(/died.month needs a died.year/);
   });
 
   const declare = (volumes: number[]) =>

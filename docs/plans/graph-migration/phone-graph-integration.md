@@ -42,7 +42,7 @@ The measured baseline has 59 PERSON → AYAH links and 86 AYAH → EVENT links f
 
 ## Integrated candidate
 
-The phone build now selects source assertions, then projects one graph with the [generated glossary](../../../shared/graphGlossary.ts). Authored records keep their source spellings and existing IDs. The phone reads the new schema directly. The [database comparison](../../../scripts/graph/APP.md#compare-glossary-queries) translates the old database for evaluation only.
+Source readers build one graph for research and phone selection with the [generated glossary](../../../shared/graphGlossary.ts). Authored records keep their source spellings and existing IDs. The phone reads the new schema directly. The [database comparison](../../../scripts/graph/APP.md#compare-glossary-queries) translates the old database for evaluation only.
 
 | Area | What the build does | Verification |
 | --- | --- | --- |
@@ -59,7 +59,8 @@ The [frozen comparison](../../../scripts/graph/APP.md#compare-glossary-queries) 
 - The readings for الأبواء and السويق and the classifications from al-Bukhari 4340 and 4128 describe expeditions. The two classifications change IDs because the predicate forms part of each ID.
 - Two accounts about سورة النحل are disputed. Both accounts carry verification, as do the three recovered family ties.
 - Fourteen disputed accounts of deaths distinguish the statement supporting each claim from the statements that challenge it.
+- Seven disputed readings now carry checked author judgments. Four date objections apply to specific readings. Al-Dhahabi’s objection to Abu al-Darda’s report follows all three of Bilal’s place links. The comparison verifies the original verdict quotes before converting their references.
 
-The corrected snapshot and the rebuilt phone database share digest `87603b67b1a155b0e2859d61659e6c6427bec9b2bc1a699b1d3dbbfa8e034ac2`. The comparison covers 33,236 entities, 3,520 entity facts, 7,260 relations, 90 qualifiers and 37,911 evidence hashes. It checks 145 revelation links. The new report format facts add 12,292 rows and 12,292 citations.
+The corrected snapshot and the rebuilt phone database share digest `4183fb6a8942e8b164ecc8380036ff8b85deaeb09217ed9362b46836d6c80a0b`. The comparison covers 33,236 entities, 3,520 entity facts, 7,260 relations, 90 qualifiers and 37,911 evidence hashes. It checks 145 revelation links. The new report format facts add 12,292 rows and 12,292 citations.
 
 Publication of the pending passages still needs editorial decisions. The phone database, asset metadata and application code must travel together in a release or rollback.

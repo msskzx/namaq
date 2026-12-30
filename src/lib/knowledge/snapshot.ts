@@ -31,8 +31,8 @@ export function snapshot(folders: ReturnType<typeof loadModel>, refs: EvidenceRe
     const file = lookup(ref.unit)?.file;
     const assertion = file?.assertions.find(a => a.id === ref.assertion);
     if (!file || !assertion || assertion.predicate !== ref.predicate) throw new Error('invalid assertion reference '+id);
-    if (assertion.status === 'REJECTED' || assertion.status === 'LEGACY') {
-      excluded.push({id,reason:assertion.status === 'REJECTED' ? 'rejected' : 'legacy'});
+    if (assertion.status === 'REJECTED') {
+      excluded.push({id,reason:'rejected'});
       continue;
     }
     if (predicateMetadata[assertion.predicate].shape === 'reserved') {

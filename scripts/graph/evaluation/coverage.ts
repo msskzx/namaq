@@ -1,3 +1,4 @@
+import { hasFormat } from '../assembly/projection';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
 import { attendanceConflict,attendanceKinds,historical } from '../extraction/historyLinks';
@@ -82,7 +83,7 @@ export function index(graph:Graph) {
   }
   for(const ref of storyReferences(graph)) {
     const k=ref.kind==='mention'?key('INVOLVED_IN',ref.person,ref.event):
-      ref.kind==='speaker'?key('SPEAKS_IN',ref.person,ref.event):key('REVEALED_ABOUT',ref.person,ref.verse);
+      ref.kind==='speaker'?key('SPEAKS_IN',ref.person,ref.event):key('REVEALED_ABOUT',ref.verse,ref.person);
     const [type,book,n,start,end]=JSON.parse(ref.report);
     const source=type==='PAGE'?book+' vol. '+n+' pp. '+start+'–'+end:book+' '+n+', route '+(ref.route+1);
     const basis=ref.kind!=='speaker'?'':ref.witness?
@@ -102,7 +103,7 @@ export function index(graph:Graph) {
   }
 
   for(const {kind,from,to,evidence,qualifiers} of graph.relations){
-    if(kind!=='event.place' && !ofBattle(kind))continue;
+    if(kind!=='HAPPENED_AT' && !ofBattle(kind))continue;
     for(const ref of evidence){
       const record=claims.get(ref);
       if(!record)continue;
@@ -139,7 +140,7 @@ export function index(graph:Graph) {
         'volume' in e&&e.volume&&e.source==='siyar-alam-al-nubala-risalah'&&e.quote!==quote?
           ['Siyar '+e.volume+'/'+e.page+' · '+e.quote]:[]):[];
       for(let n=a;n<=Number(v.to.split(':')[1]);n++){
-        const k=key('REVEALED_ABOUT',id('person:'+v.about),id('ayah:'+s+':'+n));
+        const k=key('REVEALED_ABOUT',id('ayah:'+s+':'+n),id('person:'+v.about));
         if(edges.has(k))append(k,{basis:p.name+' · Revelation attributed in the report for '+range,
           citation:JSON.parse(p.report).slice(1).join(' '),passage:[quote,...extras].join('\n')});
       }
@@ -217,7 +218,7 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
         r.t==='IN_EVENT'?'Mention retained. A role requires a separate reading':'Named in verse evidence. No person assertion':
       notes.length?notes.join(' / '):held?'Unreviewed legacy source':
       ['SAID','ABOUT','SAID_AT'].includes(r.t)?missing.some(s=>s.startsWith('utterance:'))?'No utterance projection':'Utterance present. Relationship pending review':
-      kind==='event.place'?missing.some(m=>m.startsWith('place:'))?'Missing place':'Place present. Battle location needs separate evidence':r.t==='IN_MOMENT'?'No battle moment projection':
+      kind==='HAPPENED_AT'?missing.some(m=>m.startsWith('place:'))?'Missing place':'Place present. Battle location needs separate evidence':r.t==='IN_MOMENT'?'No battle moment projection':
       source.some(s=>s.startsWith('siyar-'))&&!source.some(s=>s.startsWith('hadith:'))?'Siyar page selection outside Sahih adapter':
       r.t==='IN_EVENT'?'Catalog person claim without a projected role':
       kind==='PARTICIPATED_IN'||kind==='ABSENT_FROM'?'Roster or profile has no matching projected attendance assertion':
@@ -306,8 +307,9 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
   }
   for(const e of graph.entities) {
     if(known.has(e.id)) continue;
-    if(!['PERSON','EVENT','PLACE','UTTERANCE'].includes(e.kind)) {skip(e.kind);continue}
-    extra.push({scope:'Entities',family:e.kind.toLowerCase(),item:label(e.id),source:'Research graph',
+    const family=hasFormat(e,'UTTERANCE')?'UTTERANCE':e.kind;
+    if(!['PERSON','EVENT','PLACE','UTTERANCE'].includes(family)) {skip(String(e.facts.find(f=>f.predicate==='TYPE'&&f.role==='format')?.value??family));continue}
+    extra.push({scope:'Entities',family:family.toLowerCase(),item:label(e.id),source:'Research graph',
       before:false,after:true,context:false,reason:'No corresponding ID in the main comparison',missing:[],edges:[],evidence:e.attestations});
   }
   return {extra,outside};
@@ -315,7 +317,7 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
 
 export function domainFor(family:string,item:string,owners:Map<string,string>) {
   const name=family.split(' · ')[0].toUpperCase();
-  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',FOUGHT_AT:'EVENT.PLACE',TOOK_PLACE_AT:'EVENT.PLACE',
+  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',HAPPENED_AT:'EVENT.PLACE',FOUGHT_AT:'EVENT.PLACE',TOOK_PLACE_AT:'EVENT.PLACE',
     SAID:'SPOKEN_BY',ABOUT:'ABOUT_PERSON',SAID_AT:'SAID_DURING',IN_MOMENT:'EVENT'};
   const predicate=name==='REVEALED_ABOUT'&&item.startsWith('event:')?'REVEALED_ABOUT_EVENT':aliases[name]??name;
   const owner=owners.get(predicate);
@@ -410,7 +412,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   const compared=new Map(entities);
   for(const [item,match] of matches)if(match.replacement)compared.set(match.canonicalItem,entities.get(item)!);
   const {extra,outside}=additions(input,compared,reuse.graph,after);
-  const graphNames=new Map(reuse.graph.entities.filter(e=>e.kind==='PERSON').map(e=>[e.id,e.facts.find(f=>['name.full','name.kunya'].includes(f.predicate))?.value]));
+  const graphNames=new Map(reuse.graph.entities.filter(e=>e.kind==='PERSON').map(e=>[e.id,e.facts.find(f=>f.predicate==='NAME'&&f.role==='full'||f.predicate==='KUNYA')?.value]));
   const direct=new Map<string,{citation:string;passage:string;decision:string}>();
   const reports=new Map(reuse.graph.witnesses?.map(w=>[w.payload.id,w.payload]));
   for(const {payload:p} of reuse.graph.witnesses??[]){
@@ -517,10 +519,11 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   const claims=new Map(reuse.graph.evidence.map(e=>[e.evidence.id,e.evidence]));
   const properties=(r:Row,refs?:Set<string>)=>graphNodes.get(id(r.canonicalItem??r.item))?.facts
     .filter(f=>!refs||f.evidence.some(ref=>refs.has(ref))).map(f=>{
-      const label=f.predicate+' · '+f.value;
+      const label=[f.predicate,f.role,f.value].filter(v=>v!==undefined).join(' · ');
       const record=claims.get(f.evidence[0]);
-      if(!record || !f.predicate.startsWith('event.'))return label;
-      const {assertion,unit,judgments}=record;
+      if(!record || !record.assertion.predicate.startsWith('event.'))return label;
+      const {assertion,unit}=record;
+      const judgments=record.reportJudgments?.filter(j=>j.effect==='SET_ASIDE').map(j=>j.verdict);
       const heading='yearFrom' in assertion.value && assertion.value.yearFrom?' · chapter heading':'';
       const decision=judgments?.flatMap(s=>s.quotes.map(q=>q.volume+'/'+q.page+' «'+q.raw+'»')).join(' ');
       return label+' · '+assertion.status+heading+' · '+unit.id+'#'+assertion.id+(decision?' · set aside by the author '+decision:'');
@@ -540,7 +543,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   for(const {slug,name} of catalog.events)displayNames['event:'+slug]=name;
   for(const {slug,name} of catalog.battles)displayNames['battle:'+slug]=displayNames['event:'+slug]=name;
   for(const e of graphNodes.values())if(e.kind==='PERSON'){
-    const name=e.facts.find(f=>f.predicate==='name.full')??e.facts.find(f=>f.predicate==='name.kunya');
+    const name=e.facts.find(f=>f.predicate==='NAME'&&f.role==='full')??e.facts.find(f=>f.predicate==='KUNYA');
     if(name)displayNames[label(e.id)]??=String(name.value);
   }
   const report={displayNames,...(phase==='pages'?{vocabulary:vocabularyReview(reuse.graph)}:{}),main,base:base.build,reuse:reuse.build,phase,rows:rows.map(assign),hadithSpeakers,extra:extra.map(assign),outside,inventory:Object.entries(outside).map(([kind,count])=>({kind,count,domain:domainFor(kind,"",owners)}))};
@@ -633,7 +636,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
       const name=other.get(row.item);
       if(row.scope!=='Entities'||!name)continue;
       const key=id(row.item);
-      const facts=graphNodes.get(key)?.facts.filter(f=>f.predicate==='event.type'||f.predicate==='event.kind')??[];
+      const facts=graphNodes.get(key)?.facts.filter(f=>f.predicate==='TYPE'&&(f.role==='action'||f.role==='expedition'))??[];
       const pending=suggestions.filter(g=>g.uses.some(u=>u.entity===key));
       row.classification=eventStatus(name,facts.map(f=>String(f.value)),pending.map(g=>g.value),holds.get(row.item.slice(6)));
       if(row.readings?.length)continue;

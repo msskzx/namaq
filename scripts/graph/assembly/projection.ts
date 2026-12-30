@@ -1,32 +1,24 @@
-import { graphFact, graphGlossary } from '../../../shared/graphGlossary';
+import { graphGlossary } from '../../../shared/graphGlossary';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import type { Entity, Fact, Relation } from '../../../src/lib/knowledge/types';
+import type { Entity } from '../../../src/lib/knowledge/types';
 import type { Graph } from './records';
 
-function projectFact(fact: Fact): Fact {
-  return { ...fact, ...graphFact(fact.predicate) };
-}
-
-function projectEntity(entity: Entity): Entity {
+export function bookEntity(id: string, ref: string): Entity {
+  const [source] = JSON.parse(id);
   const { kindSources } = graphGlossary;
-  const facts = entity.facts.map(projectFact);
-  if (!Object.hasOwn(kindSources, entity.kind)) return { ...entity, facts };
-  const kind = kindSources[entity.kind as keyof typeof kindSources];
-  facts.push({ id: keyOf('fact', entity.id, 'TYPE', entity.kind), predicate: 'TYPE', role: 'format',
-    value: entity.kind, evidence: entity.attestations });
-  return { ...entity, kind, facts };
+  const kind = source === 'LEXICON' ? 'LEXICON_ENTRY' : source;
+  const entity: Entity = { id, kind, attestations: [ref], facts: [] };
+  if (Object.hasOwn(kindSources, kind)) {
+    entity.kind = kindSources[kind as keyof typeof kindSources];
+    entity.facts.push({ id: keyOf('fact', id, 'TYPE', kind), predicate: 'TYPE', role: 'format',
+      value: kind, evidence: entity.attestations });
+  }
+  return entity;
 }
 
 export function hasFormat(entity: Entity, format: string) {
   return entity.kind === 'REPORT' && entity.facts.some(f =>
     f.predicate === 'TYPE' && f.role === 'format' && f.value === format);
-}
-
-export function projectRelation<T extends Pick<Relation, 'kind' | 'from' | 'to'>>(edge: T) {
-  const { relationSources } = graphGlossary;
-  if (!Object.hasOwn(relationSources, edge.kind)) return edge;
-  const mapping = relationSources[edge.kind as keyof typeof relationSources];
-  return { ...edge, kind: mapping.kind, ...('reverse' in mapping && mapping.reverse && { from: edge.to, to: edge.from }) };
 }
 
 export function validateProjection(graph: Graph) {
@@ -56,10 +48,4 @@ export function validateProjection(graph: Graph) {
       }
     }
   }
-}
-
-export function projectGraph<T extends Graph>(graph: T): T {
-  const result = { ...graph, entities: graph.entities.map(projectEntity), relations: graph.relations.map(projectRelation) };
-  validateProjection(result);
-  return result;
 }

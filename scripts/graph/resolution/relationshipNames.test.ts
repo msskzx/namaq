@@ -19,7 +19,7 @@ it('replays identified mentions without a registry and retains independent citat
     relations:[{kind:'CHILD_OF',from:other,to:id,evidence:refs.filter(r=>r!=='unlinked')}]} as unknown as Graph;
   const derive=()=>relationshipNames(graph).get(id)!.facts;
   const facts=derive();
-  expect(facts).toEqual([expect.objectContaining({predicate:'name.full',value:'زيد بن عمرو',evidence:['one','two']})]);
+  expect(facts).toEqual([expect.objectContaining({predicate:'NAME',role:'full',value:'زيد بن عمرو',evidence:['one','two']})]);
   graph.entities[0].facts=facts;
   expect(derive()).toEqual(facts);
   evidence[0].evidence.object.mention.occurrence=2;
@@ -59,9 +59,9 @@ it('keeps a relative description out of the name unless its explicit continuatio
   const subject={key:id,mention:{id:'m',exact,occurrence:1},basis:[basis],
     identification:{agent:'one',mention:'m',basis:[{role:'SAME_WORK_EXPLICIT'}],status:'PROPOSED'},
     quote:{raw,rendered:raw,layer:'MAIN',anchor:'["book/v1/8/MAIN","15","26"]'}};
-  const graph={entities:[{id,kind:'PERSON',facts:[{predicate:'title',id:'t',evidence:['ref']}],attestations:['ref']}],
+  const graph={entities:[{id,kind:'PERSON',facts:[{predicate:'LAQAB',id:'t',evidence:['ref']}],attestations:['ref']}],
     relations:[],evidence:[{evidence:{id:'ref',subject,assertion:{predicate:'title',status:'PROPOSED'}}}]} as unknown as Graph;
-  expect(relationshipNames(graph).get(id)?.facts[0]).toMatchObject({predicate:'name.kunya',value:'أم خالد'});
+  expect(relationshipNames(graph).get(id)?.facts[0]).toMatchObject({predicate:'KUNYA',value:'أم خالد'});
   basis.anchor='["book/v1/10/MAIN","0","14"]';
   expect(relationshipNames(graph).get(id)?.facts).toEqual([]);
 });
@@ -71,7 +71,7 @@ it('keeps a supported name independent of a disputed title or parentage without 
   const mention={key:id,mention:{id:'m',exact,occurrence:1},quote:{raw,rendered:raw,layer:'MAIN'},
     basis:[{raw:exact,rendered:exact,layer:'MAIN'}],
     identification:{agent:'person',mention:'m',status:'PROPOSED',basis:[{role:'NASAB'}]}};
-  const graph={entities:[{id,kind:'PERSON',attestations:['parent','title'],facts:[{id:'t',predicate:'name.laqab',value:'الصديق',evidence:['title']}]}],
+  const graph={entities:[{id,kind:'PERSON',attestations:['parent','title'],facts:[{id:'t',predicate:'LAQAB',value:'الصديق',evidence:['title']}]}],
     relations:[{kind:'CHILD_OF',from:child,to:id,evidence:['parent']}],
     evidence:[
       {evidence:{id:'parent',subject:{key:child},object:mention,assertion:{predicate:'CHILD_OF',status:'DISPUTED'}}},

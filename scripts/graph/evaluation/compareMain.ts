@@ -20,7 +20,7 @@ export function statedPlaces(db:DatabaseSync,battles:Set<string>):Written[]{
 export type Written={from:string;t:string;to:string;src:readonly string[];at?:string;range?:readonly [string,string]};
 
 export function battleAssertions(db:DatabaseSync,battles:Set<string>):Written[]{
-  return db.prepare("SELECT * FROM model_event_tie WHERE status <> 'LEGACY' ORDER BY unit, assertion").all().map(row=>({
+  return db.prepare('SELECT * FROM model_event_tie ORDER BY unit, assertion').all().map(row=>({
     from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
     t:String(row.predicate),to:'person:'+row.agent,src:[row.unit+'#'+row.assertion],
   }));
@@ -83,15 +83,15 @@ export function id(raw:string) {
   return JSON.stringify([kind==='battle'?'EVENT':kind.toUpperCase(),...(kind==='hadith'?rest:[rest.join(':')])]);
 }
 export function relationKind(kind:string) {
-  return kind==='FOUGHT_AT'||kind==='TOOK_PLACE_AT'?'event.place':kind;
+  return kind==='FOUGHT_AT'||kind==='TOOK_PLACE_AT'||kind==='event.place'?'HAPPENED_AT':kind;
 }
 
 export function triple(row:Written) {
   const {t,from,to}=row;
-  if (relationKind(t)==='event.place') return ['event.place',id(from),id(to)];
+  if (relationKind(t)==='HAPPENED_AT') return ['HAPPENED_AT',id(from),id(to)];
   if (t==='SPEAKS_IN') return [t,id(to),id(from)];
   if (t==='IN_EVENT') return ['INVOLVED_IN',id(to),id(from)];
-  if (t==='REVEALED_ABOUT' && from.startsWith('event:')) return ['REVEALED_ABOUT_EVENT',id(to),id(from)];
+  if (t==='REVEALED_ABOUT' && to.startsWith('ayah:')) return [t,id(to),id(from)];
   if (ofBattle(t)) return [t,id(to),id(from)];
   if (t==='RECITED') return ['RECITED_IN',id(to),id(from)];
   return [t,id(from),id(to)];

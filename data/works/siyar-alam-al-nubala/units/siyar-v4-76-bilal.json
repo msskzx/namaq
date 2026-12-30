@@ -3272,9 +3272,8 @@
         "st_bl_darda_dar"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_bl_munkar"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "ea6b08cc372d57b72b0c80acae0cb5a77b19c15e6d93a99b7b8a2c209dba2cfb"
     },
     {
       "id": "a_bl_li_sham",
@@ -3287,9 +3286,8 @@
         "st_bl_darda_sham"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_bl_munkar"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "7c69396b9b3d1206ca0f4193228f957d39c2af4d503d2a20fb396b78589c7d4f"
     },
     {
       "id": "a_bl_we_mad",
@@ -3302,9 +3300,18 @@
         "st_bl_darda_mad"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_bl_munkar"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "fcb7dcaf9fb5580853f292d0ac28326ece37d1f595d01bee7e313230a04fcbe3"
+    }
+  ],
+  "reportJudgments": [
+    {
+      "judgment": "st_bl_munkar",
+      "effect": "SET_ASIDE",
+      "target": {
+        "kind": "report"
+      },
+      "report": "r_bl_darda"
     }
   ]
 }

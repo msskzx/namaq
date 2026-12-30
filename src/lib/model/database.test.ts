@@ -268,7 +268,7 @@ describe('a shown row and its quote', () => {
     const tie = (restsOn: string[]) => folder(file => {
       file.mentions.push({ id: 'm2', parent: 's1', exact: 'علي', occurrence: 1, role: 'REFERENT' });
       file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
-      file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'MARRIED', value: { object: 'm2' }, restsOn, status: 'LEGACY' });
+      file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'MARRIED', value: { object: 'm2' }, restsOn, status: 'PROPOSED' });
     });
     expect(unquoted(tie([]), {})).toEqual(['person_tie u1#a2: shown with no source text to open (docs/data-pipelines.md)']);
     expect(unquoted(tie(['st1']), {})).toEqual([]);

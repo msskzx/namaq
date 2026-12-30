@@ -313,14 +313,17 @@ check in the tests, so CI runs it with `npm test`.
 **Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run graph:inspect -- --report=unsourced`,
 `scripts/data/unsourced.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked
 `legacy-unreviewed` (the same values `npm run graph:inspect -- --report=ledger` lists; id = subject and path, a list item named by its
-person or slug rather than its position), model assertions with status `LEGACY` (unit and assertion id), and person
+person or slug rather than its position), battles with no place, and person
 records whose sex has no source (slug). The prophet stories' events (our own annotation, no named source yet) are not
 listed: an event has no source field yet; they get a family once an event can carry a source.
 `scripts/data/unsourced.test.ts` fails when a value is not on the list (give it a source instead) and when a listed value
 got a source without being taken off. Listing ids rather than counting means a new unsourced value cannot hide behind
 one that just got a source. After adding sources, `npm run graph:validate -- --only=unsourced --shrink` takes them off; it refuses while
-any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
-536 person sex values.
+any new value is unlisted.
+
+Every model assertion must cite a statement in `restsOn`. The [archive of retired assertions](../data/graph/decisions/history/retired-assertions.json)
+preserves the unsupported cousin entry from al-Zubayr’s biography. Hakim’s biography supplies the
+[statement on their kinship](../data/history/sources/siyar-alam-al-nubala-risalah/v6/44.md).
 
 **The ayah is an entity** (data plan step 7, 2026-12-19), keyed `surah:ayah`. The database gets one `ayah` row for each
 of the mushaf's 6,236 ayat (`mushafAyat()` in `src/lib/model/checkInputs.ts`, from the ayah counts in
@@ -349,8 +352,10 @@ statements that name who said it. The model checks the following rules.
   «من عناوين المحققين».
 - A kind is stated only where the quote says «غزوة» or «سرية».
 - Readings that differ are sibling assertions. One value is accepted and each other is `DISPUTED`; two accepted values
-  fail the integrity check (view `undecided_fact`). `rejectedBy` names the statements in which the book's author sets a reading
-  aside in his own words.
+  fail the integrity check (view `undecided_fact`). When a book’s author sets aside a disputed reading,
+  `reportJudgments` records his words with `SET_ASIDE`. An objection to a whole report follows every reading
+  that cites it, including later additions. An objection to a date names the affected reading IDs. The phone
+  shows the attributed account with the objection. A `WEAK` or `REJECT` judgment still blocks that support.
 
 The view `event_fact` holds them, and `src/lib/model/eventFacts.ts` gives each reader (battle page, stories, «حياته»)
 the value, its quotes as printed and its rivals. The entity file keeps what no quote says yet, never a fact the model

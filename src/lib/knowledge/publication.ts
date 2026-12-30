@@ -15,7 +15,7 @@ const policySchema = z.strictObject({
 
 export type Policy = z.infer<typeof policySchema>;
 export type Selected = {evidence:Evidence; hash:string; publication:z.infer<typeof publication>; review?:z.infer<typeof review>};
-export type Exclusion = {id:string;reason:'as printed'|'challenged support'|'rejected'|'legacy'|'unresolved'|'missing attestation'|'unpublished'|'expired'|'pending'|'reserved'};
+export type Exclusion = {id:string;reason:'as printed'|'challenged support'|'rejected'|'unresolved'|'missing attestation'|'unpublished'|'expired'|'pending'|'reserved'};
 
 export function selectRevisions<T>(records: T[], input: Policy, describe:(record:T)=>{id:string;hash:string;status?:string;hold?:Exclusion['reason']}) {
   const policy = policySchema.parse(input);
@@ -33,7 +33,6 @@ export function selectRevisions<T>(records: T[], input: Policy, describe:(record
     const history = reviews.get(id) ?? [];
     const current = history.find(r => r.revision === hash);
     if (status === 'REJECTED') excluded.push({id,reason:'rejected'});
-    else if (status === 'LEGACY') excluded.push({id,reason:'legacy'});
     else if (hold) excluded.push({id,reason:hold});
     else if (!published) excluded.push({id,reason:'unpublished'});
     else if (policy.target === 'prod' && !current) excluded.push({id,reason:history.length ? 'expired':'pending'});

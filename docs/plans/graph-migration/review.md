@@ -81,7 +81,7 @@ Before migration the app web export passed 499 of 501 UI tests. Both failures re
 
 ## Biography references
 
-- [ ] **Before production** · **Al-Zubayr and Hakim ibn Hizam**. The phone uses the legacy reference `siyar-v4-3-az-zubayr#a_cousin_hakim`. The graph already has an incoming PATERNAL_COUSIN relation from `siyar-v6-12-hakim-ibn-hizam#a_hk_cousin`. [Siyar 6/44](../../../data/history/sources/siyar-alam-al-nubala-risalah/v6/44.md) states «وَكَانَ الزُّبَيْرُ ابْنَ عَمِّهِ». Verify the reverse link, attribution and publication eligibility of the proposed assertion. Keep the legacy duplicate retired.
+- [ ] **Before production** · **Al-Zubayr and Hakim ibn Hizam**. The [archive](../../../data/graph/decisions/history/retired-assertions.json) holds the unsupported `siyar-v4-3-az-zubayr#a_cousin_hakim`. The graph reads the PATERNAL_COUSIN relation from `siyar-v6-12-hakim-ibn-hizam#a_hk_cousin`. [Siyar 6/44](../../../data/history/sources/siyar-alam-al-nubala-risalah/v6/44.md) states «وَكَانَ الزُّبَيْرُ ابْنَ عَمِّهِ». Verify the reverse link, attribution and publication eligibility of the proposed assertion.
 - [x] **Before merge** · **Suhayl ibn Amr’s lineage.** The phone shows his profile from Siyar 4/194–195 separately from the longer lineage in [Abu Jandal’s entry](../../../data/works/siyar-alam-al-nubala/units/siyar-v4-23-abu-jandal.json), Siyar 4/192.
 - [x] **Before merge** · **Disputed parents.** Neither Thawban nor Abu Bakrah has a settled father key. The reader retains both cited accounts for each. No alternative derives a settled father from a disputed link.
 

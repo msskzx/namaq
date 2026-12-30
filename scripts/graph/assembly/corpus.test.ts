@@ -23,6 +23,19 @@ it('shares people across domains and never adds research witnesses to an empty p
   }
 });
 
+it('rejects source-only qualifiers and unsupported statuses even with recomputed evidence hashes',()=>{
+  const graph = peopleFixture(loadModel('.'));
+  verify(graph);
+  const [edge] = graph.relations;
+  edge.qualifiers.push({id:'old-name',predicate:'name.full',value:'x',evidence:edge.evidence});
+  expect(()=>verify(graph)).toThrow(/Invalid graph qualifier/);
+  edge.qualifiers.pop();
+  const [record] = graph.evidence;
+  Object.assign(record.evidence.assertion,{status:'UNKNOWN'});
+  record.hash=revision(record.evidence);
+  expect(()=>verify(graph)).toThrow(/unsupported evidence/);
+});
+
 it('selects reviewed claims ahead of projection and reconstructs the same snapshot in all formats',async()=>{
   const {mkdtempSync,rmSync} = await import('node:fs');
   const {tmpdir} = await import('node:os');
@@ -59,7 +72,10 @@ it('projects every event assertion with its own evidence and keeps judgments sep
   for(const {evidence:e} of records){
     expect(refs.filter(ref=>ref===e.id)).toHaveLength(1);
     expect(e.statements.map(s=>s.statement.id)).toEqual(e.assertion.restsOn);
-    expect(e.judgments?.map(s=>s.statement.id)).toEqual(e.assertion.rejectedBy);
+    for(const judgment of e.reportJudgments??[]){
+      expect(judgment.verdict.statement.id).toBe(judgment.judgment);
+      expect(judgment.affected.map(s=>s.statement.id)).toEqual(judgment.matched);
+    }
     if(e.assertion.predicate==='event.place')expect(e.object?.identification?.place).toBeTruthy();
   }
   verify(graph);
@@ -78,7 +94,7 @@ it('projects every event assertion with its own evidence and keeps judgments sep
     citation.rendered=original;
     record.hash=revision(record.evidence);
   }
-  const edge=graph.relations.find(r=>r.kind==='event.place')!;
+  const edge=graph.relations.find(r=>r.kind==='HAPPENED_AT')!;
   graph.relations.splice(graph.relations.indexOf(edge),1);
   expect(()=>verify(graph)).toThrow(/missing event projection/);
   graph.relations.push(edge);

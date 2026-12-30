@@ -1,3 +1,4 @@
+import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
 import readings from '../../../data/graph/readings/event-readings.json';
 import { loadGlossary,readingChecklist } from '../../../src/lib/glossary/registry';
@@ -37,7 +38,7 @@ export function eventLinks(input=readings) {
       const payload:EventSupport={id,predicate,from,to,...base,...fields};
       const ref=keyOf('canonical',id);
       graph.witnesses!.push({id:ref,hash:digest(canonical(payload)),payload});
-      graph.relations.push({id:keyOf('edge',id),kind:predicate,from,to,evidence:[ref],qualifiers:[]});
+      graph.relations.push({id:keyOf('edge',id),...projectRelation({kind:predicate,from,to}),evidence:[ref],qualifiers:[]});
       const entity=graph.entities.find(e=>e.id===event);
       if(!entity) graph.entities.push({id:event,kind:'EVENT',attestations:[ref],facts:[]});
       else entity.attestations=[...entity.attestations,ref];
@@ -53,9 +54,13 @@ export function eventLinks(input=readings) {
   return graph;
 }
 
+export function isEventLink(edge: Graph['relations'][number]) {
+  return edge.kind==='TOLD_IN'||edge.kind==='INVOLVED_IN'||
+    (edge.kind==='REVEALED_ABOUT' && JSON.parse(edge.to)[0]==='EVENT');
+}
+
 export function verifyEvents(graph:Graph) {
-  const kinds=['TOLD_IN','INVOLVED_IN','REVEALED_ABOUT_EVENT'];
-  const edges=graph.relations.filter(e=>kinds.includes(e.kind));
+  const edges=graph.relations.filter(isEventLink);
   const supports=graph.witnesses?.filter(w=>w.payload.id&&JSON.parse(w.payload.id)[0]==='EVENT_SUPPORT')??[];
   if(!edges.length&&!supports.length) return;
   if(graph.target!=='research'||graph.projection!=='integrated') throw Error('research event only');

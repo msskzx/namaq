@@ -1,3 +1,4 @@
+import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import type { UnitFile,WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
@@ -53,7 +54,7 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
         if (!('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
           throw new Error('unsupported verse endpoint '+e.id);
         yield {id:e.subject.key,kind:'PERSON',attestations:[e.id],facts:[]} satisfies Entity;
-        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
+        yield {id:keyOf('edge',e.id),...projectRelation({kind:predicate,from:e.subject.key,to:ayah(value.classified)}),evidence:[e.id],qualifiers:[]} satisfies Relation;
         yield e;
       }
     },
@@ -62,7 +63,7 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     const unit = file.unit.id;
     const records = file.assertions.flatMap(a=>{
       const skip = (reason:string)=>{excluded.push({unit,assertion:a.id,reason});return [];};
-      if (a.status==='LEGACY' || a.status==='REJECTED') return skip(a.status);
+      if (a.status==='REJECTED') return skip(a.status);
       if (a.verification==='AS_PRINTED') return skip('AS_PRINTED');
       const definition = predicateMetadata[a.predicate];
       if (definition.shape==='reserved') return skip('reserved');

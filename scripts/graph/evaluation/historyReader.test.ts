@@ -46,8 +46,8 @@ it('returns the same evidence for both directions of kinship and keeps the name 
       expect(forward.status).toBe(reverse.status);
       expect(proof).toMatchObject({evidence:{assertion:{status:forward.status}}});
       expect(proof).toMatchObject({evidence:{subject:{key:edge.from},object:{key:edge.to},assertion:{predicate:'CHILD_OF'}}});
-      const named=graph.entities.find(e=>e.facts.some(f=>f.predicate==='name.full'))!;
-      const name=reader.properties(named.id).find(f=>f.predicate==='name.full')!;
+      const named=graph.entities.find(e=>e.facts.some(f=>f.predicate==='NAME'&&f.role==='full'))!;
+      const name=reader.properties(named.id).find(f=>f.predicate==='NAME'&&f.role==='full')!;
       expect(reader.source(name.ref)).toMatchObject({evidence:{subject:{key:named.id},assertion:{predicate:'name.full'}}});
       const profile=graph.entities.map(e=>reader.biography(JSON.parse(e.id)[1])).find(p=>p)!;
       expect(profile).toBeDefined();

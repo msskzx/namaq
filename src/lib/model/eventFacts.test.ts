@@ -93,9 +93,10 @@ describe('facts about an event', () => {
     const rejecting = (over: Partial<Assertion>) =>
       issues((file) => Object.assign(file.assertions.find((a) => a.id === 'a_banu_qurayzah_year_2')!, over));
     expect(rejecting({})).toBe('');
-    expect(rejecting({ status: 'PROPOSED' })).toMatch(/only a DISPUTED reading/);
-    expect(rejecting({ rejectedBy: ['st_2'] })).toMatch(/needs the author's own judgment/);
-    expect(rejecting({ rejectedBy: ['st_none'] })).toMatch(/names an unknown statement/);
+    expect(rejecting({ status: 'PROPOSED' })).toMatch(/Only a DISPUTED reading/);
+    for (const id of ['st_2', 'st_none']) {
+      expect(issues(file => { file.reportJudgments![0].judgment = id; })).toMatch(/explicit author judgment/);
+    }
   });
 });
 

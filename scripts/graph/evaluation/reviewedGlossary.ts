@@ -1,4 +1,4 @@
-import { strictEqual } from 'node:assert';
+import { deepStrictEqual, strictEqual } from 'node:assert';
 import { revision } from '../../../src/lib/knowledge/closure';
 import type { Fact } from '../../../src/lib/knowledge/types';
 import type { Witness } from '../assembly/books';
@@ -31,6 +31,30 @@ const disputedDeaths = new Map([
   ['siyar-v6-80-as-saib-ibn-yazid', 'a_sy_d80', '665ec3e8df5e22db3913cee0617984c94acb806df09c17d9885b1e18711b0c88'],
 ].map(([unit, assertion, checkedRevision]) => [JSON.stringify(['assertion', unit, assertion]), checkedRevision]));
 
+const setAside = new Map([
+  { unit: 'siyar-khulafa-sanah-15', judgment: 'st_wahm', readings: [
+    ['a_qil_yarmuk_year', '5dbef1b7f6f256fe2734ba664541ef8f7e0afe385d79bd0dbd6653fc4e63cd52'],
+  ] },
+  { unit: 'siyar-sira-sanah-5', judgment: 'st_11', readings: [
+    ['a_banu_qurayzah_year_2', 'ec9be8d5e4d2a92aafa849ab3af16e7d023a92a77db344b4eca153ca770a76b4'],
+    ['a_khandaq_year_2', 'fe7374fdb80c7d688993cbd3a4bffc1511c873799dc0325ef292dee14413bdb5'],
+  ] },
+  { unit: 'siyar-sira-sanah-7', judgment: 'st_5', readings: [
+    ['a_khaybar_year_2', 'd10079dd1110952e79f1a59d21af97dc5794a3f61236adf9a53fe6c995f49f08'],
+  ] },
+  { unit: 'siyar-v4-76-bilal', judgment: 'st_bl_munkar', report: 'r_bl_darda', readings: [
+    ['a_bl_li_dar', 'ea6b08cc372d57b72b0c80acae0cb5a77b19c15e6d93a99b7b8a2c209dba2cfb'],
+    ['a_bl_li_sham', '7c69396b9b3d1206ca0f4193228f957d39c2af4d503d2a20fb396b78589c7d4f'],
+    ['a_bl_we_mad', 'fcb7dcaf9fb5580853f292d0ac28326ece37d1f595d01bee7e313230a04fcbe3'],
+  ] },
+].flatMap(({ unit, judgment, report, readings }) => {
+  const scope = report
+    ? { report, target: { kind: 'report' as const } }
+    : { target: { kind: 'readings' as const, ids: readings.map(([id]) => id) } };
+  return readings.map(([id, checkedRevision]) =>
+    [JSON.stringify(['assertion', unit, id]), { judgment, scope, checkedRevision }] as const);
+}));
+
 const expeditions = new Map([
   ['the-commander-and-the-fire', 'SARIYYAH'],
   ['the-naming-of-dhat-al-riqa', 'GHAZWAH'],
@@ -62,8 +86,47 @@ export function reviewedWitness({ id, hash, payload }: Witness) {
   return { id, hash: digest(canonical(updated)) };
 }
 
-export function reviewedEvidence(row: Graph['evidence'][number]) {
+type FrozenPassage = (id: number) => unknown;
+
+export function reviewedEvidence(row: Graph['evidence'][number], passage: FrozenPassage) {
   const { evidence } = row;
+  const migration = setAside.get(evidence.id);
+  if (migration) {
+    type Frozen = typeof evidence & {
+      judgments: (Omit<typeof evidence.statements[number], 'quotes'> & { quotes: number[] })[];
+      assertion: { rejectedBy: string[] };
+    };
+    const { judgments, assertion: { rejectedBy, ...assertion }, ...rest } = evidence as Frozen;
+    deepStrictEqual(rejectedBy, [migration.judgment]);
+    deepStrictEqual(judgments.map(v => v.statement.id), [migration.judgment]);
+    const [stored] = judgments;
+    strictEqual(stored.quotes.length, stored.statement.spans.length);
+    const quotes = stored.statement.spans.map((span, index) => {
+      const id = JSON.stringify(['span', evidence.unit.id, span]);
+      const matches = evidence.citations.filter(c => c.id === id);
+      strictEqual(matches.length, 1, id);
+      const pointer = stored.quotes[index];
+      strictEqual(Number.isSafeInteger(pointer), true, id);
+      deepStrictEqual(passage(pointer), matches[0], 'Wrong frozen passage ' + id);
+      return matches[0];
+    });
+    const verdict = { ...stored, quotes };
+    const restored = { ...evidence, judgments: [verdict] };
+    strictEqual(row.hash, revision(restored), evidence.id);
+    deepStrictEqual(evidence.statements.map(s => s.statement.id), assertion.restsOn);
+    if (migration.scope.report) {
+      for (const support of evidence.statements) strictEqual(support.statement.report, migration.scope.report);
+    }
+    const updated: typeof evidence = {
+      ...rest,
+      assertion: { ...assertion, verification: 'CHECKED', checkedRevision: migration.checkedRevision },
+      reportJudgments: [{
+        judgment: migration.judgment, effect: 'SET_ASIDE', ...migration.scope,
+        matched: assertion.restsOn, reach: 'all', verdict, affected: evidence.statements,
+      }],
+    };
+    return { evidence: updated, hash: revision(updated) };
+  }
   strictEqual(row.hash, revision(evidence), evidence.id);
   const patch = checked.get(evidence.id);
   const checkedRevision = disputedDeaths.get(evidence.id);
@@ -83,10 +146,10 @@ export function verifyCandidate(graph: Graph) {
   for (const row of graph.witnesses ?? []) strictEqual(row.hash, digest(canonical(row.payload)), row.id);
 }
 
-export function reviewedSnapshot(graph: Graph) {
+export function reviewedSnapshot(graph: Graph, passage: FrozenPassage) {
   const frozen = glossarySnapshot(graph, false);
   strictEqual(frozen.digest, '6a86a7cdeea911419093ee9e27e365f696d9b7ccb6356c88f2e7e089e328df05', 'Expected frozen 48f090457');
-  const evidence = graph.evidence.map(reviewedEvidence);
+  const evidence = graph.evidence.map(row => reviewedEvidence(row, passage));
   const entities = graph.entities.map(entity => ({ ...entity, facts: entity.facts.map(reviewedClassification) }));
   return glossarySnapshot({ entities, evidence, relations: graph.relations, witnesses: graph.witnesses?.map(reviewedWitness) }, false);
 }

@@ -7,7 +7,7 @@ import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { UnitFileSchema, type UnitFile } from '../../../src/lib/model/types';
 import { checkReadings, readingSnapshot } from '../../../src/lib/model/verification';
-import { projectRejection, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
+import { objections, traceJudgment, validateJudgments } from '../../../src/lib/model/reportJudgment';
 import { corpus } from './corpus';
 
 const unit = 'siyar-v4-76-bilal';
@@ -16,11 +16,19 @@ const lookup = unitLookup(model);
 const { file, folder } = lookup(unit)!;
 const scope = { report: 'r_bl_darda', judgment: 'st_bl_munkar', target: { kind: 'report' }, effect: 'WEAK' } as const;
 
-function sample() {
+function unmarked() {
   const source = structuredClone(file);
+  for (const row of source.assertions) {
+    delete row.verification;
+    delete row.checkedRevision;
+  }
+  return source;
+}
+
+function sample() {
+  const source = unmarked();
   source.reportJudgments = [scope];
-  source.assertions = source.assertions.filter(a => a.rejectedBy?.includes(scope.judgment));
-  for (const row of source.assertions) delete row.rejectedBy;
+  source.assertions = source.assertions.filter(a => objections(file, a).includes(scope.judgment));
   return source;
 }
 
@@ -78,7 +86,6 @@ it('retains disputed attribution and its judge while publishing only independent
   expect(selected[0].evidence.reportJudgments).toMatchObject([{
     target: { kind: 'attribution' }, verdict: { statement: { id: scope.judgment } }, matched: [first], reach: 'partial',
   }]);
-  expect(selected[0].evidence.assertion.rejectedBy).toBeUndefined();
   claim.supportRoutes = [[independent]];
   expect(() => validateJudgments(source)).toThrow(/exactly/);
 });
@@ -260,13 +267,14 @@ it('holds a year or a fighting side supplied only by the challenged account', ()
 });
 
 describe('verification of new and changed assertions', () => {
+  const file = unmarked();
   const fixture = (unit = file) => model.map(folder => ({
     ...folder,
     units: folder.units.map(row => row.unit.id === unit.unit.id ? unit : { ...row, assertions: [] }),
   }));
   const snapshot = (unit = file) => readingSnapshot(fixture(unit), '.');
   const before = snapshot();
-  const affected = file.assertions.filter(row => row.rejectedBy?.includes('st_bl_munkar'));
+  const affected = file.assertions.filter(row => objections(file, row).includes(scope.judgment));
   const key = (id: string) => keyOf('assertion', file.unit.id, id);
 
   it('requires a mark even if another unmarked assertion disappears', () => {
@@ -310,7 +318,7 @@ describe('verification of new and changed assertions', () => {
     expect(() => checkReadings(before, snapshot(edited), new Map())).toThrow(/Verification required/);
     claim.value = affected[0].value;
     claim.status = 'PROPOSED';
-    delete claim.rejectedBy;
+    delete edited.reportJudgments;
     expect(() => checkReadings(before, snapshot(edited), new Map())).toThrow(/Verification required/);
   });
 
@@ -337,26 +345,32 @@ describe('verification of new and changed assertions', () => {
   });
 });
 
-it('reconstructs the published Bilal judgments without changing evidence revisions', () => {
-  const input = structuredClone(file);
-  const judged = input.assertions.filter(row => row.rejectedBy?.includes(scope.judgment));
-  expect(judged.length).toBeGreaterThan(0);
-  for (const row of judged) delete row.rejectedBy;
-  const whole = { ...scope, unit };
-  const derived = projectRejection(input, whole);
-  expect(derived).toEqual(file);
-  expect(projectRejection(derived, whole)).toEqual(file);
-  const candidate = unitLookup(folders(derived));
-  for (const row of judged) {
-    const ref = { unit, assertion: row.id, predicate: row.predicate };
-    expect(revision(resolveEvidence(ref, candidate))).toEqual(revision(resolveEvidence(ref, lookup)));
+it('shows disputed readings with the objection and holds them if the report itself is challenged', () => {
+  const source = sample();
+  source.reportJudgments = structuredClone(file.reportJudgments)!;
+  const [claim] = source.assertions;
+  const statement = source.statements.find(s => s.id === claim.restsOn[0])!;
+  source.statements.push({ ...statement, id: 'later' });
+  const later = { ...claim, id: 'new-reading', restsOn: ['later'] };
+  source.assertions.push(later);
+  const shown = publication(source, 'prod').selected;
+  expect(shown.map(row => row.evidence.assertion.id)).toEqual(source.assertions.map(a => a.id));
+  for (const { evidence } of shown) {
+    expect(evidence.statements.map(s => s.statement.id)).toEqual(evidence.assertion.restsOn);
+    expect(evidence.reportJudgments).toMatchObject([{
+      effect: 'SET_ASIDE', report: scope.report, target: { kind: 'report' },
+      verdict: { statement: { id: scope.judgment } }, matched: evidence.assertion.restsOn,
+    }]);
   }
+  later.status = 'PROPOSED';
+  expect(() => validateJudgments(source)).toThrow(/Only a DISPUTED/);
+  later.status = 'DISPUTED';
+  source.reportJudgments.push(scope);
+  expect(publication(source, 'prod').selected).toEqual([]);
 });
 
-it('refuses to reject the whole claim on disputed attribution or independent support', () => {
+it('tracks partial and joint support separately and rejects mismatched judgment targets', () => {
   const whole = { ...scope, unit };
-  const attribution = { ...whole, target: { kind: 'attribution' as const, mention: 'm_bl_darda' } };
-  expect(() => projectRejection(file, attribution)).toThrow(/Attribution/);
   expect(() => traceJudgment(file, { ...whole, target: { kind: 'attribution', mention: 'another' } })).toThrow(/origin/);
   expect(() => traceJudgment(file, { ...whole, target: { kind: 'statements', ids: ['st_bl_musayyab'] } })).toThrow(/outside/);
   const source = sample();
@@ -365,7 +379,7 @@ it('refuses to reject the whole claim on disputed attribution or independent sup
   claim.restsOn = [first, 'st_bl_musayyab'];
   expect(traceJudgment(source, whole).impacts[0].reach).toBe('unresolved');
   claim.supportRoutes = [[first], ['st_bl_musayyab']];
-  expect(() => projectRejection(source, whole)).toThrow(/claim-wide/);
+  expect(traceJudgment(source, whole).impacts[0].reach).toBe('partial');
   claim.supportRoutes = [[first, 'st_bl_musayyab']];
   expect(traceJudgment(source, whole).impacts[0].reach).toBe('all');
 });
@@ -469,11 +483,11 @@ it('does not count the same passage in the same report twice to escape a judgmen
   claim.verification = 'CHECKED';
   claim.restsOn.push(duplicate.id);
   claim.supportRoutes = claim.restsOn.map(id => [id]);
-  source.reportJudgments = [{ ...scope, target: { kind: 'statements', ids: [first] } }];
+  const challenge = { ...scope, target: { kind: 'statements' as const, ids: [first] } };
+  source.reportJudgments = [challenge];
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
   duplicate.spans.push('sp_bl_darda_mad');
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support']);
-  const [challenge] = source.reportJudgments;
   source.reportJudgments = [{ ...challenge, effect: 'AFFIRM' }];
   expect(publication(source, 'prod').selected[0].evidence.reportJudgments?.[0].matched).toEqual([first]);
   source.reportJudgments = [challenge];

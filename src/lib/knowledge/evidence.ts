@@ -142,7 +142,6 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
     ...(judgments && { reportJudgments: judgments.map(j => ({ ...j, verdict: statementOf(j.judgment),
       affected: j.matched.map(statementOf) })) }),
     ...(assertion.counterEvidence && { counterEvidence: assertion.counterEvidence.map(statementOf) }),
-    ...(assertion.rejectedBy && { judgments:assertion.rejectedBy.map(statementOf) }),
     mentions:closure.mentions, identifications:closure.identifications, standing:closure.standing,
     foreignLinks:closure.foreign.map(f => ({unit:f.unit,links:f.links})), citations };
 }

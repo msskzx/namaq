@@ -1,3 +1,5 @@
+import { graphFact } from '../../../../shared/graphGlossary';
+import { projectRelation } from '../graphTerms';
 import type { EventFacts } from '../../model/eventFacts';
 import type { CatalogBattle,CatalogPlace } from '../../catalog/types';
 import { predicates } from '../../glossary/generated';
@@ -92,10 +94,10 @@ export function historyRecords<T extends {evidence:Evidence}>(records:T[]) {
     if (!event && !place && !ofBattle(predicate)) throw Error('unsupported history predicate '+predicate);
     const from=attest(subject,event?'EVENT':place&&subject.identification?.place?'PLACE':'PERSON',id);
     if (event && predicate!=='event.place') {
-      from.facts.push({id:keyOf('fact',id),predicate,value:eventValue(evidence),evidence:[id]});
+      from.facts.push({id:keyOf('fact',id),...graphFact(predicate),value:eventValue(evidence),evidence:[id]});
     } else {
       const to=attest(object,event||place?'PLACE':'EVENT',id);
-      relations.push({kind:predicate,id:keyOf('edge',id),from:from.id,to:to.id,evidence:[id],qualifiers:event?[]:tieQualifiers(evidence)});
+      relations.push({id:keyOf('edge',id),...projectRelation({kind:predicate,from:from.id,to:to.id}),evidence:[id],qualifiers:event?[]:tieQualifiers(evidence)});
     }
   }
   return {entities:[...entities.values()],relations,evidence:records};

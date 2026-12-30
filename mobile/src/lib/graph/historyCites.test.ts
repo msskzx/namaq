@@ -1,3 +1,4 @@
+import { citedPages } from '../../../../shared/siyarCites';
 import { expect, it } from 'vitest';
 import { citeSource, judgmentCaption, sourceEntries } from '../../../../shared/quiz/sources';
 import { historyCites } from './historyCites';
@@ -11,14 +12,15 @@ const other = statement('other', 'خبر مستقل');
 const withheld = statement('held', 'خبر متروك');
 const verdict = statement('verdict', 'وهذا صحيح');
 const weak = statement('weak', 'وهذا لا شيء');
-const legacy = statement('legacy', 'وفيه نظر');
-type Scope = { kind: 'attribution'; mention: string } | { kind: 'statements'; ids: string[] } | { kind: 'report' };
+const objection = statement('objection', 'وفيه نظر');
+type Scope = { kind: 'attribution'; mention: string } | { kind: 'statements' | 'readings'; ids: string[] } | { kind: 'report' };
 const claim = {
   id: 'claim', assertion: { status: 'DISPUTED' }, subject: { quote: first.quotes[0], basis: [] },
-  citations: [], statements: [first, other], withheldStatements: [withheld], judgments: [verdict, weak, legacy],
+  citations: [], statements: [first, other], withheldStatements: [withheld],
   reportJudgments: [
     { report: 'a', effect: 'AFFIRM', target: { kind: 'statements', ids: ['first'] } as Scope, matched: ['first'], verdict, affected: [first] },
     { report: 'c', effect: 'WEAK', target: { kind: 'attribution', mention: 'speaker' } as Scope, matched: ['held'], verdict: weak, affected: [withheld] },
+    { effect: 'SET_ASIDE', target: { kind: 'readings', ids: ['claim'] } as Scope, matched: ['first','other'], verdict: objection, affected: [first,other] },
   ],
 };
 
@@ -51,19 +53,39 @@ function read(input = claim) {
   }, new Set([claim.id]), new Map());
 }
 
-it('cites judgments beside their own surviving support once and preserves independent legacy judgments', async () => {
+it('cites judgments beside their own surviving support once and preserves the author’s objection after all reports', async () => {
   const sources = await read();
-  expect(sources.refs([claim.id])[1].cite).toContain('حكم المؤلف على هذا الجزء من الرواية');
+  expect(judgmentCaption(sources.refs([claim.id])[1])).toContain('حكم المؤلف على هذا الجزء من الرواية');
   expect(sources.refs([claim.id]).map(ref => ref.text)).toEqual(['الخبر الأول', 'وهذا صحيح', 'خبر مستقل', 'وفيه نظر']);
   expect(sources.disputed(claim.id)).toBe(true);
 });
 
-it('keeps a report judgment visible without a legacy copy and refuses challenged support', async () => {
+it('shows the objection only beside the disputed report and leaves independent support alone', async () => {
   const input = structuredClone(claim);
-  input.judgments = [];
+  input.reportJudgments = [{ ...input.reportJudgments[0], effect: 'SET_ASIDE', target: { kind: 'report' }, verdict: objection }];
+  const sources = await read(input);
+  const refs = sources.refs([input.id]);
+  expect(refs.map(ref => ref.text)).toEqual(['الخبر الأول', 'وفيه نظر', 'خبر مستقل']);
+  expect(refs[1].judgment?.support.map(item => item.text)).toEqual(['الخبر الأول']);
+  expect(judgmentCaption(refs[1])).toContain('حكم المؤلف على الرواية');
+  expect(sources.disputed(input.id)).toBe(true);
+  input.statements = [first];
+  const alone = (await read(input)).refs([input.id]);
+  expect(alone.map(ref => ref.text)).toEqual(['الخبر الأول', 'وفيه نظر']);
+  expect(citedPages(alone[1].cite)).toEqual({ volume: 1, pages: [2] });
+  expect(judgmentCaption(alone[1])).toBe('حكم المؤلف على الرواية');
+  input.statements.push(statement('last', 'تتمة الخبر الأول'));
+  input.reportJudgments[0].matched.push('last');
+  const complete = (await read(input)).refs([input.id]);
+  expect(complete.map(ref => ref.text)).toEqual(['الخبر الأول', 'تتمة الخبر الأول', 'وفيه نظر']);
+  expect(judgmentCaption(complete[2])).toBe('حكم المؤلف على الرواية');
+});
+
+it('keeps a report judgment visible and refuses challenged support', async () => {
+  const input = structuredClone(claim);
   input.reportJudgments[0].target = { kind: 'report' };
   const sources = await read(input);
-  expect(sources.refs([input.id])[1].cite).toContain('حكم المؤلف على الرواية');
+  expect(judgmentCaption(sources.refs([input.id])[1])).toContain('حكم المؤلف على الرواية');
   input.statements.push(withheld);
   await expect(read(input)).rejects.toThrow('Challenged support');
 });
@@ -74,7 +96,7 @@ it('preserves each scope when one verdict covers different reports and drops onl
   const attribution = { ...whole, report: 'b', target: { kind: 'attribution', mention: 'speaker' } as const, matched: ['other'], affected: [other] };
   input.reportJudgments = [whole, whole, attribution];
   const sources = await read(input);
-  expect(sources.refs([input.id]).filter(ref => ref.text === 'وهذا صحيح').map(ref => ref.cite)).toEqual([
+  expect(sources.refs([input.id]).filter(ref => ref.text === 'وهذا صحيح').map(judgmentCaption)).toEqual([
     expect.stringContaining('حكم المؤلف على الرواية'), expect.stringContaining('حكم المؤلف على نسبة القول'),
   ]);
 });

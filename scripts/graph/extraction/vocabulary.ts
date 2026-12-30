@@ -1,3 +1,4 @@
+import { graphFact } from '../../../shared/graphGlossary';
 import { saysExpedition } from '../../../src/lib/model/eventKind';
 import { eventKinds } from '../../../src/lib/model/types';
 import { readFileSync } from 'node:fs';
@@ -48,7 +49,7 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
     const value=expedition?raw:resolve(predicate,raw,use);
     if(!value)return;
     const id=keyOf('classification',entity,predicate,value);
-    const kind=expedition&&entities.get(entity)?.facts.find(f=>f.id!==id&&f.predicate===predicate&&f.value===value);
+    const kind=expedition&&entities.get(entity)?.facts.find(f=>f.id!==id&&f.predicate==='TYPE'&&f.role==='expedition'&&f.value===value);
     if(kind){
       const fact=facts.get(kind.id)?.fact??{...kind,evidence:[kind.evidence[0]] as Fact['evidence']};
       if(!fact.evidence.includes(ref))fact.evidence=[...fact.evidence,ref];
@@ -56,7 +57,7 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
       return;
     }
     const prior=facts.get(id);
-    if(!prior)facts.set(id,{entity,fact:{id,predicate,value,evidence:[ref]}});
+    if(!prior)facts.set(id,{entity,fact:{id,...graphFact(predicate),value,evidence:[ref]}});
     else if(!prior.fact.evidence.includes(ref))prior.fact.evidence=[...prior.fact.evidence,ref];
   }
   for(const {id:ref,payload:p} of graph.witnesses??[]){

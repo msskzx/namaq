@@ -100,7 +100,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const battlePlaces=graph.relations.flatMap(r=>{
     if(r.kind!=='HAPPENED_AT'||r.qualifiers.length||!r.evidence.every(ref=>{
       const claim=claims.get(ref)?.evidence;
-      return claim&&claim.assertion.status!=='DISPUTED'&&!claim.judgments?.length;
+      return claim&&claim.assertion.status!=='DISPUTED';
     }))return [];
     const facts=places.get(r.to)?.facts;
     if(!facts)return [];
@@ -130,7 +130,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     const years='event' in when?events.get(when.event)?.years??[]:[];
     const open=years.filter(y=>!y.setAside);
     if('event' in when&&(!open.length||open.some(y=>y.disputed||y.year!==when.year)||
-      years.some(y=>!claims.has(y.ref)||!!claims.get(y.ref)?.evidence.judgments?.length!==y.setAside))){
+      years.some(y=>!claims.has(y.ref)||!!claims.get(y.ref)?.evidence.reportJudgments?.some(j=>j.effect==='SET_ASIDE')!==y.setAside))){
       held.push(event);
       return [];
     }

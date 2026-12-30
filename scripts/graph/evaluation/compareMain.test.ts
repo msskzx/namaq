@@ -11,7 +11,8 @@ it('keeps conflicting claims, provenance pairs and direction when navigation mer
 });
 
 it('never credits a person reading to an event at the same verse',()=>{
-  const edge={id:'a',kind:'REVEALED_ABOUT',from:'["PERSON","p"]',to:'["AYAH","2:196"]',evidence:['ref'] as const,qualifiers:[]};
+  const edge={id:'a',kind:'REVEALED_ABOUT',from:'["AYAH","2:196"]',to:'["PERSON","p"]',evidence:['ref'] as const,qualifiers:[]};
+  expect(compare([{from:'person:p',to:'ayah:2:196',t:'REVEALED_ABOUT',src:['ref']}],[edge]).rows[0].support).toEqual(['ref']);
   expect(compare([{from:'event:p',to:'ayah:2:196',t:'REVEALED_ABOUT',src:['ref']}],[edge]).rows[0].support).toEqual([]);
 });
 
@@ -25,9 +26,9 @@ it('counts participants grouped by side without treating a side label as evidenc
 
 it('counts one event location while retaining each source and its original label',()=>{
   const links=['FOUGHT_AT','TOOK_PLACE_AT','event.place'].map(t=>({from:'battle:a',to:'place:b',t,src:[t]}));
-  const edges=links.map(({t})=>({id:t,kind:t,from:'["EVENT","a"]',to:'["PLACE","b"]',evidence:[t] as const,qualifiers:[]}));
+  const edges=links.map(({t})=>({id:t,kind:'HAPPENED_AT',from:'["EVENT","a"]',to:'["PLACE","b"]',evidence:[t] as const,qualifiers:[]}));
   const result=compare(links,edges);
-  expect(result.totals).toEqual({'event.place':{links:1,matched:1}});
+  expect(result.totals).toEqual({'HAPPENED_AT':{links:1,matched:1}});
   expect(result.rows.map(r=>r.src)).toEqual(links.map(r=>r.src));
   expect(result.rows[0].support).toEqual(links.map(r=>r.t));
 });

@@ -773,9 +773,8 @@
         "st_7"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_11"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "ec9be8d5e4d2a92aafa849ab3af16e7d023a92a77db344b4eca153ca770a76b4"
     },
     {
       "id": "a_khandaq_year",
@@ -861,9 +860,8 @@
         "st_7"
       ],
       "status": "DISPUTED",
-      "rejectedBy": [
-        "st_11"
-      ]
+      "verification": "CHECKED",
+      "checkedRevision": "fe7374fdb80c7d688993cbd3a4bffc1511c873799dc0325ef292dee14413bdb5"
     },
     {
       "id": "at_a1",
@@ -901,6 +899,19 @@
         "at_st2"
       ],
       "status": "PROPOSED"
+    }
+  ],
+  "reportJudgments": [
+    {
+      "judgment": "st_11",
+      "effect": "SET_ASIDE",
+      "target": {
+        "kind": "readings",
+        "ids": [
+          "a_banu_qurayzah_year_2",
+          "a_khandaq_year_2"
+        ]
+      }
     }
   ]
 }

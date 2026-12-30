@@ -61,7 +61,7 @@ it('keeps the same proposed label separate across controlled properties',()=>{
 
 it('keeps action evidence separate when the expedition has the same value',()=>{
   const event=graph.entities[0];
-  const kind={id:'kind',predicate:'event.kind',value:'GHAZWAH',evidence:['assertion'] as const};
+  const kind={id:'kind',predicate:'TYPE',role:'expedition',value:'GHAZWAH',evidence:['assertion'] as const};
   const input={...graph,entities:[{...event,facts:[kind]}]};
   const terms={...values,[predicate]:['GHAZWAH','MARRIAGE']};
   const action={...rows[0],value:'GHAZWAH'};
@@ -69,7 +69,7 @@ it('keeps action evidence separate when the expedition has the same value',()=>{
   const {facts}=classifications(input,terms,[action,expedition]);
   expect(facts.get(kind.id)?.fact.evidence).toEqual(['assertion',witnesses[0].id]);
   expect([...facts.values()].map(r=>r.fact)).toContainEqual(expect.objectContaining({
-    predicate:'event.type',value:action.value,evidence:[witnesses[0].id],
+    predicate:'TYPE',role:'action',value:action.value,evidence:[witnesses[0].id],
   }));
   expect(()=>classifications(input,terms,[{...expedition,value:'SARIYYAH'}])).toThrow(/سرية/);
   expect(()=>classifications(input,terms,[{...expedition,quote:'passage 0'}])).toThrow(/غزوة/);

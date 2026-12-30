@@ -1,3 +1,4 @@
+import { peopleFixture } from '../experiments/pilot';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { loadModel } from '../../../src/lib/model/load';
 import { inventory } from './inventory';
@@ -10,7 +11,7 @@ import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 
 it('matches only normalized endpoints while retaining disputes, fields and original evidence',()=>{
   const edge={id:'a',kind:'CHILD_OF',from:keyOf('PERSON','child'),to:keyOf('PERSON','father'),qualifiers:[],evidence:['proof'] as const};
-  const match=matchIndex({relations:[edge],entities:[]});
+  const match=matchIndex({evidence:[],relations:[edge],entities:[]});
   const claim={key:'c',subjectKind:'PERSON' as const,subjectSlug:'father',relatedSubjectKind:'PERSON' as const,
     relatedSubjectSlug:'child',relationshipType:'FATHER',field:'fullName',assertion:'والده',disputed:true,citations:[]};
   const rows=reviewClaims(loadGlossary(),match,[claim,{...claim,key:'other',relationshipType:'PATERNAL_UNCLE'}]);
@@ -31,7 +32,7 @@ it('keeps printed narrator names, modes and route boundaries without asserting i
 });
 it('compares named verses without inventing a target or claiming the entire range',()=>{
   const range={from:'1:1',to:'1:2',kind:'REVEALED_ABOUT' as const,evidence:[]};
-  const match=matchIndex({entities:[],relations:[{id:'one',kind:range.kind,from:keyOf('PERSON','p'),to:keyOf('AYAH','1:1'),evidence:['ref'],qualifiers:[]}]});
+  const match=matchIndex({evidence:[],entities:[],relations:[{id:'one',kind:range.kind,from:keyOf('AYAH','1:1'),to:keyOf('PERSON','p'),evidence:['ref'],qualifiers:[]}]});
   expect(()=>verseReview({...range,to:'1:8'},match)).toThrow(/invalid catalog range/);
   expect(()=>verseReview({...range,from:'999:1',to:'999:1'},match)).toThrow(/invalid catalog range/);
   expect(verseReview(range,match).matches).toEqual([]);
@@ -62,8 +63,11 @@ it('accounts for live historical and catalog records including all battle report
 
 it('matches a legacy title claim to the holder’s fact without a title node',()=>{
   const person=keyOf('PERSON','holder');
-  const fact={id:'title-fact',predicate:'title',value:'byname',evidence:['source'] as const};
-  const match=matchIndex({relations:[],entities:[{kind:'PERSON',id:person,attestations:['source'],facts:[fact]}]});
-  expect(match('title',person,keyOf('TITLE',fact.value))).toEqual([fact.id]);
-  expect(match('title',keyOf('PERSON','other'),keyOf('TITLE',fact.value))).toEqual([]);
+  const [source]=peopleFixture(loadModel('.')).evidence;
+  source.evidence.assertion.predicate='title';
+  source.evidence.assertion.value={classified:'byname',spans:['name']};
+  const fact={id:keyOf('laqab',person,'الصديق'),predicate:'LAQAB',value:'الصديق',evidence:[source.evidence.id] as const};
+  const match=matchIndex({evidence:[source],relations:[],entities:[{kind:'PERSON',id:person,attestations:[source.evidence.id],facts:[fact]}]});
+  expect(match('title',person,keyOf('TITLE','byname'))).toEqual([fact.id]);
+  expect(match('title',keyOf('PERSON','other'),keyOf('TITLE','byname'))).toEqual([]);
 });

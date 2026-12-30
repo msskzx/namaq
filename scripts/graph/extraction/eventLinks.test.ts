@@ -6,7 +6,7 @@ it('requires the exact statement, predicate and endpoints even for another repor
   const graph=eventLinks();
   verifyEvents(graph);
   expect(graph.relations.length).toBeGreaterThan(0);
-  const event=graph.relations.find(r=>r.kind==='REVEALED_ABOUT_EVENT')!;
+  const event=graph.relations.find(r=>r.kind==='REVEALED_ABOUT')!;
   const report=graph.relations.find(r=>r.kind==='TOLD_IN'&&r.from===event.to)!;
   const changed=structuredClone(graph);
   const edge=changed.relations.find(r=>r.id===event.id)!;
@@ -22,7 +22,7 @@ import { graphAnswer } from '../evaluation/readerComparison';
 it('keeps event testimony separate from revelation and answers only while the link survives',()=>{
   const graph=eventLinks();
   verifyEvents(graph);
-  const verse=graph.relations.find(r=>r.kind==='REVEALED_ABOUT_EVENT')!;
+  const verse=graph.relations.find(r=>r.kind==='REVEALED_ABOUT')!;
   const query={kind:'story',ayah:JSON.parse(verse.from)[1]};
   expect(graphAnswer(graph,query).length).toBeGreaterThan(0);
   graph.relations=graph.relations.filter(r=>r.from!==verse.from);
@@ -39,7 +39,7 @@ it('rejects substituting a nearby address while retaining the same report quotat
 
 it('keeps reports on the same event separate when the reader asks for a specific verse',()=>{
   const graph=eventLinks();
-  for(const edge of graph.relations.filter(e=>e.kind==='REVEALED_ABOUT_EVENT')) {
+  for(const edge of graph.relations.filter(e=>e.kind==='REVEALED_ABOUT')) {
     const ayah=JSON.parse(edge.from)[1];
     const event=JSON.parse(edge.to)[1];
     const answers=graphAnswer(graph,{kind:'story',ayah,event});

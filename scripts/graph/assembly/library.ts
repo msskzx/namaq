@@ -1,3 +1,4 @@
+import { bookEntity } from './projection';
 import { loadGlossary,readingChecklist } from '../../../src/lib/glossary/registry';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { ayahIndex,readingAt,type canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
@@ -10,9 +11,8 @@ import { canonical,digest,type Graph } from './records';
 function attest(graph:Graph,payload:Payload) {
   if (!payload.id) throw new Error('unresolved address');
   const id = keyOf('canonical',payload.id);
-  const [kind] = JSON.parse(payload.id);
   graph.witnesses!.push({id,hash:digest(canonical(payload)),payload});
-  graph.entities.push({id:payload.id,kind:kind==='LEXICON'?'LEXICON_ENTRY':kind,attestations:[id],facts:[]});
+  graph.entities.push(bookEntity(payload.id,id));
   return id;
 }
 

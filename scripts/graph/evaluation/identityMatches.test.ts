@@ -39,7 +39,7 @@ it('credits a legacy ID only through its reviewed biography and flags a separate
       changed.set(row.legacy,{...registry.get(row.legacy)!,name:'اسم مختلف'});
       expect(()=>researchIdentities(graph,changed)).toThrow(/Arabic name differs/);
       const facts=graph.entities[0].facts;
-      graph.entities[0].facts=facts.filter(f=>f.predicate!=='name.full');
+      graph.entities[0].facts=facts.filter(f=>f.predicate!=='NAME'||f.role!=='full');
       expect(reviewedMatches(graph).has(item)).toBe(false);
       graph.entities[0].facts=facts;
     }

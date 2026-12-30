@@ -16,7 +16,7 @@ it('counts each holder once and keeps another book’s title out of additions',(
   }
   first.assertion.status='PROPOSED';
   second.assertion.status='DISPUTED';
-  person.facts=[{id:'title',predicate:'title',value:title,evidence:[first.id,second.id]}];
+  person.facts=[{id:'title',predicate:'LAQAB',value:title,evidence:[first.id,second.id]}];
   const titles=['hadith:muslim:1','hadith:bukhari:2'].map(id=>({title,name,id,text:name,refs:[],by:[]}));
   const people=[{slug,titles}];
   const full=titleCoverage(graph,people);

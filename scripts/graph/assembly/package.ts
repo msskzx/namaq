@@ -1,3 +1,6 @@
+import { bookEntity, validateProjection } from './projection';
+import { graphFact } from '../../../shared/graphGlossary';
+import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { publicationInput } from './researchReadings';
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { sahihChapters } from './sahih';
@@ -15,7 +18,7 @@ import { verifyEventReadings } from '../extraction/eventReadings';
 import { verifyPlaces } from '../extraction/places';
 import { verifyUtterances } from '../extraction/utterances';
 import { verifyCatalog } from '../extraction/catalogStories';
-import { verifyEvents } from '../extraction/eventLinks';
+import { isEventLink, verifyEvents } from '../extraction/eventLinks';
 import { checkIsnad } from '../extraction/isnad';
 import { lexicon,type Dictionary,type DictionaryEntry } from '../../../src/lib/knowledge/domains/lexicon';
 import { ayahIndex,readingAt,mushafLayout } from '../../../src/lib/knowledge/domains/quran';
@@ -45,7 +48,7 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-const formatRevision = 12;
+const formatRevision = 13;
 
 export function verify(expected: Graph, snapshot: Graph = expected): void {
   const records = canonical(ordered(snapshot));
@@ -175,7 +178,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       if (revision(original)!==hash) throw Error('changed event evidence '+evidence.id);
     }
     if (revision(evidence) !== hash) throw new Error('evidence hash mismatch');
-    if (['LEGACY','REJECTED'].includes(evidence.assertion.status)) throw new Error('unsupported evidence');
+    if (!['PROPOSED', 'DISPUTED'].includes(evidence.assertion.status)) throw new Error('unsupported evidence');
     if (actual.target !== 'research') {
       if (!('publication' in record)) throw new Error('missing publication');
       const result = select([evidence],{target:actual.target,publications:[record.publication],reviews:record.review ? [record.review] : []});
@@ -202,38 +205,47 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   verifyPlaces(actual);
   if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
-    const [kind]=JSON.parse(entity.id);
-    if ((kind==='LEXICON'?'LEXICON_ENTRY':kind)!==entity.kind) throw new Error('wrong entity kind');
+    const expectedEntity=bookEntity(entity.id,entity.attestations[0]);
+    if (expectedEntity.kind!==entity.kind) throw new Error('wrong entity kind');
     const refs = entity.attestations.filter(ref=>!witnessed.has(ref));
     for (const ref of entity.attestations) if (witnessed.has(ref) &&
-        (witnessed.get(ref)!==entity.id || (JSON.parse(entity.id)[0]==='LEXICON'?'LEXICON_ENTRY':JSON.parse(entity.id)[0])!==entity.kind)) throw new Error('wrong witness');
+        witnessed.get(ref)!==entity.id) throw new Error('wrong witness');
     if (!entity.attestations.length || requireRefs(refs).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
       throw new Error('unattested entity '+entity.id);
+    if(entity.kind==='REPORT'){
+      if(canonical(entity)!==canonical(expectedEntity))throw Error('invalid report format '+entity.id);
+      continue;
+    }
     if(entity.kind==='PLACE')continue;
     for (const fact of entity.facts) {
       const reviewed=reviewedFacts.get(fact.id);
       if(reviewed){
         if(reviewed.entity!==entity.id||canonical(reviewed.fact)!==canonical(fact))throw Error('invalid reviewed property '+fact.id);
-        if(fact.predicate==='event.kind'&&fact.id!==keyOf('classification',entity.id,fact.predicate,String(fact.value))){
+        if(fact.predicate==='TYPE'&&fact.role==='expedition'&&fact.id!==keyOf('classification',entity.id,'event.kind',String(fact.value))){
           const [claim]=requireRefs([fact.evidence[0]]);
-          if(claim.subject.key!==entity.id || claim.assertion.predicate!==fact.predicate || eventValue(claim)!==fact.value)
+          if(claim.subject.key!==entity.id || claim.assertion.predicate!=='event.kind' || eventValue(claim)!==fact.value)
             throw Error('invalid event kind '+fact.id);
         }
         reviewedFacts.delete(fact.id);
         continue;
       }
-      if(mentions.length&&actual.projection==='integrated'&&['title','name.laqab'].includes(fact.predicate))throw Error('unexpected title property');
-      if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r =>
-        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate || (fact.predicate.startsWith('event.') ? eventValue(r) : propertyValue(r)) !== fact.value)) throw new Error('invalid property '+fact.id);
+      if(mentions.length&&actual.projection==='integrated'&&fact.predicate==='LAQAB')throw Error('unexpected title property');
+      if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r => {
+        const expected=graphFact(r.assertion.predicate);
+        return r.subject.key !== entity.id || expected.predicate !== fact.predicate || expected.role !== fact.role ||
+          (r.assertion.predicate.startsWith('event.') ? eventValue(r) : propertyValue(r)) !== fact.value;
+      })) throw new Error('invalid property '+fact.id);
     }
   }
   if(reviewedFacts.size)throw Error('missing reviewed property');
   const ayat = new Set(witnessed.values());
-  function supportsTarget(r:Graph['evidence'][number]['evidence'],target:string) {
-    if (r.object) return r.object.key===target;
+  function sourceTarget(r:Graph['evidence'][number]['evidence']) {
+    if (r.object) return r.object.key;
     const {predicate,value} = r.assertion;
-    return (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT') && 'classified' in value &&
-      target===JSON.stringify(['AYAH',value.classified]) && ayat.has(target);
+    if ((predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT') && 'classified' in value) {
+      const target=JSON.stringify(['AYAH',value.classified]);
+      if (ayat.has(target)) return target;
+    }
   }
   const tied=(predicate:string)=>ofBattle(predicate)||isPlaceTie(predicate);
   const ties=new Set(actual.evidence.filter(r=>tied(r.evidence.assertion.predicate)).map(r=>r.evidence.id));
@@ -247,7 +259,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
         throw Error('invalid ayah tie '+edge.id);
       continue;
     }
-    if (['INVOLVED_IN','TOLD_IN','REVEALED_ABOUT_EVENT'].includes(edge.kind)) continue;
+    if (isEventLink(edge)) continue;
     if (edge.kind==='HAS_READING') {
       const [ref] = edge.evidence;
       if (edge.evidence.length!==1 || !ids.has(edge.from) || !ids.has(edge.to) || edge.qualifiers.length ||
@@ -256,7 +268,12 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       continue;
     }
     if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
-      requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || !supportsTarget(r,edge.to) || r.assertion.predicate!==edge.kind))
+      requireRefs(edge.evidence).some(r=>{
+        const to=sourceTarget(r);
+        if (!to) return true;
+        const expected=projectRelation({kind:r.assertion.predicate,from:r.subject.key,to});
+        return expected.kind!==edge.kind||expected.from!==edge.from||expected.to!==edge.to;
+      }))
       throw new Error('invalid relation '+edge.id);
     if (tied(edge.kind)) {
       const [ref]=edge.evidence;
@@ -270,6 +287,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   }
   if (ties.size) throw Error('missing tie projection '+ties.values().next().value);
   if (revealed.size) throw Error('missing ayah tie '+revealed.values().next().value);
+  validateProjection(snapshot);
 }
 
 function hashes(dir:string) {

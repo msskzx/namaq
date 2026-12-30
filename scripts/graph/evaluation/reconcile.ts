@@ -18,7 +18,7 @@ import { fields,guideFor } from './compatibility';
 import type { Graph } from '../assembly/records';
 
 const endpoint = (kind:string,slug:string)=>keyOf(kind==='BATTLE'?'EVENT':kind,slug);
-export function matchIndex(graph:Pick<Graph,'relations'|'entities'>) {
+export function matchIndex(graph:Pick<Graph,'relations'|'entities'|'evidence'>) {
   const keys = new Map<string,string[]>();
   function add(predicate:string,from:string,to:string,id:string) {
     const key=keyOf(predicate,from,to);
@@ -29,8 +29,12 @@ export function matchIndex(graph:Pick<Graph,'relations'|'entities'>) {
     add(edge.kind,edge.from,edge.to,edge.id);
     if (['MARRIED','SIBLING_OF'].includes(edge.kind) && edge.to!==edge.from) add(edge.kind,edge.to,edge.from,edge.id);
   }
+  const titles=new Map(graph.evidence.flatMap(({evidence:{id,assertion}})=>
+    assertion.predicate==='title'&&'classified' in assertion.value?[[id,assertion.value.classified] as const]:[]));
   for(const entity of graph.entities)for(const fact of entity.facts){
-    if(fact.predicate==='title')add('title',entity.id,keyOf('TITLE',String(fact.value)),fact.id);
+    if(fact.predicate!=='LAQAB')continue;
+    const slugs=new Set(fact.evidence.map(ref=>titles.get(ref)));
+    for(const slug of slugs)if(slug)add('title',entity.id,keyOf('TITLE',slug),fact.id);
   }
   return (predicate:string,from:string,to:string)=>keys.get(keyOf(predicate,from,to))??[];
 }
@@ -65,9 +69,9 @@ export function verseReview(range:CatalogStoryAyat,match:ReturnType<typeof match
   const matches=range.kind==='REVEALED_ABOUT' && range.about ?
     Array.from({length:end-start+1},(_,i)=>{
       const address=chapter+':'+(start+i);
-      return {address,edges:match('REVEALED_ABOUT',keyOf('PERSON',range.about!),keyOf('AYAH',address))};
+      return {address,edges:match('REVEALED_ABOUT',keyOf('AYAH',address),keyOf('PERSON',range.about!))};
     }) : [];
-  const eventCandidates=event&&range.kind==='REVEALED_ABOUT'?match('REVEALED_ABOUT_EVENT',keyOf('AYAH',range.from),event):[];
+  const eventCandidates=event&&range.kind==='REVEALED_ABOUT'?match('REVEALED_ABOUT',keyOf('AYAH',range.from),event):[];
   return {range,check,matches,eventCandidates,reason:'compare the attributed range as a whole before accepting any link'};
 }
 
@@ -82,7 +86,7 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
   const facts=catalogFacts(catalog);
   const findProperty=propertyIndex(graph);
   const titles=[...loadTitles()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([slug,{name}])=>({slug,
-    holders:[...new Set([...findProperty(slug,'title'),...findProperty(name,'name.laqab')])].sort()}));
+    holders:[...new Set([...findProperty(slug,'LAQAB'),...findProperty(name,'LAQAB')])].sort()}));
   const roster=catalog.battles.flatMap(b=>b.participants.map(p=>{
     const from=keyOf('PERSON',p.person);
     const to=keyOf('EVENT',b.slug);
@@ -105,9 +109,10 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     })),reports,verses:(event.ayat??[]).map(range=>verseReview(range,match,to))};
   });
   const utterances=catalog.utterances.map(record=>({record,reason:'verify the speaker, subject and occasion separately against the quoted source',links:[
-    ['SPOKEN_BY','PERSON',record.speaker],['ABOUT_PERSON','PERSON',record.subject],
+    ['SAID','PERSON',record.speaker],['ABOUT_PERSON','PERSON',record.subject],
     ['SAID_DURING','EVENT',record.event],['SAID_DURING','BATTLE',record.battle],
-  ].flatMap(([predicate,kind,slug])=>slug && kind?[{predicate,from:keyOf('UTTERANCE',record.slug),to:endpoint(kind,slug)}]:[])}));
+  ].flatMap(([predicate,kind,slug])=>slug && kind?[predicate==='SAID'?{predicate,from:endpoint(kind,slug),to:keyOf('UTTERANCE',record.slug)}:
+    {predicate,from:keyOf('UTTERANCE',record.slug),to:endpoint(kind,slug)}]:[])}));
   const lookup=unitLookup(folders);
   const isnads=folders.flatMap(f=>f.units.flatMap(u=>u.reports.flatMap(report=>report.isnadSpan ?
     [{report,quote:citation(lookup,u.unit.id,report.isnadSpan)}]:[])));

@@ -1,3 +1,4 @@
+import { bookEntity } from './projection';
 import type { ReadingEvidence } from '../extraction/sourcedReadings';
 import type { EventSupport } from '../extraction/eventLinks';
 import type { Transmission } from '../extraction/isnad';
@@ -28,8 +29,7 @@ export function bookFixture(index = ayahIndex()) {
   const witnesses = payloads.map(payload=>{
     if (!payload.id) throw new Error('unresolved address');
     const id = keyOf('canonical',payload.id);
-    const [kind] = JSON.parse(payload.id);
-    entities.push({id:payload.id,kind:kind==='LEXICON'?'LEXICON_ENTRY':kind,attestations:[id],facts:[]});
+    entities.push(bookEntity(payload.id,id));
     return {id,hash:digest(canonical(payload)),payload};
   });
   return {schema:1,projection:'books',target:'research',entities,relations:[],evidence:[],witnesses} satisfies Graph;

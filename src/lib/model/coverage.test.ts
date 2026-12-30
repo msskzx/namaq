@@ -191,7 +191,7 @@ describe('coverageOf', () => {
         { id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' },
       ];
       f.assertions = [
-        { id: 'a1', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: [], status: 'LEGACY' },
+        { id: 'a1', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: [], status: 'PROPOSED' },
       ];
     }, entry);
     expect(cov.unresolvedPeople).toEqual(['الزُّبَيْرُ']);
@@ -200,7 +200,7 @@ describe('coverageOf', () => {
       f.spans = [heading];
       f.mentions = [{ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' }];
       f.assertions = [
-        { id: 'a1', subject: 'm2', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: [], status: 'LEGACY' },
+        { id: 'a1', subject: 'm2', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: [], status: 'PROPOSED' },
       ];
       f.identifications = [{ id: 'i1', mention: 'm2', event: 'badr', basis: [], status: 'PROPOSED' }];
     }, entry);

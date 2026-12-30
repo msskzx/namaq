@@ -1,3 +1,4 @@
+import { hasFormat } from './projection';
 import { expect,it } from 'vitest';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
 import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
@@ -35,7 +36,7 @@ it('rejects changed reading evidence, endpoints and non-research use',()=>{
 it('reuses verified editions and accounts for unusable source records',()=>{
   const {graph,held}=library();
   expect(new Set(graph.entities.map(e=>e.id)).size).toBe(graph.entities.length);
-  const count = (kind:string)=>graph.entities.filter(e=>e.kind===kind).length;
+  const count = (kind:string)=>graph.entities.filter(e=>e.kind===kind||hasFormat(e,kind)).length;
   const index=ayahIndex();
   expect(count('AYAH')).toBe(index.size);
   const entries=[...lexicon('maqayis').entries,...lexicon('mukhtar').entries];

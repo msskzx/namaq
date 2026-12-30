@@ -1,3 +1,4 @@
+import { bookEntity } from '../assembly/projection';
 import { readFileSync } from 'node:fs';
 import type { CatalogUtterance } from '../../../src/lib/catalog/types';
 import { readSelection, siyarSource, type Selection } from '../../../src/lib/history/siyarSelection';
@@ -26,7 +27,7 @@ function savedUtterances():Utterance[]{
 export function utteranceLayer():Graph{
   const witnesses=savedUtterances().map(payload=>({id:keyOf('canonical',payload.id),hash:digest(canonical(payload)),payload}));
   return {schema:1,projection:'integrated',target:'research',relations:[],evidence:[],witnesses,
-    entities:witnesses.map(w=>({id:w.payload.id,kind:'UTTERANCE',attestations:[w.id],facts:[]}))};
+    entities:witnesses.map(w=>bookEntity(w.payload.id,w.id))};
 }
 
 export function verifyUtterances(graph:Graph){

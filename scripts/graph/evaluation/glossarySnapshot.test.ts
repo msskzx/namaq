@@ -7,7 +7,7 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { corpus } from '../assembly/corpus';
 import { ordered } from '../assembly/records';
 import { roundTrip } from '../writers/roundTrip';
-import { projectGraph } from '../assembly/projection';
+import { graphFact } from '../../../shared/graphGlossary';
 import { expectedFacts, expectedKinds, glossarySnapshot } from './glossarySnapshot';
 
 it('checks source mappings even when the phone selection has no instance of a fact or kind', () => {
@@ -26,7 +26,7 @@ it('detects a production mapping that turns age at death into age at conversion'
   const deathAge = source['died.age'];
   try {
     Object.assign(source, { 'died.age': source['islam.age'] });
-    const converted = projectGraph(original);
+    const converted = { ...original, entities: [{ ...person, facts: person.facts.map(f => ({ ...f, ...graphFact(f.predicate) })) }] };
     expect(glossarySnapshot({ ...converted, witnesses }, true).digest)
       .not.toBe(glossarySnapshot({ ...original, witnesses }, false).digest);
   } finally {
@@ -75,7 +75,7 @@ it('preserves the expedition label and action, parallel accounts and different m
   const graph = { schema: 1 as const, projection: 'integrated', target: 'research' as const,
     entities: [event], relations: [], evidence: [] };
   const witnesses = facts.map((_, n) => ({ id: String(n), hash: 'hash' + n }));
-  const projected = projectGraph(graph);
+  const projected = { ...graph, entities: [{ ...event, facts: event.facts.map(f => ({ ...f, ...graphFact(f.predicate) })) }] };
   expect(projected.entities[0].facts.map(f => [f.predicate, f.role])).toEqual([
     ['TYPE', 'expedition'], ['TYPE', 'action'], ['COUNT', 'muslims'], ['COUNT', 'muslims'],
     ['COUNT', 'muslims'], ['KILLED_COUNT', 'others'], ['CAPTURED_COUNT', 'others'],
@@ -88,8 +88,8 @@ it('preserves competing death dates and keeps unlinked place wording separate fr
   const lookup = unitLookup(model);
   const units = ['siyar-v4-76-bilal', 'siyar-v6-82-qutham-ibn-al-abbas', 'siyar-v6-47-hasan'];
   const original = ordered(corpus(model, units.map(id => lookup(id)!.file)).graph);
-  const saved = await roundTrip(projectGraph(original));
-  expect(glossarySnapshot(saved, true)).toEqual(glossarySnapshot(original, false));
+  const saved = await roundTrip(original);
+  expect(glossarySnapshot(saved, true)).toEqual(glossarySnapshot(original, true));
   const person = (slug: string) => saved.entities.find(e => e.id === keyOf('PERSON', slug))!;
   const qutham = person('qutham-ibn-al-abbas');
   expect(qutham.facts.filter(f => f.predicate === 'DEATH_PLACE_WORDING').map(f => f.value).sort())

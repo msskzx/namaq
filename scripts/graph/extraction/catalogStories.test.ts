@@ -33,7 +33,7 @@ it('keeps mentions separate from roles, binds verse evidence and rejects reassig
   expect(roles.length).toBeGreaterThan(0);
   const refs=new Set(graph.witnesses?.filter(w=>'action' in w.payload).map(w=>w.id));
   for(const role of roles) expect(role.evidence.every(ref=>refs.has(ref))).toBe(true);
-  const revelation=graph.relations.find(e=>e.kind==='REVEALED_ABOUT_EVENT')!;
+  const revelation=graph.relations.find(e=>e.kind==='REVEALED_ABOUT'&&JSON.parse(e.to)[0]==='EVENT')!;
   const answers=graphAnswer(graph,{kind:'story',event:JSON.parse(revelation.to)[1],ayah:JSON.parse(revelation.from)[1]});
   expect(answers.length).toBeGreaterThan(0);
   for(const answer of answers) expect(answer).toMatchObject({verseQuote:expect.any(String),range:expect.any(Array)});
@@ -73,11 +73,11 @@ it('projects only explicit person attributions, including every ayah in the repo
   const base:Graph={schema:1,target:'research',projection:'integrated',relations:[],evidence:[],
     entities:[...ids].map(id=>({id,kind:JSON.parse(id)[0],facts:[],attestations:[id]}))};
   const graph=additions(base,stories);
-  const links=graph.relations.filter(e=>e.kind==='REVEALED_ABOUT');
+  const links=graph.relations.filter(e=>e.kind==='REVEALED_ABOUT'&&JSON.parse(e.to)[0]==='PERSON');
   expect(links.length).toBeGreaterThan(0);
-  expect(new Set(links.map(e=>JSON.parse(e.from)[1]+'/'+JSON.parse(e.to)[1]))).toEqual(expected);
+  expect(new Set(links.map(e=>JSON.parse(e.to)[1]+'/'+JSON.parse(e.from)[1]))).toEqual(expected);
   for(const edge of links){
-    const answer=graphAnswer(graph,{kind:'revelation',person:JSON.parse(edge.from)[1],ayah:JSON.parse(edge.to)[1]});
+    const answer=graphAnswer(graph,{kind:'revelation',person:JSON.parse(edge.to)[1],ayah:JSON.parse(edge.from)[1]});
     expect(answer).toContainEqual(expect.objectContaining({quote:expect.any(String),range:expect.any(Array)}));
   }
 });

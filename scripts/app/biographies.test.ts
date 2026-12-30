@@ -99,7 +99,7 @@ it('keeps the author’s verdict and page separate from the speaker and the word
   const sources=factSources([fact],true);
   expect(sources).toMatchObject([
     {by:'قال أبو الدرداء:',quote:raw},
-    {by:'حكم الذهبي',quote:'إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ',at:'١/٣٥٨'},
+    {by:'حكم الذهبي على الرواية',quote:'إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ',at:'١/٣٥٨'},
   ]);
   expect(factSources([fact])).toContainEqual(sources[1]);
 });

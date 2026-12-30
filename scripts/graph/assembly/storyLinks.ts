@@ -1,4 +1,4 @@
-import { projectRelation } from './projection';
+import { projectRelation } from '../../../src/lib/knowledge/graphTerms';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { CatalogTurn } from '../../../src/lib/catalog/types';

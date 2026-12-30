@@ -60,7 +60,7 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       if(!quote)throw Error('missing span '+ref+' '+id);
       return quote.rendered;
     });
-    const judgments=record.counterEvidence||record.judgments||record.reportJudgments?biographyJudgments(record):[];
+    const judgments=record.counterEvidence||record.reportJudgments?biographyJudgments(record):[];
     const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
       ...judgments.length&&{judgments},
       text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),

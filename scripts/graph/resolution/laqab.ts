@@ -22,13 +22,13 @@ export function laqabFacts(graph:Graph){
     const id=keyOf('laqab',person,normalizeWord(name));
     const prior=facts.get(id);
     if(prior)prior.fact.evidence=[...prior.fact.evidence,e.id];
-    else facts.set(id,{person,fact:{id,predicate:'name.laqab',value:name,evidence:[e.id]}});
+    else facts.set(id,{person,fact:{id,predicate:'LAQAB',value:name,evidence:[e.id]}});
   }
   return facts;
 }
 
 export function consolidateTitles(graph:Graph){
   const people=new Map(graph.entities.map(e=>[e.id,e]));
-  for(const e of graph.entities)e.facts=e.facts.filter(f=>!epithets.has(f.predicate)||(f.predicate==='name.laqab'&&f.id.startsWith('["mention-fact",')));
+  for(const e of graph.entities)e.facts=e.facts.filter(f=>f.predicate!=='LAQAB'||f.id.startsWith('["mention-fact",'));
   for(const {person,fact} of laqabFacts(graph).values())people.get(person)!.facts.push(fact);
 }

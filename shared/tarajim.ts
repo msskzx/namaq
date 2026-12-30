@@ -23,7 +23,6 @@ export interface PersonFact {
   text: string;
   refs: PageRef[];
   by: string[];
-  legacy?: true;
   disputed?: true;
   anonymous?: true;
   lead?: string;

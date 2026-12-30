@@ -1,3 +1,4 @@
+import { graphFact } from '../../../../shared/graphGlossary';
 import { checkedDate } from './exceptions';
 import { predicateMetadata } from '../../glossary/generated';
 import { joinName } from '../../model/name';
@@ -57,7 +58,7 @@ export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
       const to = person(object,id);
       relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:[]});
     } else {
-      from.facts.push({id:keyOf('fact',id),predicate,value:propertyValue(evidence),evidence:[id]});
+      from.facts.push({id:keyOf('fact',id),...graphFact(predicate),value:propertyValue(evidence),evidence:[id]});
     }
   }
   return {entities:[...entities.values()],relations,evidence:records};
