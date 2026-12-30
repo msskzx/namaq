@@ -6,7 +6,7 @@ export const QuestionMoved = createContext<((event: NativeSyntheticEvent<NativeS
 
 export default function QuestionScroll({ children }: { children: ReactNode }) {
   return (
-    <ScrollView style={{ flex: 1 }} onScroll={useContext(QuestionMoved)} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: PAGE_GUTTER, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1 }} onScroll={useContext(QuestionMoved)} scrollEventThrottle={16} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: PAGE_GUTTER, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );

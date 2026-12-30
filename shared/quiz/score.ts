@@ -1,6 +1,7 @@
 import { branchNodes, givenAnswer, gradeTreeAnswers } from './branchAnswers';
 import type { BranchAnswer } from './branchQuestions';
-import type { Branch, Variant } from '../quran/branches';
+import { keys, type Branch, type Variant } from '../quran/branches';
+import { byMushaf } from '../quran/growth';
 import { comparePoints, type CompareAsk } from './compareAnswers';
 import { gradeWritten } from '../quran/writeAyah';
 import { PICKS } from './choiceKinds';
@@ -10,6 +11,13 @@ export type ScoredQuestion = { correctAnswer?: string; correctAnswers?: string[]
 export type QuestionAnswer = string | string[];
 
 export const isAsked = (question: ScoredQuestion, index: number) => !question.asked || question.asked.includes(index);
+
+export const mushafAyat = (node: Branch) => [...keys(node)].sort(byMushaf);
+
+export function askedInMushafOrder(question: ScoredQuestion): number[] {
+  const first = branchNodes(question.tree!).map(node => mushafAyat(node)[0]);
+  return first.flatMap((_, index) => isAsked(question, index) ? [index] : []).sort((a, b) => byMushaf(first[a], first[b]) || a - b);
+}
 
 export const emptyBranchAnswers = (question: ScoredQuestion) => question.tree ? branchNodes(question.tree).map((node, index) => isAsked(question, index) ? "" : givenAnswer(node)) : [];
 

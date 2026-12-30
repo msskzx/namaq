@@ -208,7 +208,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
     </View>
   );
   return (
-    <Box {...(scroll ? { contentContainerStyle: { paddingBottom: 24, gap: 12 } } : { style: { gap: 12 } })}>
+    <Box {...(scroll ? { contentContainerStyle: { flexGrow: 1, paddingBottom: 24, gap: 12 } } : { style: { gap: 12 } })}>
       {header}
       {passage && pieces && (
         <View style={{ paddingHorizontal: 16 }}>

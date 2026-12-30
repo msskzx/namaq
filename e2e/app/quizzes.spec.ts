@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import type { Branch } from '../../shared/quran/branches';
+import { askedInMushafOrder } from '../../shared/quiz/score';
 import { num } from '../../shared/quran/arabicNumber';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { numberVerses, type Poem } from '../../shared/tajwid/poem';
@@ -29,8 +30,8 @@ const answersOf = async (page: Page, index: number) => {
   const run = await stored<Run>(page, 'quiz-solo-run');
   const question = run!.questions[index];
   const nodes = branchNodes(question.tree);
-  // In the boxes' order: the tree's own node order («الطرف ١» first).
-  return [...question.asked].sort((a, b) => a - b).map(node => givenAnswer(nodes[node]));
+  // In the boxes' order, the mushaf's («الطرف ١» first).
+  return askedInMushafOrder(question).map(node => givenAnswer(nodes[node]));
 };
 
 /** Each asked leaf's first box (recite mode's boxes, owner 2026-11-19), named in the boxes' order. */
@@ -808,4 +809,21 @@ test('a new quiz asks before it takes the place of one with answers, on the setu
   await page.getByRole('button', { name: 'ابدأ الجديد', exact: true }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(async () => JSON.stringify(await stored(page, 'quiz-solo-run'))).not.toContain('شيء');
+});
+
+// Owner, 2026-12-30: a swipe turned the question only from its words, not from the empty part under them or beside the bar's buttons.
+test('the whole page of a running quiz lies in the pager, down to the gaps of the bar', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  const next = page.getByRole('button', { name: 'التالي' });
+  const film = page.getByRole('button', { name: 'شارك السؤال كفيديو' });
+  await expect(next).toBeVisible();
+  const [a, b] = [(await next.boundingBox())!, (await film.boundingBox())!];
+  const outside = await page.evaluate(points => points.filter(([x, y]) => {
+    let at = document.elementFromPoint(x, y);
+    while (at && !getComputedStyle(at).scrollSnapType.startsWith('x')) at = at.parentElement;
+    return !at;
+  }), [[(a.x + a.width + b.x) / 2, a.y + a.height / 2], [a.x + a.width / 2, a.y - 20], [a.x + a.width / 2, a.y + a.height + 4]]);
+  expect(outside).toEqual([]);
 });
