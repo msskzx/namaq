@@ -12,7 +12,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize, mukhtarStretch } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import { lexicon } from '../src/lib/knowledge/domains/lexicon';
-import { ADHKAR, citedWords, dhikrGradeWords, dhikrPromise, shamelaPage, dhikrReport, dhikrSaying, type Dhikr } from './adhkar';
+import { ADHKAR, citedWords, dhikrGradeWords, shamelaPage, dhikrReport, dhikrSaying, type Dhikr } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -177,22 +177,6 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);
       }
       expect(parts.map(part => bookText(part.text)).join(' '), `${item.id}: what the card says`).toBe(item.content.kind === 'text' && item.content.text);
-    }
-  });
-
-  it("names the cut of a dhikr's promise: one unbroken stretch of its report from where the speech or its clause opens, holding who says it, the saying and the reward, and the Prophet's ﷺ word when another speaks it (al-Kursi)", () => {
-    const promised = ADHKAR.filter(item => item.virtueQuote);
-    expect(promised.length).toBeGreaterThan(0);
-    for (const item of promised) {
-      const report = reportOf(item);
-      const promise = bookText(dhikrPromise(item)!.text);
-      const at = report.indexOf(promise);
-      expect(at, `${item.id}: «${promise}»`).toBeGreaterThanOrEqual(0);
-      expect(report.slice(0, at), `${item.id}: opens a speech or clause`).toMatch(/(?:[":«]|قَالَ لِي)\s*$/);
-      for (const piece of [item.occasionQuote, item.virtueQuote!, ...(item.promiseThrough ? [item.promiseThrough] : []), ...(item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : [])].filter(piece => report.includes(piece)))
-        expect(promise, `${item.id}: keeps «${piece}»`).toContain(piece);
-      expect(dhikrPromise(item)!.cut, item.id).toBe(promise !== report);
-      if (item.promiseThrough) expect(report, `${item.id}: «${item.promiseThrough}»`).toContain(item.promiseThrough);
     }
   });
 

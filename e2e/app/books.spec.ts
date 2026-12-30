@@ -36,7 +36,7 @@ test('a book opens from the shelf, its فاصلة stays on its page while the re
     await expect(page.getByRole('toolbar', { name: 'أزرار الفقرة' }).getByRole('button', { name: 'أزلها من المحفوظات' })).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
   await open(page, '/library');
-  await expect(page.getByText(/^فقرة · محفوظة /)).toBeVisible();
+  await expect(page.getByText(/^فقرة، محفوظة /)).toBeVisible();
   await page.getByRole('button', { name: /^افتح الفقرة في / }).click();
   await expect(page).toHaveURL(/\/book\?id=sadi&entry=\d+&at=\d+/);
 });

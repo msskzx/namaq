@@ -23,7 +23,19 @@ export default function SectionDoors({ links, palette }: { links: readonly Secti
 const HALF = { shape: 0.42, words: 0.55, name: 21, inset: PAGE_GUTTER - 4 };
 const LONGEST_NAME_EM = 4;
 
-export function HalfDoors({ links, across }: { links: readonly (SectionLink & { open: () => void })[]; across: number }) {
+type Door = SectionLink & { open: () => void };
+
+export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: Palette }) {
+  const odd = doors.length % 2;
+  return (
+    <View style={{ gap: DOOR_GAP }}>
+      <SectionDoors links={doors.slice(0, odd)} palette={palette} />
+      <HalfDoors across={2} links={doors.slice(odd)} />
+    </View>
+  );
+}
+
+export function HalfDoors({ links, across }: { links: readonly Door[]; across: number }) {
   const width = (usePageWidth() - DOOR_GAP * (across - 1)) / across;
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;
@@ -31,7 +43,7 @@ export function HalfDoors({ links, across }: { links: readonly (SectionLink & { 
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, art, open }) => (
-        <Tap key={label} onPress={open} accessibilityRole="button" accessibilityLabel={label}
+        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={label}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <Text style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset, color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>

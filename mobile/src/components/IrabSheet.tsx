@@ -3,9 +3,9 @@ import { ScrollView, View } from 'react-native';
 import { ListTree } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import ExternalLink from '@/ui/ExternalLink';
-import OpenInBook from '@/ui/OpenInBook';
+import PlaceLinks from '@/ui/PlaceLinks';
 import { num } from '@shared/quran/arabicNumber';
-import { IRAB_SOURCES, ukbariCredit, ukbariOf, ukbariPage, ukbariPassage, type BookPassage, type UkbariData } from '@shared/quran/irab';
+import { IRAB_SOURCES, morphLines, ukbariCredit, ukbariOf, ukbariPage, ukbariPassage, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import Preserved from '@/ui/Preserved';
 import { CopyWords } from '@/ui/copySlot';
 import { irabWordsAt } from '@shared/quran/irabData';
@@ -52,12 +52,12 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
       {!none && chips && <WordChips words={words} picked={picked} onPick={setPicked} dashed={headChip} palette={palette} />}
       {shortOn && (
         <Card palette={palette} pad={[10, 14]} gap={4}>
-          <CopyWords>{[words[picked], ...corpus.flatMap(i => (lines[i] ? [lines[i].role, lines[i].morph] : []))].filter(Boolean).join('\n')}</CopyWords>
+          <CopyWords>{[words[picked], ...corpus.flatMap(i => (lines[i] ? [lines[i].role, morphLines(lines[i].morph)] : []))].filter(Boolean).join('\n')}</CopyWords>
           <QuranWord look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
           {corpus.map(i => lines[i] && (
             <View key={i} style={{ gap: 2 }}>
               {lines[i].role && <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 34, textAlign: 'right' }}>{lines[i].role}</Text>}
-              <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{lines[i].morph}</Text>
+              <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{morphLines(lines[i].morph)}</Text>
             </View>
           ))}
         </Card>
@@ -91,15 +91,9 @@ export function irabHeadWord(key: string, picked: number) {
 function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; onWord: boolean; palette: Palette; onClose?: () => void }) {
   return (
     <Card palette={palette} pad={[10, 14]} gap={4}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <ExternalLink url={ukbariPage(passage)} color={palette.muted} size={13} style={{ textAlign: 'right' }}>
-            {onWord ? ukbariCredit(passage) : `${ukbariCredit(passage)}، على الآية`}
-          </ExternalLink>
-        </View>
-        <OpenInBook book="ukbari" ayah={`${passage.surah}:${passage.ayah}`} onClose={onClose} palette={palette} />
-      </View>
+      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{onWord ? ukbariCredit(passage) : `${ukbariCredit(passage)}، على الآية`}</Text>
       <Preserved passage={ukbariPassage(passage)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <PlaceLinks url={ukbariPage(passage)} read={{ book: 'ukbari', ayah: `${passage.surah}:${passage.ayah}` }} place={ukbariCredit(passage)} onClose={onClose} palette={palette} />
     </Card>
   );
 }

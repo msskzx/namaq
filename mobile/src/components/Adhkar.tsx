@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useMarkIn } from '@/ui/motion';
-import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
+import { Bandage, Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, CircleDashed, CloudRain, DoorOpen, Droplets, Leaf, LifeBuoy, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils, Volume2 } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrTarget, narrationWords, stepAt, type AdhkarOccasion, type Dhikr, type DhikrNarration, type DhikrSahih } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, narrationCite, narrationsSource, sahihCite, sahihReportSource } from '@shared/adhkarCite';
 import { litRuns } from '@shared/litRuns';
@@ -27,14 +27,15 @@ import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { openDhikr, openDhikrDetails, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
-import { saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
+import { isCounted, saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
 import { useLinkedHadith } from '@/lib/sahih';
 import { openSahih } from '@/lib/ways';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
+import PrayerRug from './PrayerRug';
 
-export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': Mosque, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage } as const;
+export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': CircleDashed, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage, wudu: Droplets, adhan: Volume2, mosque: Mosque, 'in-prayer': PrayerRug, distress: LifeBuoy, illness: Bandage, death: Leaf, weather: CloudRain } as const;
 const GAP = 16;
 const REMINDER: Partial<Record<AdhkarOccasion, { time: AdhkarTime; label: string }>> = {
   morning: { time: 'morning', label: 'تذكير بأذكار الصباح بعد الفجر' },
@@ -52,12 +53,21 @@ function QuranPage({ item, palette }: { item: Dhikr; palette: Palette }) {
   );
 }
 
+function Moment({ item, heading = false, palette }: { item: Dhikr; heading?: boolean; palette: Palette }) {
+  return item.moment ? <Text accessibilityRole={heading ? 'header' : undefined} style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{item.moment}</Text> : null;
+}
+
 export function DhikrBody({ item, palette, lit, onTap }: { item: Dhikr; palette: Palette; lit?: string; onTap?: () => void }) {
   const saying = dhikrSaying(item);
-  return saying.length
-    ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
-        style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
-    : <QuranPage item={item} palette={palette} />;
+  return (
+    <View style={{ gap: 6 }}>
+      <Moment item={item} palette={palette} />
+      {saying.length
+        ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
+            style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
+        : <QuranPage item={item} palette={palette} />}
+    </View>
+  );
 }
 
 function useReminder(time: AdhkarTime | undefined, onPlace: () => void) {
@@ -101,17 +111,22 @@ function SaidMark({ said, target, palette }: { said: number; target: number; pal
 const MARK = 38;
 const TIMES: Parameters<typeof counted>[1] = ['مرة', 'مرتين', 'مرات', 'مرة'];
 
-function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: number; first: boolean; palette: Palette }) {
+function DhikrRow({ item, occasion, said, first, grouped = false, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: number; first: boolean; grouped?: boolean; palette: Palette }) {
   const target = dhikrTarget(item);
   const done = said >= target;
   const saying = dhikrSaying(item);
-  const row = { flex: 1, color: done ? palette.muted : palette.ink, fontSize: 18, lineHeight: 31 };
+  const counts = isCounted(occasion);
+  const row = { color: done ? palette.muted : palette.ink, fontSize: 18, lineHeight: 31 };
   const state = done ? `، ${saidWord(occasion)}` : target > 1 ? `، ${said ? `قلت ${num(said)} من ${num(target)}` : counted(target, TIMES)}` : '';
   return (
-    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${dhikrLabel(item)}${state}`}
-      style={{ alignItems: 'center', gap: 14, paddingVertical: 16, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
-      <SaidMark said={said} target={target} palette={palette} />
-      {saying.length ? <Preserved passage={saying} quran={palette.quote} lines={2} style={row} /> : <Text numberOfLines={2} style={row}>{dhikrPlaces(item)}</Text>}
+    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${item.moment ? `${item.moment}: ` : ''}${dhikrLabel(item)}${counts ? state : ''}`}
+      style={{ alignItems: 'center', gap: 14, paddingTop: grouped && item.moment && first ? 4 : 16, paddingBottom: 16, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
+      {counts && <SaidMark said={said} target={target} palette={palette} />}
+      <View style={{ flex: 1 }}>
+        {!grouped && <Moment item={item} palette={palette} />}
+        {saying.length ? <Preserved passage={saying} quran={palette.quote} lines={2} style={row} /> : <Text numberOfLines={2} style={row}>{dhikrPlaces(item)}</Text>}
+      </View>
+      {!counts && <ChevronLeft size={18} color={palette.muted} />}
     </TapRow>
   );
 }
@@ -139,7 +154,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             const Icon = ADHKAR_ICONS[occasion];
             const all = adhkarFor(occasion).length;
             const said = saidOf(count, occasion);
-            const sub = said ? `${adhkarCount(all)} · قلت ${num(said)}${today(occasion)}` : adhkarCount(all);
+            const sub = said ? `${adhkarCount(all)}، قلت ${num(said)}${today(occasion)}` : adhkarCount(all);
             return (
               <TapRow key={occasion} onPress={() => showAdhkar(occasion)} label={`أذكار ${ADHKAR_TITLES[occasion]}، ${sub}`}
                 style={{ alignItems: 'center', gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>
@@ -181,7 +196,15 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
       <Card uncapped="later" palette={palette} pad={[0, 16]} gap={0}>
-        {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
+        {items.map((item, i) => {
+          const opens = !!item.moment && item.moment !== items[i - 1]?.moment;
+          return (
+            <View key={item.id} style={opens && i > 0 ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : undefined}>
+              {opens && <View style={{ paddingTop: 16 }}><Moment heading item={item} palette={palette} /></View>}
+              <DhikrRow grouped item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0 || opens} palette={palette} />
+            </View>
+          );
+        })}
       </Card>
       <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
     </View>
@@ -315,7 +338,7 @@ export function DhikrCounterRow({ item, occasion, count, onTap, palette }: { ite
   );
 }
 
-export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; occasion: AdhkarOccasion;
+export function DhikrCard({ item, occasion, counter, detailsApart = false, palette }: { item: Dhikr; occasion: AdhkarOccasion; detailsApart?: boolean;
   counter?: { count: number; onTap: () => void; onReset: () => void }; palette: Palette }) {
   const count = counter?.count ?? 0;
   const done = !!counter && count >= dhikrTarget(item);
@@ -333,11 +356,11 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count, occasion)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
-        row={<>{counter && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(occasion, item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
-        <DhikrBody item={item} lit={now?.step.quote} onTap={counting?.onTap} palette={palette} />
+        row={<>{detailsApart && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(occasion, item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
+        <DhikrBody item={item} lit={count ? now?.step.quote : undefined} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
-      {!counter && <DhikrDetails item={item} palette={palette} />}
+      {!detailsApart && <DhikrDetails item={item} palette={palette} />}
     </View>
   );
 }

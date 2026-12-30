@@ -28,6 +28,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/battles/order.json': { built: 'battles:order' },
   'shared/data/hadith/bayquniyya.json': { built: 'hadith:bayquniyya' },
   'shared/data/quiz/example.json': { authored: 'the one worked example the quiz explainer shows' },
+  'shared/data/quiz/reviewed/*.json': { authored: 'the quiz questions two readers passed against their books; docs/reviewed-quiz-questions.md' },
   'shared/data/quran/ayahQuizzes.json': { built: 'quran:ayah-quizzes' },
   'shared/data/quran/balaghaTerms.*': { built: 'quran:balagha-terms' },
   'shared/data/quran/bookPages.json': { built: 'quran:book-pages' },

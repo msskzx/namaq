@@ -49,7 +49,7 @@ export function drawnRoute(report: AppReport, routes: readonly { text: string }[
 
 export const speakerChip = (report: AppReport, name: string) => {
   const who = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === name && turn.speaker.who)?.speaker!.who;
-  return who ? `${speakerLabel(name)} · ${who}` : speakerLabel(name);
+  return who ? `${speakerLabel(name)}، ${who}` : speakerLabel(name);
 };
 
 export const reportLines = (report: AppReport): SceneLine[] => report.moments.flatMap(moment => moment.turns ?? []).map(turn =>

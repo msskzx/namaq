@@ -44,7 +44,7 @@ export const sideNames = (battle: Pick<AppBattle, 'kind'>): readonly [string, st
 export const courseTitle = (kind?: string): string => ({ 'غزوة': 'مجرى الغزوة', 'سرية': 'مجرى السرية' } as Record<string, string>)[kind ?? ''] ?? 'مجرى المعركة';
 
 export const battleLine = (battle: Pick<AppBattle, 'kind' | 'year'>) =>
-  [battle.kind?.value, battle.year && `السنة ${num(battle.year.value)} للهجرة`].filter(Boolean).join(' · ');
+  [battle.kind?.value, battle.year && `السنة ${num(battle.year.value)} للهجرة`].filter(Boolean).join('، ');
 
 export function placeRefs(battle: Pick<AppBattle, 'place'>): AppCite[][] {
   const groups = new Map<string, AppCite[]>();

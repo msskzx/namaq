@@ -165,7 +165,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
 - A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
   reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour. A line at the card's foot counts it, into the same count as
-  the adhkar page, under the time it is now for a dhikr of two times.
+  the adhkar page, under the time it is now for a dhikr of two times. What is said inside the prayer, or when something
+  comes up (illness, rain, a loss), has no counter (`isCounted` in `shared/adhkarCount.ts`).
 - Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done. Then the
   item seen longest ago comes first.
 - The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes
@@ -203,9 +204,9 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
 - The cards of the two Sahihs take the kitab that has waited longest, then its first hadith you have not seen (`partsInTurn` in
   `shared/feedSeen.ts`, owner 2026-12-25). The day mixes the kitabs that
   waited equally. The Friday hadith leaves no seen mark, or its kitab in Muslim would never get a turn. In number order, 98 of 119 days brought a hadith from the kitab of the day before.
-- A card never vanishes when the reader acts on it (owner, 2026-11-22). «تذكّرتها» and «نسيتها» on the recall card, and
-  «قرأته» in the juz row, light up green or in the mark colour, a second tap takes them back, and the card stays where it is
-  until the next visit. A juz marked read is left out for the rest of its day.
+- A card never vanishes when the reader acts on it (owner, 2026-11-22). «تذكّرتها» and «نسيتها» on the recall card
+  light up green or in the mark colour. «قرأته» in the juz row gives way to a small ✓ with «تمّ» (owner, 2026-12-30). A second tap
+  takes each of them back, and the card stays where it is until the next visit. A juz marked read is left out for the rest of its day.
 - Every card has one open button, the same on all of them: «افتح» with the forward arrow (app `ui/OpenButton`), first
   in its row (owner, 2026-11-22). It opens the card's item on its page; a long card with no page opens whole in a sheet
   with it, and there is no «اقرأ كاملًا» link. The head's round icon still tells the card kinds apart.

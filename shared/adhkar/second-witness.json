@@ -3,12 +3,21 @@
   "what": "Every word-level difference (letters only, vowels and punctuation set aside; ة and ه kept apart) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
   "at": {
     "42": 49,
+    "114": 83,
+    "115": 83,
+    "130": 95,
+    "164": 111,
+    "176": 118,
     "192": 124,
     "205": 129,
+    "212": 131,
     "215": 133,
     "255": 149,
     "261": 152,
-    "212": 131
+    "347": 196,
+    "388": 216,
+    "394": 219,
+    "526": 284
   },
   "differences": [
     {
@@ -17,6 +26,20 @@
       "theirs": "السنني",
       "decision": "ours-kept",
       "why": "the second edition's slip in the name Ibn al-Sunni"
+    },
+    {
+      "report": 41,
+      "ours": "",
+      "theirs": "الملك",
+      "decision": "ours-kept",
+      "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 16) reads «سبحان القدوس», as ours does, and so does Ibn Hajar's own chain through Abu Dawud in Nata'ij al-Afkar 1/120"
+    },
+    {
+      "report": 41,
+      "ours": "الدنيا",
+      "theirs": "الدننيا",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
     },
     {
       "report": 42,
@@ -33,6 +56,230 @@
       "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 16) reads «سبحانك اللهم أستغفرك لذنبي» without it, as ours does, and so does Ibn Hajar's own chain in Nata'ij al-Afkar 1/118"
     },
     {
+      "report": 47,
+      "ours": "بنت خالد",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 47,
+      "ours": "نكسو",
+      "theirs": "نكسوها",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 47,
+      "ours": "فسكت",
+      "theirs": "فاسكت",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 55,
+      "ours": "هديت وكفيت",
+      "theirs": "كفيت",
+      "decision": "ours-kept",
+      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+    },
+    {
+      "report": 55,
+      "ours": "",
+      "theirs": "وهديت",
+      "decision": "ours-kept",
+      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+    },
+    {
+      "report": 79,
+      "ours": "قد قدمنا",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 79,
+      "ours": "يقوله اذا خرج من بيته الي اي موضع خرج واذا خرج الي المسجد فيستحب ان يضم الي ذلك ما",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 81,
+      "ours": "صلي الله عليه وسلم",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "one edition prints the salah and the other does not"
+    },
+    {
+      "report": 81,
+      "ours": "بن",
+      "theirs": "ابن",
+      "decision": "ours-kept",
+      "why": "the two spellings of «ابن»"
+    },
+    {
+      "report": 100,
+      "ours": "",
+      "theirs": "صلي الله عليه وسلم",
+      "decision": "ours-kept",
+      "why": "one edition prints the salah and the other does not"
+    },
+    {
+      "report": 114,
+      "ours": "",
+      "theirs": "باب ما يقوله بعد تكبيرة الاحرام اعلم انه قد جاءت فيه احاديث كثيرة يقتضي مجموعها ان يقول",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 114,
+      "ours": "",
+      "theirs": "وجهت وجهي للذي فطر السموات والارض حنيفا مسلما وما انا من المشركين ان صلاتي ونسكي ومحياي ومماتي لله رب العالمين لا شريك له وبذلك امرت وانا من المسلمين اللهم انت الملك لا اله الا انت انت ربي وانا عبدك ظلمت نفسي واعترفت بذنبي فاغفر لي ذنوبي جميعا فانه لا يغفر الذنوب الا انت واهدني لاحسن الاخلاق لا يهدي لاحسنها الا انت واصرف عني سيئها لا يصرف سيئها الا انت لبيك وسعديك والخير كله في يديك والشر ليس اليك انا بك واليك تباركت وتعاليت استغفرك واتوب اليك ويقول اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب اللهم نقني من خطاياي كما ينقي الثوب الابيض من الدنس اللهم اغسلني من خطاياي بالثلج والماء والبرد فكل هذا المذكور ثابت في الصحيح عن رسول الله صلي الله عليه وسلم وجاء في الباب احاديث اخر منها",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 115,
+      "ours": "وجهت وجهي للذي فطر السموات والارض حنيفا مسلما وما انا من المشركين ان صلاتي ونسكي ومحياي ومماتي لله رب العالمين لا شريك له وبذلك امرت وانا من المسلمين اللهم انت الملك لا اله الا انت انت ربي وانا عبدك ظلمت نفسي واعترفت بذنبي فاغفر لي ذنوبي جميعا لا يغفر الذنوب الا انت واهدني لاحسن الاخلاق لا يهدي لاحسنها الا انت واصرف عني سيئها لا يصرف سيئها الا انت لبيك وسعديك والخير كله في يديك والشر ليس اليك انا بك واليك تباركت وتعاليت استغفرك واتوب اليك ويقول اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب اللهم نقني من خطاياي كما ينقي الثوب الابيض من الدنس اللهم اغسلني من خطاياي بالثلج والماء والبرد فكل هذا المذكور ثابت في الصحيح عن رسول الله صلي الله عليه وسلم وجاء في الباب احاديث اخر منها حديث عائشة رضي الله عنها كان النبي صلي الله عليه وسلم اذا افتتح الصلاة قال سبحانك اللهم وبحمدك وتبارك اسمك وتعالي جدك ولا اله غيرك رواه الترمذي وابو داود وابن ماجه باسانيد ضعيفة وضعفه ابو داود والترمذي والبيهقي وغيرهم ورواه ابو داود والترمذي والنسائي وابن ماجه والبيهقي من رواية ابي سعيد الخدري وضعفوه قال البيهقي وروي الاستفتاح بسبحانك اللهم وبحمدك عن ابن مسعود مرفوعا وعن انس مرفوعا وكلها ضعيفة قال واصح ما روي فيه عن عمر بن الخطاب رضي الله عنه ثم رواه باسناده عنه انه كبر ثم قال سبحانك اللهم وبحمدك تبارك اسمك وتعالي جدك ولا اله غيرك والله اعلم",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "the second edition prints the report joined to the one before it, under one number; read word by word against its pages 101-103, the only differences are «فإنه لا يغفر» there for «لا يغفر» here and a space"
+    },
+    {
+      "report": 128,
+      "ours": "و النساء و ال",
+      "theirs": "والنساء وال",
+      "decision": "ours-kept",
+      "why": "the export's spacing around the brackets of the surah names"
+    },
+    {
+      "report": 128,
+      "ours": "",
+      "theirs": "وجاء في كتب السنن انه صلي الله عليه وسلم قال اذا قال احدكم سبحان ربي العظيم ثلاثا فقد تم ركوعه",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 130,
+      "ours": "",
+      "theirs": "يتاول القران",
+      "decision": "ours-kept",
+      "why": "the end of the hadith in al-Bukhari 817, left out of our edition; it is not part of the dhikr"
+    },
+    {
+      "report": 132,
+      "ours": "وبالفتح",
+      "theirs": "وفتحه",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 139,
+      "ours": "ولا ينفع",
+      "theirs": "ولاينفع",
+      "decision": "ours-kept",
+      "why": "spacing"
+    },
+    {
+      "report": 141,
+      "ours": "ملكا",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Bukhari 799 has the word as ours does"
+    },
+    {
+      "report": 142,
+      "ours": "",
+      "theirs": "باب اذكار السجود فاذا فرغ من اذكار الاعتدال كبر وهوي ساجدا ومد التكبير الي ان يضع جبهته علي الارض وقد قدمنا حكم هذه التكبيرة وانها سنة لو تركها لم تبطل صلاته ولا يسجد للسهو فاذا سجد اتي باذكار السجود وهي كثيرة",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 142,
+      "ours": "و النساء و ال",
+      "theirs": "وال",
+      "decision": "ours-kept",
+      "why": "the export's spacing around the brackets of the surah names"
+    },
+    {
+      "report": 142,
+      "ours": "",
+      "theirs": "والنساء",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 145,
+      "ours": "صلي الله عليه وسلم",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "one edition prints the salah and the other does not"
+    },
+    {
+      "report": 148,
+      "ours": "افتقدت",
+      "theirs": "تفقدت",
+      "decision": "ours-kept",
+      "why": "Muslim 486 reads «فقدت»; an edition variant"
+    },
+    {
+      "report": 148,
+      "ours": "فتحسست",
+      "theirs": "فتجسست",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 151,
+      "ours": "",
+      "theirs": "في",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 151,
+      "ours": "",
+      "theirs": "فصل اختلف العلماء في السجود في الصلاة والقيام ايهما افضل فمذهب الشافعي ومن وافقه القيام افضل لقول النبي صلي الله عليه وسلم في الحديث في صحيح مسلم افضل الصلاة طول القنوت ومعناه القيام ولان ذكر القيام هو القران وذكر السجود هو التسبيح والقران افضل فكان ما طول به افضل وذهب بعض العلماء الي ان السجود افضل لقوله صلي الله عليه وسلم في الحديث المتقدم اقرب ما يكون العبد من ربه وهو ساجد قال الامام ابو عيسي الترمذي في كتابه اختلف اهل العلم في هذا فقال بعضهم طول القيام في الصلاة افضل من كثرة الركوع والسجود وقال بعضهم كثرة الركوع والسجود افضل من طول القيام وقال احمد بن حنبل روي فيه حديثان عن النبي صلي الله عليه وسلم ولم يقض فيه احمد بشيء وقال اسحاق اما بالنهار فكثرة الركوع والسجود واما بالليل فطول القيام الا ان يكون رجل له جزء بالليل ياتي عليه فكثرة الركوع والسجود في هذا احب الي لانه ياتي علي حزبه وقد ربح كثرة الركوع والسجود قال الترمذي وانما قال اسحاق هذا لانه وصف صلاة النبي صلي الله عليه وسلم بالليل ووصف طول القيام واما بالنهار فلم يوصف من صلاته صلي الله عليه وسلم من طول القيام ما وصف بالليل فصل اذا سجد للتلاوة استحب ان يقول في سجوده ما ذكرناه في سجود الصلاة ويستحب ان يقول معه اللهم اجعلها لي عندك ذخرا واعظم لي بها اجرا وضع عني بها وزرا وتقبلها مني كما تقبلتها من داود ويستحب ان يقول ايضا سبحان ربنا ان كان وعد ربنا لمفعولا الاسراء نص الشافعي علي هذا الاخير",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 164,
+      "ours": "الثاني رواية ابن عباس رضي الله عنهما عن رسول الله صلي الله عليه وسلم التحيات المباركات الصلوات الطيبات لله السلام عليك ايها النبي ورحمة الله وبركاته السلام علينا وعلي عباد الله الصالحين اشهد ان لا اله الا الله وان محمدا رسول الله رواه مسلم في صحيحه الثالث رواية ابي موسي الاشعري رضي الله عنه عن رسول الله صلي الله عليه وسلم التحيات الطيبات الصلوات لله السلام عليك ايها النبي ورحمة الله وبركاته السلام علينا وعلي عباد الله الصالحين اشهد ان لا اله الا الله وان محمدا عبده ورسوله رواه مسلم في صحيحه",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "the second edition gives each of the three narrations its own number; read word by word against its pages 129-130, the first two agree with ours"
+    },
+    {
+      "report": 171,
+      "ours": "",
+      "theirs": "باب الصلاة علي النبي صلي الله عليه وسلم بعد التشهد اعلم ان الصلاة علي النبي صلي الله عليه وسلم واجبة عند الشافعي رحمه الله بعد التشهد الاخير فلو تركها فيه لم تصح صلاته ولا تجب الصلاة علي ال النبي صلي الله عليه وسلم فيه علي المذهب الصحيح المشهور لكن تستحب وقال بعض اصحابنا تجب والافضل ان يقول",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 173,
+      "ours": "وثبت في هذا الموضع ادعية كثيرة منها",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 173,
+      "ours": "",
+      "theirs": "رواه مسلم من طرق كثيرة وفي رواية منها اذا تشهد احدكم فليستعذ بالله من اربع يقول اللهم اني اعوذ بك من عذاب جهنم ومن عذاب القبر ومن فتنة المحيا والممات ومن شر فتنة المسيح الدجال",
+      "decision": "ours-kept",
+      "why": "words of al-Nawawi's outside this numbered report in our edition, which the second edition numbers together with it"
+    },
+    {
+      "report": 176,
+      "ours": "علي الدعاء",
+      "theirs": "للدعاء",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
       "report": 183,
       "ours": "تقول",
       "theirs": "",
@@ -45,6 +292,13 @@
       "theirs": "علة",
       "decision": "ours-kept",
       "why": "the second edition's slip in «على كل شيء»"
+    },
+    {
+      "report": 188,
+      "ours": "المائة",
+      "theirs": "المئة",
+      "decision": "ours-kept",
+      "why": "the two spellings of the word"
     },
     {
       "report": 192,
@@ -264,53 +518,123 @@
       "why": "edition variant"
     },
     {
-      "report": 41,
+      "report": 341,
+      "ours": "واصرفني عنه",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "the second edition's omission; al-Bukhari 1162 has the words"
+    },
+    {
+      "report": 362,
       "ours": "",
-      "theirs": "الملك",
+      "theirs": "كذا",
       "decision": "ours-kept",
-      "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 16) reads «سبحان القدوس», as ours does, and so does Ibn Hajar's own chain through Abu Dawud in Nata'ij al-Afkar 1/120"
+      "why": "edition variant; Muslim 2664 reads «فعلت كان كذا وكذا» as ours does"
     },
     {
-      "report": 41,
-      "ours": "الدنيا",
-      "theirs": "الدننيا",
-      "decision": "ours-kept",
-      "why": "the second edition's slip"
-    },
-    {
-      "report": 47,
-      "ours": "بنت خالد",
+      "report": 371,
+      "ours": "قال",
       "theirs": "",
       "decision": "ours-kept",
       "why": "edition variant"
     },
     {
-      "report": 47,
-      "ours": "نكسو",
-      "theirs": "نكسوها",
+      "report": 388,
+      "ours": "العاص",
+      "theirs": "العاصي",
       "decision": "ours-kept",
-      "why": "edition variant"
+      "why": "the two spellings of the name"
     },
     {
-      "report": 47,
-      "ours": "فسكت",
-      "theirs": "فاسكت",
+      "report": 388,
+      "ours": "تالم",
+      "theirs": "يالم",
       "decision": "ours-kept",
-      "why": "edition variant"
+      "why": "Muslim 2202 reads «تألم» as ours does"
     },
     {
-      "report": 55,
-      "ours": "هديت وكفيت",
-      "theirs": "كفيت",
+      "report": 394,
+      "ours": "صلي الله عليه وسلم",
+      "theirs": "",
       "decision": "ours-kept",
-      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+      "why": "one edition prints the salah and the other does not"
     },
     {
-      "report": 55,
+      "report": 394,
+      "ours": "صلي الله عليه وسلم",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "one edition prints the salah and the other does not"
+    },
+    {
+      "report": 448,
+      "ours": "واحسن",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 448,
+      "ours": "يعزي به ما",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 448,
+      "ours": "ما يشاء",
+      "theirs": "مايشاء",
+      "decision": "ours-kept",
+      "why": "spacing"
+    },
+    {
+      "report": 448,
+      "ours": "تقدمه",
+      "theirs": "تقدمخ",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
+    },
+    {
+      "report": 458,
+      "ours": "فاما الاحاديث فاصحها",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "al-Nawawi's words at the head of the report, which the second edition prints before its number"
+    },
+    {
+      "report": 526,
       "ours": "",
-      "theirs": "وهديت",
+      "theirs": "وروينا في سنن ابن ماجه وفيه اللهم صيبا نافعا مرتين او ثلاثا",
       "decision": "ours-kept",
-      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+      "why": "edition variant"
+    },
+    {
+      "report": 530,
+      "ours": "يغيثنا",
+      "theirs": "يغثنا",
+      "decision": "ours-kept",
+      "why": "al-Bukhari 1014 reads «يغيثنا» as ours does"
+    },
+    {
+      "report": 530,
+      "ours": "",
+      "theirs": "اللهم اغثنا",
+      "decision": "ours-kept",
+      "why": "al-Bukhari 1014 and Muslim 897 have it three times as the second edition does; the dhikr on the page is al-Bukhari's own, and al-Nawawi's report is shown as our edition prints it"
+    },
+    {
+      "report": 530,
+      "ours": "ولا",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 530,
+      "ours": "قال",
+      "theirs": "فقال",
+      "decision": "ours-kept",
+      "why": "edition variant"
     },
     {
       "report": 621,

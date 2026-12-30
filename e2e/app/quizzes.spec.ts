@@ -36,6 +36,8 @@ const answersOf = async (page: Page, index: number) => {
 
 /** Each asked leaf's first box (recite mode's boxes, owner 2026-11-19), named in the boxes' order. */
 const leaves = (page: Page) => firstBoxes(page, 'الطرف \\S+');
+// Two ayat that end alike share one answer, so its box is drawn under both.
+const leafNames = async (page: Page) => new Set(await leaves(page).evaluateAll(boxes => boxes.map(box => box.getAttribute('aria-label')))).size;
 const leaf = (i: number) => `الطرف ${num(i + 1)}`;
 
 /** A one-answer question: a tap selects the choice, «تحقق» answers (owner, 2026-11-21). */
@@ -54,7 +56,7 @@ test.beforeEach(async ({ page }) => {
 
 test("the quizzes page: a science's tree puts the tapped kind's question on the page, and the setup still mixes the written kinds", async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('button', { name: 'الاختبارات', exact: true }).click();
+  await page.getByRole('link', { name: 'الاختبارات', exact: true }).click();
   // One page to start from: the solo and group quizzes, then the four sciences, each opening its own page with its tree
   // of kinds on top and the tapped kind's question under it (owner, 2026-12-05: design ب, tree above the question).
   await expect(page.getByRole('link', { name: 'اختبار فردي' })).toBeVisible();
@@ -207,7 +209,7 @@ test.describe('a question answered wrong', () => {
 
   test('comes back in «عادت إليك», a card that opens those questions on a page of their own', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'الاختبارات', exact: true }).click();
+    await page.getByRole('link', { name: 'الاختبارات', exact: true }).click();
     // Owner, 2026-12-05: the card on the quizzes page, the questions alone on their page.
     await page.getByRole('link', { name: 'عادت إليك' }).click();
     await expect(page).toHaveURL(/\/quiz\/missed/);
@@ -223,7 +225,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
 
   const right = await answersOf(page, 0);
   const run = (await stored<Run>(page, 'quiz-solo-run'))!.questions;
-  await expect(leaves(page)).toHaveCount(right.length);
+  await expect.poll(() => leafNames(page)).toBe(right.length);
   for (const [i, answer] of right.entries()) await writeBlank(page, leaf(i), answer);
   // Quizzes draw the matrix only (owner, 2026-11-17).
   await expect(page.getByRole('button', { name: 'عرض الشجرة' })).toHaveCount(0);
@@ -232,7 +234,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
 
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(leaves(page).first()).toHaveAccessibleName('الطرف ١، الكلمة ١');
-  const count = await leaves(page).count();
+  const count = await leafNames(page);
   for (let i = 0; i < count; i++) await writeBlank(page, leaf(i), 'كلام خطأ');
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel('السؤال ٢ - خطأ')).toBeVisible();

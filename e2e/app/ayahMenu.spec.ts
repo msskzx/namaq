@@ -225,9 +225,9 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
     await strip.getByRole('tab', { name: 'المعنى', exact: true }).click();
     await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeVisible();
+    await expect(page.getByText(/^المفردات للراغب، \[برم\]$/).last()).toBeVisible();
     // A sideways swipe on the sheet (the next section in RTL) moves on as a tap on the strip does, and comes back.
-    await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/^المفردات للراغب، \[برم\]$/).last()).toBeInViewport({ ratio: 1 });
     await swipePager(page, 0.6);
     await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
     await swipePager(page, -2);

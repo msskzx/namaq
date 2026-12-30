@@ -3,13 +3,14 @@ import { ScrollView, View } from 'react-native';
 import { FEATURE_ICON } from './featureIcons';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
-import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, ayahWordMeanings, gharibCredit, gharibPage, mufradatCredit, mufradatPage, mufradatPassage, type MufradatEntry } from '@shared/quran/gharib';
+import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, ayahWordMeanings, gharibCredit, gharibPage, mufradatCredit, mufradatInBook, mufradatPage, mufradatPassage, type MufradatEntry } from '@shared/quran/gharib';
 import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { BookList } from './Books';
 import { CardWithRow } from '@/ui/Card';
+import type { Source } from '@/ui/sourceSlot';
 import { SharedCard } from '@/ui/CardShare';
 import EdgeBar from '@/ui/EdgeBar';
 import WordChips from '@/ui/WordChips';
@@ -54,7 +55,7 @@ export function useWordMeanings(key: string, start?: number) {
   const word = (chosen.key === key ? chosen.word : start) ?? all.explained[0];
   const meaning = word === undefined ? { gharib: [], mufradat: null } : all.at(word);
   const source = [...meaning.gharib, ...all.whole].flatMap(gharibSource).concat(meaning.mufradat ? mufradatSource(meaning.mufradat) : []);
-  const books = [gharibOn && BOOK_NAMES.gharib, mufradatOn && BOOK_NAMES.mufradat].filter(Boolean).join(' · ');
+  const books = [gharibOn && BOOK_NAMES.gharib, mufradatOn && BOOK_NAMES.mufradat].filter(Boolean).join('، ');
   return { key, explained: all.explained, whole: all.whole, word, pick: (at: number) => setChosen({ key, word: at }), meaning, source, books,
     target: { key, word: word ?? 0 }, booksOff: !gharibOn || !mufradatOn, bothOn: gharibOn && mufradatOn, any: all.explained.length > 0 || all.whole.length > 0 };
 }
@@ -89,7 +90,7 @@ const spanOf = (entries: { words: [number, number][] }[], word: number) => {
 function BookSays({ name, root, whole, passage, palette, onOpen }: { name: (typeof BOOK_NAMES)[keyof typeof BOOK_NAMES]; root?: string; whole?: boolean; passage: Passage; palette: Palette; onOpen?: () => void }) {
   const said = (
     <>
-      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join(' · ')}</Text>
+      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join('، ')}</Text>
       <EdgeBar tone={palette.rule}>
         <Preserved passage={passage} quran={palette.quote} selectable={!onOpen} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>
@@ -98,11 +99,11 @@ function BookSays({ name, root, whole, passage, palette, onOpen }: { name: (type
   return onOpen ? <OpenPart onPress={onOpen} hint="يفتح الكلمة في القرآن" style={{ gap: 2 }}>{said}</OpenPart> : <View style={{ gap: 2 }}>{said}</View>;
 }
 
-export const gharibSource = (entry: { page: number; id: number }) => [{ line: GHARIB_BOOK, quotes: [{ text: '', cite: gharibCredit(entry), url: gharibPage(entry) },
+export const gharibSource = (entry: { page: number; id: number }): Source[] => [{ line: GHARIB_BOOK, quotes: [{ text: '', cite: gharibCredit(entry), url: gharibPage(entry), read: { book: 'gharib' as const, printed: `1:${entry.page}` } },
   { text: `${GHARIB_BOOK}، ${GHARIB_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام ابن قتيبة وحده بلا حواشي المحقق.` }],
   places: [`ص ${num(entry.page)}`], editions: [GHARIB_EDITION] }];
 
-export const mufradatSource = (article: MufradatEntry) => [{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) },
+export const mufradatSource = (article: MufradatEntry): Source[] => [{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article), read: mufradatInBook(article) },
   { text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام الراغب وحده بلا حواشي المحقق. المادة كاملة تحت عنوانه، ووُصلت بالكلمة من جذرها في المدونة القرآنية.` }],
   places: [`ص ${num(article[1])}${article[2] !== article[1] ? `–${num(article[2])}` : ''}`], editions: [MUFRADAT_EDITION] }];
 
