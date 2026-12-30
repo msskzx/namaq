@@ -31,10 +31,12 @@ export interface BranchQuestion {
 
 const nextClass = (ayah: BranchAyah, at: number) => at >= ayah.words.length ? '۝' : `${ayah.roots?.[at] ?? ''}:${ayah.words[at].replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, '')}`;
 
-export function branchQuestionPool(all: BranchAyah[], range: JuzRange | null = null, supplied?: (TreeGroup & { sources?: QuizSource[]; cited?: boolean })[]) {
+type SuppliedTree = TreeGroup & { questionKey?: string; sources?: QuizSource[]; cited?: boolean };
+
+export function branchQuestionPool(all: BranchAyah[], range: JuzRange | null = null, supplied?: SuppliedTree[]) {
   const ayat = range ? all.filter(entry => inJuzRange(entry.key, range)) : all;
   const byKey = new Map(ayat.map(entry => [entry.key, entry]));
-  const trees = supplied ? supplied.map(group => ({ ...group, occurrences: group.occurrences.filter(occurrence => byKey.has(occurrence.key)) })) : buildTreeGroups(ayat);
+  const trees: SuppliedTree[] = supplied ? supplied.map(group => ({ ...group, occurrences: group.occurrences.filter(occurrence => byKey.has(occurrence.key)) })) : buildTreeGroups(ayat);
   const present = createTreePresenter(ayat, true, !range);
   const presentBook = createTreePresenter(ayat, true, false);
   const candidates = trees.filter(group => !group.family && new Set(group.occurrences.map(occurrence => occurrence.key)).size >= 2 && new Set(group.occurrences.map(occurrence => occurrence.key)).size <= MAX_BRANCHES && new Set(group.occurrences.map(occurrence => nextClass(byKey.get(occurrence.key)!, occurrence.end))).size >= 2);
@@ -44,13 +46,13 @@ export function branchQuestionPool(all: BranchAyah[], range: JuzRange | null = n
     if (!found) levels.set(group, (found = levelOf(treeScore([...new Set(group.occurrences.map(occurrence => occurrence.key))].map(key => byKey.get(key)!.words)))));
     return found;
   };
-  const build = (group: TreeGroup & { sources?: QuizSource[]; cited?: boolean }): BranchQuestion | null => {
+  const build = (group: SuppliedTree): BranchQuestion | null => {
     const presentation = (group.cited ? presentBook : present)(group);
     const tree = ownAyatOnly(group) ? ownAyat(presentation.tree) : presentation.tree;
     const memberKeys = [...new Set(group.occurrences.map(occurrence => occurrence.key))];
     if (!tree.words.length || tree.children.length < 2 || tree.children.length > MAX_BRANCHES || tree.ayat.length > 0 || memberKeys.length > MAX_BRANCHES) return null;
     return {
-      key: `${BRANCH_FAMILY}:${group.id}`,
+      key: `${BRANCH_FAMILY}:${group.questionKey ?? group.id}`,
       family: BRANCH_FAMILY,
       promptArabic: 'أكمل الأطراف الفارغة، وتكفي من كل طرف كلمتاه الأوليان.',
       phrase: group.id,
@@ -74,7 +76,7 @@ export function branchQuestionPool(all: BranchAyah[], range: JuzRange | null = n
   return { candidates, build, level };
 }
 
-export function branchQuestions(all: BranchAyah[], range: JuzRange | null = null, supplied?: (TreeGroup & { sources?: QuizSource[] })[]): BranchQuestion[] {
+export function branchQuestions(all: BranchAyah[], range: JuzRange | null = null, supplied?: SuppliedTree[]): BranchQuestion[] {
   const { candidates, build } = branchQuestionPool(all, range, supplied);
   return candidates.flatMap(group => build(group) ?? []);
 }

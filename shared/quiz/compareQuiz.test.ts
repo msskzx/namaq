@@ -71,27 +71,27 @@ describe('compare quiz', () => {
 });
 
 describe('compare answers', () => {
-  const question = find('21:66', '25:55')!;
+  const question = find('68:30', '37:27')!;
   const ask = question.compare as CompareAsk;
 
   it('grades the first two words of each blank, as the tree quiz grades a leaf', () => {
-    expect(ask.blanks.map((_, i) => spoken(blankWords(ask, i))[0])).toEqual(['وَيَعۡبُدُونَ', 'يَنفَعُهُمۡ']);
-    const rows = compareCorrections(ask, ['ويعبدون', 'ينفعكم شيئا']);
+    expect(ask.blanks.map((_, i) => spoken(blankWords(ask, i))[0])).toEqual(['وَأَقۡبَلَ', 'يَتَسَآءَلُونَ']);
+    const rows = compareCorrections(ask, ['وأقبل', 'يتلاومون']);
     expect(rows.map(row => row.correct)).toEqual([true, false]);
     expect(rows[1].right).toBe(0);
-    expect(compareCorrections(ask, ['', 'ينفعهم ولا']).map(row => row.correct)).toEqual([false, true]);
+    expect(compareCorrections(ask, ['', 'يتساءلون']).map(row => row.correct)).toEqual([false, true]);
   });
 
   it('scores one point per blank, through the shared scoring the party server uses', () => {
-    expect(questionPoints(question, ['ويعبدون', 'ينفعهم ولا'])).toEqual({ earned: 2, total: 2 });
-    expect(questionPoints(question, ['ويعبدون'])).toEqual({ earned: 1, total: 2 });
+    expect(questionPoints(question, ['وأقبل', 'يتساءلون'])).toEqual({ earned: 2, total: 2 });
+    expect(questionPoints(question, ['وأقبل'])).toEqual({ earned: 1, total: 2 });
     expect(comparePoints(question, [])).toEqual({ earned: 0, total: 2 });
     expect(emptyCompareAnswers(question)).toEqual(['', '']);
   });
 
   it('hints one more letter of each empty blank', () => {
     const once = addCompareHint(ask, ['', ''], {});
-    expect(compareHintsOf(ask, addCompareHint(ask, ['', ''], once))).toEqual(['وي…', 'ين…']);
-    expect(addCompareHint(ask, ['ويعبدون', ''], {})).toEqual({ 1: 1 });
+    expect(compareHintsOf(ask, addCompareHint(ask, ['', ''], once))).toEqual(['وأ…', 'يت…']);
+    expect(addCompareHint(ask, ['وأقبل', ''], {})).toEqual({ 1: 1 });
   });
 });
