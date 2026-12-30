@@ -10,7 +10,7 @@ import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { words as wordData } from '@/lib/words';
 import type { Palette } from '@/lib/theme';
-import Sheet from '@/ui/Sheet';
+import Sheet, { RaiseOnTap, useSheetStop } from '@/ui/Sheet';
 import StripTabs from '@/ui/StripTabs';
 import { Text } from '@/ui/Text';
 import { NoShare } from '@/ui/CardShare';
@@ -63,11 +63,13 @@ const WORD_PARTS = new Set<AyahPart>(['irab', 'meaning', 'places']);
 export default function AyahSheet({ open, onClose, actions, palette }: { open: AyahSheetOpen | null; onClose: () => void; actions?: SheetMenu; palette: Palette }) {
   const [kept, setKept] = useState(open);
   if (open && (open.key !== kept?.key || open.part !== kept.part || open.word !== kept.word)) setKept(open);
+  const [headHigh, setHeadHigh] = useState(0);
+  const [stripHigh, setStripHigh] = useState(0);
   return (
-    <Sheet open={!!open} onClose={onClose} palette={palette} tall={!actions} half={actions && { sight: actions.sight, over: actions.over, onSwipeUp: actions.onSwipeUp }} lead={actions?.lead} onDismiss={actions?.onDismiss} title={kept ? ayahName(kept.key) : undefined}>
-      {actions?.head}
+    <Sheet open={!!open} onClose={onClose} palette={palette} tall={!actions} half={actions && { first: headHigh && stripHigh ? headHigh + stripHigh : undefined, sight: actions.sight, over: actions.over, onSwipeUp: actions.onSwipeUp }} lead={actions?.lead} onDismiss={actions?.onDismiss} title={kept ? ayahName(kept.key) : undefined}>
+      {actions && <View onLayout={event => setHeadHigh(event.nativeEvent.layout.height)}>{actions.head}</View>}
       <NoShare.Provider value>
-        {kept && <AyahParts key={`${kept.key}/${kept.part}/${kept.word}`} start={kept} actions={actions} onClose={onClose} palette={palette} />}
+        {kept && <AyahParts key={`${kept.key}/${kept.part}/${kept.word}`} start={kept} onStrip={setStripHigh} actions={actions} onClose={onClose} palette={palette} />}
       </NoShare.Provider>
     </Sheet>
   );
@@ -81,8 +83,9 @@ const ayahName = (key: string) => {
   return `${surahNames[surah] ?? num(surah)} ${num(ayah)}`;
 };
 
-function AyahParts({ start, actions, onClose, palette }: { start: AyahSheetOpen; actions?: SheetMenu; onClose: () => void; palette: Palette }) {
+function AyahParts({ start, onStrip, actions, onClose, palette }: { start: AyahSheetOpen; onStrip: (height: number) => void; actions?: SheetMenu; onClose: () => void; palette: Palette }) {
   const { key } = start;
+  const { small, rise } = useSheetStop();
   const topics = !!actions?.onJump;
   const parts = useMemo(() => PARTS.filter(({ part }) => (part !== 'topics' || topics) && (HAS[part]?.(key) ?? true)), [key, topics]);
   const [part, setPart] = useState(start.part);
@@ -108,9 +111,13 @@ function AyahParts({ start, actions, onClose, palette }: { start: AyahSheetOpen;
   );
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
-      <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} progress={progress} palette={palette} />
-      <Pager data={parts} index={at} progress={progress} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
+      <View onLayout={event => onStrip(event.nativeEvent.layout.height)}>
+        <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => { setPart(parts[i].part); if (small) rise(); }} progress={progress} palette={palette} />
+      </View>
+      <View style={{ flex: 1 }}><Pager data={parts} index={at} progress={progress} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
         renderPage={each => <SheetHead.Provider value={headOf(each.part)}><PartBody part={each.part} ayahKey={key} word={word} onWord={setWord} actions={actions} onClose={onClose} palette={palette} /></SheetHead.Provider>} />
+        {!(part === 'places' && actions?.phrase) && <RaiseOnTap />}
+      </View>
     </View>
   );
 }
