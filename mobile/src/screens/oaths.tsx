@@ -2,7 +2,8 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { BY_QUOTES, OATH_BY, OATH_SECTIONS, ON_QUOTES, citesOf, kindQuotes, type OathBy } from '@shared/quran/oathSources';
-import { oathHolds, oathPlace } from '@shared/quran/oaths';
+import { oathHolds } from '@shared/quran/oaths';
+import { surahName } from '@shared/quran/surahNames';
 import OathCard, { OATHS_BUILT, OATH_ART, OATH_BY_ART, UNPLACED_TITLE } from '@/components/OathCard';
 import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
@@ -26,7 +27,10 @@ const Heading = ({ text, palette }: { text: string; palette: Palette }) => <Text
 
 const KNOWN: Record<OathBy, string> = { self: '51:23', speech: '36:2', act: '91:1', prophet: '15:72', made: '95:1' };
 const BROTHERS_OATH = '12:73';
-const like = (id: string) => `مثل ${oathPlace(ALL.find(oath => oath.id === id)!, num)}`;
+const like = (id: string) => {
+  const [surah, ayah] = id.split(':').map(Number);
+  return `مثل ${surahName(surah)}\u00a0${num(ayah)}`;
+};
 const BY_DOORS = OATH_BY.map(({ by, label }) => ({ label, line: like(KNOWN[by]), art: OATH_BY_ART[by], open: () => openPart(by) }));
 const OTHERS_DOOR = [{ label: 'أقسم غيره', line: like(BROTHERS_OATH), art: 'oath_cup' as const, open: () => openPart('others') }];
 

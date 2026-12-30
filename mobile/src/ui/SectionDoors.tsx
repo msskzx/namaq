@@ -5,6 +5,7 @@ import { ON_PICTURE } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE } from '@/ui/headArt';
 import { DOOR_GAP } from '@/ui/PictureDoor';
+import { DOOR_LINE } from '@/ui/PostHead';
 import PictureLink from '@/ui/PictureLink';
 import type { SectionLink } from '@/ui/SectionCards';
 import { Tap } from '@/ui/Tap';
@@ -50,7 +51,7 @@ export function HalfDoors({ links, across }: { links: readonly Door[]; across: n
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
             <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
-            {line ? <Text style={{ color: ON_PICTURE.ink, fontSize: 14, lineHeight: 21, textAlign: 'right' }}>{line}</Text> : null}
+            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, textAlign: 'right' }}>{line}</Text> : null}
           </View>
         </Tap>
       ))}
