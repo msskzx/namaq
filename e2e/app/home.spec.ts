@@ -359,7 +359,7 @@ test.describe('a new user', () => {
   test('the section cards and the tools open their pages', async ({ page }) => {
     await open(page, '/');
     for (const [name, url] of [['القرآن', /\/quran$/], ['الحديث', /\/hadith$/], ['التراجم', /\/tarajim$/], ['المشاهد', /\/scenes$/], ['الاختبارات', /\/quizzes$/]] as const) {
-      await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+      await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
       await tab(page, 'الرئيسية').click();
     }
@@ -1001,7 +1001,7 @@ test.describe('a returning user', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
     const names = ['القرآن', 'الحديث', 'التراجم', 'المشاهد', 'الاختبارات', 'الأدوات'];
-    const lines = await Promise.all(names.map(name => page.getByRole('button', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
+    const lines = await Promise.all(names.map(name => page.getByRole('link', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
       const words = document.createRange();
       words.selectNodeContents(el);
       return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
