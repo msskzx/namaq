@@ -10,7 +10,8 @@ test('the oaths page opens what Allah swears on, by and what others swear, each 
   await page.getByRole('link', { name: /^بالنبي ﷺ/ }).click();
   await expect(page.getByRole('heading', { name: `${SURAH_NAMES[15]} ٧٢`, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).last().click();
-  await page.getByRole('link', { name: 'أقسم غيره' }).click();
+  await page.getByRole('link', { name: 'بالله وبغيره' }).click();
+  await expect(page.getByRole('heading', { name: 'ما أقسم به غيره' })).toBeVisible();
   await expect(page.getByText('المشركون يوم القيامة')).toBeVisible();
 });
 
