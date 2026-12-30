@@ -177,6 +177,7 @@ export default function QuizPlay() {
     () => { const latest = getRun(); if (latest && blanks.length) setRun(goTo(latest, blanks[0])); });
   const mushaf = usePageSheet();
   const position = useSharedValue(run?.current ?? 0);
+  const [barHeight, setBarHeight] = useState(0);
   const [filming, setFilming] = useState(false);
   const [refused, setRefused] = useState<{ key: string; why: FilmRefusal } | null>(null);
   useBackButton(leaving.ask);
@@ -215,10 +216,11 @@ export default function QuizPlay() {
       )) : (
         <>
           <Pager data={run.questions.map((_, i) => i)} index={current} onIndex={i => { const latest = getRun(); if (latest && !latest.submitted) setRun(goTo(latest, i)); }} keyOf={String}
-            renderPage={i => <FacedQuestion key={pageOf(run, i)} id={pageOf(run, i)} pages={pages} plain={plain} question={run.questions[i]}>{tone => <QuestionPage run={run} at={i} palette={tone} onOpen={mushaf.show} />}</FacedQuestion>} progress={position} />
-          {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
+            renderPage={i => <View style={{ flex: 1, paddingBottom: typing ? 0 : barHeight }}><FacedQuestion key={pageOf(run, i)} id={pageOf(run, i)} pages={pages} plain={plain} question={run.questions[i]}>{tone => <QuestionPage run={run} at={i} palette={tone} onOpen={mushaf.show} />}</FacedQuestion></View>} progress={position} />
+          {!typing && <View pointerEvents="box-none" onLayout={event => setBarHeight(event.nativeEvent.layout.height)}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
             {refused?.key === asked.key && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>{REFUSED[refused.why]}</Text>}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View pointerEvents="box-none" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Button Icon={ArrowRight} label="السابق" disabled={current === 0} onPress={() => update(goTo(run, current - 1))} />
               <IconButton name="فيديو" label="شارك السؤال كفيديو" Icon={Clapperboard} tone="ink" onPress={film} />
               {last
