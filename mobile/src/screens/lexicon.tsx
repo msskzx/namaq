@@ -14,7 +14,9 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { type Palette } from '@/lib/theme';
 import { back, goTo, replaceInTab } from '@/lib/ways';
 import { bookState, useBooks } from '@/lib/books';
-import { isChapter, mukhtarEntry, mukhtarHead, mukhtarLetters, mukhtarSearch } from '@shared/lexicon/mukhtar';
+import { isChapter, mukhtarEntry, mukhtarHead, mukhtarLetters, mukhtarRootMark, mukhtarSearch } from '@shared/lexicon/mukhtar';
+
+const ROOT_LOOK = { root: { fontWeight: '700' } } as const;
 
 // see docs/plans/muajam.md
 const EntryRow = memo(function EntryRow({ at, palette }: { at: number; palette: Palette }) {
@@ -23,7 +25,7 @@ const EntryRow = memo(function EntryRow({ at, palette }: { at: number; palette: 
     <TapRow role="link" onPress={() => goTo({ pathname: '/lexicon-entry', params: { at: String(at) } })}
       style={{ alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 8, marginTop: chapter ? 14 : 0, borderBottomWidth: 1, borderColor: `${palette.rule}60` }}>
       <View style={{ flex: 1 }}>
-        <Preserved passage={chapter ? mukhtarHead(at) : mukhtarEntry(at).passage} lines={chapter ? undefined : 2} quran={palette.quote} style={{ color: palette.ink, fontSize: chapter ? 20 : 18, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={chapter ? mukhtarHead(at) : mukhtarEntry(at).passage} lines={chapter ? undefined : 2} marks={{ runs: mukhtarRootMark(at), looks: ROOT_LOOK }} quran={palette.quote} style={{ color: palette.ink, fontSize: chapter ? 20 : 18, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
       <ChevronLeft size={18} color={palette.muted} />
     </TapRow>

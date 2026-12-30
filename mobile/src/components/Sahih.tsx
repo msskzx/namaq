@@ -86,7 +86,7 @@ export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: 
   );
 }
 
-const LIST_LINES = 8;
+const LIST_LINES = 6;
 const LIST_LINE = 34;
 
 export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette }) {

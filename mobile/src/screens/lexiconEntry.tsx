@@ -50,7 +50,7 @@ export default function LexiconEntryScreen() {
         {!real && <Empty text={on ? 'لا مادة بهذا الرقم في مختار الصحاح.' : 'مختار الصحاح مخفي. أظهره من المكتبة.'} palette={palette} />}
         {real && (
           <View style={{ gap: 2, paddingHorizontal: 4 }}>
-            <Preserved passage={mukhtarHead(at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 28, lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }} />
+            <Preserved passage={pointed.length ? mukhtarEntry(at).passage : mukhtarHead(at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 28, lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }} />
             {roots.length > 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الجذر: ${roots.join('، ')}`}</Text>}
           </View>
         )}
