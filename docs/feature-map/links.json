@@ -3854,7 +3854,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 36,
+  "line": 37,
   "owner": "StoryView",
   "key": "watch",
   "label": null,
@@ -3874,7 +3874,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 47,
+  "line": 48,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -3894,7 +3894,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -3914,7 +3914,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",

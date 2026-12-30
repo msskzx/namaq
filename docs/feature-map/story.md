@@ -41,10 +41,10 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihBab` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
-| `StoryView` | (watch) | [مشاهدة الحديث](watch.md) | [components/StoryView.tsx:36](../../mobile/src/components/StoryView.tsx#L36) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:47](../../mobile/src/components/StoryView.tsx#L47) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:97](../../mobile/src/components/StoryView.tsx#L97) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:109](../../mobile/src/components/StoryView.tsx#L109) |
+| `StoryView` | (watch) | [مشاهدة الحديث](watch.md) | [components/StoryView.tsx:37](../../mobile/src/components/StoryView.tsx#L37) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:48](../../mobile/src/components/StoryView.tsx#L48) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:98](../../mobile/src/components/StoryView.tsx#L98) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:110](../../mobile/src/components/StoryView.tsx#L110) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:167](../../mobile/src/components/battles/BattleParts.tsx#L167) |
 
 ## Sheets
