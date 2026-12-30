@@ -16,13 +16,12 @@ import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settin
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizFace, { FacedQuestion, quizArt } from '@/components/QuizFace';
-import QuizChoice, { choiceSaid } from '@/components/QuizChoice';
+import QuizChoice, { choiceSaid, QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { QuestionMoved } from '@/ui/QuestionScroll';
 import { OpenCards } from '@/ui/cardContext';
-import { useTopBarSpace } from '@/ui/TopBar';
 import { LinksOff } from '@/lib/linksOff';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
@@ -369,11 +368,11 @@ function StageBar({ view, offset, reconnecting }: { view: PartyView; offset: num
   );
 }
 
-function QuestionStage({ view, send, offset, palette }: { view: PartyView; send: SendAction; offset: number; palette: Palette }) {
+function QuestionStage({ view, send, offset, palette, alert }: { view: PartyView; send: SendAction; offset: number; palette: Palette; alert: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const typing = useKeyboardShown();
   const question = view.question as Question;
-  const face = <QuizFace question={question} palette={palette} />;
+  const face = <><QuizFace question={question} palette={palette} />{alert}</>;
   const onScroll = useContext(QuestionMoved);
   const revealed = view.phase === 'reveal';
   const [typed, setTyped] = useState<string[]>(() => question.compare ? emptyCompareAnswers(question) : emptyBranchAnswers(question));
@@ -444,7 +443,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       </View>
     </ScrollView>
   );
-  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
+  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 20, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
   const clock = view.deadline !== null ? <Countdown deadline={view.deadline} total={total} offset={offset} palette={palette} /> : undefined;
   return (
     <View style={{ flex: 1 }}>
@@ -464,13 +463,13 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
         : <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
           {face}
           <Choices question={question} answer={view.answer} revealed={false} onPick={submit} palette={palette} />
-          {skip}
           {question.look && (
             <View style={{ paddingHorizontal: 16, gap: 8 }}>
               {view.looked && <LookedNote palette={palette} />}
               <LookButton look={question.look} onLook={look} costs={!view.looked} palette={palette} top={clock} />
             </View>
           )}
+          {skip}
         </ScrollView>}
     </View>
   );
@@ -489,6 +488,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
       <Leaderboard players={view.players} you={view.you} palette={palette} final />
       {entries.length > 0 && <Label palette={palette} muted>اضغط سؤالًا لتراجع إجابتك فيه.</Label>}
       {entries.length > 0 && <QuestionDots states={states} current={review ?? -1} onPick={setReview} palette={palette} />}
+      {question?.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null}
       {entry && question && (isCompare(question)
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(entry.answer) ? entry.answer : []} palette={palette} /></View>
         : isTree(question)
@@ -518,7 +518,6 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
 
 export default function PartyRoom() {
   const plain = usePalette();
-  const barSpace = useTopBarSpace();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const id = useMemo(() => playerId(), []);
   const [name, setName] = useState<string | null>(() => savedName() || null);
@@ -535,6 +534,7 @@ export default function PartyRoom() {
   const asked = playing && (view?.phase === 'question' || view?.phase === 'reveal') ? view.question as Question : null;
   const stage = view && asked ? `${view.index}:${asked.key}:${view.phase}:${view.answer !== null}` : '';
   const { palette, pages, atHead } = usePicturePage(asked ? quizArt(asked) : undefined, stage, true);
+  const alert = joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right', paddingHorizontal: 16, paddingVertical: 12 }}>{ERRORS[error]}</Text> : null;
   let body: React.ReactNode;
   if (status === 'missing' || status === 'removed' || (status === 'offline' && !view)) body = <Notice status={status} palette={palette} />;
   else if (!joined && error === 'started') body = <Notice status="started" palette={palette} />;
@@ -543,7 +543,7 @@ export default function PartyRoom() {
   else if (view.phase === 'lobby') body = <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"><Lobby view={view} send={send} error={error} palette={palette} /></ScrollView>;
   else if (view.phase === 'loading') body = <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><LoadingDots /><Label palette={palette} muted>تُجهَّز الأسئلة…</Label></View>;
   else if (view.phase === 'final') body = <FinalResults view={view} send={send} palette={palette} />;
-  else if (asked) body = <FacedQuestion key={`${view.index}:${asked.key}`} id={stage} pages={pages} plain={plain} question={asked}>{tone => <QuestionStage view={view} send={send} offset={offset} palette={tone} />}</FacedQuestion>;
+  else if (asked) body = <FacedQuestion key={`${view.index}:${asked.key}`} id={stage} pages={pages} plain={plain} question={asked}>{tone => <QuestionStage view={view} send={send} offset={offset} palette={tone} alert={alert} />}</FacedQuestion>;
   const reconnecting = (status === 'connecting' || status === 'closed' || status === 'offline') && !!view;
   return (
     <LinksOff.Provider value>
@@ -555,7 +555,7 @@ export default function PartyRoom() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ModalBar over={!!asked} title={asked ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
         middle={view && asked ? <StageBar view={view} offset={offset} reconnecting={reconnecting} /> : reconnecting ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>يعيد الاتصال…</Text> : undefined} />
-      {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right', padding: 12, marginTop: asked ? barSpace : 0 }}>{ERRORS[error]}</Text> : null}
+      {!asked && alert}
       {body}
     </KeyboardAvoidingView>
     </OpenCards.Provider>

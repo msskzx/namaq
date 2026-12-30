@@ -16,6 +16,8 @@ type Asked = { family?: string; tree?: unknown; compare?: unknown; promptArabic?
 const LETTER = 6.6;
 const LINES = 2;
 const FULL_STOP = /\.$/;
+const LAST_NUMBER = / (?=[٠-٩]+$)/;
+const titled = (prompt: string) => prompt.replace(FULL_STOP, '').replace(LAST_NUMBER, '\u00a0');
 
 const kindOf = (question: Asked) => (question.tree ? 'BRANCHES' : question.compare ? 'COMPARE' : question.family) as FeedKind;
 
@@ -31,7 +33,7 @@ export default function QuizFace({ question, palette }: { question: Asked; palet
   const { promptArabic = '', promptWords } = question;
   return (
     <View>
-      <View style={{ paddingHorizontal: PAGE_GUTTER }}><PageHead art={quizArt(question)} title={fits ? promptArabic.replace(FULL_STOP, '') : FEED_QUIZ_NAMES[kindOf(question)]} palette={palette} /></View>
+      <View style={{ paddingHorizontal: PAGE_GUTTER }}><PageHead art={quizArt(question)} title={fits ? titled(promptArabic) : FEED_QUIZ_NAMES[kindOf(question)]} palette={palette} /></View>
       {!fits && promptArabic ? <QuizPrompt question={{ promptArabic, promptWords }} palette={palette} /> : null}
     </View>
   );
