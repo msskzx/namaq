@@ -10,10 +10,10 @@ import { goTo, openUtility } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 
 const TOOLS: readonly SectionLink[] = [
-  { label: 'مدونتي', art: 'saved', open: () => goTo('/library') },
-  { label: 'المكتبة', art: 'library', open: () => goTo('/books') },
   { label: 'الأذكار', art: 'adhkar', open: () => openUtility('adhkar') },
   { label: 'القبلة والصلاة', art: 'prayer', open: () => openUtility('tools', 'qibla') },
+  { label: 'المكتبة', art: 'library', open: () => goTo('/books') },
+  { label: 'مدونتي', art: 'saved', open: () => goTo('/library') },
 ];
 
 export default function ToolsScreen() {
