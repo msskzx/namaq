@@ -137,7 +137,7 @@ export default function MatrixCard({ capped = false, scrolls = !capped, frameles
   const matrix = useMemo(() => matrixOf(presentation, around, capped), [presentation, around, capped]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
-  const framed = !pinFooter && !inside;
+  const framed = !pinFooter && !inside && !frameless;
   const width = count === 1 ? view.width - 2 * PAD - (framed ? 2 * EDGE : 0) : Math.round(view.width * SHARE);
   const step = width + GAP;
   const xOf = (i: number) => PAD + (count - 1 - i) * step;

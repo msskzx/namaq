@@ -75,11 +75,8 @@ function JuzStrip({ rows, title, onJuz, palette }: { rows: readonly JournalRow[]
   for (const row of rows) if (row.row === 'entry' && row.juz) counts[row.juz - 1]++;
   if (counts.every(count => count === 0)) return null;
   return (
-    <View style={{ gap: 6 }}>
-      {title && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16 }}>{title}</Text>}
-      <BarStrip counts={counts} tone={palette.amber} picked={picked} onPick={setPicked} onLift={i => { setPicked(null); onJuz(i + 1); }} height={56} holdScroll={false}
-        name={i => `الجزء ${dayDigits(i + 1)}`} ends={['الجزء ١', 'الجزء ٣٠']} label="الأجزاء، المس واسحب ثم ارفع إصبعك" palette={palette} />
-    </View>
+    <BarStrip title={title} counts={counts} picked={picked} onPick={setPicked} onLift={i => { setPicked(null); onJuz(i + 1); }} height={56} holdScroll={false}
+      name={i => `الجزء ${dayDigits(i + 1)}`} ends={['الجزء ١', 'الجزء ٣٠']} note={`كل خطّ جزء، طوله على قدر ${title ? 'ما نسيت' : 'آياتك'} فيه. المسه تنتقل إليه.`} label="الأجزاء، المس واسحب ثم ارفع إصبعك" palette={palette} />
   );
 }
 

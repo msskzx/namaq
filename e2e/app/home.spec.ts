@@ -49,6 +49,15 @@ test.describe('a new user', () => {
     expect(await readerPage(page)).toBe(300);
   });
 
+  // Owner, 2026-12-30: the card's title opens the mushaf too, not the Quran page.
+  test('a tap on the reading card\'s title opens the mushaf where it was left', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
+    await open(page, '/');
+    await page.getByRole('button', { name: 'تابع القراءة', exact: true }).click();
+    await expect(page).toHaveURL(/\/read/);
+    expect(await readerPage(page)).toBe(300);
+  });
+
   // Owner, 2026-12-28 (screenshot): back from reading, the card showed the new page at the old page's widths and cut its words.
   test('the reading card shows whole lines after the reader moves to another page', async ({ page }) => {
     await page.addInitScript(() => { if (!localStorage.getItem('reader-place')) localStorage.setItem('reader-place', JSON.stringify({ page: 1, position: null })); });
@@ -378,9 +387,8 @@ test.describe('a new user', () => {
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
-    // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
-    await expect(page.getByText(/ · الجزء ١٥\n/).first()).toBeVisible();
-    await expect(page.getByText(/^سورة .+، الجزء ١٥، الصفحة ٣٠٠$/).first()).toBeVisible();
+    // The juz and the page on the head's second line beside the surah (owner, 2026-11-22).
+    await expect(page.getByText(/ · الجزء ١٥ · ص ٣٠٠\n/).first()).toBeVisible();
     const juz = page.getByRole('button', { name: /^اقرأ الجزءا?ن? .*، جزء اليوم$/ });
     await juz.scrollIntoViewIfNeeded();
     await juz.click();
@@ -489,10 +497,10 @@ test.describe('a new user', () => {
 
     // Owner, 2026-12-16: cards whose only way on was «افتح» did nothing when tapped. A read-only card opens
     // what its «افتح» opens from anywhere on it, and «افتح» stays under it.
-    test('a tap on a «من أخرجه» card opens the hadith', async ({ page }) => {
+    test('a tap on a «تخريج الحديث» card opens the hadith', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const head = page.getByRole('heading', { name: 'من أخرجه', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'تخريج الحديث', exact: true }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 1500);
         await expect(head).toBeAttached({ timeout: 1000 });
@@ -515,7 +523,7 @@ test.describe('a new user', () => {
       await open(page, '/');
       await page.mouse.move(380, 500);
       const cards = [
-        ['من التفسير', 'التفسير كاملًا', 'التفسير'],
+        ['من تفسير السعدي', 'التفسير كاملًا', 'التفسير'],
         ['من البلاغة', 'البلاغة كاملة', 'البلاغة'],
         ['من الإعراب', 'إعراب الآية', 'الإعراب'],
         ['من القراءات', 'القراءات كاملة', 'القراءات'],
@@ -562,7 +570,7 @@ test.describe('a new user', () => {
         const { day, ayah } = dayWithTafsir(whole);
         await page.clock.setFixedTime(new Date(day * 86_400_000 + 12 * 3_600_000));
         await open(page, '/');
-        const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+        const head = page.getByRole('heading', { name: 'من تفسير السعدي', exact: true }).first();
         await expect(async () => {
           await page.mouse.move(380, 500);
           await page.mouse.wheel(0, 2000);
@@ -587,7 +595,7 @@ test.describe('a new user', () => {
     test('a card\'s buttons sit on the right, open first, the «⋯» of «ليس من اهتماماتي» alone on the left, and its source line opens a sheet', async ({ page }) => {
       // Owner, 2026-11-20 (sketch reference-place/every-card-2-dark.png): like an Instagram post.
       await open(page, '/');
-      const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'من تفسير السعدي', exact: true }).first();
       await expect(async () => {
         await page.mouse.move(380, 500);
         await page.mouse.wheel(0, 2000);
@@ -719,7 +727,7 @@ test.describe('a new user', () => {
       const card = heading.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
       const rows = card.getByLabel(/^[٠-٩]+، /).and(page.locator(':not([aria-hidden="true"] *)'));
       await rows.first().scrollIntoViewIfNeeded();
-      const names = async () => Promise.all((await rows.all()).map(async row => (await row.getAttribute('aria-label'))!.split('، ')[1]));
+      const names = () => rows.evaluateAll(all => all.map(row => ({ y: row.getBoundingClientRect().y, name: row.getAttribute('aria-label')!.split('، ')[1] })).sort((a, b) => a.y - b.y).map(row => row.name));
       const before = await names();
       const box = (await rows.first().boundingBox())!;
       const touch = await page.context().newCDPSession(page);
@@ -733,7 +741,8 @@ test.describe('a new user', () => {
       await touch.detach();
       await page.waitForTimeout(500);
       expect(await names()).toEqual(before);
-      await drag(page, rows.nth(0), await middle(rows.last()));
+      const named = (name: string) => rows.and(page.locator(`[aria-label$="، ${name}"]`));
+      await drag(page, named(before[0]), await middle(named(before.at(-1)!)));
       await expect.poll(names).not.toEqual(before);
       expect((await names()).at(-1)).toBe(before[0]);
     });
@@ -963,6 +972,9 @@ test.describe('a returning user', () => {
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
     await expect.poll(async () => (await stored<Record<string, unknown>>(page, 'ayah-forgot'))?.['18:10']).toBeUndefined();
+    // Whoever is memorizing needs the page around the ayah (owner, 2026-12-30).
+    await page.getByRole('button', { name: 'افتح الآية في المصحف', exact: true }).first().click();
+    await mushafAt(page, '18:10', 294);
   });
 
   test('no name of a section at the top of Home breaks onto a second line on a narrow phone', async ({ page }) => {
@@ -985,7 +997,7 @@ test.describe('a returning user', () => {
     await expect(card).toBeVisible();
     await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
     const post = card.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
-    const openButton = await post.getByRole('button', { name: 'افتح صفحة الآية' }).first().elementHandle();
+    const openButton = await post.getByRole('button', { name: 'افتح الآية في المصحف' }).first().elementHandle();
     // Both places in one read: the feed is still drawing, and between two reads it can push the card down.
     const places = await card.evaluate((el, button) => {
       const { bottom, width } = el.getBoundingClientRect();
@@ -1064,7 +1076,6 @@ test.describe('the forgotten list', () => {
   // Owner, 2026-11-23: each forgotten ayah is asked as recite mode asks it, one card per ayah however many of its words were forgotten.
   test('asks each forgotten ayah once, and its tick removes every forgotten word of it until taken back', async ({ page }) => {
     await open(page, '/library?tab=forgotten');
-    await expect(page.getByRole('button', { name: 'افتح الآية في المصحف' })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
     const whole = page.getByRole('button', { name: 'أظهر الآية التالية' });
     await expect(async () => {

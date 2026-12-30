@@ -27,7 +27,7 @@ export function TopicBody({ topic: { surah, section, ayah }, onJump, palette }: 
   if (!topics) return null;
   return (
     <View style={{ flexShrink: 1 }}>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 4 }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 4 }}>
         {aim && (
           <View style={{ paddingBottom: 10, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: palette.rule, gap: 2 }}>
             <Text selectable style={{ fontSize: 17, lineHeight: 30, textAlign: 'right', color: palette.ink }}>{aim.text}</Text>

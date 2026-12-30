@@ -84,9 +84,9 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
           </Card>}
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
-      {under}
       {buttonRow(lifted, menu, capped && !lead ? cut : lead)}
       {sources}
+      {under && <View style={{ marginTop: 8 }}>{under}</View>}
     </View>
   );
 }

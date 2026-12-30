@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
+import { EyeOff } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { juzGroups, matchesSurah, parseReference, type IndexSurah } from '@shared/quran/juzIndex';
@@ -8,7 +9,7 @@ import { onlyWaits } from '@shared/search/words';
 import { ayahKeysFound, litAyah } from '@/lib/ayahSearch';
 import { GESTURES, MODE_ACTIONS, readGestures, serverGestures, setGesture, subscribeGestures, type Gesture, type GestureAction, type ReaderMode } from '@shared/readerGestures';
 import Sheet from '@/ui/Sheet';
-import { pageOfAyah, surahs } from '@/lib/mushaf';
+import { firstAyahOfPage, pageOfAyah, surahs } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import { surahName } from '@shared/quran/surahNames';
@@ -37,12 +38,13 @@ type Row =
   | { kind: 'count'; count: number }
   | { kind: 'ayah'; key: string; page: number };
 
-export function IndexSheet({ open, onClose, onJump, palette, page, recite, query: asked }: {
+export function IndexSheet({ open, onClose, onJump, memorize, palette, page, recite, query: asked }: {
   open: boolean;
   query?: string | null;
   page: number;
   onClose: () => void;
   onJump: (jump: Jump) => void;
+  memorize?: { page: number; go: () => void } | null;
   palette: Palette;
   recite?: boolean;
 }) {
@@ -88,10 +90,11 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         {recite && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>اختر سورة أو جزءًا أو آية. تُخفى الآيات في مواضعها من الصفحة، وتُظهر كل لمسة الآية التالية.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو آية برقمها (٢:٢٥٥) أو بكلماتها" label="ابحث عن سورة أو آية" palette={palette}
+          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو ٢:٢٥٥، أو كلمات" label="ابحث عن سورة أو آية" palette={palette}
             onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
           {away && <IconButton name="فاصلتك" Icon={FasilaIcon} label={`عد إلى فاصلتك، ${ayahPlace(away.key)}`} tone="ink" onPress={() => go({ page: away.page, key: away.key, mark: false })}
             render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled />} />}
+          {!recite && memorize && <IconButton name="تابع الحفظ" Icon={EyeOff} label={`تابع الحفظ، سورة ${surahName(Number(firstAyahOfPage(memorize.page).split(':')[0]))}، ص ${num(memorize.page)}`} tone="ink" onPress={() => { memorize.go(); onClose(); }} />}
         </View>
         {reference && (
           <Pressable style={[button, { alignSelf: 'flex-start' }]} accessibilityRole="button"

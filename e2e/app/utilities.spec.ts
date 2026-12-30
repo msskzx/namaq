@@ -47,7 +47,7 @@ test('the tools page: prayer times for a picked city, the qibla under them, and 
 test('a sideways swipe moves to the adhkar and its icon', async ({ page }) => {
   await open(page, '/');
   await tools(page);
-  await swipePager(page, 1);
+  await swipePager(page, -1);
   await expect(page.getByRole('radio', { name: 'الأذكار' })).toBeChecked();
   // A tap on an icon moves the pages the other way.
   await page.getByRole('radio', { name: 'القبلة والصلاة' }).click();

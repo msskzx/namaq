@@ -15,9 +15,13 @@ import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
+import QuizFace, { FacedQuestion, quizArt } from '@/components/QuizFace';
 import QuizChoice, { choiceSaid, QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import { QuestionMoved } from '@/ui/QuestionScroll';
+import { OpenCards } from '@/ui/cardContext';
 import { LinksOff } from '@/lib/linksOff';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
@@ -39,7 +43,7 @@ import { useBackButton } from '@/lib/hooks/useBackButton';
 import { useHurrySound } from '@/lib/hooks/useHurrySound';
 import { SandGlass } from '@/ui/Hourglass';
 import { bandTone } from '@/lib/marks';
-import { usePalette, type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
 import { reportError } from '@shared/errors';
 import { useNow } from '@/lib/hooks/useNow';
@@ -352,11 +356,24 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
   );
 }
 
-function QuestionStage({ view, send, offset, palette }: { view: PartyView; send: SendAction; offset: number; palette: Palette }) {
+const totalOf = ({ question, settings }: PartyView) => (question?.tree || question?.compare || (question as Question | null)?.write ? settings.treeSeconds : settings.seconds) * 1000;
+
+function StageBar({ view, offset, reconnecting }: { view: PartyView; offset: number; reconnecting: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{reconnecting ? 'يعيد الاتصال…' : `السؤال ${num(view.index + 1)} من ${num(view.total)}`}</Text>
+      {view.phase === 'question' && view.answer === null && view.deadline !== null && <Countdown deadline={view.deadline} total={totalOf(view)} offset={offset} palette={palette} />}
+    </View>
+  );
+}
+
+function QuestionStage({ view, send, offset, palette, alert }: { view: PartyView; send: SendAction; offset: number; palette: Palette; alert: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const typing = useKeyboardShown();
   const question = view.question as Question;
-  const prompt = question.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null;
+  const face = <><QuizFace question={question} palette={palette} />{alert}</>;
+  const onScroll = useContext(QuestionMoved);
   const revealed = view.phase === 'reveal';
   const [typed, setTyped] = useState<string[]>(() => question.compare ? emptyCompareAnswers(question) : emptyBranchAnswers(question));
   const draftTyped = (at: number, text: string) => {
@@ -367,7 +384,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const sent = view.answer !== null;
   const isHost = view.you === view.hostId;
   const last = view.index + 1 >= view.total;
-  const total = (question.tree || question.compare || question.write ? view.settings.treeSeconds : view.settings.seconds) * 1000;
+  const total = totalOf(view);
   const away = useContext(Away);
   const [kept, setKept] = useState<QuestionAnswer | null>(null);
   const [line, setLine] = useState<'steady' | 'lost' | 'sentAgain'>('steady');
@@ -387,16 +404,20 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
 
   const waiting = !sent && kept !== null && line !== 'steady';
   if (!revealed && (sent || waiting)) return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-      {view.deadline !== null && <Countdown big deadline={view.deadline} total={total} offset={offset} palette={palette} />}
+    <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 16 }}>
+      {face}
+      <View style={{ paddingHorizontal: PAGE_GUTTER, gap: 16 }}>
+      {sent && view.deadline !== null && <Countdown big deadline={view.deadline} total={total} offset={offset} palette={palette} />}
       <Label palette={palette} muted>{waiting ? 'حُفظت إجابتك، وتُرسل حين يعود الاتصال.' : 'أُرسلت إجابتك، وتظهر الإجابة حين يجيب الجميع.'}</Label>
       {question.look && <LookButton look={question.look} palette={palette} />}
       <Leaderboard players={view.players} you={view.you} palette={palette} answering />
+      </View>
     </ScrollView>
   );
   if (revealed) return (
-    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 12 }}>
-      {question.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null}
+    <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 12 }}>
+      {face}
+      <QuestionMoved.Provider value={undefined}>
       {isCompare(question)
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(view.answer) ? view.answer : []} palette={palette} /></View>
         : isTree(question)
@@ -406,6 +427,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
           <Choices question={question} answer={view.answer} revealed onPick={() => {}} palette={palette} />
           {question.look && <View style={{ paddingHorizontal: 16, gap: 12 }}><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></View>}
         </>}
+      </QuestionMoved.Provider>
       {view.result && (
         <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right', paddingHorizontal: 16 }}>
           {question.tree || question.compare || question.write ? `${num(view.result.earned)} من ${num(view.result.total)} ${question.compare ? 'فراغات' : question.write ? 'كلمات' : 'أطراف'}` : view.answer === null ? 'لم تجب في الوقت.' : view.answer === SKIPPED ? 'لم تجب.'
@@ -421,36 +443,33 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       </View>
     </ScrollView>
   );
-  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
+  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 20, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
   const clock = view.deadline !== null ? <Countdown deadline={view.deadline} total={total} offset={offset} palette={palette} /> : undefined;
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingTop: 10, gap: 8 }}>
-        {clock}
-        {!isTree(question) && !isCompare(question) && prompt}
-      </View>
       {isTree(question) || isCompare(question) ? (
         <>
           <View style={{ flex: 1, paddingBottom: typing ? 0 : insets.bottom }}>
             {isCompare(question)
-              ? <CompareInputs question={question} typed={typed} onType={(blank, text) => draftTyped(blank, text)} palette={palette} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />
-              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />}
+              ? <CompareInputs question={question} typed={typed} onType={(blank, text) => draftTyped(blank, text)} palette={palette} header={face} onCheck={submitTyped} checkAs={SEND} row={null} />
+              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} header={face} onCheck={submitTyped} checkAs={SEND} row={null} />}
           </View>
         </>
       ) : isAyahChoice(question)
         ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={submit}
           pen={view.settings.pen} onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
-          header={view.looked ? <View style={{ paddingHorizontal: 16 }}><LookedNote palette={palette} /></View> : undefined} />
+          header={<>{face}{view.looked && <View style={{ paddingHorizontal: PAGE_GUTTER }}><LookedNote palette={palette} /></View>}</>} />
           {!question.write && skip}</View>
-        : <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+        : <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+          {face}
           <Choices question={question} answer={view.answer} revealed={false} onPick={submit} palette={palette} />
-          {skip}
           {question.look && (
             <View style={{ paddingHorizontal: 16, gap: 8 }}>
               {view.looked && <LookedNote palette={palette} />}
               <LookButton look={question.look} onLook={look} costs={!view.looked} palette={palette} top={clock} />
             </View>
           )}
+          {skip}
         </ScrollView>}
     </View>
   );
@@ -469,6 +488,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
       <Leaderboard players={view.players} you={view.you} palette={palette} final />
       {entries.length > 0 && <Label palette={palette} muted>اضغط سؤالًا لتراجع إجابتك فيه.</Label>}
       {entries.length > 0 && <QuestionDots states={states} current={review ?? -1} onPick={setReview} palette={palette} />}
+      {question?.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null}
       {entry && question && (isCompare(question)
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(entry.answer) ? entry.answer : []} palette={palette} /></View>
         : isTree(question)
@@ -497,7 +517,7 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
 }
 
 export default function PartyRoom() {
-  const palette = usePalette();
+  const plain = usePalette();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const id = useMemo(() => playerId(), []);
   const [name, setName] = useState<string | null>(() => savedName() || null);
@@ -511,6 +531,10 @@ export default function PartyRoom() {
   const leaving = useLeave(leave, playing ? 'تخرج من الاختبار الجماعي وتذهب نقاطك فيه.' : null);
   const mushaf = usePageSheet();
   useBackButton(leaving.ask);
+  const asked = playing && (view?.phase === 'question' || view?.phase === 'reveal') ? view.question as Question : null;
+  const stage = view && asked ? `${view.index}:${asked.key}:${view.phase}:${view.answer !== null}` : '';
+  const { palette, pages, atHead } = usePicturePage(asked ? quizArt(asked) : undefined, stage, true);
+  const alert = joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right', paddingHorizontal: 16, paddingVertical: 12 }}>{ERRORS[error]}</Text> : null;
   let body: React.ReactNode;
   if (status === 'missing' || status === 'removed' || (status === 'offline' && !view)) body = <Notice status={status} palette={palette} />;
   else if (!joined && error === 'started') body = <Notice status="started" palette={palette} />;
@@ -519,21 +543,26 @@ export default function PartyRoom() {
   else if (view.phase === 'lobby') body = <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"><Lobby view={view} send={send} error={error} palette={palette} /></ScrollView>;
   else if (view.phase === 'loading') body = <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><LoadingDots /><Label palette={palette} muted>تُجهَّز الأسئلة…</Label></View>;
   else if (view.phase === 'final') body = <FinalResults view={view} send={send} palette={palette} />;
-  else body = <QuestionStage key={`${view.index}:${view.question?.key}`} view={view} send={send} offset={offset} palette={palette} />;
+  else if (asked) body = <FacedQuestion key={`${view.index}:${asked.key}`} id={stage} pages={pages} plain={plain} question={asked}>{tone => <QuestionStage view={view} send={send} offset={offset} palette={tone} alert={alert} />}</FacedQuestion>;
   const reconnecting = (status === 'connecting' || status === 'closed' || status === 'offline') && !!view;
-  const progress = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : undefined;
   return (
     <LinksOff.Provider value>
     <Away.Provider value={reconnecting}>
     <OpenAyah.Provider value={mushaf.show}>
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ModalBar title={progress ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
-        middle={progress || reconnecting ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{reconnecting ? 'يعيد الاتصال…' : progress}</Text> : undefined} />
-      {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
+    <View style={{ flex: 1 }}>
+    <PicturePage palette={palette} atHead={!!asked && atHead}>
+    <OpenCards.Provider value={!!asked}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ModalBar over={!!asked} title={asked ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
+        middle={view && asked ? <StageBar view={view} offset={offset} reconnecting={reconnecting} /> : reconnecting ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>يعيد الاتصال…</Text> : undefined} />
+      {!asked && alert}
       {body}
-      <PageSheet sheet={mushaf} palette={palette} />
-      {leaving.prompt}
     </KeyboardAvoidingView>
+    </OpenCards.Provider>
+    </PicturePage>
+      <PageSheet sheet={mushaf} palette={plain} />
+      {leaving.prompt}
+    </View>
     </OpenAyah.Provider>
     </Away.Provider>
     </LinksOff.Provider>

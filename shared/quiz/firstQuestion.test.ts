@@ -99,6 +99,7 @@ async function scans(id: string): Promise<string[]> {
   for (const seed of [1, 2]) {
     counting = true;
     kind.questions({ range: null, filters: {} }, 'medium', seededRandom(seed), 1);
+    kind.count({ range: null, filters: {} });
     counting = false;
     found.push(...flagged(counts));
   }
@@ -106,7 +107,7 @@ async function scans(id: string): Promise<string[]> {
   return [...new Set(found)];
 }
 
-describe('a quiz kind reads no whole book to ask one question; data-only work goes in writePools() (owner, 2026-12-07)', async () => {
+describe('a quiz kind reads no whole book to ask one question or to count its questions; data-only work goes in writePools() (owner, 2026-12-07)', async () => {
   const { kinds, onLoad, spy } = await freshKinds();
   spy.mockRestore();
 

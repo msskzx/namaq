@@ -17,6 +17,7 @@ flowchart RL
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
+- [مدونتي](library.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

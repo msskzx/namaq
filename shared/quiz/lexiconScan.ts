@@ -147,7 +147,7 @@ export const meaningOf = (pair: Pair) => unended(pair.other);
 
 export const PLURALS = '\\((ال[^()\\s]{2,12})\\)([^().]{0,90}?)\\s+(و?جمع(?:ه|ها)|والجمع)\\s+(\\((?!ال)[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\((?!ال)[^()\\s]+\\))*|\\(ال[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\(ال[^()\\s]+\\))*)';
 
-type StoredHead = [at: number, letters: string];
+export type StoredHead = [at: number, letters: string];
 export const spelledIn = (root: string, surface: string) => {
   let at = 0;
   for (const letter of surface) if (letter === root[at]) at++;

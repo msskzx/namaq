@@ -75,6 +75,7 @@ import { umarIsnad, umarTextWords } from './scenes/umarText';
 import { UMAR_TEXTS, type UmarTextKey } from './scenes/umar';
 import { buildUmarTexts } from '../scripts/scenes/umarScene';
 import type { AppMomentBattle } from './battles/battle';
+import { findHadith } from './sahih';
 import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
@@ -166,7 +167,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     const sayings = ADHKAR.map(item => ({ item, parts: dhikrSaying(item) })).filter(({ parts }) => parts.length);
     expect(sayings.length).toBeGreaterThan(0);
     for (const { item, parts } of sayings) {
-      const report = bookText(dhikrReport(item).text);
+      const report = item.sahih ? findHadith(sahihVolume(item.sahih.book).data, item.sahih.n)!.hadith.routes[0].text : bookText(dhikrReport(item).text);
       for (const part of parts) {
         expect(report, `${item.id}: «${bookText(part.text)}»`).toContain(bookText(part.text));
         expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);

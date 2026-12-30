@@ -1,6 +1,7 @@
 export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
+import type { SahihSlug } from './sahih';
 import { openingOf, passage, type BookPiece, type Passage } from './bookText';
 import witness from './adhkar/author-excerpts.json';
 import { surahName } from './quran/surahNames';
@@ -41,6 +42,21 @@ export type Dhikr = {
   fixes?: readonly DhikrFix[];
   reportFixes?: readonly DhikrFix[];
   steps?: readonly DhikrStep[];
+  sahih?: DhikrSahih;
+};
+
+export type SahihCitation = { book: SahihSlug; n: number; shamela: number };
+
+export type SahihVariant = SahihCitation & {
+  quote: string;
+  lead?: string;
+  differs: string;
+};
+
+export type DhikrSahih = SahihCitation & {
+  also: readonly SahihCitation[];
+  variants: readonly SahihVariant[];
+  judgment: { quote: string; about: string; scholar: string; citation: AdhkarCitation };
 };
 
 export type DhikrStep = { count: number; quote: string };
@@ -1430,7 +1446,7 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "content": {
       "kind": "text",
-      "text": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ، وَسَبِّحا ثَلاثًا وثَلاثِينَ، وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+      "text": "فَسَبِّحَا ثَلَاثًا وَثَلَاثِينَ، وَاحْمَدَا ثَلَاثًا وَثَلَاثِينَ، وَكَبِّرَا أَرْبَعًا وَثَلَاثِينَ"
     },
     "citation": {
       "source": "adhkar-nawawi",
@@ -1446,7 +1462,7 @@ export const ADHKAR: readonly Dhikr[] = [
       {
         "rank": "sahih",
         "scholar": "ابن حجر العسقلاني",
-        "quote": "هذا حديث صحيح، أخرجه البخاري هكذا في الدعوات",
+        "quote": "هذا حديث صحيح",
         "citation": {
           "source": "nataij-afkar",
           "volume": 3,
@@ -1455,21 +1471,89 @@ export const ADHKAR: readonly Dhikr[] = [
         }
       }
     ],
-    "occasionQuote": "إذَا أوَيْتُما إلى فِرَاشِكُما، أوْ إذَا أخَذْتُما مَضَاجِعَكُما",
+    "occasionQuote": "إِذَا أَخَذْتُمَا مَضَاجِعَكُمَا أَوْ أَوَيْتُمَا إِلَى فِرَاشِكُمَا",
     "steps": [
       {
         "count": 33,
-        "quote": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ"
+        "quote": "فَسَبِّحَا ثَلَاثًا وَثَلَاثِينَ"
       },
       {
         "count": 33,
-        "quote": "وَسَبِّحا ثَلاثًا وثَلاثِينَ"
+        "quote": "وَاحْمَدَا ثَلَاثًا وَثَلَاثِينَ"
       },
       {
-        "count": 33,
-        "quote": "وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+        "count": 34,
+        "quote": "وَكَبِّرَا أَرْبَعًا وَثَلَاثِينَ"
       }
-    ]
+    ],
+    "sahih": {
+      "book": "bukhari",
+      "n": 5361,
+      "shamela": 8004,
+      "also": [
+        {
+          "book": "muslim",
+          "n": 2727,
+          "shamela": 6848
+        },
+        {
+          "book": "bukhari",
+          "n": 3705,
+          "shamela": 5634
+        },
+        {
+          "book": "bukhari",
+          "n": 3113,
+          "shamela": 4924
+        },
+        {
+          "book": "bukhari",
+          "n": 5362,
+          "shamela": 8006
+        },
+        {
+          "book": "muslim",
+          "n": 2728,
+          "shamela": 6851
+        }
+      ],
+      "variants": [
+        {
+          "book": "bukhari",
+          "n": 6318,
+          "shamela": 9473,
+          "quote": "فَكَبِّرَا ثَلَاثًا وَثَلَاثِينَ، وَسَبِّحَا ثَلَاثًا وَثَلَاثِينَ، وَاحْمَدَا ثَلَاثًا وَثَلَاثِينَ",
+          "differs": "فَكَبِّرَا ثَلَاثًا وَثَلَاثِينَ"
+        },
+        {
+          "book": "bukhari",
+          "n": 6318,
+          "shamela": 9473,
+          "quote": "وَعَنْ شُعْبَةَ، عَنْ خَالِدٍ، عَنِ ابْنِ سِيرِينَ قَالَ: التَّسْبِيحُ أَرْبَعٌ وَثَلَاثُونَ.",
+          "lead": "وَعَنْ شُعْبَةَ، عَنْ خَالِدٍ، عَنِ ابْنِ سِيرِينَ قَالَ: ",
+          "differs": "التَّسْبِيحُ أَرْبَعٌ وَثَلَاثُونَ"
+        },
+        {
+          "book": "bukhari",
+          "n": 5362,
+          "shamela": 8006,
+          "quote": "ثُمَّ قَالَ سُفْيَانُ: إِحْدَاهُنَّ أَرْبَعٌ وَثَلَاثُونَ",
+          "lead": "ثُمَّ قَالَ سُفْيَانُ: ",
+          "differs": "إِحْدَاهُنَّ أَرْبَعٌ وَثَلَاثُونَ"
+        }
+      ],
+      "judgment": {
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هي رواية جميع من ذكرته",
+        "about": "رواية التكبير أربعًا وثلاثين",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 3,
+          "page": 31,
+          "url": "https://shamela.ws/book/30108/1077"
+        }
+      }
+    }
   },
   {
     "id": "sleep-side",
@@ -2462,8 +2546,12 @@ const reportWords = (item: Dhikr): string =>
 
 export const dhikrReport = (item: Dhikr): Passage => passage('adhkar', reportOf(item), reportWords(item));
 
+export const sahihWords = ({ book, n }: SahihCitation, text: string): Passage => passage(book, n, text, true);
+
 export function dhikrSaying(item: Dhikr): readonly Passage[] {
   if (item.content.kind !== 'text') return [];
+  const { sahih } = item;
+  if (sahih) return dhikrSayingParts(item).map(part => sahihWords(sahih, part));
   const whole = reportWords(item);
   return (item.content.parts ?? [item.content.text]).map(part => passage('adhkar', reportOf(item), part, part !== whole));
 }

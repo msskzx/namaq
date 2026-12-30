@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { FlyingName, NasabGap, useNasabClock } from './NasabGap';
 import { useSweptOnce } from '@/lib/hooks/useSweptOnce';
@@ -12,8 +12,9 @@ import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
-import { CheckButton, CheckHalf, QUESTION_PAGE } from './QuizStrip';
+import { CheckButton, CheckHalf } from './QuizStrip';
 import CardStrip from '@/ui/CardStrip';
+import QuestionScroll, { QuestionMoved } from '@/ui/QuestionScroll';
 import { alikeDiff, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -31,7 +32,7 @@ import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
-import { CARD, type Palette } from '@/lib/theme';
+import { CARD, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import AtlasQuizMap from './battles/AtlasQuizMap';
@@ -83,6 +84,7 @@ export function QuizPrompt({ question, palette, calm = false }: { question: { pr
 }
 
 const TWO_COLUMNS = 800;
+const MUSHAF_SIDE = 33;
 const PAIR_GAP = 8;
 const PAIR_FONT = 17;
 const PAIR_PAD = 12;
@@ -106,9 +108,9 @@ type ChoiceProps = React.ComponentProps<typeof ChoiceBody>;
 export default function QuizChoice(props: ChoiceProps) {
   if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
   return (
-    <ScrollView contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+    <QuestionScroll>
       <CardWithRow uncapped="task" palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
-    </ScrollView>
+    </QuestionScroll>
   );
 }
 
@@ -151,6 +153,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const inRow = useCardRow();
   const [pageShown, setPageShown] = useState<string | null>(null);
   const onPage = !!question.ayahKey && !!question.page;
+  const framed = !useContext(QuestionMoved);
   const write = (question as ChoiceQuestion & { write?: WriteAsk }).write;
   const revealed = shown || answered || !recited(question) || pageShown === question.key;
   const several = ticks(question);
@@ -198,7 +201,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       <OrderTray key={question.key} question={question} picked={picked} palette={palette} pinned={scroll}
         onPick={answered ? undefined : onPick} onDraft={onTicks}
         onLook={answered ? undefined : surah => { setCard(surah); onLook?.(); }} onBox={answered ? setCard : undefined}
-        header={<>{header}</>} moves={people ? 'اسحب الاسم إلى مكانه' : undefined} taps={people ? 'اضغط أي اسم لترى بطاقته.' : undefined}
+        header={<View style={{ marginHorizontal: scroll ? -PAGE_GUTTER : 0 }}>{header}</View>} moves={people ? 'اسحب الاسم إلى مكانه' : undefined} taps={people ? 'اضغط أي اسم لترى بطاقته.' : undefined}
         footer={answered && !!question.sources?.length ? <QuizSources sources={question.sources} palette={palette} /> : undefined} />
       {people ? <PersonSheet slug={card === null ? undefined : CALIPHS[card - 1]} onClose={() => setCard(null)} palette={palette} top={lookTop} />
         : <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} top={lookTop} hint={!answered} index={question.order?.map(Number)} />}
@@ -217,7 +220,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       {question.drawing && <QuizDrawing drawing={question.drawing} answer={answered ? question.correctAnswer : undefined} picked={answered ? picked : ticked[0]} palette={palette} />}
       {question.nasabLine && <NasabGap line={question.nasabLine} choices={question.choices.map(choice => choice.labelArabic)} answer={question.correctAnswer} answered={answered} spot={gap} clock={nasab} palette={palette} />}
       {question.ayahKey && question.page ? (
-        <View style={{ marginHorizontal: 16 }}>
+        <View style={{ marginHorizontal: framed ? 16 : MUSHAF_SIDE }}>
           <QuizPage key={question.key} ayah={question.ayahKey} ask={question.page} palette={palette}
             shown={write ? written !== undefined : shown || answered || pageShown === question.key}
             party={write ? { pen: pen ?? 'whole', asked: write.asked, words: write.words, answer: written, onWrite: onWrite ?? (() => {}) } : undefined}
@@ -335,7 +338,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-          {(several || single) && <CheckHalf empty={empty} rule={lookable(question.look)} onPress={submit} />}
+          {(several || single) && <CheckHalf empty={empty} onPress={submit} />}
         </CardStrip>
         : !question.map && <View />)}
       {question.nasabLine && <Animated.View ref={frame} collapsable={false} pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: 1, height: 1 }} />}

@@ -1,6 +1,6 @@
 import { TIES_SIZES } from '../../shared/video/tiesVideo';
-import type { Page } from '@playwright/test';
-import { drag, expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
+import type { Locator, Page } from '@playwright/test';
+import { drag, expect, middle, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { openContent, people } from '../phoneContent';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
@@ -585,9 +585,13 @@ test('the ties between several people share as a video, in the order they were a
   await page.getByRole('button', { name: 'رتّب ظهور الأشخاص' }).click();
   const rows = page.getByLabel(/^[٠-٩]+، /);
   await expect(rows).toHaveCount(2);
-  const last = (await rows.nth(1).boundingBox())!;
-  await drag(page, rows.nth(0), { x: last.x + last.width / 2, y: last.y + last.height / 2 });
-  await expect(rows.nth(0)).toHaveAccessibleName(loose(/أبو بكر/));
+  const [aisha, abuBakr] = [/عائشة/, /أبو بكر/].map(name => page.getByLabel(new RegExp(`^[٠-٩]+، .*${loose(name).source}`)));
+  const top = async (row: Locator) => (await row.boundingBox())!.y;
+  expect(await top(aisha)).toBeLessThan(await top(abuBakr));
+  await drag(page, aisha, await middle(abuBakr));
+  await expect(abuBakr).toHaveAccessibleName(/^٢، /);
+  await expect(aisha).toHaveAccessibleName(/^٣، /);
+  expect(await top(abuBakr)).toBeLessThan(await top(aisha));
   await page.getByRole('button', { name: 'اصنع الفيديو' }).click();
   await expect.poll(async () => joining(await tiesFilmed(page))[1]).toMatch(loose(/^أبو بكر/));
   await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 40_000 });

@@ -65,6 +65,15 @@ export function reportHadith(report: { url?: string }): { book: 'bukhari' | 'mus
   return found ? { book: found[1] as 'bukhari' | 'muslim', n: Number(found[2]) } : undefined;
 }
 
+export const storyReportItem = (story: Pick<AppStory, 'slug'>, at: number) => `${story.slug}-${at}`;
+
+export function storyReportAt(stories: readonly AppStory[], item: string): { story: AppStory; report: AppReport } | undefined {
+  const split = item.lastIndexOf('-');
+  const story = stories.find(each => each.slug === item.slice(0, split));
+  const report = story?.reports[Number(item.slice(split + 1))];
+  return story && report ? { story, report } : undefined;
+}
+
 export const whenName = (story: Pick<AppStory, 'when'>) =>
   story.when?.pages.map(page => (page === 'before' ? 'قبل الهجرة' : `السنة ${num(page)}`)).join(' أو ');
 
