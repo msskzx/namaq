@@ -25,7 +25,7 @@ const ALL = [...OATHS_BUILT.allah, ...OATHS_BUILT.others];
 const Heading = ({ text, palette }: { text: string; palette: Palette }) => <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{text}</Text>;
 
 const BY_DOORS = OATH_BY.map(({ by, label }) => ({ label, art: OATH_BY_ART[by], open: () => openPart(by) }));
-const OTHERS_DOOR = [{ label: 'بالله وبغيره', art: 'oath_cup' as const, open: () => openPart('others') }];
+const OTHERS_DOOR = [{ label: 'إخوة يوسف وغيرهم', art: 'oath_cup' as const, open: () => openPart('others') }];
 
 function Parts({ palette }: { palette: Palette }) {
   return (
@@ -41,7 +41,7 @@ function Parts({ palette }: { palette: Palette }) {
         <SourceLine sources={[{ line: citesOf(BY_QUOTES), quotes: BY_QUOTES }]} palette={palette} />
       </View>
       <View style={{ gap: 6 }}>
-        <Heading text="ما أقسم به غيره" palette={palette} />
+        <Heading text="ما أقسم به الخلق" palette={palette} />
         <DoorWall doors={OTHERS_DOOR} palette={palette} />
       </View>
     </View>

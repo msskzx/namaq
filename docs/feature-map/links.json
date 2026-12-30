@@ -6381,7 +6381,7 @@
   "line": 28,
   "owner": "OTHERS_DOOR",
   "key": "open",
-  "label": "بالله وبغيره",
+  "label": "إخوة يوسف وغيرهم",
   "how": "goTo",
   "route": "/oath-part",
   "opens": "نوع من الأقسام",
