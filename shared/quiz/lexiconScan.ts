@@ -119,6 +119,8 @@ export const spellsRoot = (meaning: string, root: string) =>
 
 const NOT_A_DEFINITION = /^(?:اسم ذلك|الأواني منسوبات إليه|الأمة كأنهما|الموضع والمفعول|المطلقة لا تكون|الأسود الفجر|الأمواج ضرب)(?:\s|$)/u;
 
+const NOT_A_SENSE = /^(?:الاسم|المصدر|الفعل|فعلك|كالرضاع|فارسي معرب)$/u;
+
 const opensClause = (bare: string, at: number) => {
   const lead = bare.slice(0, at).replace(/\s+$/u, '');
   return !lead || /[.،:؛]$/u.test(lead) || (/(?:^|\s)و$/u.test(lead) && !/\)\s*و$/u.test(lead));
@@ -176,7 +178,7 @@ export function scanLexicon(entries: Entry[]): LexiconPools {
         const own = word.slice(2);
         const named = match[5] && match[6];
         const after = bare.slice(match.index + match[0].length);
-        if (HAMZA.test(own) || !opensClause(bare, match.index) || !plainMeaning(meaning, own, after, mukhtarFold(entry.heading))) return [];
+        if (HAMZA.test(own) || NOT_A_SENSE.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, own, after, mukhtarFold(entry.heading))) return [];
         if (named && (LETTER_NAMES[named] !== own[0] || own.split(own[0]).length > 2)) return [];
         const [wordFrom, wordTo] = match.indices![1] as [number, number];
         const printed = text.slice(...place(wordFrom, wordTo));
