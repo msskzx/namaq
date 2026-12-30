@@ -32,13 +32,13 @@ const sharedYear = (stories: AppStory[]) => {
   return years.size === 1 ? [...years][0] : undefined;
 };
 
-export const chapterLine = ({ stories }: StoryChapter) => [sharedYear(stories), storiesCount(stories.length)].filter(Boolean).join(' · ');
+export const chapterLine = ({ stories }: StoryChapter) => [sharedYear(stories), storiesCount(stories.length)].filter(Boolean).join('، ');
 
 const PEOPLE_SHOWN = 2;
 
 export function storyLine(story: AppStory, chapter: StoryChapter): string {
   const others = story.people.filter(person => person.slug !== PROPHET_AGENT && !story.name.includes(person.name)).slice(0, PEOPLE_SHOWN).map(person => person.name);
-  return [sharedYear(chapter.stories) ? undefined : whenName(story), others.join('، ')].filter(Boolean).join(' · ');
+  return [sharedYear(chapter.stories) ? undefined : whenName(story), others.join(' و')].filter(Boolean).join('، ');
 }
 
 export function storyPages(stories: AppStory[]): StoriesPage[] {

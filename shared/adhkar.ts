@@ -37,7 +37,6 @@ export type Dhikr = {
   repeat?: { count: number; quote: string; scope: 'whole-selection' };
   instructionQuote?: string;
   virtueQuote?: string;
-  promiseThrough?: string;
   noteQuote?: string;
   fixes?: readonly DhikrFix[];
   reportFixes?: readonly DhikrFix[];
@@ -598,8 +597,7 @@ export const ADHKAR: readonly Dhikr[] = [
       "scope": "whole-selection"
     },
     "instructionQuote": "وإذَا صَلَّيْتَ الصُّبْحَ فَقُلْ كذَلِكَ",
-    "virtueQuote": "فإنَّكَ إذَا قُلْتَ ذلكَ ثُمَّ مُتَّ مِنْ لَيْلَتِكَ كُتِبَ لَكَ جِوَارٌ مِنْها",
-    "promiseThrough": "فإنَّكَ إنْ مُتَّ مِنْ يَوْمِكَ كُتِبَ لَكَ جِوَارٌ مِنْها"
+    "virtueQuote": "فإنَّكَ إذَا قُلْتَ ذلكَ ثُمَّ مُتَّ مِنْ لَيْلَتِكَ كُتِبَ لَكَ جِوَارٌ مِنْها"
   },
   {
     "id": "fajr-knowledge",
@@ -1234,8 +1232,7 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "occasionQuote": "مَنْ قالَ إِذَا أصْبَحَ",
     "instructionQuote": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح",
-    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ",
-    "promiseThrough": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح"
+    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ"
   },
   {
     "id": "morning-evening-wellness",
@@ -1801,8 +1798,7 @@ export const ADHKAR: readonly Dhikr[] = [
       }
     ],
     "occasionQuote": "إذا أويتَ إلى فراشِكَ فاقرأ آيةَ الكرسي",
-    "virtueQuote": "فإنه لن يزالَ معكَ من الله تعالى حافظ، ولا يقربَك شيطانٌ حتى تُصْبِحَ",
-    "promiseThrough": "فقال النبي ﷺ: صَدَقَكَ وَهُوَ كَذُوبٌ، ذَاكَ شَيطانٌ"
+    "virtueQuote": "فإنه لن يزالَ معكَ من الله تعالى حافظ، ولا يقربَك شيطانٌ حتى تُصْبِحَ"
   },
   {
     "id": "sleep-punishment",
@@ -2576,24 +2572,6 @@ export function dhikrOpening(item: Dhikr, text: string): BookPiece[] {
   }
   if (left) throw new Error(`${item.id}: the opening runs past the saying`);
   return out;
-}
-
-const NARRATOR_TURN = /(?:^|\s)[فو]?قال/u;
-
-export function dhikrPromise(item: Dhikr): Passage | undefined {
-  if (!item.virtueQuote) return undefined;
-  const whole = reportWords(item);
-  const pieces = [item.occasionQuote, ...dhikrSayingParts(item), item.virtueQuote, item.promiseThrough ?? ''].filter(Boolean).flatMap(piece => {
-    const at = whole.indexOf(piece);
-    return at < 0 ? [] : [{ from: at, to: at + piece.length }];
-  });
-  if (!pieces.length) return undefined;
-  const first = Math.min(...pieces.map(piece => piece.from));
-  const to = Math.max(...pieces.map(piece => piece.to));
-  const quote = whole.lastIndexOf('"', first);
-  const from = quote >= 0 && !NARRATOR_TURN.test(whole.slice(quote + 1, first)) ? quote + 1 : whole.lastIndexOf(':', first) + 1;
-  const text = whole.slice(from, to).trim();
-  return passage('adhkar', reportOf(item), text, text !== whole);
 }
 
 export const dhikrSayingParts = (item: Dhikr): readonly string[] => (item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []);

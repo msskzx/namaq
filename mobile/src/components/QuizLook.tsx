@@ -303,7 +303,7 @@ export function LookedNote({ palette }: { palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
       <BookSearch size={15} color={palette.amber} />
-      <Text style={{ color: palette.amber, fontSize: 15 }}>{`بحثتَ عنه · للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط`}</Text>
+      <Text style={{ color: palette.amber, fontSize: 15 }}>{`بحثتَ عنه، للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط`}</Text>
     </View>
   );
 }

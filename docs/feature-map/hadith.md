@@ -34,8 +34,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ContinueHadithPost` | (open) | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1375](../../mobile/src/components/HomeFeed.tsx#L1375) |
-|  | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1381](../../mobile/src/components/HomeFeed.tsx#L1381) |
+| `ContinueHadithPost` | (open) | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1377](../../mobile/src/components/HomeFeed.tsx#L1377) |
+|  | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/HomeFeed.tsx:1383](../../mobile/src/components/HomeFeed.tsx#L1383) |
 | `Books` | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:39](../../mobile/src/screens/hadith.tsx#L39) |
 |  | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:40](../../mobile/src/screens/hadith.tsx#L40) |
 |  | (onPress) | [القبلة والأذكار](utilities.md) | [screens/hadith.tsx:41](../../mobile/src/screens/hadith.tsx#L41) |

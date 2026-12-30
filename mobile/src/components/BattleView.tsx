@@ -107,7 +107,7 @@ function Scene({ battle, moment, n, bleed, palette }: { battle: AppBattle; momen
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PROSE_INSET }}>
         <View style={{ flex: 1 }}>
           {moment.people.length ? <Names people={moment.people} size={16} palette={palette} /> : null}
-          <SourceLine small sources={sources} label={[moment.grading, ...sources.map(source => source.line)].join(' · ')} palette={palette} />
+          <SourceLine small sources={sources} label={[moment.grading, ...sources.map(source => source.line)].join('، ')} palette={palette} />
         </View>
         <PassageMenu label={`خيارات ${sceneName(n)}`} shareLabel={`شارك ${sceneName(n)}`} saves={{ kind: 'moment', item: momentItem(battle.slug, n), text: `${battle.name}، ${moment.title}` }}
           head={<ShareHead title={battle.name} palette={palette} />} sources={sources} gap={8} palette={palette}>

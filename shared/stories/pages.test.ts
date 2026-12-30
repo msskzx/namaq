@@ -39,12 +39,12 @@ describe('the year pages of the sira stories', () => {
 
   it('gives a chapter a year only when all its stories are in it, and else says the year on the story', () => {
     const chapter = (name: string) => storyChapters(stories).find(each => each.name === name)!;
-    expect(chapterLine(chapter('غزوة حنين'))).toBe('السنة ٨ · ٨ قصص');
-    expect(chapterLine(chapter('انشقاق القمر'))).toBe('قبل الهجرة · قصة واحدة');
+    expect(chapterLine(chapter('غزوة حنين'))).toBe('السنة ٨، ٨ قصص');
+    expect(chapterLine(chapter('انشقاق القمر'))).toBe('قبل الهجرة، قصة واحدة');
     const badr = chapter('غزوة بدر');
     expect(chapterLine(badr)).not.toContain('السنة');
     const line = (dated: boolean) => storyLine(badr.stories.find(story => Boolean(story.when) === dated)!, badr);
-    expect(line(true)).toMatch(/^السنة ٢ · /);
+    expect(line(true)).toMatch(/^السنة ٢، /);
     expect(line(false)).not.toContain('السنة');
   });
 

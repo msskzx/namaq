@@ -4,7 +4,7 @@ import type { ReferenceLine } from '@shared/quiz/sources';
 
 export type Quote = ReferenceLine;
 
-export type Source = { line: string; quotes: Quote[]; links?: { label: string; url: string }[];
+export type Source = { line: string; book?: string; quotes: Quote[]; links?: { label: string; url: string }[];
   places?: string[]; editions?: string[]; fit?: string[]; notes?: string[] };
 
 type SourceSlot = { set: (id: string, sources: Source[] | null) => void };

@@ -99,7 +99,7 @@ function ResultRow({ run, at, palette, onPress }: { run: SoloRun; at: number; pa
   const state = questionState(run, at);
   const kind = isTree(question) ? FEED_QUIZ_NAMES.BRANCHES : FEED_QUIZ_NAMES[question.family as keyof typeof FEED_QUIZ_NAMES];
   const point = soloScore(run).points[at];
-  const parts = (isTree(question) || isCompare(question)) && state === 'partial' ? ` · ${num(point.earned)} من ${num(point.total)} ${isTree(question) ? 'أطراف' : 'فراغات'}` : '';
+  const parts = (isTree(question) || isCompare(question)) && state === 'partial' ? `، ${num(point.earned)} من ${num(point.total)} ${isTree(question) ? 'أطراف' : 'فراغات'}` : '';
   const about = quizAbout(question);
   return (
     <TapRow onPress={onPress} label={[about, kind, STATE_LINE[state]].filter(Boolean).join('، ')} hint="يفتح السؤال بجوابه" style={{ borderTopWidth: 1, borderColor: palette.rule, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', gap: 10 }}>
@@ -107,7 +107,7 @@ function ResultRow({ run, at, palette, onPress }: { run: SoloRun; at: number; pa
         <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{about || kind}</Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
           {about ? kind : null}
-          {state === 'correct' ? null : <>{about ? ' · ' : null}<Text style={{ color: state === 'unanswered' ? palette.muted : palette.miss }}>{`${STATE_LINE[state]}${parts}`}</Text></>}
+          {state === 'correct' ? null : <>{about ? '، ' : null}<Text style={{ color: state === 'unanswered' ? palette.muted : palette.miss }}>{`${STATE_LINE[state]}${parts}`}</Text></>}
         </Text>
       </View>
       <ChevronLeft size={20} color={palette.muted} />

@@ -858,8 +858,8 @@ test.describe('an ayah low on the page', () => {
   test('moves up whole above the menu, and back down when the menu closes', async ({ page }) => {
     await open(page, '/read');
     const last = page.getByText('سَمِيعٌ', { exact: true }).first();
-    await expect(last).toBeVisible();
-    const before = (await last.boundingBox())!;
+    let before = { y: 0, height: 0 };
+    await expect.poll(async () => { const box = await last.boundingBox(); if (box) before = box; return !!box; }).toBe(true);
     // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
     await last.click();
     await expect(tab(page, 'القرآن')).toBeInViewport();

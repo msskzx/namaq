@@ -318,7 +318,7 @@ export default function UmarScene() {
 }
 
 const COVER_PAD = 16;
-const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ · أَبُو حَفْصٍ · صَاحِبُ رَسُولِ اللهِ ﷺ';
+const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ، أَبُو حَفْصٍ، صَاحِبُ رَسُولِ اللهِ ﷺ';
 const [FIRST_NAME, ...FATHER] = UMAR_NAME.split(' ');
 
 function UmarCover({ width, height }: { width: number; height: number }) {

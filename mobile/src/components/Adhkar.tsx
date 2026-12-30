@@ -135,7 +135,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             const Icon = ADHKAR_ICONS[occasion];
             const all = adhkarFor(occasion).length;
             const said = saidOf(count, occasion);
-            const sub = said ? `${adhkarCount(all)} · قلت ${num(said)} اليوم` : adhkarCount(all);
+            const sub = said ? `${adhkarCount(all)}، قلت ${num(said)} اليوم` : adhkarCount(all);
             return (
               <TapRow key={occasion} onPress={() => showAdhkar(occasion)} label={`أذكار ${ADHKAR_TITLES[occasion]}، ${sub}`}
                 style={{ alignItems: 'center', gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>

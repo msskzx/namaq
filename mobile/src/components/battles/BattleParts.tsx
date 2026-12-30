@@ -100,7 +100,7 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
               <View style={{ width: 1, backgroundColor: palette.rule, opacity: 0.4 }} />
               <Side name={names[1]} value={theirs} unit={unit} color={palette.rule} palette={palette} />
             </View>
-            <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{`${label} · كل نقطة ${UNIT_WORDS[unit]}`}</Text>
+            <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{`${label}، كل نقطة ${UNIT_WORDS[unit]}`}</Text>
           </View>
         );
       })}

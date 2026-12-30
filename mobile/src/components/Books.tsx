@@ -19,7 +19,7 @@ function BookRow({ book, palette, first }: { book: Book; palette: Palette; first
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{book.title}</Text>
         <Text style={{ color: state === 'failed' ? palette.miss : palette.muted, fontSize: 13, textAlign: 'right' }}>
-          {state === 'failed' ? 'تعذّر التنزيل، تحقق من الاتصال' : `${book.by} · ${size(book)}`}
+          {state === 'failed' ? 'تعذّر التنزيل، تحقق من الاتصال' : `${book.by}، ${size(book)}`}
         </Text>
       </View>
       {state === 'downloading' ? <View style={button}><LoadingDots label={`ينزل ${book.title}`} /></View>

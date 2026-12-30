@@ -201,7 +201,7 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
         ) : <DayLine times={times} now={now} next={upcoming} palette={palette} bell={bell} />}
         <TapRow onPress={() => setOpen(true)} label={`المكان وطريقة الحساب: ${place.name}، ${method.label}`} style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 8 }}>
           {place.name === MY_LOCATION ? <LocateFixed size={16} color={palette.muted} /> : <MapPin size={16} color={palette.muted} />}
-          <Text numberOfLines={1} style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{place.name} · الحساب: {method.label} · العصر: {settings.hanafi ? 'الحنفي' : 'الجمهور'}</Text>
+          <Text numberOfLines={1} style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{place.name}، الحساب: {method.label}، العصر: {settings.hanafi ? 'الحنفي' : 'الجمهور'}</Text>
           <ChevronLeft size={16} color={palette.muted} />
         </TapRow>
       </Card>
