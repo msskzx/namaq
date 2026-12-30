@@ -43,15 +43,25 @@ describe('the adhkar counter', () => {
     const night = new Date(2026, 10, 24, 23, 59);
     const next = new Date(2026, 10, 25, 0, 1);
     const [a, b, evening] = [saidKey('morning', 'a'), saidKey('morning', 'b'), saidKey('evening', 'a')];
-    const counts = sayOnce(sayOnce(sayOnce({}, a, 3), a, 3), b, 1);
+    const counts = sayOnce(sayOnce(sayOnce({}, a, 3, 'fajr'), a, 3, 'fajr'), b, 1, 'fajr');
     const said = { day: localDay(morning), counts };
     expect(isSaidToday(said)).toBe(true);
-    const tonight = countsOnDay(said, localDay(night));
+    const tonight = countsOnDay(said, localDay(night), 'isha');
     expect(saidCount(tonight, a)).toBe(2);
     expect(saidDone(tonight, b)).toBe(true);
     expect(saidDone(tonight, evening)).toBe(false);
-    expect(saidCount(sayOnce(sayOnce(tonight, a, 3), a, 3), a)).toBe(3);
-    expect(saidCount(sayOnce(tonight, a, null), a)).toBe(0);
-    expect(countsOnDay(said, localDay(next))).toEqual({});
+    expect(saidCount(sayOnce(sayOnce(tonight, a, 3, 'isha'), a, 3, 'isha'), a)).toBe(3);
+    expect(saidCount(sayOnce(tonight, a, null, 'isha'), a)).toBe(0);
+    expect(countsOnDay(said, localDay(next), 'isha')).toEqual({});
+  });
+
+  it('starts the adhkar after a prayer again at the next prayer', () => {
+    const [after, morning] = [saidKey('after-prayer', 'a'), saidKey('morning', 'a')];
+    const said = { day: '2026-11-24', counts: sayOnce(sayOnce({}, after, 1, 'dhuhr'), morning, 1, 'dhuhr') };
+    expect(isSaidToday(said)).toBe(true);
+    expect(saidDone(countsOnDay(said, said.day, 'dhuhr'), after)).toBe(true);
+    const atAsr = countsOnDay(said, said.day, 'asr');
+    expect(saidDone(atAsr, after)).toBe(false);
+    expect(saidDone(atAsr, morning)).toBe(true);
   });
 });
