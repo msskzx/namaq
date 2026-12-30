@@ -11,7 +11,7 @@ Each chapter of «قصص السيرة» has one picture. The chapter's card, its
 - Mountains are rugged ridges, never pyramids.
 - The picture is not composed around the circle. Each picture has its own crop.
 - «انشقاق القمر» shows the two halves at the same height, close to the mountain, with Hira between them (Sahih al-Bukhari 3868; owner, 2026-12-28). The gold threads run on the outer side of each half only. Full rings around two level halves made the picture look like a face.
-- «الإسراء والمعراج» is a plain starry night with no circles, over المسجد الحرام and المسجد الأقصى, both as they were around that night: no dome, no minaret, no gold band on the Kaaba (al-Isra 17:1, «لَيْلًا»; owner, 2026-12-30). No beam or light comes down from the sky. The owner painted it in Muse from our sketch; we lightened the ground so the Kaaba shows on a small card, and quieted the stars behind the name on the tall one. From imagination: both places in one view, the shape of the far wall, and the empty valley, since houses, as far as we know, stood near the Kaaba (no source checked).
+- «الإسراء والمعراج» is a plain starry night with no circles, over المسجد الحرام and المسجد الأقصى, both as they were around that night: no dome, no minaret, no gold band on the Kaaba (al-Isra 17:1, «لَيْلًا»; owner, 2026-12-30). No beam or light comes down from the sky. The owner painted it in Muse from our sketch; we lightened the ground so the Kaaba shows on a small card, and quieted the stars behind the name on the tall one. From imagination: both places in one view, the shape of the far wall, and the empty valley.
 
 ## Rules we added
 
