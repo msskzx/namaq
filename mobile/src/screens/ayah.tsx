@@ -161,15 +161,15 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, press = false, source, saves, onAt, palette, flush = false, row, children }: { Icon: Icon; title: string; flush?: boolean; row?: React.ReactNode; sub?: string; open?: () => void; label: string;
-  press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, press = false, pictured = false, wordless = false, source, saves, onAt, palette, flush = false, row, children }: { Icon: Icon; title: string; flush?: boolean; row?: React.ReactNode; sub?: string; open?: () => void; label: string;
+  press?: boolean; pictured?: boolean; wordless?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
   const saved = saves && savable(saves.kind, saves.item);
   const buttons = saved || row ? <>{saved ? <SaveButton saves={saves} /> : null}{row}</> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} bleed={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={button} row={buttons} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} bleed={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityLabel={wordless ? label : undefined} accessibilityHint={press ? label : undefined} lead={pictured ? undefined : button} row={buttons} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -344,7 +344,7 @@ function ProphetPart({ section: { slug, at, scene }, palette, onAt }: { section:
   const title = storyName(findProphet(slug)!);
   const told = scene.explain.length > 0;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} press flush open={() => openProphetScene(slug, at)} saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء، ${title}` }} source={sceneSources(scene)}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} press flush pictured={scene.drawn} wordless={!told} open={() => openProphetScene(slug, at)} saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء، ${title}` }} source={sceneSources(scene)}
       row={<IconButton tone="ink" Icon={BookOpenText} name="القصة كاملة" label={`${title} كاملة`} onPress={() => openProphetStory(slug)} />}>
       {scene.drawn ? <PictureBand picture={scenePicture(slug, scene)} shape={PICTURE_SHAPE} /> : null}
       {told ? <View style={{ paddingVertical: 10, paddingHorizontal: 14 }}><QuoteBar palette={palette}><Explained scene={scene} palette={palette} /></QuoteBar></View> : null}

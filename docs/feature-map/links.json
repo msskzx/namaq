@@ -312,7 +312,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 256,
+  "line": 257,
   "owner": "BattleReport",
   "key": "onPress",
   "label": "قصص ‹›",
@@ -325,7 +325,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 273,
+  "line": 274,
   "owner": "BattleDoors",
   "key": "openPart",
   "label": null,
@@ -345,7 +345,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 282,
+  "line": 283,
   "owner": "BattleDoors",
   "key": "open",
   "label": "قصصها",
@@ -706,7 +706,7 @@
   "line": 378,
   "owner": "ContinueReading",
   "key": "read",
-  "label": "افتح المصحف ‹›، سورة ‹›",
+  "label": null,
   "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
@@ -1877,7 +1877,7 @@
   "line": 1146,
   "owner": "StoryPost",
   "key": "open",
-  "label": "افتح ‹›",
+  "label": null,
   "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
@@ -1970,7 +1970,7 @@
   "line": 1239,
   "owner": "ScenePost",
   "key": "show",
-  "label": "افتح مشهد ‹›",
+  "label": null,
   "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
@@ -4828,19 +4828,6 @@
   "route": "/scene",
   "opens": "المشهد",
   "on": [
-   "المشاهد"
-  ]
- },
- {
-  "file": "mobile/src/components/scenes/SceneLinkCard.tsx",
-  "line": 14,
-  "owner": "SceneLinkCard",
-  "key": "open",
-  "label": "افتح مشهد ‹›",
-  "how": "goTo",
-  "route": "/scene",
-  "opens": "المشهد",
-  "on": [
    "الرئيسية",
    "صفحة الآية",
    "قسم من الغزوة",
@@ -4856,7 +4843,8 @@
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "العلم"
+   "العلم",
+   "المشاهد"
   ]
  },
  {
@@ -5867,7 +5855,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 47,
+  "line": 48,
   "owner": "BabRow",
   "key": "onPress",
   "label": null,
@@ -5880,7 +5868,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
@@ -5893,7 +5881,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 117,
+  "line": 121,
   "owner": "BabHead",
   "key": "onPress",
   "label": "‹›‹›",
@@ -5906,7 +5894,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 134,
+  "line": 138,
   "owner": "HadithStep",
   "key": "onPress",
   "label": "افتح تفاصيل ‹›",
@@ -5919,7 +5907,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 165,
+  "line": 169,
   "owner": "BabPages",
   "key": "back",
   "label": null,
@@ -5932,7 +5920,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 186,
+  "line": 190,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
@@ -6352,7 +6340,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 21,
+  "line": 20,
   "owner": "DOORS",
   "key": "open",
   "label": null,
@@ -6365,7 +6353,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 34,
+  "line": 27,
   "owner": "BY_DOORS",
   "key": "open",
   "label": null,
@@ -6378,10 +6366,10 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 35,
+  "line": 28,
   "owner": "OTHERS_DOOR",
   "key": "open",
-  "label": "أقسم غيره",
+  "label": "إخوة يوسف وغيرهم",
   "how": "goTo",
   "route": "/oath-part",
   "opens": "نوع من الأقسام",
@@ -6690,7 +6678,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 66,
+  "line": 85,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -6703,7 +6691,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 83,
+  "line": 102,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",

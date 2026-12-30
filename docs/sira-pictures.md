@@ -11,11 +11,12 @@ Each chapter of «قصص السيرة» has one picture. The chapter's card, its
 - Mountains are rugged ridges, never pyramids.
 - The picture is not composed around the circle. Each picture has its own crop.
 - «انشقاق القمر» shows the two halves at the same height, close to the mountain, with Hira between them (Sahih al-Bukhari 3868; owner, 2026-12-28). The gold threads run on the outer side of each half only. Full rings around two level halves made the picture look like a face.
+- «الإسراء والمعراج» is a plain starry night with no circles, over المسجد الحرام and المسجد الأقصى, both as they were around that night: no dome, no minaret, no gold band on the Kaaba (al-Isra 17:1, «لَيْلًا»; owner, 2026-12-30). No beam or light comes down from the sky. The owner painted it in Muse from our sketch; we lightened the ground so the Kaaba shows on a small card, and quieted the stars behind the name on the tall one. From imagination: both places in one view, the shape of the far wall, and the empty valley.
 
 ## Rules we added
 
 - No people and no animals.
-- Nothing that reads as a historical claim the sources do not make. The Kaaba appears only in «فتح مكة».
+- Nothing that reads as a historical claim the sources do not make. The Kaaba appears only in «فتح مكة» and «الإسراء والمعراج».
 - Chapters that touch on the page never share a composition or a texture.
 - Draw each picture larger than any card needs, at least 1600 by 1280, with spare room on every side. Cut the wide and the tall picture from that one drawing. The main thing in the picture, such as the tree of «الجن», stays whole in both.
 - No straight paths, straight walls or evenly spaced rows. The owner said a garden drawn that way looked like a parking lot.
@@ -55,4 +56,4 @@ A group's card shows something from the group's own story, not a general scene.
 | «النقباء» | sleeping tents, a path, a tree under a moon almost full | «فلما استثقل الناس من النوم تسللنا من فرشنا … حتى اجتمعنا بالعقبة», «أوسط أيام التشريق» (Siyar 1/251), «عند العقبة تحت الشجرة» (Siyar 1/248). The shapes of the mountain and the tents are imagined |
 | «النسب» | an old tree whose limbs part again and again | no text |
 | «شبكة الصلات» | two ropes tied together | no text; the section's own picture |
-| «حياتهم معًا» | two lines of steps that meet and go on together | no text |
+| «حياتهم معًا» | two streams that come from two sides and meet in one river going away to the light | no text; the place is imagined. The owner painted it in Muse, in cut paper, from our layout (2026-12-30). It has two streams, not two trails of steps, because the page can open with رسول الله ﷺ and a trail under his name could be taken as his |

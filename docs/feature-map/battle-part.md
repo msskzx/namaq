@@ -18,7 +18,7 @@ flowchart RL
   me -- "افتح السنة ‹› على الخريطة" --> out1["الغزوات والمعارك"]
   me -- "…" --> out2["الترجمة"]
   me -- "افتح الحديث كاملًا: ‹›" --> out3["حديث الصحيح"]
-  me -- "افتح مشهد ‹›" --> out4["المشهد"]
+  me -- "…" --> out4["المشهد"]
   me -.-> sheet0{{"MoreMenu"}}
 ```
 
@@ -41,7 +41,7 @@ flowchart RL
 |  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:198](../../mobile/src/components/BattleView.tsx#L198) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
+| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 
 ## Sheets
 

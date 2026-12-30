@@ -11,7 +11,7 @@ import type { Palette } from '@/lib/theme';
 const SECTIONS: readonly (SectionLink & { open: () => void })[] = [
   { label: 'القرآن', art: 'mushaf', open: () => goTo('/quran') },
   { label: 'الحديث', art: 'hadith', open: () => goTo('/hadith') },
-  { label: 'التراجم', art: 'person', open: () => goTo('/tarajim') },
+  { label: 'التراجم', art: 'people', open: () => goTo('/tarajim') },
   { label: 'المشاهد', art: 'scenes', open: () => goTo('/scenes') },
   { label: 'الاختبارات', art: 'quiz', open: () => goTo('/quizzes') },
   { label: 'الأدوات', art: 'tools', open: () => goTo('/tools') },

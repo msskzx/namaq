@@ -233,6 +233,26 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await swipePager(page, -2);
     await expect(strip.getByRole('tab', { name: 'الموضوعات', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
+
+  // Owner, 2026-12-30: a long ayah's words filled the sheet and hid the answer; they slide in one row now.
+  test('a long ayah\'s words slide in one row, with the picked word in the middle and its answer in view', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 42, position: null })));
+    await open(page, '/read');
+    await longPress(page, page.locator('div,span').filter({ hasText: /^وَسِعَ$/ }).last());
+    await menuTab(page, 'المواضع').click();
+    const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
+    const picked = chips.getByRole('tab', { selected: true });
+    const offCentre = async () => {
+      const box = (await picked.boundingBox())!;
+      return Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2);
+    };
+    await expect(picked).toHaveText('وَسِعَ');
+    await expect.poll(offCentre).toBeLessThan(2);
+    await expect(page.getByText(/^ترد في القرآن/).last()).toBeInViewport({ ratio: 1 });
+    await chips.getByRole('tab').filter({ hasText: /^بِمَا$/ }).last().click();
+    await expect(picked).toHaveText('بِمَا');
+    await expect.poll(offCentre).toBeLessThan(2);
+  });
 });
 
 // Owner, 2026-12-20: a tap on a card's part that has no tap of its own opens what its «افتح» opens; ayah words keep only

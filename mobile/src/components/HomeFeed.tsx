@@ -380,7 +380,7 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join('، '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" wide title={title} sub={where} open={opensNamed(read, title)} palette={palette} />}
-      open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
+      press={{ onPress: read, label: `افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}، الصفحة ${num(page)}` }}
       under={cells}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])}، ص ${num(page)}`} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
@@ -612,11 +612,11 @@ function OpeningPost({ seed, palette: base }: { seed: number; palette: Palette }
 }
 
 function TarajimPost({ id, palette: base }: { id: string; palette: Palette }) {
-  const palette = usePictured(base, 'person');
+  const palette = usePictured(base, 'people');
   const pick = virtueOf(id);
   if (!pick) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="person" title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="people" title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(pick.person)}`, way: personWay(pick.person.slug) }}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       {openIt => <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />}
@@ -1147,7 +1147,7 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
   return (
     <Post palette={palette} bleed head={head} picture={{ head, body: inner => <StoryCover slug={slug} width={inner} /> }}
-      open={<OpenButton label={`افتح ${storyName(told.prophet)}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
+      press={{ onPress: open, label: `افتح ${storyName(told.prophet)}` }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
       <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} underHead /></View>
     </Post>
@@ -1235,11 +1235,11 @@ const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; p
   const palette = usePictured(base, 'scenes');
   const width = usePageWidth();
   if (!SCENES_NEWEST_FIRST.includes(id)) return null;
-  const { name, sources, share } = listedScene(id);
+  const { sources, share } = listedScene(id);
   const show = () => openScene(id);
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} over title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-      open={<OpenButton label={`افتح مشهد ${name}`} onPress={show} />} share={share?.(palette) ?? false} source={sources}>
+      share={share?.(palette) ?? false} source={sources}>
       <View style={{ paddingBottom: 12 }}><ScenePicture id={id} palette={palette} width={width} underHead onPress={show} /></View>
     </Post>
   );
@@ -1788,11 +1788,11 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
 }
 
 function SavedPersonPost({ slug, save, palette: base }: { slug: string; save: React.ReactNode; palette: Palette }) {
-  const palette = usePictured(base, 'person');
+  const palette = usePictured(base, 'people');
   const person = findPerson(slug);
   if (!person) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="person" title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} art="people" title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(person)}`, way: personWay(slug) }} actions={save}>
       {openIt => <PersonHero person={person} palette={palette} onOpen={openIt} headed />}
     </Post>

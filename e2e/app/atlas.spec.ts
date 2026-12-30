@@ -1,4 +1,4 @@
-import { expect, open, tab, test, type Seed } from './fixtures';
+import { expect, open, pickKinds, tab, test, type Seed } from './fixtures';
 import { num } from '../../shared/quran/arabicNumber';
 import { BATTLES, openContent, phoneDb } from '../phoneContent';
 import { MAP_MARK } from '../../shared/battles/map';
@@ -390,8 +390,7 @@ test.describe('the year card', () => {
 // «أين كانت؟» (owner, 2026-11-23): the reader taps a place on the map; the pins name no place until answered.
 test('«أين كانت؟» asks a battle\'s place on the map and names the places once answered', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'أين كانت؟' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'ATLAS_WHERE');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   const pins = page.getByRole('button', { name: /^موضع [٠-٩]+$/ });
   await expect(pins.first()).toBeVisible();

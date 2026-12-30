@@ -148,6 +148,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | hadith | books and an inkwell |
 | chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
 | mustalah | scales that weigh a sound link against a broken one |
+| people | what someone carries on a long walk: a tied bundle, a staff and a full water skin, with nobody there. For everything that opens التراجم as a whole (owner, 2026-12-30). No cloak or sandals, which read as relics of the Prophet ﷺ. The objects were painted in Muse from our sketch; the paper rings, the shelf and the shadows are drawn by code |
 | person | a bright star among others |
 | life | two lines of footprints that meet and go on together toward the sun |
 | nasab | a tree |

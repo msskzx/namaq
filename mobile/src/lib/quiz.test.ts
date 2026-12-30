@@ -23,8 +23,8 @@ function typeRight(run: SoloRun) {
 
 describe('solo quiz on the phone', () => {
   it('keeps settings in range, and turns an older juz range into the filters', () => {
-    expect(cleanSolo({ juzFrom: 30, juzTo: 28, leaves: 6, length: 10 })).toEqual({ kinds: ['BRANCHES'], list: { filters: { categories: 'mutashabeh' }, range: { from: 28, to: 30 }, saved: false }, difficulty: 'medium', leaves: 6, length: 10 });
-    expect(cleanSolo({ juzFrom: 0, juzTo: 31, leaves: 11, length: 7 })).toEqual({ kinds: ['BRANCHES'], list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 5 });
+    expect(cleanSolo({ juzFrom: 30, juzTo: 28, leaves: 6, length: 10 })).toEqual({ kinds: [], list: { filters: { categories: 'mutashabeh' }, range: { from: 28, to: 30 }, saved: false }, difficulty: 'medium', leaves: 6, length: 10 });
+    expect(cleanSolo({ juzFrom: 0, juzTo: 31, leaves: 11, length: 7 })).toEqual({ kinds: [], list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 5 });
     expect(cleanSolo({ kinds: ['RECITE', 'nope' as never, 'SURAH'] }).kinds).toEqual(['SURAH', 'RECITE']);
     expect(cleanSolo({ difficulty: 'hard' }).difficulty).toBe('hard');
     expect(cleanSolo({ difficulty: 'nope' as never }).difficulty).toBe('medium');
@@ -41,19 +41,19 @@ describe('solo quiz on the phone', () => {
 
   it('asks only saved trees when saved only is on', () => {
     expect(availability({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, saved: true } }, []).available).toBe(0);
-    const run = startSolo(cleanSolo({ list: { ...DEFAULT_LIST, range: { from: 30, to: 30 } }, length: 5 }), seeded(2));
+    const run = startSolo(cleanSolo({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, range: { from: 30, to: 30 } }, length: 5 }), seeded(2));
     const saved = [{ id: (run.questions[0] as AskedBranchQuestion).phrase, text: '' }];
     expect(availability({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, saved: true } }, saved).available).toBe(1);
   });
 
   it('asks only ayat of the chosen juz', () => {
-    const run = startSolo(cleanSolo({ juzFrom: 29, juzTo: 30, length: 10 }), seeded(3));
+    const run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 29, juzTo: 30, length: 10 }), seeded(3));
     expect(run.questions).toHaveLength(10);
     expect(run.questions.flatMap(question => keys(question.tree)).every(key => inJuzRange(key, { from: 29, to: 30 }))).toBe(true);
   });
 
   it('scores full marks for every leaf typed right, in ordinary spelling', () => {
-    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    let run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
     for (let i = 0; i < run.questions.length; i++) run = check(typeRight(goTo(run, i)));
     expect(run.questions.map((_, i) => questionState(run, i))).toEqual(run.questions.map(() => 'correct'));
     const { score, total } = soloScore(submit(run));
@@ -61,7 +61,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('counts a run as holding answers once one is typed, until it is sent', () => {
-    const fresh = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    const fresh = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
     expect(hasAnswers(fresh)).toBe(false);
     const typed = typeRight(goTo(fresh, 3));
     expect(hasAnswers(goTo(typed, 0))).toBe(true);
@@ -69,7 +69,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('gives a point for each right leaf, so one right and one wrong is partly solved', () => {
-    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, leaves: 2, length: 15 }), seeded(5));
+    let run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, leaves: 2, length: 15 }), seeded(5));
     const index = run.questions.findIndex(question => question.asked.length === 2);
     run = typeRight(goTo(run, index));
     run = check(typeAnswer(run, run.questions[index].asked[1], 'كلمة خطأ'));
@@ -78,14 +78,14 @@ describe('solo quiz on the phone', () => {
   });
 
   it('checks a question with nothing typed, showing its answer for nothing (owner, 2026-11-21: «تحقق» is the only way on), and locks it', () => {
-    let run = check(startSolo(cleanSolo({ juzFrom: 30, juzTo: 30 }), seeded(9)));
+    let run = check(startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30 }), seeded(9)));
     expect(questionState(run, 0)).toBe('incorrect');
     expect(soloScore(run).points[0].earned).toBe(0);
     expect(typeRight(run)).toBe(run);
   });
 
   it('grades on submit what was typed but never checked, and leaves untouched questions unanswered', () => {
-    let run = typeRight(startSolo(cleanSolo({ juzFrom: 30, juzTo: 30 }), seeded(13)));
+    let run = typeRight(startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30 }), seeded(13)));
     expect(hasTyped(run)).toBe(true);
     run = submit(run);
     expect(questionState(run, 0)).toBe('correct');
@@ -94,7 +94,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('keeps hints per question until it is checked, also for runs saved before hints', () => {
-    const run = startSolo(cleanSolo({ list: { ...DEFAULT_LIST, range: { from: 30, to: 30 } }, length: 5 }), seeded(3));
+    const run = startSolo(cleanSolo({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, range: { from: 30, to: 30 } }, length: 5 }), seeded(3));
     const old = { ...run, hints: undefined, current: 1 };
     const hinted = setHints(old, { 2: 1 });
     expect(hinted.hints).toEqual([{}, { 2: 1 }, {}, {}, {}]);
@@ -116,7 +116,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('leads the result with questions, not parts (UX audit fix 3: a 5-question quiz read «٠ من ١٤»)', () => {
-    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    let run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
     run = check(typeRight(goTo(run, 0)));
     run = submit(check(goTo(run, 1)));
     const { score, total } = soloScore(run);
@@ -128,7 +128,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('retries only the questions not fully right, fresh and unanswered', () => {
-    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    let run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
     run = submit(check(typeRight(goTo(run, 2))));
     expect(missedOf(run)).toEqual([0, 1, 3, 4]);
     const again = retryMissed(run);
@@ -138,7 +138,7 @@ describe('solo quiz on the phone', () => {
   });
 
   it('lists as blank only questions neither typed nor checked, so «إرسال» asks only then (UX audit fix 4)', () => {
-    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    let run = startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
     run = check(goTo(run, 1));
     run = typeRight(goTo(run, 3));
     expect(blanksOf(run)).toEqual([0, 2, 4]);

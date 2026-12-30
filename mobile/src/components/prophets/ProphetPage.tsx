@@ -21,7 +21,7 @@ import Steps from '@/ui/Steps';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { SahihHadithView } from '@/components/Sahih';
-import SceneLinkCard from '@/components/scenes/SceneLinkCard';
+import SceneCard from '@/components/scenes/SceneCard';
 import { scenesTelling } from '@/lib/links';
 import { LAST_PROPHET, prophetLabel, shownProphets } from '@/lib/prophets';
 import { sahihIndex, useLinkedHadiths } from '@/lib/sahih';
@@ -65,7 +65,7 @@ export function StoryHadiths({ story, pages, onStep, onEnd, head, palette }: { s
   if (!hadith) return <LoadingDots fill />;
   const last = hadith.length - 1;
   return (
-    <Steps keys={hadith.map(({ n }) => n)} pages={pages} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
+    <Steps keys={hadith.map(({ n }) => n)} pages={pages} palette={palette} next="الحديث التالي في القصة" onStep={onStep} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
         {i === 0 ? head : null}
         {last > 0 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`الحديث ${num(i + 1)} من ${num(hadith.length)}`}</Text> : null}
@@ -100,7 +100,7 @@ export default function ProphetPage({ prophet, story, onScroll, palette }: { pro
           </View>
         </View>
         {story.scenes.some(({ drawn }) => drawn) ? <SceneCards slug={slug} scenes={story.scenes} /> : null}
-        {told.length ? <Part title="مشاهد في السور" palette={palette}>{told.map(id => <SceneLinkCard key={id} id={id} palette={palette} headed={false} />)}</Part> : null}
+        {told.length ? <Part title="مشاهد في السور" palette={palette}>{told.map(id => <SceneCard key={id} id={id} palette={palette} width={width} />)}</Part> : null}
         <DoorWall palette={palette} doors={partsOf(story).map(part => ({ label: PART_PAGES[part].name, art: PART_PAGES[part].art, open: () => goTo({ pathname: '/prophet-part', params: { slug, part } }) }))} />
         <PrevNext before={step(place - 1, 'القصة السابقة')} after={step(place + 1, 'القصة التالية')} />
       </View>
