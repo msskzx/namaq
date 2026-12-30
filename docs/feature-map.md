@@ -58,7 +58,7 @@ flowchart TB
   s0 -- "متشابهات القرآن" --> s6
   s5 -- "المتشابهات ← افتح في المتشابهات" --> s6
   s0 -- "مقارنة السور" --> s7
-  s31 -- "افتح الآيات المتشابهة" --> s7
+  s31 -- "آيتان متشابهتان" --> s7
   s0 -- "قصص الأنبياء" --> s8
   s8 -- "‹اسم النبي›" --> s9
   s9 -- "اقرأ القصة" --> s10
@@ -277,7 +277,7 @@ flowchart TB
 | [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx` |
 | [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx` |
 | [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← المتشابهات ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx` |
-| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
+| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← آيتان متشابهتان | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets.tsx` |
 | [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx` |
 | [نص قصة النبي](feature-map/prophet-text.md) | `/prophet-text?slug=nuh` | shown | قصة النبي ← اقرأ القصة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophet-text.tsx` |
