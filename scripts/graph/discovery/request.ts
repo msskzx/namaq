@@ -30,7 +30,10 @@ function assertFreshRuns(saved:Ledger,update:Ledger) {
   const prior = new Map(saved.runs.map(r=>[key(r),r]));
   for (const run of update.runs) {
     const old = prior.get(key(run));
-    if (!old || (old.id===run.id && old.outcome===run.outcome)) continue;
+    if (!old) continue;
+    const evidence = new Set(old.evidence);
+    if (old.id===run.id && old.outcome===run.outcome &&
+        evidence.size===run.evidence.length && run.evidence.every(id=>evidence.has(id))) continue;
     const ids = new Set([...old.review.readers,old.review.verifier]);
     if ([...run.review.readers,run.review.verifier].some(id=>ids.has(id))) throw Error('Changed reading needs fresh runs');
   }

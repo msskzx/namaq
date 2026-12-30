@@ -99,7 +99,10 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
       if (revisions.get(id)?.revision!==a.checkedRevision) return incomplete;
       try {
         const evidence = resolveEvidence({unit:run.unit,assertion:a.id,predicate:a.predicate},lookup);
-        const statements = [...evidence.statements,...evidence.counterEvidence??[],...evidence.withheldStatements??[]];
+        const statements = [
+          ...evidence.statements, ...evidence.counterEvidence??[], ...evidence.withheldStatements??[],
+          ...evidence.reportJudgments?.map(j=>j.verdict)??[],
+        ];
         for (const quote of statements.flatMap(s=>s.quotes)) {
           if (!keys.has(quote.source.filePath)) return incomplete;
           if (pending) continue;

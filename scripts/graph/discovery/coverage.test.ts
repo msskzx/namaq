@@ -6,8 +6,9 @@ import {readingSnapshot} from '../../../src/lib/model/verification';
 import {loadModel} from '../../../src/lib/model/load';
 import {inventory} from '../extraction/pages';
 import {currentPlan,readingPages} from './plan';
-import {confirmedRuns,readingLog} from './coverage';
-import {keyOf} from '../../../src/lib/knowledge/evidence';
+import {confirmedRuns,loadLedger,readingLog} from './coverage';
+import {unitLookup} from '../../../src/lib/model/review';
+import {keyOf,resolveEvidence} from '../../../src/lib/knowledge/evidence';
 
 it('binds a whole reading to all its findings without counting an incomplete page',()=>{
   const {folder,file}=loadModel('.').flatMap(folder=>folder.units.map(file=>({folder,file})))
@@ -46,6 +47,14 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   const partial=confirmedRuns([job],open,pages,folders);
   expect(partial[0].outcome).toBe('ambiguous');
   expect(pendingReadings([job],partial,new Set([job.unit]),new Set([job.predicate])).reusable).toBe(0);
+  const expanded=structuredClone(open);
+  expanded.runs[0].evidence.push(evidence[1]);
+  const checkedExpansion=confirmedRuns([job],expanded,pages,folders);
+  expect(()=>mergeReadings(open,expanded,[job],checkedExpansion)).toThrow(/fresh/);
+  expanded.runs[0].review={readers:['d','e'],verifier:'f',issue};
+  const saved=structuredClone(mergeReadings(open,expanded,[job],checkedExpansion));
+  expanded.runs[0].evidence.reverse();
+  expect(()=>mergeReadings(saved,expanded,[job],checkedExpansion)).not.toThrow();
   const checkedRevision=claim.checkedRevision;
   for (const verification of [undefined,'AS_PRINTED','CHECKED'] as const) {
     claim.verification=verification;
@@ -100,4 +109,25 @@ it('keeps a source question open until a complete reading replaces it',()=>{
   expect(resolved.runs).toEqual([final]);
   completed.runs[0].review.verifier='a';
   expect(()=>mergeReadings(saved,completed,[job],confirmedRuns([job],completed,pages,folders))).toThrow(/fresh/);
+});
+
+it('rejects a completed reading that marks the author’s verdict absent',()=>{
+  const folders=loadModel('.');
+  const lookup=unitLookup(folders);
+  const ledger=loadLedger();
+  const [{run,verdict}]=ledger.runs.filter(r=>r.complete).flatMap(run=>run.evidence.flatMap(id=>{
+    const [,unit,assertion]=JSON.parse(id);
+    const {predicate}=lookup(unit)!.file.assertions.find(a=>a.id===assertion)!;
+    const evidence=resolveEvidence({unit,assertion,predicate},lookup);
+    return evidence.reportJudgments?.map(j=>({run,verdict:j.verdict.quotes[0]}))??[];
+  }));
+  const [,start]=JSON.parse(verdict.anchor);
+  const intervals=ledger.intervals.filter(i=>i.work===run.id);
+  const pages=inventory().pages;
+  const check=(parts:typeof intervals)=>confirmedRuns([run],{runs:[run],intervals:parts},pages,folders)[0].complete;
+  expect(check(intervals)).toBe(true);
+  const split=intervals.flatMap(i=>i.key!==verdict.source.filePath?[i]:[
+    {...i,to:Number(start)},{...i,from:Number(start),outcome:'absent' as const},
+  ].filter(part=>part.from<part.to));
+  expect(check(split)).toBe(false);
 });
