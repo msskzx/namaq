@@ -107,7 +107,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const [name, count, root] = words.lemmas[id];
   const open = (key: string) => { onOpen?.(); readAyah(key); };
   const openEntry = (at: number) => { onOpen?.(); goTo({ pathname: '/lexicon-entry', params: { at: String(at) } }); };
-  const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; };
   const pickSurah = (at: number) => {
     setSurah(at);
     const first = places.findIndex(place => place.key.startsWith(`${at + 1}:`));
@@ -121,7 +121,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const lemmaTabs = (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {lemmas.map((lemma, i) => (
-        <Chip key={lemma} role="tab" lit quran label={words.lemmas[lemma][0]} on={i === picked} palette={palette} onPress={() => { setPicked(i); restart(); }} />
+        <Chip key={lemma} role="tab" lit quran label={words.lemmas[lemma][0]} on={i === picked} palette={palette} onPress={() => { setPicked(i); restart(); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
       ))}
     </View>
   );

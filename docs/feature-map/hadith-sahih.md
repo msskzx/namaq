@@ -22,6 +22,7 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [تفاصيل الذكر](dhikr-details.md)
 - [الذكر](dhikr.md)
 - [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
