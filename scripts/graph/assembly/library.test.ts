@@ -27,7 +27,7 @@ it('rejects changed reading evidence, endpoints and non-research use',()=>{
     expect(()=>verify(bad)).toThrow();
   }
   const bad = structuredClone(graph);
-  bad.relations[0].to=bad.relations[1].to;
+  bad.relations[0].target=bad.relations[1].target;
   expect(()=>verify(bad)).toThrow();
   Object.assign(witness.payload,{text:'different'});
   witness.hash=digest(canonical(witness.payload));
@@ -52,6 +52,6 @@ it('reuses verified editions and accounts for unusable source records',()=>{
     expect(()=>sahih(book,row.index)).toThrow(/unverified/);
   }
   const entry=graph.entities.find(e=>e.kind==='LEXICON_ENTRY')!;
-  expect(JSON.parse(entry.id)[0]).toBe('LEXICON');
+  expect(graph.entities.every(e=>JSON.parse(e.id)[0]===e.kind)).toBe(true);
   expect(graph.witnesses!.some(w=>w.id===entry.attestations[0] && w.payload.id===entry.id)).toBe(true);
 });

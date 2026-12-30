@@ -37,6 +37,7 @@ it('replays the saved entry when a discovery cue changes and stops when evidence
 it('keeps a saved reading valid when only display labels change',()=>{
   const packet=siyarBatch();
   packet.guide.target.label+=' آخر';
+  if (packet.guide.target.kind === 'entity') packet.guide.target.types.SAHABI+=' آخر';
   packet.guide.guides[0].target.label+=' آخر';
   expect(entryReadings(saved,packet)).toEqual(entryReadings(saved));
 });

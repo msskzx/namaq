@@ -94,10 +94,10 @@ function readerSelection(graph:Graph,policy:Policy){
   const revealed=new Set([...reader.places.keys(),...events.events.keys()]);
   for(const edge of graph.relations){
     const revelation=edge.kind==='REVEALED_AT'||edge.kind==='REVEALED_DURING'||edge.kind==='REVEALED_ABOUT';
-    if(!visible.has(edge.from))continue;
-    if(edge.kind==='HAS_READING'&&visible.has(edge.to))edges.add(edge.id);
-    const subject=(edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.to);
-    if((subject||revelation&&revealed.has(edge.to))&&
+    if(!visible.has(edge.source))continue;
+    if(edge.kind==='HAS_READING'&&visible.has(edge.target))edges.add(edge.id);
+    const subject=(edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.target);
+    if((subject||revelation&&revealed.has(edge.target))&&
       edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);
   }
   return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,()=>0.42),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
@@ -114,8 +114,8 @@ function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
   const relations=graph.relations.filter(r=>edges.has(r.id));
   equal(relations.length,edges.size);
   for(const r of relations){
-    ok(visible.has(r.from),r.from);
-    ok(visible.has(r.to),r.to);
+    ok(visible.has(r.source),r.source);
+    ok(visible.has(r.target),r.target);
   }
   const eventRows=graph.events!.filter(e=>result.events.events.has(e.event))
     .map(({event,when})=>({event,roster:roster.reader.roster(event),years:reader.yearAccounts.get(event)??[],

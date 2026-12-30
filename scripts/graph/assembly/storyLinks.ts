@@ -11,7 +11,7 @@ import type { storyPublication } from './storyPublication';
 type Proof=EventRole | (Speech & {turnText:string;commentary?:CatalogTurn['witness'];lead?:string}) |
   {verse:CatalogStory['verses'][number];additional:{id:string}[]};
 type Stories=ReturnType<typeof storyPublication>;
-type Edge=Pick<Relation,'id'|'kind'|'from'|'to'>;
+type Edge=Pick<Relation,'id'|'kind'|'source'|'target'>;
 
 export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<string>,policy:Policy){
   if(graph.target!=='research'||stories.target!==policy.target)throw Error('story target mismatch');
@@ -21,11 +21,11 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
   const reports=new Map(stories.reader.stories.flatMap(s=>s.reports.map(r=>[r.witness,{event:s.event,report:r.report}] as const)));
   const byTriple=new Map<string,{edge:Edge;ref:string}[]>();
   const bySupport=new Map<string,Edge[]>();
-  for(const {id,kind,from,to,evidence,qualifiers} of graph.relations){
+  for(const {id,kind,source:from,target:to,evidence,qualifiers} of graph.relations){
     if(qualifiers.length||kind==='TOLD_IN')continue;
     for(const ref of evidence){
       if(!bySupport.has(ref))bySupport.set(ref,[]);
-      const edge={id,kind,from,to};
+      const edge={id,kind,source:from,target:to};
       bySupport.get(ref)!.push(edge);
       const triple=keyOf(kind,from,to);
       if(!byTriple.has(triple))byTriple.set(triple,[]);
@@ -67,7 +67,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
     const role='action' in p;
     const kind=role?'INVOLVED_IN':'SPEAKS_IN';
     const targets=role||'pages' in reading?[source.event]:[source.event,source.report];
-    if(edges.length!==targets.length||!targets.every(to=>edges.some(e=>e.from===p.person&&e.kind===kind&&e.to===to)))
+    if(edges.length!==targets.length||!targets.every(to=>edges.some(e=>e.source===p.person&&e.kind===kind&&e.target===to)))
       return hold(id,'incomplete relation');
     const record=keyOf('story-link',id);
     if(role)return candidate(record,witness,edges,[p.person,...p.identity?[p.identity]:[]],p);
@@ -91,7 +91,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
       const support=bySupport.get(witness)??[];
       const additional:{id:string}[]=[];
       const existing=(kind:string,from:string,to:string)=>{
-        const direct=support.find(e=>e.from===from&&e.kind===kind&&e.to===to);
+        const direct=support.find(e=>e.source===from&&e.kind===kind&&e.target===to);
         if(direct)return direct;
         for(const {ref,edge} of byTriple.get(keyOf(kind,from,to))??[]){
           const w=byId.get(ref);
@@ -99,8 +99,8 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
           if(w&&p&&'predicate' in p&&'report' in p&&p.report===source.report&&
             p.event===source.event&&p.route===reading.route&&p.sourceHash===reading.sourceHash&&
             digest(canonical(p))===w.hash){
-            const link={kind:p.predicate,from:p.from,to:p.to};
-            if(link.kind!==kind||link.from!==from||link.to!==to)continue;
+            const link={kind:p.predicate,source:p.source,target:p.target};
+            if(link.kind!==kind||link.source!==from||link.target!==to)continue;
             additional.push(p);
             return edge;
           }
@@ -139,5 +139,5 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
     [{event:proof.event,witness:proof.witness,...proof.detail,
       assertions:proof.detail.additional.flatMap(a=>assertions.get(a.id)?.evidence??[])}]:[]);
   return {held,excluded,revisions:candidates.map(c=>({record:c.id,revision:c.hash})),
-    reader:{verseInputs,outgoing:Map.groupBy(rows,r=>r.from),incoming:Map.groupBy(rows,r=>r.to)}};
+    reader:{verseInputs,outgoing:Map.groupBy(rows,r=>r.source),incoming:Map.groupBy(rows,r=>r.target)}};
 }

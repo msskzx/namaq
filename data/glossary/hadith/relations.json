@@ -13,10 +13,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "BOOK"
     ],
-    "from": [
+    "source": [
       "PERSON"
     ],
     "graphStatus": "derived"
@@ -35,10 +35,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "REPORT"
     ],
-    "from": [
+    "source": [
       "BOOK",
       "REPORT"
     ]
@@ -57,7 +57,7 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PERSON",
       "GROUP",
       "EVENT",
@@ -71,7 +71,7 @@
       "ROOT",
       "LEXICON_ENTRY"
     ],
-    "from": [
+    "source": [
       "REPORT"
     ],
     "graphStatus": "derived"
@@ -80,7 +80,7 @@
     "id": "NARRATED",
     "kind": "relation",
     "domain": "hadith",
-    "label": "روى الحديث",
+    "label": "روى",
     "definition": "A named transmitter of an identified hadith on a specific route",
     "adr": "0022",
     "revision": 1,
@@ -89,17 +89,16 @@
     "order": 40,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "REPORT"
     ],
     "qualifiers": [
       "route",
       "mode"
-    ],
-    "graphLabel": "روى"
+    ]
   },
   {
     "id": "NARRATED_FROM",
@@ -114,10 +113,10 @@
     "order": 39,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [
@@ -141,10 +140,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PLACE"
     ],
-    "from": [
+    "source": [
       "REPORT"
     ]
   },
@@ -162,10 +161,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "REPORT"
     ],
-    "from": [
+    "source": [
       "REPORT"
     ]
   }

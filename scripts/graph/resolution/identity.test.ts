@@ -124,8 +124,8 @@ it('uses a parent’s explicit age restriction only to disambiguate attendance a
   const event='["EVENT","first"]';
   const graph:Graph={schema:1,target:'research',projection:'integrated',entities:[child,other,father],
     evidence:[{hash:'test',evidence}],relations:[
-      {id:'family',kind:'CHILD_OF',from:child.id,to:father.id,evidence:['family-source'],qualifiers:[]},
-      {id:'absence',kind:'ABSENT_FROM',from:father.id,to:event,evidence:[evidence.id],qualifiers:[]}
+      {id:'family',kind:'CHILD_OF',source:child.id,target:father.id,evidence:['family-source'],qualifiers:[]},
+      {id:'absence',kind:'ABSENT_FROM',source:father.id,target:event,evidence:[evidence.id],qualifiers:[]}
     ]};
   evidence.assertion.status='PROPOSED';
   quote.raw='لم يشهد يوم بدر';

@@ -30,7 +30,7 @@ export function storyChapter(slug:string,reports:string[],battle?:string){
   if(named)return named;
   for(const report of reports){
     const [kind,book,n]=JSON.parse(report);
-    if(kind!=='HADITH'||book!=='bukhari')continue;
+    if(kind!=='REPORT'||book!=='bukhari')continue;
     const title=siraHeading(Number(n));
     if(title)return chapterOfBab(title);
   }

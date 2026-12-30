@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import archive from '../../../data/graph/decisions/history/origins.json';
 import { historicalOrigins, type ClaimRecord } from './historicalClaims';
 import { catalogFacts } from '../../../src/lib/model/buildDatabase';
@@ -26,8 +27,8 @@ export function matchIndex(graph:Pick<Graph,'relations'|'entities'|'evidence'>) 
     keys.get(key)!.push(id);
   }
   for (const edge of graph.relations) {
-    add(edge.kind,edge.from,edge.to,edge.id);
-    if (['MARRIED','SIBLING_OF'].includes(edge.kind) && edge.to!==edge.from) add(edge.kind,edge.to,edge.from,edge.id);
+    add(edge.kind,edge.source,edge.target,edge.id);
+    if (['MARRIED','SIBLING_OF'].includes(edge.kind) && edge.target!==edge.source) add(edge.kind,edge.target,edge.source,edge.id);
   }
   const titles=new Map(graph.evidence.flatMap(({evidence:{id,assertion}})=>
     assertion.predicate==='LAQAB'&&'classified' in assertion.value?[[id,assertion.value.classified] as const]:[]));
@@ -43,7 +44,7 @@ export function reviewClaims(entries:Definition[],match:ReturnType<typeof matchI
   return claims.map(claim=>{
     const [field,role]=fields.get(claim.field??'')??[];
     if (claim.field && !field) throw new Error('unknown field '+claim.key);
-    const base={claim,field,role,matches:[] as string[],from:undefined as string|undefined,to:undefined as string|undefined};
+    const base={claim,field,role,matches:[] as string[],source:undefined as string|undefined,target:undefined as string|undefined};
     if (!claim.relationshipType) return {...base,reason:'field review'};
     if (!claim.relatedSubjectKind || !claim.relatedSubjectSlug) throw new Error('missing endpoint '+claim.key);
     if (claim.key==='mutah/zayd-command' && claim.relationshipType==='PARTICIPATED_IN' &&
@@ -54,7 +55,7 @@ export function reviewClaims(entries:Definition[],match:ReturnType<typeof matchI
     const b=endpoint(claim.relatedSubjectKind,claim.relatedSubjectSlug);
     const [from,to]=rule.direction==='reverse'?[b,a]:[a,b];
     const matches=match(rule.target,from,to);
-    return {...base,rule,from,to,matches,reason:matches.length?'compare evidence':'inspect statement and identities'};
+    return {...base,rule,source:from,target:to,matches,reason:matches.length?'compare evidence':'inspect statement and identities'};
   });
 }
 
@@ -92,7 +93,7 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     const to=keyOf('EVENT',b.slug);
     const predicate=p.relation??'PARTICIPATED_IN';
     const matches=match(predicate,from,to);
-    return {from,to,predicate,record:p,matches,reason:matches.length?'compare status and testimony':'read attendance evidence'};
+    return {source:from,target:to,predicate,record:p,matches,reason:matches.length?'compare status and testimony':'read attendance evidence'};
   }));
   const places=catalog.battles.map(b=>({battle:b.slug,place:b.place,locator:location(b,catalog.places??[],facts),
     reason:b.place||facts.get(b.slug)?.has('place')?'verify event at place':'missing place'}));
@@ -103,7 +104,7 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     const to=keyOf('EVENT',event.slug);
     const reports=event.reports??[];
     return {event:event.slug,inGraph:known.has(to),people:event.people.map(p=>({
-      from:keyOf('PERSON',p.person),to,predicate:'INVOLVED_IN',claims:p.claims,
+      source:keyOf('PERSON',p.person),target:to,predicate:'INVOLVED_IN',claims:p.claims,
       reason:'identify a stated role before adapting the event. A mention alone is insufficient',
       mentions:reports.flatMap((r,i)=>r.moments.flatMap((m,j)=>m.people.includes(p.person)?[{report:i,moment:j}]:[])),
     })),reports,verses:(event.ayat??[]).map(range=>verseReview(range,match,to))};
@@ -111,8 +112,8 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
   const utterances=catalog.utterances.map(record=>({record,reason:'verify the speaker, subject and occasion separately against the quoted source',links:[
     ['SAID','PERSON',record.speaker],['ABOUT_PERSON','PERSON',record.subject],
     ['SAID_DURING','EVENT',record.event],['SAID_DURING','BATTLE',record.battle],
-  ].flatMap(([predicate,kind,slug])=>slug && kind?[predicate==='SAID'?{predicate,from:endpoint(kind,slug),to:keyOf('UTTERANCE',record.slug)}:
-    {predicate,from:keyOf('UTTERANCE',record.slug),to:endpoint(kind,slug)}]:[])}));
+  ].flatMap(([predicate,kind,slug])=>slug && kind?[predicate==='SAID'?{predicate,source:endpoint(kind,slug),target:reportId(record.slug)}:
+    {predicate,source:reportId(record.slug),target:endpoint(kind,slug)}]:[])}));
   const lookup=unitLookup(folders);
   const isnads=folders.flatMap(f=>f.units.flatMap(u=>u.reports.flatMap(report=>report.isnadSpan ?
     [{report,quote:citation(lookup,u.unit.id,report.isnadSpan)}]:[])));

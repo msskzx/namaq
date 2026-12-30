@@ -27,7 +27,7 @@ function savedUtterances():Utterance[]{
 export function utteranceLayer():Graph{
   const witnesses=savedUtterances().map(payload=>({id:keyOf('canonical',payload.id),hash:digest(canonical(payload)),payload}));
   return {schema:1,projection:'integrated',target:'research',relations:[],evidence:[],witnesses,
-    entities:witnesses.map(w=>bookEntity(w.payload.id,w.id))};
+    entities:witnesses.map(w=>bookEntity(w.payload,w.id))};
 }
 
 export function verifyUtterances(graph:Graph){

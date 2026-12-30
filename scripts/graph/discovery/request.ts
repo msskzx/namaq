@@ -2,10 +2,11 @@ import { renameSync,writeFileSync } from 'node:fs';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
-import { readingDefinitions,readingChecklist,sourceRoles,sourceValues } from '../../../src/lib/glossary/registry';
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
 import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
-import { currentPlan,readingPages,type Work } from './plan';
+import { readingOwners } from '../../../src/lib/glossary/capabilities';
+import { readingGuide,currentPlan,readingPages,type Work } from './plan';
 
 export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
 
@@ -84,7 +85,7 @@ export function requestReadings(request:Request) {
     .flatMap(f=>f.units.map(u=>u.unit.id)).filter(id=>!request.unit||id===request.unit));
   const owners = new Set(definitions.filter(d=>d.kind==='entity' && d.domain===request.domain).map(d=>d.id));
   const predicates = new Set(definitions.filter(d=>'shape' in d && d.shape!=='reserved' &&
-    (!request.domain || d.domain===request.domain || d.kind==='property' && d.from.some(id=>owners.has(id))) &&
+    (!request.domain || d.domain===request.domain || d.kind==='property' && readingOwners(d).some(id=>owners.has(id))) &&
     (!request.predicate || d.id===request.predicate)).map(d=>d.id));
   if (!units.size||!predicates.size) throw Error('No readings match the requested scope');
   const log = loadLedger(request.ledger);
@@ -102,16 +103,7 @@ export function requestReadings(request:Request) {
   }
   const report = pendingReadings(work,runs,units,predicates);
   if (request.plan) return report;
-  const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>{
-    const property = definitions.find(d=>d.id===id);
-    const owners = property?.kind==='property' && property.from.length>1
-      ? Object.fromEntries(property.from.map(owner=>[owner,{
-        unit:!property.unitFrom || property.unitFrom.includes(owner),
-        roles:sourceRoles(property,owner),
-        values:sourceValues(definitions,owner)[id],
-      }])) : undefined;
-    return {...readingChecklist(definitions,id),owners};
-  });
+  const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>readingGuide(definitions,id));
   const pending = new Set(report.pending.map(job=>job.unit));
   const index = new Map(pages.map(page=>[page.key,page]));
   const passages = folders.flatMap(folder=>folder.units.filter(file=>pending.has(file.unit.id)).map(file=>({

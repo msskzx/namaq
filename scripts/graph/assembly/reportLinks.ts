@@ -24,8 +24,8 @@ export function reportLinks(graph:Graph,stories:ReturnType<typeof storyPublicati
       proof.add(role.id);
     }
     const edges=graph.relations.filter(r=>r.evidence.some(ref=>proof.has(ref))&&
-      (r.to===p.report||r.to===p.event)&&(r.from===p.event||visible.has(r.from)));
-    if(!edges.some(r=>r.kind==='TOLD_IN'&&r.from===p.event&&r.to===p.report))return [];
+      (r.target===p.report||r.target===p.event)&&(r.source===p.event||visible.has(r.source)));
+    if(!edges.some(r=>r.kind==='TOLD_IN'&&r.source===p.event&&r.target===p.report))return [];
     return [{id:keyOf('report-links',id),hash:digest(canonical({hash,book:book.hash,edges,roles:roles.get(p.id)})),edges,witness:id}];
   });
   const {selected,excluded}=selectRevisions(candidates,policy,r=>r);

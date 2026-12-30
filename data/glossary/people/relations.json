@@ -3,7 +3,7 @@
     "id": "CHILD_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "البنوة",
+    "label": "ابن أو ابنة",
     "definition": "The subject is a child of the object",
     "adr": "0022",
     "revision": 1,
@@ -12,21 +12,20 @@
     "order": 15,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [],
-    "reverseLabel": "الأبوة أو الأمومة",
-    "graphLabel": "ابن أو ابنة"
+    "reverseLabel": "الأبوة أو الأمومة"
   },
   {
     "id": "MARRIED",
     "kind": "relation",
     "domain": "people",
-    "label": "الزواج",
+    "label": "تزوّج",
     "definition": "The source reports a marriage between the two people",
     "adr": "0022",
     "revision": 1,
@@ -35,21 +34,20 @@
     "order": 16,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "MARRIED",
-    "graphLabel": "تزوّج"
+    "inverse": "MARRIED"
   },
   {
     "id": "PATERNAL_COUSIN",
     "kind": "relation",
     "domain": "people",
-    "label": "قرابة أبناء العمومة",
+    "label": "ابن عم أو ابنة عم",
     "definition": "Cousin tie retaining the exact kin term and its direction",
     "adr": "0022",
     "revision": 1,
@@ -58,22 +56,21 @@
     "order": 26,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [
       "word"
-    ],
-    "graphLabel": "ابن عم أو ابنة عم"
+    ]
   },
   {
     "id": "SIBLING_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "الأخوّة",
+    "label": "أخ أو أخت",
     "definition": "A stated sibling tie. Record full, paternal half, maternal half or unspecified only as supported by the passage",
     "adr": "0022",
     "revision": 2,
@@ -82,23 +79,22 @@
     "order": 27,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [
       "kinship"
     ],
-    "inverse": "SIBLING_OF",
-    "graphLabel": "أخ أو أخت"
+    "inverse": "SIBLING_OF"
   },
   {
     "id": "COMPANION_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "المصاحبة",
+    "label": "صاحب",
     "definition": "The subject accompanied a specific person",
     "adr": "0026",
     "revision": 1,
@@ -107,20 +103,19 @@
     "order": 28,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
-    "qualifiers": [],
-    "graphLabel": "صاحب"
+    "qualifiers": []
   },
   {
     "id": "PACT_BROTHER",
     "kind": "relation",
     "domain": "people",
-    "label": "المؤاخاة",
+    "label": "آخى بينهما",
     "definition": "Two people explicitly paired by a pact of brotherhood",
     "adr": "0022",
     "revision": 1,
@@ -129,21 +124,20 @@
     "order": 33,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "PACT_BROTHER",
-    "graphLabel": "آخى بينهما"
+    "inverse": "PACT_BROTHER"
   },
   {
     "id": "MILK_SIBLING_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "الأخوّة من الرضاعة",
+    "label": "أخ من الرضاعة",
     "definition": "Two people expressly described as milk siblings",
     "adr": "0022",
     "revision": 1,
@@ -152,15 +146,14 @@
     "order": 34,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [],
-    "inverse": "MILK_SIBLING_OF",
-    "graphLabel": "أخ من الرضاعة"
+    "inverse": "MILK_SIBLING_OF"
   },
   {
     "id": "NURSED",
@@ -176,10 +169,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PERSON"
     ],
-    "from": [
+    "source": [
       "PERSON"
     ]
   },
@@ -187,7 +180,7 @@
     "id": "MAWLA_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "الولاء",
+    "label": "مولى",
     "definition": "Client to patron in an explicitly directed wala relationship",
     "adr": "0022",
     "revision": 1,
@@ -196,23 +189,22 @@
     "order": 35,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON",
       "GROUP"
     ],
     "qualifiers": [
       "word"
-    ],
-    "graphLabel": "مولى"
+    ]
   },
   {
     "id": "CALLED_TO_ISLAM",
     "kind": "relation",
     "domain": "people",
-    "label": "الدعوة إلى الإسلام",
+    "label": "دعا إلى الإسلام",
     "definition": "Caller to the person explicitly invited to Islam",
     "adr": "0022",
     "revision": 1,
@@ -221,24 +213,23 @@
     "order": 36,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON",
       "GROUP"
     ],
-    "to": [
+    "target": [
       "PERSON",
       "GROUP"
     ],
     "qualifiers": [
       "response"
-    ],
-    "graphLabel": "دعا إلى الإسلام"
+    ]
   },
   {
     "id": "AFFILIATED_WITH",
     "kind": "relation",
     "domain": "people",
-    "label": "الانتماء القبلي",
+    "label": "ينتمي إلى",
     "definition": "A named person explicitly affiliated with a tribe or clan",
     "adr": "0022",
     "revision": 1,
@@ -247,17 +238,16 @@
     "order": 37,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON",
       "GROUP"
     ],
-    "to": [
+    "target": [
       "GROUP"
     ],
     "qualifiers": [
       "basis"
-    ],
-    "graphLabel": "ينتمي إلى"
+    ]
   },
   {
     "id": "ALLIED_WITH",
@@ -273,11 +263,11 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PERSON",
       "GROUP"
     ],
-    "from": [
+    "source": [
       "PERSON",
       "GROUP"
     ]
@@ -286,7 +276,7 @@
     "id": "KIN_OF",
     "kind": "relation",
     "domain": "people",
-    "label": "قرابة منصوصة",
+    "label": "قريب",
     "definition": "Direct testimony of extended or step kinship outside the dedicated family predicates",
     "adr": "0022",
     "revision": 1,
@@ -295,18 +285,17 @@
     "order": 38,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "PERSON"
     ],
-    "to": [
+    "target": [
       "PERSON"
     ],
     "qualifiers": [
       "word",
       "side",
       "degree"
-    ],
-    "graphLabel": "قريب"
+    ]
   },
   {
     "id": "PURCHASED",
@@ -322,10 +311,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PERSON"
     ],
-    "from": [
+    "source": [
       "PERSON"
     ]
   },
@@ -343,10 +332,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "PERSON"
     ],
-    "from": [
+    "source": [
       "PERSON"
     ]
   }

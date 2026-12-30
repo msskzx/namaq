@@ -59,7 +59,7 @@ it('shows graph-only changes with both definitions, including direction and type
   after.kinds.EVENT.types.GHAZWAH+=' آخر';
   after.facts.NAME.label+=' آخر';
   delete after.relations.SENT;
-  after.relations.COMMANDED.to=['GROUP'];
+  after.relations.COMMANDED.target=['GROUP'];
   const changed=graphChanges(before,after);
   for(const [section,id] of [['kinds','EVENT'],['facts','NAME'],['relations','SENT'],['relations','COMMANDED']]){
     const oldRows:Record<string,unknown>=before[section as keyof typeof before];

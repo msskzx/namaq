@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import { expect,it } from 'vitest';
 import { attribution } from './speech';
 import { catalogLayer,type CatalogStory } from './catalogStories';
@@ -15,7 +16,7 @@ it('rejects unattributed dialogue, unverified first-person speech and silent tho
 it('keeps speech attached to its report and matches old event navigation only once across retellings',()=>{
   const event='["EVENT","e"]',person='["PERSON","p"]';
   const stories:CatalogStory[]=['1','2','3'].map(n=>{
-    const report=JSON.stringify(['HADITH','muslim',n]);
+    const report=reportId('muslim',n);
     const quote='قال زيد: نعم';
     return {id:JSON.stringify(['CATALOG_STORY',event,report]),report,event,quote,name:'حدث',origin:'catalog',sourceHash:'hash',
       route:0,start:0,end:quote.length,verses:[],basis:undefined,chainText:undefined,manual:false,
@@ -24,11 +25,11 @@ it('keeps speech attached to its report and matches old event navigation only on
       ]}]};
   });
   const graph=catalogLayer(stories,new Set(stories.map(s=>s.report)));
-  const row={t:'SPEAKS_IN',from:'event:e',to:'person:p',src:['old']};
+  const row={t:'SPEAKS_IN',source:'event:e',target:'person:p',src:['old']};
   const result=compare([row],graph.relations);
   expect(result.rows[0].edges).toHaveLength(1);
   expect(result.rows[0].support).toHaveLength(2);
-  expect(graph.relations.every(e=>e.kind!=='SPEAKS_IN'||e.from===person)).toBe(true);
+  expect(graph.relations.every(e=>e.kind!=='SPEAKS_IN'||e.source===person)).toBe(true);
   expect(graphAnswer(graph,{kind:'speakers',event:'e'})).toHaveLength(2);
   expect(graphAnswer(graph,{kind:'speakers',book:'muslim',report:1})).toHaveLength(1);
   expect(graphAnswer(graph,{kind:'speakers',book:'muslim',report:3})).toEqual([]);

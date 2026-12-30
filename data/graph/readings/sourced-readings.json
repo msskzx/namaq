@@ -137,11 +137,11 @@
         "context": [
           "4/76-p1"
         ],
-        "from": [
+        "source": [
           "abdur-rahman-ibn-awf",
           "عَبْدَ الرَّحْمَنِ بنَ عَوْفٍ"
         ],
-        "to": [
+        "target": [
           "local-uthman",
           "عُثْمَانَ"
         ],
@@ -158,11 +158,11 @@
       {
         "kind": "PACT_BROTHER",
         "anchor": "4/213-p5",
-        "from": [
+        "source": [
           "jaafar-ibn-abi-talib",
           "جَعْفَرِ بنِ أَبِي طَالِبٍ"
         ],
-        "to": [
+        "target": [
           "muadh-ibn-jabal",
           "مُعَاذِ بنِ جَبَلٍ"
         ],
@@ -179,11 +179,11 @@
         "kind": "KIN_OF",
         "anchor": "1/100-p2",
         "alternative": "waraqah-kinship",
-        "from": [
+        "source": [
           "waraqah-ibn-nawfal",
           "ورقة بن نوفل"
         ],
-        "to": [
+        "target": [
           "khadijah-bint-khuwaylid",
           "وكانت خديجة"
         ],
@@ -200,11 +200,11 @@
           "1/106-p1"
         ],
         "alternative": "waraqah-kinship",
-        "from": [
+        "source": [
           "waraqah-ibn-nawfal",
           "ورقة بن نوفل"
         ],
-        "to": [
+        "target": [
           "khadijah-bint-khuwaylid",
           "نفس خديجة",
           "1/106-p1"
@@ -215,11 +215,11 @@
       {
         "kind": "NURSED",
         "anchor": "2/93-p5",
-        "from": [
+        "source": [
           "local-thuwaybah",
           "ثويبة"
         ],
-        "to": [
+        "target": [
           "prophet-muhammad",
           "النبي صلى الله عليه وسلم قبل حليمة"
         ],
@@ -228,11 +228,11 @@
       {
         "kind": "NURSED",
         "anchor": "2/93-p5",
-        "from": [
+        "source": [
           "local-thuwaybah",
           "ثويبة"
         ],
-        "to": [
+        "target": [
           "hamzah-ibn-abd-al-muttalib",
           "حمزة بن عبد المطلب"
         ],
@@ -241,11 +241,11 @@
       {
         "kind": "NURSED",
         "anchor": "2/93-p5",
-        "from": [
+        "source": [
           "local-thuwaybah",
           "ثويبة"
         ],
-        "to": [
+        "target": [
           "abu-salamah",
           "أبا سلمة بن عبد الأسد"
         ],
@@ -255,12 +255,12 @@
         "kind": "MILK_SIBLING_OF",
         "anchor": "4/172-p2",
         "holder": "الذهبي",
-        "from": [
+        "source": [
           "hamzah-ibn-abd-al-muttalib",
           "حَمْزَةُ بنُ عَبْدِ المُطَّلِبِ",
           "4/171-p19"
         ],
-        "to": [
+        "target": [
           "prophet-muhammad",
           "رَسُوْلِ اللهِ"
         ],
@@ -272,11 +272,11 @@
       {
         "kind": "MAWLA_OF",
         "anchor": "4/167-p3",
-        "from": [
+        "source": [
           "salim-mawla-abi-hudhayfah",
           "سَالِمٌ"
         ],
-        "to": [
+        "target": [
           "abu-hudhayfah",
           "أَبِي حُذَيْفَةَ"
         ],
@@ -286,11 +286,11 @@
         "kind": "CALLED_TO_ISLAM",
         "anchor": "1/112-p1",
         "holder": "ابن إسحاق",
-        "from": [
+        "source": [
           "abu-bakr-as-siddiq",
           "أبو بكر"
         ],
-        "to": [
+        "target": [
           "abdur-rahman-ibn-awf",
           "عبد الرحمن بن عوف"
         ],
@@ -303,11 +303,11 @@
         "context": [
           "1/344-p3"
         ],
-        "from": [
+        "source": [
           "local-marthad",
           "مرثد بن أبي مرثد الغنوي"
         ],
-        "to": [
+        "target": [
           "hamzah-ibn-abd-al-muttalib",
           "حليف حمزة"
         ],
@@ -321,11 +321,11 @@
           "1/446-p8"
         ],
         "cue": "ويقال",
-        "from": [
+        "source": [
           "local-marthad",
           "مرثد بن أبي مرثد الغنوي"
         ],
-        "to": [
+        "target": [
           "hamzah-ibn-abd-al-muttalib",
           "حليف حمزة"
         ],
@@ -440,8 +440,8 @@
         "holder": "عبد الله بن عمرو",
         "basis": "شهدنا أجنادين ونحن يومئذ عشرون ألفا، وعلينا عمرو بن العاص، فهزمهم الله، ففاءت فئة إلى فحل في خلافة عمر، فسار إليهم عمرو في الجيش فنفاهم عن فحل",
         "kind": "BEFORE",
-        "to": "fihl",
-        "target": "فحل"
+        "target": "fihl",
+        "targetName": "فحل"
       },
       {
         "event": "local-envoy-killing-and-response",
@@ -455,8 +455,8 @@
         "route": "قال محمد بن سعد: أخبرنا محمد بن عمر، قال: حدثني ربيعة بن عثمان",
         "basis": "وبلغ رسول الله صلى الله عليه وسلم الخبر، فاشتد عليه، وندب الناس فأسرعوا. وكان ذلك سبب خروجهم إلى غزوة مؤتة",
         "kind": "CAUSED",
-        "to": "local-departure-for-mutah",
-        "target": "خروجهم إلى غزوة مؤتة"
+        "target": "local-departure-for-mutah",
+        "targetName": "خروجهم إلى غزوة مؤتة"
       },
       {
         "event": "the-killing-of-abu-rafi",
@@ -500,13 +500,13 @@
           {
             "kind": "SENT",
             "occurrence": "dispatch",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "prophet-muhammad",
               "scope": "shared",
               "wording": "رسول الله"
             },
-            "to": {
+            "target": {
               "kind": "GROUP",
               "key": "ansar-party",
               "scope": "event",
@@ -530,13 +530,13 @@
           {
             "kind": "SENT",
             "occurrence": "dispatch",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "prophet-muhammad",
               "scope": "shared",
               "wording": "رسول الله"
             },
-            "to": {
+            "target": {
               "kind": "GROUP",
               "key": "ansar-party",
               "scope": "event",
@@ -546,13 +546,13 @@
           {
             "kind": "COMMANDED",
             "occurrence": "leader",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "ibn-atik",
               "scope": "event",
               "wording": "عبد الله -يعني ابن عتيك"
             },
-            "to": {
+            "target": {
               "kind": "GROUP",
               "key": "ansar-party",
               "scope": "event",
@@ -576,13 +576,13 @@
           {
             "kind": "COMMANDED",
             "occurrence": "leader",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "abdullah-ibn-jubayr",
               "scope": "shared",
               "wording": "عبد الله بن جبير"
             },
-            "to": {
+            "target": {
               "kind": "GROUP",
               "key": "archers",
               "scope": "event",
@@ -603,7 +603,7 @@
           {
             "kind": "PARTICIPATED_IN",
             "occurrence": "archers",
-            "from": {
+            "source": {
               "kind": "GROUP",
               "key": "archers",
               "scope": "event",
@@ -613,7 +613,7 @@
           {
             "kind": "PARTICIPATED_IN",
             "occurrence": "commander",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "abdullah-ibn-jubayr",
               "scope": "shared",
@@ -637,13 +637,13 @@
           {
             "kind": "SENT",
             "occurrence": "dispatch",
-            "from": {
+            "source": {
               "kind": "PERSON",
               "key": "prophet-muhammad",
               "scope": "shared",
               "wording": "رسول الله"
             },
-            "to": {
+            "target": {
               "kind": "GROUP",
               "key": "riders",
               "scope": "event",

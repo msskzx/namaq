@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Relation } from '../../../src/lib/knowledge/types';
 import { bookEntity, validateProjection } from './projection';
@@ -19,7 +20,7 @@ it('retains report IDs, parallel name accounts and date components in the genera
   const person = entity('PERSON', 'person');
   const witnesses = sourcedReadings().witnesses!.slice(0, 4);
   const [a, b, c, d] = witnesses.map(w => w.id);
-  const report = bookEntity(keyOf('HADITH', 'report'), a);
+  const report = bookEntity(sahih('bukhari', 1), a);
   person.attestations = [a];
   person.facts = [
     { id: 'full', predicate: 'NAME', role: 'full', value: 'الاسم', evidence: [a] },
@@ -47,23 +48,23 @@ it('requires revelation links to originate at a verse or surah', () => {
   const person = entity('PERSON', 'person');
   const event = entity('EVENT', 'event');
   const verse = entity('AYAH', '1:1');
-  const link: Relation = { id: 'one', kind: 'REVEALED_ABOUT', from: verse.id, to: person.id,
+  const link: Relation = { id: 'one', kind: 'REVEALED_ABOUT', source: verse.id, target: person.id,
     evidence: ['source'], qualifiers: [{ id: 'word', predicate: 'said', value: 'فيّ نزلت', evidence: ['source'] }] };
-  const second = { ...link, id: 'two', kind: 'REVEALED_ABOUT', from: verse.id, to: event.id };
+  const second = { ...link, id: 'two', kind: 'REVEALED_ABOUT', source: verse.id, target: event.id };
   const graph = example([person, event, verse], [link, second]);
   const surah = entity('SURAH', '1');
   const group = entity('GROUP', 'people');
   graph.entities.push(surah, group);
-  graph.relations.push({ ...link, id: 'three', from: surah.id, to: group.id, qualifiers: [] });
+  graph.relations.push({ ...link, id: 'three', source: surah.id, target: group.id, qualifiers: [] });
   validateProjection(graph);
-  graph.relations[0].from = event.id;
+  graph.relations[0].source = event.id;
   expect(() => validateProjection(graph)).toThrow('Invalid graph endpoints');
 });
 
 it('rejects unknown qualifiers, entity-only facts and contexts pointing outside events', () => {
   const person = entity('PERSON', 'person');
   const event = entity('EVENT', 'event');
-  const edge: Relation = { id: 'one', kind: 'PARTICIPATED_IN', from: person.id, to: event.id,
+  const edge: Relation = { id: 'one', kind: 'PARTICIPATED_IN', source: person.id, target: event.id,
     evidence: ['source'], qualifiers: [{ id: 'side', predicate: 'with', value: 'مع علي', evidence: ['source'] }] };
   const graph = example([person, event], [edge]);
   validateProjection(graph);
@@ -119,7 +120,7 @@ it('checks a qualifier against its relation even when its value names a valid ev
   const person=entity('PERSON','p');
   const group=entity('GROUP','g');
   const event=entity('EVENT','e');
-  const link:Relation={id:'link',kind:'SENT',from:person.id,to:group.id,evidence:['a'],
+  const link:Relation={id:'link',kind:'SENT',source:person.id,target:group.id,evidence:['a'],
     qualifiers:[{id:'where',predicate:'context',value:event.id,evidence:['a']}]};
   const graph=example([person,group,event],[link]);
   validateProjection(graph);

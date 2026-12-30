@@ -62,15 +62,15 @@ export function baselineRows(people:Profile[],battles:Pick<AppBattle,'slug'|'pre
   rows.push(...battles.flatMap(rosterLinks));
   for(const p of people) {
     for(const [t,list] of [['PARTICIPATED_IN',p.battles],['ABSENT_FROM',p.absentFrom]] as const)
-      for(const b of list) if(b.slug) rows.push({from:profileEvent(b.slug,eventIds,battleIds),t,to:'person:'+p.slug,src:[b.id??'phone:person#'+p.slug]});
-    for(const a of p.ayat) if(a.value) rows.push({from:'person:'+p.slug,t:a.kind==='ABOUT'?'ABOUT_AYAH':a.kind,to:'ayah:'+a.value,src:[a.id??'phone:person#'+p.slug]});
+      for(const b of list) if(b.slug) rows.push({source:profileEvent(b.slug,eventIds,battleIds),t,target:'person:'+p.slug,src:[b.id??'phone:person#'+p.slug]});
+    for(const a of p.ayat) if(a.value) rows.push({source:'person:'+p.slug,t:a.kind==='ABOUT'?'ABOUT_AYAH':a.kind,target:'ayah:'+a.value,src:[a.id??'phone:person#'+p.slug]});
   }
   const ties=[['parents','CHILD_OF'],['children','CHILD_OF'],['spouses','MARRIED'],['siblings','SIBLING_OF'],
     ['cousins','PATERNAL_COUSIN'],['companionOf','COMPANION_OF']] as const;
   for(const p of people)for(const [field,t] of ties)for(const link of p[field]){
     if(link.slug===p.slug)continue;
     const [a,b]=field==='children'?[link.slug,p.slug]:[p.slug,link.slug];
-    rows.push({from:'person:'+a,t,to:'person:'+b,src:[link.id??'phone:person#'+p.slug]});
+    rows.push({source:'person:'+a,t,target:'person:'+b,src:[link.id??'phone:person#'+p.slug]});
   }
   return rows;
 }
@@ -81,7 +81,7 @@ export function index(graph:Graph) {
   const claims=new Map(graph.evidence.map(({evidence})=>[evidence.id,evidence]));
   const reviewed=reviewedIds(graph);
   for(const e of graph.relations) {
-    const k=key(e.kind,e.from,e.to);
+    const k=key(e.kind,e.source,e.target);
     edges.set(k,[...edges.get(k)??[],e.id]);
     const support=refs.get(k)??new Set<string>();
     for(const ref of e.evidence)support.add(ref);
@@ -95,7 +95,7 @@ export function index(graph:Graph) {
     const basis=ref.kind!=='speaker'?'':ref.witness?
       ref.witness.source+' '+ref.witness.volume+'/'+ref.witness.page:ref.teller?'first-person teller':'named lead';
     const targets=[k];
-    if(ref.kind==='speaker'&&type==='HADITH') targets.push(key('SPEAKS_IN',ref.person,ref.report));
+    if(ref.kind==='speaker'&&type==='REPORT') targets.push(key('SPEAKS_IN',ref.person,ref.report));
     for(const target of targets) {
       if(!context.has(target)) context.set(target,new Set());
       context.get(target)!.add(source+', offsets '+ref.start+'–'+ref.end+
@@ -108,7 +108,7 @@ export function index(graph:Graph) {
     linkReadings.set(k,[...linkReadings.get(k)??[],reading]);
   }
 
-  for(const {kind,from,to,evidence,qualifiers} of graph.relations){
+  for(const {kind,source:from,target:to,evidence,qualifiers} of graph.relations){
     if(kind!=='HAPPENED_AT' && !ofBattle(kind))continue;
     for(const ref of evidence){
       const record=claims.get(ref);
@@ -209,7 +209,7 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
   return Object.entries(groups).map(([k,group])=>{
     const r=group![0], [kind,from]=triple(r);
     const source=[...new Set(group!.flatMap(x=>[...x.src,...x.at?[x.at]:[]]))];
-    const missing=[r.from,r.to].filter(end=>!after.entities.has(id(end)));
+    const missing=[r.source,r.target].filter(end=>!after.entities.has(id(end)));
     const edges=after.edges.get(k)??[],context=after.context.has(k);
     const review=decisions.filter(d=>d.triple===k);
     const notes=[...new Set(review.map(d=>d.disposition==='unsupported model predicate'?'Legacy claim has no assertion mapping for '+kind:d.disposition))];
@@ -219,8 +219,8 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
     const correctedPerson=hold?.correctedPerson;
     const excluded=r.t==='IN_EVENT'&&!edges.length?after.reviews.get(k)?.decision:undefined;
     const alternateRole=hold&&!correctedPerson&&kind==='PARTICIPATED_IN'
-      ?after.readingsFor(key('INVOLVED_IN',id(r.to),id(r.from))).readings:undefined;
-    const alternative=correctedPerson?after.readingsFor(key(kind,id('person:'+correctedPerson),id(r.from))).readings:alternateRole;
+      ?after.readingsFor(key('INVOLVED_IN',id(r.target),id(r.source))).readings:undefined;
+    const alternative=correctedPerson?after.readingsFor(key(kind,id('person:'+correctedPerson),id(r.source))).readings:alternateRole;
     const reason=reading?.basis??(hold?hold.basis:edges.length?before.edges.has(k)?'Existing graph edge':r.t==='SPEAKS_IN'?'Attributed speech in a report about the event':'Reused catalog selection':
       context?r.t==='SPEAKS_IN'?'Named turn retained. No separate speaker edge':
         r.t==='IN_EVENT'?'Mention retained. A role requires a separate reading':'Named in verse evidence. No person assertion':
@@ -231,8 +231,8 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
       r.t==='IN_EVENT'?'Catalog person claim without a projected role':
       kind==='PARTICIPATED_IN'||kind==='ABSENT_FROM'?'Roster or profile has no matching projected attendance assertion':
       'No matching assertion in selected inputs');
-    return {scope,family:linkFamily(r.t,r.from),item:r.from+' → '+r.to,reverseEndpoints:from!==id(r.from),
-      source:[...new Set([...source,...review.flatMap(d=>d.keys)])].join(', '),before:before.edges.has(k),after:!!edges.length,context,edges,missing,missingBefore:[r.from,r.to].filter(end=>!before.entities.has(id(end))),locations:[...after.context.get(k)??[]],
+    return {scope,family:linkFamily(r.t,r.source),item:r.source+' → '+r.target,reverseEndpoints:from!==id(r.source),
+      source:[...new Set([...source,...review.flatMap(d=>d.keys)])].join(', '),before:before.edges.has(k),after:!!edges.length,context,edges,missing,missingBefore:[r.source,r.target].filter(end=>!before.entities.has(id(end))),locations:[...after.context.get(k)??[]],
       correctedPerson:alternative?correctedPerson:undefined,modelRole:alternateRole?'INVOLVED_IN':undefined,
       storyCorrection:excluded==='narrator'?'Narration only':excluded==='incidental'?'Incidental mention':undefined,
       conflicting:reading.conflicting,
@@ -298,6 +298,11 @@ function linkFamily(predicate:string,subject:string){
 }
 
 export function additions(input:Written[],entities:Map<string,string>,graph:Graph,after:ReturnType<typeof index>) {
+  const formats=new Map(graph.entities.flatMap(e=>{
+    const format=e.facts.find(f=>f.predicate==='TYPE'&&f.role==='format')?.value;
+    return e.kind==='REPORT'&&typeof format==='string'?[[e.id,format] as const]:[];
+  }));
+  const display=(id:string)=>formats.has(id)?[formats.get(id)!.toLowerCase(),...JSON.parse(id).slice(1)].join(':'):label(id);
   const main=new Set(input.map(relation)),known=new Set([...entities.keys()].map(id));
   const extra:Row[]=[];
   const outside:Record<string,number>={};
@@ -310,9 +315,9 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
     const locations=[...after.context.get(k)??[]];
     const reading=after.readingsFor(k);
     const review=after.reviews.get(k);
-    const speaker=family==='SPEAKS_IN'&&JSON.parse(to)[0]==='HADITH';
+    const speaker=family==='SPEAKS_IN'&&formats.get(to)==='HADITH';
     if(speaker&&!locations.length) throw Error('missing speaker location');
-    extra.push({...after.support(k),scope:'Main links',family:linkFamily(family,label(to)),item:label(from)+' → '+label(to),
+    extra.push({...after.support(k),scope:'Main links',family:linkFamily(family,display(to)),item:display(from)+' → '+display(to),
       source:speaker?'Attributed speech in this hadith':'Research graph',before:false,after:true,
       context:!!locations.length,review,conflicting:reading.conflicting,readings:reading.readings?.map(r=>({...r,reused:false})),reason:review?.reason??reading?.basis??'No corresponding link in the baseline',missing:[],edges,locations,
       evidence:[...new Set(edges.flatMap(edge=>evidence.get(edge)!))]});
@@ -321,7 +326,7 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
     if(known.has(e.id)) continue;
     const family=hasFormat(e,'UTTERANCE')?'UTTERANCE':e.kind;
     if(!['PERSON','EVENT','PLACE','UTTERANCE'].includes(family)) {skip(String(e.facts.find(f=>f.predicate==='TYPE'&&f.role==='format')?.value??family));continue}
-    extra.push({scope:'Entities',family:family.toLowerCase(),item:label(e.id),source:'Research graph',
+    extra.push({scope:'Entities',family:family.toLowerCase(),item:display(e.id),source:'Research graph',
       before:false,after:true,context:false,reason:'No corresponding ID in the baseline',missing:[],edges:[],evidence:e.attestations});
   }
   return {extra,outside};
@@ -449,7 +454,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   const rows=compareRows('Main links',input,before,after,decisions);
   const entities=new Map<string,string>();
   const endpoints=new Map<string,Set<string>>();
-  for(const r of input)for(const end of [r.from,r.to]){
+  for(const r of input)for(const end of [r.source,r.target]){
     const refs=endpoints.get(end)??new Set<string>();
     for(const ref of r.src)refs.add(ref);
     endpoints.set(end,refs);
@@ -663,9 +668,9 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
         Object.assign(r,properties(r,refs));
         r.evidence=r.evidence?.filter(ref=>refs.has(ref));
         if(r.family==='person'&&!r.evidence?.length){
-          const roles=scoped.relations.filter(e=>e.from===id(r.item)&&historical(e));
+          const roles=scoped.relations.filter(e=>e.source===id(r.item)&&historical(e));
           r.evidence=roles.flatMap(e=>e.evidence);
-          r.readings=roles.flatMap(e=>selected.readingsFor(key(e.kind,e.from,e.to)).readings??[])
+          r.readings=roles.flatMap(e=>selected.readingsFor(key(e.kind,e.source,e.target)).readings??[])
             .map(t=>({...t,reused:false}));
         }
       }
@@ -728,7 +733,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
         const story='turn' in p?witnesses.get(canonical(['canonical',p.story])):p;
         if(!story||!('report' in story)||!('quote' in story))continue;
         const [kind,book,n]=JSON.parse(story.report);
-        if(kind!=='HADITH'||!inScope('hadith:'+book+':'+n))continue;
+        if(kind!=='REPORT'||!inScope('hadith:'+book+':'+n))continue;
         const moment='turn' in p&&'moments' in story?story.moments[p.moment]:undefined;
         const passage=moment?story.quote.slice(moment.start-story.start,moment.end-story.start):story.quote;
         row.readings.push({citation:book+' '+n,passage,basis:row.reason,reused:false});

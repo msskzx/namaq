@@ -10,11 +10,13 @@ const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)
 export function fingerprints(entries: Definition[], values: Vocabulary = {}) {
   const rows = entries.toSorted(byDefinitionId);
   return {
-    display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel])),
+    display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel,
+      row.kind === 'entity' && Object.keys(row.types).sort().map(key=>[key,row.types[key]])])),
     extraction: hash(rows.filter(row => row.kind === 'vocabulary').map(row =>
       [row.id,row.predicate,row.owner,row.role,row.include,row.exclude,row.context,row.handler])),
     meaning: hash(rows.filter(row => row.kind !== 'vocabulary').map(row =>
-      Object.fromEntries(Object.entries(row).filter(([key]) => !['label','reverseLabel','revision'].includes(key))))),
+      Object.fromEntries(Object.entries(row).filter(([key]) => !['label','reverseLabel','revision'].includes(key))
+        .map(([key,value]) => [key,key === 'types' ? Object.keys(value).sort() : value])))),
     values: hash(Object.keys(values).sort().map(id => [id,values[id]])),
     revisions: hash(rows.map(row => [row.id,row.revision])),
   };
@@ -32,11 +34,10 @@ export function generate(input: Definition[], values: Vocabulary) {
   const rows = entries.filter(row => 'order' in row).filter(row => row.shape !== 'reading' && row.shape !== 'graph').sort((a,b) => a.order-b.order);
   if (!rows.length) throw new Error('empty predicate vocabulary');
   const metadata = rows.map(row => {
-    const {id,kind,shape,domain,adr,from} = row;
-    const to = row.kind === 'relation' ? row.to : [];
-    const unitFrom = row.kind === 'property' ? row.unitFrom : undefined;
+    const {id,kind,shape,domain,adr,source} = row;
+    const target = row.kind === 'relation' ? row.target : [];
     const roles = row.kind === 'property' ? sourceRoles(row) : undefined;
-    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,unitFrom,roles,values:values[id],token:tokenOf(id)})+',';
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,source,target,roles,values:values[id],token:tokenOf(id)})+',';
   });
   return [
     'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',

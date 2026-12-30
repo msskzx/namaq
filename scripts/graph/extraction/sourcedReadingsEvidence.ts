@@ -263,21 +263,21 @@ function checkEvent(input: Input['siyar'], reading: Extract<SiyarReading, { even
   const names = input.eventNames;
   if (!names[reading.event]?.includes(reading.name)) throw Error('Unbound event ' + reading.event);
   const targets = 'earlier' in reading ? reading.earlier : 'later' in reading ? [reading.later] :
-    'to' in reading ? [reading.to] : [];
+    'target' in reading ? [reading.target] : [];
   for (const target of targets) {
-    if (!names[target]?.some(name => 'target' in reading ? name === reading.target : reading.basis.includes(name))) {
+    if (!names[target]?.some(name => 'targetName' in reading ? name === reading.targetName : reading.basis.includes(name))) {
       throw Error('Unbound event target ' + target);
     }
   }
   if ('wording' in reading && !reading.basis.includes(reading.wording)) throw Error('Missing value ' + reading.wording);
   if ('interval' in reading && reading.interval && !reading.basis.includes(reading.interval)) throw Error('Missing interval');
-  if ('target' in reading && !reading.basis.includes(reading.target)) throw Error('Missing target ' + reading.target);
+  if ('targetName' in reading && !reading.basis.includes(reading.targetName)) throw Error('Missing target ' + reading.targetName);
   if (reading.kind === 'ACTION') {
     for (const action of reading.actions) {
-      checkActor(input, reading.event, reading.basis, action.from);
-      if ('to' in action) {
-        checkActor(input, reading.event, reading.basis, action.to);
-        checkActionRoles(claim, action.kind, action.from, action.to);
+      checkActor(input, reading.event, reading.basis, action.source);
+      if ('target' in action) {
+        checkActor(input, reading.event, reading.basis, action.target);
+        checkActionRoles(claim, action.kind, action.source, action.target);
       }
     }
   }
@@ -350,15 +350,15 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
       span(reading.heading);
       if (!inYearChapter(spans.at(-1)!, reading)) throw Error('Wrong year chapter');
     }
-    if ('from' in reading) {
-      for (const [key, phrase, anchor = reading.anchor] of [reading.from, reading.to]) {
+    if ('source' in reading) {
+      for (const [key, phrase, anchor = reading.anchor] of [reading.source, reading.target]) {
         if (anchor !== reading.anchor && !reading.context?.includes(anchor)) throw Error('Unrelated name anchor ' + anchor);
         checkPerson(input, key, phrase);
         span(anchor, phrase);
       }
       if (reading.kind === 'NURSED') {
-        const nurse = letters(reading.from[1]);
-        const child = letters(reading.to[1]);
+        const nurse = letters(reading.source[1]);
+        const child = letters(reading.target[1]);
         const introduction = letters(spans[0].passage.slice(0, spans[0].start));
         if (!introduction.includes(nurse + ' مرضعة ') || !letters(reading.basis).startsWith('ارضعت ') ||
             !letters(reading.basis).includes(child)) throw Error('Unbound nursing roles');
@@ -386,7 +386,7 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
     }
     if ('event' in reading) checkEvent(input, reading, claim);
     const id = keyOf('SOURCED_READING', source, reading.anchor, String(spans[0].start), reading.kind,
-      ...('from' in reading ? [reading.from[0], reading.to[0]] : []));
+      ...('source' in reading ? [reading.source[0], reading.target[0]] : []));
     return { id, source, reading, spans, ...status };
   });
 }

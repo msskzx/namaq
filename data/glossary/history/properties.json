@@ -13,7 +13,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -31,7 +31,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -48,7 +48,7 @@
     "order": 53,
     "shape": "parsedOrSpans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "EVENT"
     ],
     "cardinality": "multiple",
@@ -72,7 +72,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "EVENT",
       "RELATION"
     ]
@@ -90,18 +90,15 @@
     "order": 58,
     "shape": "parsedOrSpans",
     "evidence": "statement",
-    "from": [
-      "EVENT"
+    "source": [
+      "GROUP",
+      "EVENT",
+      "RELATION"
     ],
     "cardinality": "multiple",
     "roles": [
       "muslims",
       "others"
-    ],
-    "graphFrom": [
-      "GROUP",
-      "EVENT",
-      "RELATION"
     ]
   },
   {
@@ -117,17 +114,14 @@
     "order": 60,
     "shape": "parsedOrSpans",
     "evidence": "statement",
-    "from": [
+    "source": [
+      "GROUP",
       "EVENT"
     ],
     "cardinality": "multiple",
     "roles": [
       "muslims",
       "others"
-    ],
-    "graphFrom": [
-      "GROUP",
-      "EVENT"
     ]
   },
   {
@@ -143,16 +137,13 @@
     "order": 62,
     "shape": "parsedOrSpans",
     "evidence": "statement",
-    "from": [
+    "source": [
+      "GROUP",
       "EVENT"
     ],
     "cardinality": "multiple",
     "roles": [
       "others"
-    ],
-    "graphFrom": [
-      "GROUP",
-      "EVENT"
     ]
   },
   {
@@ -169,7 +160,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -187,7 +178,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -205,7 +196,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "EVENT"
     ]
   },
@@ -223,7 +214,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "EVENT"
     ]
   },
@@ -241,7 +232,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "EVENT",
       "RELATION"
     ]
@@ -260,7 +251,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -278,7 +269,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -292,14 +283,13 @@
     "adr": "0039",
     "handler": "manual",
     "order": 64,
-    "from": [
+    "source": [
       "PLACE"
     ],
     "kind": "property",
     "evidence": "statement",
     "shape": "spans",
-    "cardinality": "multiple",
-    "unitFrom": []
+    "cardinality": "multiple"
   },
   {
     "id": "LATITUDE",
@@ -311,14 +301,13 @@
     "adr": "0039",
     "handler": "manual",
     "order": 65,
-    "from": [
+    "source": [
       "PLACE"
     ],
     "kind": "property",
     "evidence": "statement",
     "shape": "parsed",
-    "cardinality": "multiple",
-    "unitFrom": []
+    "cardinality": "multiple"
   },
   {
     "id": "LONGITUDE",
@@ -330,14 +319,13 @@
     "adr": "0039",
     "handler": "manual",
     "order": 66,
-    "from": [
+    "source": [
       "PLACE"
     ],
     "kind": "property",
     "evidence": "statement",
     "shape": "parsed",
-    "cardinality": "multiple",
-    "unitFrom": []
+    "cardinality": "multiple"
   },
   {
     "id": "LOCATION_PRECISION",
@@ -349,14 +337,13 @@
     "adr": "0039",
     "handler": "manual",
     "order": 67,
-    "from": [
+    "source": [
       "PLACE"
     ],
     "kind": "property",
     "evidence": "statement",
     "shape": "classified",
     "cardinality": "multiple",
-    "unitFrom": [],
     "values": [
       "approximate",
       "exact"

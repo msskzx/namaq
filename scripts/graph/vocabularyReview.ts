@@ -5,6 +5,7 @@ import { readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { classifications,vocabulary,typeOwners,type Group } from './extraction/vocabulary';
 import { valueKey,type Vocabulary } from '../glossary/values';
+import { readingOwners } from '../../src/lib/glossary/capabilities';
 import { loadGlossary,sourceValues } from '../../src/lib/glossary/registry';
 import { canonical,digest,openPackage,type Graph } from './assembly/package';
 import { fingerprints,generateGlossary } from '../glossary/generate';
@@ -15,13 +16,13 @@ type Definitions=ReturnType<typeof loadGlossary>;
 
 export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary()){
   const properties=entries.filter(d=>d.kind==='property').filter(d=>Object.hasOwn(values,d.id));
-  const endpoints=new Set(properties.flatMap(d=>d.from));
+  const endpoints=new Set(properties.flatMap(readingOwners));
   const {meaning,revisions}=fingerprints([...properties,...entries.filter(d=>endpoints.has(d.id))]);
   const pending=groups.flatMap(({predicate,role,value})=>{
     if(predicate!=='TYPE'||!Object.hasOwn(typeOwners,role))return [];
     const kind=entries.find(d=>d.id===typeOwners[role as keyof typeof typeOwners]);
     if(kind?.kind!=='entity')throw Error('Missing type owner '+role);
-    return (kind.graphOnly??[]).filter(term=>valueKey(role,term)===valueKey(role,value))
+    return (kind.pendingTypes??[]).filter(term=>valueKey(role,term)===valueKey(role,value))
       .map(term=>({predicate,role,term,label:kind.types[term]}));
   });
   return {revision:digest(canonical({values,groups,meaning,revisions,pending})),groups,pending};
@@ -48,14 +49,14 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown,ent
     if(matches.length>1)throw Error('Ambiguous type '+proposed);
     const value=matches[0]??proposed;
     if(!groups.some(g=>g.predicate===predicate&&g.role===role&&g.value===proposed)||
-      (matches.length&&!kind.graphOnly?.includes(value)))throw Error('unexpected approval '+role+' '+value);
+      (matches.length&&!kind.pendingTypes?.includes(value)))throw Error('unexpected approval '+role+' '+value);
     const existing=Object.hasOwn(kind.types,value)?kind.types[value]:undefined;
     if(existing&&label&&existing!==label)throw Error('Conflicting Arabic label '+value);
     const wording=existing??label;
     if(!wording||!arabicLetter.test(wording))throw Error('Missing Arabic label '+value);
     if(value==='__proto__')throw Error('Invalid type '+value);
     kind.types[value]=wording;
-    if(kind.graphOnly)kind.graphOnly=kind.graphOnly.filter(term=>term!==value);
+    if(kind.pendingTypes)kind.pendingTypes=kind.pendingTypes.filter(term=>term!==value);
   }
   sourceValues(updated);
   return updated;
@@ -88,7 +89,7 @@ export function checkReplay(before:Graph,after:Graph,approved:Group[]){
   }
   for(const r of before.relations){
     const next=links.get(r.id);
-    if(!next||next.kind!==r.kind||next.from!==r.from||next.to!==r.to||
+    if(!next||next.kind!==r.kind||next.source!==r.source||next.target!==r.target||
       !retained(r.evidence,next.evidence))throw Error('Lost relation or evidence '+r.id);
     checkFacts(r.qualifiers,next.qualifiers);
   }
@@ -139,7 +140,7 @@ export function applyVocabulary(file:string,base:string,revision:string) {
   const rows=JSON.parse(readFileSync(path,'utf8')).map((record:{id:string})=>{
     const entry=entities.find(d=>d.id===record.id);
     if(entry?.kind!=='entity')throw Error('Missing type owner '+record.id);
-    return {...record,types:entry.types,graphOnly:entry.graphOnly};
+    return {...record,types:entry.types,pendingTypes:entry.pendingTypes};
   });
   withRollback([path,'shared/graphGlossary.ts','src/lib/glossary/generated.ts',pages+'/current'],()=>{
     const tmp=path+'.'+process.pid;

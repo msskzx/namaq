@@ -21,7 +21,7 @@ it('does not read a revelation about a person as an event at the same verse',()=
   for(const kind of ['PERSON','EVENT']){
     const id=JSON.stringify([kind,'a']);
     graph.entities.push({id,kind,attestations:[id],facts:[]});
-    graph.relations.push({id,kind:'REVEALED_ABOUT',from:verse,to:id,evidence:[id],qualifiers:[]});
+    graph.relations.push({id,kind:'REVEALED_ABOUT',source:verse,target:id,evidence:[id],qualifiers:[]});
     const payload={id,ordinal:0,surah:2,from:196,to:196,first:1,last:1,text:'نص',source:{path:'p',hash:'h',pinned:{'quranpedia-tafsir-book-3':'q','turath-42':'t','shared/data/quran/surahs.json':'s'},version:'v',editor:'e',publisher:'p',edition:'e'}};
     graph.witnesses=[...graph.witnesses??[],{id,hash:'h',payload}];
   }

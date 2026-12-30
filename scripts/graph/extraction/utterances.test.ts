@@ -1,6 +1,6 @@
 import contexts from '../../../data/graph/readings/utterance-context.json';
 import type { CatalogUtterance } from '../../../src/lib/catalog/types';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { reportId } from '../../../src/lib/knowledge/evidence';
 import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { canonical,digest,verify } from '../assembly/package';
@@ -30,7 +30,7 @@ it('attests every selected excerpt without turning attribution into an edge and 
   const witness=graph.witnesses!.find(w=>'excerpts' in w.payload&&w.payload.excerpts.length>1);
   if(!witness||!('excerpts' in witness.payload))throw Error('expected a discontinuous selection');
   const p=witness.payload;
-  const selected=utterances.find(u=>canonical([u.kind,u.slug])===p.id)!;
+  const selected=utterances.find(u=>reportId(u.slug)===p.id)!;
   expect(p.excerpts.map(spans=>spans[0].text.replace(/\s+/gu,' '))).toEqual(
     selected.textArabic.value.split('\n...\n').map(s=>s.replace(/\s+/gu,' ')));
   p.excerpts[0][0].text+=' وفيها يقول';
@@ -52,6 +52,6 @@ function selections(records:readonly CatalogUtterance[]){
       if(!spans.length)throw Error('unlocated utterance '+record.slug);
       return spans;
     });
-    return {id:keyOf('UTTERANCE',record.slug),source,utteranceKind:record.utteranceKind,excerpts};
+    return {id:reportId(record.slug),source,utteranceKind:record.utteranceKind,excerpts};
   });
 }

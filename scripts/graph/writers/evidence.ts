@@ -62,7 +62,7 @@ export function evidenceWriter(db: DatabaseSync) {
   function book(witness: Witness) {
     const payload = { ...witness.payload };
     const fields = Object.fromEntries(Object.entries(payload).filter(([key, value]) =>
-      (key === 'edition' || key === 'source' || key === 'readingSource') && !containsNull(value)));
+      (key === 'edition' || key === 'readingSource' || (key === 'source' && !('target' in payload))) && !containsNull(value)));
     for (const key of Object.keys(fields)) Reflect.deleteProperty(payload, key);
     const key = Object.keys(fields).length ? sourceKey({ witness: { payload: fields } }) : undefined;
     insert.run(witness.id, canonical({ witness: { ...witness, payload }, sourceKey: key }));

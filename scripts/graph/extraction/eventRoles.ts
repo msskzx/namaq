@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { reportId, keyOf } from '../../../src/lib/knowledge/evidence';
 import type { CatalogStory } from './catalogStories';
 import { digest } from '../assembly/records';
 
@@ -53,7 +53,7 @@ export function* eventRoles(story:CatalogStory,rows:Review[]) {
     if(!r.role) continue;
     const person=keyOf('PERSON',r.person);
     const start=story.moments[r.moment].start,end=story.moments[r.through??r.moment].end;
-    const identity=r.identity?keyOf('HADITH',...r.identity.split(':')):undefined;
+    const identity=r.identity?reportId(...r.identity.split(':')):undefined;
     yield {id:keyOf('EVENT_ROLE',story.id,person),story:story.id,person,action:r.role,...r.mention?{mention:r.mention}:{},...r.criterion?{criterion:r.criterion}:{},start,end,identity,...r.naming?{naming:r.naming}:{}};
   }
 }

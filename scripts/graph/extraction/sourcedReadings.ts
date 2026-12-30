@@ -36,21 +36,21 @@ export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/g
     }
     function fact(owner: string, predicate: keyof typeof graphGlossary.facts, value: string | number) {
       const entity = entities.get(owner)!;
-      const kinds: readonly string[] = graphGlossary.facts[predicate].from;
+      const kinds: readonly string[] = graphGlossary.facts[predicate].source;
       if (!kinds.includes(entity.kind)) throw Error('Invalid fact owner ' + predicate);
       entity.facts.push({ id: keyOf('fact', owner, predicate, ref), predicate, value, evidence: [ref] });
     }
     function edge(kind: keyof typeof graphGlossary.relations, from: string, to: string, occurrence: string,
       qualifier?: [string, string]) {
-      const rule: { from: readonly string[]; to: readonly string[] } = graphGlossary.relations[kind];
-      if (from === to || !rule.from.includes(entities.get(from)!.kind) || !rule.to.includes(entities.get(to)!.kind))
+      const rule: { source: readonly string[]; target: readonly string[] } = graphGlossary.relations[kind];
+      if (from === to || !rule.source.includes(entities.get(from)!.kind) || !rule.target.includes(entities.get(to)!.kind))
         throw Error('Invalid reading endpoints ' + kind);
       const id = keyOf('edge', 'sourced', kind, occurrence);
       const prior = relations.get(id);
-      if (prior && (prior.from !== from || prior.to !== to || prior.evidence.includes(ref))) throw Error('Conflicting occurrence ' + id);
+      if (prior && (prior.source !== from || prior.target !== to || prior.evidence.includes(ref))) throw Error('Conflicting occurrence ' + id);
       const evidence: Some<string> = prior ? add(prior.evidence, ref) : [ref];
       const qualifiers = qualifier ? [{ id: keyOf('fact', id, qualifier[0]), predicate: qualifier[0], value: qualifier[1], evidence }] : [];
-      relations.set(id, { id, kind, from, to, evidence, qualifiers });
+      relations.set(id, { id, kind, source:from, target:to, evidence, qualifiers });
     }
     if (row.kind === 'NAME') {
       fact(attest('PLACE', row.place), row.kind, row.name);
@@ -61,9 +61,9 @@ export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/g
       for (const [place] of row.parts) {
         edge(row.kind, subject, attest('PLACE', place), keyOf(ref, place));
       }
-    } else if ('from' in row) {
-      const from = attest('PERSON', row.from[0]);
-      const to = attest('PERSON', row.to[0]);
+    } else if ('source' in row) {
+      const from = attest('PERSON', row.source[0]);
+      const to = attest('PERSON', row.target[0]);
       edge(row.kind, from, to, keyOf(from, to));
     } else {
       const event = attest('EVENT', row.event);
@@ -73,8 +73,8 @@ export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/g
         };
         for (const action of row.actions) {
           const occurrence = keyOf(event, action.occurrence);
-          if (action.kind === 'PARTICIPATED_IN') edge(action.kind, endpoint(action.from), event, occurrence);
-          else edge(action.kind, endpoint(action.from), endpoint(action.to), occurrence, ['context', event]);
+          if (action.kind === 'PARTICIPATED_IN') edge(action.kind, endpoint(action.source), event, occurrence);
+          else edge(action.kind, endpoint(action.source), endpoint(action.target), occurrence, ['context', event]);
         }
       } else if ('heading' in row) {
         const year = readYearHeading(payload.spans.at(-1)!.passage);
@@ -85,8 +85,8 @@ export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/g
         for (const earlier of row.earlier) edge(row.kind, attest('EVENT', earlier), event, keyOf(ref, earlier));
       } else if ('later' in row) {
         edge(row.kind, event, attest('EVENT', row.later), ref, row.interval ? ['DURATION', row.interval] : undefined);
-      } else if ('to' in row) {
-        edge(row.kind, event, attest('EVENT', row.to), ref);
+      } else if ('target' in row) {
+        edge(row.kind, event, attest('EVENT', row.target), ref);
       }
     }
   }

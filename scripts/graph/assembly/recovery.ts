@@ -15,9 +15,9 @@ export function inventory(review:Pick<Review,'batches'|'roster'>) {
     .map(r=>row(['batch',b.path,r.claim.key],r)));
   const offsets=new Map<string,number>();
   const attendance=review.roster.map(r=>{
-    const position=offsets.get(r.to)??0;
-    offsets.set(r.to,position+1);
-    return row(['participants',r.to,String(position)],r);
+    const position=offsets.get(r.target)??0;
+    offsets.set(r.target,position+1);
+    return row(['participants',r.target,String(position)],r);
   });
   return [...claims,...attendance];
 }

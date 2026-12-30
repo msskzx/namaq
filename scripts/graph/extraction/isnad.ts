@@ -35,7 +35,7 @@ export function reviewKey(input:RouteInput,index:number,candidate:string) {
     group.map(({person,basis,status})=>({person,basis,status})))}));
 }
 export type Transmission={id:string;isnad:RouteInput;position:number;modeKey:string;disputed:boolean;
-  spans:ReturnType<typeof positions>;from:string;to:string};
+  spans:ReturnType<typeof positions>;source:string;target:string};
 
 export function isnad(inputs:RouteInput[]):Graph {
   const graph:Graph={schema:1,target:'research',projection:'isnad',entities:[],relations:[],witnesses:[],evidence:[]};
@@ -57,7 +57,7 @@ export function isnad(inputs:RouteInput[]):Graph {
     if (state!=='COMPLETE' || !report || !edition || !Number.isSafeInteger(route) || route<0 ||
         !input.sourceHash || !record.pages.length || !record.volume || !record.isnadEnd || record.isnadEnd>record.text.length) continue;
     const [kind,book,n]=JSON.parse(report);
-    if (kind!=='HADITH' || book!=='bukhari') continue;
+    if (kind!=='REPORT' || book!=='bukhari') continue;
     const registered=sahih(book,Number(n));
     if (registered.id!==report || registered.source.hash!==input.sourceHash || registered.edition.edition!==edition ||
         canonical(registered.hadith.routes[route]??null)!==canonical(record)) continue;
@@ -74,14 +74,14 @@ export function isnad(inputs:RouteInput[]):Graph {
         const from=keyOf('PERSON',a.person),to=keyOf('PERSON',b.person);
         const id=keyOf('NARRATED_FROM',edition,report,String(route),String(j-1),from,to);
         const ref=keyOf('canonical',id);
-        const payload:Transmission={id,isnad:input,position:j-1,modeKey,spans,from,to,
+        const payload:Transmission={id,isnad:input,position:j-1,modeKey,spans,source:from,target:to,
           disputed:a.status==='DISPUTED'||b.status==='DISPUTED'};
         graph.witnesses!.push({id:ref,payload,hash:digest(canonical(payload))});
         for (const key of [from,to]) {
           const prior=entities.get(key);
           entities.set(key,{id:key,kind:'PERSON',facts:[],attestations:[...prior?.attestations??[],ref]});
         }
-        graph.relations.push({id,kind:'NARRATED_FROM',from,to,evidence:[ref],qualifiers:[]});
+        graph.relations.push({id,kind:'NARRATED_FROM',source:from,target:to,evidence:[ref],qualifiers:[]});
       }
     }
   }

@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import { publicationInput } from '../assembly/researchReadings';
 import { fates } from '../../../src/lib/model/types';
 import { graphRoster } from '../assembly/graphRoster';
@@ -20,14 +21,15 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
     const [surah,n]=ayah!.split(':').map(Number);
     return witnesses.flatMap(({payload:p})=>'surah' in p && 'first' in p && p.surah===surah&&p.from<=n&&n<=p.to?[p]:[]);
   }
-  if(kind==='hadith') return witnesses.flatMap(({payload:p})=>'hadith' in p && p.id===key('HADITH',book,String(report))?[p.hadith]:[]);
+  const requestedReport=book&&report?reportId(book,report):undefined;
+  if(kind==='hadith') return witnesses.flatMap(({payload:p})=>'hadith' in p && p.id===requestedReport?[p.hadith]:[]);
   if(kind==='reading') {
-    const refs=new Set(graph.relations.filter(e=>e.from===key('AYAH',ayah)&&e.kind==='HAS_READING').flatMap(e=>e.evidence));
+    const refs=new Set(graph.relations.filter(e=>e.source===key('AYAH',ayah)&&e.kind==='HAS_READING').flatMap(e=>e.evidence));
     return witnesses.flatMap(({id,payload:p})=>refs.has(id)&&'rawis' in p&&p.rawis.some(r=>r.id===rawi)?[{text:p.text,at:p.at,locus:p.locus}]:[]);
   }
   if(kind==='roles'&&event) {
-    const refs=new Set(graph.relations.filter(e=>e.kind==='INVOLVED_IN'&&e.to===key('EVENT',event)&&
-      (!person||e.from===key('PERSON',person))).flatMap(e=>e.evidence));
+    const refs=new Set(graph.relations.filter(e=>e.kind==='INVOLVED_IN'&&e.target===key('EVENT',event)&&
+      (!person||e.source===key('PERSON',person))).flatMap(e=>e.evidence));
     const stories=new Map(witnesses.flatMap(({payload:p})=>'origin' in p&&p.origin==='catalog'?[[p.id,p] as const]:[]));
     return witnesses.flatMap<unknown>(({id,payload:p})=>{
       if(!refs.has(id)) return [];
@@ -37,9 +39,9 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
       return [{...p,report:story.report,route:story.route,quote:story.quote.slice(p.start-story.start,p.end-story.start)}];
     });
   }
-  if(kind==='speakers'&&(event||book&&report)) {
-    const target=event?key('EVENT',event):key('HADITH',book,String(report));
-    const refs=new Set(graph.relations.filter(e=>e.kind==='SPEAKS_IN'&&e.to===target&&(!person||e.from===key('PERSON',person))).flatMap(e=>e.evidence));
+  if(kind==='speakers'&&(event||requestedReport)) {
+    const target=event?key('EVENT',event):requestedReport;
+    const refs=new Set(graph.relations.filter(e=>e.kind==='SPEAKS_IN'&&e.target===target&&(!person||e.source===key('PERSON',person))).flatMap(e=>e.evidence));
     const stories=new Map(witnesses.flatMap(({payload:p})=>'origin' in p&&p.origin==='catalog'?[[p.id,p] as const]:[]));
     return witnesses.flatMap(({id,payload:p})=>{
       if(!refs.has(id)||!('story' in p)||!('turn' in p)) return [];
@@ -54,8 +56,8 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
   if(kind==='story') {
     if(ayah) {
       const events=new Set(graph.entities.filter(e=>e.kind==='EVENT'&&(!event||e.id===key('EVENT',event))).map(e=>e.id));
-      const evidence=new Set(graph.relations.filter(e=>e.kind==='REVEALED_ABOUT'&&e.from===key('AYAH',ayah)&&
-        events.has(e.to)).flatMap(e=>e.evidence));
+      const evidence=new Set(graph.relations.filter(e=>e.kind==='REVEALED_ABOUT'&&e.source===key('AYAH',ayah)&&
+        events.has(e.target)).flatMap(e=>e.evidence));
       return witnesses.filter(w=>evidence.has(w.id)).flatMap<unknown>(({payload})=>{
         if(!('verses' in payload)) return [payload];
         const {verses,...story}=payload;
@@ -68,14 +70,14 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
       });
     }
     const targets=event?[key('EVENT',event)]:[];
-    const refs=new Set(graph.relations.filter(e=>e.kind!=='SPEAKS_IN'&&(targets.includes(e.to)||targets.includes(e.from))).flatMap(e=>e.evidence));
+    const refs=new Set(graph.relations.filter(e=>e.kind!=='SPEAKS_IN'&&(targets.includes(e.target)||targets.includes(e.source))).flatMap(e=>e.evidence));
     for(const entity of graph.entities) if(targets.includes(entity.id))
       for(const ref of entity.attestations) refs.add(ref);
     return witnesses.filter(w=>refs.has(w.id)&&!('action' in w.payload)).map(w=>w.payload);
   }
   const source=kind==='revelation'?key('AYAH',ayah):key('PERSON',person);
   const target=kind==='revelation'?key('PERSON',person):key(kind==='attendance'||kind==='battle'?'EVENT':'PERSON',event);
-  const selected=graph.relations.filter(e=>kinds[kind]?.includes(e.kind)&&((e.from===source&&e.to===target)||(kind==='marriage'&&e.from===target&&e.to===source)));
+  const selected=graph.relations.filter(e=>kinds[kind]?.includes(e.kind)&&((e.source===source&&e.target===target)||(kind==='marriage'&&e.source===target&&e.target===source)));
   if(kind==='transmission') return graph.evidence.flatMap(({evidence:r})=>r.subject.key===source&&r.object?.key===target&&r.assertion.predicate==='COMPANION_OF'?r.statements.flatMap(s=>s.quotes.filter(q=>q.volume===queryVolume&&q.page===queryPage&&q.witness.slug===queryWitness).map(q=>({text:q.raw,volume:q.volume,page:q.page}))):[]);
   const disagreement=(kind==='attendance'||kind==='battle')&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));
   const conflict=disagreement?{conflicting:true}:{};

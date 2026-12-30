@@ -23,10 +23,10 @@ it('gives each new reading explicit endpoints, counterexamples', () => {
 });
 it('keeps narration direction, explicit negation and direct hearing distinct', () => {
   const chain = readingChecklist(rows,'NARRATED_FROM');
-  expect(chain.target).toMatchObject({from:['PERSON'],to:['PERSON'],qualifiers:expect.arrayContaining(['mode','chainState'])});
+  expect(chain.target).toMatchObject({source:['PERSON'],target:['PERSON'],qualifiers:expect.arrayContaining(['mode','chainState'])});
   expect(chain.exclude).toContain('لم يرو عنه');
   expect(chain.contexts.join(' ')).toContain('direct hearing');
-  expect(readingChecklist(rows,'NARRATED').target).toMatchObject({from:['PERSON'],to:['REPORT']});
+  expect(readingChecklist(rows,'NARRATED').target).toMatchObject({source:['PERSON'],target:['REPORT']});
   expect(readingChecklist(rows,'SIBLING_OF').target).toMatchObject({qualifiers:['kinship']});
 });
 
@@ -38,7 +38,7 @@ it('requires evidence beyond an address to establish a cousin tie', () => {
 
 it('keeps the location cues on the single event to place predicate', () => {
   const guide = readingChecklist(rows,'HAPPENED_AT');
-  expect(guide.target).toMatchObject({from:['EVENT'],to:['PLACE'],shape:'object'});
+  expect(guide.target).toMatchObject({source:['EVENT'],target:['PLACE'],shape:'object'});
   expect(guide.include).toContain('وقعت في');
   expect(guide.exclude.length).toBeGreaterThan(0);
   expect(rows.some(row=>row.id==='TOOK_PLACE_AT')).toBe(false);

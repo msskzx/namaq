@@ -2,7 +2,7 @@
   {
     "event": "ali-left-in-medina-at-tabuk",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4416"
     ],
@@ -14,7 +14,7 @@
   {
     "event": "building-of-the-prophets-mosque",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3932"
     ],
@@ -26,7 +26,7 @@
   {
     "event": "first-pledge-of-aqaba",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3893"
     ],
@@ -38,7 +38,7 @@
   {
     "event": "ibn-umar-pledges-before-his-father",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4186"
     ],
@@ -80,7 +80,7 @@
   {
     "event": "islam-of-amr-ibn-absah",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "832"
     ],
@@ -92,7 +92,7 @@
   {
     "event": "islam-of-amr-ibn-al-as",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "121"
     ],
@@ -104,7 +104,7 @@
   {
     "event": "islam-of-dimad",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "868"
     ],
@@ -116,7 +116,7 @@
   {
     "event": "islam-of-saad-ibn-abi-waqqas",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3858"
     ],
@@ -128,7 +128,7 @@
   {
     "event": "islam-of-thumamah",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1764"
     ],
@@ -140,7 +140,7 @@
   {
     "event": "mujashi-and-his-brother",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4305"
     ],
@@ -152,7 +152,7 @@
   {
     "event": "the-command-of-usamah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4469"
     ],
@@ -164,7 +164,7 @@
   {
     "event": "the-delegation-of-abd-al-qays",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4368"
     ],
@@ -176,7 +176,7 @@
   {
     "event": "the-jinn-of-nasibin",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3860"
     ],
@@ -188,7 +188,7 @@
   {
     "event": "the-letter-to-kisra",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4424"
     ],
@@ -200,7 +200,7 @@
   {
     "event": "the-marriage-of-safiyyah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4211"
     ],
@@ -212,7 +212,7 @@
   {
     "event": "the-prayer-over-the-dead-of-uhud",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4042"
     ],
@@ -224,7 +224,7 @@
   {
     "event": "the-prophet-visits-saad-in-his-illness",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3936"
     ],
@@ -236,7 +236,7 @@
   {
     "event": "the-revelation-of-ad-duha",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1797"
     ],
@@ -248,7 +248,7 @@
   {
     "event": "the-revelation-of-surat-al-fath",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4177"
     ],
@@ -260,7 +260,7 @@
   {
     "event": "the-sermon-of-the-farewell-hajj",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4405"
     ],
@@ -272,7 +272,7 @@
   {
     "event": "the-siege-of-at-taif",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4325"
     ],
@@ -284,7 +284,7 @@
   {
     "event": "the-wound-of-salamah-at-khaybar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4206"
     ],
@@ -296,7 +296,7 @@
   {
     "event": "the-wound-of-the-prophet-at-uhud",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4075"
     ],
@@ -308,7 +308,7 @@
   {
     "event": "treaty-of-hudaybiyyah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "2731"
     ],
@@ -320,7 +320,7 @@
   {
     "event": "umrat-al-qada",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4251"
     ],
@@ -332,7 +332,7 @@
   {
     "event": "abdullah-ibn-rawahah-faints",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4267"
     ],
@@ -344,7 +344,7 @@
   {
     "event": "abdullah-ibn-ubayy-and-the-dust",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1798"
     ],
@@ -356,7 +356,7 @@
   {
     "event": "abu-amir-at-awtas",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4323"
     ],
@@ -368,7 +368,7 @@
   {
     "event": "abu-bakr-and-umar-raise-their-voices",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4367"
     ],
@@ -380,7 +380,7 @@
   {
     "event": "abu-bakr-defends-the-prophet",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3856"
     ],
@@ -392,7 +392,7 @@
   {
     "event": "abu-bakr-on-the-day-of-his-death",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4452"
     ],
@@ -404,7 +404,7 @@
   {
     "event": "abu-musa-and-muadh-in-yemen",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4341"
     ],
@@ -416,7 +416,7 @@
   {
     "event": "abu-qatadah-and-the-spoils-at-hunayn",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4321"
     ],
@@ -428,7 +428,7 @@
   {
     "event": "abu-sufyan-before-heraclius",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1773"
     ],
@@ -440,7 +440,7 @@
   {
     "event": "abu-talhah-at-uhud",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4064"
     ],
@@ -452,7 +452,7 @@
   {
     "event": "adi-ibn-hatim-and-umar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4394"
     ],
@@ -464,7 +464,7 @@
   {
     "event": "al-abbas-and-ali-before-umar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4033"
     ],
@@ -476,7 +476,7 @@
   {
     "event": "al-abbas-and-ali-in-his-illness",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4447"
     ],
@@ -503,7 +503,7 @@
   {
     "event": "amir-ibn-al-akwa-at-khaybar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4196"
     ],
@@ -515,7 +515,7 @@
   {
     "event": "amr-ibn-al-as-asks-who-is-dearest",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4358"
     ],
@@ -527,7 +527,7 @@
   {
     "event": "amr-ibn-salamah-leads-his-people",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4302"
     ],
@@ -539,7 +539,7 @@
   {
     "event": "anas-ibn-an-nadr-at-uhud",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4048"
     ],
@@ -551,7 +551,7 @@
   {
     "event": "aslimu-taslamu",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1765"
     ],
@@ -563,7 +563,7 @@
   {
     "event": "az-zubayr-and-abu-dhat-al-karish",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3998"
     ],
@@ -575,7 +575,7 @@
   {
     "event": "az-zubayr-at-al-yarmuk",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3973"
     ],
@@ -587,7 +587,7 @@
   {
     "event": "banu-hashim-and-banu-al-muttalib",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4229"
     ],
@@ -599,7 +599,7 @@
   {
     "event": "brotherhood-of-muhajirun-and-ansar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3937"
     ],
@@ -611,7 +611,7 @@
   {
     "event": "fatimah-asks-for-her-inheritance",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4240"
     ],
@@ -623,7 +623,7 @@
   {
     "event": "fatimah-weeps-and-laughs",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4433"
     ],
@@ -635,7 +635,7 @@
   {
     "event": "hassan-recites-to-aisha",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4146"
     ],
@@ -647,7 +647,7 @@
   {
     "event": "his-illness-in-aishas-house",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4442"
     ],
@@ -659,7 +659,7 @@
   {
     "event": "hudhayfah-on-the-night-of-the-confederates",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1788"
     ],
@@ -671,7 +671,7 @@
   {
     "event": "ibn-abbas-and-surat-an-nasr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4294"
     ],
@@ -683,7 +683,7 @@
   {
     "event": "ibn-khatal",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4286"
     ],
@@ -695,7 +695,7 @@
   {
     "event": "ibn-umar-answers-about-uthman",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4066"
     ],
@@ -707,7 +707,7 @@
   {
     "event": "ibn-umar-holds-his-tongue",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4108"
     ],
@@ -719,7 +719,7 @@
   {
     "event": "islam-of-saeed-ibn-zaid",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3862"
     ],
@@ -731,7 +731,7 @@
   {
     "event": "islam-of-umar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3863"
     ],
@@ -743,7 +743,7 @@
   {
     "event": "jabir-and-the-promise-of-bahrain",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4383"
     ],
@@ -755,7 +755,7 @@
   {
     "event": "jabir-weeps-over-his-father",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4080"
     ],
@@ -767,7 +767,7 @@
   {
     "event": "jarir-and-dhu-al-khalasah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4356"
     ],
@@ -779,7 +779,7 @@
   {
     "event": "jarir-and-dhu-amr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4359"
     ],
@@ -791,7 +791,7 @@
   {
     "event": "jubair-hears-al-tur",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3050"
     ],
@@ -803,7 +803,7 @@
   {
     "event": "kaab-ibn-malik-and-the-three-who-stayed-behind",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4418"
     ],
@@ -815,7 +815,7 @@
   {
     "event": "kaab-ibn-ujrah-and-the-fidyah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4159"
     ],
@@ -827,7 +827,7 @@
   {
     "event": "khabbab-asks-for-prayer",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3852"
     ],
@@ -839,7 +839,7 @@
   {
     "event": "khalid-and-the-spoils-of-the-himyari",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1753"
     ],
@@ -851,7 +851,7 @@
   {
     "event": "killing-of-kaab-ibn-al-ashraf",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4037"
     ],
@@ -863,7 +863,7 @@
   {
     "event": "midam-and-the-shamlah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4234"
     ],
@@ -875,7 +875,7 @@
   {
     "event": "muadh-recites-in-yemen",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4348"
     ],
@@ -887,7 +887,7 @@
   {
     "event": "musaylimah-in-medina",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4373"
     ],
@@ -899,7 +899,7 @@
   {
     "event": "not-yours-is-the-matter",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4069"
     ],
@@ -911,7 +911,7 @@
   {
     "event": "passing-al-hijr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4419"
     ],
@@ -923,7 +923,7 @@
   {
     "event": "salamah-and-the-fazari-girl",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1755"
     ],
@@ -935,7 +935,7 @@
   {
     "event": "salamah-and-the-spy",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1754"
     ],
@@ -947,7 +947,7 @@
   {
     "event": "salamah-at-dhu-qarad",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4194"
     ],
@@ -959,7 +959,7 @@
   {
     "event": "splitting-of-the-moon",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3868"
     ],
@@ -971,7 +971,7 @@
   {
     "event": "the-ansar-and-the-spoils-of-hunayn",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4333"
     ],
@@ -983,7 +983,7 @@
   {
     "event": "the-army-of-al-khabat",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4360"
     ],
@@ -995,7 +995,7 @@
   {
     "event": "the-asr-at-banu-qurayzah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4119"
     ],
@@ -1007,7 +1007,7 @@
   {
     "event": "the-asr-at-the-trench",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4112"
     ],
@@ -1019,7 +1019,7 @@
   {
     "event": "the-camels-offal",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3854"
     ],
@@ -1031,7 +1031,7 @@
   {
     "event": "the-captives-of-hawazin",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4318"
     ],
@@ -1043,7 +1043,7 @@
   {
     "event": "the-commander-and-the-fire",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4340"
     ],
@@ -1055,7 +1055,7 @@
   {
     "event": "the-consultation-before-badr",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1779"
     ],
@@ -1067,7 +1067,7 @@
   {
     "event": "the-day-of-bir-maunah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4090"
     ],
@@ -1079,7 +1079,7 @@
   {
     "event": "the-day-of-mutah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4265"
     ],
@@ -1091,7 +1091,7 @@
   {
     "event": "the-day-of-thursday",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4431"
     ],
@@ -1103,7 +1103,7 @@
   {
     "event": "the-debt-of-jabirs-father",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4053"
     ],
@@ -1115,7 +1115,7 @@
   {
     "event": "the-digging-of-the-trench",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1804"
     ],
@@ -1127,7 +1127,7 @@
   {
     "event": "the-din-and-the-wicked-man",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4203"
     ],
@@ -1139,7 +1139,7 @@
   {
     "event": "the-disciple-of-the-prophet",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4113"
     ],
@@ -1151,7 +1151,7 @@
   {
     "event": "the-donkey-and-ibn-ubayy",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1799"
     ],
@@ -1163,7 +1163,7 @@
   {
     "event": "the-eighty-from-at-tanim",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1808"
     ],
@@ -1175,7 +1175,7 @@
   {
     "event": "the-fever-of-medina",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3926"
     ],
@@ -1187,7 +1187,7 @@
   {
     "event": "the-girls-with-the-duff",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4001"
     ],
@@ -1199,7 +1199,7 @@
   {
     "event": "the-gold-from-yemen",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4351"
     ],
@@ -1211,7 +1211,7 @@
   {
     "event": "the-idols-around-the-kaaba",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4287"
     ],
@@ -1223,7 +1223,7 @@
   {
     "event": "the-ifk",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4141"
     ],
@@ -1250,7 +1250,7 @@
   {
     "event": "the-judgement-of-saad-ibn-muadh",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4121"
     ],
@@ -1262,7 +1262,7 @@
   {
     "event": "the-killing-of-abu-jahl",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1752"
     ],
@@ -1274,7 +1274,7 @@
   {
     "event": "the-killing-of-abu-rafi",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4038"
     ],
@@ -1286,7 +1286,7 @@
   {
     "event": "the-killing-of-al-yaman",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4065"
     ],
@@ -1298,7 +1298,7 @@
   {
     "event": "the-killing-of-hamzah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4072"
     ],
@@ -1310,7 +1310,7 @@
   {
     "event": "the-letter-of-hatib",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3983"
     ],
@@ -1322,7 +1322,7 @@
   {
     "event": "the-man-of-the-fire",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4202"
     ],
@@ -1334,7 +1334,7 @@
   {
     "event": "the-man-who-threw-his-dates",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4046"
     ],
@@ -1346,7 +1346,7 @@
   {
     "event": "the-medicine-in-his-mouth",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4458"
     ],
@@ -1358,7 +1358,7 @@
   {
     "event": "the-mission-of-asim-and-khubayb",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3989"
     ],
@@ -1370,7 +1370,7 @@
   {
     "event": "the-morning-at-khaybar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4197"
     ],
@@ -1382,7 +1382,7 @@
   {
     "event": "the-mother-of-harithah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3982"
     ],
@@ -1394,7 +1394,7 @@
   {
     "event": "the-naming-of-dhat-al-riqa",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4128"
     ],
@@ -1406,7 +1406,7 @@
   {
     "event": "the-night-of-the-jinn",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3859"
     ],
@@ -1418,7 +1418,7 @@
   {
     "event": "the-people-of-najran",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4381"
     ],
@@ -1430,7 +1430,7 @@
   {
     "event": "the-people-of-the-ship",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3876"
     ],
@@ -1442,7 +1442,7 @@
   {
     "event": "the-plea-and-the-captives-of-badr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3953"
     ],
@@ -1454,7 +1454,7 @@
   {
     "event": "the-prayer-for-daws",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4392"
     ],
@@ -1466,7 +1466,7 @@
   {
     "event": "the-proclamation-at-abu-bakrs-hajj",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4363"
     ],
@@ -1478,7 +1478,7 @@
   {
     "event": "the-prostration-at-al-najm",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3853"
     ],
@@ -1490,7 +1490,7 @@
   {
     "event": "the-ransom-of-al-abbas",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4018"
     ],
@@ -1502,7 +1502,7 @@
   {
     "event": "the-servant-given-the-choice",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3904"
     ],
@@ -1514,7 +1514,7 @@
   {
     "event": "the-seven-of-the-ansar-at-uhud",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1789"
     ],
@@ -1526,7 +1526,7 @@
   {
     "event": "the-shroud-of-musab-ibn-umayr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3914"
     ],
@@ -1538,7 +1538,7 @@
   {
     "event": "the-son-of-zamahs-slave-girl",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4303"
     ],
@@ -1550,7 +1550,7 @@
   {
     "event": "the-sword-from-the-khumus",
     "report": [
-      "HADITH",
+      "REPORT",
       "muslim",
       "1748"
     ],
@@ -1562,7 +1562,7 @@
   {
     "event": "the-two-parties-over-the-hypocrites",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4050"
     ],
@@ -1574,7 +1574,7 @@
   {
     "event": "the-two-rakahs-after-asr",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4370"
     ],
@@ -1586,7 +1586,7 @@
   {
     "event": "the-two-singers-on-eid",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3931"
     ],
@@ -1598,7 +1598,7 @@
   {
     "event": "the-well-of-al-hudaybiyah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4150"
     ],
@@ -1610,7 +1610,7 @@
   {
     "event": "the-woman-who-stole-in-the-conquest",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4304"
     ],
@@ -1622,7 +1622,7 @@
   {
     "event": "the-women-of-jafar",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4263"
     ],
@@ -1634,7 +1634,7 @@
   {
     "event": "ubaydullah-counsels-uthman",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3872"
     ],
@@ -1646,7 +1646,7 @@
   {
     "event": "umar-and-the-daughter-of-khufaf",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4160"
     ],
@@ -1658,7 +1658,7 @@
   {
     "event": "umar-and-the-verse-of-arafah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4407"
     ],
@@ -1670,7 +1670,7 @@
   {
     "event": "umar-offers-hafsah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4005"
     ],
@@ -1682,7 +1682,7 @@
   {
     "event": "umm-ayman-and-the-palms",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4120"
     ],
@@ -1694,7 +1694,7 @@
   {
     "event": "umm-khalid-and-the-khamisah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "3874"
     ],
@@ -1706,7 +1706,7 @@
   {
     "event": "umm-salit-and-the-cloak",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4071"
     ],
@@ -1718,7 +1718,7 @@
   {
     "event": "usamah-at-al-huraqah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4269"
     ],
@@ -1745,7 +1745,7 @@
   {
     "event": "water-from-his-fingers-at-al-hudaybiyah",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4152"
     ],
@@ -1757,7 +1757,7 @@
   {
     "event": "who-will-protect-you-from-me",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4135"
     ],
@@ -1769,7 +1769,7 @@
   {
     "event": "yala-sees-the-revelation",
     "report": [
-      "HADITH",
+      "REPORT",
       "bukhari",
       "4329"
     ],

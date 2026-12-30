@@ -42,7 +42,9 @@ Run `npm run graph:build` first to create the research package. The phone build 
 Run `npm run graph:approve -- --type=vocabulary --by=NAME --revision=REVISION --file=FILE --base=SHA`.
 Use the full commit SHA that matches the source data and glossary. The command checks the batch before updating [the entity definition](../../data/glossary/).
 It rebuilds the research graph and checks each approved use against its evidence. If generation, the build or the comparison fails, it restores the glossary, generated files and previous research build pointer.
-Types listed under `graphOnly` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
+Types listed under `pendingTypes` have labels but await approval for extraction. Omit the label for those types to keep the existing wording.
+
+The [glossary](../../data/glossary/) defines each relation's `source` and `target`. The research graph and phone database use those names for entity IDs. A report ID starts with `REPORT`. Its `TYPE` fact distinguishes a hadith from a commentary or a saying. A dictionary entry ID starts with `LEXICON_ENTRY`.
 
 ## Replay a build
 

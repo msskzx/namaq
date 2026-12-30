@@ -86,11 +86,11 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   }));
   const directory=[...people].flatMap(([id,{profile}])=>profile?[{id,...profile}]:[])
     .sort((a,b)=>a.name.localeCompare(b.name,'ar')||a.unit.localeCompare(b.unit));
-  const links=graph.relations.filter(r=>ties.has(r.kind)&&people.has(r.from)&&people.has(r.to)&&
+  const links=graph.relations.filter(r=>ties.has(r.kind)&&people.has(r.source)&&people.has(r.target)&&
     r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
   for(const r of links)for(const id of r.evidence)attached.add(id);
-  const outgoing=Map.groupBy(links,r=>r.from);
-  const incoming=Map.groupBy(links,r=>r.to);
+  const outgoing=Map.groupBy(links,r=>r.source);
+  const incoming=Map.groupBy(links,r=>r.target);
   const events=new Map(graph.events?.map(e=>[e.event,e]));
   const places=new Map(graph.entities.flatMap(e=>{
     if(e.kind!=='PLACE'||!e.facts.some(f=>f.predicate==='NAME'&&f.role==='full')||
@@ -103,12 +103,12 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
       const claim=claims.get(ref)?.evidence;
       return claim&&claim.assertion.status!=='DISPUTED';
     }))return [];
-    const facts=places.get(r.to)?.facts;
+    const facts=places.get(r.target)?.facts;
     if(!facts)return [];
     for(const ref of r.evidence)attached.add(ref);
-    return [{event:r.from,place:r.to,edge:r.id,refs:r.evidence,facts}];
+    return [{event:r.source,place:r.target,edge:r.id,refs:r.evidence,facts}];
   });
-  const placeTies=graph.relations.filter(r=>(people.has(r.from)||places.has(r.from))&&places.has(r.to)&&
+  const placeTies=graph.relations.filter(r=>(people.has(r.source)||places.has(r.source))&&places.has(r.target)&&
     r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
   for(const r of placeTies)for(const id of r.evidence)attached.add(id);
   const yearAccounts=new Map<string,NonNullable<Graph['events']>[number]['years']>();
@@ -149,7 +149,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
       },
       links(id:string){
         return [...outgoing.get(id)??[],...incoming.get(id)??[]].flatMap(r=>r.evidence.map(ref=>({
-          id:r.id,kind:r.kind,ref,attributedOnly:people.get(r.from)?.attributedOnly||people.get(r.to)?.attributedOnly||claims.get(ref)?.evidence.assertion.status==='DISPUTED',other:r.from===id?r.to:r.from,direction:r.from===id?'outgoing':'incoming',
+          id:r.id,kind:r.kind,ref,attributedOnly:people.get(r.source)?.attributedOnly||people.get(r.target)?.attributedOnly||claims.get(ref)?.evidence.assertion.status==='DISPUTED',other:r.source===id?r.target:r.source,direction:r.source===id?'outgoing':'incoming',
         })));
       },
     }};

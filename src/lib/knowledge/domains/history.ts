@@ -102,7 +102,7 @@ export function historyRecords<T extends {evidence:Evidence}>(records:T[]) {
       from.facts.push({id:keyOf('fact',id),predicate,...(evidence.assertion.role && {role:evidence.assertion.role}),value:eventValue(evidence),evidence:[id]});
     } else {
       const to=attest(object,event||place?'PLACE':'EVENT',id);
-      relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:event?[]:tieQualifiers(evidence)});
+      relations.push({id:keyOf('edge',id),kind:predicate,source:from.id,target:to.id,evidence:[id],qualifiers:event?[]:tieQualifiers(evidence)});
     }
   }
   return {entities:[...entities.values()],relations,evidence:records};

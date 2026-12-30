@@ -1,5 +1,5 @@
 import type { UnitFile } from '../../model/types';
-import { keyOf } from '../evidence';
+import { reportId } from '../evidence';
 import { canonicalAyah,type ayahIndex } from './quran';
 import { readFileSync } from 'node:fs';
 import { sadiEdition } from '../../../../scripts/quran/buildTafsirSadi';
@@ -17,7 +17,7 @@ function readTafsir(){
   const hash=sha256(Buffer.from(JSON.stringify(data)+'\n'));
   return data.passages.map(([surah,from,to,first,last,text],ordinal)=>{
     if(!text.trim()||text.includes('[…]')||first<1||last<first)throw Error('missing passage '+surah+':'+from);
-    return {id:keyOf('COMMENTARY','sadi',String(surah),String(from),String(to),String(first),String(last)),
+    return {id:reportId('sadi',surah,from,to,first,last),
       surah,from,to,first,last,text,ordinal,source:{...data.source,path,hash,pinned}};
   });
 }

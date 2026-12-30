@@ -23,20 +23,20 @@ const siyar = z.union([
   z.strictObject({
     ...common, kind: relations(['PACT_BROTHER', 'KIN_OF', 'PATERNAL_COUSIN', 'NURSED', 'MILK_SIBLING_OF',
       'ALLIED_WITH', 'MAWLA_OF', 'CALLED_TO_ISLAM']),
-    from: person, to: person, cue: text.optional(),
+    source: person, target: person, cue: text.optional(),
     response: z.strictObject({ stance: z.enum(['doubt', 'denial']), holder: text, anchor: text, wording: text }).optional(),
   }),
   z.strictObject({
     ...event, kind: z.literal('ACTION'), actions: z.array(z.union([
-      z.strictObject({ kind: relations(['SENT', 'COMMANDED']), occurrence: slug, from: actorSchema, to: actorSchema }),
-      z.strictObject({ kind: z.literal('PARTICIPATED_IN' satisfies Relation), occurrence: slug, from: actorSchema }),
+      z.strictObject({ kind: relations(['SENT', 'COMMANDED']), occurrence: slug, source: actorSchema, target: actorSchema }),
+      z.strictObject({ kind: z.literal('PARTICIPATED_IN' satisfies Relation), occurrence: slug, source: actorSchema }),
     ])).min(1),
   }),
   z.strictObject({ ...event, kind: facts(['DURATION', 'EVENT_DATE', 'CAUSE', 'OUTCOME']), wording: text }),
   z.strictObject({ ...event, kind: z.literal('EVENT_DATE' satisfies Fact), heading: text, calendar: z.literal('AH'), attribution: text }),
   z.strictObject({ ...event, kind: z.literal('BEFORE' satisfies Relation), earlier: z.array(slug).min(1) }),
   z.strictObject({ ...event, kind: z.literal('BEFORE' satisfies Relation), later: slug, interval: text.optional() }),
-  z.strictObject({ ...event, kind: relations(['CAUSED', 'BEFORE']), to: slug, target: text }),
+  z.strictObject({ ...event, kind: relations(['CAUSED', 'BEFORE']), target: slug, targetName: text }),
   z.strictObject({ ...event, kind: z.enum(['description', 'purpose']) }),
 ]);
 const address = {

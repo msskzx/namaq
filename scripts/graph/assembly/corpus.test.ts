@@ -99,10 +99,10 @@ it('projects every event assertion with its own evidence and keeps judgments sep
   graph.relations.splice(graph.relations.indexOf(edge),1);
   expect(()=>verify(graph)).toThrow(/missing event projection/);
   graph.relations.push(edge);
-  const actual=edge.to;
-  edge.to=edge.from;
+  const actual=edge.target;
+  edge.target=edge.source;
   expect(()=>verify(graph)).toThrow();
-  edge.to=actual;
+  edge.target=actual;
   edge.kind='FOUGHT_AT';
   expect(()=>verify(graph)).toThrow();
 });
@@ -135,7 +135,7 @@ it('leads a tie to a place back to the statement that names it, and keeps the wo
   expect(excluded).toEqual([]);
   verify(graph);
   const [died,origin]=['DIED_AT','ORIGIN'].map(kind=>graph.relations.find(r=>r.kind===kind)!);
-  expect(died).toMatchObject({from:'["PERSON","bilal-ibn-rabah"]',to:'["PLACE","damascus"]',qualifiers:[]});
+  expect(died).toMatchObject({source:'["PERSON","bilal-ibn-rabah"]',target:'["PLACE","damascus"]',qualifiers:[]});
   expect(graph.evidence.find(r=>r.evidence.id===died.evidence[0])!.evidence.statements[0].report.origin).toEqual({mention:'m_bl_taymi'});
   expect(origin.qualifiers.map(q=>[q.predicate,q.value])).toEqual([['said',file.spans.find(s=>s.id===span)!.exact]]);
   origin.qualifiers[0].value='changed';
@@ -156,8 +156,8 @@ it('ties each ayah of a quoted run to its place, all resting on one view',()=>{
   expect(excluded).toEqual([]);
   verify(graph);
   const edges=graph.relations.filter(r=>r.kind==='REVEALED_AT');
-  expect(edges.map(r=>[r.from,r.to])).toEqual([['["AYAH","2:285"]','["PLACE","damascus"]'],['["AYAH","2:286"]','["PLACE","damascus"]']]);
+  expect(edges.map(r=>[r.source,r.target])).toEqual([['["AYAH","2:285"]','["PLACE","damascus"]'],['["AYAH","2:286"]','["PLACE","damascus"]']]);
   expect(new Set(edges.flatMap(r=>r.evidence)).size).toBe(1);
   expect(()=>verify({...graph,relations:graph.relations.filter(r=>r!==edges[1])})).toThrow(/missing ayah tie/);
-  expect(()=>verify({...graph,relations:graph.relations.map(r=>r===edges[1]?{...r,to:edges[1].from}:r)})).toThrow(/invalid ayah tie/);
+  expect(()=>verify({...graph,relations:graph.relations.map(r=>r===edges[1]?{...r,target:edges[1].source}:r)})).toThrow(/invalid ayah tie/);
 });

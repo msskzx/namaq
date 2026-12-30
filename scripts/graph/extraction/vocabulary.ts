@@ -100,7 +100,7 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
     if(!story||!entities.get(entity)?.attestations.includes(story.ref)||!story.quote.includes(row.quote)||
       story.quote.indexOf(row.quote)!==story.quote.lastIndexOf(row.quote))throw Error('unverified classification '+row.event);
     const {role,quote,report}=row;
-    const citation=report[0]==='HADITH'?report.slice(1).join(' '):report[1]+' '+report[2]+'/'+report[3]+(report[4]!==report[3]?'–'+report[4]:'');
+    const citation=report[0]==='REPORT'?report.slice(1).join(' '):report[1]+' '+report[2]+'/'+report[3]+(report[4]!==report[3]?'–'+report[4]:'');
     classifyEvent(role,row.value,{entity,name:story.name,citation,quote,ref:story.ref});
   }
   return {facts,groups:[...pending.values()].sort((a,b)=>b.uses.length-a.uses.length||a.value.localeCompare(b.value,'en'))};

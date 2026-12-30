@@ -18,10 +18,10 @@ const definitions=loadGlossary();
 const eventDefinition=definitions.find(d=>d.id==='EVENT');
 if(eventDefinition?.kind!=='entity')throw Error('Missing event definition');
 eventDefinition.types={MARRIAGE:'زواج'};
-eventDefinition.graphOnly=[];
+eventDefinition.pendingTypes=[];
 const values=sourceValues(definitions);
 const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
-  event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,role,value,quote:'غَزْوَةٌ passage '+i,
+  event:String(i),report:['REPORT','bukhari',String(i+1)],predicate,role,value,quote:'غَزْوَةٌ passage '+i,
 }));
 const witnesses=rows.map(({event,report,quote})=>{
   const id=keyOf('CATALOG_STORY',keyOf('EVENT',event),keyOf(...report));
@@ -119,6 +119,9 @@ it('binds approvals to the property revision while allowing label corrections',(
   const property=entries.find(d=>d.id===predicate)!;
   const {revision}=reviewQueue(groups,values,entries);
   property.label+=' آخر';
+  const event=entries.find(d=>d.id==='EVENT');
+  if(event?.kind!=='entity')throw Error('missing event types');
+  event.types.GHAZWAH+=' آخر';
   expect(reviewQueue(groups,values,entries).revision).toBe(revision);
   property.revision++;
   const stale=reviewQueue(groups,values,entries);
@@ -161,7 +164,7 @@ it('expires a review when the pending label, canonical type or owner changes',()
   const groups=[{...item,uses:[]}];
   const {revision}=reviewQueue(groups,current,pendingTypes);
   const event=(term:string,label:string)=>pendingTypes.map(d=>d.id==='EVENT'?{
-    ...d,types:{[term]:label},graphOnly:[term],
+    ...d,types:{[term]:label},pendingTypes:[term],
   }:d);
   for(const changed of [event('MIRACLE','علامة'),event('miracle','معجزة')])
     expect(()=>approveValues(current,groups,{revision,approve:[item]},changed)).toThrow(/stale/);
@@ -202,7 +205,7 @@ it('accepts an approved place type only as a place classification',()=>{
 
 it('rejects changed qualifiers and missing citations under an unchanged relation ID',()=>{
   const before:Graph={...graph,relations:[{
-    id:'edge',kind:'PARTICIPATED_IN',from:'person',to:'event',evidence:['a','b'],
+    id:'edge',kind:'PARTICIPATED_IN',source:'person',target:'event',evidence:['a','b'],
     qualifiers:[{id:'role',predicate:'role',value:'leader',evidence:['a']}],
   }]};
   const after=structuredClone(before);

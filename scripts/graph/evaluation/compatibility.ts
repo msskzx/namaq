@@ -30,7 +30,7 @@ export function guideFor(entries:Definition[],label:string,subject:string,object
     if (id==='BATTLE') id='EVENT';
     return kinds.includes(id) && entries.some(d=>d.kind==='entity' && d.id===id);
   }
-  if (!accepts(target.from,a) || (target.kind==='relation' ? !accepts(target.to,b) : b!=='TITLE'))
+  if (!accepts(target.source,a) || (target.kind==='relation' ? !accepts(target.target,b) : b!=='TITLE'))
     throw new Error('invalid endpoints '+label+' '+subject+' → '+object);
   return rule;
 }

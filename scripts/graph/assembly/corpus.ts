@@ -45,14 +45,14 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
           if (!ayat || !e.object || !(target?.place??target?.event??target?.agent??e.object.standing)) throw new Error('unsupported verse endpoint '+e.id);
           yield {id:e.object.key,kind,attestations:[e.id],facts:[]} satisfies Entity;
           for (const address of ayat)
-            yield {id:predicate==='REVEALED_ABOUT' && ayat.length===1 ? keyOf('edge',e.id) : keyOf('edge',e.id,address),kind:predicate,from:ayah(address),to:e.object.key,evidence:[e.id],qualifiers:tieQualifiers(e)} satisfies Relation;
+            yield {id:predicate==='REVEALED_ABOUT' && ayat.length===1 ? keyOf('edge',e.id) : keyOf('edge',e.id,address),kind:predicate,source:ayah(address),target:e.object.key,evidence:[e.id],qualifiers:tieQualifiers(e)} satisfies Relation;
           yield e;
           continue;
         }
         if (!('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
           throw new Error('unsupported verse endpoint '+e.id);
         yield {id:e.subject.key,kind:'PERSON',attestations:[e.id],facts:[]} satisfies Entity;
-        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
+        yield {id:keyOf('edge',e.id),kind:predicate,source:e.subject.key,target:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
         yield e;
       }
     },
@@ -84,7 +84,7 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     const emitted = new Set<string>();
     for (const record of output) {
       if ('assertion' in record) emitted.add(record.id);
-      else if ('from' in record) relations.push(record);
+      else if ('source' in record) relations.push(record);
       else {
         const prior = entities.get(record.id);
         if (!prior) entities.set(record.id,record);

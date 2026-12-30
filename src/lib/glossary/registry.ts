@@ -1,3 +1,4 @@
+import { readingOwners } from './capabilities';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { registryValues } from '../../../scripts/glossary/values';
@@ -28,43 +29,37 @@ export function registry(input: unknown[]): Definition[] {
       aliases.add(key);
     }
     if (entry.kind === 'entity') {
-      for (const term of entry.graphOnly ?? []) {
-        if (!Object.hasOwn(entry.types,term)) throw Error('Unknown graph-only type for '+entry.id+' '+term);
+      for (const term of entry.pendingTypes ?? []) {
+        if (!Object.hasOwn(entry.types,term)) throw Error('Unknown pending type for '+entry.id+' '+term);
       }
     } else if (entry.kind === 'vocabulary') {
       const target = ids.get(entry.predicate);
       if (!target || !('order' in target) || target.shape === 'graph') throw new Error('unknown predicate '+entry.predicate);
-      if (entry.owner && !target.from.includes(entry.owner)) throw Error('invalid reading owner '+entry.id);
+      if (entry.owner && !target.source.includes(entry.owner)) throw Error('invalid reading owner '+entry.id);
       if (entry.role && (target.kind !== 'property' || !sourceRoles(target,entry.owner)?.includes(entry.role)))
         throw Error('invalid role '+entry.id);
       if (!entry.context && !entries.some(d => d.kind === 'vocabulary' && d.predicate === entry.predicate && d.context))
         throw new Error('missing reading context '+entry.id);
     } else {
-      if (entry.kind === 'property' && entry.unitFrom?.some(id => !entry.from.includes(id)))
-        throw new Error('invalid unit endpoint '+entry.id);
-      const checkEndpoints = (source: string[], graph?: string[]) => {
-        if (graph && source.some(id=>!graph.includes(id))) throw Error('invalid graph endpoint '+entry.id);
-        for (const id of graph ?? source) {
-          if (id === 'RELATION' && entry.kind === 'property' && (entry.shape==='graph' || !source.includes(id))) continue;
-          endpoint(id);
-        }
-      };
-      checkEndpoints(entry.from,entry.graphFrom);
+      for (const id of entry.source) {
+        if (id === 'RELATION' && entry.kind === 'property') continue;
+        endpoint(id);
+      }
       if (entry.kind === 'property') {
-        if (entry.roleOwners && (entry.roles || Object.values(entry.roleOwners).some(owner=>!(entry.graphFrom??entry.from).includes(owner))))
+        if (entry.roleOwners && (entry.roles || Object.values(entry.roleOwners).some(owner=>!entry.source.includes(owner))))
           throw Error('invalid role owner '+entry.id);
         continue;
       }
       for (const id of entry.edgeFacts??[]) {
         const fact=ids.get(id);
-        if (fact?.kind!=='property' || !(fact.graphFrom??fact.from).includes('RELATION')) throw Error('invalid edge fact '+id+' on '+entry.id);
+        if (fact?.kind!=='property' || !fact.source.includes('RELATION')) throw Error('invalid edge fact '+id+' on '+entry.id);
       }
-      checkEndpoints(entry.to,entry.graphTo);
+      entry.target.forEach(endpoint);
       if (entry.inverse) {
         const other = ids.get(entry.inverse);
         const same = (a: string[], b: string[]) => a.toSorted().join() === b.toSorted().join();
         if (other?.kind !== 'relation' || other.inverse !== entry.id ||
-          !same(entry.from, other.to) || !same(entry.to, other.from)) throw new Error('invalid inverse '+entry.id);
+          !same(entry.source, other.target) || !same(entry.target, other.source)) throw new Error('invalid inverse '+entry.id);
       }
     }
   }
@@ -76,8 +71,8 @@ export function sourceValues(entries: Definition[],owner?:string) {
   const type = entries.find(d=>d.id==='TYPE');
   if (type?.kind==='property') {
     if (type.values) throw Error('Define types on their entity');
-    const subjects = entries.filter(d=>d.kind==='entity').filter(d=>type.from.includes(d.id) && (!owner || d.id===owner));
-    values.TYPE = [...new Set(subjects.flatMap(d=>Object.keys(d.types??{}).filter(key=>!d.graphOnly?.includes(key))))].sort();
+    const subjects = entries.filter(d=>d.kind==='entity').filter(d=>readingOwners(type).includes(d.id) && (!owner || d.id===owner));
+    values.TYPE = [...new Set(subjects.flatMap(d=>Object.keys(d.types??{}).filter(key=>!d.pendingTypes?.includes(key))))].sort();
   }
   return registryValues(entries,values);
 }
@@ -119,7 +114,7 @@ export const byDefinitionId = (a: Definition,b: Definition) => a.id < b.id ? -1 
 
 export function sourceRoles(row: Extract<Definition,{kind:'property'}>,owner?:string) {
   if (!row.roleOwners) return row.roles;
-  return Object.entries(row.roleOwners).filter(([,id])=>row.from.includes(id)&&(!owner||id===owner)).map(([role])=>role);
+  return Object.entries(row.roleOwners).filter(([,id])=>readingOwners(row).includes(id)&&(!owner||id===owner)).map(([role])=>role);
 }
 
 export function readingChecklist(entries: Definition[], predicate: string, owner?: string) {
@@ -127,7 +122,6 @@ export function readingChecklist(entries: Definition[], predicate: string, owner
   if (!definition || ('shape' in definition && ['reserved','graph'].includes(definition.shape))) throw new Error('unavailable predicate '+predicate);
   const target = {...definition};
   if (target.kind === 'property') {
-    delete target.unitFrom;
     target.roles=sourceRoles(target,owner);
     delete target.roleOwners;
   } else if (target.kind === 'relation' && target.edgeFacts) {

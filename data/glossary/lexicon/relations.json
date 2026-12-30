@@ -12,10 +12,10 @@
     "order": 49,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "WORD"
     ],
-    "to": [
+    "target": [
       "ROOT"
     ],
     "qualifiers": []
@@ -33,10 +33,10 @@
     "order": 50,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "LEXICON_ENTRY"
     ],
-    "to": [
+    "target": [
       "ROOT"
     ],
     "qualifiers": []

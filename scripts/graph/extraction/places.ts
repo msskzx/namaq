@@ -39,7 +39,7 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
   const review=reviewSchema.parse(input);
   const estimates:Record<string,string>=review.pins;
   const glossary=readingDefinitions();
-  const predicates=glossary.filter(d=>d.kind==='property').filter(d=>d.from.includes('PLACE')).sort((a,b)=>a.order-b.order).map(d=>d.id);
+  const predicates=glossary.filter(d=>d.kind==='property').filter(d=>d.source.includes('PLACE')).sort((a,b)=>a.order-b.order).map(d=>d.id);
   const guide=instructions('PLACE',predicates,glossary);
   const {resolve:classify}=classifier(vocabulary());
   const rules=placeRules(guide);
@@ -121,7 +121,7 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
 export function verifyPlaces(graph:Graph){
   const entities=graph.entities.filter(e=>e.kind==='PLACE');
   const witnesses=graph.witnesses?.filter(w=>'place' in w.payload)??[];
-  const links=new Set(graph.relations.flatMap(r=>r.evidence.flatMap(id=>[keyOf(id,r.from),keyOf(id,r.to)])));
+  const links=new Set(graph.relations.flatMap(r=>r.evidence.flatMap(id=>[keyOf(id,r.source),keyOf(id,r.target)])));
   const excerpts=entities.flatMap(entity=>{
     const refs=entity.attestations.filter(id=>!links.has(keyOf(id,entity.id)));
     if(!refs.length){

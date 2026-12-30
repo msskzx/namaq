@@ -1,6 +1,6 @@
 import { fortyMap, matchesRoute, refOf } from '../../hadith/buildForty';
 import { chainPool } from '../../../shared/quiz/chainPool';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { reportId } from '../../../src/lib/knowledge/evidence';
 import type { bookPublication } from './bookPublication';
 
 export function chainQuiz(books:ReturnType<typeof bookPublication>){
@@ -8,7 +8,7 @@ export function chainQuiz(books:ReturnType<typeof bookPublication>){
     if(entry.source||entry.partial||!entry.bukhari||entry.others?.length)return [];
     const selected=(['bukhari','muslim'] as const).flatMap(book=>(entry[book]??[]).map(item=>{
       const ref=refOf(item);
-      const id=keyOf('HADITH',book,String(ref.n));
+      const id=reportId(book,ref.n);
       const p=books.destinations.get(id)?.payload;
       if(!p||!('hadith' in p))return;
       const routes=p.hadith.routes.filter(r=>matchesRoute(r.route,ref.routes));

@@ -93,10 +93,10 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
   }
   const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','ABOUT_AYAH']);
   for(const edge of graph.relations){
-    if(edge.kind==='REVEALED_ABOUT'&&JSON.parse(edge.to)[0]==='PERSON'){
-      for(const ref of edge.evidence)add(ref,edge.to,edge.from);
+    if(edge.kind==='REVEALED_ABOUT'&&JSON.parse(edge.target)[0]==='PERSON'){
+      for(const ref of edge.evidence)add(ref,edge.target,edge.source);
     }else if(shown.has(edge.kind)){
-      for(const ref of edge.evidence)add(ref,edge.from,edge.to);
+      for(const ref of edge.evidence)add(ref,edge.source,edge.target);
     }
   }
   const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));

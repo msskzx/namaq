@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { graphGlossary } from '../../../shared/graphGlossary';
+import { unitEndpoints } from '../glossary/capabilities';
 import { predicateMetadata } from '../glossary/generated';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { ayatIn } from './ayat';
@@ -475,12 +476,11 @@ function checkUnit(
       else if (!isAyah(value.classified)) fail(`${owner}: ${value.classified} is not an ayah of the mushaf`);
     }
     if ('object' in value) {
-      const target = predicateMetadata[assertion.predicate];
-      const to: readonly string[] = 'to' in target ? target.to : [];
+      const {target} = unitEndpoints(predicateMetadata[assertion.predicate]);
       const candidates = file.identifications.filter(i => i.mention === value.object);
       const named = candidates.filter(i => i.status !== 'REJECTED');
       const person = candidates.length ? named.some(i => i.agent) : standingAgent(file.mentions.find(m => m.id === value.object)?.exact ?? '');
-      const takes = to.includes('PERSON') && person ? 'agent' : to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
+      const takes = target.includes('PERSON') && person ? 'agent' : target.includes('PLACE') ? 'place' : target.includes('EVENT') ? 'event' : 'agent';
       const wrong = (['agent', 'event', 'place', 'ayat'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
       if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
@@ -494,17 +494,17 @@ function checkUnit(
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs a classified value`);
       else oneOf(`${owner} ${assertion.predicate}`, value.classified, definition.values);
     }
-    const from: readonly string[] = 'unitFrom' in definition ? definition.unitFrom : definition.from;
-    if (!from.length) fail(`${owner}: ${assertion.predicate} is a graph reading, not a saved unit assertion`);
-    const ofEvent = from.includes('EVENT') && (assertion.predicate !== 'TYPE' || assertion.role === 'expedition' || assertion.role === 'action');
+    const {source} = unitEndpoints(definition);
+    if (!source.length) fail(`${owner}: ${assertion.predicate} is a graph reading, not a saved unit assertion`);
+    const ofEvent = source.includes('EVENT') && (assertion.predicate !== 'TYPE' || assertion.role === 'expedition' || assertion.role === 'action');
     if (assertion.predicate === 'TYPE' && 'classified' in value) {
       const ownerKind = ofEvent ? 'EVENT' : 'PERSON';
       if (assertion.role === 'place' || !Object.hasOwn(graphGlossary.kinds[ownerKind].types, value.classified))
         fail(`${owner}: invalid ${ownerKind} type ${value.classified}`);
     }
     const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
-    if (!from.includes('PLACE') && subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
-    if (from.length === 1 && from[0] === 'PLACE' && !subjects.some((i) => i.place !== undefined))
+    if (!source.includes('PLACE') && subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
+    if (source.length === 1 && source[0] === 'PLACE' && !subjects.some((i) => i.place !== undefined))
       fail(`${owner}: ${assertion.predicate} needs a subject identified as a place`);
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
@@ -543,7 +543,7 @@ function checkUnit(
     }
     if (ofAyah && assertion.predicate !== 'REVEALED_ABOUT') for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not quote its ayah`);
     if (ofEvent || ofAyah || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
-    if (isPlaceTie(assertion.predicate) && from.includes('PLACE'))
+    if (isPlaceTie(assertion.predicate) && source.includes('PLACE'))
       for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not name its first place`);
     if ((assertion.predicate === 'HAPPENED_AT' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
     if (assertion.predicate === 'TYPE' && assertion.role === 'expedition') {

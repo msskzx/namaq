@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import { mkdtempSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ import * as reports from '../../../src/lib/knowledge/domains/hadith';
 
 it('requires current reviews and keeps parallel routes and disputed alternatives separate',async()=>{
   const root=mkdtempSync(join(tmpdir(),'routes-'));
-  const report='["HADITH","bukhari","1"]';
+  const report=reportId('bukhari',1);
   const record={volume:1,pages:[1],shamela:1,text:'حدثنا أ عن ب',isnadEnd:'حدثنا أ عن ب'.length,
     chain:[{name:'أ',mode:'حدثنا'},{name:'ب',mode:'عن'}]};
   const fixture={id:report,source:{hash:'stamp'},edition:{edition:'test'},hadith:{routes:[record,record]}};
@@ -29,11 +30,11 @@ it('requires current reviews and keeps parallel routes and disputed alternatives
     expect(()=>isnad([inputs[0],inputs[0]])).toThrow(/duplicate route/);
     const graph=isnad(inputs);
     expect(graph.relations).toHaveLength(inputs.length);
-    expect(graph.relations.every(e=>e.from==='["PERSON","a"]' && e.to==='["PERSON","b"]')).toBe(true);
+    expect(graph.relations.every(e=>e.source==='["PERSON","a"]' && e.target==='["PERSON","b"]')).toBe(true);
     await packageGraph(root,graph,writers);
     for (const writer of writers) verify(graph,openPackage(root,writer,'research').graph);
     const changed=structuredClone(graph);
-    changed.relations[0].from=changed.relations[0].to;
+    changed.relations[0].source=changed.relations[0].target;
     expect(()=>verify(changed)).toThrow();
     const leak={...graph,target:'prod' as const};
     expect(()=>verify(leak)).toThrow();

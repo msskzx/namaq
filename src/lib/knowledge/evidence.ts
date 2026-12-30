@@ -9,6 +9,7 @@ import { locateSpanRecord } from '../model/render';
 import { closureOf, type UnitLookup } from '../model/review';
 import type { EvidenceRef } from './types';
 
+export { reportId, lexiconEntryId } from '../../../shared/graphIds';
 export const keyOf = (...parts: string[]) => JSON.stringify(parts);
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -104,7 +105,7 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   const subject = attestation(lookup,unit,assertion.subject,root);
   const value = assertion.value;
   const object = 'object' in value ? attestation(lookup,unit,value.object,root) : undefined;
-  if ((ref.from && ref.from !== subject.key) || (ref.to && ref.to !== object?.key)) throw new Error('wrong endpoint '+path);
+  if ((ref.source && ref.source !== subject.key) || (ref.target && ref.target !== object?.key)) throw new Error('wrong endpoint '+path);
   const quote = (id: string) => citation(lookup,unit,id,root);
   const statementOf = (id: string) => {
     const statement = one(file.statements.filter(s => s.id === id),path+' statement '+id);

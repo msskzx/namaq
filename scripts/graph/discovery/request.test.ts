@@ -46,4 +46,8 @@ it('offers shared event and place readings in history without leaking person-onl
   expect(predicates.has('NAME')).toBe(true);
   expect(predicates.has('KUNYA')).toBe(false);
   expect(predicates.has('DURATION')).toBe(false);
+  expect(predicates.has('LATITUDE')).toBe(false);
+  for (const guide of report.guides) {
+    if ('shape' in guide.target && guide.target.shape !== 'reading') expect(guide.unit.source.length).toBeGreaterThan(0);
+  }
 });

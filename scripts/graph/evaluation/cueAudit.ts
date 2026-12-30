@@ -12,8 +12,8 @@ export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entrie
   return Object.entries(predicates).map(([type,predicate])=>{
     const links=new Map<string,Set<string>>();
     for(const row of rows) {
-      if(row.t!==type||!row.from.startsWith('event:')) continue;
-      const key=JSON.stringify([row.from,row.to]);
+      if(row.t!==type||!row.source.startsWith('event:')) continue;
+      const key=JSON.stringify([row.source,row.target]);
       const refs=links.get(key)??new Set<string>();
       for(const ref of row.src) if(ref.startsWith('hadith:')) refs.add(ref);
       links.set(key,refs);

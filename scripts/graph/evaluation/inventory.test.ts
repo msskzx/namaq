@@ -21,7 +21,7 @@ describe('graph inventory', () => {
     expect(report.issues).toEqual([]);
     expect(report.rows).toContainEqual(expect.objectContaining({ id: 'EXPLAINS_AYAH', uses: 0 }));
     expect(report.rows).toContainEqual(expect.objectContaining({ id: 'parent', kind: 'presentation' }));
-    expect(report.rows).toContainEqual(expect.objectContaining({ id: 'CHILD_OF', to: 'PERSON' }));
+    expect(report.rows).toContainEqual(expect.objectContaining({ id: 'CHILD_OF', target: 'PERSON' }));
     for (const id of ['inlaw','engagement/GHAZWAH','story/ISLAM','utterance/POETRY','kin/IBN_AMM','office/amir']) {
       expect(report.rows.some(row => row.id === id)).toBe(true);
     }

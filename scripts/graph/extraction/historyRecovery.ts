@@ -104,9 +104,9 @@ export function decisions(review:Review,graph:Graph,added:Awaited<ReturnType<typ
     const keys='claim' in r?[r.claim.key]:Array.isArray(r.record.claims)?r.record.claims:[];
     const linked=keys.map(key=>claims.get(key));
     const citations=linked.flatMap(row=>row?.claim.citations.map(c=>({key:row.claim.key,c,location:locate(c)}))??[]);
-    const valid=linked.filter(row=>row && row.from && row.to && row.from===r.from && row.to===r.to && 'rule' in row && row.rule.target===predicate);
+    const valid=linked.filter(row=>row && row.source && row.target && row.source===r.source && row.target===r.target && 'rule' in row && row.rule.target===predicate);
     const aligned=new Set(valid.map(row=>row!.claim.key));
-    const relevant=[...added.values()].filter(({evidence:e})=>e.assertion.predicate===predicate&&e.subject.key===r.from&&e.object?.key===r.to);
+    const relevant=[...added.values()].filter(({evidence:e})=>e.assertion.predicate===predicate&&e.subject.key===r.source&&e.object?.key===r.target);
     const candidates=r.matches.flatMap(m=>refs.get(m)??[]).flatMap(ref=>{
       const assertion=evidence.get(ref);
       if(assertion) return [assertion];
@@ -119,16 +119,16 @@ export function decisions(review:Review,graph:Graph,added:Awaited<ReturnType<typ
         matchForm(q.raw)===matchForm(c.excerptArabic)).map(({key})=>({key,assertion:e.id,span:q.id})))));
     const proposed=relevant.filter(p=>overlaps.some(o=>o.assertion===p.evidence.id));
     const held=keys.filter(k=>!aligned.size || aligned.has(k)).map(k=>holds.get(k)).find(Boolean);
-    const endpoints=[r.from,r.to].filter(k=>!k || !ids.has(k));
+    const endpoints=[r.source,r.target].filter(k=>!k || !ids.has(k));
     const disposition=held?'interpretation required':linked.some(x=>x?.claim.disputed)?'disputed':
       proposed.length?'new evidence':!valid.length?'no aligned source claim':
       !predicate || !Object.hasOwn(predicateMetadata,predicate)?'unsupported model predicate':
       !citations.some(c=>aligned.has(c.key) && c.location?.exact)?'verify source text':
       endpoints.length?'resolve identity':overlaps.length?'same statement, compare qualifications':
       r.matches.length?'compare testimony':'needs modeled statement';
-    const endpointsKey=r.from && r.to && predicate?[r.from,r.to]:undefined;
+    const endpointsKey=r.source && r.target && predicate?[r.source,r.target]:undefined;
     if (predicate==='SIBLING_OF' || predicate==='MARRIED') endpointsKey?.sort();
-    return {id,hash,keys,aligned:[...aligned],predicate,from:r.from,to:r.to,triple:endpointsKey && canonical([predicate,...endpointsKey]),
+    return {id,hash,keys,aligned:[...aligned],predicate,source:r.source,target:r.target,triple:endpointsKey && canonical([predicate,...endpointsKey]),
       citations,matches:r.matches,overlaps,missingBaselineEndpoints:endpoints,held,disposition,
       additions:proposed.map(p=>({id:p.evidence.id,hash:p.hash}))};
   });

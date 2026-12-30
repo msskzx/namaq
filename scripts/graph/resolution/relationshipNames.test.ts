@@ -16,7 +16,7 @@ it('replays identified mentions without a registry and retains independent citat
         identification:{agent:ref==='wrong'?'two':'one',mention:'m',status:ref==='rejected'?'REJECTED':ref==='disputed'?'DISPUTED':'PROPOSED',basis:[{role:'NASAB'}]}}}};
   });
   const graph={entities:[{kind:'PERSON',id,attestations:refs,facts:[]}],evidence,
-    relations:[{kind:'CHILD_OF',from:other,to:id,evidence:refs.filter(r=>r!=='unlinked')}]} as unknown as Graph;
+    relations:[{kind:'CHILD_OF',source:other,target:id,evidence:refs.filter(r=>r!=='unlinked')}]} as unknown as Graph;
   const derive=()=>relationshipNames(graph).get(id)!.facts;
   const facts=derive();
   expect(facts).toEqual([expect.objectContaining({predicate:'NAME',role:'full',value:'زيد بن عمرو',evidence:['one','two']})]);
@@ -72,7 +72,7 @@ it('keeps a supported name independent of a disputed title or parentage without 
     basis:[{raw:exact,rendered:exact,layer:'MAIN'}],
     identification:{agent:'person',mention:'m',status:'PROPOSED',basis:[{role:'NASAB'}]}};
   const graph={entities:[{id,kind:'PERSON',attestations:['parent','title'],facts:[{id:'t',predicate:'LAQAB',value:'الصديق',evidence:['title']}]}],
-    relations:[{kind:'CHILD_OF',from:child,to:id,evidence:['parent']}],
+    relations:[{kind:'CHILD_OF',source:child,target:id,evidence:['parent']}],
     evidence:[
       {evidence:{id:'parent',subject:{key:child},object:mention,assertion:{predicate:'CHILD_OF',status:'DISPUTED'}}},
       {evidence:{id:'title',subject:mention,assertion:{predicate: 'LAQAB',value:{classified:'title'},status:'DISPUTED'}}},

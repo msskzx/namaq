@@ -1,4 +1,4 @@
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { reportId, keyOf } from '../../../src/lib/knowledge/evidence';
 import { selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { storyPublication } from './storyPublication';
 import { canonical,digest,type Graph } from './records';
@@ -25,7 +25,7 @@ export function eventPublication(graph:Graph,stories:ReturnType<typeof storyPubl
     }
     if('passages' in p&&p.source.startsWith('hadith:')){
       const [,book,n]=p.source.split(':');
-      if(n==='chapter'?stories.books.excluded.length>0:!books.has(keyOf('HADITH',book,n)))continue;
+      if(n==='chapter'?stories.books.excluded.length>0:!books.has(reportId(book,n)))continue;
     }
     supports.add(id);
   }
@@ -35,7 +35,7 @@ export function eventPublication(graph:Graph,stories:ReturnType<typeof storyPubl
     return [[e.id,e.facts.filter(f=>f.evidence.every(available))]] as const;
   }));
   const endpoint=(id:string)=>people.has(id)||events.has(id)||books.has(id);
-  const links=graph.relations.filter(r=>endpoint(r.from)&&endpoint(r.to)&&(events.has(r.from)||events.has(r.to))&&
+  const links=graph.relations.filter(r=>endpoint(r.source)&&endpoint(r.target)&&(events.has(r.source)||events.has(r.target))&&
     r.evidence.every(available)&&r.evidence.some(id=>claims.has(id)||supports.has(id))&&
     r.qualifiers.every(q=>q.evidence.every(available)));
   const moments=(graph.events??[]).flatMap(({event,moments})=>moments.flatMap(moment=>{

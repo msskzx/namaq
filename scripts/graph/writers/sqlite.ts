@@ -118,7 +118,7 @@ export const sqliteWriter:Writer = {
           support(e.id,null,e.attestations,e.facts);
         }
         if (batch.kind === 'relations') for (const r of batch.records) {
-          relation.run(r.id,r.kind,r.from,r.to);
+          relation.run(r.id,r.kind,r.source,r.target);
           support(null,r.id,r.evidence,r.qualifiers);
         }
         if (batch.kind === 'evidence') for (const r of batch.records) evidence.assertion(r);
@@ -199,7 +199,7 @@ export function readGraphFile(path:string,expectedBuild?:string):Graph {
         ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
       })),
       relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({
-        id:r.id,kind:r.kind,from:r.source,to:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
+        id:r.id,kind:r.kind,source:r.source,target:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
       })),
       evidence:records.filter(r=>!('witness' in r)),
     };

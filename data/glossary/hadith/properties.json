@@ -13,7 +13,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "RELATION"
     ]
   },
@@ -31,7 +31,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "REPORT"
     ]
   }

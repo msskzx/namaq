@@ -74,7 +74,7 @@ export function revelationQuiz(selection:ReturnType<typeof storyPublication>,lin
   const subjects=links.reader.verseInputs.filter(p=>p.verse.about&&p.verse.kind==='REVEALED_ABOUT');
   const answers=new Set(subjects.map(p=>p.verse.about));
   const participants=new Set(selection.reader.stories.flatMap(({event})=>
-    (links.reader.incoming.get(event)??[]).filter(e=>e.kind==='INVOLVED_IN'||e.kind==='SPEAKS_IN').map(e=>e.from)));
+    (links.reader.incoming.get(event)??[]).filter(e=>e.kind==='INVOLVED_IN'||e.kind==='SPEAKS_IN').map(e=>e.source)));
   const candidates=[...reader.people].flatMap(([id,person])=>{
     if(person.attributedOnly)return [];
     const [,slug]=JSON.parse(id);
@@ -95,7 +95,7 @@ export function revelationQuiz(selection:ReturnType<typeof storyPublication>,lin
       held.push({key,reason:!answer?'missing eligible person':'missing or disputed report'});
       return [];
     }
-    const involved=new Set(links.reader.incoming.get(event)?.map(e=>e.from));
+    const involved=new Set(links.reader.incoming.get(event)?.map(e=>e.source));
     const wrong=unique.filter(p=>!p.support&&participants.has(p.id)&&p.sex===answer.sex&&!answers.has(p.slug)&&!involved.has(p.id));
     if('evidence' in verse&&verse.evidence.some(ref=>'page' in ref&&ref.source==='tafsir-sadi'&&
       ![...references?.destinations.values()??[]].some(({payload:p})=>'first' in p&&p.first<=ref.page&&ref.page<=p.last&&

@@ -21,16 +21,16 @@ it('keeps the command on the route that names the leader and the party within it
   const { relations, source, graph } = await records();
   const event = keyOf('EVENT', 'the-killing-of-abu-rafi');
   const sent = relations('SENT').find(edge => edge.qualifiers.some(q => q.value === event))!;
-  const command = relations('COMMANDED').find(edge => edge.to === sent.to)!;
+  const command = relations('COMMANDED').find(edge => edge.target === sent.target)!;
   expect(sent.evidence.map(id => source(id).spans[0].anchor).sort()).toEqual(['2/14-p2', '2/14-p3']);
   expect(command.evidence.map(id => source(id).spans[0].anchor)).toEqual(['2/14-p3']);
   expect(command.qualifiers).toMatchObject([{ predicate: 'context', value: event }]);
-  expect(JSON.parse(sent.to)).toEqual(['GROUP', 'local', event, 'ansar-party']);
-  expect(graph.relations.filter(edge => edge.from === sent.to)).toEqual([]);
-  expect(relations('PARTICIPATED_IN').filter(edge => edge.to === event)).toEqual([]);
+  expect(JSON.parse(sent.target)).toEqual(['GROUP', 'local', event, 'ansar-party']);
+  expect(graph.relations.filter(edge => edge.source === sent.target)).toEqual([]);
+  expect(relations('PARTICIPATED_IN').filter(edge => edge.target === event)).toEqual([]);
   const uhud = keyOf('EVENT', 'uhud');
   const leader = relations('COMMANDED').find(edge => edge.qualifiers.some(q => q.value === uhud))!;
-  expect(relations('PARTICIPATED_IN').filter(r => r.to === uhud).map(r => r.from).sort()).toEqual([leader.to, leader.from].sort());
+  expect(relations('PARTICIPATED_IN').filter(r => r.target === uhud).map(r => r.source).sort()).toEqual([leader.target, leader.source].sort());
 });
 
 it('keeps the critic distinct from the holder and preserves both kinships and routes', async () => {
@@ -44,11 +44,11 @@ it('keeps the critic distinct from the holder and preserves both kinships and ro
   expect(accounts('PATERNAL_COUSIN')).toMatchObject([{ alternative: 'waraqah-kinship', basis: 'وهو ابن عمها' }]);
   expect(accounts('ALLIED_WITH')).toMatchObject([{ anchor: '1/346-p3' }, { anchor: '1/446-p9', cue: 'ويقال' }]);
   for (const kind of ['KIN_OF', 'PATERNAL_COUSIN']) {
-    expect(relations(kind)).toMatchObject([{ from: keyOf('PERSON', 'waraqah-ibn-nawfal'),
-      to: keyOf('PERSON', 'khadijah-bint-khuwaylid') }]);
+    expect(relations(kind)).toMatchObject([{ source: keyOf('PERSON', 'waraqah-ibn-nawfal'),
+      target: keyOf('PERSON', 'khadijah-bint-khuwaylid') }]);
   }
-  const nurse = relations('NURSED').find(e => e.to === keyOf('PERSON', 'abu-salamah'))!.from;
-  expect(relations('NURSED').filter(r => r.from === nurse).map(r => r.to).sort()).toEqual(
+  const nurse = relations('NURSED').find(e => e.target === keyOf('PERSON', 'abu-salamah'))!.source;
+  expect(relations('NURSED').filter(r => r.source === nurse).map(r => r.target).sort()).toEqual(
     ['abu-salamah', 'prophet-muhammad', 'hamzah-ibn-abd-al-muttalib'].map(id => keyOf('PERSON', id)).sort());
   expect(accounts('MILK_SIBLING_OF')).toMatchObject([{ anchor: '4/172-p2' }]);
   expect(accounts('CALLED_TO_ISLAM')).toMatchObject([{ holder: 'ابن إسحاق' }]);
@@ -65,8 +65,8 @@ it('groups the two parts of each surah opinion without making classifications ph
   ]));
   for (const ref of refs) {
     const parts = edges.filter(e => e.evidence.includes(ref));
-    expect(parts.map(e => e.to).sort()).toEqual(['madinah', 'makkah'].map(place => keyOf('PLACE', place)));
-    expect(new Set(parts.map(e => e.from))).toEqual(new Set([keyOf('SURAH', '1')]));
+    expect(parts.map(e => e.target).sort()).toEqual(['madinah', 'makkah'].map(place => keyOf('PLACE', place)));
+    expect(new Set(parts.map(e => e.source))).toEqual(new Set([keyOf('SURAH', '1')]));
   }
   const classes = facts('MAKKI_MADANI');
   expect(classes.map(f => f.value).sort()).toEqual(['مَكِّيَّةٌ', 'مَدَنِيَّةٌ'].sort());
@@ -89,15 +89,15 @@ it('preserves heading context, relative dates, different durations and opposing 
     const stay = facts('DURATION').find(f => f.value === value)!;
     expect(source(stay.evidence[0]).reading).toMatchObject({ event: 'local-stay-at-tabuk', holder, route });
   }
-  const order = relations('BEFORE').find(edge => edge.from === keyOf('EVENT', 'rebuilding-of-the-kaaba'))!;
+  const order = relations('BEFORE').find(edge => edge.source === keyOf('EVENT', 'rebuilding-of-the-kaaba'))!;
   expect(order.qualifiers).toMatchObject([{ predicate: 'DURATION', value: 'خمس عشرة سنة', evidence: order.evidence }]);
   const nadir = keyOf('EVENT', 'expulsion-of-banu-nadir');
   const uhud = keyOf('EVENT', 'uhud');
-  const before = (from: string, to: string) => relations('BEFORE').find(e => e.from === from && e.to === to)!;
+  const before = (from: string, to: string) => relations('BEFORE').find(e => e.source === from && e.target === to)!;
   expect(source(before(nadir, uhud).evidence[0]).reading).toMatchObject({ holder: 'الزهري' });
   expect(source(before(uhud, nadir).evidence[0]).reading).toMatchObject({ holder: 'غير واحد' });
   expect(relations('CAUSED').map(e => source(e.evidence[0]))).toMatchObject([{
-    reading: { holder: 'عمر بن الحكم', event: 'local-envoy-killing-and-response', to: 'local-departure-for-mutah' },
+    reading: { holder: 'عمر بن الحكم', event: 'local-envoy-killing-and-response', target: 'local-departure-for-mutah' },
     spans: [{ anchor: '2/119-p2' }, { anchor: '2/118-p5' }, { anchor: '2/119-p1' }],
   }]);
   expect(facts('CAUSE').map(f => f.value)).toEqual(['استحر القتل بقراء القرآن يوم اليمامة']);

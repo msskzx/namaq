@@ -3,7 +3,7 @@
     "id": "REVEALED_AT",
     "kind": "relation",
     "domain": "quran",
-    "label": "نزلت في",
+    "label": "نزل في مكان",
     "definition": "The source names the place where the ayah came down",
     "adr": "0043",
     "revision": 1,
@@ -12,24 +12,20 @@
     "order": 79,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
-      "AYAH"
-    ],
-    "to": [
-      "PLACE"
-    ],
-    "qualifiers": [],
-    "graphLabel": "نزل في مكان",
-    "graphFrom": [
+    "source": [
       "SURAH",
       "AYAH"
-    ]
+    ],
+    "target": [
+      "PLACE"
+    ],
+    "qualifiers": []
   },
   {
     "id": "REVEALED_DURING",
     "kind": "relation",
     "domain": "quran",
-    "label": "نزلت أثناء",
+    "label": "نزل أثناء",
     "definition": "The source says the ayah came down during this event, not that it is about it",
     "adr": "0043",
     "revision": 1,
@@ -38,24 +34,20 @@
     "order": 80,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
-      "AYAH"
-    ],
-    "to": [
-      "EVENT"
-    ],
-    "qualifiers": [],
-    "graphLabel": "نزل أثناء",
-    "graphFrom": [
+    "source": [
       "SURAH",
       "AYAH"
-    ]
+    ],
+    "target": [
+      "EVENT"
+    ],
+    "qualifiers": []
   },
   {
     "id": "REVEALED_ABOUT",
     "kind": "relation",
     "domain": "quran",
-    "label": "نزلت فيه",
+    "label": "نزل في شأن",
     "definition": "Revelation explicitly attributed to a person or event",
     "adr": "0026",
     "revision": 1,
@@ -64,24 +56,16 @@
     "order": 30,
     "shape": "object",
     "evidence": "statement+endpoints",
-    "from": [
-      "AYAH"
-    ],
-    "to": [
-      "PERSON",
-      "EVENT"
-    ],
-    "qualifiers": [],
-    "graphLabel": "نزل في شأن",
-    "graphFrom": [
+    "source": [
       "SURAH",
       "AYAH"
     ],
-    "graphTo": [
+    "target": [
       "PERSON",
       "GROUP",
       "EVENT"
     ],
+    "qualifiers": [],
     "edgeFacts": [
       "said"
     ]
@@ -90,7 +74,7 @@
     "id": "EXPLAINS_AYAH",
     "kind": "relation",
     "domain": "quran",
-    "label": "تفسير الآية",
+    "label": "فسّر آية",
     "definition": "Reserved for an explanation of a verse",
     "adr": "0026",
     "revision": 1,
@@ -99,14 +83,13 @@
     "order": 23,
     "shape": "reserved",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "REPORT"
     ],
-    "to": [
+    "target": [
       "AYAH"
     ],
-    "qualifiers": [],
-    "graphLabel": "فسّر آية"
+    "qualifiers": []
   },
   {
     "id": "ABOUT_AYAH",
@@ -121,23 +104,20 @@
     "order": 29,
     "shape": "classified",
     "evidence": "statement+endpoints",
-    "from": [
-      "PERSON"
-    ],
-    "to": [
-      "AYAH"
-    ],
-    "qualifiers": [],
-    "graphFrom": [
+    "source": [
       "PERSON",
       "GROUP"
-    ]
+    ],
+    "target": [
+      "AYAH"
+    ],
+    "qualifiers": []
   },
   {
     "id": "RECITED_IN",
     "kind": "relation",
     "domain": "quran",
-    "label": "تليت في",
+    "label": "تُليت في",
     "definition": "A verse explicitly recited during an event",
     "adr": "0022",
     "revision": 1,
@@ -146,17 +126,16 @@
     "order": 46,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "AYAH"
     ],
-    "to": [
+    "target": [
       "EVENT"
     ],
     "qualifiers": [
       "range",
       "report"
-    ],
-    "graphLabel": "تُليت في"
+    ]
   },
   {
     "id": "QUOTED_AYAH",
@@ -172,10 +151,10 @@
     "shape": "graph",
     "evidence": "statement+endpoints",
     "qualifiers": [],
-    "to": [
+    "target": [
       "AYAH"
     ],
-    "from": [
+    "source": [
       "REPORT"
     ]
   },
@@ -192,10 +171,10 @@
     "order": 48,
     "shape": "reading",
     "evidence": "statement+endpoints",
-    "from": [
+    "source": [
       "AYAH"
     ],
-    "to": [
+    "target": [
       "READING"
     ],
     "qualifiers": [

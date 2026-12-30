@@ -29,7 +29,7 @@ export function bookFixture(index = ayahIndex()) {
   const witnesses = payloads.map(payload=>{
     if (!payload.id) throw new Error('unresolved address');
     const id = keyOf('canonical',payload.id);
-    entities.push(bookEntity(payload.id,id));
+    entities.push(bookEntity(payload,id));
     return {id,hash:digest(canonical(payload)),payload};
   });
   return {schema:1,projection:'books',target:'research',entities,relations:[],evidence:[],witnesses} satisfies Graph;

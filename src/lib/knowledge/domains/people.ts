@@ -55,7 +55,7 @@ export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
     if (definition.kind === 'relation') {
       if (!object) throw new Error('missing object '+id);
       const to = person(object,id);
-      relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:[]});
+      relations.push({id:keyOf('edge',id),kind:predicate,source:from.id,target:to.id,evidence:[id],qualifiers:[]});
     } else {
       from.facts.push({id:keyOf('fact',id),predicate,...(assertion.role && {role:assertion.role}),value:propertyValue(evidence),evidence:[id]});
     }

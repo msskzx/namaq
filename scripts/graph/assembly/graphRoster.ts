@@ -23,12 +23,12 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'|'witnesses'>
     const evidence=new Map(graph.evidence.map(r=>[r.evidence.id,r.evidence]));
     for(const edge of graph.relations) {
       if(!ofBattle(edge.kind))continue;
-      const event=JSON.parse(edge.to)[1],agent=JSON.parse(edge.from)[1];
+      const event=JSON.parse(edge.target)[1],agent=JSON.parse(edge.source)[1];
       for(const ref of edge.evidence){
         const record=evidence.get(ref);
         if(historical(edge)){
           const link=witnesses.get(ref);
-          if(!link||!('passages' in link)||link.event!==edge.to||link.person!==edge.from||link.predicate!==edge.kind)
+          if(!link||!('passages' in link)||link.event!==edge.target||link.person!==edge.source||link.predicate!==edge.kind)
             throw Error('invalid roster witness '+ref);
           claim.run(event,agent,edge.kind,ref);
           continue;

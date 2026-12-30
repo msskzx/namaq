@@ -13,24 +13,24 @@ it('rejects existing people and local groups substituted for the named participa
   const row = command.siyar.readings.find(r => r.kind === 'ACTION' && r.event === 'uhud');
   if (row?.kind !== 'ACTION') throw Error('Missing Uhud action');
   const leader = row.actions.find(a => a.kind === 'COMMANDED');
-  if (!leader || !('to' in leader)) throw Error('Missing commander');
-  const person = leader.from.key;
-  leader.from.key = 'abu-salamah';
+  if (!leader || !('target' in leader)) throw Error('Missing commander');
+  const person = leader.source.key;
+  leader.source.key = 'abu-salamah';
   expect(() => sourcedReadings(command)).toThrow(/person wording/);
-  leader.from.key = person;
-  leader.to.key = 'ansar-party';
+  leader.source.key = person;
+  leader.target.key = 'ansar-party';
   expect(() => sourcedReadings(command)).toThrow(/Unbound event actor/);
 
   const unrelated = structuredClone(readings);
   const pair = unrelated.siyar.readings.find(r => r.anchor === '4/76-p2' && r.kind === 'PACT_BROTHER');
-  if (!pair || !('from' in pair)) throw Error('Missing pairing');
-  pair.from = [person, leader.from.wording, row.anchor];
+  if (!pair || !('source' in pair)) throw Error('Missing pairing');
+  pair.source = [person, leader.source.wording, row.anchor];
   expect(() => sourcedReadings(unrelated)).toThrow(/Unrelated name anchor/);
 
   const kinship = structuredClone(readings);
   const tie = kinship.siyar.readings.find(r => r.kind === 'KIN_OF');
-  if (!tie || !('from' in tie)) throw Error('Missing kinship');
-  tie.from[0] = 'abu-salamah';
+  if (!tie || !('source' in tie)) throw Error('Missing kinship');
+  tie.source[0] = 'abu-salamah';
   expect(() => sourcedReadings(kinship)).toThrow(/person wording/);
 });
 
@@ -358,10 +358,10 @@ it('rejects changed source text and a holder absent from the source', () => {
 it('rejects conflicting endpoints for one dispatch and an unrelated target for a dated event', () => {
   const input = structuredClone(readings);
   const dispatch = input.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === '2/14-p3');
-  if (dispatch?.kind !== 'ACTION' || !('to' in dispatch.actions[0])) throw Error('Missing dispatch');
+  if (dispatch?.kind !== 'ACTION' || !('target' in dispatch.actions[0])) throw Error('Missing dispatch');
   const actors = input.siyar.eventActors[dispatch.event];
   actors['another-party'] = actors['ansar-party'];
-  dispatch.actions[0].to.key = 'another-party';
+  dispatch.actions[0].target.key = 'another-party';
   expect(() => sourcedReadings(input)).toThrow(/Conflicting occurrence/);
   const order = structuredClone(readings);
   const row = order.siyar.readings.find(r => 'later' in r && r.later === 'uhud');
@@ -388,7 +388,7 @@ it('distinguishes the nurse from each child in the same list', () => {
   const input = structuredClone(readings);
   const row = input.siyar.readings.find(r => r.kind === 'NURSED');
   if (row?.kind !== 'NURSED') throw Error('Missing nurse');
-  [row.from, row.to] = [row.to, row.from];
+  [row.source, row.target] = [row.target, row.source];
   expect(() => sourcedReadings(input)).toThrow(/Unbound nursing roles/);
 });
 
@@ -474,7 +474,7 @@ it.each([
   const command = row.actions.find(a => a.kind === 'COMMANDED');
   if (!command) throw Error('Missing command');
   input.siyar.eventActors[row.event].fragment = { kind: 'PERSON', names: [wording] };
-  command.from = { scope: 'event', key: 'fragment', kind: 'PERSON', wording };
+  command.source = { scope: 'event', key: 'fragment', kind: 'PERSON', wording };
   expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
   if (wording === 'عبد الله') {
     row.basis = row.basis.slice(0, row.basis.indexOf(wording) + wording.length);
@@ -489,14 +489,14 @@ it('distinguishes the sender from the commander in the same account', () => {
   input.siyar.readings = [row];
   const sent = row.actions.find(a => a.kind === 'SENT');
   const command = row.actions.find(a => a.kind === 'COMMANDED');
-  if (!sent || !command || !('to' in command)) throw Error('Missing command');
-  const leader = command.from;
-  command.from = sent.from;
+  if (!sent || !command || !('target' in command)) throw Error('Missing command');
+  const leader = command.source;
+  command.source = sent.source;
   expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
-  command.from = command.to;
-  command.to = leader;
+  command.source = command.target;
+  command.target = leader;
   expect(() => sourcedReadings(input)).toThrow(/Unbound command/);
-  row.actions = [{ ...sent, from: leader }];
+  row.actions = [{ ...sent, source: leader }];
   expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
 });
 
@@ -505,13 +505,13 @@ it('binds an implicit dispatch to the earlier subject rather than a person menti
   const row = input.siyar.readings.find(r => r.kind === 'ACTION' && r.event === 'local-banu-lihyan');
   if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
   input.siyar.readings = [row];
-  const sender = row.actions[0].from.wording;
+  const sender = row.actions[0].source.wording;
   input.siyar.eventActors[row.event].party = { kind: 'GROUP', names: [sender] };
-  row.actions[0].from = { scope: 'event', key: 'party', kind: 'GROUP', wording: sender };
+  row.actions[0].source = { scope: 'event', key: 'party', kind: 'GROUP', wording: sender };
   expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
   const wording = 'خبيب بن عدي';
   input.siyar.eventActors[row.event].khubayb = { kind: 'PERSON', names: [wording] };
-  row.actions[0].from = { scope: 'event', key: 'khubayb', kind: 'PERSON', wording };
+  row.actions[0].source = { scope: 'event', key: 'khubayb', kind: 'PERSON', wording };
   expect(() => sourcedReadings(input)).toThrow(/Unbound dispatch/);
 });
 
@@ -544,14 +544,14 @@ it('keeps the full dispatched party separate from the destination in either word
     if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
     input.siyar.readings = [row];
     const sent = row.actions.find(a => a.kind === 'SENT');
-    if (!sent || !('to' in sent)) throw Error('Missing party');
-    const phrases = [sent.to.wording.split(' ')[0], sent.to.wording.split(' ').at(-1)!];
+    if (!sent || !('target' in sent)) throw Error('Missing party');
+    const phrases = [sent.target.wording.split(' ')[0], sent.target.wording.split(' ').at(-1)!];
     if (row.basis.includes('إلى أبي رافع')) phrases.push('أبي رافع');
     if (row.basis.includes('يعني ابن عتيك')) phrases.push('عبد الله -يعني ابن عتيك');
     for (const wording of phrases) {
       const kind = wording === 'أبي رافع' ? 'PERSON' : 'GROUP';
       input.siyar.eventActors[row.event].replacement = { kind, names: [wording] };
-      sent.to = { scope: 'event', key: 'replacement', kind, wording };
+      sent.target = { scope: 'event', key: 'replacement', kind, wording };
       expect(() => sourcedReadings(input), anchor + ' ' + wording).toThrow(/Unbound dispatch/);
     }
   }

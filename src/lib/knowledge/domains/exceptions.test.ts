@@ -5,7 +5,7 @@ import type { CatalogEvent, CatalogOrdering } from '../../catalog/types';
 
 it('separates companionship, status and distinct verse predicates',()=>{
   expect(predicateMetadata.COMPANION_OF.kind).toBe('relation');
-  expect(predicateMetadata.TYPE).toMatchObject({ kind: 'property', from: expect.arrayContaining(['PERSON']), values: expect.arrayContaining(['SAHABI']) });
+  expect(predicateMetadata.TYPE).toMatchObject({ kind: 'property', source: expect.arrayContaining(['PERSON']), values: expect.arrayContaining(['SAHABI']) });
   expect(predicateMetadata).not.toHaveProperty('is-sahabi');
   expect(new Set([predicateMetadata.ABOUT_AYAH.token,predicateMetadata.REVEALED_ABOUT.token,predicateMetadata.EXPLAINS_AYAH.token]).size).toBe(3);
   expect(predicateMetadata.EXPLAINS_AYAH.shape).toBe('reserved');

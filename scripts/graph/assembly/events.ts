@@ -56,7 +56,7 @@ export function eventIndex(graph:Graph){
     }
     if(readings.length)years.set(entity.id,readings);
   }
-  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.to,r.from));
+  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.target,r.source));
   const rosters=Map.groupBy(graphRoster(graph),r=>keyOf('EVENT',r.event));
   const stories=new Set(graph.stories?.map(s=>s.event));
   const moments=graph.projection==='integrated'?battleMoments(new Set(entities.keys())):undefined;

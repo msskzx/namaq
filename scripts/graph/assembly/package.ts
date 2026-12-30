@@ -47,7 +47,7 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-const formatRevision = 13;
+const formatRevision = 14;
 
 export function verify(expected: Graph, snapshot: Graph = expected): void {
   const records = canonical(ordered(snapshot));
@@ -92,7 +92,7 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   const verses=actual.projection==='integrated' ? ayahIndex(markers) : undefined;
   if(mushaf){
     if(actual.target!=='research'||!verses||canonical(mushaf)!==canonical(mushafLayout()))throw Error('invalid mushaf layout');
-    const links=new Set(actual.relations.filter(e=>e.kind==='HAS_READING').map(e=>e.to));
+    const links=new Set(actual.relations.filter(e=>e.kind==='HAS_READING').map(e=>e.target));
     for(const verse of verses.values())verse.variants.forEach((variant,i)=>variant.readings.forEach((_,j)=>{
       if(!links.delete(readingAt(verse,i,j,markers).id))throw Error('missing reading '+verse.address);
     }));
@@ -135,13 +135,13 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       continue;
     }
     if (kind==='EVENT_SUPPORT' && 'predicate' in payload && 'sourceHash' in payload && 'event' in payload) {
-      if(!ids.has(payload.report)||!ids.has(payload.event)||!ids.has(payload.from)||!ids.has(payload.to)) throw Error('missing event endpoint');
+      if(!ids.has(payload.report)||!ids.has(payload.event)||!ids.has(payload.source)||!ids.has(payload.target)) throw Error('missing event endpoint');
       witnessed.set(id,payload.event);
       continue;
     }
-    if(kind==='COMMENTARY'&&(!('first' in payload)||canonical(sadiPassages()[payload.ordinal]??null)!==canonical(payload)))
+    if(kind==='REPORT'&&'first' in payload&&canonical(sadiPassages()[payload.ordinal]??null)!==canonical(payload))
       throw Error('unverified commentary '+payload.id);
-    if(kind==='LEXICON'&&'roots' in payload){
+    if(kind==='LEXICON_ENTRY'&&'roots' in payload){
       const {book,ordinal}=payload;
       if(book!=='maqayis'&&book!=='mukhtar')throw Error('unknown dictionary');
       const entries=dictionaries.get(book)??lexicon(book).entries;
@@ -159,11 +159,11 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       readings.set(id,payload.ayah);
     }
     if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||
-        kind==='UTTERANCE' && 'excerpts' in payload ||
+        kind==='REPORT' && 'excerpts' in payload ||
         readings.has(id) ||
-        kind==='LEXICON' && 'roots' in payload && payload.raw.trim() && payload.source.hash ||
-        kind==='COMMENTARY' && 'first' in payload && payload.text && payload.source.hash ||
-        kind==='HADITH' && 'hadith' in payload && payload.hadith.routes.length && payload.source.hash))
+        kind==='LEXICON_ENTRY' && 'roots' in payload && payload.raw.trim() && payload.source.hash ||
+        kind==='REPORT' && 'first' in payload && payload.text && payload.source.hash ||
+        kind==='REPORT' && 'hadith' in payload && payload.hadith.routes.length && payload.source.hash))
       throw new Error('unsupported witness '+id);
     witnessed.set(id,payload.id);
   }
@@ -204,15 +204,15 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   verifyPlaces(actual);
   if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
-    const expectedEntity=bookEntity(entity.id,entity.attestations[0]);
-    if (expectedEntity.kind!==entity.kind) throw new Error('wrong entity kind');
+    if (JSON.parse(entity.id)[0]!==entity.kind) throw new Error('wrong entity kind');
     const refs = entity.attestations.filter(ref=>!witnessed.has(ref));
     for (const ref of entity.attestations) if (witnessed.has(ref) &&
         witnessed.get(ref)!==entity.id) throw new Error('wrong witness');
     if (!entity.attestations.length || requireRefs(refs).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
       throw new Error('unattested entity '+entity.id);
     if(entity.kind==='REPORT'){
-      if(canonical(entity)!==canonical(expectedEntity))throw Error('invalid report format '+entity.id);
+      const payload=payloads.get(entity.id);
+      if(!payload||canonical(entity)!==canonical(bookEntity(payload,entity.attestations[0])))throw Error('invalid report format '+entity.id);
       continue;
     }
     if(entity.kind==='PLACE')continue;
@@ -249,24 +249,24 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
     if (isEventLink(edge)) continue;
     if (isAyahTie(edge.kind)) {
       const [ref]=edge.evidence;
-      if (edge.evidence.length!==1 || !ids.has(edge.to) || !ayat.has(edge.from) || !revealed.delete(canonical([ref,edge.kind,edge.from,edge.to])) ||
+      if (edge.evidence.length!==1 || !ids.has(edge.target) || !ayat.has(edge.source) || !revealed.delete(canonical([ref,edge.kind,edge.source,edge.target])) ||
           canonical(edge.qualifiers)!==canonical(tieQualifiers(index.get(ref)!)))
         throw Error('invalid ayah tie '+edge.id);
       continue;
     }
     if (edge.kind==='HAS_READING') {
       const [ref] = edge.evidence;
-      if (edge.evidence.length!==1 || !ids.has(edge.from) || !ids.has(edge.to) || edge.qualifiers.length ||
-          readings.get(ref)!==edge.from || witnessed.get(ref)!==edge.to ||
-          edge.id!==JSON.stringify(['HAS_READING',edge.from,edge.to])) throw new Error('invalid reading edge');
+      if (edge.evidence.length!==1 || !ids.has(edge.source) || !ids.has(edge.target) || edge.qualifiers.length ||
+          readings.get(ref)!==edge.source || witnessed.get(ref)!==edge.target ||
+          edge.id!==JSON.stringify(['HAS_READING',edge.source,edge.target])) throw new Error('invalid reading edge');
       continue;
     }
-    if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
+    if (!ids.has(edge.source) || !ids.has(edge.target) || !edge.evidence.length ||
       requireRefs(edge.evidence).some(r=>{
         const to=sourceTarget(r);
         if (!to) return true;
-        const expected={kind:r.assertion.predicate,from:r.subject.key,to};
-        return expected.kind!==edge.kind||expected.from!==edge.from||expected.to!==edge.to;
+        const expected={kind:r.assertion.predicate,source:r.subject.key,target:to};
+        return expected.kind!==edge.kind||expected.source!==edge.source||expected.target!==edge.target;
       }))
       throw new Error('invalid relation '+edge.id);
     if (tied(edge.kind)) {

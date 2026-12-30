@@ -8,7 +8,7 @@ it('keeps a relationship name intact in both Cypher and CSV and rejects embedded
   const dir = mkdtempSync(join(tmpdir(), 'event-place-'));
   const build = 'a'.repeat(64);
   const write = (kind:string) => neo4jWriter.write(dir, {schema:1, projection:'corpus', target:'research'}, build, [{
-    kind:'relations', records:[{id:'link', kind, from:'event', to:'place', evidence:['source'], qualifiers:[]}],
+    kind:'relations', records:[{id:'link', kind, source:'event', target:'place', evidence:['source'], qualifiers:[]}],
   }]);
   try {
     write('HAPPENED_AT');

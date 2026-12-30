@@ -12,14 +12,14 @@ function attest(graph:Graph,payload:Payload) {
   if (!payload.id) throw new Error('unresolved address');
   const id = keyOf('canonical',payload.id);
   graph.witnesses!.push({id,hash:digest(canonical(payload)),payload});
-  graph.entities.push(bookEntity(payload.id,id));
+  graph.entities.push(bookEntity(payload,id));
   return id;
 }
 
 export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>,markers:ReadonlyMap<string,number[]>) {
   const {target} = readingChecklist(loadGlossary(),'HAS_READING');
-  if (target.kind!=='relation' || target.shape!=='reading' || target.from.join()!=='AYAH' ||
-      target.to.join()!=='READING' || !target.qualifiers.includes('locus')) throw new Error('unexpected reading rule');
+  if (target.kind!=='relation' || target.shape!=='reading' || target.source.join()!=='AYAH' ||
+      target.target.join()!=='READING' || !target.qualifiers.includes('locus')) throw new Error('unexpected reading rule');
   const graph:Graph = {schema:1,projection:'integrated',target:'research',entities:[],relations:[],witnesses:[],evidence:[]};
   for (const verse of verses) {
     attest(graph,verse);
@@ -27,7 +27,7 @@ export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>,m
       const reading = readingAt(verse,i,j,markers);
       const ref = attest(graph,reading);
       graph.relations.push({id:keyOf(target.id,verse.id,reading.id),kind:target.id,
-        from:verse.id,to:reading.id,evidence:[ref],qualifiers:[]});
+        source:verse.id,target:reading.id,evidence:[ref],qualifiers:[]});
     }
   }
   return graph;

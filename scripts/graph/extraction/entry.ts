@@ -6,7 +6,7 @@ import { loadStorePage,pageAnchors,sourcesRoot } from '../../../src/lib/history/
 
 export type Paragraph={anchor:string;text:string};
 export const fingerprint=(value:unknown)=>createHash('sha256').update(JSON.stringify(value,(key,field)=>
-  key==='label'||key==='reverseLabel'?undefined:field)).digest('hex');
+  key==='label'||key==='reverseLabel'?undefined:key==='types' && field && !Array.isArray(field)?Object.keys(field).sort():field)).digest('hex');
 
 export function instructions(entity:string,cues:string[],glossary=readingDefinitions()){
   const target=glossary.find(e=>e.kind==='entity'&&e.id===entity);

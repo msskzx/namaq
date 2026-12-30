@@ -1,16 +1,18 @@
+import type { Payload } from './books';
 import { graphGlossary } from '../../../shared/graphGlossary';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Fact } from '../../../src/lib/knowledge/types';
 import type { Graph } from './records';
 
-export function bookEntity(id: string, ref: string): Entity {
-  const [source] = JSON.parse(id);
-  const kind = source === 'LEXICON' ? 'LEXICON_ENTRY' : source;
+export function bookEntity(payload: Payload, ref: string): Entity {
+  const { id } = payload;
+  const [kind] = JSON.parse(id);
   const entity: Entity = { id, kind, attestations: [ref], facts: [] };
-  if (Object.hasOwn(graphGlossary.kinds.REPORT.types, kind)) {
-    entity.kind = 'REPORT';
-    entity.facts.push({ id: keyOf('fact', id, 'TYPE', kind), predicate: 'TYPE', role: 'format',
-      value: kind, evidence: entity.attestations });
+  if (kind === 'REPORT') {
+    const format = 'hadith' in payload ? 'HADITH' : 'first' in payload ? 'COMMENTARY' : 'excerpts' in payload ? 'UTTERANCE' : undefined;
+    if (!format) throw Error('missing report format ' + id);
+    entity.facts.push({ id: keyOf('fact', id, 'TYPE', format), predicate: 'TYPE', role: 'format',
+      value: format, evidence: entity.attestations });
   }
   return entity;
 }
@@ -24,7 +26,7 @@ function acceptsFact(kind: string, fact: Fact) {
   const {facts}=graphGlossary;
   if (!Object.hasOwn(facts,fact.predicate)) return false;
   const rule=facts[fact.predicate as keyof typeof facts];
-  if (!rule.from.some(owner=>owner===kind)) return false;
+  if (!rule.source.some(owner=>owner===kind)) return false;
   if (fact.role===undefined) return true;
   if ('roleOwners' in rule) return Object.entries(rule.roleOwners).some(([role,owner])=>role===fact.role&&owner===kind);
   return 'roles' in rule && rule.roles.some(role=>role===fact.role);
@@ -45,7 +47,7 @@ export function validateProjection(graph: Graph) {
   }
   for (const edge of graph.relations) {
     const rule = relations[edge.kind as keyof typeof relations];
-    if (!Object.hasOwn(relations,edge.kind) || !rule.from.some(k => k === endpoints.get(edge.from)) || !rule.to.some(k => k === endpoints.get(edge.to))) {
+    if (!Object.hasOwn(relations,edge.kind) || !rule.source.some(k => k === endpoints.get(edge.source)) || !rule.target.some(k => k === endpoints.get(edge.target))) {
       throw Error('Invalid graph endpoints ' + edge.id);
     }
     for (const qualifier of edge.qualifiers) {

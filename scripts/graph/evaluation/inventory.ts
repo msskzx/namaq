@@ -1,3 +1,4 @@
+import { unitEndpoints } from '../../../src/lib/glossary/capabilities';
 import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -71,19 +72,20 @@ export async function inventory() {
     return { id, edition: witness?.edition, checkedAgainstPrint: witness?.checkedAgainstPrint,
       missing: ['url','retrievedAt','sha256'].filter(k => !source[k]).concat(witness ? [] : ['modelWitness']) };
   });
-  const rows: { id:string; kind:string; domain:string; source:string; uses:number|null; shape:string; from:string; to:string;
+  const rows: { id:string; kind:string; domain:string; sourcePath:string; uses:number|null; shape:string; source:string; target:string;
     direction:string; evidence:string; adr:string; consumers:string[]; aliases:string[]; disposition:string }[] = [];
-  function add(id:string, kind:string, domain:string, source:string, uses:number|null, disposition:string, evidence:string,
-    adr:string, shape = kind, from = '', to = '', aliases:string[] = []) {
+  function add(id:string, kind:string, domain:string, sourcePath:string, uses:number|null, disposition:string, evidence:string,
+    adr:string, shape = kind, source = '', target = '', aliases:string[] = []) {
     const consumers = Object.keys(builds).filter(b => Object.keys(builds[b].files).some(path =>
-      ((source === model && path === 'data/works') || (source === catalog && path === 'data/catalog')) || path === source || source.startsWith(path+'/')));
-    rows.push({ id, kind, domain, source, uses, shape, from, to, direction: to ? 'as recorded' : 'n/a',
+      ((sourcePath === model && path === 'data/works') || (sourcePath === catalog && path === 'data/catalog')) || path === sourcePath || sourcePath.startsWith(path+'/')));
+    rows.push({ id, kind, domain, sourcePath, uses, shape, source, target, direction: target ? 'as recorded' : 'n/a',
       evidence, adr, consumers, aliases, disposition });
   }
   for (const id of predicates) {
-    const {kind,shape,domain,adr,from,to} = predicateMetadata[id];
-    add(id,kind,domain,model,assertions.filter(a => a.predicate === id).length,shape === 'reserved' ? 'hold':'preserve',
-      'assertion.restsOn → statement.spans + report',adr,shape,from.join('|'),to.join('|'));
+    const {kind,shape,domain,adr} = predicateMetadata[id];
+    const {source,target} = unitEndpoints(predicateMetadata[id]);
+    add(id,kind,domain,model,assertions.filter(a => a.predicate === id).length,!source.length ? 'hold':'preserve',
+      'assertion.restsOn → statement.spans + report',adr,shape,source.join('|'),target.join('|'));
   }
   for (const [id,count] of Object.entries({ PERSON:people.size, TITLE:titles.size })) {
     add(id,'entity','people',id === 'PERSON' ? 'data/entities/people':'data/entities/titles',count,'reuse',

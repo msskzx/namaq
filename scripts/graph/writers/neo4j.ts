@@ -67,7 +67,7 @@ export const neo4jWriter:Writer = {
       }
       if (batch.kind === 'relations') for (const r of batch.records) {
         types.add(token(r.kind));
-        append(r.id,r.kind,r.from,r.to,canonical(r.evidence),canonical(r.qualifiers));
+        append(r.id,r.kind,r.source,r.target,canonical(r.evidence),canonical(r.qualifiers));
       }
       if (batch.kind === 'evidence') for (const item of batch.records) append(canonical(item.evidence.id),canonical(item));
     }
@@ -82,7 +82,7 @@ export const neo4jWriter:Writer = {
       ...header,
       entities:rows(dir,'entities',columns.entities).map(r=>({id:r.id,kind:r.kind,
         attestations:JSON.parse(r.attestations),facts:JSON.parse(r.facts)})),
-      relations:rows(dir,'relations',columns.relations).map(r=>({id:r.id,kind:r.kind,from:r.source,to:r.target,
+      relations:rows(dir,'relations',columns.relations).map(r=>({id:r.id,kind:r.kind,source:r.source,target:r.target,
         evidence:JSON.parse(r.evidence),qualifiers:JSON.parse(r.qualifiers)})),
       evidence:rows(dir,'evidence',columns.evidence).map(r=>{
         const item = JSON.parse(r.record);

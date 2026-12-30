@@ -41,7 +41,7 @@
       "DEATH": "وفاة",
       "EMBRACED_ISLAM": "إسلام"
     },
-    "graphOnly": [
+    "pendingTypes": [
       "REMOVAL",
       "KILLING",
       "MIRACLE"
@@ -69,7 +69,7 @@
       "إقليم": "إقليم",
       "موضع": "موضع"
     },
-    "graphOnly": [
+    "pendingTypes": [
       "قرية",
       "إقليم",
       "موضع"

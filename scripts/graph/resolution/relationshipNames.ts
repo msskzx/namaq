@@ -47,8 +47,8 @@ export function relationshipNames(graph:Graph){
       if(!e||e.assertion.status==='REJECTED')return [];
       const edge=links.get(ref);
       if(e.object){
-        const expected={kind:e.assertion.predicate,from:e.subject.key,to:e.object.key};
-        if(!edge||edge.kind!==expected.kind||edge.from!==expected.from||edge.to!==expected.to)return [];
+        const expected={kind:e.assertion.predicate,source:e.subject.key,target:e.object.key};
+        if(!edge||edge.kind!==expected.kind||edge.source!==expected.source||edge.target!==expected.target)return [];
       }else{
         const supported=person.facts.filter(f=>!derivedName(f)&&f.evidence.includes(ref));
         if(!supported.length)return [];

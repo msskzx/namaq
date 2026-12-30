@@ -12,23 +12,14 @@
     "order": 24,
     "shape": "classified",
     "evidence": "statement",
-    "from": [
-      "PERSON",
-      "EVENT",
-      "PLACE"
-    ],
-    "cardinality": "multiple",
-    "unitFrom": [
-      "PERSON",
-      "EVENT"
-    ],
-    "graphFrom": [
+    "source": [
       "PERSON",
       "GROUP",
       "EVENT",
       "PLACE",
       "REPORT"
     ],
+    "cardinality": "multiple",
     "roleOwners": {
       "expedition": "EVENT",
       "action": "EVENT",
@@ -49,19 +40,7 @@
     "order": 0,
     "shape": "spans",
     "evidence": "statement",
-    "from": [
-      "PERSON",
-      "PLACE"
-    ],
-    "cardinality": "multiple",
-    "unitFrom": [
-      "PERSON"
-    ],
-    "roles": [
-      "full",
-      "variant"
-    ],
-    "graphFrom": [
+    "source": [
       "PERSON",
       "GROUP",
       "EVENT",
@@ -74,6 +53,11 @@
       "READING",
       "ROOT",
       "LEXICON_ENTRY"
+    ],
+    "cardinality": "multiple",
+    "roles": [
+      "full",
+      "variant"
     ]
   },
   {
@@ -89,7 +73,7 @@
     "order": 1,
     "shape": "spans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -107,7 +91,7 @@
     "order": 2,
     "shape": "classifiedOrSpans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -125,7 +109,7 @@
     "order": 4,
     "shape": "spans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -143,7 +127,7 @@
     "order": 25,
     "shape": "classified",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple",
@@ -165,7 +149,7 @@
     "order": 5,
     "shape": "spans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -183,7 +167,7 @@
     "order": 31,
     "shape": "classified",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple",
@@ -206,7 +190,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "PERSON"
     ]
   },
@@ -223,7 +207,7 @@
     "order": 6,
     "shape": "parsed",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple",
@@ -246,7 +230,7 @@
     "order": 9,
     "shape": "parsed",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple",
@@ -269,7 +253,7 @@
     "order": 13,
     "shape": "parsed",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -287,7 +271,7 @@
     "order": 14,
     "shape": "parsed",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"
@@ -306,7 +290,7 @@
     "shape": "graph",
     "evidence": "statement",
     "cardinality": "multiple",
-    "from": [
+    "source": [
       "PERSON"
     ]
   },
@@ -323,7 +307,7 @@
     "order": 12,
     "shape": "spans",
     "evidence": "statement",
-    "from": [
+    "source": [
       "PERSON"
     ],
     "cardinality": "multiple"

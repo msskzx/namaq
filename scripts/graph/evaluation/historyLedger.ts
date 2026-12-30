@@ -111,7 +111,7 @@ export async function historyLedger() {
       return (from === e.subject.key && to === target) ||
         (['MARRIED','SIBLING_OF'].includes(predicate) && to === e.subject.key && from === target);
     }).map(e => e.id), claims);
-    const rows = records.map(({claim, field, role, matches, from, to}) => {
+    const rows = records.map(({claim, field, role, matches, source:from, target:to}) => {
       if (seen.has(claim.key) || !claim.citations.length) throw Error('Duplicate or uncited claim ' + claim.key);
       seen.add(claim.key);
       const missingIdentities: string[] = [];

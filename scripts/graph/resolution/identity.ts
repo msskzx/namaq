@@ -97,10 +97,10 @@ export function attendanceCandidates(graph:Graph,lookup=identityIndex(graph)){
   return (name:string,event:string)=>{
     const matches=lookup(name);
     if(matches.size<2)return matches;
-    const excluded=new Set(tooYoung.filter(r=>r.to===event).map(r=>r.from));
+    const excluded=new Set(tooYoung.filter(r=>r.target===event).map(r=>r.source));
     return new Set([...matches].filter(slug=>{
-      const family=parents.filter(r=>r.from===JSON.stringify(['PERSON',slug]));
-      return !family.some(r=>excluded.has(r.to));
+      const family=parents.filter(r=>r.source===JSON.stringify(['PERSON',slug]));
+      return !family.some(r=>excluded.has(r.target));
     }));
   };
 }

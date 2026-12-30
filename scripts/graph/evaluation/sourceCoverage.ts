@@ -39,10 +39,10 @@ export function sourceBaseline(input:Written[],catalog:Catalog,people:AppPerson[
       entities.set(item,set);
     }
     const links=input.flatMap(r=>{
-      const keys=r.t==='PARTICIPATED_IN'&&r.from.startsWith('battle:')?roster.get(r.from.slice(7)+'/'+r.to.slice(7)):undefined;
+      const keys=r.t==='PARTICIPATED_IN'&&r.source.startsWith('battle:')?roster.get(r.source.slice(7)+'/'+r.target.slice(7)):undefined;
       const src=refs([...r.src,...keys??[]]).filter(belongs);
       if(!src.length)return [];
-      recordSource(r.from,src);recordSource(r.to,src);
+      recordSource(r.source,src);recordSource(r.target,src);
       return [{...r,src:[...new Set([...src,...r.src.filter(k=>refs([k]).some(belongs))])]}];
     });
     for(const p of people){
@@ -65,7 +65,7 @@ export function sourceGraph(graph:Graph,source:Source):Graph {
   const matches=new Set(evidence.map(r=>r.evidence.id));
   const report=(id:string)=>{
     const [kind,book]=JSON.parse(id);
-    return kind==='HADITH'?source==='sahih'&&['bukhari','muslim'].includes(book):kind==='PAGE'&&sourceOf(book)===source;
+    return kind==='REPORT'?source==='sahih'&&['bukhari','muslim'].includes(book):kind==='PAGE'&&sourceOf(book)===source;
   };
   const stories=new Set(graph.witnesses?.flatMap(({payload:p})=>'origin' in p&&p.origin==='catalog'&&report(p.report)?[p.id]:[]));
   const witnesses=graph.witnesses?.filter(({payload:p})=>{
@@ -79,7 +79,7 @@ export function sourceGraph(graph:Graph,source:Source):Graph {
     const evidence=r.evidence.filter(k=>matches.has(k));
     return evidence.length?[{...r,evidence:[evidence[0],...evidence.slice(1)] as const}]:[];
   });
-  const endpoints=new Set(relations.flatMap(r=>[r.from,r.to]));
+  const endpoints=new Set(relations.flatMap(r=>[r.source,r.target]));
   const entities=graph.entities.filter(e=>endpoints.has(e.id)||e.attestations.some(ref=>matches.has(ref))).map(e=>{
     if(e.kind!=='PLACE')return e;
     const [first,...other]=e.attestations.filter(ref=>matches.has(ref));

@@ -140,7 +140,7 @@ it('keeps every verse of a single revelation claim in the biography',async()=>{
   const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
   const [person]=await presentBiographies({
     schema:1,projection:'people',target:'preview',
-    relations:['6:53','6:52'].map(key=>({id:key,kind:'REVEALED_ABOUT',from:keyOf('AYAH',key),to:id,evidence:[claim.id],qualifiers:[]})),
+    relations:['6:53','6:52'].map(key=>({id:key,kind:'REVEALED_ABOUT',source:keyOf('AYAH',key),target:id,evidence:[claim.id],qualifiers:[]})),
     evidence:[name,claim].map(evidence=>({evidence,hash:'test'})),
     entities:[{id,kind:'PERSON',attestations:[name.id],facts:[
       {id:'name',predicate:'NAME',role:'full',value:name.statements[0].quotes[0].raw,evidence:[name.id]},

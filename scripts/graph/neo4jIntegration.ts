@@ -40,7 +40,7 @@ async function integration(fixture:string) {
       ...grouped(graph.entities,e=>[e.id,e.kind,canonical(e.attestations),canonical(e.facts)],
         `MATCH (n:Entity {id:item[0]}) WHERE item[1] IN labels(n) AND n.graphBuild='${build}'
           AND n.attestations=item[2] AND n.facts=item[3]`),
-      ...grouped(graph.relations,r=>[r.id,r.kind,r.from,r.to,canonical(r.evidence),canonical(r.qualifiers)],
+      ...grouped(graph.relations,r=>[r.id,r.kind,r.source,r.target,canonical(r.evidence),canonical(r.qualifiers)],
         `MATCH (a)-[r {id:item[0]}]->(b) WHERE type(r)=item[1] AND r.graphBuild='${build}'
           AND a.id=item[2] AND b.id=item[3] AND r.evidence=item[4] AND r.qualifiers=item[5]`),
     ];

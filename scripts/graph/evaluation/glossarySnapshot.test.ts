@@ -14,7 +14,7 @@ it('detects changed evidence, order and side even when every count stays the sam
     { id: 'force', predicate: 'COUNT', role: 'others', value: 5, evidence: ['a', 'b'] },
     { id: 'date', predicate: 'EVENT_DATE', role: 'year', value: 5, evidence: ['b'] },
   ] };
-  const link: Relation = { id: 'r', kind: 'REVEALED_ABOUT', from: 'v', to: 'e',
+  const link: Relation = { id: 'r', kind: 'REVEALED_ABOUT', source: 'v', target: 'e',
     evidence: ['a'], qualifiers: [{ id: 'q', predicate: 'said', value: 'فيّ نزلت', evidence: ['b'] }] };
   const verse: Entity = { id: 'v', kind: 'AYAH', attestations: ['a'], facts: [] };
   const graph = { witnesses, evidence: [], entities: [event, verse], relations: [link] };
@@ -45,9 +45,9 @@ it('preserves competing death dates and keeps unlinked place wording separate fr
   const qutham = person('qutham-ibn-al-abbas');
   expect(qutham.facts.filter(f => f.predicate === 'DEATH_PLACE_WORDING').map(f => f.value).sort())
     .toEqual(['سَمَرْقَنْدَ', 'مَرْوَ'].sort());
-  expect(saved.relations.some(r => r.from === qutham.id && r.kind === 'DIED_AT')).toBe(false);
+  expect(saved.relations.some(r => r.source === qutham.id && r.kind === 'DIED_AT')).toBe(false);
   const claims = new Map(saved.evidence.map(r => [r.evidence.id, r.evidence.assertion]));
-  const links = saved.relations.filter(r => r.kind === 'DIED_AT' && r.to === keyOf('PLACE', 'darayya'));
+  const links = saved.relations.filter(r => r.kind === 'DIED_AT' && r.target === keyOf('PLACE', 'darayya'));
   expect(links.map(r => claims.get(r.evidence[0])!.restsOn).sort()).toEqual([['st_bl_auth_d'], ['st_bl_tat']]);
   const year = person('al-hasan-ibn-ali').facts.find(f => f.predicate === 'DEATH_DATE' && f.value === 58)!;
   expect(claims.get(year.evidence[0])!.status).toBe('DISPUTED');

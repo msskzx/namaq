@@ -1,3 +1,4 @@
+import { reportId } from '../../../shared/graphIds';
 import { ofBattle } from '../../../src/lib/model/types';
 import type { DatabaseSync } from 'node:sqlite';
 import type { AppBattle } from '../../../shared/battles/battle';
@@ -6,23 +7,23 @@ import { canonical } from '../assembly/records';
 
 export function statedPlaces(db:DatabaseSync,battles:Set<string>):Written[]{
   return db.prepare("SELECT unit, assertion, event, place FROM event_fact WHERE fact='HAPPENED_AT' ORDER BY n").all().map(row=>({
-    from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
-    t:'HAPPENED_AT',to:'place:'+row.place,src:[row.unit+'#'+row.assertion],
+    source:(battles.has(String(row.event))?'battle:':'event:')+row.event,
+    t:'HAPPENED_AT',target:'place:'+row.place,src:[row.unit+'#'+row.assertion],
   }));
 }
 
-export type Written={from:string;t:string;to:string;src:readonly string[];at?:string;range?:readonly [string,string]};
+export type Written={source:string;t:string;target:string;src:readonly string[];at?:string;range?:readonly [string,string]};
 
 export function storyLinks(db:DatabaseSync):Written[]{
   return db.prepare('SELECT one,t,other,src,at FROM story_link ORDER BY one,t,other,src,at').all().map(r=>({
-    from:String(r.one),t:String(r.t),to:String(r.other),src:[String(r.src)],at:String(r.at),
+    source:String(r.one),t:String(r.t),target:String(r.other),src:[String(r.src)],at:String(r.at),
   }));
 }
 
 export function battleAssertions(db:DatabaseSync,battles:Set<string>):Written[]{
   return db.prepare('SELECT * FROM model_event_tie ORDER BY unit, assertion').all().map(row=>({
-    from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
-    t:String(row.predicate),to:'person:'+row.agent,src:[row.unit+'#'+row.assertion],
+    source:(battles.has(String(row.event))?'battle:':'event:')+row.event,
+    t:String(row.predicate),target:'person:'+row.agent,src:[row.unit+'#'+row.assertion],
   }));
 }
 
@@ -30,18 +31,19 @@ export function rosterLinks(battle:Pick<AppBattle,'slug'|'present'|'martyrs'|'si
   const from='battle:'+battle.slug,src=['phone:battle#'+battle.slug];
   const present=[...battle.present,...(battle.sides??[]).flatMap(side=>side.present)];
   return [
-    ...present.map(p=>({from,t:'PARTICIPATED_IN',to:'person:'+p.slug,src})),
-    ...battle.martyrs.map(p=>({from,t:'KILLED_IN',to:'person:'+p.slug,src})),
+    ...present.map(p=>({source:from,t:'PARTICIPATED_IN',target:'person:'+p.slug,src})),
+    ...battle.martyrs.map(p=>({source:from,t:'KILLED_IN',target:'person:'+p.slug,src})),
   ];
 }
 
 export function id(raw:string) {
   const [kind,...rest]=raw.split(':');
-  return JSON.stringify([kind==='battle'?'EVENT':kind.toUpperCase(),...(kind==='hadith'?rest:[rest.join(':')])]);
+  if(kind==='hadith'||kind==='utterance')return reportId(...rest);
+  return JSON.stringify([kind==='battle'?'EVENT':kind.toUpperCase(),rest.join(':')]);
 }
 
 export function triple(row:Written) {
-  const {t,from,to}=row;
+  const {t,source:from,target:to}=row;
   if (t==='SPEAKS_IN') return [t,id(to),id(from)];
   if (t==='IN_EVENT') return ['INVOLVED_IN',id(to),id(from)];
   if (t==='REVEALED_ABOUT' && to.startsWith('ayah:')) return [t,id(to),id(from)];
@@ -52,7 +54,7 @@ export function triple(row:Written) {
 export function compare(input:Written[],edges:Relation[]) {
   const index=new Map<string,Relation[]>();
   for(const edge of edges) {
-    const key=canonical([edge.kind,edge.from,edge.to]);
+    const key=canonical([edge.kind,edge.source,edge.target]);
     if(!index.has(key)) index.set(key,[]);
     index.get(key)!.push(edge);
   }

@@ -35,15 +35,15 @@ const definitionOf = (predicate: string) =>
 /** A tie from a person or a place to a place. An event has its own, `HAPPENED_AT`, and an ayah its own, `REVEALED_AT`. */
 export const isPlaceTie = (predicate: string) => {
   const definition = definitionOf(predicate);
-  const [from, to]: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
-  return to.includes('PLACE') && !from.includes('EVENT') && !from.includes('AYAH');
+  const [source, target]: readonly (readonly string[])[] = [definition?.source ?? [], definition?.target ?? []];
+  return target.includes('PLACE') && !source.includes('EVENT') && !source.includes('AYAH');
 };
 
 /** A tie from an ayah a passage quotes to a place or an event the passage names. */
 export const isAyahTie = (predicate: string) => {
   const definition = definitionOf(predicate);
-  const from: readonly string[] = definition?.from ?? [];
-  return from.includes('AYAH') && definition?.shape === 'object';
+  const source: readonly string[] = definition?.source ?? [];
+  return source.includes('AYAH') && definition?.shape === 'object';
 };
 
 export const officeKinds = predicateMetadata.OFFICE.values;

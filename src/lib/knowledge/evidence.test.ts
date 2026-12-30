@@ -39,7 +39,7 @@ it('rejects missing support, mismatched endpoints and ambiguity', () => {
     if (mode === 'rejected') match.status = 'REJECTED';
     expect(() => resolveEvidence(ref, () => ({folder,file:copy}))).toThrow(/m_ku_i/);
   }
-  expect(() => resolveEvidence({...ref, to:'wrong'},lookup)).toThrow(/endpoint/);
+  expect(() => resolveEvidence({...ref, target:'wrong'},lookup)).toThrow(/endpoint/);
 });
 
 it('requires context for duplicates and keeps the page layer', () => {

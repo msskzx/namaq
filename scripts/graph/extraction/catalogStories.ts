@@ -24,11 +24,11 @@ export function catalogLayer(stories:CatalogStory[],known:Set<string>) {
     else graph.entities.push({id:event,kind:'EVENT',attestations:[ref],facts:[]});
     function link(kind:string,from:string,to:string,evidence=ref) {
       const {target}=readingChecklist(entries,kind);
-      if(target.kind!=='relation'||target.shape!==(kind==='REVEALED_ABOUT'?'object':'reading')||!target.from.includes(JSON.parse(from)[0])||
-        !target.to.includes(to === report ? 'REPORT' : JSON.parse(to)[0])) throw Error('invalid story endpoints');
+      if(target.kind!=='relation'||target.shape!==(kind==='REVEALED_ABOUT'?'object':'reading')||!target.source.includes(JSON.parse(from)[0])||
+        !target.target.includes(JSON.parse(to)[0])) throw Error('invalid story endpoints');
       const edge=keyOf('catalog',kind,from,to);
       const prior=graph.relations.find(e=>e.id===edge);
-      if(!prior) graph.relations.push({id:edge,kind,from,to,evidence:[evidence],qualifiers:[]});
+      if(!prior) graph.relations.push({id:edge,kind,source:from,target:to,evidence:[evidence],qualifiers:[]});
       else if(!prior.evidence.includes(evidence)) prior.evidence=[...prior.evidence,evidence];
     }
     if(!('pages' in payload)) link('TOLD_IN',event,report);
@@ -61,7 +61,7 @@ export function catalogLayer(stories:CatalogStory[],known:Set<string>) {
 
 export function additions(base:Graph,stories:CatalogStory[]) {
   const layer=catalogLayer(stories,new Set(base.entities.map(e=>e.id)));
-  const key=({kind,from,to}:Graph['relations'][number])=>canonical([kind,from,to]);
+  const key=({kind,source:from,target:to}:Graph['relations'][number])=>canonical([kind,from,to]);
   const prior=new Set(base.relations.map(key));
   layer.relations=layer.relations.filter(e=>!prior.has(key(e)));
   return layer;
@@ -75,13 +75,14 @@ export function verifyCatalog(graph:Graph) {
   if(!stories.length&&!edges.length&&!support.length) return graph;
   stories.sort((a,b)=>a.id.localeCompare(b.id,'en'));
   const pages=stories.filter(p=>'pages' in p);
-  const saved=savedStories(pages.length>0).sort((a,b)=>a.id.localeCompare(b.id,'en'));
-  if(graph.target!=='research'||graph.projection!=='integrated'||canonical(stories)!==canonical(saved))
+  const saved=savedStories(pages.length>0);
+  const sorted=saved.toSorted((a,b)=>a.id.localeCompare(b.id,'en'));
+  if(graph.target!=='research'||graph.projection!=='integrated'||canonical(stories)!==canonical(sorted))
     throw Error('unverified catalog selections');
   const core={...graph,relations:graph.relations.filter(e=>!catalog(e))};
-  const expected=additions(core,stories);
+  const expected=additions(core,saved);
   const entities=new Map(graph.entities.map(e=>[e.id,e]));
-  if(edges.some(e=>!entities.has(e.from)||!entities.has(e.to)))throw Error('catalog binding mismatch: missing endpoint');
+  if(edges.some(e=>!entities.has(e.source)||!entities.has(e.target)))throw Error('catalog binding mismatch: missing endpoint');
   const byId=(a:{id:string},b:{id:string})=>a.id.localeCompare(b.id,'en');
   if(canonical(support.sort(byId))!==canonical(expected.witnesses!.filter(w=>'story' in w.payload).sort(byId)))
     throw Error('story evidence mismatch');
