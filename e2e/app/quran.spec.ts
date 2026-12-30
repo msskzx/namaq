@@ -624,7 +624,7 @@ test("a word's page and the dictionary entry page show Ibn Faris's whole entry o
   await expect(page.getByText(/^برم\s+الباء والراء والميم/)).toBeVisible();
 });
 
-test("«المعجم» finds a root typed with spaces, shows its whole entry and the root's Quran words, and follows a cross-reference to the entry it names", async ({ page }) => {
+test("«المعجم» finds a root typed with spaces, shows its whole entry and the root's Quran words, and follows a cross-reference to the entry it names, with its own line said once", async ({ page }) => {
   await open(page, '/lexicon');
   const search = page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح');
   await search.fill('ك ت ب');
@@ -636,6 +636,7 @@ test("«المعجم» finds a root typed with spaces, shows its whole entry and
   await page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح').fill('آفة');
   await page.getByRole('link', { name: 'آفَةٌ فِي أوف.' }).click();
   await expect(page.getByText(/^أوف: \(الْآفَةُ\) الْعَاهَةُ/)).toBeVisible();
+  await expect(page.getByText('آفَةٌ فِي أوف.', { exact: true }).filter({ visible: true })).toHaveCount(1);
 });
 
 test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and a phrase explained whole under «في عبارة»", async ({ page }) => {
