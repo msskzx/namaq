@@ -12,13 +12,15 @@ import { HeadPictures } from '@/ui/headArt';
 import { PostGround } from '@/ui/PostHead';
 import CompareCard from './CompareCard';
 
+export const openPair = ({ sides: [a, b] }: PairCard) => openIntent({ tab: 'compare', lead: a.surah, other: b.surah, ayat: [...sideKeys(a), ...sideKeys(b)] });
+
 export default function PairPost({ pair, head, aside, onLeave, palette }: { pair: PairCard; head?: React.ReactNode; aside?: React.ReactNode; onLeave?: () => void; palette: Palette }) {
   const [a, b] = pair.sides;
   const pictures = useContext(HeadPictures);
   const compare = useCallback(() => {
     onLeave?.();
-    openIntent({ tab: 'compare', lead: a.surah, other: b.surah, ayat: [...sideKeys(a), ...sideKeys(b)] });
-  }, [a, b, onLeave]);
+    openPair(pair);
+  }, [pair, onLeave]);
   const sources = useMemo(() => {
     const link = pair.book ? tanasubLink(pair.book) : undefined;
     const group = pair.group ? treeList().find(piece => piece.id === pair.group || aliasesOf(piece).includes(pair.group!))?.group : undefined;

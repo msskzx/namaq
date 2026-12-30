@@ -38,6 +38,8 @@ const PART_LOOK = {
 const markIcon = (kind: MarkKind, on: boolean) => (kind === 'save' ? Bookmark : on ? LightbulbOff : Lightbulb);
 const markTint = (kind: MarkKind, palette: Palette) => (kind === 'save' ? { tint: palette.green, filled: true } : {});
 
+const PHRASE_SHOWN = 4;
+
 // see docs/plans/ayah-sheet.md
 export default function AyahMenu({ open, ayat, onClose, onMushaf, onListen, onRecite, onNote, onPhrase, onJump, onMarked, onSwipeUp, palette: plain }: { open: AyahMenuOpen | null; onClose: Act; palette: Palette;
   ayat?: { keys: readonly string[]; onPick: OnAyah };
@@ -103,7 +105,7 @@ export default function AyahMenu({ open, ayat, onClose, onMushaf, onListen, onRe
       </ActBand>
     </View>
   );
-  const phrase = words && isPhrase(words) ? { label: `مواضع «${part}» في القرآن`, onOpen: afterClose(() => onPhrase(part, key)) } : undefined;
+  const phrase = words && isPhrase(words) ? { label: words.to - words.from < PHRASE_SHOWN ? `مواضع «${part}» في القرآن` : 'مواضع الكلمات المختارة في القرآن', onOpen: afterClose(() => onPhrase(part, key)) } : undefined;
   return (
     <AyahSheet open={open && { key, part: phrase ? 'places' : 'tafsir', word: words?.from }} onClose={onClose} palette={palette}
       actions={{ lead: page, head, phrase, onJump, onDismiss: dismissed, onSwipeUp, sight: kept.sight,

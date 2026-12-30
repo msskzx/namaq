@@ -12,7 +12,7 @@ test.describe('the first open', () => {
     await page.getByRole('button', { name: 'تابع', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ماذا تحب أن يظهر لك؟' })).toBeVisible();
     await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
-    const tafsir = page.getByRole('checkbox', { name: 'من التفسير', exact: true });
+    const tafsir = page.getByRole('checkbox', { name: 'من تفسير السعدي', exact: true });
     await expect(tafsir).not.toBeChecked();
     await tafsir.click();
     await expect(tafsir).toBeChecked();
@@ -46,7 +46,7 @@ test.describe('the first open', () => {
     await page.getByRole('button', { name: 'تابع', exact: true }).click();
     await page.getByRole('button', { name: 'اختر الكل', exact: true }).click();
     await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
-    await expect(page.getByRole('checkbox', { name: 'من التفسير', exact: true })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'من تفسير السعدي', exact: true })).toBeChecked();
     await page.getByRole('button', { name: 'ارجع', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
   });
@@ -93,7 +93,7 @@ test.describe('with balagha and the sira picked', () => {
     await row.scrollIntoViewIfNeeded();
     await row.click();
     await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
-    await page.getByRole('checkbox', { name: 'من التفسير', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'من تفسير السعدي', exact: true }).click();
     expect(JSON.parse((await stored(page, 'interest-items'))!)).toContain('note-tafsir');
   });
 });
