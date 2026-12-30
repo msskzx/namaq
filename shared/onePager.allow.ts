@@ -6,7 +6,6 @@ export const PAGER = 'mobile/src/ui/Pager.tsx';
 
 export const TO_MOVE: Record<string, Allowed> = {
   'mobile/src/components/ComparePager.tsx': { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'its own copy of the paging list for compare visits' },
-  'mobile/src/screens/hadithSahih.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the Sahih\'s hadiths' },
   'mobile/src/screens/stories.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the year pages' },
   'mobile/src/screens/utilities.tsx': { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'its own copy of the paging list for the tools' },
   'mobile/src/components/ShareSheet.tsx': { counts: { pagingEnabled: 1 }, reason: 'a paging ScrollView for the pictures to share' },

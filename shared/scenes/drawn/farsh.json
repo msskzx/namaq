@@ -6,12 +6,12 @@
    "from": 47,
    "to": 47,
    "start": 2.5,
-   "stop": 13.83,
+   "stop": 13.93,
    "darkInk": false,
    "veil": [
-    36,
-    40,
-    49
+    6,
+    10,
+    31
    ],
    "meanings": [
     {
@@ -31,13 +31,13 @@
   {
    "from": 48,
    "to": 48,
-   "start": 15.83,
+   "start": 14.73,
    "stop": 27.24,
-   "darkInk": true,
+   "darkInk": false,
    "veil": [
-    244,
-    240,
-    230
+    5,
+    10,
+    31
    ],
    "meanings": [
     {
@@ -57,13 +57,13 @@
   {
    "from": 49,
    "to": 49,
-   "start": 29.01,
-   "stop": 43.04,
+   "start": 28.04,
+   "stop": 41.59,
    "darkInk": false,
    "veil": [
-    35,
-    37,
-    71
+    5,
+    10,
+    28
    ],
    "meanings": [
     {
@@ -81,9 +81,9 @@
    "stop": 55.92,
    "darkInk": false,
    "veil": [
-    35,
-    37,
-    71
+    5,
+    10,
+    28
    ],
    "meanings": [
     {
@@ -107,9 +107,9 @@
    "stop": 75.76,
    "darkInk": false,
    "veil": [
-    35,
-    37,
-    71
+    5,
+    10,
+    28
    ],
    "meanings": [
     {

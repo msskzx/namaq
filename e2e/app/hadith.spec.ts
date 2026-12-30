@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
 import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
-import { expect, innerHeight, named, open, openTool, tab, test } from './fixtures';
+import { expect, innerHeight, named, open, openTool, stored, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -101,8 +101,31 @@ test('a kitab lists its babs, and a bab opens on its own page with the next one 
   await page.getByRole('link', { name: 'بَابُ أُمُورِ الْإِيمَانِ', exact: true }).click();
   await expect(page).toHaveURL(/bab=2$/);
   await expect(page.getByRole('heading', { name: 'بَابُ أُمُورِ الْإِيمَانِ' }).first()).toBeVisible();
-  await page.getByText('افتح الباب التالي').filter({ visible: true }).click();
-  await expect(page).toHaveURL(/bab=3$/);
+  const next = page.getByRole('button', { name: 'بَابٌ: الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ', exact: true }).filter({ visible: true });
+  await next.click();
+  await expect(page.getByRole('heading', { name: /^بَابٌ: الْمُسْلِمُ مَنْ سَلِمَ/ }).filter({ visible: true })).toBeInViewport();
+});
+
+// Owner, 2026-12-30: a bab shows one whole hadith at a time, down for the next one, sideways for the next bab; its buttons
+// only after the last hadith.
+test('a bab steps through its hadiths, names its neighbours after the last, and is taken up again where it was left', async ({ page }) => {
+  await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
+  const place = (at: number) => page.getByText(`${num(at)} من ٦ في هذا الباب`);
+  const after = page.getByRole('button', { name: bookDirectory().indexes.bukhari.kitabs[77].babs[18].title, exact: true });
+  const swipeTo = (at: number) => page.waitForFunction(step => {
+    const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('y') && !div.closest('[aria-hidden="true"]') && div.scrollHeight > div.clientHeight * step);
+    if (pager) pager.scrollTop = pager.clientHeight * step;
+    return Boolean(pager);
+  }, at - 1);
+  await expect(place(1)).toBeInViewport();
+  await expect(after).toHaveCount(0);
+  await swipeTo(4);
+  await expect.poll(async () => (await stored<{ n: number }>(page, 'sahih-last-read'))?.n).toBe(bookDirectory().indexes.bukhari.kitabs[77].babs[17].from + 3);
+  await open(page, '/hadith');
+  await page.getByRole('button', { name: /^تابع من حيث وقفت/ }).filter({ visible: true }).click();
+  await expect(place(4)).toBeInViewport();
+  await swipeTo(6);
+  await expect(after).toBeInViewport();
 });
 
 test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async ({ page }) => {
@@ -388,14 +411,15 @@ test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page',
 // had counted as length; now it follows what is really cut.
 test('«افتح» under the bab\'s words shows only when some are hidden, and shows them all', async ({ page }) => {
   const whole = page.getByRole('button', { name: 'ترجمة البخاري للباب كاملة' });
-  const card = page.getByTestId('feed-card').first();
-  await open(page, '/hadith-kitab?book=bukhari&kitab=63&bab=44');
-  await expect(card).toBeVisible();
+  const hadith = (n: number) => page.getByText(`الحديث ${num(n)}`, { exact: true });
+  await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
+  await expect(hadith(5994)).toBeVisible();
   await expect(whole).toHaveCount(0);
   await open(page, '/hadith-kitab?book=bukhari&kitab=91&bab=8');
   await expect(whole).toBeVisible();
-  const cut = (await card.boundingBox())!.height;
+  const top = async () => (await hadith(6992).boundingBox())!.y;
+  const cut = await top();
   await whole.click();
   await expect(whole).toHaveCount(0);
-  await expect.poll(async () => (await card.boundingBox())!.height).toBeGreaterThan(cut * 2);
+  await expect.poll(top).toBeGreaterThan(cut + 100);
 });
