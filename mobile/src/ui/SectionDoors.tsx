@@ -31,7 +31,7 @@ export function HalfDoors({ links, across }: { links: readonly (SectionLink & { 
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, art, open }) => (
-        <Tap key={label} onPress={open} accessibilityRole="button" accessibilityLabel={label}
+        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={label}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <Text style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset, color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
