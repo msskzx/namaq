@@ -79,7 +79,7 @@ import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut, { CutWindow } from '@/ui/FadeCut';
-import { momentWords } from '@shared/hadith/reportText';
+import { momentWords, openingWords } from '@shared/hadith/reportText';
 import { isPictured } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport, storyReportAt } from '@shared/stories/story';
@@ -1357,6 +1357,8 @@ function SahihPost({ slug, id, head, palette: base }: { slug: SahihSlug; id: str
   );
 }
 
+const CONTINUE_LINES = 3;
+
 export function ContinueHadithPost({ slug, n, palette: base }: { slug: SahihSlug; n: number; palette: Palette }) {
   const palette = usePictured(base, 'hadith');
   const book = sahihIndex(slug);
@@ -1364,15 +1366,16 @@ export function ContinueHadithPost({ slug, n, palette: base }: { slug: SahihSlug
   const name = `${book.title} ${num(n)}`;
   const kitab = placeOf(book, n)?.kitab.title;
   const open = () => openSahih(slug, n);
+  const head = <PostHead Icon={FEATURE_ICON.hadith} art="hadith" title="تابع من حيث وقفت" sub={kitab ? `${name}، ${kitab}` : name} open={{ onPress: open, label: `تابع من حيث وقفت، ${name}` }} palette={palette} />;
   const menu: CardMenu = { kind: slug, item: String(n), interest: interestOf(slug)?.id ?? '', savedOnly: true };
   return (
     <CardMenuContext.Provider value={menu}>
-      <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} art="hadith" title="تابع من حيث وقفت" sub={kitab ? `${name}، ${kitab}` : name} open={{ onPress: open, label: `تابع من حيث وقفت، ${name}` }} palette={palette} />}
-        opens={{ label: `افتح ${name}`, way: sahihWay(slug, n) }}
+      <Post palette={palette} head={head} picture={hadith ? { head: <PostHead Icon={FEATURE_ICON.hadith} title={name} sub={kitab} palette={palette} />, body: <View style={{ padding: 16 }}><SahihHadithView book={book} hadith={hadith} palette={palette} /></View> } : undefined}
+        opens={{ label: `افتح ${name}`, way: sahihWay(slug, n), hint: `يفتح ${name}` }}
         source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
-        {openIt => <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          {hadith ? <SahihHadithView book={book} hadith={hadith} palette={palette} onOpen={openIt} hint={`يفتح ${name}`} /> : null}
-        </View>}
+        <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+          {hadith ? <Preserved passage={openingWords(slug, hadith)} quran={palette.quote} lines={CONTINUE_LINES} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} /> : null}
+        </View>
       </Post>
     </CardMenuContext.Provider>
   );
