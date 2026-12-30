@@ -211,6 +211,7 @@ export const PICTURE_GROUND = {
   lexicon: { dark: '#0a140e', light: '#dcebe2' },
   library: { dark: '#19100d', light: '#efe5e3' },
   life: { dark: '#0e121d', light: '#e4e7f0' },
+  looks: { dark: '#0c1216', light: '#e4e9ed' },
   missed: { dark: '#10130b', light: '#e5e9dc' },
   mothers: { dark: '#0a140e', light: '#dcebe2' },
   mushaf: { dark: '#0c121a', light: '#e1e8f0' },

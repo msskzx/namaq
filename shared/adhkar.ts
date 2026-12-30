@@ -1,4 +1,4 @@
-export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel'] as const;
+export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel', 'wudu', 'adhan', 'mosque', 'in-prayer', 'distress', 'illness', 'death', 'weather'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
 import type { SahihSlug } from './sahih';
@@ -26,6 +26,7 @@ export type DhikrGrade = {
 export type Dhikr = {
   id: string;
   occasions: readonly AdhkarOccasion[];
+  moment?: string;
   content: { kind: 'text'; text: string; parts?: readonly string[] } | {
     kind: 'quran';
     ranges: readonly { surah: number; from: number; to: number }[];
@@ -528,6 +529,78 @@ export const ADHKAR: readonly Dhikr[] = [
       "shamela": 1284,
       "also": []
     }
+  },
+  {
+    "id": "prayer-hundred",
+    "occasions": [
+      "after-prayer"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "مَنْ سَبَّحَ اللَّهَ فِي دُبُرِ كُلِّ صَلَاةٍ ثَلَاثًا وَثَلَاثِينَ. وَحَمِدَ اللَّهَ ثَلَاثًا وَثَلَاثِينَ. وَكَبَّرَ اللَّهَ ثَلَاثًا وَثَلَاثِينَ. فَتِلْكَ تِسْعَةٌ وَتِسْعُونَ. وَقَالَ، تَمَامَ الْمِائَةِ: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ. لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 72,
+      "url": "https://shamela.ws/book/1956/70",
+      "report": 188
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 72,
+          "url": "https://shamela.ws/book/1956/70",
+          "report": 188
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فِي دُبُرِ كُلِّ صَلَاةٍ",
+    "steps": [
+      {
+        "count": 33,
+        "quote": "سَبَّحَ اللَّهَ فِي دُبُرِ كُلِّ صَلَاةٍ ثَلَاثًا وَثَلَاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَحَمِدَ اللَّهَ ثَلَاثًا وَثَلَاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَكَبَّرَ اللَّهَ ثَلَاثًا وَثَلَاثِينَ"
+      },
+      {
+        "count": 1,
+        "quote": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ. لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      }
+    ],
+    "virtueQuote": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 597,
+      "shamela": 1293,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 596,
+        "shamela": 1290,
+        "quote": "ثَلَاثٌ وَثَلَاثُونَ تَسْبِيحَةً. وَثَلَاثٌ وَثَلَاثُونَ تَحْمِيدَةً. وَأَرْبَعٌ وَثَلَاثُونَ تَكْبِيرَةً",
+        "differs": [
+          "وَأَرْبَعٌ وَثَلَاثُونَ تَكْبِيرَةً"
+        ]
+      }
+    ]
   },
   {
     "id": "prayer-after-prayers",
@@ -3563,6 +3636,2762 @@ export const ADHKAR: readonly Dhikr[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "enter-toilet",
+    "occasions": [
+      "wudu"
+    ],
+    "moment": "عند دخول الخلاء",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 25,
+      "url": "https://shamela.ws/book/1956/23",
+      "report": 65
+    },
+    "collections": [
+      "الصحيحين"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "الصحيحين",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 25,
+          "url": "https://shamela.ws/book/1956/23",
+          "report": 65
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا دَخَلَ الْخَلَاءَ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 142,
+      "shamela": 256,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 6322,
+          "shamela": 9481
+        },
+        {
+          "book": "muslim",
+          "n": 375,
+          "shamela": 775
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 375,
+        "shamela": 776,
+        "quote": "أَعُوذُ بِاللَّهِ مِنَ الْخُبْثِ وَالْخَبَائِثِ",
+        "differs": [
+          "أَعُوذُ بِاللَّهِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "after-wudu",
+    "occasions": [
+      "wudu"
+    ],
+    "moment": "بعد الوضوء",
+    "content": {
+      "kind": "text",
+      "text": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 28,
+      "url": "https://shamela.ws/book/1956/26",
+      "report": 74
+    },
+    "collections": [
+      "رواه مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "رواه مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 28,
+          "url": "https://shamela.ws/book/1956/26",
+          "report": 74
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَنْ تَوَضَّأَ فَقَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 234,
+      "shamela": 503,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 234,
+        "shamela": 502,
+        "quote": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا عَبْدُ اللَّهِ وَرَسُولُهُ، إِلَّا فُتِحَتْ لَهُ أَبْوَابُ الْجَنَّةِ الثَّمَانِيَةُ، يَدْخُلُ مِنْ أَيِّهَا شَاءَ",
+        "differs": [
+          "وَأَنَّ مُحَمَّدًا عَبْدُ اللَّهِ وَرَسُولُهُ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adhan-answer",
+    "occasions": [
+      "adhan"
+    ],
+    "moment": "مع المؤذن",
+    "content": {
+      "kind": "text",
+      "text": "إِذَا قَالَ الْمُؤَذِّنُ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. فَقَالَ أَحَدُكُمُ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. ثُمَّ قَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ. قَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ. ثُمَّ قَالَ: أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. قَالَ: أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. ثُمَّ قَالَ: حَيَّ عَلَى الصَّلَاةِ. قَالَ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ. ثُمَّ قَالَ: حَيَّ عَلَى الْفَلَاحِ. قَالَ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ. ثُمَّ قَالَ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. قَالَ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. ثُمَّ قَالَ: لَا إِلَهَ إِلَّا اللَّهُ. قَالَ: لَا إِلَهَ إِلَّا اللَّهُ، مِنْ قَلْبِهِ - دَخَلَ الْجَنَّةَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 37,
+      "url": "https://shamela.ws/book/1956/35",
+      "report": 99
+    },
+    "collections": [
+      "رواه مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "رواه مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 37,
+          "url": "https://shamela.ws/book/1956/35",
+          "report": 99
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا قَالَ الْمُؤَذِّنُ",
+    "instructionQuote": "إِذَا قَالَ الْمُؤَذِّنُ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. فَقَالَ أَحَدُكُمُ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. ثُمَّ قَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ. قَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ. ثُمَّ قَالَ: أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. قَالَ: أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. ثُمَّ قَالَ: حَيَّ عَلَى الصَّلَاةِ. قَالَ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ. ثُمَّ قَالَ: حَيَّ عَلَى الْفَلَاحِ. قَالَ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ. ثُمَّ قَالَ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. قَالَ: اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ. ثُمَّ قَالَ: لَا إِلَهَ إِلَّا اللَّهُ. قَالَ: لَا إِلَهَ إِلَّا اللَّهُ، مِنْ قَلْبِهِ - دَخَلَ الْجَنَّةَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 385,
+      "shamela": 796,
+      "also": []
+    }
+  },
+  {
+    "id": "adhan-testimony",
+    "occasions": [
+      "adhan"
+    ],
+    "moment": "حين تسمع المؤذن",
+    "content": {
+      "kind": "text",
+      "text": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ. وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. رَضِيتُ بِاللَّهِ رَبًّا وَبِمُحَمَّدٍ رَسُولًا وَبِالإِسْلَامِ دِينًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 37,
+      "url": "https://shamela.ws/book/1956/35",
+      "report": 100
+    },
+    "collections": [
+      "رواه مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "رواه مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 37,
+          "url": "https://shamela.ws/book/1956/35",
+          "report": 100
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَنْ قَالَ حِينَ يَسْمَعُ الْمُؤَذِّنَ: أَشْهَدُ",
+    "virtueQuote": "غُفِرَ لَهُ ذَنْبُهُ",
+    "sahih": {
+      "book": "muslim",
+      "n": 386,
+      "shamela": 797,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 386,
+        "shamela": 797,
+        "quote": "وَأَنَا أَشْهَدُ",
+        "differs": [
+          "وَأَنَا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adhan-wasila",
+    "occasions": [
+      "adhan"
+    ],
+    "moment": "بعد الأذان",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 37,
+      "url": "https://shamela.ws/book/1956/35",
+      "report": 102
+    },
+    "collections": [
+      "رواه البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "رواه البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 37,
+          "url": "https://shamela.ws/book/1956/35",
+          "report": 102
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَنْ قَالَ حِينَ يَسْمَعُ النِّدَاءَ",
+    "virtueQuote": "حَلَّتْ لَهُ شَفَاعَتِي يَوْمَ الْقِيَامَةِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 614,
+      "shamela": 1016,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 4719,
+          "shamela": 6950
+        }
+      ]
+    }
+  },
+  {
+    "id": "mosque-way",
+    "occasions": [
+      "mosque"
+    ],
+    "moment": "في الطريق إلى المسجد",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَاجْعَلْ فِي سَمْعِي نُورًا، وَاجْعَلْ فِي بَصَرِي نُورًا، وَاجْعَلْ مِنْ خَلْفِي نُورًا، وَمِنْ أَمَامِي نُورًا، وَاجْعَلْ مِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا. اللَّهُمَّ! أَعْطِنِي نُورًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 30,
+      "url": "https://shamela.ws/book/1956/28",
+      "report": 79
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 30,
+          "url": "https://shamela.ws/book/1956/28",
+          "report": 79
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَخَرَجَ إِلَى الصَّلَاةِ. وَهُوَ يَقُولُ",
+    "sahih": {
+      "book": "muslim",
+      "n": 763,
+      "shamela": 1729,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6316,
+        "shamela": 9470,
+        "quote": "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي بَصَرِي نُورًا، وَفِي سَمْعِي نُورًا، وَعَنْ يَمِينِي نُورًا، وَعَنْ يَسَارِي نُورًا، وَفَوْقِي نُورًا، وَتَحْتِي نُورًا، وَأَمَامِي نُورًا، وَخَلْفِي نُورًا، وَاجْعَلْ لِي نُورًا",
+        "differs": [
+          "وَعَنْ يَمِينِي نُورًا، وَعَنْ يَسَارِي نُورًا",
+          "وَاجْعَلْ لِي نُورًا"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 763,
+        "shamela": 1727,
+        "quote": "اللَّهُمَّ! اجْعَلْ لِي فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَفِي سَمْعِي نُورًا، وَفِي بَصَرِي نُورًا، وَمِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا، وَعَنْ يَمِينِي نُورًا، وَعَنْ شِمَالِي نُورًا، وَمِنْ بَيْنِ يَدَيَّ نُورًا، وَمِنْ خَلْفِي نُورًا، وَاجْعَلْ فِي نَفْسِي نُورًا، وَأَعْظِمْ لِي نُورًا",
+        "differs": [
+          "وَعَنْ يَمِينِي نُورًا، وَعَنْ شِمَالِي نُورًا",
+          "وَاجْعَلْ فِي نَفْسِي نُورًا، وَأَعْظِمْ لِي نُورًا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mosque-enter",
+    "occasions": [
+      "mosque"
+    ],
+    "moment": "عند دخول المسجد",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 31,
+      "url": "https://shamela.ws/book/1956/29",
+      "report": 81
+    },
+    "collections": [
+      "رواه مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "رواه مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 31,
+          "url": "https://shamela.ws/book/1956/29",
+          "report": 81
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا دَخَلَ أَحَدُكُمُ الْمَسْجِدَ، فَلْيَقُلْ",
+    "sahih": {
+      "book": "muslim",
+      "n": 713,
+      "shamela": 1585,
+      "also": []
+    }
+  },
+  {
+    "id": "mosque-leave",
+    "occasions": [
+      "mosque"
+    ],
+    "moment": "عند الخروج من المسجد",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 31,
+      "url": "https://shamela.ws/book/1956/29",
+      "report": 81
+    },
+    "collections": [
+      "رواه مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "رواه مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 31,
+          "url": "https://shamela.ws/book/1956/29",
+          "report": 81
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَإِذَا خَرَجَ، فَلْيَقُلْ",
+    "sahih": {
+      "book": "muslim",
+      "n": 713,
+      "shamela": 1585,
+      "also": []
+    }
+  },
+  {
+    "id": "prayer-open-distance",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد تكبيرة الإحرام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْ خَطَايَايَ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 43,
+      "url": "https://shamela.ws/book/1956/41",
+      "report": 115
+    },
+    "collections": [
+      "ثابت في الصحيح"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "ثابت في الصحيح",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 43,
+          "url": "https://shamela.ws/book/1956/41",
+          "report": 115
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "يَسْكُتُ بَيْنَ التَّكْبِيرِ وَبَيْنَ الْقِرَاءَةِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 744,
+      "shamela": 1223,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 598,
+        "shamela": 1295,
+        "quote": "اللَّهُمَّ! بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ. اللَّهُمَّ! نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ. اللَّهُمَّ! اغْسِلْنِي مِنْ خَطَايَايَ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ",
+        "differs": [
+          "مِنْ خَطَايَايَ",
+          "بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prayer-open-face",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد تكبيرة الإحرام",
+    "content": {
+      "kind": "text",
+      "text": "وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالأَرْضَ حَنِيفًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ. إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ لَا شَرِيكَ لَهُ وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ. اللَّهُمَّ! أَنْتَ الْمَلِكُ لَا إِلَهَ إِلَّا أَنْتَ. أَنْتَ رَبِّي وَأَنَا عَبْدُكَ. ظَلَمْتُ نَفْسِي وَاعْتَرَفْتُ بِذَنْبِي فَاغْفِرْ لِي ذُنُوبِي جَمِيعًا. إِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ. وَاهْدِنِي لِأَحْسَنِ الأَخْلَاقِ. لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ. وَاصْرِفْ عَنِّي سَيِّئَهَا. لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ. لَبَّيْكَ! وَسَعْدَيْكَ! وَالْخَيْرُ كُلُّهُ فِي يَدَيْكَ. وَالشَّرُّ لَيْسَ إِلَيْكَ. أَنَا بِكَ وَإِلَيْكَ. تَبَارَكْتَ وَتَعَالَيْتَ. أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 43,
+      "url": "https://shamela.ws/book/1956/41",
+      "report": 115
+    },
+    "collections": [
+      "ثابت في الصحيح"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "ثابت في الصحيح",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 43,
+          "url": "https://shamela.ws/book/1956/41",
+          "report": 115
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ إِذَا قَامَ إِلَى الصَّلَاةِ قَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 771,
+      "shamela": 1741,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 771,
+        "shamela": 1742,
+        "quote": "وَأَنَا أَوَّلُ الْمُسْلِمِينَ",
+        "differs": [
+          "أَوَّلُ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prayer-open-greatest",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد تكبيرة الإحرام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُ أَكْبَرُ كَبِيرًا. وَالْحَمْدُ لِلَّهِ كَثِيرًا. وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 43,
+      "url": "https://shamela.ws/book/1956/41",
+      "report": 114
+    },
+    "collections": [],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "جميع ما ذكره من ثلاثة أحاديث أخرجها مسلم",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 388,
+          "url": "https://shamela.ws/book/30108/419"
+        },
+        "reportedBy": "ابن حجر العسقلاني"
+      }
+    ],
+    "occasionQuote": "بَيْنَمَا نَحْنُ نُصَلِّي مَعَ رَسُولِ اللَّهِ",
+    "virtueQuote": "فُتِحَتْ لَهَا أَبْوَابُ السَّمَاءِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 601,
+      "shamela": 1299,
+      "also": []
+    }
+  },
+  {
+    "id": "tahajjud-open",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في أول صلاة الليل",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ، لَكَ مُلْكُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ، نُورُ السَّمَاوَاتِ وَالْأَرْضِ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَقَوْلُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ ﷺ حَقٌّ، وَالسَّاعَةُ حَقٌّ، اللَّهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ لَا إِلَهَ إِلَّا أَنْتَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 25,
+      "url": "https://shamela.ws/book/1956/23",
+      "report": 64
+    },
+    "collections": [
+      "الصحيحين"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "الصحيحين",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 25,
+          "url": "https://shamela.ws/book/1956/23",
+          "report": 64
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا قَامَ مِنَ اللَّيْلِ يَتَهَجَّدُ قَالَ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1120,
+      "shamela": 1820,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6317,
+        "shamela": 9471,
+        "quote": "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ، وَوَعْدُكَ حَقٌّ، وَقَوْلُكَ حَقٌّ، وَلِقَاؤُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالسَّاعَةُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ حَقٌّ، اللَّهُمَّ لَكَ أَسْلَمْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَبِكَ آمَنْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لَا إِلَهَ إِلَّا أَنْتَ، أَوْ لَا إِلَهَ غَيْرُكَ",
+        "differs": [
+          "وَمُحَمَّدٌ حَقٌّ",
+          "أَوْ لَا إِلَهَ غَيْرُكَ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 7385,
+        "shamela": 10983,
+        "quote": "اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ، لَكَ الْحَمْدُ، أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، لَكَ الْحَمْدُ، أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ، قَوْلُكَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالسَّاعَةُ حَقٌّ، اللَّهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَأَسْرَرْتُ وَأَعْلَنْتُ، أَنْتَ إِلَهِي، لَا إِلَهَ لِي غَيْرُكَ",
+        "differs": [
+          "أَنْتَ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ",
+          "أَنْتَ إِلَهِي، لَا إِلَهَ لِي غَيْرُكَ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ruku-great",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في الركوع",
+    "content": {
+      "kind": "text",
+      "text": "سُبْحَانَ رَبِّيَ الْعَظِيمِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 52,
+      "url": "https://shamela.ws/book/1956/50",
+      "report": 128
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 52,
+          "url": "https://shamela.ws/book/1956/50",
+          "report": 128
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "ثُمَّ رَكَعَ فَجَعَلَ يَقُولُ",
+    "sahih": {
+      "book": "muslim",
+      "n": 772,
+      "shamela": 1743,
+      "also": []
+    }
+  },
+  {
+    "id": "ruku-bowed",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في الركوع",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! لَكَ رَكَعْتُ. وَبِكَ آمَنْتُ. وَلَكَ أَسْلَمْتُ. خَشَعَ لَكَ سَمْعِي وَبَصَرِي. وَمُخِّي وَعَظْمِي وَعَصَبِي"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 52,
+      "url": "https://shamela.ws/book/1956/50",
+      "report": 131
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 52,
+          "url": "https://shamela.ws/book/1956/50",
+          "report": 131
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَإِذَا رَكَعَ قَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 771,
+      "shamela": 1741,
+      "also": []
+    }
+  },
+  {
+    "id": "ruku-forgive",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في الركوع والسجود",
+    "content": {
+      "kind": "text",
+      "text": "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 52,
+      "url": "https://shamela.ws/book/1956/50",
+      "report": 130
+    },
+    "collections": [
+      "الصحيحين"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "الصحيحين",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 52,
+          "url": "https://shamela.ws/book/1956/50",
+          "report": 130
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "يَقُولُ فِي رُكُوعِهِ وَسُجُودِهِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 794,
+      "shamela": 1305,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 817,
+          "shamela": 1344
+        },
+        {
+          "book": "bukhari",
+          "n": 4293,
+          "shamela": 6316
+        },
+        {
+          "book": "bukhari",
+          "n": 4968,
+          "shamela": 7403
+        },
+        {
+          "book": "muslim",
+          "n": 484,
+          "shamela": 1032
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 4967,
+        "shamela": 7402,
+        "quote": "سُبْحَانَكَ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي",
+        "differs": [
+          "سُبْحَانَكَ رَبَّنَا"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 484,
+        "shamela": 1033,
+        "quote": "سُبْحَانَكَ وَبِحَمْدِكَ. أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+        "differs": [
+          "أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 484,
+        "shamela": 1035,
+        "quote": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+        "differs": [
+          "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ruku-holy",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في الركوع والسجود",
+    "content": {
+      "kind": "text",
+      "text": "سُبُّوحٌ قُدُّوسٌ. رَبُّ الْمَلَائِكَةِ وَالرُّوحِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 52,
+      "url": "https://shamela.ws/book/1956/50",
+      "report": 132
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 52,
+          "url": "https://shamela.ws/book/1956/50",
+          "report": 132
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ يَقُولُ فِي رُكُوعِهِ وَسُجُودِهِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 487,
+      "shamela": 1038,
+      "also": []
+    }
+  },
+  {
+    "id": "rise-praise",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "عند الرفع من الركوع",
+    "content": {
+      "kind": "text",
+      "text": "سَمِعَ اللهُ لِمَنْ حَمِدَهُ رَبَّنَا لَكَ الْحَمْدُ",
+      "parts": [
+        "سَمِعَ اللهُ لِمَنْ حَمِدَهُ",
+        "رَبَّنَا لَكَ الْحَمْدُ"
+      ]
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 54,
+      "url": "https://shamela.ws/book/1956/52",
+      "report": 137
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 54,
+          "url": "https://shamela.ws/book/1956/52",
+          "report": 137
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "حِينَ يَرْفَعُ صُلْبَهُ مِنَ الرَّكْعَةِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 789,
+      "shamela": 1296,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 795,
+        "shamela": 1307,
+        "quote": "اللَّهُمَّ رَبَّنَا وَلَكَ الْحَمْدُ",
+        "differs": [
+          "اللَّهُمَّ رَبَّنَا وَلَكَ الْحَمْدُ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 796,
+        "shamela": 1309,
+        "quote": "اللَّهُمَّ رَبَّنَا لَكَ الْحَمْدُ",
+        "differs": [
+          "اللَّهُمَّ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rise-fill",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد الرفع من الركوع",
+    "content": {
+      "kind": "text",
+      "text": "رَبَّنَا لَكَ الْحَمْدُ. مِلْءُ السَّمَاوَاتِ وَالأَرْضِ. وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ. أَهْلَ الثَّنَاءِ وَالْمَجْدِ. أَحَقُّ مَا قَالَ الْعَبْدُ. وَكُلُّنَا لَكَ عَبْدٌ: اللَّهُمَّ! لَا مَانِعَ لِمَا أَعْطَيْتَ. وَلَا مُعْطِيَ لِمَا مَنَعْتَ. وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 54,
+      "url": "https://shamela.ws/book/1956/52",
+      "report": 139
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 54,
+          "url": "https://shamela.ws/book/1956/52",
+          "report": 139
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا رَفَعَ رَأْسَهُ مِنَ الرُّكُوعِ قَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 477,
+      "shamela": 1018,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 478,
+        "shamela": 1019,
+        "quote": "اللَّهُمَّ! رَبَّنَا لَكَ الْحَمْدُ. مِلْءُ السَّمَاوَاتِ وَمِلْءُ الأَرْضِ، وَمَا بَيْنَهُمَا. وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ. أَهْلَ الثَّنَاءِ وَالْمَجْدِ. لَا مَانِعَ لِمَا أَعْطَيْتَ. وَلَا مُعْطِيَ لِمَا مَنَعْتَ. وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+        "differs": [
+          "اللَّهُمَّ",
+          "وَمِلْءُ الأَرْضِ، وَمَا بَيْنَهُمَا"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 476,
+        "shamela": 1014,
+        "quote": "اللَّهُمَّ! رَبَّنَا لَكَ الْحَمْدُ. مِلْءُ السَّمَاوَاتِ وَمِلْءُ الأَرْضِ. وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ",
+        "differs": [
+          "اللَّهُمَّ",
+          "وَمِلْءُ الأَرْضِ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 476,
+        "shamela": 1016,
+        "quote": "اللَّهُمَّ! لَكَ الْحَمْدُ. مِلْءُ السَّمَاءِ وَمِلْءُ الأَرْضِ. وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ. اللَّهُمَّ! طَهِّرْنِي بِالثَّلْجِ وَالْبَرَدِ وَالْمَاءِ الْبَارِدِ. اللَّهُمَّ! طَهِّرْنِي مِنَ الذُّنُوبِ وَالْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الْوَسَخِ",
+        "differs": [
+          "اللَّهُمَّ",
+          "السَّمَاءِ وَمِلْءُ الأَرْضِ",
+          "طَهِّرْنِي بِالثَّلْجِ وَالْبَرَدِ وَالْمَاءِ الْبَارِدِ. اللَّهُمَّ! طَهِّرْنِي مِنَ الذُّنُوبِ وَالْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الْوَسَخِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rise-many",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد الرفع من الركوع",
+    "content": {
+      "kind": "text",
+      "text": "رَبَّنَا وَلَكَ الْحَمْدُ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 54,
+      "url": "https://shamela.ws/book/1956/52",
+      "report": 141
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 54,
+          "url": "https://shamela.ws/book/1956/52",
+          "report": 141
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَلَمَّا رَفَعَ رَأْسَهُ مِنَ الرَّكْعَةِ",
+    "virtueQuote": "رَأَيْتُ بِضْعَةً وَثَلَاثِينَ مَلَكًا يَبْتَدِرُونَهَا، أَيُّهُمْ يَكْتُبُهَا أَوَّلُ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 799,
+      "shamela": 1313,
+      "also": []
+    }
+  },
+  {
+    "id": "sujud-high",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في السجود",
+    "content": {
+      "kind": "text",
+      "text": "سُبْحَانَ رَبِّيَ الأَعْلَى"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 55,
+      "url": "https://shamela.ws/book/1956/53",
+      "report": 142
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 55,
+          "url": "https://shamela.ws/book/1956/53",
+          "report": 142
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "ثُمَّ سَجَدَ فَقَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 772,
+      "shamela": 1743,
+      "also": []
+    }
+  },
+  {
+    "id": "sujud-prostrated",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في السجود",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! لَكَ سَجَدْتُ. وَبِكَ آمَنْتُ. وَلَكَ أَسْلَمْتُ. سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ وَصَوَّرَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ. تَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 55,
+      "url": "https://shamela.ws/book/1956/53",
+      "report": 145
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 55,
+          "url": "https://shamela.ws/book/1956/53",
+          "report": 145
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَإِذَا سَجَدَ قَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 771,
+      "shamela": 1741,
+      "also": []
+    }
+  },
+  {
+    "id": "sujud-refuge",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في السجود",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ. وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ. وَأَعُوذُ بِكَ مِنْكَ. لَا أُحْصِي ثَنَاءً عَلَيْكَ. أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 56,
+      "url": "https://shamela.ws/book/1956/54",
+      "report": 148
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 56,
+          "url": "https://shamela.ws/book/1956/54",
+          "report": 148
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَهُوَ فِي الْمَسْجَدِ. وَهُمَا مَنْصُوبَتَانِ. وَهُوَ يَقُولُ",
+    "sahih": {
+      "book": "muslim",
+      "n": 486,
+      "shamela": 1037,
+      "also": []
+    }
+  },
+  {
+    "id": "sujud-forgive",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في السجود",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! اغْفِرْ لِي ذَنْبِي كُلَّهُ. دِقَّهُ وَجِلَّهُ. وَأَوَّلَهُ وَآخِرَهُ. وَعَلَانِيَتَهُ وَسِرَّهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 56,
+      "url": "https://shamela.ws/book/1956/54",
+      "report": 151
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 56,
+          "url": "https://shamela.ws/book/1956/54",
+          "report": 151
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ يَقُولُ فِي سُجُودِهِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 483,
+      "shamela": 1031,
+      "also": []
+    }
+  },
+  {
+    "id": "tashahhud",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "في التشهد",
+    "content": {
+      "kind": "text",
+      "text": "التَّحِيَّاتُ لِلهِ، وَالصَّلَوَاتُ، وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 63,
+      "url": "https://shamela.ws/book/1956/61",
+      "report": 164
+    },
+    "collections": [
+      "صحيحيهما"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحيهما",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 63,
+          "url": "https://shamela.ws/book/1956/61",
+          "report": 164
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَلَكِنْ قُولُوا",
+    "sahih": {
+      "book": "bukhari",
+      "n": 7381,
+      "shamela": 10976,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 831,
+          "shamela": 1366
+        },
+        {
+          "book": "bukhari",
+          "n": 835,
+          "shamela": 1372
+        },
+        {
+          "book": "bukhari",
+          "n": 1202,
+          "shamela": 1940
+        },
+        {
+          "book": "bukhari",
+          "n": 6230,
+          "shamela": 9327
+        },
+        {
+          "book": "bukhari",
+          "n": 6265,
+          "shamela": 9385
+        },
+        {
+          "book": "muslim",
+          "n": 402,
+          "shamela": 842
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 403,
+        "shamela": 847,
+        "quote": "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ. السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ. أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+        "differs": [
+          "الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ",
+          "رَسُولُ اللَّهِ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 404,
+        "shamela": 849,
+        "quote": "التَّحِيَّاتُ الطَّيِّبَاتُ الصَّلَوَاتُ لِلَّهِ. السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ. أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+        "differs": [
+          "الطَّيِّبَاتُ الصَّلَوَاتُ لِلَّهِ"
+        ]
+      }
+    ],
+    "reportFixes": [
+      {
+        "printed": "عباد چلله",
+        "reads": "عِبادِ الله",
+        "quote": "وعلى عِبادِ الله الصَّالِحين",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 129,
+          "url": "https://shamela.ws/book/13566/111",
+          "report": 164
+        }
+      }
+    ]
+  },
+  {
+    "id": "prayer-salat",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "بعد التشهد",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 67,
+      "url": "https://shamela.ws/book/1956/65",
+      "report": 171
+    },
+    "collections": [
+      "صحيح البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيح البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 67,
+          "url": "https://shamela.ws/book/1956/65",
+          "report": 171
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَيْفَ الصَّلَاةُ عَلَيْكُمْ أَهْلَ الْبَيْتِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 3370,
+      "shamela": 5232,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6357,
+        "shamela": 9534,
+        "quote": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        "differs": [
+          "آلِ إِبْرَاهِيمَ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 3369,
+        "shamela": 5231,
+        "quote": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَأَزْوَاجِهِ وَذُرِّيَّتِهِ كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ وَبَارِكْ عَلَى مُحَمَّدٍ وَأَزْوَاجِهِ وَذُرِّيَّتِهِ كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        "differs": [
+          "وَأَزْوَاجِهِ وَذُرِّيَّتِهِ",
+          "آلِ إِبْرَاهِيمَ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 4798,
+        "shamela": 7086,
+        "quote": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ، وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ",
+        "differs": [
+          "عَبْدِكَ وَرَسُولِكَ",
+          "آلِ إِبْرَاهِيمَ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 405,
+        "shamela": 852,
+        "quote": "اللَّهُمَّ! صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ. كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ. وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ. كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ. فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        "differs": [
+          "آلِ إِبْرَاهِيمَ",
+          "فِي الْعَالَمِينَ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salam-four",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "قبل السلام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ. وَمِنْ عَذَابِ الْقَبْرِ. وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ. وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 67,
+      "url": "https://shamela.ws/book/1956/65",
+      "report": 173
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 67,
+          "url": "https://shamela.ws/book/1956/65",
+          "report": 173
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا تَشَهَّدَ أَحَدُكُمْ فَلْيَسْتَعِذْ بِاللَّهِ مِنْ أَرْبَعٍ",
+    "sahih": {
+      "book": "muslim",
+      "n": 588,
+      "shamela": 1267,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 1377,
+        "shamela": 2214,
+        "quote": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ النَّارِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+        "differs": [
+          "وَمِنْ عَذَابِ النَّارِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salam-debt",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "قبل السلام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَفِتْنَةِ الْمَمَاتِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 68,
+      "url": "https://shamela.ws/book/1956/66",
+      "report": 174
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 68,
+          "url": "https://shamela.ws/book/1956/66",
+          "report": 174
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ يَدْعُو فِي الصَّلَاةِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 832,
+      "shamela": 1368,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 589,
+        "shamela": 1268,
+        "quote": "اللَّهُمَّ! إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ. وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ. وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ. اللَّهُمَّ! إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ",
+        "differs": [
+          "وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salam-forgive",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "قبل السلام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ. وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ. وَمَا أَسْرَفْتُ. وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي. أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ. لَا إِلَهَ إِلَّا أَنْتَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 68,
+      "url": "https://shamela.ws/book/1956/66",
+      "report": 175
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 68,
+          "url": "https://shamela.ws/book/1956/66",
+          "report": 175
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "ثُمَّ يَكُونُ مِنْ آخِرِ مَا يَقُولُ بَيْنَ التَّشَهُّدِ وَالتَّسْلِيمِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 771,
+      "shamela": 1741,
+      "also": []
+    }
+  },
+  {
+    "id": "salam-wronged",
+    "occasions": [
+      "in-prayer"
+    ],
+    "moment": "قبل السلام",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 68,
+      "url": "https://shamela.ws/book/1956/66",
+      "report": 176
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 68,
+          "url": "https://shamela.ws/book/1956/66",
+          "report": 176
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "عَلِّمْنِي دُعَاءً أَدْعُو بِهِ فِي صَلَاتِي",
+    "sahih": {
+      "book": "bukhari",
+      "n": 834,
+      "shamela": 1370,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 6326,
+          "shamela": 9487
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 2705,
+        "shamela": 6803,
+        "quote": "اللَّهُمَّ! إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَبِيرًا - وَقَالَ قُتَيْبَةُ: كَثِيرًا",
+        "differs": [
+          "كَبِيرًا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "istikhara",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "بعد ركعتين من غير الفريضة، وسمِّ حاجتك",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، أَوْ قَالَ: عَاجِلِ أَمْرِي وَآجِلِهِ، فَاقْدُرْهُ لِي، وَيَسِّرْهُ لِي، ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي، فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، أَوْ قَالَ: فِي عَاجِلِ أَمْرِي وَآجِلِهِ، فَاصْرِفْهُ عَنِّي، وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 119,
+      "url": "https://shamela.ws/book/1956/117",
+      "report": 341
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 119,
+          "url": "https://shamela.ws/book/1956/117",
+          "report": 341
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا هَمَّ أَحَدُكُمْ بِالْأَمْرِ، فَلْيَرْكَعْ رَكْعَتَيْنِ مِنْ غَيْرِ الْفَرِيضَةِ",
+    "noteQuote": "وَيُسَمِّي حَاجَتَهُ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1162,
+      "shamela": 1883,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6382,
+        "shamela": 9573,
+        "quote": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، أَوْ قَالَ فِي عَاجِلِ أَمْرِي وَآجِلِهِ، فَاقْدُرْهُ لِي، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، أَوْ قَالَ فِي عَاجِلِ أَمْرِي وَآجِلِهِ، فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ رَضِّنِي بِهِ",
+        "differs": [
+          "ثُمَّ رَضِّنِي بِهِ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 7390,
+        "shamela": 10989,
+        "quote": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ فَإِنْ كُنْتَ تَعْلَمُ هَذَا الْأَمْرَ ثُمَّ يُسَمِّيهِ بِعَيْنِهِ خَيْرًا لِي فِي عَاجِلِ أَمْرِي وَآجِلِهِ قَالَ: أَوْ فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي، ثُمَّ بَارِكْ لِي فِيهِ، اللَّهُمَّ وَإِنْ كُنْتَ تَعْلَمُ أَنَّهُ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي أَوْ قَالَ: فِي عَاجِلِ أَمْرِي وَآجِلِهِ فَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ رَضِّنِي بِهِ",
+        "differs": [
+          "ثُمَّ يُسَمِّيهِ بِعَيْنِهِ",
+          "ثُمَّ رَضِّنِي بِهِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distress-throne",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "عند الكرب",
+    "content": {
+      "kind": "text",
+      "text": "لَا إِلَهَ إِلَّا اللهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 121,
+      "url": "https://shamela.ws/book/1956/119",
+      "report": 344
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 121,
+          "url": "https://shamela.ws/book/1956/119",
+          "report": 344
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ يَقُولُ عِنْدَ الْكَرْبِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 6346,
+      "shamela": 9517,
+      "also": [
+        {
+          "book": "muslim",
+          "n": 2730,
+          "shamela": 6854
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6345,
+        "shamela": 9516,
+        "quote": "لَا إِلَهَ إِلَّا اللهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "differs": [
+          "لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ رَبُّ الْعَرْشِ الْعَظِيمِ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 7426,
+        "shamela": 11038,
+        "quote": "لَا إِلَهَ إِلَّا اللهُ الْعَلِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ رَبُّ الْعَرْشِ الكَرِيمِ",
+        "differs": [
+          "الْعَلِيمُ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "worry-debt",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "من الهم والدين",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 388,
+      "url": "https://shamela.ws/book/1956/386",
+      "report": 1170
+    },
+    "collections": [
+      "صحيحيهما"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحيهما",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 388,
+          "url": "https://shamela.ws/book/1956/386",
+          "report": 1170
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ النَّبِيُّ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 6369,
+      "shamela": 9554,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 6363,
+        "shamela": 9544,
+        "quote": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+        "differs": [
+          "وَالْبُخْلِ وَالْجُبْنِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "good-both",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "أكثر دعاء النبي ﷺ",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الْآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 121,
+      "url": "https://shamela.ws/book/1956/119",
+      "report": 347
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 121,
+          "url": "https://shamela.ws/book/1956/119",
+          "report": 347
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ أَكْثَرُ دُعَاءِ النَّبِيِّ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 6389,
+      "shamela": 9587,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 4522,
+          "shamela": 6600
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 2690,
+        "shamela": 6775,
+        "quote": "اللَّهُمَّ! آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        "differs": [
+          "اللَّهُمَّ! آتِنَا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "decree",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "إذا أصابك ما تكره",
+    "content": {
+      "kind": "text",
+      "text": "قَدَرُ اللَّهِ. وَمَا شَاءَ فَعَلَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 125,
+      "url": "https://shamela.ws/book/1956/123",
+      "report": 362
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 125,
+          "url": "https://shamela.ws/book/1956/123",
+          "report": 362
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "وَإِنْ أَصَابَكَ شَيْءٌ فَلَا تَقُلْ: لَوْ أَنِّي فَعَلْتُ كَانَ كَذَا وَكَذَا. وَلَكِنْ قُلْ",
+    "sahih": {
+      "book": "muslim",
+      "n": 2664,
+      "shamela": 6709,
+      "also": []
+    }
+  },
+  {
+    "id": "whisper-belief",
+    "occasions": [
+      "distress"
+    ],
+    "moment": "إذا وسوس لك الشيطان",
+    "content": {
+      "kind": "text",
+      "text": "آمَنْتُ بِاللَّهِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 127,
+      "url": "https://shamela.ws/book/1956/125",
+      "report": 371
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 127,
+          "url": "https://shamela.ws/book/1956/125",
+          "report": 371
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَمَنْ وَجَدَ مِنْ ذَلِكَ شَيْئًا فَلْيَقُلْ",
+    "sahih": {
+      "book": "muslim",
+      "n": 134,
+      "shamela": 301,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 3276,
+        "shamela": 5126,
+        "quote": "فَلْيَسْتَعِذْ بِاللهِ وَلْيَنْتَهِ",
+        "differs": [
+          "فَلْيَسْتَعِذْ",
+          "وَلْيَنْتَهِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sick-ruqya",
+    "occasions": [
+      "illness"
+    ],
+    "moment": "عند رقية المريض",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَاسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 133,
+      "url": "https://shamela.ws/book/1956/131",
+      "report": 386
+    },
+    "collections": [
+      "صحيحيهما"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحيهما",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 133,
+          "url": "https://shamela.ws/book/1956/131",
+          "report": 386
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "يَمْسَحُ بِيَدِهِ الْيُمْنَى وَيَقُولُ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 5743,
+      "shamela": 8594,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 5675,
+        "shamela": 8491,
+        "quote": "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        "differs": [
+          "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 5742,
+        "shamela": 8593,
+        "quote": "اللَّهُمَّ رَبَّ النَّاسِ، مُذْهِبَ الْبَاسِ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        "differs": [
+          "مُذْهِبَ",
+          "لَا شَافِيَ إِلَّا أَنْتَ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sick-soil",
+    "occasions": [
+      "illness"
+    ],
+    "moment": "عند رقية المريض",
+    "content": {
+      "kind": "text",
+      "text": "بِسْمِ اللهِ تُرْبَةُ أَرْضِنَا، بِرِيقَةِ بَعْضِنَا، يُشْفَى سَقِيمُنَا، بِإِذْنِ رَبِّنَا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 133,
+      "url": "https://shamela.ws/book/1956/131",
+      "report": 385
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 133,
+          "url": "https://shamela.ws/book/1956/131",
+          "report": 385
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ يَقُولُ لِلْمَرِيضِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 5745,
+      "shamela": 8596,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 5746,
+        "shamela": 8597,
+        "quote": "تُرْبَةُ أَرْضِنَا، وَرِيقَةُ بَعْضِنَا، يُشْفَى سَقِيمُنَا بِإِذْنِ رَبِّنَا",
+        "differs": [
+          "وَرِيقَةُ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 2194,
+        "shamela": 5650,
+        "quote": "بِاسْمِ اللَّهِ. تُرْبَةُ أَرْضِنَا. بِرِيقَةِ بَعْضِنَا. لِيُشْفَى بِهِ سَقِيمُنَا. بِإِذْنِ رَبِّنَا",
+        "differs": [
+          "لِيُشْفَى بِهِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sick-gabriel",
+    "occasions": [
+      "illness"
+    ],
+    "moment": "عند رقية المريض",
+    "content": {
+      "kind": "text",
+      "text": "بِاسْمِ اللَّهِ أَرْقِيكَ. مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ. مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ اللَّهُ يَشْفِيكَ. بِاسْمِ اللَّهِ أَرْقِيكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 135,
+      "url": "https://shamela.ws/book/1956/133",
+      "report": 393
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 135,
+          "url": "https://shamela.ws/book/1956/133",
+          "report": 393
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "يَا مُحَمَّدُ! اشْتَكَيْتَ؟ فَقَالَ \"نَعَمْ",
+    "sahih": {
+      "book": "muslim",
+      "n": 2186,
+      "shamela": 5631,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 2185,
+        "shamela": 5630,
+        "quote": "بِاسْمِ اللَّهِ يُبْرِيكَ. وَمِنْ كُلِّ دَاءٍ يَشْفِيكَ. وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ. وَشَرِّ كُلِّ ذِي عَيْنٍ",
+        "differs": [
+          "بِاسْمِ اللَّهِ يُبْرِيكَ. وَمِنْ كُلِّ دَاءٍ يَشْفِيكَ. وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ. وَشَرِّ كُلِّ ذِي عَيْنٍ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pain-own",
+    "occasions": [
+      "illness"
+    ],
+    "moment": "إذا وجدت ألمًا في جسدك",
+    "content": {
+      "kind": "text",
+      "text": "ضَعْ يَدَكَ عَلَى الَّذِي تَأَلَّمَ مِنْ جَسَدِكَ. وَقُلْ: بِاسْمِ اللَّهِ، ثَلَاثًا. وَقُلْ، سَبْعَ مَرَّاتٍ: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 134,
+      "url": "https://shamela.ws/book/1956/132",
+      "report": 388
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 134,
+          "url": "https://shamela.ws/book/1956/132",
+          "report": 388
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "شَكَا إِلَى رَسُولِ اللَّهِ",
+    "instructionQuote": "ضَعْ يَدَكَ عَلَى الَّذِي تَأَلَّمَ مِنْ جَسَدِكَ. وَقُلْ: بِاسْمِ اللَّهِ، ثَلَاثًا. وَقُلْ، سَبْعَ مَرَّاتٍ: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+    "sahih": {
+      "book": "muslim",
+      "n": 2202,
+      "shamela": 5667,
+      "also": []
+    }
+  },
+  {
+    "id": "sick-visit",
+    "occasions": [
+      "illness"
+    ],
+    "moment": "عند زيارة المريض",
+    "content": {
+      "kind": "text",
+      "text": "لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 135,
+      "url": "https://shamela.ws/book/1956/133",
+      "report": 394
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 135,
+          "url": "https://shamela.ws/book/1956/133",
+          "report": 394
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا دَخَلَ عَلَى مَرِيضٍ يَعُودُهُ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 5656,
+      "shamela": 8462,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 3616,
+          "shamela": 5537
+        },
+        {
+          "book": "bukhari",
+          "n": 5662,
+          "shamela": 8472
+        }
+      ]
+    }
+  },
+  {
+    "id": "death-loss",
+    "occasions": [
+      "death"
+    ],
+    "moment": "إذا مات لك أحد",
+    "content": {
+      "kind": "text",
+      "text": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ. اللَّهُمَّ! أُجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 145,
+      "url": "https://shamela.ws/book/1956/143",
+      "report": 427
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 145,
+          "url": "https://shamela.ws/book/1956/143",
+          "report": 427
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَا مِنْ عَبْدٍ تُصِيبُهُ مُصِيبَةٌ فَيَقُولُ",
+    "virtueQuote": "أَخْلَفَ لَهُ خَيْرًا مِنْهَا",
+    "sahih": {
+      "book": "muslim",
+      "n": 918,
+      "shamela": 2056,
+      "also": []
+    }
+  },
+  {
+    "id": "death-condolence",
+    "occasions": [
+      "death"
+    ],
+    "moment": "عند التعزية",
+    "content": {
+      "kind": "text",
+      "text": "إِنَّ لِلهِ مَا أَخَذَ وَلَهُ مَا أَعْطَى، وَكُلٌّ عِنْدَهُ بِأَجَلٍ مُسَمًّى، فَلْتَصْبِرْ وَلْتَحْتَسِبْ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 150,
+      "url": "https://shamela.ws/book/1956/148",
+      "report": 448
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 150,
+          "url": "https://shamela.ws/book/1956/148",
+          "report": 448
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَأَرْسَلَ يُقْرِئُ السَّلَامَ، وَيَقُولُ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1284,
+      "shamela": 2073,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 5655,
+        "shamela": 8460,
+        "quote": "إِنَّ لِلهِ مَا أَخَذَ وَمَا أَعْطَى وَكُلُّ شَيْءٍ عِنْدَهُ مُسَمًّى، فَلْتَحْتَسِبْ وَلْتَصْبِرْ",
+        "differs": [
+          "وَمَا أَعْطَى وَكُلُّ شَيْءٍ عِنْدَهُ مُسَمًّى",
+          "فَلْتَحْتَسِبْ وَلْتَصْبِرْ"
+        ]
+      },
+      {
+        "book": "bukhari",
+        "n": 6602,
+        "shamela": 9865,
+        "quote": "لِلهِ مَا أَخَذَ وَلِلَّهِ مَا أَعْطَى، كُلٌّ بِأَجَلٍ فَلْتَصْبِرْ وَلْتَحْتَسِبْ",
+        "differs": [
+          "لِلهِ مَا أَخَذَ وَلِلَّهِ مَا أَعْطَى، كُلٌّ بِأَجَلٍ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "death-funeral",
+    "occasions": [
+      "death"
+    ],
+    "moment": "في صلاة الجنازة",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ. وَأَكْرِمْ نُزُلَهُ. وَوَسِّعْ مُدْخَلَهُ وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ. وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ. وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ. وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ. وَأَدْخِلْهُ الْجَنَّةَ وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ (أَوْ مِنْ عَذَابِ النَّارِ)"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 157,
+      "url": "https://shamela.ws/book/1956/155",
+      "report": 458
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 157,
+          "url": "https://shamela.ws/book/1956/155",
+          "report": 458
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "صَلَّى رَسُولُ اللَّهِ ﷺ عَلَى جَنَازَةٍ",
+    "sahih": {
+      "book": "muslim",
+      "n": 963,
+      "shamela": 2164,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 963,
+        "shamela": 2166,
+        "quote": "اللَّهُمَّ! اغْفِرْ لَهُ وَارْحَمْهُ. وَاعْفُ عَنْهُ وَعَافِهِ. وَأَكْرِمْ نُزُلَهُ. وَوَسِّعْ مُدْخَلَهُ. وَاغْسِلْهُ بِمَاءٍ وَثَلْجٍ وَبَرَدٍ. وَنَقِّهِ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ. وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ. وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ. وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ. وَقِهِ فِتْنَةَ الْقَبْرِ وَعَذَابَ النَّارِ",
+        "differs": [
+          "بِمَاءٍ وَثَلْجٍ وَبَرَدٍ",
+          "وَقِهِ فِتْنَةَ الْقَبْرِ وَعَذَابَ النَّارِ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "graves-visit",
+    "occasions": [
+      "death"
+    ],
+    "moment": "عند زيارة القبور",
+    "content": {
+      "kind": "text",
+      "text": "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ، مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ. وَإِنَّا، إِنْ شَاءَ اللَّهُ، لَلَاحِقُونَ. أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 168,
+      "url": "https://shamela.ws/book/1956/166",
+      "report": 486
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 168,
+          "url": "https://shamela.ws/book/1956/166",
+          "report": 486
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا خَرَجُوا إِلَى الْمَقَابِرِ",
+    "sahih": {
+      "book": "muslim",
+      "n": 975,
+      "shamela": 2189,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "muslim",
+        "n": 974,
+        "shamela": 2187,
+        "quote": "السَّلَامُ عَلَيْكُمْ دَارَ قَوْمٍ مُؤْمِنِينَ. وَأَتَاكُمْ مَا تُوعَدُونَ غَدًا. مُؤَجَّلُونَ. وَإِنَّا، إِنْ شَاءَ اللَّهُ، بِكُمْ لَاحِقُونَ. اللَّهُمَّ! اغْفِرْ لِأَهْلِ بَقِيعِ الْغَرْقَدِ",
+        "differs": [
+          "دَارَ قَوْمٍ مُؤْمِنِينَ. وَأَتَاكُمْ مَا تُوعَدُونَ غَدًا. مُؤَجَّلُونَ",
+          "بِكُمْ لَاحِقُونَ. اللَّهُمَّ! اغْفِرْ لِأَهْلِ بَقِيعِ الْغَرْقَدِ"
+        ]
+      },
+      {
+        "book": "muslim",
+        "n": 249,
+        "shamela": 530,
+        "quote": "السَّلَامُ عَلَيْكُمْ دَارَ قَوْمٍ مُؤْمِنِينَ. وَإِنَّا، إِنْ شَاءَ اللَّهُ، بِكُمْ لَاحِقُونَ",
+        "differs": [
+          "دَارَ قَوْمٍ مُؤْمِنِينَ",
+          "بِكُمْ لَاحِقُونَ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wind",
+    "occasions": [
+      "weather"
+    ],
+    "moment": "إذا اشتدت الريح",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ! إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ. وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 178,
+      "url": "https://shamela.ws/book/1956/176",
+      "report": 512
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 178,
+          "url": "https://shamela.ws/book/1956/176",
+          "report": 512
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إِذَا عَصَفَتِ الرِّيحُ قَالَ",
+    "sahih": {
+      "book": "muslim",
+      "n": 899,
+      "shamela": 2012,
+      "also": []
+    }
+  },
+  {
+    "id": "rain-seen",
+    "occasions": [
+      "weather"
+    ],
+    "moment": "عند رؤية المطر",
+    "content": {
+      "kind": "text",
+      "text": "صَيِّبًا نَافِعًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 181,
+      "url": "https://shamela.ws/book/1956/179",
+      "report": 526
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 181,
+          "url": "https://shamela.ws/book/1956/179",
+          "report": 526
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كَانَ إِذَا رَأَى الْمَطَرَ قَالَ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1032,
+      "shamela": 1682,
+      "also": []
+    }
+  },
+  {
+    "id": "rain-after",
+    "occasions": [
+      "weather"
+    ],
+    "moment": "بعد نزول المطر",
+    "content": {
+      "kind": "text",
+      "text": "مُطِرْنَا بِفَضْلِ اللهِ وَرَحْمَتِهِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 182,
+      "url": "https://shamela.ws/book/1956/180",
+      "report": 529
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 182,
+          "url": "https://shamela.ws/book/1956/180",
+          "report": 529
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "عَلَى إِثْرِ سَمَاءٍ كَانَتْ مِنَ اللَّيْلَةِ",
+    "virtueQuote": "فَذَلِكَ مُؤْمِنٌ بِي وَكَافِرٌ بِالْكَوْكَبِ",
+    "sahih": {
+      "book": "bukhari",
+      "n": 846,
+      "shamela": 1388,
+      "also": [
+        {
+          "book": "bukhari",
+          "n": 1038,
+          "shamela": 1693
+        },
+        {
+          "book": "muslim",
+          "n": 71,
+          "shamela": 194
+        }
+      ]
+    }
+  },
+  {
+    "id": "rain-ask",
+    "occasions": [
+      "weather"
+    ],
+    "moment": "عند طلب المطر",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 182,
+      "url": "https://shamela.ws/book/1956/180",
+      "report": 530
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 182,
+          "url": "https://shamela.ws/book/1956/180",
+          "report": 530
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَادْعُ اللهَ يُغِيثُنَا",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1014,
+      "shamela": 1649,
+      "also": [
+        {
+          "book": "muslim",
+          "n": 897,
+          "shamela": 2005
+        }
+      ]
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 1013,
+        "shamela": 1647,
+        "quote": "اللَّهُمَّ اسْقِنَا، اللَّهُمَّ اسْقِنَا، اللَّهُمَّ اسْقِنَا",
+        "differs": [
+          "اسْقِنَا"
+        ]
+      }
+    ],
+    "reportFixes": [
+      {
+        "printed": "علينا،",
+        "reads": "علينا، اللَّهُمَّ على الآكام",
+        "quote": "عَلَيْنا، اللَّهُمَّ على الآكام",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 304,
+          "url": "https://shamela.ws/book/13566/286",
+          "report": 530
+        }
+      }
+    ]
+  },
+  {
+    "id": "rain-harm",
+    "occasions": [
+      "weather"
+    ],
+    "moment": "إذا خيف ضرر المطر",
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الْآكَامِ وَالظِّرَابِ، وَبُطُونِ الْأَوْدِيَةِ وَمَنَابِتِ الشَّجَرِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 182,
+      "url": "https://shamela.ws/book/1956/180",
+      "report": 530
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري ومسلم",
+        "quote": "صحيحي البخاري ومسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 182,
+          "url": "https://shamela.ws/book/1956/180",
+          "report": 530
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فَادْعُ اللهَ يُمْسِكْهَا عَنَّا",
+    "sahih": {
+      "book": "bukhari",
+      "n": 1014,
+      "shamela": 1649,
+      "also": []
+    },
+    "narrations": [
+      {
+        "book": "bukhari",
+        "n": 1013,
+        "shamela": 1647,
+        "quote": "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الْآكَامِ وَالْجِبَالِ، وَالْآجَامِ وَالظِّرَابِ، وَالْأَوْدِيَةِ وَمَنَابِتِ الشَّجَرِ",
+        "differs": [
+          "وَالْجِبَالِ، وَالْآجَامِ",
+          "وَالْأَوْدِيَةِ"
+        ]
+      }
+    ],
+    "reportFixes": [
+      {
+        "printed": "علينا،",
+        "reads": "علينا، اللَّهُمَّ على الآكام",
+        "quote": "عَلَيْنا، اللَّهُمَّ على الآكام",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 304,
+          "url": "https://shamela.ws/book/13566/286",
+          "report": 530
+        }
+      }
+    ]
   }
 ];
 
@@ -3661,4 +6490,4 @@ export const dhikrPlaces = (item: Dhikr): string | undefined => (item.content.ki
 export const dhikrLabel = (item: Dhikr): string => dhikrPlaces(item) ?? (item.content.kind === 'text' ? item.content.text : '');
 
 export const dhikrMatches = (item: Dhikr, pattern: RegExp): boolean =>
-  new RegExp(pattern.source).test([dhikrLabel(item), item.occasionQuote, item.virtueQuote ?? ''].join(' '));
+  new RegExp(pattern.source).test([dhikrLabel(item), item.moment ?? '', item.occasionQuote, item.virtueQuote ?? ''].join(' '));

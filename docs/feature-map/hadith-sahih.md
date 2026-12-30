@@ -35,6 +35,7 @@ flowchart RL
 - [الحديث](hadith.md)
 - [أبواب الكتاب](hadith-kitab.md)
 - [آيات في الشخص](person-ayat.md)
+- [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)

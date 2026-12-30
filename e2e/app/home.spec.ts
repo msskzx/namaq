@@ -53,7 +53,7 @@ test.describe('a new user', () => {
   test('a tap on the reading card\'s title opens the mushaf where it was left', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
-    await page.getByRole('button', { name: 'تابع القراءة', exact: true }).click();
+    await page.getByRole('button', { name: 'تابع القراءة في المصحف', exact: true }).click();
     await expect(page).toHaveURL(/\/read/);
     expect(await readerPage(page)).toBe(300);
   });
@@ -359,7 +359,7 @@ test.describe('a new user', () => {
   test('the section cards and the tools open their pages', async ({ page }) => {
     await open(page, '/');
     for (const [name, url] of [['القرآن', /\/quran$/], ['الحديث', /\/hadith$/], ['التراجم', /\/tarajim$/], ['المشاهد', /\/scenes$/], ['الاختبارات', /\/quizzes$/]] as const) {
-      await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+      await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
       await tab(page, 'الرئيسية').click();
     }
@@ -379,9 +379,9 @@ test.describe('a new user', () => {
     await page.reload();
     const show = page.getByRole('button', { name: 'أظهر الأقسام' });
     await expect(show).toBeVisible();
-    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toHaveCount(0);
     await show.click();
-    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {
@@ -413,7 +413,7 @@ test.describe('a new user', () => {
     const { width, height } = (await done.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
     await page.reload();
-    await expect(page.getByText('ابدأ القراءة').first()).toBeVisible();
+    await expect(page.getByText('ابدأ القراءة في المصحف').first()).toBeVisible();
     await expect(juz).toHaveCount(0);
   });
 
@@ -1001,7 +1001,7 @@ test.describe('a returning user', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
     const names = ['القرآن', 'الحديث', 'التراجم', 'المشاهد', 'الاختبارات', 'الأدوات'];
-    const lines = await Promise.all(names.map(name => page.getByRole('button', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
+    const lines = await Promise.all(names.map(name => page.getByRole('link', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
       const words = document.createRange();
       words.selectNodeContents(el);
       return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
