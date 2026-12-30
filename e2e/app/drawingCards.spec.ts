@@ -60,7 +60,7 @@ test.describe('«الأقسام»', () => {
     await expect(page.getByRole('button', { name: `افتح ${place} في المصحف` })).toHaveCount(0);
     await expect(page.getByRole('button', { name: `اقرأ ${place} في المصحف` })).toBeVisible();
     await page.getByRole('button', { name: `افتح ${place} في الأقسام` }).click();
-    await expect(page).toHaveURL(/\/oaths\?at=51%3A1|\/oaths\?at=51:1/);
+    await expect(page).toHaveURL(/\/oath-part\?at=51(%3A|:)1/);
     await expect(page.getByRole('heading', { name: place, exact: true })).toBeInViewport();
   });
 });

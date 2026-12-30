@@ -1,123 +1,74 @@
-import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
+import { BY_QUOTES, OATH_BY, OATH_SECTIONS, ON_QUOTES, citesOf, type OathBy } from '@shared/quran/oathSources';
+import { oathHolds, oathPlace } from '@shared/quran/oaths';
+import OathCard, { OATHS_BUILT, OATH_ART, UNPLACED_TITLE } from '@/components/OathCard';
+import { goTo } from '@/lib/ways';
+import type { Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
-import { BY_QUOTES, OATH_BY, OATH_QUOTES, citesOf, kindQuotes, oathSections, sectionQuotes, type OathBy } from '@shared/quran/oathSources';
-import { buildOaths, oathHolds, oathPlace, type OathKind, type OathView } from '@shared/quran/oaths';
-import { Text } from '@/ui/Text';
-import SourceLine, { sourcesOf } from '@/ui/SourceLine';
-import { editionsOf, mushafSource } from '@shared/quiz/sources';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import { DoorWall } from '@/ui/SectionDoors';
+import SourceLine from '@/ui/SourceLine';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { ayahMushafWords } from '@/lib/mushaf';
-import { appScroll } from '@/lib/chrome';
-import { readAyah } from '@/lib/openReader';
-import type { Palette } from '@/lib/theme';
-import OathWords from '@/components/OathWords';
-import AyahPlace from '@/components/quran/text/AyahPlace';
-import IconButton from '@/ui/IconButton';
-import { CARD_PAD } from '@/ui/Card';
-import { SharedCard } from '@/ui/CardShare';
-import SectionBar from '@/ui/SectionBar';
-import SectionHead from '@/ui/SectionHead';
-import type { HeadArt } from '@/ui/headArt';
-import { FEATURE_ICON } from '@/components/featureIcons';
-import { useLater } from '@/lib/hooks/useLater';
-import { useOnChange } from '@/lib/hooks/useOnChange';
-import Animated from 'react-native-reanimated';
-import { useSwitchIn } from '@/ui/switchIn';
+import TapRow from '@/ui/TapRow';
+import { Text } from '@/ui/Text';
+import TopBar from '@/ui/TopBar';
 
-const ON_ART: Partial<Record<ReturnType<typeof oathSections>[number]['on'], HeadArt>> = { tawhid: 'oath_tawhid', quran: 'oath_quran', rasul: 'oath_rasul', jaza: 'oath_jaza', insan: 'oath_insan' };
-const KINDS: { kind: OathKind; label: string }[] = [{ kind: 'allah', label: 'أقسم الله' }, { kind: 'others', label: 'أقسم غيره' }];
-const BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths('others', ayahMushafWords) };
-const BY_ID = new Map(BUILT.allah.map(oath => [oath.id, oath]));
+const openPart = (part: string) => goTo({ pathname: '/oath-part', params: { part } });
+const DOORS = OATH_SECTIONS.map(({ on, title, ours }) => ({
+  label: ours ? UNPLACED_TITLE : title.replace(/^على /, ''), art: OATH_ART[on], open: () => openPart(on),
+}));
+const OTHERS = { part: 'others', title: 'أقسم غيره' };
+const ALL = [...OATHS_BUILT.allah, ...OATHS_BUILT.others];
 
-type Row = { head: ReturnType<typeof oathSections>[number] } | { oath: OathView };
-const rowsOf = (kind: OathKind, by: OathBy | null, query = ''): Row[] => {
-  const held = (oath: OathView) => !query.trim() || oathHolds(oath, query, num);
-  if (kind === 'others') return BUILT.others.filter(held).map(oath => ({ oath }));
-  return oathSections(by).flatMap(head => {
-    const oaths = head.oaths.map(id => BY_ID.get(id)!).filter(held);
-    return oaths.length ? [{ head }, ...oaths.map(oath => ({ oath }))] : [];
-  });
-};
+const Heading = ({ text, palette }: { text: string; palette: Palette }) => <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{text}</Text>;
 
-function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
-  const place = oathPlace(oath, num);
-  const quotes = OATH_QUOTES[oath.id];
+const KNOWN: Record<OathBy, string> = { self: '10:53', speech: '36:2', act: '91:1', prophet: '15:72', made: '53:1' };
+const placeOf = (id: string) => oathPlace(OATHS_BUILT.allah.find(oath => oath.id === id)!, num);
+
+const PartRow = ({ part, title, example, palette }: { part: string; title: string; example?: string; palette: Palette }) => (
+  <TapRow role="link" label={example ? `${title}، مثل ${example}` : title} onPress={() => openPart(part)} style={{ alignItems: 'center', gap: 10 }}>
+    <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
+    <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{example ? `مثل ${example}` : ''}</Text>
+    <ChevronLeft size={18} color={palette.muted} />
+  </TapRow>
+);
+
+function Parts({ palette }: { palette: Palette }) {
   return (
-    <SharedCard palette={palette} pad={0} clip bleed source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
-      whole={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-      shareLabel={`شارك ${place}`} saves={{ kind: 'oath', item: oath.id, text: place }}>
-      <AyahPlace keys={oath.lines.map(line => `${oath.surah}:${line.ayah}`)} palette={palette} />
-      <View style={{ paddingHorizontal: CARD_PAD, paddingVertical: 6 }}>
-        {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
-        <OathWords oath={oath} palette={palette} />
+    <View style={{ gap: 22 }}>
+      <View style={{ gap: 6 }}>
+        <Heading text="ما أقسم الله عليه" palette={palette} />
+        <SourceLine sources={[{ line: citesOf(ON_QUOTES), quotes: ON_QUOTES }]} palette={palette} />
+        <DoorWall doors={DOORS} palette={palette} />
       </View>
-    </SharedCard>
+      <View style={{ gap: 6 }}>
+        <Heading text="ما أقسم الله به" palette={palette} />
+        <SourceLine sources={[{ line: citesOf(BY_QUOTES), quotes: BY_QUOTES }]} palette={palette} />
+        <View>{OATH_BY.map(({ by, label }) => <PartRow key={by} part={by} title={label} example={placeOf(KNOWN[by])} palette={palette} />)}</View>
+      </View>
+      <PartRow {...OTHERS} palette={palette} />
+    </View>
   );
 }
-
-// see docs/plans/quran-oaths-full.md
-const ALL = 'الكل';
 
 export default function OathsScreen() {
   const { palette, onScroll, atHead } = usePicturePage('oaths');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
-  const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
-  const { at } = useLocalSearchParams<{ at?: string }>();
-  const [kind, setKind] = useState<OathKind>(() => (BUILT.others.some(oath => oath.id === at) ? 'others' : 'allah'));
-  const [by, setBy] = useState<OathBy | null>(null);
   const [query, setQuery] = useState('');
-  const typed = useDeferredValue(query);
-  const rows = useMemo(() => rowsOf(kind, by, typed), [kind, by, typed]);
-  const switchIn = useSwitchIn(kind, KINDS.map(option => option.kind));
-  const reached = useRef<string | undefined>(undefined);
-  const atRow = at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
-  const later = useLater();
-  useOnChange([atRow, at], () => {
-    if (atRow < 0 || reached.current === at) return;
-    reached.current = at;
-    later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: topSpace + 8 }), false));
-  });
-  const pick = (next: OathKind) => { setKind(next); setBy(null); list.current?.scrollToOffset({ offset: 0, animated: false }); };
+  const typed = useDeferredValue(query.trim());
+  const found = useMemo(() => (typed ? ALL.filter(oath => oathHolds(oath, typed, num)) : []), [typed]);
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأقسام', label: 'ابحث في الأقسام' }} />
-      <FlatList ref={list} data={rows} keyExtractor={row => `${kind}|${'head' in row ? row.head.on : row.oath.id}`} onScroll={onScroll} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 10 }}
-        ListEmptyComponent={<Empty text="لا قسم فيه هذه الكلمات" palette={palette} />}
-        onScrollToIndexFailed={({ index, averageItemLength }) => {
-          appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }), false);
-          later.after(50, () => appScroll(() => list.current?.scrollToIndex({ index, animated: false, viewOffset: topSpace + 8 }), false));
-        }}
-        ListHeaderComponent={
-          <View style={{ gap: 4 }}>
-            <PageHead art="oaths" title="الأقسام" palette={palette} />
-            <SectionBar titles={KINDS.map(option => option.label)} on={KINDS.find(option => option.kind === kind)!.label} label="أنواع الأقسام" palette={palette} onPress={title => pick(KINDS.find(option => option.label === title)!.kind)} />
-            <SourceLine key={kind} sources={[{ line: citesOf(kindQuotes(kind)), quotes: kindQuotes(kind) }]} palette={palette} />
-            {kind === 'allah' && (
-              <>
-                <View style={{ paddingTop: 8, paddingBottom: 4 }}>
-                  <SectionBar titles={[ALL, ...OATH_BY.map(option => option.label)]} on={OATH_BY.find(option => option.by === by)?.label ?? ALL} label="المُقسَم به" palette={palette}
-                    onPress={title => setBy(OATH_BY.find(option => option.label === title)?.by ?? null)} />
-                </View>
-                <SourceLine sources={[{ line: citesOf(BY_QUOTES), quotes: BY_QUOTES }]} palette={palette} />
-              </>
-            )}
-          </View>
-        }
-        renderItem={({ item }) => { const art = 'head' in item ? ON_ART[item.head.on] : undefined; return <Animated.View entering={switchIn}>{'head' in item ? (
-          <View style={{ paddingTop: 8, gap: 2 }}>
-            {art ? <SectionHead Icon={FEATURE_ICON.oaths} art={art} title={item.head.title} palette={palette} />
-              : <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>}
-            <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
-          </View>
-        ) : <OathCard oath={item.oath} palette={palette} />}</Animated.View>; }} />
+      <FlatList data={found} keyExtractor={oath => oath.id} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 10 }}
+        ListHeaderComponent={<View style={{ gap: 4 }}><PageHead art="oaths" title="الأقسام" palette={palette} />{typed ? null : <Parts palette={palette} />}</View>}
+        ListEmptyComponent={typed ? <Empty text="لا قسم فيه هذه الكلمات" palette={palette} /> : undefined}
+        renderItem={({ item }) => <OathCard oath={item} palette={palette} />} />
     </PicturePage>
   );
 }

@@ -315,7 +315,7 @@ function OathPart({ section, surah, scholar, palette, onAt }: { section: Extract
   const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
   const oath = oathList().find(each => each.id === section.oath);
   const reading = section.oath === `${surah}:1` ? readingOf(surah, picked) : undefined;
-  const open = () => goTo({ pathname: '/oaths', params: { at: section.oath } });
+  const open = () => goTo({ pathname: '/oath-part', params: { at: section.oath } });
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join('، ')} label={`افتح ${place} في الأقسام`}
       open={open} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}

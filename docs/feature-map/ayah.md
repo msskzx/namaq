@@ -49,7 +49,7 @@ flowchart RL
 |  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:275](../../mobile/src/screens/ayah.tsx#L275) |
 |  | (open) | [صفحة الموضع](place.md) | [screens/ayah.tsx:291](../../mobile/src/screens/ayah.tsx#L291) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:306](../../mobile/src/screens/ayah.tsx#L306) |
-| `OathPart` | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:318](../../mobile/src/screens/ayah.tsx#L318) |
+| `OathPart` | افتح ‹› في الأقسام | [نوع من الأقسام](oath-part.md) | [screens/ayah.tsx:318](../../mobile/src/screens/ayah.tsx#L318) |
 | `ProphetPart` | افتح مشهد الآية في ‹› | [المشهد](scene.md) | [screens/ayah.tsx:343](../../mobile/src/screens/ayah.tsx#L343) |
 |  | ‹› كاملة | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:344](../../mobile/src/screens/ayah.tsx#L344) |
 | `BalaghaPart` | الكشاف في الكتاب | [المصطلح](term.md) | [screens/ayah.tsx:361](../../mobile/src/screens/ayah.tsx#L361) |

@@ -59,7 +59,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
   });
 
   test('on a view of several ayat (an oath), asks which ayah, and acts on the one picked', async ({ page }) => {
-    await open(page, '/oaths');
+    await open(page, '/oath-part?part=tawhid');
     // The first oath's ayat (al-Saffat 1-3), in the card under its place.
     const card = page.getByText(`${S(37)} ١–٣`, { exact: true }).first();
     const box = (await card.boundingBox())!;
@@ -77,7 +77,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
   });
 
   test('on a view of several ayat (an oath), a held word is found in its own ayah, as in the mushaf', async ({ page }) => {
-    await open(page, '/oaths');
+    await open(page, '/oath-part?part=tawhid');
     const word = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
     await expect(word).toBeVisible();
     await longPress(page, word);
@@ -86,7 +86,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
   });
 
   test('on a view of several ayat (an oath), a drag selects words, as in the mushaf', async ({ page }) => {
-    await open(page, '/oaths');
+    await open(page, '/oath-part?part=tawhid');
     const word = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
     await expect(word).toBeVisible();
     const from = (await word.boundingBox())!;
