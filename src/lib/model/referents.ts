@@ -13,7 +13,7 @@ export function standingAgent(mention: string) {
 
 type Support = Pick<UnitFile, 'mentions' | 'identifications'> & { standing?: Record<string, string> };
 
-export function endpointMentions(source: Support, id: string) {
+export function endpointMentions(source: Support, id: string, match: 'role' | 'identity' = 'role') {
   const endpoint = source.mentions.find(m => m.id === id);
   if (!endpoint) return [];
   function identity(mention: Mention) {
@@ -32,5 +32,5 @@ export function endpointMentions(source: Support, id: string) {
   }
   const key = identity(endpoint);
   if (!key) return [endpoint];
-  return source.mentions.filter(m => m.role === endpoint.role && identity(m) === key);
+  return source.mentions.filter(m => (match === 'identity' || m.role === endpoint.role) && identity(m) === key);
 }

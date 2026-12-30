@@ -166,3 +166,143 @@ it('keeps an expedition distinct from actors named in adjacent entries under the
   input.siyar.eventNames[row.event] = [row.name];
   expect(() => sourcedReadings(input)).toThrow(/date context/);
 });
+
+it('keeps each speaker with their own opinion in a shared paragraph', () => {
+  const input = structuredClone(readings);
+  const claims = input.siyar.readings.filter(r => r.anchor === '1/454-p6');
+  for (const claim of claims) {
+    const holder = claim.holder;
+    claim.holder = claims.find(r => r !== claim)!.holder;
+    expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+    expect(() => sourcedReadings({ ...input, siyar: { ...input.siyar, readings: [claim] } })).toThrow(/Unbound reading context/);
+    claim.holder = holder;
+  }
+});
+
+it('keeps a response with the pairing it immediately follows', () => {
+  const input = structuredClone(readings);
+  const pairs = input.siyar.readings.filter(r => r.kind === 'PACT_BROTHER' && r.response);
+  for (const pair of pairs) {
+    if (!('response' in pair)) throw Error('Missing response');
+    const other = pairs.find(r => r !== pair)!;
+    if (!('response' in other)) throw Error('Missing other response');
+    const response = pair.response;
+    pair.response = other.response;
+    expect(() => sourcedReadings(input)).toThrow(/Unrelated response/);
+    pair.response = response;
+  }
+});
+
+it('checks the nearest speaker even when only the event wording was selected', () => {
+  const claim = readings.siyar.readings.find(r => r.anchor === '1/454-p6' && r.holder === 'غير واحد')!;
+  const isolated = { ...claim, basis: 'كانت بعد أحد، وبعد بئر معونة', holder: 'الزهري' };
+  const input = { ...readings, siyar: { ...readings.siyar, readings: [isolated] } };
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  isolated.context = [...isolated.context ?? [], '2/246-p4'];
+  isolated.holder = 'جابر';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  isolated.holder = 'غير واحد';
+  expect(() => sourcedReadings(input)).not.toThrow();
+});
+
+it('distinguishes the transmitter from the holder and a denial from a doubt', () => {
+  const input = structuredClone(readings);
+  const stay = input.siyar.readings.find(r => r.anchor === '2/246-p3')!;
+  const { route, holder } = stay;
+  Object.assign(stay, { route: holder, holder: route });
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  Object.assign(stay, { route, holder });
+  const claim = input.siyar.readings.find(r => r.anchor === '4/213-p5')!;
+  if (!('response' in claim) || !claim.response) throw Error('Missing response');
+  claim.response.stance = 'doubt';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound critic/);
+});
+
+it('does not substitute a participant or the author for a named source', () => {
+  for (const [anchor, holder] of [['3/67-p4', 'عمرو بن العاص'], ['2/246-p3', 'الذهبي']]) {
+    const claim = readings.siyar.readings.find(r => r.anchor === anchor)!;
+    const siyar = { ...readings.siyar, readings: [{ ...claim, holder, route: undefined }] };
+    expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound reading context/);
+  }
+});
+
+it('requires one opinion per selection even if both statements are in the same paragraph', () => {
+  const input = structuredClone(readings);
+  const claim = input.siyar.readings.find(r => r.anchor === '1/454-p6' && r.holder === 'الزهري')!;
+  claim.basis += ' وقال غير واحد: كانت بعد أحد، وبعد بئر معونة';
+  claim.holder = 'غير واحد';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+});
+
+it('reads punctuation with criticism and rejects an incomplete verdict', () => {
+  const input = structuredClone(readings);
+  const claim = input.siyar.readings.find(r => r.anchor === '4/76-p2')!;
+  const other = input.siyar.readings.find(r => r.anchor === '4/213-p5')!;
+  if (!('response' in claim) || !claim.response || !('response' in other) || !other.response) throw Error('Missing response');
+  claim.response.wording += '.';
+  other.response.wording += '،';
+  expect(() => sourcedReadings(input)).not.toThrow();
+  Object.assign(claim.response, { wording: 'كَذَا', holder: 'كذا', stance: 'denial' });
+  expect(() => sourcedReadings(input)).toThrow(/Unbound critic/);
+});
+
+it('keeps the final holder of each Tabuk stay even when another account is in context', () => {
+  const input = structuredClone(readings);
+  const stay = input.siyar.readings.find(r => r.anchor === '2/246-p3')!;
+  const other = input.siyar.readings.find(r => r.anchor === '2/246-p4')!;
+  Object.assign(other, { route: 'يحيى بن أبي كثير', holder: 'محمد بن عبد الرحمن بن ثوبان' });
+  input.siyar.readings = [other];
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  input.siyar.readings = [stay];
+  delete stay.route;
+  stay.holder = 'موسى بن عقبة';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  stay.context = [other.anchor];
+  stay.holder = 'جابر';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+});
+
+it('keeps the person named in an alliance out of the transmission route', () => {
+  const input = structuredClone(readings);
+  const claim = input.siyar.readings.find(r => r.anchor === '1/346-p3')!;
+  claim.route = 'حمزة';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+});
+
+it('rejects a transmission route borrowed from a different report without a holder', () => {
+  for (const [anchor, context, route] of [
+    ['2/246-p3', '2/246-p4', 'يحيى بن أبي كثير'],
+    ['1/346-p3', '2/246-p4', 'جابر'],
+    ['1/346-p3', '1/100-p2', 'ابن إسحاق'],
+  ]) {
+    const claim = readings.siyar.readings.find(r => r.anchor === anchor)!;
+    const siyar = { ...readings.siyar, readings: [{ ...claim, route, holder: undefined, context: [context] }] };
+    expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound reading context/);
+  }
+});
+
+it('rejects truncated names in attributions', () => {
+  const input = structuredClone(readings);
+  const outcome = input.siyar.readings.find(r => r.kind === 'OUTCOME' && r.anchor === '3/67-p4')!;
+  outcome.holder = 'عبد الله بن عمر';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  outcome.holder = 'عبد الله بن عمرو';
+  const stay = input.siyar.readings.find(r => r.route === 'موسى بن عقبة' && r.kind === 'DURATION')!;
+  stay.route = 'موسى بن عقب';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound reading context/);
+  stay.route = 'موسى بن عقبة';
+  const pair = input.siyar.readings.find(r => r.anchor === '4/213-p5')!;
+  if (!('response' in pair) || !pair.response) throw Error('Missing response');
+  pair.response.holder = 'الواقد';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound critic/);
+  const original = pair.response.wording;
+  pair.response.wording = original.slice(0, original.lastIndexOf('د') + 1);
+  expect(() => sourcedReadings(input)).toThrow(/Unbound critic/);
+  pair.response.wording = original;
+  pair.response.holder = 'الذهبي';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound critic/);
+  pair.response.holder = 'الواقدي';
+  const halves = input.itqan.readings.find(r => r.transmitter)!;
+  halves.transmitter = halves.transmitter!.slice(0, -3);
+  expect(() => sourcedReadings(input)).toThrow(/Missing or ambiguous reading/);
+});

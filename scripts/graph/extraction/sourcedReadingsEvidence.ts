@@ -21,6 +21,70 @@ function letters(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+function precedingSources(reading: SiyarReading) {
+  const pinned = new Set(reading.context);
+  const [volume, page] = reading.anchor.split(/\/|-p/);
+  const prior = [...pinned].filter(id => id.startsWith(volume + '/'));
+  if (!prior.length) return [];
+  const first = Math.min(...prior.map(id => Number(id.split(/\/|-p/)[1])));
+  const sources: string[] = [];
+  for (let i = Number(page); i >= first; i--) {
+    const { paragraphs } = eventPassages([volume + '/' + i]);
+    const end = i === Number(page) ? paragraphs.findIndex(p => p.anchor === reading.anchor) : paragraphs.length;
+    for (const { anchor, text } of paragraphs.slice(0, end).reverse()) {
+      const line = letters(text);
+      if (pinned.has(anchor)) sources.push(line);
+      else if (/^(?:\[|\p{N}+ -|و?(?:قال|ذهب|ذكر|روي|يروى|عن) )/u.test(line)) return sources;
+    }
+  }
+  return sources;
+}
+
+function checkAttribution(reading: SiyarReading, claim: Span) {
+  const { holder, route } = reading;
+  if (!holder && !route) return;
+  const basis = letters(reading.basis);
+  const prefix = letters(claim.passage.slice(0, claim.start));
+  const opening = /(?:^|\s)و(?:قال|ذهب|ذكر|روي|يروى|عن) /u;
+  if (opening.test(basis.slice(1))) throw Error('Unbound reading context: multiple accounts');
+  const starts = /^و?(?:قال|ذهب|ذكر|روي|يروى|عن) /u.test(basis);
+  const lead = prefix.split(/(?=\sو(?:قال|ذهب|ذكر|روي|يروى|عن) )/u).at(-1)!;
+  const local = (starts ? basis : lead + basis).trimStart();
+  const chain = /^(?:وبه، )?و?(?:قاله?|ذهب|ذكره?|روي|يروى|عن|سمعت|زعم|حدثنا|حدثني|اخبرنا) /u;
+  const shortName = /^قال (\p{L}+):/u.exec(local)?.[1];
+  const continuation = shortName && route && letters(route).startsWith(shortName + ' ');
+  const sources = chain.test(local) && !continuation ? [local] : [local, ...precedingSources(reading)];
+  const cue = /(?:^|\s)[وف]?(?:قاله?|ذهب|ذكره?|روي|يروى|عن|سمعت|زعم|حدثنا|حدثني|اخبرنا) $/u;
+  if (holder === 'الذهبي' && !route && !sources.some(text => chain.test(text))) return;
+  for (const text of sources) {
+    const path = route && letters(route);
+    const offset = path ? text.indexOf(path) : 0;
+    if (offset < 0 || (path && cutsWord(text, offset, offset + path.length))) continue;
+    if (path && !cue.test(text.slice(0, offset)) && !(offset === 0 && chain.test(path))) continue;
+    if (!holder) return;
+    const name = letters(holder);
+    if (!name.trim()) break;
+    const at = text.indexOf(name, offset + (path?.length ?? 0));
+    if (at < 0 || !cue.test(text.slice(0, at))) continue;
+    const after = text.slice(at + name.length);
+    if (/^(?:، قال:| يحدث قال:| الى ان|:|$)/u.test(after) && !chain.test(after.replace(/^:\s*/u, ''))) return;
+  }
+  throw Error('Unbound reading context ' + (holder ?? route));
+}
+
+function follows(claim: Span, response: Span) {
+  if (response.anchor === claim.anchor) {
+    return response.start >= claim.end && !/[^\s\p{P}]/u.test(claim.passage.slice(claim.end, response.start));
+  }
+  if (/[\p{L}\p{N}]/u.test(claim.passage.slice(claim.end) + response.passage.slice(0, response.start))) return false;
+  const [volume, page] = claim.anchor.split(/\/|-p/);
+  const pages = [volume + '/' + page];
+  if (response.anchor.startsWith(volume + '/' + (Number(page) + 1) + '-p')) pages.push(volume + '/' + (Number(page) + 1));
+  const { paragraphs } = eventPassages(pages);
+  const index = paragraphs.findIndex(p => p.anchor === claim.anchor);
+  return index >= 0 && paragraphs[index + 1]?.anchor === response.anchor;
+}
+
 function checkPlace(place: string, phrase: string) {
   if (place.startsWith('local-')) return;
   const label = places.find(p => p.slug === place)?.name;
@@ -53,7 +117,10 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
     if (!passage || digest(passage) !== hash) throw Error('Invalid Itqan entry ' + entry);
     const { start, end } = locate(passage, basis);
     const spans = spansFor(entry, start, end);
-    for (const word of [reading.holder, reading.transmitter]) if (word) locate(basis, word);
+    for (const word of [reading.holder, reading.transmitter]) if (word) {
+      const range = locate(basis, word);
+      if (cutsWord(passage, start + range.start, start + range.end)) throw Error('Missing or ambiguous reading ' + word);
+    }
     if ('surah' in reading) {
       const heading = passage.lastIndexOf(reading.heading, start);
       if (heading < 0 || !letters(reading.heading).includes(letters(surahName(reading.surah))) ||
@@ -187,14 +254,23 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
       }
       if (reading.response) {
         const { anchor, wording, holder } = reading.response;
-        if (holder !== 'الذهبي' && !letters(wording).includes(letters(holder))) throw Error('Unbound critic ' + holder);
         span(anchor, wording);
+        const response = spans.at(-1)!;
+        const { stance } = reading.response;
+        const critic = letters(wording).replace(/[\p{P}\s]+$/gu, '');
+        const denial = /^ف?انكر هذا (.+)$/u.exec(critic);
+        const bound = stance === 'doubt' ? critic === 'كذا هذا' && holder === 'الذهبي' :
+          denial?.[1] === letters(holder);
+        if (!bound || cutsWord(response.passage, response.start, response.end)) throw Error('Unbound critic ' + holder);
+        if (!follows(spans[0], response)) throw Error('Unrelated response ' + anchor);
       }
     }
+    const claim = spans[0];
+    if (cutsWord(claim.passage, claim.start, claim.end)) throw Error('Incomplete reading ' + reading.anchor);
+    checkAttribution(reading, claim);
     const context = spans.filter(s => !('response' in reading && reading.response && s.anchor !== reading.anchor &&
       s.anchor === reading.response.anchor)).map(s => letters(s.passage)).join('\n');
-    for (const word of [reading.holder, reading.route, ...('name' in reading ? reading.name.split(' … ') :
-      [reading.cue])]) {
+    for (const word of 'name' in reading ? reading.name.split(' … ') : [reading.cue]) {
       if (word && word !== 'الذهبي' && !context.includes(letters(word))) throw Error('Unbound reading context ' + word);
     }
     if ('event' in reading) checkEvent(input, reading);

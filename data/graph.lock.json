@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "fe4d0cbb761bca7f14d595d85e638d57c3da4992f4bfddbe2766ba91a6ecd217",
+    "dependenciesHash": "793658d119531c2f0ebf305ed3cf59d517e6ad35ce3eb290a1d892d229d14f5f",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -78,11 +78,11 @@
     "tools": {
       "scripts/graph/assembly": "cacc64f2e57b53c433bf8917e95bdc865d2d99b5360477734e528d4aa0abef52",
       "scripts/graph/discovery": "aeb554ba2707d2edcc4bc3ba67181a686590c7e59d8f07ccb80eb55e14d4422c",
-      "scripts/graph/extraction": "cfb1774b40d7d07d1dac407f0f1589c383f205244c2a66a07c158fb4f28fac62",
+      "scripts/graph/extraction": "2e8534e4ad63272ac75093ae9b1279862d3c80a0b3de9325a52405ade7b57a99",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "b7b2e0668d038b697223b27e5ab812854cb078a1308271e87f199e50d590ba32",
       "scripts/app": "23e77fdd321ae5b5f2320bd54892283f53acb830a5750a2af8061f6f47a272de",
-      "src/lib/model": "788b248e0a7ed524f98f680f4e4e01b53cd4709ff3fa54879d15570974c2b7b8",
+      "src/lib/model": "ccca9dfdd1deb0daad1fb939b8393065cff3edcbd3101c7d657e273cc2ecedcb",
       "src/lib/knowledge": "046fcb5df2015fbcd836e81f1495a1da562c88398d3efe425f65ba410844ad77"
     }
   },

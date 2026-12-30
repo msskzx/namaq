@@ -223,8 +223,8 @@ export const AssertionSchema = z.strictObject({
   verification: z.enum(['AS_PRINTED', 'CHECKED']).optional(),
   checkedRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   status: z.enum(assertionStatuses),
-  /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
   counterEvidence: ids.min(1).optional(),
+  /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
   rejectedBy: ids.optional(),
 }).refine(row => (row.verification === 'CHECKED') === (row.checkedRevision !== undefined),
   'Only CHECKED readings require a checkedRevision')
