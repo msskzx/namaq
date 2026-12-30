@@ -32,6 +32,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [حديث الأربعين](hadith-forty.md)
 - [مدونتي](library.md)
+- [الحديث](hadith.md)
 - [أبواب الكتاب](hadith-kitab.md)
 - [آيات في الشخص](person-ayat.md)
 - [الترجمة](person.md)
@@ -43,7 +44,6 @@ flowchart RL
 - [المشهد](scene.md)
 - [المشاهد](scenes.md)
 - [المناقب](virtues.md)
-- [الحديث](hadith.md)
 
 ## What it opens
 

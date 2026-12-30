@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useMarkIn } from '@/ui/motion';
 import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
-import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, narrationWords, stepAt, type AdhkarOccasion, type Dhikr, type DhikrNarration, type DhikrSahih } from '@shared/adhkar';
+import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrTarget, narrationWords, stepAt, type AdhkarOccasion, type Dhikr, type DhikrNarration, type DhikrSahih } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, narrationCite, narrationsSource, sahihCite, sahihReportSource } from '@shared/adhkarCite';
 import { litRuns } from '@shared/litRuns';
 import { routeWords } from '@shared/hadith/reportText';
@@ -52,20 +52,12 @@ function QuranPage({ item, palette }: { item: Dhikr; palette: Palette }) {
   );
 }
 
-export function DhikrBody({ item, palette, lit, virtue = true, onTap }: { item: Dhikr; palette: Palette; lit?: string; virtue?: boolean; onTap?: () => void }) {
-  const promise = virtue ? dhikrPromise(item) : undefined;
-  const saying = promise && item.content.kind === 'text' ? [promise] : dhikrSaying(item);
-  return <>
-    {saying.length
-      ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
-          style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
-      : <QuranPage item={item} palette={palette} />}
-    {promise && item.content.kind === 'quran' && (
-      <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-        «<Preserved passage={promise} quran={palette.quote} selectable={false} />»
-      </Text>
-    )}
-  </>;
+export function DhikrBody({ item, palette, lit, onTap }: { item: Dhikr; palette: Palette; lit?: string; onTap?: () => void }) {
+  const saying = dhikrSaying(item);
+  return saying.length
+    ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
+        style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
+    : <QuranPage item={item} palette={palette} />;
 }
 
 function useReminder(time: AdhkarTime | undefined, onPlace: () => void) {
@@ -312,7 +304,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
   const quran = item.content.kind === 'quran';
   const source = adhkarSource(item);
   const shareWithoutCount = <PassageShare label="شارك الذكر" head={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />} sources={[source]}
-    pad={18} gap={12} palette={palette}><DhikrBody item={item} virtue={false} palette={palette} /></PassageShare>;
+    pad={18} gap={12} palette={palette}><DhikrBody item={item} palette={palette} /></PassageShare>;
   return (
     <View style={{ gap: 16 }}>
       <CardWithRow uncapped="home" palette={palette} gap={12} source={[source]}
@@ -321,7 +313,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
         row={<>{counter && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(occasion, item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
-        <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
+        <DhikrBody item={item} lit={now?.step.quote} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
       {!counter && <DhikrDetails item={item} palette={palette} />}
