@@ -68,6 +68,11 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
     for (const pair of vowelPairs()) expect(/(?:^|\s)(?:و?قيل|قالوا|حتى|أي|أيضا|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
   });
 
+  it('asks only with a sense of the word, not with what kind of word it is («الزلزال» بالفتح الاسم)', () => {
+    const asked = new Set(vowelPairs().map(pair => markless(pair.word).bare));
+    for (const word of ['الزلزال', 'التلعاب', 'الديباج', 'الحدور']) expect(asked, word).not.toContain(word);
+  });
+
   it('does not ask a word when al-Razi gives it another vowel in the same sense elsewhere in the entry', () => {
     const asks = (line: string, word: string, answers: ('فتح' | 'كسر' | 'ضم')[]) => !otherReading(line, word, line.slice(line.indexOf(')') + 1), answers);
     expect(asks('(الدف) بالضم الذي يضرب به، والفتح لغة فيه.', 'الدف', ['ضم'])).toBe(false);

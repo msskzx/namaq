@@ -20,7 +20,7 @@ const names = (word: string, slug: string) => {
   return NAMES[slug].some(name => plain.includes(name));
 };
 const POINTING = ['اسمعيل', 'اسحق', 'اسماعيل', 'اسحاق'];
-export const TOLD_TOGETHER: Record<string, string> = { musa: 'harun', harun: 'musa' };
+export const TOLD_TOGETHER: Record<string, string> = { musa: 'harun', harun: 'musa', yusuf: 'yaqub', yaqub: 'yusuf' };
 const SPOKEN_TO_HIM = new Set(['2:252', '3:60', '5:74']);
 const NEAR = 3;
 const AROUND = 2;
