@@ -1,10 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, innerHeight, open, shown, tab, test } from './fixtures';
+import { expect, innerHeight, open, shown, stored, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { stories, openContent } from '../phoneContent';
 import { CHAPTER_BATTLE } from '../../shared/stories/chapterBattles';
 import { allPage, storyOrder, storyPages } from '../../shared/stories/pages';
-import { drawnReport, rangeName } from '../../shared/stories/story';
+import { drawnReport, rangeName, reportHadith } from '../../shared/stories/story';
 
 test.beforeAll(async () => { await openContent(); });
 
@@ -47,6 +47,28 @@ test('the tarajim tab lists the sira stories, and one opens whole with its ayat 
   // The other reports show open under their heading, drawn outside the book's text (owner, 2026-12-12).
   await expect(page.getByRole('heading', { name: others.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب' })).toBeVisible();
   for (const other of others) await expect(shown(page.getByText(opening(other.moments[0].text), { exact: false })).first()).toBeVisible();
+});
+
+// Owner, 2026-12-30: each other report is saved and shared by itself. One in a Sahih is that hadith; one with no page of its own keeps its story.
+test('an other report of a story is saved by itself and comes back in «مدونتي»', async ({ page }) => {
+  const story = stories.find(({ reports }) => reports.slice(1).some(reportHadith) && reports.slice(1).some(report => !reportHadith(report)))!;
+  const own = story.reports.findLastIndex((report, i) => i > 0 && !reportHadith(report));
+  const sahih = story.reports.findIndex((report, i) => i > 0 && !!reportHadith(report));
+  const opening = (at: number) => story.reports[at].moments[0].text.trim().split(/\s+/).slice(0, 4).join(' ');
+  await open(page, `/story?slug=${story.slug}`);
+  const save = page.getByRole('button', { name: 'احفظ البطاقة' }).filter({ visible: true });
+  // The story's own save comes first, then one for each other report.
+  await expect(save).toHaveCount(story.reports.length);
+  await expect(page.getByRole('button', { name: `شارك ${story.reports[own].cite}`, exact: true }).last()).toBeVisible();
+  const buttons = page.getByRole('button', { name: /^(احفظ البطاقة|أزلها من المحفوظات)$/ }).filter({ visible: true });
+  for (const at of [own, sahih]) await buttons.nth(at).click();
+  const hadith = reportHadith(story.reports[sahih])!;
+  await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(({ id }) => id).sort())
+    .toEqual([`hadith:${hadith.book}:${hadith.n}`, `story:${story.slug}#report-${own}`]);
+  await open(page, '/library');
+  await expect(page.getByText(opening(own), { exact: false }).filter({ visible: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: `افتح ${story.name}`, exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/story\\?slug=${story.slug}$`));
 });
 
 // Owner, 2026-11-21: a story whose speakers a book names is drawn as a conversation («الرسم»), each saying in its
