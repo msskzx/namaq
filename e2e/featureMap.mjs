@@ -42,6 +42,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/tools`, name: 'الأدوات', section: 'الرئيسية', from: [['الرئيسية', 'الأدوات']] },
   { file: `${IN_EVERY_TAB}/utilities`, name: 'القبلة والأذكار', section: 'الرئيسية', from: [['الأدوات', 'القبلة والصلاة'], ['الأدوات', 'الأذكار'], ['الحديث', 'الأذكار']] },
   { file: `${IN_EVERY_TAB}/dhikr`, name: 'الذكر', section: 'الرئيسية', from: [['القبلة والأذكار', '‹الذكر›'], ['الرئيسية', 'افتح الذكر في الأذكار']], sample: '?occasion=waking&id=waking-life' },
+  { file: `${IN_EVERY_TAB}/dhikr-details`, name: 'تفاصيل الذكر', section: 'الرئيسية', from: [['الذكر', 'افتح تفاصيل الذكر']], sample: '?occasion=sleep&id=sleep-side' },
   { file: `${IN_EVERY_TAB}/library`, name: 'مدونتي', section: 'الرئيسية', from: [['الأدوات', 'مدونتي']] },
   { file: '(tabs)/(library)/books', name: 'المكتبة', section: 'الرئيسية', from: [['الأدوات', 'المكتبة']] },
   { file: `${IN_EVERY_TAB}/book`, name: 'الكتاب', section: 'الرئيسية', from: [['المكتبة', '‹اسم الكتاب›'], ['الرئيسية', 'افتح تفسير السعدي']], sample: '?id=sadi' },
