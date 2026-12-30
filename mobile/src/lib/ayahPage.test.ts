@@ -81,7 +81,7 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     const about = { slug: 'person', name: 'أنس' };
     const mention = { slug: about.slug, kind: 'ABOUT' };
     const revelation = { slug: about.slug, kind: 'REVEALED_ABOUT' };
-    const range = { about, from: '33:23', to: '33:23', refs: [] };
+    const range = { about, from: '33:23', to: '33:23', refs: [], reports: [] };
     for (const people of [[mention, revelation], [revelation, mention]]) {
       expect(ayahPeople(people, [{ ...range, kind: 'RECITED', label: 'نزل فيه' }])).toEqual([revelation]);
       expect(ayahPeople(people, [{ ...range, kind: 'REVEALED_ABOUT', label: 'في شأنه' }])).toEqual([]);

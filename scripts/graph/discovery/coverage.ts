@@ -1,3 +1,4 @@
+import { supportsUnit } from '../../../src/lib/glossary/capabilities';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
@@ -126,8 +127,8 @@ export async function reportCoverage(args:string[]) {
   const findings=research?researchReading(folders,readAnnotations()):undefined;
   const path = args.find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = loadLedger(path);
-  const work = currentPlan();
-  const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
+  const work = currentPlan(undefined,folders);
+  const excluded = readingDefinitions().filter(d=>'shape' in d && !supportsUnit(d)).length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = args.includes('--details');
   const runs = confirmedRuns(work,log,pages,folders);

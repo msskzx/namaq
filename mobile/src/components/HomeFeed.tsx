@@ -82,7 +82,7 @@ import QuoteBar from '@/ui/QuoteBar';
 import FadeCut, { CutWindow } from '@/ui/FadeCut';
 import { momentWords, openingWords } from '@shared/hadith/reportText';
 import { isPictured } from '@shared/stories/chapterPictures';
-import type { AppStory, StoryPage } from '@shared/stories/story';
+import type { AppStory, AppStoryAyat, StoryPage } from '@shared/stories/story';
 import { drawnReport, storyReportAt } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
@@ -131,7 +131,7 @@ import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahP
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
-import { allScenes } from '@/lib/links';
+import { allScenes, storyPassage } from '@/lib/links';
 import { ScenePicture, sceneOf as listedScene } from './scenes/SceneCard';
 import { StoryCover } from './prophets/StoryCard';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
@@ -1266,17 +1266,19 @@ function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
   );
 }
 
-export function SiraBody({ story, palette, inset = 14, hero = true, onOpen }: { story: AppStory; palette: Palette; inset?: number; hero?: boolean; onOpen?: () => void }) {
-  const report = story.reports[0];
-  if (!report) return null;
-  const drawn = drawnReport(report);
-  const words = drawn ? <ReportScene report={report} palette={palette} selectable={!onOpen} /> : <Report report={report} palette={palette} plain selectable={!onOpen} />;
+export function SiraBody({ story, ayat, palette, inset = 14, hero = true, onOpen }: { story: AppStory; ayat?: AppStoryAyat; palette: Palette; inset?: number; hero?: boolean; onOpen?: () => void }) {
+  const { reports, ranges } = storyPassage(story, ayat);
+  if (!reports.length) return null;
   return (
     <>
       {hero && <StoryHero slug={story.slug} palette={palette} />}
       <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
-        {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{words}</OpenPart> : words}
-        {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
+        {reports.map((report, index) => {
+          const key = `${report.url} ${index}`;
+          const words = drawnReport(report) ? <ReportScene key={key} report={report} palette={palette} selectable={!onOpen} /> : <Report key={key} report={report} palette={palette} plain selectable={!onOpen} />;
+          return onOpen ? <OpenPart key={key} onPress={onOpen} hint={`يفتح ${story.name}`}>{words}</OpenPart> : words;
+        })}
+        {ranges.map(range => <StoryAyat key={`${range.kind} ${range.from} ${range.to} ${range.label}`} ayat={range} palette={palette} folded />)}
       </View>
     </>
   );

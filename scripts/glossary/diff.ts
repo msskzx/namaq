@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadRegistry,readingPredicate } from '../../src/lib/glossary/registry';
+import { definitionDependencies,loadRegistry,readingPredicate } from '../../src/lib/glossary/registry';
 import { definition, type Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
 import { predicateSources } from './references';
@@ -39,7 +39,7 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
     if (reread || a.display!==b.display) {
       for (const d of rows) {
         if (d.kind==='entity') continue;
-        if (d.id!==id && !('source' in d && (d.source.includes(id) || ('target' in d && d.target.includes(id))))) continue;
+        if (d.id!==id && !definitionDependencies(d).includes(id)) continue;
         const predicate = readingPredicate(d);
         affected.add(predicate);
         if (reread) reading.add(predicate);

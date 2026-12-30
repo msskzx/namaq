@@ -1,8 +1,8 @@
 import { registryValues } from './values';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { loadRegistry, loadGlossary, registry, readingChecklist } from '../../src/lib/glossary/registry';
-import { readingOwners, unitEndpoints } from '../../src/lib/glossary/capabilities';
+import { loadRegistry, loadGlossary, registry, readingChecklist, unitChecklist } from '../../src/lib/glossary/registry';
+import { readingOwners, supportsUnit, unitEndpoints } from '../../src/lib/glossary/capabilities';
 import { graphGlossary } from '../../shared/graphGlossary';
 import { predicateMetadata, predicates } from '../../src/lib/glossary/generated';
 import * as model from '../../src/lib/model/types';
@@ -90,4 +90,28 @@ it('shares graph endpoints while limiting units to identified subjects and objec
   expect(unitEndpoints(predicateMetadata.TYPE).source).toEqual(['PERSON','EVENT']);
   expect(unitEndpoints(predicateMetadata.REVEALED_ABOUT)).toEqual({source:['AYAH'],target:['PERSON','EVENT']});
   expect(unitEndpoints(predicateMetadata.LOCATION_PRECISION).source).toEqual([]);
+});
+
+it('offers only relation facts and roles supported by the unit validator',()=>{
+  const entries=loadGlossary();
+  for(const id of predicates){
+    const row=predicateMetadata[id];
+    if(!supportsUnit(row)) continue;
+    const {target}=unitChecklist(entries,id);
+    if(row.kind==='relation'){
+      expect(target).toMatchObject({qualifiers:row.qualifiers});
+      for(const key of row.qualifiers){
+        if(key==='status') continue;
+        const field=key==='word'?{kind:'IBN_AMM',of:'subject',span:'s',exact:'ابن عم'}:'s';
+        expect(model.AssertionValueSchema.safeParse({object:'m',[key]:field}).success,key).toBe(true);
+      }
+    }else if('roleOwners' in row){
+      expect(target).toMatchObject({roles:Object.keys(row.roleOwners)});
+      for(const owner of Object.values(row.roleOwners))expect(unitEndpoints(row).source).toContain(owner);
+    }
+  }
+  expect(unitChecklist(entries,'PARTICIPATED_IN').target).toMatchObject({qualifiers:['status','with']});
+  expect(unitChecklist(entries,'REVEALED_ABOUT').target).toMatchObject({qualifiers:[]});
+  expect(readingChecklist(entries,'REVEALED_ABOUT').target).toMatchObject({qualifiers:['said']});
+  expect(readingChecklist(entries,'PARTICIPATED_IN').target).toMatchObject({qualifiers:['status','with','ROLE']});
 });

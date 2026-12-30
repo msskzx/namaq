@@ -1,8 +1,9 @@
+import { importsFrom } from '../../ci/testScope.mjs';
 import type { Vocabulary } from '../../glossary/values';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { readFileSync } from 'node:fs';
-import { readingDefinitions, readingChecklist, readingPredicate, loadRegistry,sourceRoles,sourceValues } from '../../../src/lib/glossary/registry';
-import { readingOwners,unitEndpoints } from '../../../src/lib/glossary/capabilities';
+import { unitDefinitions, readingDefinitions, unitChecklist, loadRegistry,sourceRoles,sourceValues } from '../../../src/lib/glossary/registry';
+import { supportsUnit,unitEndpoints } from '../../../src/lib/glossary/capabilities';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { loadModel } from '../../../src/lib/model/load';
 import { coverageOf,isBounded } from '../../../src/lib/model/coverage';
@@ -16,11 +17,19 @@ export const hash = (value:unknown)=>digest(canonical(value));
 const readingInputs = [
   'src/lib/knowledge/evidence.ts',
   'src/lib/glossary/capabilities.ts',
-  ...['check','coverage','dateReader','inference','load','refs','review','span','types','verification']
-    .map(name=>'src/lib/model/'+name+'.ts'),
+  'src/lib/model/check.ts',
+  'src/lib/model/coverage.ts',
+  'src/lib/model/load.ts',
+  'src/lib/model/verification.ts',
   'scripts/graph/extraction/historyRecovery.ts',
   'scripts/graph/extraction/eventLinks.ts',
 ];
+
+export function extractorRevision(revision = (path:string)=>digest(readFileSync(path))) {
+  const imports = importsFrom(process.cwd(),readingInputs) as Set<string>;
+  const inputs = [...imports].filter(path=>readingInputs.includes(path) || path.startsWith('src/lib/model/'));
+  return hash(inputs.sort().map(path=>[path,revision(path)]));
+}
 
 export function readingExtent(folder:WorkFolder,file:UnitFile) {
   const paths = new Set(file.spans.map(span=>{
@@ -72,23 +81,18 @@ export function readingGuide(definitions:Definition[],id:string) {
   if (!property || !('shape' in property)) throw Error('Missing reading predicate '+id);
   const unit = unitEndpoints(property);
   const owners = property.kind==='property'
-    ? Object.fromEntries(readingOwners(property).map(owner=>[owner,{
-      unit:unit.source.includes(owner),
+    ? Object.fromEntries(unit.source.map(owner=>[owner,{
       roles:sourceRoles(property,owner),
       values:sourceValues(definitions,owner)[id],
     }])) : undefined;
-  return {...readingChecklist(definitions,id),unit,owners};
-}
-
-function canPlan(row:Definition) {
-  return 'shape' in row && (row.shape==='reading' || unitEndpoints(row).source.length>0);
+  return {...unitChecklist(definitions,id),unit,owners};
 }
 
 export function plan(entries:Definition[],units:Scope[],predicate:string,extractor:string,values:Vocabulary = {}) {
-  const {target} = readingChecklist(entries,predicate);
-  if (!('source' in target) || !canPlan(target)) throw new Error('unavailable predicate '+predicate);
-  const endpoints = new Set([...target.source,...('target' in target ? target.target:[])]);
-  const {meaning,extraction,revisions,values:terms} = fingerprints(entries.filter(e=>readingPredicate(e)===predicate || endpoints.has(e.id)),values[predicate]?{[predicate]:values[predicate]}:{});
+  const inputs = unitDefinitions(entries,predicate);
+  const allowed = new Set(inputs.flatMap(d=>d.kind==='entity' ? Object.keys(d.types) : []));
+  const selected = values[predicate]?.filter(value=>predicate!=='TYPE' || allowed.has(value));
+  const {meaning,extraction,revisions,values:terms} = fingerprints(inputs,selected ? {[predicate]:selected} : {});
   const definition = hash([meaning,extraction,revisions,terms]);
   const byUnit = new Map(units.map(u=>[u.unit,u]));
   if (byUnit.size!==units.length) throw new Error('duplicate scope');
@@ -111,9 +115,8 @@ export function currentPlan(predicate?:string, folders = loadModel('.')) {
   const {entries:definitions,values} = loadRegistry();
   const entries = readingDefinitions(definitions);
   const units = scopes(folders);
-  if (predicate) readingChecklist(entries,predicate);
-  const predicates = predicate ? [predicate] : entries.filter(canPlan).map(e=>e.id);
-  const extractor = hash(readingInputs.map(path=>[path,digest(readFileSync(path))]));
+  const predicates = predicate ? [predicate] : entries.filter(d=>'shape' in d && supportsUnit(d)).map(e=>e.id);
+  const extractor = extractorRevision();
   return predicates.flatMap(p=>plan(definitions,units,p,extractor,values));
 }
 

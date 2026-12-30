@@ -11,7 +11,7 @@ export type AppStoryMoment = { title: string; text: string; people: AppPersonLin
 
 export type AppReport = { isnad?: string; moments: AppStoryMoment[]; grading?: string; cite: string; url: string };
 
-export type AppStoryAyat = { kind: 'REVEALED_ABOUT' | 'RECITED'; label: string; from: string; to: string; refs: AppCite[];
+export type AppStoryAyat = { kind: 'REVEALED_ABOUT' | 'RECITED'; label: string; from: string; to: string; refs: AppCite[]; reports: AppReport[];
   about?: AppPersonLink;
   others?: { text: string; refs: AppCite[] }[] };
 

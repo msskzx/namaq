@@ -33,21 +33,25 @@ it('imports only confirmed current readings and keeps the other source intact',(
   expect(()=>mergeReadings(saved,update,[second],[{...second,complete:false}])).toThrow(/incomplete/);
 });
 
-it('offers shared event and place readings in history without leaking person-only or graph-only predicates',()=>{
+it('offers shared event readings in history without leaking dedicated, person-only or graph-only predicates',()=>{
   const report = requestReadings({domain:'history'});
   if (!('guides' in report)) throw Error('Expected reading guides');
   const owners = report.guides.find(g=>g.target.id==='TYPE')!.owners!;
   expect(owners.EVENT.values).toContain('SARIYYAH');
   expect(owners.EVENT.values).not.toContain('SAHABI');
   expect(owners.PERSON.values).toContain('SAHABI');
-  expect(owners.PLACE.unit).toBe(false);
+  expect(owners).not.toHaveProperty('PLACE');
   const predicates = new Set(report.pending.map(job=>job.predicate));
   expect(predicates.has('TYPE')).toBe(true);
-  expect(predicates.has('NAME')).toBe(true);
+  expect(predicates.has('NAME')).toBe(false);
   expect(predicates.has('KUNYA')).toBe(false);
   expect(predicates.has('DURATION')).toBe(false);
   expect(predicates.has('LATITUDE')).toBe(false);
   for (const guide of report.guides) {
-    if ('shape' in guide.target && guide.target.shape !== 'reading') expect(guide.unit.source.length).toBeGreaterThan(0);
+    expect(guide.unit.source.length).toBeGreaterThan(0);
   }
+});
+
+it('refuses explicit unit requests for dedicated readings before accepting an absence',()=>{
+  expect(()=>requestReadings({predicate:'SAID',plan:true})).toThrow(/scope/);
 });

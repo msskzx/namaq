@@ -21,7 +21,7 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
     });
     const first = await run(root);
     const limited = entries.map(d => d.id==='CHILD_OF' && d.kind==='relation' ? {...d,shape:'reading' as const} : d);
-    const manual = plan(limited,scope,'CHILD_OF','fixture');
+    const manual = plan(entries,scope,'CHILD_OF','fixture');
     await expect(cycle(root,limited,manual,graph,()=>{throw new Error('unexpected read');})).rejects.toThrow('unsupported assertion work');
     const reading = entries.map(d => d.id==='MARRIED' && d.kind==='relation' ? {...d,shape:'reading' as const} : d);
     await expect(cycle(root,reading,[],graph,()=>{throw new Error('unexpected read');})).rejects.toThrow('inactive predicate');

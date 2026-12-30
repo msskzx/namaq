@@ -44,6 +44,12 @@ export const storiesOfHadith = (book: string, n: number): AppStory[] =>
 
 export const storiesOfAyah = (key: string): AppStory[] => [...references().verses.get(key) ?? []];
 
+export function storyPassage(story: AppStory, ayat?: AppStoryAyat) {
+  if (ayat) return { reports: ayat.reports, ranges: [ayat] };
+  const reports = story.reports.slice(0, 1);
+  return { reports, ranges: story.ayat.filter(range => reports.some(report => range.reports.includes(report))) };
+}
+
 export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; at: number; story: AppStory } | undefined {
   for (const story of storiesOfHadith(book, hadith.n)) {
     for (const [at, report] of story.reports.entries()) {

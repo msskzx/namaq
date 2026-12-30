@@ -62,7 +62,7 @@ import { Explained, explainName, sceneSources } from '@/components/prophets/Scen
 import { OpeningRows } from '@/components/OpeningRows';
 import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
-import { reportSource } from '@/components/stories/StoryParts';
+import { reportSource, witnessSources } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { findProphet } from '@shared/quran/prophets';
 import { storyName } from '@/lib/prophets';
@@ -243,7 +243,6 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       return <ProphetPart {...common} section={section} />;
     case 'sira': {
       const told = section.ayat;
-      const story = section.story.reports[0];
       const openTold = () => openStory(section.story.slug);
       const saves = { kind: 'sira' as const, item: section.story.slug, text: section.story.name };
       const entry = told.about && findPerson(told.about.slug)?.ayat.filter(fact => fact.value === ayah);
@@ -259,10 +258,15 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
           </Part>
         );
       }
+      const reports = told.reports.flatMap(report => {
+        const cited = told.refs.some(ref => ref.cite === report.cite && ref.url === report.url);
+        if (!cited) return reportSource(report, drawnReport(report));
+        return drawnReport(report) ? sourcesOf(witnessSources(report)) : [];
+      });
       return (
         <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={storyHead(section.story)} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
-          source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
-          <SiraBody story={section.story} palette={palette} inset={0} onOpen={openTold} />
+          source={[...source, ...reports]}>
+          <SiraBody story={section.story} ayat={told} palette={palette} inset={0} onOpen={openTold} />
         </Part>
       );
     }

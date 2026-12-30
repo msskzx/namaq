@@ -7,12 +7,29 @@ import { headedEntries, type SiyarBookData } from '@shared/readerBooks';
 import siyar from '../../../data/books/siyar.json';
 import { hasTarjama } from '@shared/tarjamaText';
 import { ayahSections } from './ayahPage';
-import { allScenes, ayatOf, personOfEntry, scenesOf, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
+import { allScenes, ayatOf, personOfEntry, scenesOf, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf, storyPassage } from './links';
 import { allPeople, findPerson } from './tarajim';
 
 vi.mock('./books', () => ({ bookState: () => 'on' }));
 
 describe('pages that open each other', () => {
+  it('keeps verses from other reports off the feed and shows their reports on the ayah page', () => {
+    const stories = allStories().filter(story => story.ayat.length);
+    const ranges = stories.flatMap(story => story.ayat);
+    const shown = stories.flatMap(story => storyPassage(story).ranges);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.length).toBeLessThan(ranges.length);
+    for (const story of stories) {
+      const feed = storyPassage(story);
+      expect(feed.reports).toEqual([story.reports[0]]);
+      for (const range of story.ayat) {
+        expect(feed.ranges.includes(range)).toBe(range.reports.includes(story.reports[0]));
+        expect(storyPassage(story, range)).toEqual({ reports: range.reports, ranges: [range] });
+      }
+    }
+  });
+
+
   it('every scene shows on the page of each ayah and hadith it draws', () => {
     for (const { id, links } of allScenes()) {
       expect(links.length, id).toBeGreaterThan(0);

@@ -8,7 +8,7 @@ describe('active glossary', () => {
     const child = active.find(d => d.id === 'CHILD_OF')!;
     const append = (changes: object) => registry([...active, { ...person, id: 'OTHER', ...changes }]);
     expect(() => registry(active.map(d=>d.id==='prompt.NAME.full'?{...d,role:'year'}:d))).toThrow(/invalid role/);
-    expect(() => registry(active.map(d=>d.id==='NAME'?{...d,source:['DRAFT']}:d))).toThrow(/DRAFT/);
+    expect(() => registry(active.map(d=>d.id==='NAME' && d.kind==='property'?{...d,source:[...d.source,'DRAFT']}:d))).toThrow(/DRAFT/);
     expect(() => append({ id: 'PERSON', domain: 'history' })).toThrow(/duplicate/);
     expect(() => append({ label: '١٢٣' })).toThrow();
     expect(() => append({ pendingTypes:['OTHER'] })).toThrow(/pending/);

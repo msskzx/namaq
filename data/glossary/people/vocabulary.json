@@ -208,6 +208,7 @@
     "status": "active",
     "handler": "manual",
     "predicate": "NAME",
+    "owner": "PERSON",
     "evidence": "reading only",
     "include": [
       "اسمه",
@@ -282,6 +283,7 @@
     "status": "active",
     "handler": "manual",
     "predicate": "NAME",
+    "owner": "PERSON",
     "evidence": "reading only",
     "include": [
       "يقال اسمه",

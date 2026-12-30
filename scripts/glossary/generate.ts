@@ -2,7 +2,8 @@ import { generateGraphGlossary } from './graphGlossary';
 import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { byDefinitionId, loadRegistry, registry, sourceRoles } from '../../src/lib/glossary/registry';
+import { unitQualifiers, unitRoleOwners } from '../../src/lib/glossary/capabilities';
+import { byDefinitionId, loadRegistry, registry } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -36,8 +37,10 @@ export function generate(input: Definition[], values: Vocabulary) {
   const metadata = rows.map(row => {
     const {id,kind,shape,domain,adr,source} = row;
     const target = row.kind === 'relation' ? row.target : [];
-    const roles = row.kind === 'property' ? sourceRoles(row) : undefined;
-    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,source,target,roles,values:values[id],token:tokenOf(id)})+',';
+    const fields = row.kind === 'property'
+      ? {roles:row.roles,roleOwners:unitRoleOwners(row)}
+      : {qualifiers:unitQualifiers(row)};
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,source,target,...fields,values:values[id],token:tokenOf(id)})+',';
   });
   return [
     'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',

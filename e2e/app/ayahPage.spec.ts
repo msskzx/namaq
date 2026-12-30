@@ -153,6 +153,13 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
 });
 
+test('a recited ayah opens the report containing its recitation and cites the quoted passage', async ({ page }) => {
+  await open(page, '/ayah?key=2:97&at=sira');
+  await expect(page.getByRole('button', { name: /حديث حميد عن أنس/ })).toBeVisible();
+  await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'مرجع خارجي، السيرة ١، ص ٢٨٨، المكتبة الشاملة', exact: true })).toBeVisible();
+});
+
 test('the ayah page shows the scene of the prophet\'s story it belongs to, and opens it', async ({ page }) => {
   await open(page, '/ayah?key=12:19&at=prophet');
   await page.getByRole('button', { name: 'افتح مشهد الآية في قصة يوسف عليه السلام', exact: true }).first().click();

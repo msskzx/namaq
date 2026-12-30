@@ -1,4 +1,4 @@
-import { readingOwners } from './capabilities';
+import { readingOwners, supportsUnit, unitEndpoints, unitEdgeFacts, unitQualifiers, unitRoleOwners } from './capabilities';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { registryValues } from '../../../scripts/glossary/values';
@@ -106,6 +106,11 @@ export function readingDefinitions(entries = loadGlossary()) {
   return entries.filter(d => !('shape' in d) || d.shape !== 'graph');
 }
 
+export function definitionDependencies(row: Definition) {
+  if (row.kind === 'relation') return [...row.source,...row.target,...(row.edgeFacts ?? [])];
+  return row.kind === 'property' ? row.source : [];
+}
+
 export function readingPredicate(d: Definition) {
   return d.kind === 'vocabulary' ? d.predicate : d.id;
 }
@@ -131,4 +136,21 @@ export function readingChecklist(entries: Definition[], predicate: string, owner
   const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate && (!owner || !d.owner || d.owner===owner)).sort(byDefinitionId);
   return { target, cues:prompts.map(({role,owner,include,exclude,context})=>({role,owner,include,exclude,context})), include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
     contexts: prompts.flatMap(d => d.context ?? []) };
+}
+
+export function unitDefinitions(entries: Definition[], predicate: string) {
+  const row = entries.find(d => d.id === predicate);
+  if (!row || !('shape' in row) || !supportsUnit(row)) throw Error('unavailable predicate '+predicate);
+  const {source,target} = unitEndpoints(row);
+  const rule = row.kind === 'relation'
+    ? {...row,source,target,qualifiers:unitQualifiers(row),edgeFacts:undefined}
+    : {...row,source,roleOwners:unitRoleOwners(row)};
+  const dependencies = new Set([...source,...target,...(row.kind==='relation' ? unitEdgeFacts(row) : [])]);
+  const related = entries.filter(d => dependencies.has(d.id) ||
+    (d.kind==='vocabulary' && d.predicate===predicate && (!d.owner || source.includes(d.owner))));
+  return [rule,...related];
+}
+
+export function unitChecklist(entries: Definition[], predicate: string) {
+  return readingChecklist(unitDefinitions(entries,predicate),predicate);
 }

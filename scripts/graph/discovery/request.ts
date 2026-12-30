@@ -5,7 +5,7 @@ import { loadModel } from '../../../src/lib/model/load';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
 import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
-import { readingOwners } from '../../../src/lib/glossary/capabilities';
+import { supportsUnit,unitEndpoints } from '../../../src/lib/glossary/capabilities';
 import { readingGuide,currentPlan,readingPages,type Work } from './plan';
 
 export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
@@ -84,8 +84,8 @@ export function requestReadings(request:Request) {
   const units = new Set(folders.filter(f=>!request.source||f.work.slug===request.source||f.witnesses.some(w=>w.slug===request.source))
     .flatMap(f=>f.units.map(u=>u.unit.id)).filter(id=>!request.unit||id===request.unit));
   const owners = new Set(definitions.filter(d=>d.kind==='entity' && d.domain===request.domain).map(d=>d.id));
-  const predicates = new Set(definitions.filter(d=>'shape' in d && d.shape!=='reserved' &&
-    (!request.domain || d.domain===request.domain || d.kind==='property' && readingOwners(d).some(id=>owners.has(id))) &&
+  const predicates = new Set(definitions.filter(d=>'shape' in d && supportsUnit(d) &&
+    (!request.domain || d.domain===request.domain || d.kind==='property' && unitEndpoints(d).source.some(id=>owners.has(id))) &&
     (!request.predicate || d.id===request.predicate)).map(d=>d.id));
   if (!units.size||!predicates.size) throw Error('No readings match the requested scope');
   const log = loadLedger(request.ledger);
