@@ -13,4 +13,12 @@ export function moveTo(list: readonly string[], value: string, at: number): stri
   return [...rest.slice(0, at), value, ...rest.slice(at)];
 }
 
+export function placeAfter(place: number, from: number, to: number): number {
+  'worklet';
+  if (place === from) return to;
+  if (place > from && place <= to) return place - 1;
+  if (place < from && place >= to) return place + 1;
+  return place;
+}
+
 export const sentList = (list: readonly string[]) => list.join(PICKS);
