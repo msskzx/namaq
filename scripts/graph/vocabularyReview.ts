@@ -66,6 +66,19 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown,def
 }
 
 export function checkReplay(before:Graph,after:Graph,approved:Group[]){
+  const evidence=new Map(after.evidence.map(row=>[row.evidence.id,row.hash]));
+  for(const row of before.evidence){
+    if(evidence.get(row.evidence.id)!==row.hash)throw Error('Changed or missing evidence '+row.evidence.id);
+  }
+  const witnesses=new Map(after.witnesses?.map(row=>[row.id,row]));
+  const placeApproval=approved.some(group=>group.predicate==='place.type');
+  for(const {id,hash,payload} of before.witnesses??[]){
+    const next=witnesses.get(id);
+    if(next?.hash===hash)continue;
+    if(placeApproval&&next&&'place' in payload&&'place' in next.payload&&
+      digest(canonical({...payload,rules:next.payload.rules}))===next.hash)continue;
+    throw Error('Changed or missing witness '+id);
+  }
   const nodes=new Map(after.entities.map(e=>[e.id,e]));
   const links=new Map(after.relations.map(r=>[r.id,r]));
   const retained=(before:readonly string[],after:readonly string[])=>before.every(id=>after.includes(id));

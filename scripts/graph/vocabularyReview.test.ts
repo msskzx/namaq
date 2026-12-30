@@ -6,7 +6,10 @@ import { loadGlossary, sourceValues } from '../../src/lib/glossary/registry';
 import { expect,it } from 'vitest';
 import { keyOf } from '../../src/lib/knowledge/evidence';
 import { classifications,classifier } from './extraction/vocabulary';
-import type { Graph } from './assembly/records';
+import { canonical,digest,type Graph } from './assembly/records';
+import { revision } from '../../src/lib/knowledge/closure';
+import { loadModel } from '../../src/lib/model/load';
+import { peopleFixture } from './experiments/pilot';
 import { approveValues,checkReplay,reviewQueue,withRollback } from './vocabularyReview';
 
 const predicate='event.type';
@@ -17,10 +20,11 @@ const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
 }));
 const witnesses=rows.map(({event,report,quote})=>{
   const id=keyOf('CATALOG_STORY',keyOf('EVENT',event),keyOf(...report));
-  return {id:keyOf('canonical',id),payload:{id,origin:'catalog',name:event,quote}};
+  const payload={id,origin:'catalog',name:event,quote};
+  return {id:keyOf('canonical',id),payload,hash:digest(canonical(payload))};
 });
 const entities=rows.map(({event},i)=>({id:keyOf('EVENT',event),facts:[],attestations:[witnesses[i].id]}));
-const graph={entities,witnesses} as unknown as Graph;
+const graph={entities,witnesses,evidence:[]} as unknown as Graph;
 
 it('replays every saved use of an approved term with its own report and leaves other suggestions pending',()=>{
   const input=[...rows,rows[1]];
@@ -162,15 +166,35 @@ it('checks every replayed citation and keeps the earlier evidence',()=>{
   expect(()=>checkReplay(after,changed,[])).toThrow(/Lost fact or evidence/);
 });
 
+it('rejects changed or missing source evidence even when every fact and relation keeps its references',()=>{
+  const before=peopleFixture(loadModel('.'));
+  const after=structuredClone(before);
+  const row=after.evidence[0];
+  row.evidence.statements[0].quotes[0].raw+=' تغير';
+  row.hash=revision(row.evidence);
+  expect(()=>checkReplay(before,after,[])).toThrow(/Changed or missing evidence/);
+  after.evidence.shift();
+  expect(()=>checkReplay(before,after,[])).toThrow(/Changed or missing evidence/);
+});
+
 it('accepts an approved place type only as a place classification',()=>{
   const entity=keyOf('PLACE','village');
   const use={entity,ref:'r',name:'n',citation:'c',quote:'q'};
   const group={predicate:'place.type',value:'قرية',uses:[use]};
-  const before:Graph={...graph,relations:[],entities:[{id:entity,kind:'PLACE',facts:[],attestations:[use.ref]}]};
+  const witness=(rules:string,passage=use.quote)=>{
+    const payload={id:'v',place:entity,source:'s',citation:use.citation,basis:use.name,passage,reused:true,rules};
+    return {id:use.ref,payload,hash:digest(canonical(payload))};
+  };
+  const before:Graph={...graph,witnesses:[witness('old')],relations:[],entities:[{id:entity,kind:'PLACE',facts:[],attestations:[use.ref]}]};
   const after=structuredClone(before);
   const fact={id:'f',predicate:'TYPE',role:'place',value:group.value,evidence:[use.ref] as const};
   after.entities[0].facts.push(fact);
+  after.witnesses=[witness('new')];
   checkReplay(before,after,[group]);
+  expect(()=>checkReplay(before,after,[])).toThrow(/Changed or missing witness/);
+  for(const changed of [[],[witness('new','other')]]){
+    expect(()=>checkReplay(before,{...after,witnesses:changed},[group])).toThrow(/Changed or missing witness/);
+  }
   fact.role='action';
   expect(()=>checkReplay(before,after,[group])).toThrow(/Missing approved reading/);
 });
