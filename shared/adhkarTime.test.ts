@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from './adhkar';
-import { dhikrFits, occasionsNow } from './adhkarTime';
+import { dhikrFits, lastPrayer, occasionToSay, occasionsNow } from './adhkarTime';
 
 const at = (hours: number, minutes = 0) => new Date(2026, 10, 18, hours, minutes);
-const times = { fajr: at(6, 1), dhuhr: at(12, 5), asr: at(14, 22), isha: at(18, 12) };
+const times = { fajr: at(6, 1), dhuhr: at(12, 5), asr: at(14, 22), maghrib: at(16, 56), isha: at(18, 12) };
 
 describe('the dhikr of the hour', () => {
   it('follows the prayer times of the reader\'s place', () => {
@@ -25,6 +25,20 @@ describe('the dhikr of the hour', () => {
     expect(dhikrFits({ occasions: ['morning', 'evening'] }, afternoon)).toBe(true);
     expect(dhikrFits({ occasions: ['food'] }, afternoon)).toBe(true);
     expect(dhikrFits({ occasions: ['sleep', 'after-prayer'] }, afternoon)).toBe(true);
+  });
+
+  it('knows the last prayer whose time came in', () => {
+    expect(lastPrayer(at(3), times)).toBe('isha');
+    expect(lastPrayer(at(11), times)).toBe('fajr');
+    expect(lastPrayer(at(17), times)).toBe('maghrib');
+    expect(lastPrayer(at(17), null)).toBe('asr');
+  });
+
+  it('counts a dhikr of two times under the time it is now', () => {
+    const both = ['morning', 'evening'] as const;
+    expect(occasionToSay(both, occasionsNow(at(7), times))).toBe('morning');
+    expect(occasionToSay(both, occasionsNow(at(16), times))).toBe('evening');
+    expect(occasionToSay(['sleep', 'after-prayer'], occasionsNow(at(16), times))).toBe('after-prayer');
   });
 
   it('leaves something to show at every hour', () => {

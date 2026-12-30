@@ -48,6 +48,15 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
 
 export const BUTTON_HEIGHT = 42;
 
+export function ButtonFace({ label }: { label: string }) {
+  const palette = usePalette();
+  return (
+    <View style={{ minHeight: BUTTON_HEIGHT, paddingHorizontal: BUTTON_SIDE, borderRadius: BUTTON_CORNER, borderWidth: 1, borderColor: palette.rule, justifyContent: 'center' }}>
+      <Text style={{ color: palette.ink, fontSize: 16 }}>{label}</Text>
+    </View>
+  );
+}
+
 export function Row({ children, gap = 8 }: { children: React.ReactNode; gap?: number }) {
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>{children}</View>;
 }

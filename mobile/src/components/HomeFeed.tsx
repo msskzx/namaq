@@ -4,7 +4,7 @@ import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, RotateCcw, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
@@ -29,7 +29,8 @@ import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, continueAfter, freshPicks, growPicks, partsInTurn, type Seen, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
 import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan';
-import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
+import { dhikrFits, occasionToSay } from '@shared/adhkarTime';
+import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import type { DrawingOrText } from '@shared/drawingText';
@@ -204,13 +205,13 @@ import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@sh
 import SurahTopics from './SurahTopics';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
-import { ADHKAR, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TABS, adhkarSource } from '@shared/adhkarCite';
+import { ADHKAR, stepAt, type Dhikr } from '@shared/adhkar';
+import { adhkarSource } from '@shared/adhkarCite';
 import { adhkarTimes, askedDhikr } from '@shared/quiz/adhkar';
-import { openDhikr } from '@/lib/adhkar';
+import { adhkarNow, openDhikr, useDhikrCounter } from '@/lib/adhkar';
 import { FEED_TERMS, termNamed, termsOfVerse, termsSharingVerses } from '@shared/hadith/bayquniyya';
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
-import { DhikrBody } from './Adhkar';
+import { DhikrBody, DhikrCounterRow } from './Adhkar';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
@@ -233,13 +234,14 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 const HEAD_GAP = 4;
 
-function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, under, after, children }: { head: React.ReactNode;
+function Post({ head, place, way, open, opens, press, actions, last, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, under, after, children }: { head: React.ReactNode;
   place?: string;
   way?: React.ReactNode;
   open?: React.ReactNode;
   opens?: { label: string; way: Way; first?: () => void; hint?: string };
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
+  last?: React.ReactNode;
   share?: React.ReactNode | false;
   picture?: { head: React.ReactNode; body: React.ReactNode | ((inner: number) => React.ReactNode) };
   video?: () => void;
@@ -262,7 +264,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={way ? <>{way}{lead}</> : lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
-          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot} under={under}>{body(openIt)}</CardWithRow>
+          : share || null}{last}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot} under={under}>{body(openIt)}</CardWithRow>
   );
   const shown = opens ? <ZoomOpen way={opens.way} bleed={bleed}>{go => {
       const openIt = () => { opens.first?.(); go(); };
@@ -1630,23 +1632,30 @@ function HadithTermPost({ id, palette: base }: { id: string; palette: Palette })
   );
 }
 
-const openDhikrCard = (item: Dhikr) => openDhikr(ADHKAR_TABS.find(tab => item.occasions.includes(tab))!, item.id);
+const openDhikrCard = (item: Dhikr) => openDhikr(occasionToSay(item.occasions, adhkarNow()), item.id);
 
 const DHIKR_PAD = { paddingHorizontal: 18, paddingVertical: 14, gap: 14 };
 
 function DhikrPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'adhkar');
+  const now = useMinute();
+  const { counts, tap, reset } = useDhikrCounter();
   const item = ADHKAR.find(each => each.id === id);
   if (!item) return null;
+  const occasion = occasionToSay(item.occasions, adhkarNow(now));
+  const key = saidKey(occasion, item.id);
+  const count = saidCount(counts, key);
+  const lit = !count || saidDone(counts, key) ? undefined : stepAt(item, count)?.step.quote;
   const often = item.repeat ? ` · ${counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])}` : '';
-  const open = () => openDhikrCard(item);
+  const open = () => openDhikr(occasion, item.id);
+  const head = <PostHead Icon={FEATURE_ICON.adhkar} art="adhkar" title="من الأذكار" sub={`${adhkarTimes(item)}${often}`} open={{ onPress: () => openUtility('adhkar'), label: 'افتح الأذكار' }} palette={palette} />;
   return (
-    <Post palette={palette} press={item.content.kind === 'text' ? { onPress: open, hint: 'يفتح الذكر في الأذكار' } : undefined} head={<PostHead Icon={FEATURE_ICON.adhkar} art="adhkar" title="من الأذكار" sub={`${adhkarTimes(item)}${often}`} open={{ onPress: () => openUtility('adhkar'), label: 'افتح الأذكار' }} palette={palette} />}
+    <Post palette={palette} head={head} picture={{ head, body: <View style={DHIKR_PAD}><DhikrBody item={item} palette={palette} /></View> }}
+      foot={<DhikrCounterRow item={item} occasion={occasion} count={count} onTap={() => tap(occasion, item)} palette={palette} />}
+      last={count > 0 && <Action Icon={RotateCcw} name="من جديد" label="من جديد" onPress={() => reset(occasion, item)} palette={palette} />}
       open={<OpenButton label="افتح الذكر في الأذكار" onPress={open} palette={palette} />}
       source={[adhkarSource(item)]}>
-      {item.content.kind === 'text'
-        ? <View style={DHIKR_PAD}><DhikrBody item={item} palette={palette} onTap={open} /></View>
-        : <OpenPart onPress={open} hint="يفتح الذكر في الأذكار" style={DHIKR_PAD}><DhikrBody item={item} palette={palette} /></OpenPart>}
+      <OpenPart onPress={open} hint="يفتح الذكر في الأذكار" style={DHIKR_PAD}><DhikrBody item={item} lit={lit} onTap={open} palette={palette} /></OpenPart>
     </Post>
   );
 }
@@ -1731,12 +1740,6 @@ function warmFeed(day: number, memorized: Memorized | null) {
   runWhenIdle(steps, WARM_AFTER, 'home: warm a card kind', homeGate);
 }
 const WARM_AFTER = 1500;
-
-const dhikrTimes = () => {
-  const place = prayerPlace.get();
-  const now = new Date();
-  return occasionsNow(now, place ? timesFor(place, now, prayerSettings.get()) : null);
-};
 
 function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: string; day: number; palette: Palette }) {
   if (kind in NOTE_OF) return <AyahNotePost kind={NOTE_OF[kind]} id={item} day={day} palette={palette} />;
@@ -1970,7 +1973,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const [more, setMore] = useState({ view, batches: 0 });
   const [turns] = useState(() => turnGroup(homeGate));
   const { seen, lastShown, due: dueNow, occasions } = useMemo(() => ({
-    seen: readFeedSeen(), lastShown: readShown(), occasions: dhikrTimes(),
+    seen: readFeedSeen(), lastShown: readShown(), occasions: adhkarNow(),
     due: dueQuestions(readMissed(), visit).filter(question => quizBookOn(question.kind as FeedQuizKind)),
   }), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
   const bookmarks = readBookmarks();
