@@ -312,7 +312,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 256,
+  "line": 257,
   "owner": "BattleReport",
   "key": "onPress",
   "label": "قصص ‹›",
@@ -325,7 +325,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 273,
+  "line": 274,
   "owner": "BattleDoors",
   "key": "openPart",
   "label": null,
@@ -345,7 +345,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 282,
+  "line": 283,
   "owner": "BattleDoors",
   "key": "open",
   "label": "قصصها",
@@ -4828,6 +4828,8 @@
   "route": "/scene",
   "opens": "المشهد",
   "on": [
+   "قسم من الغزوة",
+   "قصة النبي",
    "المشاهد"
   ]
  },
@@ -4843,13 +4845,11 @@
   "on": [
    "الرئيسية",
    "صفحة الآية",
-   "قسم من الغزوة",
    "تفاصيل الذكر",
    "الذكر",
    "حديث الأربعين",
    "حديث الصحيح",
    "الترجمة",
-   "قصة النبي",
    "جواب السؤال",
    "القصة",
    "سؤال من البحث",
