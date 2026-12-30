@@ -12,14 +12,14 @@ import type { TreeGroup } from '../../shared/quran/phraseTrees';
 import { branchQuestions } from '../../shared/quiz/branchQuestions';
 import { askedNodes } from '../../shared/quiz/branchAnswers';
 import { narratorQuestions } from '../../shared/quiz/hadith';
-import { seededRandom } from '../../shared/quiz/feedQuiz';
+import { FEED_QUIZ_NAMES, seededRandom } from '../../shared/quiz/feedQuiz';
 import { openContent } from '../phoneContent';
 
 test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, stored, swipePager, test, writeBlank } from './fixtures';
+import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, pickKinds, stored, swipePager, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -72,9 +72,7 @@ test("the quizzes page: a science's tree puts the tapped kind's question on the 
   await expect(page.getByText(/^ما كنية /).filter({ visible: true }).first()).toBeVisible();
 
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'سمّع الآية', exact: true }).click();
-  await page.getByRole('checkbox', { name: 'أوائل السور' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'ENDS', 'OPENINGS');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   // The ayah's words are boxes on its own page; the first is written into.
@@ -149,19 +147,25 @@ test('quiz choices sit inside the card with an inset, and the strip stays full-b
   expect(Math.abs(at.stripRight)).toBeLessThanOrEqual(1);
 });
 
-test('the solo setup shows every kind in the full science tree, open at first, each science folding on its name', async ({ page }) => {
+// Owner, 2026-12-30: four subjects and nothing picked, on every visit; what was narrowed behind «خيارات أخرى» stays in sight.
+test('the solo setup opens with nothing picked, says what a subject and the options hold, and is empty again on the next visit', async ({ page }) => {
   await open(page, '/quiz/solo');
-  const science = page.getByRole('button', { name: 'علوم القرآن', exact: true });
-  await expect(science).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('المتشابه اللفظي', { exact: true }).first()).toBeVisible();
-  const kind = page.getByRole('checkbox', { name: 'قارن الموضعين', exact: true });
-  await kind.click();
-  await expect(kind).toBeChecked();
-  await science.click();
-  await expect(kind).toHaveCount(0);
-  await expect(page.getByRole('checkbox', { name: 'ما الكنية؟', exact: true })).toBeVisible();
-  await science.click();
-  await expect(kind).toBeChecked();
+  const start = page.getByRole('button', { name: 'ابدأ الاختبار' });
+  await expect(start).toBeDisabled();
+  await expect(start).toBeInViewport();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await pickKinds(page, 'RECITE', 'BRANCHES');
+  await expect(page.getByRole('button', { name: `علوم القرآن، ${FEED_QUIZ_NAMES.RECITE}، ${FEED_QUIZ_NAMES.BRANCHES}` })).toBeVisible();
+  await expect(start).toBeEnabled();
+  await expect(start).toBeInViewport();
+  await page.getByRole('button', { name: 'خيارات أخرى', exact: true }).click();
+  await page.getByRole('button', { name: 'صعب', exact: true }).click();
+  await page.getByRole('button', { name: 'تم', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'خيارات أخرى، صعب' })).toBeVisible();
+  await open(page, '/quiz/solo');
+  await expect(start).toBeDisabled();
+  await pickKinds(page, 'BRANCHES');
+  await expect(page.getByRole('button', { name: 'خيارات أخرى، صعب' })).toBeVisible();
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered writes nothing of ours under the choices and no «الشاهد» (owner, 2026-12-12), and one «افتح» to the place', async ({ page }) => {
@@ -219,6 +223,7 @@ test.describe('a question answered wrong', () => {
 
 test('a solo quiz: right, wrong and empty answers, resume after reload, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
@@ -282,6 +287,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
 test('a solo quiz turns between questions with a sideways swipe, and lands on the whole of the next one', async ({ page }) => {
   // Owner, 2026-12-04: the hand-made swipe left a question parked half off the screen; the quiz now pages like iOS (ui/Pager).
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(leaves(page).first()).toBeVisible();
   const current = async () => (await stored<Run>(page, 'quiz-solo-run'))?.current;
@@ -312,6 +318,7 @@ test('a long ayah before a tree question wraps word by word inside the page, nev
   const question = branchQuestions(corpus.ayat as BranchAyah[], null, (corpus.trees as TreeGroup[]).filter(tree => tree.id === 'ليس عليكم'))[0];
   expect(question.prefixes.some(prefix => prefix.keys.includes('2:282'))).toBe(true);
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = (await stored<Run & Record<string, unknown>>(page, 'quiz-solo-run'))!;
@@ -332,6 +339,7 @@ test('a long ayah before a tree question wraps word by word inside the page, nev
 
 test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «إنهاء» asks once an answer is typed', async ({ page }) => {
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
@@ -354,6 +362,7 @@ test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and �
 
 test('a quiz the app was pulled away from (reopened on home, an alert, a link) is brought back by «عُد إلى الاختبار», not opened a second time', async ({ page }) => {
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
@@ -368,9 +377,7 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
 
 test('a solo quiz of which surah and recite questions: pick, reveal, then the result, with one way to the mushaf', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'في أي سورة؟' }).click();
-  await page.getByRole('checkbox', { name: 'سمّع بقية الآية' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'SURAH', 'RECITE');
   await expect(page.getByText('عدد الإجابات')).toHaveCount(0);
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
@@ -390,8 +397,7 @@ test('a solo quiz of which surah and recite questions: pick, reveal, then the re
 
 test('a compare quiz: the matrix only, a right and a wrong blank, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'قارن الموضعين' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'COMPARE');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -428,8 +434,7 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
 // «السيرة والغزوات» (owner, 2026-11-18): the sira stories and battles as a quiz kind, each answer with its source under it.
 test('a solo quiz of the sira and battles: pick the right answers, each shows its source collapsed to the book, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'السيرة والغزوات' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'SIRA');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -455,8 +460,7 @@ test('a solo quiz of the sira and battles: pick the right answers, each shows it
 test('a right pick fills with green, and a right answer you missed keeps only its outline', async ({ page }) => {
   // Owner, 2026-12-14: the fill always means "you got it".
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'السيرة والغزوات' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'SIRA');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
@@ -474,8 +478,7 @@ test('a right pick fills with green, and a right answer you missed keeps only it
 
 test('a solo quiz looks an answer up in the poem, and after the answer shows the verse that gives it', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'التحفة: أكمل البيت' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'TUHFA_COMPLETE');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -498,8 +501,7 @@ test('a solo quiz looks an answer up in the poem, and after the answer shows the
 
 test('a solo quiz of the year of a thing looks it up on the timeline, then names the book', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'في أي سنة كان؟' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'TARAJIM_LIFE');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -515,8 +517,7 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
 
 test('a hint shows the person without links, and so does «افتح» after the answer', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('checkbox', { name: 'صاحب المنقبة' }).click();
-  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await pickKinds(page, 'TARAJIM_VIRTUE');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
@@ -548,10 +549,11 @@ async function turnTo(page: Page, prompt: string) {
 }
 
 test.describe('«رتّب السور»', () => {
-  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
+  test.use({ seed: { 'quiz-solo-settings': { list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
 
   test('one list: a surah dragged lands in its place, the rest shift, a tap shows its card unnamed, and each in its place earns its share', async ({ page }) => {
     await open(page, '/quiz/solo');
+    await pickKinds(page, 'ORDER');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     const at = await turnTo(page, 'رتّب هذه السور كما في المصحف');
     await expect(page.getByText('اسحب السورة إلى مكانها', { exact: false }).and(page.locator(':not([aria-hidden="true"] *)'))).toBeVisible();
@@ -587,10 +589,11 @@ test.describe('«رتّب السور»', () => {
 });
 
 test.describe('«مجموعات الصحابة»', () => {
-  test.use({ seed: { 'quiz-solo-settings': { kinds: ['TARAJIM_GROUP'], list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
+  test.use({ seed: { 'quiz-solo-settings': { list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
 
   test('the four caliphs are put in order as people: a tap shows the man\'s own page, and no line speaks of a surah', async ({ page }) => {
     await open(page, '/quiz/solo');
+    await pickKinds(page, 'TARAJIM_GROUP');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     await turnTo(page, 'رتّب الخلفاء الراشدين كما تولّوا الخلافة');
     const shown = page.locator(':not([aria-hidden="true"] *)');
@@ -606,6 +609,7 @@ test.describe('«مجموعات الصحابة»', () => {
 
   test('the hint shows the whole group, and no name in it leaves the question', async ({ page }) => {
     await open(page, '/quiz/solo');
+    await pickKinds(page, 'TARAJIM_GROUP');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     await turnTo(page, 'من كان من العشرة المبشرين بالجنة؟ اختر كل ما يصح.');
     const shown = page.locator(':not([aria-hidden="true"] *)');
@@ -620,10 +624,11 @@ test.describe('«مجموعات الصحابة»', () => {
 // Juz 30's 37 surahs (owner, 2026-11-28 and 2026-12-15): the list is longer than the screen; a surah held at the bottom edge scrolls the list
 // down to the last place. Owner, 2026-12-29: the list must also scroll with the finger, he could not see what came after الشمس.
 test.describe('«رتّب سور الجزء» in a long juz', () => {
-  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
+  test.use({ seed: { 'quiz-solo-settings': { list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
 
   test('scrolls to its last surah and back, and a surah dragged by its grip, or held first, goes down past the screen to the last place', async ({ page }) => {
     await open(page, '/quiz/solo');
+    await pickKinds(page, 'ORDER');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     await turnTo(page, `رتّب سور الجزء ${num(30)}`);
     const row = (surah: number) => page.getByLabel(new RegExp(`^${num(surah)}، `)).and(page.locator(':not([aria-hidden="true"] *)'));
@@ -765,7 +770,7 @@ test('«أكمل النسب»: the name lands in a blank wide enough for any cho
 });
 
 test.describe('the band over an ayah\'s asked words', () => {
-  test.use({ seed: { 'quiz-solo-settings': { kinds: ['MEANING'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
+  test.use({ seed: { 'quiz-solo-settings': { list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
   const shares = (page: Page) => page.getByTestId('swept-band').evaluateAll(bands => bands.map(band => {
     const box = band.getBoundingClientRect();
     return { here: box.right > 0 && box.right <= innerWidth, share: box.width / band.parentElement!.getBoundingClientRect().width };
@@ -773,6 +778,7 @@ test.describe('the band over an ayah\'s asked words', () => {
 
   test('sweeps in once its question is on the screen, not while it waits beside the shown one (owner, 2026-12-22)', async ({ page }) => {
     await open(page, '/quiz/solo');
+    await pickKinds(page, 'MEANING');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     const drawn = async () => { const all = await shares(page); return all.some(band => band.here) && all.filter(band => band.here).every(band => band.share > 0.99); };
     await expect.poll(drawn).toBe(true);
@@ -792,6 +798,7 @@ test.describe('the band over an ayah\'s asked words', () => {
 
 test('a new quiz asks before it takes the place of one with answers, on the setup page and on a science page', async ({ page }) => {
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await writeBlank(page, leaf(0), 'شيء');
@@ -799,6 +806,7 @@ test('a new quiz asks before it takes the place of one with answers, on the setu
   const asked = page.getByRole('heading', { name: 'لديك اختبار لم تُنهه' });
 
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(asked).toBeVisible();
   await page.getByRole('button', { name: 'أبقه', exact: true }).last().click();
@@ -816,6 +824,7 @@ test('a new quiz asks before it takes the place of one with answers, on the setu
 // Owner, 2026-12-30: a swipe turned the question only from its words, not from the empty part under them or beside the bar's buttons.
 test('the whole page of a running quiz lies in the pager, down to the gaps of the bar', async ({ page }) => {
   await open(page, '/quiz/solo');
+  await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   const next = page.getByRole('button', { name: 'التالي' });

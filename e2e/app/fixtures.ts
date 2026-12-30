@@ -1,5 +1,6 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import { DAILY_TOPICS, INTERESTS } from '../../shared/interests';
+import { DAILY_TOPICS, INTERESTS, interestOf, SECTIONS } from '../../shared/interests';
+import { FEED_QUIZ_NAMES, type FeedQuizKind } from '../../shared/quiz/feedQuiz';
 
 /** What the app keeps in localStorage on the web (mobile/src/lib/deviceStorage.ts), set before the first script runs. */
 export type Seed = Record<string, unknown>;
@@ -313,3 +314,15 @@ export const innerHeight = (card: Locator) => card.evaluate(node => {
   const edges = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const;
   return Math.round(node.getBoundingClientRect().height - edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0));
 });
+
+/** Picks question kinds on the solo setup, which opens with none: each in its subject's sheet (owner, 2026-12-30). */
+export const pickKinds = async (page: Page, ...kinds: FeedQuizKind[]) => {
+  for (const { id, name } of SECTIONS) {
+    const here = kinds.filter(kind => interestOf(kind)?.section === id);
+    if (!here.length) continue;
+    await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    for (const kind of here) await page.getByRole('checkbox', { name: FEED_QUIZ_NAMES[kind], exact: true }).click();
+    await page.getByRole('button', { name: 'تم', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+};
