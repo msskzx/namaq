@@ -223,6 +223,7 @@ export const PICTURE_GROUND = {
   openings: { dark: '#0f111e', light: '#e5e7f1' },
   order: { dark: '#0d1318', light: '#e1e8ed' },
   party: { dark: '#0f111e', light: '#e5e7f1' },
+  people: { dark: '#180c11', light: '#f1e4e8' },
   person: { dark: '#0d121c', light: '#e3e7f0' },
   prayer: { dark: '#0d121d', light: '#e3e7f1' },
   prophet: { dark: '#0a1317', light: '#dfe9ee' },

@@ -8,7 +8,7 @@ const KINDS: readonly (readonly SectionLink[])[] = [
   [
     { label: 'السور', art: 'ayat', open: () => goTo('/ayat') },
     { label: 'الحديث', art: 'hadith', open: () => goTo('/hadith') },
-    { label: 'كل التراجم', art: 'person', open: () => goTo('/people') },
+    { label: 'كل التراجم', art: 'people', open: () => goTo('/people') },
   ],
   [
     { label: 'الغزوات والمعارك', art: 'battles', open: () => goTo('/atlas') },
