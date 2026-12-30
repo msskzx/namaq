@@ -6,7 +6,8 @@ import { SURAH_NAMES } from '../../shared/quran/surahNames';
 test.describe('«القسم» in the openings page', () => {
   test('shows no grouping until a scholar is picked, and a scholar\'s chip opens his words on the ayah page', async ({ page }) => {
     await open(page, '/openings');
-    await page.getByRole('tab', { name: 'القسم' }).click();
+    await page.getByRole('link', { name: /^القسم،/ }).click();
+    await expect(page).toHaveURL(/\/opening-kind\?kind=oath/);
     await expect(page.getByRole('radio', { name: 'بلا تجميع' })).toBeChecked();
     await expect(page.getByRole('heading', { name: /عند السيوطي/ })).toHaveCount(0);
     await page.getByRole('radio', { name: 'السيوطي' }).click();

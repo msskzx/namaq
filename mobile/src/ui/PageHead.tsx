@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 import { dark, ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { SEAL_ON_RAIN } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
-import { HEAD_ART, HEAD_ART_SHAPE, type PostArt } from '@/ui/headArt';
+import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
 import { JOIN, PictureBlend, useBeside } from '@/ui/PostHead';
 import { Text } from '@/ui/Text';
 import TitleSeal from '@/ui/TitleSeal';
@@ -17,7 +17,7 @@ const SEAL = 78;
 const SEALED_SHARE = 0.6;
 const SEAL_FOOT = JOIN + 6;
 
-export default function PageHead({ art, title, sub, seal, palette }: { art: PostArt; title: string; sub?: string; seal?: readonly string[]; palette: Palette }) {
+export default function PageHead({ art, title, sub, seal, palette }: { art: HeadArt; title: string; sub?: string; seal?: readonly string[]; palette: Palette }) {
   const width = usePageWidth();
   const top = useTopBarSpace();
   const beside = useBeside();

@@ -31,6 +31,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'play', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/play.tsx'], only: { side: 'app', why: 'other-form', note: 'games a small child plays with a finger, full screen on the phone (owner, 2026-12-26); the website is frozen until release 2' } },
   { id: 'oaths', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx'], web: ['quran/oaths'] },
   { id: 'openings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/openings.tsx'], web: ['quran/openings'] },
+  { id: 'opening-kind', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/opening-kind.tsx'], only: { side: 'app', why: 'other-form', note: 'one kind of surah openings, opened from its door on the phone; the website\'s openings page lists the kinds in place (frozen until release 2)' } },
   { id: 'order', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/order.tsx'], web: ['quran/order'] },
   { id: 'prophets', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets.tsx'], web: ['quran/prophets'] },
   { id: 'prophet', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophet-text.tsx'], web: ['quran/prophets/[slug]'] },

@@ -1575,8 +1575,8 @@
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
   "how": "goTo",
-  "route": "/openings",
-  "opens": "فواتح السور",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3044,6 +3044,7 @@
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
+   "نوع من فواتح السور",
    "فواتح السور"
   ]
  },
@@ -3647,8 +3648,8 @@
   "key": "[title, line, open]",
   "label": null,
   "how": "goTo",
-  "route": "/openings",
-  "opens": "فواتح السور",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
   "on": [
    "البحث",
    "القرآن"
@@ -5001,8 +5002,8 @@
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
   "how": "goTo",
-  "route": "/openings",
-  "opens": "فواتح السور",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
   "on": [
    "صفحة الآية"
   ]
@@ -5974,6 +5975,32 @@
   ]
  },
  {
+  "file": "mobile/src/screens/openingKind.tsx",
+  "line": 37,
+  "owner": "OpeningKindScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
+  "on": [
+   "نوع من فواتح السور"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/openings.tsx",
+  "line": 22,
+  "owner": "DOORS",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
+  "on": [
+   "فواتح السور"
+  ]
+ },
+ {
   "file": "mobile/src/screens/person.tsx",
   "line": 28,
   "owner": "PersonScreen",
@@ -6795,6 +6822,7 @@
    "المصحف عند آية",
    "النسب",
    "الأقسام",
+   "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
@@ -6876,6 +6904,7 @@
    "المصحف عند آية",
    "النسب",
    "الأقسام",
+   "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
@@ -6957,6 +6986,7 @@
    "المصحف عند آية",
    "النسب",
    "الأقسام",
+   "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",

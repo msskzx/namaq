@@ -994,7 +994,7 @@ function OpeningCardPost({ id, palette: base }: { id: string; palette: Palette }
   const palette = usePictured(base, 'openings');
   const card = openingList().find(each => each.id === id);
   if (!card) return null;
-  const open = () => goTo({ pathname: '/openings', params: { at: id } });
+  const open = () => goTo({ pathname: '/opening-kind', params: { at: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.openings} art="openings" title="من فواتح السور" sub={card.title} open={topic('/openings', 'افتح فواتح السور')} palette={palette} />}
       open={<OpenButton label={`افتح «${card.title}» في فواتح السور`} onPress={open} palette={palette} />}

@@ -33,7 +33,7 @@ flowchart RL
 |  | (onPress) | [الذكر](dhikr.md) | [components/SearchResults.tsx:125](../../mobile/src/components/SearchResults.tsx#L125) |
 |  | ([title, line, open]) | [المصطلح](term.md) | [components/SearchResults.tsx:131](../../mobile/src/components/SearchResults.tsx#L131) |
 |  | ([title, line, open]) | [مصطلحات الحديث](hadith-terms.md) | [components/SearchResults.tsx:132](../../mobile/src/components/SearchResults.tsx#L132) |
-|  | ([title, line, open]) | [فواتح السور](openings.md) | [components/SearchResults.tsx:133](../../mobile/src/components/SearchResults.tsx#L133) |
+|  | ([title, line, open]) | [نوع من فواتح السور](opening-kind.md) | [components/SearchResults.tsx:133](../../mobile/src/components/SearchResults.tsx#L133) |
 |  | ([title, line, open]) | [الأقسام](oaths.md) | [components/SearchResults.tsx:134](../../mobile/src/components/SearchResults.tsx#L134) |
 |  | ([title, line, open]) | [قصة النبي](prophets-slug.md) | [components/SearchResults.tsx:135](../../mobile/src/components/SearchResults.tsx#L135) |
 |  | ([title, line, open]) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:135](../../mobile/src/components/SearchResults.tsx#L135) |
