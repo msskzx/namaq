@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ADHKAR_OCCASIONS, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
-import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
+import { isCounted, saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
 import TopBar from '@/ui/TopBar';
 import { setCompact } from '@/lib/chrome';
@@ -25,7 +25,7 @@ function DhikrPage({ item, occasion, steps, count, onTap, onReset, height, botto
     <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom + 16, gap: 14 }}>
       <PageHead art="adhkar" title={`أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />
       {steps}
-      <DhikrCard item={item} occasion={occasion} counter={{ count, onTap, onReset }} palette={palette} />
+      <DhikrCard item={item} occasion={occasion} detailsApart counter={isCounted(occasion) ? { count, onTap, onReset } : undefined} palette={palette} />
     </ScrollView>
   );
 }
@@ -48,7 +48,7 @@ export default function DhikrScreen() {
   const steps = (at: number) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <StepDots names={items.map(item => item.id)} at={at} done={items.map(item => saidDone(count, saidKey(occasion, item.id)))} palette={palette}
-        label={`الذكر ${num(at + 1)} من ${num(items.length)}، قلت ${num(said)}`} />
+        label={`الذكر ${num(at + 1)} من ${num(items.length)}${isCounted(occasion) ? `، قلت ${num(said)}` : ''}`} />
       <Text style={{ color: palette.muted, fontSize: 13 }}>{num(at + 1)} من {num(items.length)}</Text>
     </View>
   );

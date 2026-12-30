@@ -7,7 +7,14 @@ import { compare, gramIndex, letters, mistuBody } from './secondWitness';
 
 type Book = { pages: { text: string; vol: string; page: number }[] };
 const BOOKS = { 'adhkar-nawawi': 1956, 'nataij-afkar': 30108, 'adhkar-nawawi-mustu': 13566 } as const;
-const EDITOR_ADDITIONS: Record<string, string> = { 38: 'قال السيوطي في " تحفة الأبرار بنكت الأذكار "' };
+const ENDS_BEFORE: Record<string, string> = {
+  38: 'قال السيوطي في " تحفة الأبرار بنكت الأذكار "',
+  115: '(بابُ التعوّذ',
+  151: 'فصل:',
+  388: 'وروينا في " صحيح مسلم " عن سعد',
+  448: 'وروينا في كتاب النسائي',
+  526: '٥٢٨ - وروينا',
+};
 const ARABIC = (n: number) => String(n).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 const asPrinted = (text: string) => text.replace(/ ?\([٠-٩]+\)/g, '').replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim();
 
@@ -19,8 +26,11 @@ function reportSpans(book: Book, problems: string[]) {
     const rest = all.slice(head.index + head[1].length);
     const end = rest.search(new RegExp(`\\n(${ARABIC(Number(number) + 1)} - |<span data-type="title")`));
     let printed = asPrinted(rest.slice(0, end < 0 ? undefined : end).replace(/<[^>]+>/g, ''));
-    const added = EDITOR_ADDITIONS[number];
-    if (added) printed = printed.slice(0, printed.indexOf(added)).trim();
+    const next = ENDS_BEFORE[number];
+    if (next) {
+      if (!printed.includes(next)) problems.push(`report ${number}: «${next}», where it ends, is not printed there`);
+      printed = printed.slice(0, printed.indexOf(next)).trim();
+    }
     if (paragraphs.join(' ') !== printed) problems.push(`report ${number}: the witness file differs from the printed report:\n  book: ${printed}\n  file: ${paragraphs.join(' ')}`);
   }
 }

@@ -165,7 +165,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
 - A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
   reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour. A line at the card's foot counts it, into the same count as
-  the adhkar page, under the time it is now for a dhikr of two times.
+  the adhkar page, under the time it is now for a dhikr of two times. What is said inside the prayer, or when something
+  comes up (illness, rain, a loss), has no counter (`isCounted` in `shared/adhkarCount.ts`).
 - Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done. Then the
   item seen longest ago comes first.
 - The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes

@@ -4,15 +4,15 @@ import { num } from './quran/arabicNumber';
 import { sourceById } from './sources';
 import type { SourceEntry } from './quiz/sources';
 
-export const ADHKAR_LABELS: Record<AdhkarOccasion, string> = { morning: 'صباح', evening: 'مساء', waking: 'يقظة', sleep: 'نوم', 'after-prayer': 'صلاة', clothing: 'لباس', 'leaving-home': 'خروج', food: 'طعام', travel: 'سفر' };
-export const ADHKAR_TABS: AdhkarOccasion[] = ['morning', 'evening', 'sleep', 'waking', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel'];
+export const ADHKAR_LABELS: Record<AdhkarOccasion, string> = { morning: 'صباح', evening: 'مساء', waking: 'يقظة', sleep: 'نوم', 'after-prayer': 'صلاة', clothing: 'لباس', 'leaving-home': 'خروج', food: 'طعام', travel: 'سفر', wudu: 'وضوء', adhan: 'أذان', mosque: 'مسجد', 'in-prayer': 'في الصلاة', distress: 'كرب', illness: 'مرض', death: 'عزاء', weather: 'مطر' };
+export const ADHKAR_TABS: AdhkarOccasion[] = ['morning', 'evening', 'sleep', 'waking', 'after-prayer', 'in-prayer', 'wudu', 'adhan', 'mosque', 'distress', 'clothing', 'leaving-home', 'food', 'travel', 'illness', 'weather', 'death'];
 
 const BOOK: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار', 'adhkar-nawawi-mustu': 'الأذكار، تحقيق مستو' };
 
 export const adhkarCite = (citation: AdhkarCitation) =>
   `${BOOK[citation.source]} ${citation.volume > 1 ? `${num(citation.volume)}/` : ''}${num(citation.page)}${citation.report ? ` ح${num(citation.report)}` : ''}`;
 
-export const ADHKAR_TITLES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'ما بعد الصلاة', clothing: 'اللباس', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
+export const ADHKAR_TITLES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'ما بعد الصلاة', clothing: 'اللباس', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر', wudu: 'الخلاء والوضوء', adhan: 'الأذان', mosque: 'المسجد', 'in-prayer': 'داخل الصلاة', distress: 'الاستخارة والكرب', illness: 'المرض', death: 'الموت والعزاء', weather: 'الريح والمطر' };
 
 export const SAHIH = { bukhari: sourceById('sahih-bukhari')!, muslim: sourceById('sahih-muslim')! };
 export const sahihCite = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => `${SAHIH[book].title.ar} ${num(n)}`;
@@ -62,8 +62,6 @@ export function adhkarQuotes(item: Dhikr): { text: string; words: Passage; cite:
     ...gradeQuotes(item),
   ];
 }
-
-export const ADHKAR_NAMES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', sleep: 'النوم', waking: 'الاستيقاظ', 'after-prayer': 'الصلاة', clothing: 'اللباس', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
 
 export function adhkarSource(item: Dhikr): SourceEntry {
   const books = [...new Set([...(item.sahih ? [] : [item.citation.source]), ...item.grades.map(grade => grade.citation.source)])];
