@@ -1,3 +1,4 @@
+import { review } from './review';
 import { supportsUnit } from '../../../src/lib/glossary/capabilities';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { readingSnapshot } from '../../../src/lib/model/verification';
@@ -27,12 +28,6 @@ export function coverage(work:Work[],runs:Run[]) {
 
 const outcome = z.enum(['found','absent','unsupported','failed','ambiguous']);
 const text = z.string().min(1);
-const nonblank = z.string().trim().min(1);
-const review = z.strictObject({
-  readers:z.array(nonblank).length(2),
-  verifier:nonblank,
-  issue:z.strictObject({page:text,quote:text,question:nonblank}).optional(),
-}).refine(r=>new Set([...r.readers,r.verifier]).size===3,'Three distinct runs required');
 const ledger = z.strictObject({
   intervals:z.array(z.strictObject({work:text.optional(),key:text,hash:text,from:z.number().int(),to:z.number().int(),outcome})),
   runs:z.array(z.strictObject({unit:text,predicate:text,source:text,witness:text,dependencies:text,definition:text,

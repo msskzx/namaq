@@ -104,10 +104,13 @@ are used for historical comparison only.
 For example, a verse now points to either a person or an event through REVEALED_ABOUT.
 The phone reads that direction for both subjects.
 
-[Pending readings](../../data/graph/readings/sourced-readings.json) enter the research graph with their
-source passages. [Publication selection](assembly/researchReadings.ts) checks their contents and removes
+[Research excerpts](../../data/graph/readings/sourced-readings.json) enter the research graph with their
+source passages. The [review records](../../data/graph/readings/excerpt-reviews.json) bind each
+decision or open question to its reading, source context, identities and glossary meanings.
+Use the [shared extraction workflow](../../agents/extraction/SKILL.md) to recheck changed readings.
+A review covers the excerpt alone. [Publication selection](assembly/researchReadings.ts) checks their contents and removes
 their contributions before selecting phone records, including on shared entities.
-The comparison therefore excludes pending readings such as the competing names for «بكة».
+The comparison therefore excludes research readings such as the competing names for «بكة».
 
 ### Which lookups to share
 

@@ -1,11 +1,18 @@
 import { deepStrictEqual } from 'node:assert';
-import { sourcedReadings } from '../extraction/sourcedReadings';
+import { reviewedExcerpts } from '../discovery/excerpts';
+import { projectExcerpts } from '../extraction/sourcedReadings';
 import { ordered, type Graph } from './records';
-import { validateProjection } from './projection';
 
-export function withResearchReadings(graph: Graph, layer = sourcedReadings()): Graph {
+export function sourcedReadings() {
+  return projectExcerpts(reviewedExcerpts());
+}
+
+export function withResearchReadings(graph: Graph): Graph {
+  return enrich(graph, sourcedReadings());
+}
+
+function enrich(graph: Graph, layer: Graph): Graph {
   if (graph.target !== 'research' || layer.target !== 'research') throw Error('Research only');
-  validateProjection(layer);
   const entities = new Map(graph.entities.map(e => [e.id, e]));
   for (const entity of layer.entities) {
     const prior = entities.get(entity.id);
@@ -36,6 +43,6 @@ export function publicationInput(graph: Graph): Graph {
   const source: Graph = { ...graph, projection: 'integrated', entities,
     relations: graph.relations.filter(r => !r.evidence.some(ref => refs.has(ref))),
     witnesses: graph.witnesses?.filter(w => !refs.has(w.id)) };
-  deepStrictEqual(withResearchReadings(source, layer), graph);
+  deepStrictEqual(enrich(source, layer), graph);
   return source;
 }

@@ -151,6 +151,10 @@ export async function run(command:string,args:string[]) {
     return (await import('../app/buildPhone')).buildPhone(undefined,finish);
   }
   if (command==='extract') {
+    if (first==='--excerpts') {
+      const {values} = parseArgs({args:rest,options:{plan:flag,ledger:text,save:flag}});
+      return (await import('./discovery/excerpts')).requestExcerpts(values);
+    }
     if (first==='--discover'&&!rest.length) return (await import('./discovery/discover')).discover();
     if (!args.length||args[0]==='--event-pages'||(args.length===1&&args[0]==='--event-types')) {
       return (await import('./extraction/entry')).extractionPacket(args);
@@ -168,7 +172,7 @@ function help(command:string) {
   const options:Record<string,string> = {
     glossary:'[--diff --base=REF | --generate]',
     ingest:'[--source=ID | --pin ID | --shamela ...]',
-    extract:'[--plan] [--source=ID] [--domain=ID] [--unit=ID] [--predicate=ID] [--ledger=FILE [--save]] | --discover | --people | --identity | --event-pages VOLUME/PAGE ... | --event-types',
+    extract:'[--plan] [--source=ID] [--domain=ID] [--unit=ID] [--predicate=ID] [--ledger=FILE [--save]] | --excerpts [--plan | --ledger=FILE --save] | --discover | --people | --identity | --event-pages VOLUME/PAGE ... | --event-types',
     validate:'[--source=ID] | [--only=glossary|model|catalog|integrity|unsourced|adhkar|sahih|phone]',
     review:'--type=vocabulary|cards|story|compare | --cards | --proposals DIR',
     approve:'--type=vocabulary|cards|story|compare --by=NAME --revision=ID [--file=FILE --base=SHA]',

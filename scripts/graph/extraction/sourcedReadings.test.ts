@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { roundTrip } from '../writers/roundTrip';
-import { sourcedReadings, type ReadingEvidence } from './sourcedReadings';
+import { sourcedReadings } from '../assembly/researchReadings';
+import type { ReadingEvidence } from './sourcedReadings';
 
 const saved = roundTrip(sourcedReadings());
 

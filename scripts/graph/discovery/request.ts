@@ -1,4 +1,4 @@
-import { closeSync,openSync,renameSync,unlinkSync,writeFileSync } from 'node:fs';
+import { requireFreshReview,writeReviews } from './review';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
@@ -35,8 +35,7 @@ function assertFreshRuns(saved:Ledger,update:Ledger) {
     const evidence = new Set(old.evidence);
     if (old.id===run.id && old.outcome===run.outcome &&
         evidence.size===run.evidence.length && run.evidence.every(id=>evidence.has(id))) continue;
-    const ids = new Set([...old.review.readers,old.review.verifier]);
-    if ([...run.review.readers,run.review.verifier].some(id=>ids.has(id))) throw Error('Changed reading needs fresh runs');
+    requireFreshReview([old.review],run.review);
   }
 }
 
@@ -79,25 +78,7 @@ export function checkSavedReadings(previous?:Ledger) {
 }
 
 export function updateLedger(path:string, merge:(saved:Ledger)=>Ledger) {
-  const temp = path+'.pending';
-  let fd;
-  try {
-    fd = openSync(temp,'wx');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code==='EEXIST') throw Error('Reading save in progress. Retry after checking '+temp);
-    throw error;
-  }
-  try {
-    try {
-      writeFileSync(fd,JSON.stringify(merge(loadLedger(path===savedLedger ? undefined : path)),null,2)+'\n');
-    } finally {
-      closeSync(fd);
-    }
-    renameSync(temp,path);
-  } catch (error) {
-    unlinkSync(temp);
-    throw error;
-  }
+  writeReviews(path,()=>merge(loadLedger(path===savedLedger ? undefined : path)));
 }
 
 export function requestReadings(request:Request) {

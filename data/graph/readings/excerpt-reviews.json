@@ -1,0 +1,451 @@
+[
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"4/76-p2\",\"102\",\"PACT_BROTHER\",\"abdur-rahman-ibn-awf\",\"local-uthman\"]",
+    "revision": "7f3810b90fe9ca05c6f12e6df1bdf634ccac58f9616c0ccfe1e6feea0fa894e8",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"4/213-p5\",\"23\",\"PACT_BROTHER\",\"jaafar-ibn-abi-talib\",\"muadh-ibn-jabal\"]",
+    "revision": "2c118a99dc4772d528e11f390b9c49d9e2d3fa6af0a30244f6075b36f4da0453",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/100-p2\",\"40\",\"KIN_OF\",\"waraqah-ibn-nawfal\",\"khadijah-bint-khuwaylid\"]",
+    "revision": "8e152a964a4bebf901be185e1cde1c5a8dd3a6add88cd4f9fbbb4c7c4e725716",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/106-p2\",\"56\",\"PATERNAL_COUSIN\",\"waraqah-ibn-nawfal\",\"khadijah-bint-khuwaylid\"]",
+    "revision": "36a638e8247877d187b8bfb1468f23e4dca239160671177da8cdd23000529921",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/93-p5\",\"332\",\"NURSED\",\"local-thuwaybah\",\"prophet-muhammad\"]",
+    "revision": "9865490cffbcbb9e668740e9b5ec38f3a542149b6bc34179a1281b3a8eb57de0",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/93-p5\",\"332\",\"NURSED\",\"local-thuwaybah\",\"hamzah-ibn-abd-al-muttalib\"]",
+    "revision": "baee4587d6268cce1dc9d87180bb3d57c0b873b6ee6f579f3a1c31755482b25e",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/93-p5\",\"332\",\"NURSED\",\"local-thuwaybah\",\"abu-salamah\"]",
+    "revision": "41bb77ee743a49953c94d113fe0f6cb361a94f1a041d6a5b1c843303b8f0f434",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"4/172-p2\",\"57\",\"MILK_SIBLING_OF\",\"hamzah-ibn-abd-al-muttalib\",\"prophet-muhammad\"]",
+    "revision": "da507bf8c371af939511a0c7d5bb7662373ce27d2606df35700aa81afb475ed7",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"4/167-p3\",\"13\",\"MAWLA_OF\",\"salim-mawla-abi-hudhayfah\",\"abu-hudhayfah\"]",
+    "revision": "6da90d08743780c8e3a73eaddd4ce3ecb642327452e109342261366e5161167a",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/112-p1\",\"188\",\"CALLED_TO_ISLAM\",\"abu-bakr-as-siddiq\",\"abdur-rahman-ibn-awf\"]",
+    "revision": "3a8e16382d8e367cd9a799d64ac671b5baa8ec8f56027e5bad045ce2cb3d7213",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/346-p3\",\"81\",\"ALLIED_WITH\",\"local-marthad\",\"hamzah-ibn-abd-al-muttalib\"]",
+    "revision": "44bf77fb4a26e02f239d50062a64a7b5394f21db5c29fe128dbc0ccfafaa13b4",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/446-p9\",\"154\",\"ALLIED_WITH\",\"local-marthad\",\"hamzah-ibn-abd-al-muttalib\"]",
+    "revision": "a0fbd3decaf0c05f716ae26f4aede2d9b38d7170679ec3e4dc3b5a8c269f48e3",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/246-p3\",\"99\",\"DURATION\",\"local-stay-at-tabuk\",\"بضع عشرة ليلة\"]",
+    "revision": "05f26e6537c8fd91401f4d610a6baddfc144d637a3b66be098656e4367115b32",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/246-p4\",\"69\",\"DURATION\",\"local-stay-at-tabuk\",\"عشرين يوما\"]",
+    "revision": "4ecdf36b72be5b985699ac574bc1c6d55d490f12c22a89e32c62c24585cf8187",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/454-p6\",\"0\",\"BEFORE\",\"expulsion-of-banu-nadir\",\"later\",\"uhud\"]",
+    "revision": "fdd404e6e3d10c5aec38dc25418971490c2cbaef2074207957e062f4d1700554",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/454-p6\",\"33\",\"BEFORE\",\"expulsion-of-banu-nadir\",\"earlier\",\"the-day-of-bir-maunah\",\"uhud\"]",
+    "revision": "c6795a9f1a3dc661bb45f8256547810a0fd9ff11728de6827830da1581776a90",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/33-p4\",\"169\",\"EVENT_DATE\",\"rebuilding-of-the-kaaba\",\"على رأس خمس وعشرين سنة من الفيل\"]",
+    "revision": "1de38292498242a060a426c6a96c3ec6cdd74cbba4f5bcf864d79c4a312b6de5",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/65-p2\",\"0\",\"BEFORE\",\"rebuilding-of-the-kaaba\",\"later\",\"local-mabath\"]",
+    "revision": "225e49b8992f18e85ddab256a380da3cc20ba29de795972b118ce7e500b3d113",
+    "review": {
+      "readers": [
+        "/root/interval_a",
+        "/root/interval_b"
+      ],
+      "verifier": "/root/interval_verify"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/21-p2\",\"0\",\"EVENT_DATE\",\"local-zayd-taraf\"]",
+    "revision": "122d016fe8e976c28d093eadb1e86e7fdf02ccdb371b195c846e67852ea2cd8c",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"3/63-p2\",\"6\",\"CAUSE\",\"local-order-to-collect-quran\",\"استحر القتل بقراء القرآن يوم اليمامة\"]",
+    "revision": "ed5e7ef515d675d19ccb9c3c0483d8ea01b9b0b379e451d33067b59e14bf8e26",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"3/67-p4\",\"131\",\"OUTCOME\",\"fihl\",\"فنفاهم عن فحل\"]",
+    "revision": "5c660493d92af45648bf59e6e65ac40b7c69be802931d14bc8892e6ac515f90c",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"3/67-p4\",\"27\",\"BEFORE\",\"ajnadayn\",\"target\",\"fihl\"]",
+    "revision": "9a61d639e101749b89317b5f8c8ce5088578c55d3a5c86f9d7257061e4aa5ea9",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/119-p2\",\"0\",\"CAUSED\",\"local-envoy-killing-and-response\",\"target\",\"local-departure-for-mutah\"]",
+    "revision": "356cc8221b7133a1a4e7d0afabb99f4468c60655f45f9825d7c17c474b9ee42b",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/14-p3\",\"137\",\"description\",\"the-killing-of-abu-rafi\"]",
+    "revision": "088ec21be5cf5dd6edcea7cdda2fccfc4f3668c6f1024c6c0332209e2f0bf710",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/16-p2\",\"48\",\"description\",\"the-killing-of-abu-rafi\"]",
+    "revision": "134bd1f6e02d159f5beeb59d5284195a32a10d18c08fbcce5549983a2102741d",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/5-p3\",\"187\",\"purpose\",\"local-banu-lihyan\"]",
+    "revision": "6c264ace96916e0fbf920937bc2e1ea1117bae95f53f1ab1a736ba3957931352",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/14-p2\",\"0\",\"ACTION\",\"the-killing-of-abu-rafi\",\"[\\\"SENT\\\",\\\"dispatch\\\",\\\"prophet-muhammad\\\",\\\"ansar-party\\\"]\"]",
+    "revision": "a4a65108587ab6015592f3ff1ebea65bb12f7e098ae6942b54e7f2f5797431c1",
+    "review": {
+      "readers": [
+        "/root/interval_a",
+        "/root/interval_b"
+      ],
+      "verifier": "/root/interval_verify"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/14-p3\",\"0\",\"ACTION\",\"the-killing-of-abu-rafi\",\"[\\\"COMMANDED\\\",\\\"leader\\\",\\\"ibn-atik\\\",\\\"ansar-party\\\"]\",\"[\\\"SENT\\\",\\\"dispatch\\\",\\\"prophet-muhammad\\\",\\\"ansar-party\\\"]\"]",
+    "revision": "30f47b206c7d00491670326b22fe43eda7a224da491c37f04ed7fb630c4854a9",
+    "review": {
+      "readers": [
+        "/root/interval_a",
+        "/root/interval_b"
+      ],
+      "verifier": "/root/interval_verify"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/397-p5\",\"0\",\"ACTION\",\"uhud\",\"[\\\"COMMANDED\\\",\\\"leader\\\",\\\"abdullah-ibn-jubayr\\\",\\\"archers\\\"]\"]",
+    "revision": "4ea28ff60b6f3f53df44db4cc5cd5d128ce068d1129469feffa1bed674248f61",
+    "review": {
+      "readers": [
+        "/root/interval_a",
+        "/root/interval_b"
+      ],
+      "verifier": "/root/interval_verify"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/398-p1\",\"38\",\"ACTION\",\"uhud\",\"[\\\"PARTICIPATED_IN\\\",\\\"archers\\\",\\\"archers\\\",\\\"uhud\\\"]\",\"[\\\"PARTICIPATED_IN\\\",\\\"commander\\\",\\\"abdullah-ibn-jubayr\\\",\\\"uhud\\\"]\"]",
+    "revision": "f627ce6807e7155ed2bb14dc3fe4178c542607607785a9ed61dd857e7b38cd47",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final",
+      "issue": {
+        "page": "1/398-p1",
+        "quote": "أنسيتم ما قال لكم",
+        "question": "The question continues in 1/398-p2 with «رسول الله صلى الله عليه وسلم؟». Can the citation include that continuation so the reminder by عبد الله بن جبير is complete?"
+      }
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"2/5-p3\",\"27\",\"ACTION\",\"local-banu-lihyan\",\"[\\\"SENT\\\",\\\"dispatch\\\",\\\"prophet-muhammad\\\",\\\"riders\\\"]\"]",
+    "revision": "0b8222fe0f35ee08cdae75177eda6fb1367c76c1c1053c5e35a552f82a843e18",
+    "review": {
+      "readers": [
+        "/root/interval_a",
+        "/root/interval_b"
+      ],
+      "verifier": "/root/interval_verify"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"1\",\"18969\"]",
+    "revision": "475a479c9f9bee00d3bb707d1b38918ce20317f0feb11fdae3bf10fdb4b1f369",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final",
+      "issue": {
+        "page": "1/47",
+        "quote": "وَذَهَبَ بَعْضُهُمْ إِلَى أَنَّهَا نَزَلَتْ مَرَّتَيْنِ",
+        "question": "Does the سورة الفاتحة heading suffice for a SURAH reading when prompt.REVEALED_AT asks for a quoted ayah? The two complete descents are one anonymous view without a quoted verse."
+      }
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"1\",\"19098\"]",
+    "revision": "1f025630584798feffca5e53313affd844f2a0cdaf33d169d305025f559f5a01",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final",
+      "issue": {
+        "page": "1/47",
+        "quote": "نَزَلَتْ نِصْفَيْنِ",
+        "question": "Can the heading establish SURAH scope without a quoted ayah, and how should we preserve السيوطي’s later «والظاهر أنه النصف الثاني ولا دليل لهذا القول» separately from the unnamed view relayed by أبو الليث السمرقندي, without inferring verse numbers?"
+      }
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"64\",\"26395\"]",
+    "revision": "cd3588589a6ae4c6944206fef680b7e543f7f91c3459ab806040a882a6c8211b",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"64\",\"27112\"]",
+    "revision": "cedd7e9fa115f0be8d8276ddefbb6906009e23abc89a9deee1413fbb4fdb0778",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"64\",\"27169\"]",
+    "revision": "2ae7eb4c39596c069d58d42946a50258147602f37a67b1e753083a50c3abf4b1",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"64\",\"27237\"]",
+    "revision": "a8237c659efc247c218677c7b175e76014c036c806a8f118338282c0ff30e216",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"1\",\"17305\"]",
+    "revision": "9b24b15f5829ba561041b8a905894b3b9cd8a1b5e0d5a997b74a0b695b9d69c6",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final"
+    }
+  },
+  {
+    "id": "[\"SOURCED_READING\",\"itqan\",\"1\",\"18152\"]",
+    "revision": "ed852b29190eb96b2506401a5f768fd91232cd2853617f465724a458c274a80d",
+    "review": {
+      "readers": [
+        "/root/guide_reader_east",
+        "/root/guide_reader_west"
+      ],
+      "verifier": "/root/guide_verify_final",
+      "issue": {
+        "page": "1/46",
+        "quote": "وَاشْتُهِرَ عَنْ مُجَاهِدٍ الْقَوْلُ بِأَنَّهَا مَدَنِيَّةٌ",
+        "question": "How should the reading retain الحسين بن الفضل’s direct objection «هذه هفوة من مجاهد» alongside the sound transmission to مجاهد through الفريابي and أبو عبيد? The objection concerns his opinion, not its attribution."
+      }
+    }
+  }
+]

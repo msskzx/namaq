@@ -79,5 +79,6 @@ type Reading = SiyarReading | ItqanReading;
 export type Span = { entryStart?: number; anchor: string; passage: string; start: number; end: number; hash: string };
 export type ReadingEvidence = {
   id: string; source: string; spans: Span[]; reading: Reading;
+  issue?: { page:string; quote:string; question:string };
   edition?: ItqanBookData['source']; status?: 'DISPUTED';
 };

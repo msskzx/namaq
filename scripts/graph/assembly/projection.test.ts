@@ -4,8 +4,7 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Relation } from '../../../src/lib/knowledge/types';
 import { bookEntity, validateProjection } from './projection';
 import { type Graph, ordered } from './records';
-import { publicationInput, withResearchReadings } from './researchReadings';
-import { sourcedReadings } from '../extraction/sourcedReadings';
+import { publicationInput, sourcedReadings, withResearchReadings } from './researchReadings';
 import { roundTrip } from '../writers/roundTrip';
 
 function entity(kind: string, key: string): Entity {

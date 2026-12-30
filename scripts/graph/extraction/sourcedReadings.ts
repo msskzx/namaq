@@ -1,10 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { graphGlossary } from '../../../shared/graphGlossary';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Entity, Relation, Some } from '../../../src/lib/knowledge/types';
 import { readYearHeading } from '../../../src/lib/model/dateReader';
 import { canonical, digest, ordered, type Graph } from '../assembly/records';
-import { readingEvidence } from './sourcedReadingsEvidence';
+import { validateProjection } from '../assembly/projection';
 import type { Actor, ReadingEvidence } from './sourcedReadingsSchema';
 
 export type { ReadingEvidence } from './sourcedReadingsSchema';
@@ -13,7 +13,7 @@ function add(refs: Some<string>, ref: string): Some<string> {
   return refs.includes(ref) ? refs : [refs[0], ...refs.slice(1), ref];
 }
 
-export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/graph/readings/sourced-readings.json', 'utf8'))): Graph {
+export function projectExcerpts(excerpts: ReadingEvidence[]): Graph {
   const entities = new Map<string, Entity>();
   const relations = new Map<string, Relation>();
   const witnesses: NonNullable<Graph['witnesses']> = [];
@@ -90,7 +90,9 @@ export function sourcedReadings(input: unknown = JSON.parse(readFileSync('data/g
       }
     }
   }
-  for (const payload of readingEvidence(input)) project(payload);
-  return ordered({ schema: 1, projection: 'integrated', target: 'research',
+  for (const payload of excerpts) project(payload);
+  const graph = ordered({ schema: 1, projection: 'integrated', target: 'research',
     entities: [...entities.values()], relations: [...relations.values()], witnesses, evidence: [] });
+  validateProjection(graph);
+  return graph;
 }
