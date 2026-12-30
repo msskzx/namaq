@@ -494,12 +494,11 @@ function describe(r,newSide){
   return [display(id),...(r.canonicalItem?[id.slice(7).replaceAll('-',' ')]:[])];
  }
  const [first,second]=r.item.split(' → ');
- const eventFirst=first.startsWith('event:')||first.startsWith('battle:');
+ const [from,to]=r.reverseEndpoints?[second,first]:[first,second];
  const role=newSide&&r.storyCorrection;
- const person=newSide&&r.correctedPerson?'person:'+r.correctedPerson:eventFirst?second:first;
- const context=eventFirst?first:second;
- const subjects=[display(person),display(context)];
- if(r.correctedPerson&&display('person:'+r.correctedPerson)===display(second))subjects[0]+=' · '+person.slice(7).replaceAll('-',' ');
+ const subject=newSide&&r.correctedPerson?'person:'+r.correctedPerson:from;
+ const subjects=[display(subject),display(to)];
+ if(r.correctedPerson&&display('person:'+r.correctedPerson)===display(from))subjects[0]+=' · '+subject.slice(7).replaceAll('-',' ');
  return [role||title(newSide&&r.newFamily||r.family),...subjects];
 }
 function draw(){

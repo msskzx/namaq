@@ -10,7 +10,7 @@ import type { Graph } from './assembly/records';
 import { approveValues,checkReplay,reviewQueue,withRollback } from './vocabularyReview';
 
 const predicate='event.type';
-const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
+const definitions={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{MARRIAGE:'زواج'}},PLACE:{types:{}}}};
 const values=sourceValues(loadGlossary(),{},()=>definitions);
 const rows=['MARRIAGE','PLEDGE',' pledge ','INJURY'].map((value,i)=>({
   event:String(i),report:['HADITH','bukhari',String(i+1)],predicate,value,quote:'غَزْوَةٌ passage '+i,
@@ -96,7 +96,7 @@ it('binds approvals to the property revision while allowing label corrections',(
   expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]},definitions)).toThrow(/stale/);
 });
 
-const pendingTypes={kinds:{PERSON:graphGlossary.kinds.PERSON,
+const pendingTypes={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,
   EVENT:{types:{MIRACLE:'معجزة'},graphOnly:['MIRACLE']},
   PLACE:{types:{'قرية':'قرية'},graphOnly:['قرية']}}};
 const current=sourceValues(loadGlossary(),{},()=>pendingTypes);
@@ -137,7 +137,7 @@ it('expires a review if the pending Arabic label or canonical type changes',()=>
   const groups=[{...item,uses:[]}];
   const {revision}=reviewQueue(groups,current,loadGlossary(),pendingTypes);
   const apply=(types:Record<string,string>,term:string)=>approveValues(current,groups,
-    {revision,approve:[item]},{kinds:{...pendingTypes.kinds,EVENT:{types,graphOnly:[term]}}});
+    {revision,approve:[item]},{...pendingTypes,kinds:{...pendingTypes.kinds,EVENT:{types,graphOnly:[term]}}});
   expect(()=>apply({MIRACLE:'علامة'},'MIRACLE')).toThrow(/stale/);
   expect(()=>apply({miracle:'معجزة'},'miracle')).toThrow(/stale/);
 });
@@ -209,5 +209,15 @@ it('restores the glossary, generated files and build pointer on a failed replay'
     expect(readFileSync(files[3],'utf8')).toBe(files[3]);
   }finally{
     rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+it('expires an exported approval when the reviewed type maps to a different graph predicate or role',()=>{
+  const item={predicate:'place.type',value:'قرية'};
+  const groups=[{...item,uses:[]}];
+  const {revision}=reviewQueue(groups,current,loadGlossary(),pendingTypes);
+  for(const mapping of [{predicate:'TYPE',role:'action'},{predicate:'NAME',role:'place'}]){
+    const changed={...pendingTypes,source:{...pendingTypes.source,'place.type':mapping}};
+    expect(()=>approveValues(current,groups,{revision,approve:[item]},changed)).toThrow(/stale/);
   }
 });

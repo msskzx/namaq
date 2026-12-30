@@ -109,7 +109,8 @@ it('matches sourced catalog places even without coordinates and keeps fresh plac
   expect(new Set(pinned)).toEqual(new Set(places.filter(p=>p.at).map(p=>'place:'+p.slug)));
   const catalog=new Set(places.map(p=>'place:'+p.slug));
   expect(catalog.size).toBeGreaterThan(0);
-  expect(new Set(rows.filter(r=>r.proposed===false).map(r=>r.item))).toEqual(catalog);
+  expect(new Set(rows.filter(r=>r.reason.includes('Matched the catalog')).map(r=>r.item))).toEqual(catalog);
+  for(const row of rows)expect(row.proposed).toBe(row.readings?.some(r=>!r.reused));
   expect(rows.some(r=>r.proposed&&!catalog.has(r.item))).toBe(true);
 });
 
@@ -281,7 +282,7 @@ it('groups additional revelation links with the same event and person filters as
 });
 
 it('exports a usable Arabic label for new types and keeps the existing label for a pending type',async()=>{
-  const definitions={kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{}},
+  const definitions={source:graphGlossary.source,kinds:{PERSON:graphGlossary.kinds.PERSON,EVENT:{types:{}},
     PLACE:{types:{'قرية':'قرية'},graphOnly:['قرية']}}};
   const values=sourceValues(loadGlossary(),{},()=>definitions);
   const groups=[{predicate:'event.type',value:'ILLNESS',uses:[]},{predicate:'place.type',value:'قرية',uses:[]}];
@@ -310,6 +311,56 @@ it('exports a usable Arabic label for new types and keeps the existing label for
     const approved=approveValues(values,groups,JSON.parse(await download!.text()),definitions);
     expect(approved.kinds.EVENT.types.ILLNESS).toBe('مرض');
     expect(approved.kinds.PLACE.types['قرية']).toBe('قرية');
+  }finally{
+    dom.window.close();
+  }
+});
+
+it('keeps source and review status independent of a catalog match for a place',async()=>{
+  const {places=[]}=await loadCatalog();
+  const graph=placeLayer(places);
+  const place=graph.entities.find(e=>e.attestations.every(ref=>graph.witnesses?.some(w=>
+    w.id===ref&&'place' in w.payload&&w.payload.reused)))!;
+  const record=peopleFixture(loadModel('.')).evidence[0];
+  record.evidence.assertion.status='PROPOSED';
+  graph.evidence.push(record);
+  const prior=place.attestations;
+  const report=()=>{
+    const after=index(graph);
+    const rows=additions([],new Map(),graph,after).extra;
+    placeDetails(rows,graph,after);
+    return rows.find(r=>r.evidence?.includes(record.evidence.id))!;
+  };
+  place.attestations=[record.evidence.id,...prior];
+  expect(report()).toMatchObject({proposed:true,reviewed:false});
+  place.attestations=[record.evidence.id];
+  expect(report().reason).not.toContain('reviewed passage');
+  record.evidence.assertion.status='DISPUTED';
+  const publication={id:'decision',record:record.evidence.id,revision:record.hash};
+  graph.evidence[0]={...record,publication,review:{...publication,reviewer:'reader',qualification:'editor',date:'2026-12-22'}};
+  expect(report()).toMatchObject({proposed:false,disputed:true,reviewed:true});
+});
+
+it('displays links in graph direction for both baseline and additional readings',()=>{
+  const empty=index({schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]});
+  const links=[
+    ['event:raid','TOLD_IN','hadith:bukhari:1',['raid','Bukhari 1']],
+    ['battle:raid','event.place','place:town',['raid','town']],
+    ['event:raid','REVEALED_ABOUT','ayah:1:1',['Ayah 1:1','raid']],
+    ['person:companion','REVEALED_ABOUT','ayah:1:1',['Ayah 1:1','companion']],
+    ['battle:raid','PARTICIPATED_IN','person:companion',['companion','raid']],
+  ] as const;
+  const pages={rows:[],extra:[],displayNames:{},inventory:[],outside:{},phone:'test',main:'test'};
+  const html=readFileSync('scripts/graph/evaluation/coverage.html','utf8').replace('DATA_HERE',JSON.stringify({pages}));
+  const dom=new JSDOM(html,{runScripts:'dangerously'});
+  try{
+    const describe=dom.window.describe;
+    for(const [from,t,to,expected] of links){
+      const [row]=compareRows('Main links',[{from,t,to,src:['test']}],empty,empty,[]);
+      expect(describe(row,false).slice(1)).toEqual(expected);
+      if(t==='PARTICIPATED_IN')expect(describe({...row,correctedPerson:'other'},true).slice(1)).toEqual(['other','raid']);
+    }
+    expect(describe({scope:'Main links',extra:true,family:'HAPPENED_AT',item:'event:raid → place:town'},true).slice(1)).toEqual(['raid','town']);
   }finally{
     dom.window.close();
   }

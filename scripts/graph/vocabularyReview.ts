@@ -12,7 +12,8 @@ import { jsonWriter } from './writers/json';
 
 const path='data/glossary/graph.json';
 const pages='.cache/graph/research/pages';
-const definitions=():TypeDefinitions=>JSON.parse(readFileSync(path,'utf8'));
+type ReviewDefinitions=TypeDefinitions & {source:Record<string,ReturnType<typeof graphFact>>};
+const definitions=():ReviewDefinitions=>JSON.parse(readFileSync(path,'utf8'));
 
 export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary(),graph=definitions()){
   const properties=entries.filter(d=>d.kind==='property').filter(d=>Object.hasOwn(values,d.id));
@@ -24,7 +25,8 @@ export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossar
     return graphOnly.filter(term=>valueKey(predicate,term)===valueKey(predicate,value))
       .map(term=>({predicate,term,label:types[term]}));
   });
-  return {revision:digest(canonical({values,groups,meaning,revisions,pending})),groups,pending};
+  const projections=Object.fromEntries(groups.map(({predicate})=>[predicate,graph.source[predicate]]));
+  return {revision:digest(canonical({values,groups,meaning,revisions,pending,projections})),groups,pending};
 }
 
 export function vocabularyReview(graph:Graph){
@@ -36,7 +38,7 @@ const approval=z.object({revision:z.string(),approve:z.array(z.object({
   predicate:z.enum(['event.type','place.type']),value:z.string(),label:z.string().trim().regex(/\p{Script=Arabic}/u).optional()
 }).strict()).min(1)}).strict();
 
-export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:TypeDefinitions){
+export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:ReviewDefinitions){
   const {approve,revision}=approval.parse(input);
   if(reviewQueue(groups,values,loadGlossary(),definitions).revision!==revision)throw Error('stale vocabulary review');
   const next=structuredClone(values);

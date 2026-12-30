@@ -197,6 +197,7 @@ export function index(graph:Graph) {
 type Decision={triple?:string;disposition:string;keys:string[]};
 type Row={
   logicalKey?:string;
+  reverseEndpoints?:boolean;
   citations?:string[];
   elsewhere?:string[];
   reviewed?:boolean;
@@ -205,7 +206,7 @@ type Row={
 export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof index>,after:ReturnType<typeof index>,decisions:Decision[]):Row[] {
   const groups=Object.groupBy(rows,relation);
   return Object.entries(groups).map(([k,group])=>{
-    const r=group![0], [kind]=triple(r);
+    const r=group![0], [kind,from]=triple(r);
     const source=[...new Set(group!.flatMap(x=>[...x.src,...x.at?[x.at]:[]]))];
     const missing=[r.from,r.to].filter(end=>!after.entities.has(id(end)));
     const edges=after.edges.get(k)??[],context=after.context.has(k);
@@ -229,7 +230,7 @@ export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof
       r.t==='IN_EVENT'?'Catalog person claim without a projected role':
       kind==='PARTICIPATED_IN'||kind==='ABSENT_FROM'?'Roster or profile has no matching projected attendance assertion':
       'No matching assertion in selected inputs');
-    return {scope,family:linkFamily(r.t,r.from),item:r.from+' → '+r.to,
+    return {scope,family:linkFamily(r.t,r.from),item:r.from+' → '+r.to,reverseEndpoints:from!==id(r.from),
       source:[...new Set([...source,...review.flatMap(d=>d.keys)])].join(', '),before:before.edges.has(k),after:!!edges.length,context,edges,missing,missingBefore:[r.from,r.to].filter(end=>!before.entities.has(id(end))),locations:[...after.context.get(k)??[]],
       correctedPerson:alternative?correctedPerson:undefined,modelRole:alternateRole?'INVOLVED_IN':undefined,
       storyCorrection:excluded==='narrator'?'Narration only':excluded==='incidental'?'Incidental mention':undefined,
@@ -340,7 +341,7 @@ export function containsName(passage:string,name:string){
   return key.includes(' ')&&[key,'و'+key,'ف'+key].some(form=>text.includes(' '+form+' '));
 }
 
-export function placeDetails(items:Row[],graph:Graph){
+export function placeDetails(items:Row[],graph:Graph,{supportFor}=index(graph)){
   const witnesses=new Map(graph.witnesses?.map(w=>[w.id,w.payload]));
   const statements=new Map(graph.evidence.map(r=>[r.evidence.id,r.evidence]));
   const places=new Map(graph.entities.filter(e=>e.kind==='PLACE').map(e=>[e.id,e]));
@@ -365,10 +366,11 @@ export function placeDetails(items:Row[],graph:Graph){
       return p&&'place' in p&&p.reused&&p.source!=='geonames';
     });
     row.reason=catalog?'Matched the catalog place through its cited geography text. The original edition was not independently checked.':
-      'Named in a reviewed passage. No coordinates required.';
+      'Named in a cited passage. No coordinates required.';
     if(row.readings.some(r=>r.citation.startsWith('Siyar ')))row.reason+=' Identified in Siyar.';
     if(row.readings.some(r=>r.basis.startsWith('Estimated')))row.reason+=' Approximate map pin.';
-    row.proposed=!catalog;
+    Object.assign(row,supportFor(place.attestations));
+    row.proposed ||= row.readings.some(r=>!r.reused);
   }
 }
 
@@ -533,7 +535,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
   const hadithSpeakers=extra.filter(r=>r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:')).map(r=>({...r,scope:'Hadith speakers',family:r.item.split('hadith:')[1].split(':')[0]}));
   const owners=new Map(readingDefinitions().map(d=>[d.id.toUpperCase(),d.domain]));
   const assign=(r:Row)=>({...r,domain:domainFor(r.family,owners)});
-  placeDetails([...rows,...extra],reuse.graph);
+  placeDetails([...rows,...extra],reuse.graph,after);
   const graphNodes=new Map(reuse.graph.entities.map(e=>[e.id,e]));
   const claims=new Map(reuse.graph.evidence.map(e=>[e.evidence.id,e.evidence]));
   const properties=(r:Row,refs?:Set<string>)=>graphNodes.get(id(r.canonicalItem??r.item))?.facts
@@ -634,7 +636,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
             .map(t=>({...t,reused:false}));
         }
       }
-      placeDetails([...scopedRows,...extra],scoped);
+      placeDetails([...scopedRows,...extra],scoped,selected);
       const titles=compareTitles(book);
       scopedRows.push(...titles.rows);
       extra.push(...titles.extra);
