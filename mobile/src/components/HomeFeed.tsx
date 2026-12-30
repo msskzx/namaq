@@ -79,10 +79,10 @@ import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut, { CutWindow } from '@/ui/FadeCut';
-import { momentWords } from '@shared/hadith/reportText';
+import { momentWords, openingWords } from '@shared/hadith/reportText';
 import { isPictured } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
-import { drawnReport } from '@shared/stories/story';
+import { drawnReport, storyReportAt } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
@@ -126,7 +126,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, battleWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, battleWay, sahihWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -429,7 +429,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     {!forgotten && <StripHalf Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.miss} onPress={() => mark('forgot')} />}
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
-  const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
+  const open = <OpenButton label="افتح الآية في المصحف" onPress={() => openMushaf(ayah)} palette={palette} />;
   const head = ownHead !== undefined ? ownHead ?? undefined : (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
   return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} art={art} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} underSurah={underSurah} palette={palette} />;
 }
@@ -1030,11 +1030,13 @@ function SurahAimPost({ id, palette: base }: { id: string; palette: Palette }) {
   const s = orderSurahOf(id);
   if (!s) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} art="order" title="مقصود السورة" open={opensNamed(() => openOrder(s), 'مقصود السورة', s.name)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} art="order" title={`مقصود سورة ${s.name}`} open={opensNamed(() => openOrder(s), `مقصود سورة ${s.name}`)} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
       <OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في ترتيب السور`}><SurahCard surah={s.surah} joined={false} palette={palette} /></OpenPart>
-      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}><OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في ترتيب السور`}><OrderWords runs={s.aim.runs} palette={palette} /></OpenPart></View>
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
+        <QuoteBar palette={palette} open={{ onPress: () => openOrder(s), hint: `يفتح سورة ${s.name} في ترتيب السور` }}><OrderWords runs={s.aim.runs} palette={palette} /></QuoteBar>
+      </View>
     </Post>
   );
 }
@@ -1359,6 +1361,30 @@ function SahihPost({ slug, id, head, palette: base }: { slug: SahihSlug; id: str
         <SahihHadithView book={book} hadith={hadith} palette={palette} onOpen={open} hint={`يفتح ${book.title} ${num(Number(id))}`} />
       </View>
     </Post>
+  );
+}
+
+const CONTINUE_LINES = 3;
+
+export function ContinueHadithPost({ slug, n, palette: base }: { slug: SahihSlug; n: number; palette: Palette }) {
+  const palette = usePictured(base, 'hadith');
+  const book = sahihIndex(slug);
+  const hadith = useLinkedHadith(slug, n);
+  const name = `${book.title} ${num(n)}`;
+  const kitab = placeOf(book, n)?.kitab.title;
+  const open = () => openSahih(slug, n);
+  const head = <PostHead Icon={FEATURE_ICON.hadith} art="hadith" title="تابع من حيث وقفت" sub={kitab ? `${name}، ${kitab}` : name} open={{ onPress: open, label: `تابع من حيث وقفت، ${name}` }} palette={palette} />;
+  const menu: CardMenu = { kind: slug, item: String(n), interest: interestOf(slug)?.id ?? '', savedOnly: true };
+  return (
+    <CardMenuContext.Provider value={menu}>
+      <Post palette={palette} head={head} picture={hadith ? { head: <PostHead Icon={FEATURE_ICON.hadith} title={name} sub={kitab} palette={palette} />, body: <View style={{ padding: 16 }}><SahihHadithView book={book} hadith={hadith} palette={palette} /></View> } : undefined}
+        opens={{ label: `افتح ${name}`, way: sahihWay(slug, n), hint: `يفتح ${name}` }}
+        source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
+        <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+          {hadith ? <Preserved passage={openingWords(slug, hadith)} quran={palette.quote} lines={CONTINUE_LINES} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} /> : null}
+        </View>
+      </Post>
+    </CardMenuContext.Provider>
   );
 }
 
@@ -1787,6 +1813,19 @@ function SavedMaqayisPost({ at, save, palette: base }: { at: number; save: React
   );
 }
 
+function SavedReportPost({ item, save, palette: base }: { item: string; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'stories');
+  const found = storyReportAt(allStories(), item);
+  if (!found) return null;
+  const { story, report } = found;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
+      opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), hint: `يفتح ${story.name}` }} actions={save} source={reportSource(report)}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><Report report={report} palette={palette} plain selectable={false} /></View>
+    </Post>
+  );
+}
+
 function SavedIrabPost({ item, palette }: { item: string; palette: Palette }) {
   const at = item.lastIndexOf(':');
   return <AyahNotePost kind="irab" id={item.slice(0, at)} day={0} word={Number(item.slice(at + 1))} palette={palette} />;
@@ -1862,6 +1901,7 @@ function SavedPagePost({ kind, item, id, palette }: { kind: PageKind; item: stri
     case 'mufradat': return <SavedMufradatPost at={Number(item)} save={save} palette={palette} />;
     case 'itqan': return <SavedExamplePost entry={Number(item)} save={save} palette={palette} />;
     case 'tuhfa-part': return <SavedTuhfaPartPost item={item} save={save} palette={palette} />;
+    case 'story-report': return <SavedReportPost item={item} save={save} palette={palette} />;
     case 'irab-word': return <SavedIrabPost item={item} palette={palette} />;
   }
 }
