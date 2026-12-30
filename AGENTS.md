@@ -208,7 +208,8 @@ the sources disagree on as settled.
   Actions on the post (open, save, share, «⋯») sit in the row under the card. Tools
   that change the card itself go in its `CardStrip`, inside the card: the quiz card's
   «تلميح» | «تحقق» (owner, 2026-12-05), «هل تذكرها؟»'s recite buttons (2026-12-04),
-  the compare card's tools (2026-12-06); `mobile/src/ui/README.md` lists which card
+  the compare card's tools (2026-12-06; on Home the compare and tree cards have none,
+  2026-12-30); `mobile/src/ui/README.md` lists which card
   uses which. The shared pieces do it for you: a `Card`
   inside a card draws flat (app `ui/Card`, website `common/Card` with `Card.css`), and a
   button row wrapped in `UnderCard` joins the row under the card (app `ui/Card`,
@@ -391,7 +392,7 @@ waiting for the owner, unless a real open question remains.
 | Quran text | the Quran module (`shared/quran/quranText/`, `mobile/src/components/quran/text/`, website `src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
 | Tree | builders in `shared/quran` (`createTreePresenter`, `compareTree`), drawn by each platform's `BranchTree` | `shared/quran/oneTree.test.ts` |
 | Link out of Namaq | `ExternalLink` (web and app) | `src/components/common/ExternalLink.test.tsx` |
-| Recite mode (تسميع) | `useRecite` (state) + `RecitePill` (bar) in `src/components/recite/` and `mobile/src/components/recite/`; the pen rule is a setting (`PenSetting`) | `shared/quran/oneRecite.test.ts` |
+| Recite mode (تسميع) | `useRecite` (state) + `RecitePill` (bar) in `src/components/recite/` and `mobile/src/components/recite/`; the app's pen writes the whole ayah (owner, 2026-12-30) | `shared/quran/oneRecite.test.ts` |
 | Button | `src/components/common/Button.tsx` (website), `mobile/src/ui/Button.tsx` (app) | `shared/sharedFirst.test.ts` counts raw buttons per file (no new ones) |
 | Controls and boxes | `mobile/src/ui/` (app), `src/components/common/` (website) | `shared/sharedFirst.test.ts` |
 | Icon without Latin letters | lucide icons, minus those that draw a letter or a Western digit (owner, 2026-11-19) | `shared/noLatinIcons.test.ts` |

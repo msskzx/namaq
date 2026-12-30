@@ -4,10 +4,11 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import {wordShare} from './difficulty';
 import type {TreeGroup} from '../quran/phraseTrees';
 const MIN_WORDS = 3;
+const BASMALA = '1:1';
 const names=SURAH_NAMES;
 const surahOf = (key:string)=>Number(key.split(':')[0]);
 export type Alike = { key: string; share: number };
-export type WhichSurahPool = { asked: string[]; alike: Record<string, [key: string, share: number][]> };
+export type WhichSurahPool = { asked: string[]; held: Record<string, number[]>; alike: Record<string, [key: string, share: number][]> };
 
 export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
   const ayat = new Map(all.map(ayah => [ayah.key, ayah]));
@@ -34,10 +35,34 @@ export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
       add(keys[j], keys[i], share);
     }
   }
+  const asked = all.filter(ayah => ayah.key !== BASMALA && answerable(ayah) && !namesItsSurah(ayah));
   return {
-    asked: all.filter(ayah => answerable(ayah) && !namesItsSurah(ayah)).map(ayah => ayah.key),
+    asked: asked.map(ayah => ayah.key),
+    held: heldElsewhere(asked, all),
     alike: Object.fromEntries([...alike].map(([key, list]) => [key, [...list].sort((a, b) => b.share - a.share).map(item => [item.key, item.share] as [string, number])])),
   };
+}
+
+function heldElsewhere(asked: BranchAyah[], all: BranchAyah[]): Record<string, number[]> {
+  const surahs = new Map<number, string[]>();
+  for (const ayah of all) {
+    const said = surahs.get(surahOf(ayah.key)) ?? [];
+    said.push(...ayah.words.map(normalizeWord));
+    surahs.set(surahOf(ayah.key), said);
+  }
+  const opening = (from: string[], at: number) => from.slice(at, at + MIN_WORDS).join(' ');
+  const places = new Map<string, { surah: number; at: number }[]>();
+  for (const [surah, said] of surahs) for (let at = 0; at + MIN_WORDS <= said.length; at++) {
+    const run = opening(said, at);
+    if (!places.has(run)) places.set(run, []);
+    places.get(run)!.push({ surah, at });
+  }
+  return Object.fromEntries(asked.flatMap(({ key, words }) => {
+    const own = words.map(normalizeWord);
+    const held = (places.get(opening(own, 0)) ?? []).filter(({ surah, at }) => surah !== surahOf(key)
+      && own.every((word, i) => surahs.get(surah)![at + i] === word)).map(({ surah }) => surah);
+    return held.length ? [[key, [...new Set(held)]]] : [];
+  }));
 }
 
 const nameWord = (word: string) => normalizeWord(word).replace(/[^ء-ي]/g, '').replace(/^[وفبلك](?=ال)/, '').replace(/^ال/, '');

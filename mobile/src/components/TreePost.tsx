@@ -17,8 +17,8 @@ import TreePager from './TreePager';
 
 const TREE_HEIGHT = 470;
 
-export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave, aside, lit, onLeave, onIndex, below, palette }: { pieces: BranchPiece[]; list?: ListState; head: React.ReactNode;
-  open?: { label: string; onPress: () => void }; aside?: React.ReactNode; lit?: string; onLeave?: () => void; onIndex?: (at: number) => void; below?: React.ReactNode; palette: Palette }) {
+export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave, aside, tools = true, lit, onLeave, onIndex, below, palette }: { pieces: BranchPiece[]; list?: ListState; head: React.ReactNode;
+  open?: { label: string; onPress: () => void }; aside?: React.ReactNode; tools?: boolean; lit?: string; onLeave?: () => void; onIndex?: (at: number) => void; below?: React.ReactNode; palette: Palette }) {
   const [around] = aroundSetting.use();
   const pictures = useContext(HeadPictures);
   const [room, setRoom] = useState(0);
@@ -29,8 +29,8 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   const embedded = useMemo(() => {
     const open = (piece: BranchPiece) => { onLeave?.(); goTo({ pathname: '/branches', params: { tree: piece.id } }); };
     const lead = below ? undefined : <OpenButton label={leave?.label ?? 'افتح الشجرة في متشابهات القرآن'} onPress={leave?.onPress ?? (() => open(shown))} palette={palette} />;
-    return { open, lit, onLeave, ayatRoom: { height: room, set: setRoom }, onFit, frameless: pictures, extra: { lead, aside } };
-  }, [room, onFit, shown, aside, leave, below, lit, onLeave, pictures, palette]);
+    return { open, lit, onLeave, ayatRoom: { height: room, set: setRoom }, onFit, frameless: pictures, tools, extra: { lead, aside } };
+  }, [room, onFit, shown, aside, tools, leave, below, lit, onLeave, pictures, palette]);
   const turn = (next: number) => { setAt(next); onIndex?.(next); };
   const sources = useMemo(() => sourcesOf(pieceSources(shown.keys, shown.group)), [shown]);
   return (

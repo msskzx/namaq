@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react';
 import { EMPTY_LIST, type ListState } from './listState';
 import { arrayOf, isBoolean, isRecord, isString, readJson, writeJson } from './storage';
 import { parseCardTint, type CardMode } from '@shared/cardTint';
-import { isPenRule, type PenRule } from '@shared/quran/writeAyah';
 import { isMarkMode, type MarkMode } from '@shared/quran/wordMatch';
 import { HINT_IDS, HINTS_SEEN, type HintId } from '@shared/tabHints';
 import { isAdhanAlerts, isAdhkarAlerts, NO_ADHKAR_ALERTS, NO_ALERTS, type AdhanAlerts, type AdhkarAlerts } from '@shared/adhanAlerts';
@@ -27,7 +26,6 @@ function setting<T>(key: string, fallback: T, valid: (value: unknown) => value i
   const use = () => [useSyncExternalStore(subscribe, get, get), set] as const;
   return { get, set, use, subscribe };
 }
-
 
 export type { HintId };
 export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is HintId[] => Array.isArray(value) && value.every(item => HINT_IDS.includes(item)));
@@ -54,18 +52,9 @@ export const quizSounds = setting('quiz-sounds', true, isBoolean);
 
 export const quizPageBefore = setting('quiz-page-before', false, isBoolean);
 
-export const penRule = setting<PenRule>('pen-rule', 'whole', isPenRule);
-export const quizPen = setting<PenRule | 'same'>('quiz-pen', 'same', (value): value is PenRule | 'same' => value === 'same' || isPenRule(value));
-export function useQuizPen(): PenRule {
-  const [rule] = penRule.use();
-  const [quiz] = quizPen.use();
-  return quiz === 'same' ? rule : quiz;
-}
-
 export type BranchView = 'tree' | 'matrix';
 
 export const markMode = setting<MarkMode>('word-marks', 'kinds', isMarkMode);
-
 
 export const besideLayout = setting('compare-beside', false, isBoolean);
 
@@ -89,7 +78,6 @@ export type PrayerView = 'dial' | 'line';
 export const prayerView = setting<PrayerView>('prayer-view', 'dial', (value): value is PrayerView => value === 'dial' || value === 'line');
 export type UtilityView = 'tools' | 'adhkar';
 export const utilityView = setting<UtilityView>('utilities-view', 'tools', (value): value is UtilityView => value === 'tools' || value === 'adhkar');
-
 
 export const adhkarSaid = setting<SaidToday | null>('adhkar-said', null, (value): value is SaidToday | null => value === null || isSaidToday(value));
 

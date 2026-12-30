@@ -18,6 +18,9 @@ export function useLinkedHadith(slug: SahihSlug, n: number) {
   return useLoaded(Number.isInteger(n) ? `${slug}:${n}` : null, async () => (await reader(slug).report(n))?.hadith) ?? undefined;
 }
 
+export const useLinkedHadiths = (slug: SahihSlug, ns: readonly number[]) =>
+  useLoaded(`${slug}:${ns.join()}`, async () => (await Promise.all(ns.map(n => reader(slug).report(n)))).flatMap(report => report?.hadith ?? []));
+
 const LAST = 'sahih-last';
 const isLast = (value: unknown): value is Partial<Record<SahihSlug, number>> => !!value && typeof value === 'object';
 export const lastOpened = (slug: SahihSlug) => readJson(LAST, isLast)?.[slug];

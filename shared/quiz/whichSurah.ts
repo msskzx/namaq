@@ -29,17 +29,18 @@ const levelOf = (key: string): Difficulty => {
   return !nearest ? 'easy' : nearest[1] >= HARD_FROM ? 'hard' : 'medium';
 };
 
-function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, random: Random, allowed: Set<number>): number[] {
+function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, random: Random, allowed: Set<number>, held: number[]): number[] {
   const picked: number[] = [];
-  const free = (n: number) => n !== surah && !picked.includes(n) && allowed.has(n);
+  const free = (n: number) => n !== surah && !held.includes(n) && !picked.includes(n) && allowed.has(n);
   const take = (candidates: number[]) => { for (const n of candidates) if (picked.length < CHOICES - 1 && free(n)) picked.push(n); };
   const every = [...allowed].sort((a, b) => a - b);
   if (difficulty === 'easy') take(shuffle(every.filter(n => Math.abs(n - surah) > FAR), random));
   else {
     take([...new Set(alike.map(item => surahOf(item.key)))]);
     if (!picked.length) {
-      const start = Math.min(Math.max(surah - Math.floor(random() * CHOICES), 1), 115 - CHOICES);
-      take(Array.from({ length: CHOICES }, (_, i) => start + i));
+      const rows = Array.from({ length: CHOICES }, (_, back) => Math.min(Math.max(surah - back, 1), SURAHS + 1 - CHOICES))
+        .map(start => Array.from({ length: CHOICES }, (_, i) => start + i)).filter(row => !row.some(n => held.includes(n)));
+      take(rows[Math.floor(random() * rows.length)] ?? []);
     }
     const anchors = [surah, ...picked];
     const around = (anchor: number, steps: number[]) => shuffle(steps.flatMap(step => [anchor - step, anchor + step]), random).find(free);
@@ -52,7 +53,7 @@ function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, rand
   }
   take(shuffle(every, random));
   if (picked.length < CHOICES - 1) {
-    const outside = Array.from({ length: SURAHS }, (_, i) => i + 1).filter(n => !allowed.has(n))
+    const outside = Array.from({ length: SURAHS }, (_, i) => i + 1).filter(n => !allowed.has(n) && !held.includes(n))
       .map(n => ({ n, gap: Math.min(...every.map(a => Math.abs(a - n))) }));
     for (const { n } of shuffle(outside, random).sort((a, b) => a.gap - b.gap)) if (picked.length < CHOICES - 1) picked.push(n);
   }
@@ -61,7 +62,7 @@ function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, rand
 
 function question(ayah: BranchAyah, alike: Alike[], difficulty: Difficulty, random: Random, allowed: Set<number>): ChoiceQuestion {
   const surah = surahOf(ayah.key);
-  const wrong = wrongSurahs(surah, alike, difficulty, random, allowed);
+  const wrong = wrongSurahs(surah, alike, difficulty, random, allowed, pool('whichSurah').held[ayah.key] ?? []);
   const closest = Object.fromEntries(wrong.flatMap(n => {
     const found = alike.find(item => surahOf(item.key) === n);
     return found ? [[String(n), { key: found.key, words: ayatOf().get(found.key)!.words }]] : [];

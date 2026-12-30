@@ -44,6 +44,12 @@ describe('«في قصة مَن هذه الآيات؟»', () => {
     expect(items.filter(item => !item.keys.some(key => ownWord(key, item.slug))).map(item => item.keys[0])).toEqual([]);
   });
 
+  it('never offers Ya\'qub, peace be upon him, on an ayah of the story of Yusuf, which is his story too', () => {
+    const drawn = Array.from({ length: 8 }, () => prophetStoryQuiz.questions({ range: null, filters: { surahs: '12' } }, 'hard', Math.random)).flat();
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.filter(question => question.choices.some(choice => choice.value === 'yaqub'))).toEqual([]);
+  });
+
   it('never asks an ayah two stories tell, so no wrong choice is also right', () => {
     const told = new Map<string, Set<string>>();
     for (const [slug, story] of Object.entries(STORIES)) {

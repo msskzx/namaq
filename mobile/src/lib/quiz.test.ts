@@ -182,8 +182,8 @@ describe('party quiz built on the host’s phone', () => {
     }
   });
 
-  it('gives a recited ayah the words the host’s pen asks, so the party can grade what each player writes', () => {
-    const { questions } = partyQuiz({ ...DEFAULT_SETTINGS, topics: ['RECITE'], juzFrom: 30, juzTo: 30, pen: 'whole' }, seeded(3));
+  it('gives a recited ayah every word it hides, so the party can grade what each player writes', () => {
+    const { questions } = partyQuiz({ ...DEFAULT_SETTINGS, topics: ['RECITE'], juzFrom: 30, juzTo: 30 }, seeded(3));
     expect(questions.length).toBeGreaterThan(0);
     expect(questions.every(question => Array.isArray((question as { write?: { words?: unknown } }).write?.words))).toBe(true);
   });

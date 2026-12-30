@@ -50,7 +50,7 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
-import { hintsSeen, mushafLook, mushafSpread, penRule } from '@/lib/settings';
+import { hintsSeen, mushafLook, mushafSpread } from '@/lib/settings';
 import { gestureDone, hintDue } from '@/lib/moveHints';
 import { useMoveHint } from '@/lib/hooks/useMoveHint';
 import { showsSpread } from '@/ui/column';
@@ -162,7 +162,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const mode = reciting ? 'recite' : 'read';
   const model = modelOf(page);
   const [writing, setWriting] = useState(() => readJson(WRITE, isBoolean) ?? false);
-  const [pen] = penRule.use();
   const turnTo = useCallback((next: number) => {
     setPage(next);
     setActions(null);
@@ -202,7 +201,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       setPosition(reviewPosition(to.key));
     }
   }, [position]);
-  const recite = useRecite({ model, position, setPosition, writing, pen, autoFocus: true,
+  const recite = useRecite({ model, position, setPosition, writing, autoFocus: true,
     until: reviewing ? position?.start ?? null : null,
     onPastEnd: () => {
       if (reviewing) { if (reviewNext) jump({ page: pageOfAyah(markAyah(reviewNext)) ?? page, key: reviewNext, mark: false }, 'review'); }
@@ -547,7 +546,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
-        last={last?.position?.start ?? null} forgotten={forgotten} writing={writing} onWriting={on => { if (on !== writing) toggleWriting(); }}
+        last={last?.position?.start ?? null} forgotten={forgotten}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       <AyahMenu open={menu} onClose={() => setActions(null)} palette={palette} onMarked={chose} onSwipeUp={lift} onNote={setNoting}
         onListen={key => { setStartedHere(true); listen(key); }} onRecite={reciting ? undefined : startRecite}

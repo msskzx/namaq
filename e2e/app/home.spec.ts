@@ -1,5 +1,5 @@
 import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, reciteBarsHidden, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { num } from '../../shared/quran/arabicNumber';
 import * as adhan from 'adhan';
@@ -128,43 +128,21 @@ test.describe('a new user', () => {
 
     test('the pair card is the compare card and opens the compare tab', async ({ page }) => {
       await open(page, '/');
-      await expect(page.getByRole('button', { name: 'التحريك، القراءة' }).first()).toBeAttached();
       await page.getByRole('button', { name: 'افتحها في المقارنة' }).first().click();
       await expect(page).toHaveURL(/\/compare/);
     });
 
-    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only what opens, saves or
-    // shares it. Owner, 2026-12-23: «الشجرة» used to open a sheet with two choices; it switches to the tree at once, and
-    // «المتشابهات» is a button of its own under the card.
-    test('the pair card\'s «الشجرة» switches to the tree at one tap, and «المتشابهات» under it opens the mutashabihat', async ({ page }) => {
-      // The feed's pairs change by the day, and a pair outside any tree, or one shown only as a matrix, has no tree. On some
-      // days the first such pair is the tenth (2026-12-19), too far down to reach in time, so the test fixes the first day from
-      // today whose own pair has one, read from the app's daily pick.
+    // Owner, 2026-12-30: on Home the pair card and the tree card keep only open, save, share and the menu; the view tools are on the page behind «افتح».
+    test('the pair card has no view tools, and the page it opens has them', async ({ page }) => {
       await page.clock.setFixedTime(new Date(dayWithTree() * 86_400_000 + 12 * 3_600_000));
       await open(page, '/');
-      const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
-        .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
-        .filter({ has: page.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }) })
-        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: /^عرض (الشجرة|المصفوفة)$/ }) }).first();
-      const strip = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
-      const tree = strip.getByRole('button', { name: 'عرض الشجرة', exact: true });
-      const matrix = strip.getByRole('button', { name: 'عرض المصفوفة', exact: true });
-      await page.mouse.move(195, 500);
-      await expect(async () => {
-        if (!await tree.count()) await page.mouse.wheel(0, 3000);
-        expect(await tree.count(), 'no pair in the feed can show its tree').toBeGreaterThan(0);
-      }).toPass({ timeout: 20_000 });
-      await tree.scrollIntoViewIfNeeded();
-      for (const name of ['التحريك، القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
-      await expect(post.getByRole('button', { name: 'اقرأ في المصحف', exact: true })).toHaveCount(0);
-      await tree.click();
-      await matrix.click();
-      await expect(tree).toBeVisible();
-      const opens = post.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true });
-      await expect(opens).toHaveCount(1);
-      await expect(strip.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true })).toHaveCount(0);
-      await opens.click();
-      await expect(page).toHaveURL(/\/branches/);
+      const opens = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
+      await expect(opens.first()).toBeAttached();
+      await expect(page.getByRole('toolbar', { name: 'أدوات البطاقة' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true })).toHaveCount(0);
+      await opens.first().click();
+      await expect(page).toHaveURL(/\/compare/);
+      for (const name of ['عرض الشجرة', 'الآيات المحيطة', 'التحريك، القراءة']) await expect.poll(async () => (await onScreen(page, page.getByRole('button', { name }))).length, name).toBe(1);
     });
 
     // Owner, 2026-11-19: no box inside a feed card, and the buttons sit in the row under the card, not in it.
@@ -223,61 +201,21 @@ test.describe('a new user', () => {
     test.describe('the mutashabih cards', () => {
       test.use({ seed: { interests: '["mutashabih"]', 'interests-surprise': '0' } });
 
-      // The day picks the feed's trees, and on some days the first ones are trees the owner keeps as their matrix only, with no
-      // tree button. A reader scrolls on to the next tree card, so the test does too, until one can show its tree.
-      async function treeCardThatShowsTree(page: Page): Promise<Locator> {
-        const opens = page.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' });
-        await expect(opens.first()).toBeAttached();
-        await page.mouse.move(195, 500);
-        let found: Locator | undefined;
-        await expect(async () => {
-          for (let i = 0; i < await opens.count() && !found; i++) {
-            const post = opens.nth(i).locator('xpath=ancestor::div[.//*[@aria-label="افتح متشابهات القرآن"]][1]');
-            if (await post.getByRole('button', { name: 'عرض الشجرة' }).count()) found = post;
-          }
-          if (!found) await page.mouse.wheel(0, 3000);
-          expect(found, 'no tree card in the feed can show its tree').toBeDefined();
-        }).toPass({ timeout: 20_000 });
-        return found!;
-      }
-
       test('the tree card is the branches tree with one tree, and opens it on the branches tab', async ({ page }) => {
         await open(page, '/');
-        const post = await treeCardThatShowsTree(page);
+        const opens = page.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).first();
+        await expect(opens).toBeAttached();
+        const post = opens.locator('xpath=ancestor::div[.//*[@aria-label="افتح متشابهات القرآن"]][1]');
+        await expect(post.getByRole('toolbar', { name: 'أدوات البطاقة' })).toHaveCount(0);
         const head = post.getByRole('heading', { name: 'من متشابهات القرآن', exact: true });
         await head.scrollIntoViewIfNeeded();
         // Each ayah's band inside the card names its surah (owner, 2026-12-23); the row's open button (the card's one way
         // there) opens the branches tab on that same tree.
         const place = (await post.getByRole('button', { name: /^قراءة / }).first().getAttribute('aria-label'))!;
-        const surah = place.match(/^قراءة ([^٠-٩]+)/)![1].trim();
         await post.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).click();
         await expect(page).toHaveURL(/\/branches/);
         await expect(page.getByLabel(/^الشجرة \S+ من /)).toBeAttached();
-        // It opens as its matrix there too; its own button shows the tree, whose boxes name the surahs. The pager keeps its
-        // neighbours drawn beside the screen, so the button pressed is the one on screen.
-        const buttons = page.getByRole('button', { name: 'عرض الشجرة' });
-        await expect.poll(async () => (await onScreen(page, buttons)).length).toBeGreaterThan(0);
-        await buttons.nth((await onScreen(page, buttons))[0]).click();
-        await expect(page.getByRole('button', { name: `سورة ${surah}` }).first()).toBeAttached();
-      });
-
-      test('no tree draws tabs: every box names its ayah inside, at the normal size', async ({ page }) => {
-        // docs/records/R0042: tabs came back on a path that skipped the rule, and iOS shrank their labels to a speck. Since 2026-11-16
-        // (owner) no tree has tabs at all.
-        await open(page, '/');
-        const post = await treeCardThatShowsTree(page);
-        // A tree card opens as its matrix; its own button shows the tree, drawn once it comes near the screen.
-        await post.scrollIntoViewIfNeeded();
-        // Tools that change the card sit in its strip, inside the card; under it only open, save, share and «more» (AGENTS.md).
-        const tools = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
-        await expect(tools.getByRole('button', { name: 'عرض الشجرة' })).toHaveCount(1);
-        await expect(post.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
-        await expect(tools.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
-        // «قارن» left the card (owner, 2026-12-18): it opened another page beside «افتح»; the mutashabih page keeps it.
-        await expect(post.getByRole('button', { name: 'في المقارنة' })).toHaveCount(0);
-        await post.getByRole('button', { name: 'عرض الشجرة' }).click();
-        await expect(post.getByRole('button', { name: 'عرض المصفوفة' })).toBeVisible();
-        await expect(page.getByTestId('node-tab')).toHaveCount(0);
+        await expect.poll(async () => (await onScreen(page, page.getByRole('button', { name: place, exact: true }))).length).toBeGreaterThan(0);
       });
     });
 

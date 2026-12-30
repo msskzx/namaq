@@ -8,15 +8,12 @@ import Button from '@/ui/Button';
 import CheckRow from '@/ui/CheckRow';
 import { Group } from '../FilterFields';
 import { firstAyahOfPage } from '@/lib/mushaf';
-import { penRule } from '@/lib/settings';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { PEN_NAMES } from './PenSetting';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { juzOf } from '@shared/quran/juz';
 import { juzName } from '@shared/quran/mushafMarks';
 import { ALL_FORGOTTEN, forgottenBySurah, parseKey, reviewAyatIn, type AyahKey, type ReviewScope } from '@shared/quran/recite';
-import type { PenRule } from '@shared/quran/writeAyah';
 import type { Palette } from '@/lib/theme';
 
 export type ReciteStart =
@@ -75,16 +72,15 @@ function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place:
   );
 }
 
-export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
+export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, onStart, onClose, palette }: {
   memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
   open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
-  writing: boolean; onWriting: (on: boolean) => void; onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
+  onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
 }) {
   const [choice, setChoice] = useState<Choice>(first);
   const [which, setWhich] = useState<Which>('all');
   const [surahs, setSurahs] = useState<number[]>([]);
   const [fromPage, setFromPage] = useState(first === 'page');
-  const [rule, setRule] = penRule.use();
   useOnChange([open], () => {
     if (!open) return;
     setChoice(first === 'forgotten' && forgotten.length ? 'forgotten' : 'page');
@@ -134,12 +130,6 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
             </Group>
           </View>
         )}
-        <Group title="الكتابة بالقلم" palette={palette}>
-          <Chip check role="radio" label="بلا قلم" on={!writing} onPress={() => onWriting(false)} palette={palette} />
-          {(Object.keys(PEN_NAMES) as PenRule[]).map(value => (
-            <Chip check role="radio" key={value} label={PEN_NAMES[value]} on={writing && rule === value} onPress={() => { setRule(value); onWriting(true); }} palette={palette} />
-          ))}
-        </Group>
         <Button variant="primary" big pill label={reviewing ? reviewLabel(chosen) : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={start} />
         <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />
       </ScrollView>

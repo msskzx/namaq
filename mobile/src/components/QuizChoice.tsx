@@ -30,7 +30,6 @@ import { inMushaf, lookable, LookButton, LookCost, PersonSheet, PlaceButton } fr
 import { CALIPHS, TARAJIM_GROUP } from '@shared/quiz/groups';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
-import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
 import { CARD, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
@@ -137,9 +136,9 @@ const fullMarks = (question: ChoiceQuestion, picked: string | undefined) => {
   return total > 0 && earned === total;
 };
 
-function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
+function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
   question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
-  pen?: PenRule; onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
+  onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
   onOpen?: (key: string) => void;
   header?: React.ReactNode; palette: Palette;
   onLook?: () => void; costs?: boolean;
@@ -223,7 +222,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
         <View style={{ marginHorizontal: framed ? 16 : MUSHAF_SIDE }}>
           <QuizPage key={question.key} ayah={question.ayahKey} ask={question.page} palette={palette}
             shown={write ? written !== undefined : shown || answered || pageShown === question.key}
-            party={write ? { pen: pen ?? 'whole', asked: write.asked, words: write.words, answer: written, onWrite: onWrite ?? (() => {}) } : undefined}
+            party={write ? { asked: write.asked, words: write.words, answer: written, onWrite: onWrite ?? (() => {}) } : undefined}
             onShown={() => { setPageShown(question.key); onReveal?.(); }}
             onWritten={!answered && onPick ? graded => onPick(graded.wrong.length ? FORGOT : RECITED) : undefined} />
         </View>

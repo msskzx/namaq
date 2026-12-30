@@ -6,9 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Circle, CircleCheck, Crown, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
 import { digitsOf, num } from '@shared/quran/arabicNumber';
-import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
-import type { PenRule } from '@shared/quran/writeAyah';
 import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
 import type { BookPiece } from '@shared/bookText';
 import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
@@ -206,7 +204,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   const ranged = settings.topics.some(topic => RANGED_TOPICS.includes(topic));
   const isTyped = (topic: QuizTopic) => topic === 'BRANCHES' || topic === 'COMPARE' || WRITTEN_TOPICS.includes(topic);
   const typed = settings.topics.filter(isTyped);
-  const written = settings.topics.some(topic => WRITTEN_TOPICS.includes(topic));
   const typedLabel = branches && typed.length === 1 ? 'وقت سؤال المتشابه اللفظي' : 'وقت سؤال الكتابة';
   const others = settings.topics.some(topic => !isTyped(topic));
   if (!editable) {
@@ -215,7 +212,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
       ...(ranged ? [[branches ? 'المتشابه اللفظي' : 'النطاق', scopeSummary(settings, true, branches)]] as [string, string][] : []),
       ...(usesDifficulty(settings.topics) ? [['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
       ...(branches ? [['الإجابات في كل سؤال', num(settings.leaves)]] as [string, string][] : []),
-      ...(written ? [['الكتابة بالقلم', PEN_NAMES[settings.pen ?? 'whole']]] as [string, string][] : []),
       ...(typed.length ? [[typedLabel, duration(settings.treeSeconds)]] as [string, string][] : []),
       ...(others ? [['وقت السؤال', duration(settings.seconds)]] as [string, string][] : []),
     ];
@@ -250,12 +246,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
       {branches && (
         <>
           <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
-        </>
-      )}
-      {written && (
-        <>
-          <Label palette={palette}>الكتابة بالقلم</Label>
-          <Row>{(Object.keys(PEN_NAMES) as PenRule[]).map(value => <Button key={value} label={PEN_NAMES[value]} active={(settings.pen ?? 'whole') === value} onPress={() => change({ pen: value })} />)}</Row>
         </>
       )}
       {typed.length > 0 && (
@@ -457,7 +447,7 @@ function QuestionStage({ view, send, offset, palette, alert }: { view: PartyView
         </>
       ) : isAyahChoice(question)
         ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={submit}
-          pen={view.settings.pen} onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
+          onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
           header={<>{face}{view.looked && <View style={{ paddingHorizontal: PAGE_GUTTER }}><LookedNote palette={palette} /></View>}</>} />
           {!question.write && skip}</View>
         : <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>

@@ -31,7 +31,7 @@ export default function MushafCard({ palette }: { palette: Palette }) {
   const read = () => openIntent({ tab: 'read', page });
   const reading = started ? 'تابع القراءة' : 'ابدأ القراءة';
   return (
-    <PictureLink Icon={FEATURE_ICON.mushaf} art="mushaf" title={surahName(surah)} sub={`الآية ${num(ayah)}، ${where}`}
+    <PictureLink door Icon={FEATURE_ICON.mushaf} art="mushaf" title={surahName(surah)} sub={`الآية ${num(ayah)}، ${where}`}
       label="المصحف" hint={`${reading}: سورة ${surahName(surah)}، الآية ${num(ayah)}، ${where}`} onPress={read} palette={palette} />
   );
 }
