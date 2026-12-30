@@ -9,6 +9,7 @@ import Preserved from '@/ui/Preserved';
 import { CopyWords } from '@/ui/copySlot';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
+import { ShareHead } from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
@@ -66,6 +67,12 @@ export function SahihBab({ book, n, palette }: { book: SahihIndex; n: number; pa
       : <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{where}</Text>)}
     {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>تبويب النووي</Text>}
   </View>;
+}
+
+export function SahihShareHead({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {
+  const place = placeOf(book, hadith.n);
+  const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
+  return <ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />;
 }
 
 export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string; drawn?: { route: number; node: ReactNode } }) {

@@ -1,34 +1,48 @@
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Platform, ScrollView } from 'react-native';
+import { setCompact } from '@/lib/chrome';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { useTouched } from '@/lib/hooks/useTouched';
-import { stepAt, stepStops, type Stretch } from '@/lib/stepStops';
+import { useScreenReader } from '@/lib/hooks/useScreenReader';
+import Button from '@/ui/Button';
+import Pager from '@/ui/Pager';
+import { usePageScroll, type usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTopBarSpace } from '@/ui/TopBar';
 
-const KEPT = 64;
+type Pages = ReturnType<typeof usePicturePage>['pages'];
 
-export default function Steps({ keys, height, start = 0, open = true, onScroll, onStep, renderStep }: { keys: readonly (string | number)[]; height: number; start?: number; open?: boolean; onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void; onStep?: (step: number) => void; renderStep: (step: number) => ReactNode }) {
+export const stepKey = (step: number, of = '') => `${of}-${step}`;
+
+function Step({ name, height, first, shown, pages, onEnd, children }: { name: string; height: number; first: boolean; shown: boolean; pages: Pages; onEnd?: () => void; children: ReactNode }) {
+  const onScroll = usePageScroll(pages, name);
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [placed, setPlaced] = useState<Stretch[]>([]);
-  const [step, setStep] = useState(0);
-  const moved = useRef(false);
-  const all = placed.filter(Boolean).length === keys.length;
-  const from = all && start > 0 ? placed[start].top : 0;
-  useTouched(() => { if (open) moved.current = true; });
-  useOnChange([from], () => { if (from > 0 && !moved.current) scroll.current?.scrollTo({ y: from, animated: false }); });
-  useOnChange([open, step], () => { if (open) onStep?.(step); });
+  const [tall, setTall] = useState(0);
+  const [passed, setPassed] = useState(0);
+  const ended = tall > 0 && passed + height >= tall - 1;
+  useOnChange([shown, ended], () => { if (shown && ended) onEnd?.(); });
   return (
-    <ScrollView ref={scroll} style={{ height }} scrollEventThrottle={16} snapToOffsets={all ? stepStops(placed, height, KEPT) : undefined} disableIntervalMomentum decelerationRate="fast"
-      onScroll={event => { onScroll(event); setStep(stepAt(placed, event.nativeEvent.contentOffset.y + height / 2)); }}>
-      {keys.map((key, i) => (
-        <View key={key} onLayout={event => { const { y, height: tall } = event.nativeEvent.layout; setPlaced(was => { const now = [...was]; now[i] = { top: y, height: tall }; return now; }); }}
-          style={{ minHeight: height, paddingHorizontal: 16, paddingTop: i === 0 ? 0 : top, paddingBottom: bottom, gap: 12 }}>
-          {renderStep(i)}
-        </View>
-      ))}
+    <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={tall > height || Platform.OS === 'web'} style={{ height }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: first ? 0 : top, paddingBottom: bottom, gap: 12 }}
+      onContentSizeChange={(_, size) => setTall(size)} scrollEventThrottle={16} onScroll={event => { onScroll(event); setPassed(event.nativeEvent.contentOffset.y); }}>
+      {children}
     </ScrollView>
+  );
+}
+
+export default function Steps({ keys, of, start = 0, open = true, pages, next, onStep, onEnd, renderStep }: { keys: readonly (string | number)[]; of?: string; start?: number; open?: boolean; pages: Pages; next: string; onStep?: (step: number, turned: boolean) => void; onEnd?: (step: number) => void; renderStep: (step: number) => ReactNode }) {
+  const [step, setStep] = useState(start);
+  const reader = useScreenReader();
+  useOnChange([open, step], () => { if (open) onStep?.(step, step > start); });
+  const turn = (to: number) => { setCompact(false); setStep(to); };
+  return (
+    <Pager vertical data={keys} index={step} onIndex={turn} keyOf={String} renderPage={(key, { height }) => {
+      const i = keys.indexOf(key);
+      return (
+        <Step name={stepKey(i, of)} height={height} first={i === 0} shown={open && i === step} pages={pages} onEnd={() => onEnd?.(i)}>
+          {renderStep(i)}
+          {reader && i + 1 < keys.length && <Button label={next} onPress={() => turn(i + 1)} />}
+        </Step>
+      );
+    }} />
   );
 }

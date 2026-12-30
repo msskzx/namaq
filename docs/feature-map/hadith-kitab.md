@@ -35,8 +35,8 @@ flowchart RL
 | `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:68](../../mobile/src/screens/hadithKitab.tsx#L68) |
 | `BabHead` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:117](../../mobile/src/screens/hadithKitab.tsx#L117) |
 | `HadithStep` | افتح تفاصيل ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/hadithKitab.tsx:134](../../mobile/src/screens/hadithKitab.tsx#L134) |
-| `BabPages` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:167](../../mobile/src/screens/hadithKitab.tsx#L167) |
-| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:189](../../mobile/src/screens/hadithKitab.tsx#L189) |
+| `BabPages` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:165](../../mobile/src/screens/hadithKitab.tsx#L165) |
+| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:186](../../mobile/src/screens/hadithKitab.tsx#L186) |
 
 ## Sheets
 

@@ -16,7 +16,7 @@ import type { DrawMode } from '@shared/hadith';
 import { People } from '@/components/battles/BattleParts';
 import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
-import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
+import { type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { PROPHETS } from '@shared/quran/prophets';
 import { storyName } from '@/lib/prophets';
@@ -26,14 +26,14 @@ import PageHead from '@/ui/PageHead';
 import PicturePage, { type usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { PictureRefs, SharedCard, ShareHead } from '@/ui/CardShare';
+import { PictureRefs, SharedCard } from '@/ui/CardShare';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, openProphetStory, goTo, watchStory } from '@/lib/ways';
 import { sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith } from '@/lib/sahih';
-import { SahihBab, SahihHadithView } from '@/components/Sahih';
+import { SahihBab, SahihHadithView, SahihShareHead } from '@/components/Sahih';
 import HadithVideo from '@/components/HadithVideo';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
@@ -46,7 +46,6 @@ type PageScroll = ReturnType<typeof usePageScroll>;
 
 function SahihPage({ book, hadith, steps, onScroll, palette }: { onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const bottom = useTabBarSpace();
-  const place = placeOf(book, hadith.n);
   const forty = fortyOf(book.slug, hadith.n);
   const all = [hadith.n, ...(hadith.also ?? [])];
   const numbers = all.map(each => num(each)).join(' - ');
@@ -58,7 +57,7 @@ function SahihPage({ book, hadith, steps, onScroll, palette }: { onScroll: PageS
   const [filming, setFilming] = useState(false);
   const saves = { kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` };
   const shareLabel = `شارك ${book.title} ${num(hadith.n)}`;
-  const shareHead = <ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />;
+  const shareHead = <SahihShareHead book={book} hadith={hadith} palette={palette} />;
   const drawn = telling && mode === 'drawing' ? { route: telling.route, node: <DrawnReport report={telling.report} palette={palette} /> } : undefined;
   return (
     <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>

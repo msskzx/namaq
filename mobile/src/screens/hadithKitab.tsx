@@ -4,11 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { holdsNumber, plainText, type SahihBab, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import PageHead from '@/ui/PageHead';
-import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Pager from '@/ui/Pager';
-import Steps from '@/ui/Steps';
+import Steps, { stepKey } from '@/ui/Steps';
 import { SharedCard } from '@/ui/CardShare';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
@@ -26,10 +26,10 @@ import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, rememberOpened, useSahihSection } from '@/lib/sahih';
 import { hasDetails } from '@/lib/sahihMore';
 import { setCompact } from '@/lib/chrome';
-import { gestureDone, hintDue } from '@/lib/moveHints';
+import { gestureDone } from '@/lib/moveHints';
 import { useMoveHint } from '@/lib/hooks/useMoveHint';
 import MoveHint from '@/components/MoveHint';
-import { SahihHadithView } from '@/components/Sahih';
+import { SahihHadithView, SahihShareHead } from '@/components/Sahih';
 
 const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
 
@@ -132,24 +132,21 @@ function HadithStep({ book, hadith, place, count, palette }: { book: SahihIndex;
       <Text style={{ color: palette.muted, fontSize: 14 }}>{count > 1 ? `${num(place + 1)} من ${num(count)} في هذا الباب` : 'حديث الباب الوحيد'}</Text>
     </View>
     <SharedCard uncapped="home" palette={palette} lead={hasDetails(book.slug, hadith) ? <OpenButton what="التفاصيل" label={`افتح تفاصيل ${name}`} onPress={() => openSahih(book.slug, hadith.n)} /> : undefined}
-      shareLabel={`شارك ${name}`} saves={{ kind: book.slug, item: String(hadith.n), text: name }}>
+      shareLabel={`شارك ${name}`} saves={{ kind: book.slug, item: String(hadith.n), text: name }} shareHead={<SahihShareHead book={book} hadith={hadith} palette={palette} />}>
       <SahihHadithView book={book} hadith={hadith} palette={palette} />
     </SharedCard>
   </>;
 }
 
-type Pages = ReturnType<typeof usePicturePage>['pages'];
-
-function BabPage({ book, kitab, at, n, height, open, pages, onBab, onStep, palette }: { book: SahihIndex; kitab: SahihKitab; at: number; n?: number; height: number; open: boolean; pages: Pages; onBab: (at: number) => void; onStep: (step: number, count: number) => void; palette: Palette }) {
-  const onScroll = usePageScroll(pages, String(at));
+function BabPage({ book, kitab, at, n, open, pages, onBab, onStep, onEnd, palette }: { book: SahihIndex; kitab: SahihKitab; at: number; n?: number; open: boolean; pages: ReturnType<typeof usePicturePage>['pages']; onBab: (at: number) => void; onStep: (step: number, turned: boolean) => void; onEnd: (last: boolean) => void; palette: Palette }) {
   const section = useSahihSection(book.slug, kitab.n, at);
   if (!section) return <LoadingDots fill />;
   const { hadith } = section;
   const last = Math.max(0, hadith.length - 1);
   return (
-    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} height={height} open={open} onScroll={onScroll}
+    <Steps keys={hadith.length ? hadith.map(each => each.n) : ['none']} of={String(at)} open={open} pages={pages} next="الحديث التالي في هذا الباب"
       start={n === undefined ? 0 : Math.max(0, hadith.findIndex(each => holdsNumber(each, n)))}
-      onStep={step => { if (hadith[step]) rememberOpened(book.slug, hadith[step].n); onStep(step, hadith.length); }}
+      onStep={(step, turned) => { if (hadith[step]) rememberOpened(book.slug, hadith[step].n); onStep(step, turned); }} onEnd={step => onEnd(step === last)}
       renderStep={i => <>
         {i === 0 ? <BabHead book={book} kitab={kitab} at={at} said={section.said ?? ''} empty={!hadith.length} palette={palette} />
           : <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{kitab.babs[at].title}</Text>}
@@ -162,20 +159,20 @@ function BabPage({ book, kitab, at, n, height, open, pages, onBab, onStep, palet
 
 function BabPages({ book, kitab, first, n }: { book: SahihIndex; kitab: SahihKitab; first: number; n?: number }) {
   const [at, setAt] = useState(first);
-  const { palette, pages, atHead } = usePicturePage(book.slug, String(at));
+  const [step, setStep] = useState(0);
+  const { palette, pages, atHead } = usePicturePage(book.slug, stepKey(step, String(at)));
   const hint = useMoveHint();
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const turn = (to: number) => { gestureDone('babNext'); setCompact(false); setAt(to); };
-  const stepped = (step: number, count: number) => {
-    if (step > 0) gestureDone('babDown');
-    hint.drop();
-    if (step === 0) hint.ask(count > 1 && hintDue('babDown') ? 'babDown' : 'babNext');
+  const stepped = (to: number, turned: boolean) => {
+    if (turned) gestureDone('babDown');
+    setStep(to);
   };
   return (
-    <PicturePage palette={palette} atHead={atHead}>
+    <PicturePage palette={palette} atHead={atHead && step === 0}>
       <TopBar back={back} />
       <Pager data={kitab.babs.map((_, i) => i)} index={at} onIndex={turn} keyOf={String}
-        renderPage={(each, size) => <BabPage book={book} kitab={kitab} at={each} n={each === first ? n : undefined} height={size.height} open={each === at} pages={pages} onBab={turn} onStep={stepped} palette={palette} />} />
+        renderPage={each => <BabPage book={book} kitab={kitab} at={each} n={each === first ? n : undefined} open={each === at} pages={pages} onBab={turn} onStep={stepped} onEnd={last => hint.ask(last ? 'babNext' : 'babDown')} palette={palette} />} />
       <MoveHint hint={hint} />
     </PicturePage>
   );

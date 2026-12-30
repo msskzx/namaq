@@ -3611,7 +3611,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3632,7 +3632,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -5786,7 +5786,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 167,
+  "line": 165,
   "owner": "BabPages",
   "key": "back",
   "label": null,
@@ -5799,7 +5799,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 189,
+  "line": 186,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
@@ -5812,7 +5812,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 67,
+  "line": 66,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -5825,7 +5825,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 69,
+  "line": 68,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -5838,7 +5838,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 76,
+  "line": 75,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -5851,7 +5851,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 94,
+  "line": 93,
   "owner": "SahihPage",
   "key": "onOpen",
   "label": null,
@@ -5864,7 +5864,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -5877,7 +5877,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 123,
+  "line": 122,
   "owner": "StoryOfHadith",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -5890,7 +5890,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 128,
+  "line": 127,
   "owner": "StoryOfHadith",
   "key": "onPress",
   "label": null,
@@ -5903,7 +5903,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 144,
+  "line": 143,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,

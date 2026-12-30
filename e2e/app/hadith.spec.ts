@@ -110,15 +110,22 @@ test('a kitab lists its babs, and a bab opens on its own page with the next one 
 // only after the last hadith.
 test('a bab steps through its hadiths, names its neighbours after the last, and is taken up again where it was left', async ({ page }) => {
   await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
-  await expect(page.getByText('١ من ٦ في هذا الباب')).toBeInViewport();
+  const place = (at: number) => page.getByText(`${num(at)} من ٦ في هذا الباب`);
   const after = page.getByRole('button', { name: bookDirectory().indexes.bukhari.kitabs[77].babs[18].title, exact: true });
-  await expect(after).toHaveCount(1);
-  await expect(after).not.toBeInViewport();
-  await page.getByText('٤ من ٦ في هذا الباب').evaluate(line => line.scrollIntoView());
+  const swipeTo = (at: number) => page.waitForFunction(step => {
+    const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('y') && !div.closest('[aria-hidden="true"]') && div.scrollHeight > div.clientHeight * step);
+    if (pager) pager.scrollTop = pager.clientHeight * step;
+    return Boolean(pager);
+  }, at - 1);
+  await expect(place(1)).toBeInViewport();
+  await expect(after).toHaveCount(0);
+  await swipeTo(4);
   await expect.poll(async () => (await stored<{ n: number }>(page, 'sahih-last-read'))?.n).toBe(bookDirectory().indexes.bukhari.kitabs[77].babs[17].from + 3);
   await open(page, '/hadith');
   await page.getByRole('button', { name: /^تابع من حيث وقفت/ }).filter({ visible: true }).click();
-  await expect(page.getByText('٤ من ٦ في هذا الباب')).toBeInViewport();
+  await expect(place(4)).toBeInViewport();
+  await swipeTo(6);
+  await expect(after).toBeInViewport();
 });
 
 test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async ({ page }) => {
