@@ -24,9 +24,9 @@ function authorReport(report: number | undefined) {
   return text!.join('\n');
 }
 
-const sahihRoute = ({ book, n }: Pick<SahihCitation, 'book' | 'n'>) => {
-  const route = findHadith(sahihVolume(book).data, n)?.hadith.routes[0];
-  if (!route) throw new Error(`no hadith ${book} ${n}`);
+const sahihRoute = ({ book, n, shamela }: SahihCitation) => {
+  const route = findHadith(sahihVolume(book).data, n)?.hadith.routes.find(each => each.shamela === shamela);
+  if (!route) throw new Error(`no hadith ${book} ${n} on page ${shamela}`);
   return route;
 };
 const source = (item: Dhikr) => (item.sahih ? sahihRoute(item.sahih).text : authorReport(item.citation.report));
@@ -54,10 +54,7 @@ describe('the al-Adhkar selection', () => {
     for (const item of ADHKAR) {
       const report = authorReport(item.citation.report);
       for (const part of printed(item)) expect(source(item)).toContain(part);
-      expect(source(item)).toContain(item.occasionQuote);
-      if (item.noteQuote) expect(report).toContain(item.noteQuote);
-      if (item.virtueQuote) expect(report).toContain(item.virtueQuote);
-      if (item.instructionQuote) expect(report).toContain(item.instructionQuote);
+      for (const quote of [item.occasionQuote, item.noteQuote, item.virtueQuote, item.instructionQuote]) if (quote) expect(source(item)).toContain(quote);
       for (const collection of item.collections) expect(report).toContain(collection);
       expect(item.citation.volume).toBe(1);
       expect(item.citation.url).toBe(`https://shamela.ws/book/1956/${item.citation.page - 2}`);
@@ -117,18 +114,19 @@ describe('the al-Adhkar selection', () => {
     }
   });
 
-  it("links a dhikr of the Sahihayn to its hadith there: its other narrations are the hadith's own words, and every link opens the page that prints it", () => {
+  it("links a dhikr of the Sahihayn to its hadith there, every link on the page that prints it, and quotes each other narration in its book's own words", () => {
     const linked = ADHKAR.flatMap(item => item.sahih ?? []);
     expect(linked.length).toBeGreaterThan(0);
     for (const sahih of linked) {
-      for (const place of [sahih, ...sahih.also, ...sahih.variants]) expect(place.shamela, `${place.book} ${place.n}`).toBe(sahihRoute(place).shamela);
-      for (const { lead = '', quote, differs, ...place } of sahih.variants) {
-        expect(sahihRoute(place).text).toContain(quote);
-        expect(quote.startsWith(lead), quote).toBe(true);
-        expect(quote.slice(lead.length)).toContain(differs);
-      }
-      const { citation, quote } = sahih.judgment;
-      expect(grading.get(`nataij-${citation.volume}-${citation.page}`)).toContain(quote);
+      for (const place of [sahih, ...sahih.also]) expect(() => sahihRoute(place)).not.toThrow();
+      if (sahih.judgment) expect(grading.get(`nataij-${sahih.judgment.citation.volume}-${sahih.judgment.citation.page}`)).toContain(sahih.judgment.quote);
+    }
+    for (const narration of ADHKAR.flatMap(item => item.narrations ?? [])) {
+      const { lead = '', quote, differs } = narration;
+      if ('book' in narration) expect(sahihRoute(narration).text).toContain(quote);
+      else if (narration.citation.source === 'adhkar-nawawi') expect(authorReport(narration.citation.report)).toContain(quote);
+      expect(quote.startsWith(lead), quote).toBe(true);
+      for (const words of differs) expect(quote.slice(lead.length)).toContain(words);
     }
   });
 
@@ -176,7 +174,7 @@ describe('the al-Adhkar selection', () => {
     expect(counted.map(item => [item.citation.report, item.repeat!.count])).toEqual([[201, 7], [207, 3], [213, 3], [206, 100], [215, 4], [255, 3], [259, 3], [47, 2]]);
     for (const item of counted) {
       expect(item.repeat!.scope).toBe('whole-selection');
-      expect(authorReport(item.citation.report)).toContain(item.repeat!.quote);
+      expect(source(item)).toContain(item.repeat!.quote);
     }
     expect(dhikrById('morning-evening-wellness')?.repeat).toBeUndefined();
     expect(dhikrById('prayer-peace')?.repeat).toBeUndefined();
@@ -186,13 +184,13 @@ describe('the al-Adhkar selection', () => {
 
   it('splits a counter into steps only where the hadith names each step and its count', () => {
     const plain = (text: string) => text.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا');
-    const said: Record<number, string> = { 10: 'عشرا', 33: 'ثلاثا وثلاثين', 34: 'اربعا وثلاثين' };
+    const said: Record<number, RegExp> = { 10: /عشرا/, 33: /ثلاثا? وثلاث[يو]ن/, 34: /اربعا? وثلاث[يو]ن/ };
     const stepped = ADHKAR.filter(item => item.steps);
     expect(stepped.length).toBeGreaterThan(0);
     for (const item of stepped) {
       expect(item.repeat, item.id).toBeUndefined();
-      expect(item.content.kind === 'text' && item.content.text).toBe(item.steps!.map(step => step.quote).join('، '));
-      for (const step of item.steps!) expect(plain(step.quote), `${item.id}: ${step.quote}`).toContain(said[step.count]);
+      expect(item.content.kind === 'text' && item.content.text.split(/[،.] /)).toEqual(item.steps!.map(step => step.quote));
+      for (const step of item.steps!) expect(plain(step.quote), `${item.id}: ${step.quote}`).toMatch(said[step.count]);
     }
     const item = stepped[0];
     const [first, second] = item.steps!;

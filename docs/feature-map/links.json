@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 253,
+  "line": 252,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -60,7 +60,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 269,
+  "line": 285,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
