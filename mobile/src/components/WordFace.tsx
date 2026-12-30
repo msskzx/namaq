@@ -28,13 +28,27 @@ const CORPUS: Source = { line: 'المدوّنة القرآنية العربية
 
 const bookStyle = { color: '', fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' } as const;
 
-export default function WordFace({ name, root, count, ayat, counts, entries, article, onOpen, onWhole, palette }: {
-  name: string; root?: string; count: number; ayat: number; counts: number[]; entries: GharibPlaced[];
+export function WordCounts({ count, ayat, counts, palette }: { count: number; ayat: number; counts: number[]; palette: Palette }) {
+  const most = mostIn(counts);
+  return (
+    <CardWithRow uncapped="short" palette={palette} pad={0} gap={0} clip bleed source={[CORPUS]}>
+      <FactCells palette={palette} cells={[
+        { key: 'count', label: 'مرات ورودها', readings: [{ value: num(count) }] },
+        { key: 'ayat', label: 'آياتها', readings: [{ value: num(ayat) }] },
+        { key: 'surahs', label: 'سورها', readings: [{ value: num(counts.filter(Boolean).length) }] },
+      ]} />
+      {most && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', paddingHorizontal: 14, paddingVertical: 8 }}>
+        {`أكثرها في ${most.surahs.map(surah => surahNames[surah]).join(' و')}، ${num(most.count)}${most.surahs.length > 1 ? ' لكلٍّ' : ''}`}
+      </Text>}
+    </CardWithRow>
+  );
+}
+
+export default function WordFace({ name, root, entries, article, onOpen, onWhole, palette }: {
+  name: string; root?: string; entries: GharibPlaced[];
   article?: MufradatEntry & { at: number }; onOpen: (key: string) => void;
   onWhole: () => void; palette: Palette;
 }) {
-  const surahs = counts.filter(Boolean).length;
-  const most = mostIn(counts);
   const opening = useMemo(() => (article ? raghibOpeningPassage(article) : null), [article]);
   const branches = useMemo(() => gharibBranches(entries), [entries]);
   const [picked, setPicked] = useState(0);
@@ -46,20 +60,10 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
   const placeOf = (key: string) => { const [surah, number] = key.split(':').map(Number); return `${surahNames[surah] ?? num(surah)} ${num(number)}`; };
   return (
     <View style={{ gap: 18 }}>
-      <CardWithRow uncapped="short" palette={palette} pad={0} gap={0} clip bleed source={[CORPUS]}>
-        <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }}>
-          <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>
-          {root ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`جذرها «${root}»`}</Text> : null}
-        </View>
-        <FactCells palette={palette} cells={[
-          { key: 'count', label: 'مرات ورودها', readings: [{ value: num(count) }] },
-          { key: 'ayat', label: 'آياتها', readings: [{ value: num(ayat) }] },
-          { key: 'surahs', label: 'سورها', readings: [{ value: num(surahs) }] },
-        ]} />
-        {most && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', paddingHorizontal: 14, paddingVertical: 8 }}>
-          {`أكثرها في ${most.surahs.map(surah => surahNames[surah]).join(' و')}، ${num(most.count)}${most.surahs.length > 1 ? ' لكلٍّ' : ''}`}
-        </Text>}
-      </CardWithRow>
+      <View>
+        <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>
+        {root ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`جذرها «${root}»`}</Text> : null}
+      </View>
       {article && (
         <View style={{ gap: 4 }}>
           <PostHead Icon={FEATURE_ICON.words} title="أصلها" sub={`جذرها «${article[0]}» عند الراغب`} palette={palette} />
