@@ -138,3 +138,14 @@ test('a search finds a dhikr, on the adhkar page and in the app\'s search, and o
   await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '' }).first().click();
   await expect(page.getByRole('button', { name: /^المصدر: صحيح مسلم ٥٩١/ }).filter({ visible: true }).first()).toBeInViewport();
 });
+
+test.describe('the counter on a dhikr\'s feed card', () => {
+  test.use({ seed: { bookmarks: [{ id: 'dhikr:morning-evening-name', text: '', href: '', savedAt: 1 }] } });
+  test('counts into the same count as its page, and the rest of the card opens that page', async ({ page }) => {
+    await open(page, '/library');
+    await page.getByRole('button', { name: /^عُدَّ مرة، ٠ من ٣$/ }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/library/);
+    await page.getByRole('button', { name: 'افتح الذكر في الأذكار' }).filter({ visible: true }).click();
+    await expect(page.getByRole('button', { name: /^عُدَّ مرة، ١ من ٣،/ }).filter({ visible: true }).first()).toBeInViewport();
+  });
+});

@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR_OCCASIONS, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
@@ -14,8 +14,7 @@ import StepDots from '@/ui/StepDots';
 import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
-import { useSaidToday } from '@/lib/adhkar';
-import { buzz, feelAnswer } from '@/lib/haptics';
+import { useDhikrCounter } from '@/lib/adhkar';
 import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
@@ -38,17 +37,11 @@ export default function DhikrScreen() {
   const items = adhkarFor(occasion);
   const [index, setIndex] = useState(() => Math.max(0, items.findIndex(item => item.id === params.id)));
   const { palette, pages, atHead } = usePicturePage('adhkar', String(index));
-  const [count, say] = useSaidToday();
+  const { counts: count, tap: sayOne, reset } = useDhikrCounter();
   const next = useLater();
   const go = useCallback((to: number) => { next.cancel(); setCompact(false); setIndex(Math.min(items.length - 1, Math.max(0, to))); }, [items.length, next]);
   const tap = (item: Dhikr, at: number) => {
-    const id = saidKey(occasion, item.id);
-    if (saidDone(count, id)) return;
-    const target = dhikrTarget(item);
-    if (saidCount(count, id) + 1 >= target) feelAnswer(true);
-    else buzz();
-    say(id, target);
-    if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
+    if (sayOne(occasion, item) && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
   };
   const back = () => (router.canGoBack() ? router.back() : goTo('/utilities'));
   const said = items.filter(item => saidDone(count, saidKey(occasion, item.id))).length;
@@ -67,7 +60,7 @@ export default function DhikrScreen() {
           const at = items.indexOf(item);
           const id = saidKey(occasion, item.id);
           return <DhikrPage item={item} steps={steps(at)} occasion={occasion} count={saidCount(count, id)} height={size.height} bottom={bottom} palette={palette} at={at} pages={pages}
-            onTap={() => tap(item, at)} onReset={() => say(id, null)} />;
+            onTap={() => tap(item, at)} onReset={() => reset(occasion, item)} />;
         }} />
     </PicturePage>
   );

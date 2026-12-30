@@ -17,25 +17,27 @@ export function counting(state: Counting, event: CountEvent): Counting {
 
 export const countOf = (state: Counting, id: string) => (state?.done[id] ?? (state?.id === id ? state.count : 0));
 
-export type SaidToday = { day: string; counts: Readonly<Record<string, { n: number; of: number }>> };
+export type SaidToday = { day: string; counts: Readonly<Record<string, { n: number; of: number; after?: string }>> };
 
 export const localDay = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
-export const countsOnDay = (saved: SaidToday | null | undefined, day: string): SaidToday['counts'] => (saved?.day === day ? saved.counts : {});
-
 export const saidKey = (occasion: string, id: string) => `${occasion}:${id}`;
+const eachPrayer = (key: string) => key.startsWith(saidKey('after-prayer', ''));
+
+export const countsOnDay = (saved: SaidToday | null | undefined, day: string, prayer: string): SaidToday['counts'] =>
+  (saved?.day === day ? Object.fromEntries(Object.entries(saved.counts).filter(([key, count]) => !eachPrayer(key) || count.after === prayer)) : {});
 
 export const saidCount = (counts: SaidToday['counts'], key: string) => counts[key]?.n ?? 0;
 export const saidDone = (counts: SaidToday['counts'], key: string) => !!counts[key] && counts[key].n >= counts[key].of;
 
-export function sayOnce(counts: SaidToday['counts'], key: string, of: number | null): SaidToday['counts'] {
+export function sayOnce(counts: SaidToday['counts'], key: string, of: number | null, prayer: string): SaidToday['counts'] {
   if (of === null) return Object.fromEntries(Object.entries(counts).filter(([name]) => name !== key));
-  return { ...counts, [key]: { n: Math.min(saidCount(counts, key) + 1, of), of } };
+  return { ...counts, [key]: { n: Math.min(saidCount(counts, key) + 1, of), of, ...(eachPrayer(key) ? { after: prayer } : {}) } };
 }
 
 export const isSaidToday = (value: unknown): value is SaidToday => {
   if (!value || typeof value !== 'object') return false;
   const { day, counts } = value as SaidToday;
   return typeof day === 'string' && !!counts && typeof counts === 'object'
-    && Object.values(counts).every(count => !!count && typeof count.n === 'number' && typeof count.of === 'number');
+    && Object.values(counts).every(count => !!count && typeof count.n === 'number' && typeof count.of === 'number' && (count.after === undefined || typeof count.after === 'string'));
 };
