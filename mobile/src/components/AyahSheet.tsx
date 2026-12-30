@@ -73,6 +73,9 @@ export default function AyahSheet({ open, onClose, actions, palette }: { open: A
   );
 }
 
+const HEAD_ROOM = 14;
+const HEAD_GAP = 10;
+
 const ayahName = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
   return `${surahNames[surah] ?? num(surah)} ${num(ayah)}`;
@@ -90,16 +93,18 @@ function AyahParts({ start, actions, onClose, palette }: { start: AyahSheetOpen;
   useBooks();
   const sadi = bookState('sadi') === 'on';
   const run = useMemo(() => (sadi ? tafsirSadiOf(key) : null), [sadi, key]);
+  const runs = !!run && run.from !== run.to;
+  const hasHead = (page: AyahPart) => (page === 'tafsir' && runs) || (WORD_PARTS.has(page) && words.length > 0);
   const headOf = (page: AyahPart) => (
-    <>
-      {page === 'tafsir' && run && run.from !== run.to ? (
-        <Text style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 2, paddingTop: 8, textAlign: 'right' }}>{`الآيات ${num(run.from)}–${num(run.to)}`}</Text>
+    <View style={{ paddingTop: hasHead(page) ? HEAD_ROOM : HEAD_ROOM - HEAD_GAP, gap: HEAD_GAP }}>
+      {page === 'tafsir' && runs ? (
+        <Text style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 2, textAlign: 'right' }}>{`الآيات ${num(run.from)}–${num(run.to)}`}</Text>
       ) : null}
       {page === 'places' && actions?.phrase && <Button label={actions.phrase.label} Icon={ScanSearch} onPress={actions.phrase.onOpen} />}
       {WORD_PARTS.has(page) && words.length > 0 && (
         <WordChips words={words} picked={word} onPick={setWord} dashed={page === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
       )}
-    </>
+    </View>
   );
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>

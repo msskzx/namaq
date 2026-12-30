@@ -196,10 +196,10 @@ import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
-import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
+import { citeSource, mushafSource, uniqueSources, withNote } from '@shared/quiz/sources';
 import { lineOf, nasabNote } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
+import { surahName } from '@shared/quran/surahNames';
 import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@shared/quran/surahTopics';
 import SurahTopics from './SurahTopics';
 import { METHODS } from '@shared/prayer';
@@ -305,8 +305,6 @@ const fortyTopic = () => topic({ pathname: '/hadith-book', params: { book: 'fort
 
 const placesOf = (keys: string[]) => ayahPlaces(keys, shortNames);
 
-const mushafPage = (surah: number, page: number): QuizSource =>
-  ({ book: MUSHAF_BOOK, at: `${SURAH_NAMES[surah]}، ${juzLabel([pageData(page).juz])}، الصفحة ${num(page)}` });
 const mushafOf = (...keys: string[]) => sourcesOf(keys.map(key => mushafSource(key, pageOfAyah(key))));
 
 function useToday() {
@@ -373,12 +371,13 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
-  const where = [[shortNames[surah], juzLabel([juz])].filter(Boolean).join(' · '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
+  const title = fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة';
+  const where = [[shortNames[surah], juzLabel([juz]), `ص ${num(page)}`].filter(Boolean).join(' · '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة'} sub={where} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={title} sub={where} open={{ onPress: read, label: title }} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
-      source={sourcesOf([mushafPage(surah, page)])} under={cells}
-      picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
+      under={cells}
+      picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={`${juzLabel([juz])} · ص ${num(page)}`} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
       <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} opening={continueLines(height)} /></View>
     </Post>

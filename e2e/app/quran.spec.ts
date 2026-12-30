@@ -569,6 +569,8 @@ test('a word\'s chart starts folded and grows at the first touch, and a word of 
   await page.getByRole('button', { name: /، .* مرة$/ }).first().click();
   const strip = page.getByLabel('عدد مرات ورودها في كل سورة');
   await strip.scrollIntoViewIfNeeded();
+  // Owner, 2026-12-30: the ends name the first and last surah, so a few bars still read as a chart.
+  for (const surah of [1, 114]) await expect(page.getByText(S(surah), { exact: true }).last()).toBeVisible();
   const folded = (await strip.boundingBox())!;
   await page.mouse.click(folded.x + folded.width * (1 - 6.5 / 114), folded.y + 10);
   await expect.poll(async () => (await strip.boundingBox())?.height ?? 0).toBeGreaterThan(folded.height * 2);

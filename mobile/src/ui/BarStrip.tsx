@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { View, type GestureResponderEvent } from 'react-native';
+import { PixelRatio, View, type GestureResponderEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import { nearestBar, stepBar } from '@shared/bars';
@@ -8,26 +8,31 @@ import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 const PILL = 260;
 const LIFT_SLOP = 10;
+const SLOT = 2;
+const LEAST = 6;
+const ALONE = 5;
+const SCALE = 2;
 
-export default function BarStrip({ counts, tone, picked, onPick, onLift, onSliding, name, under, mark, ends, height: full = 96, folded, holdScroll = true, label, palette }: {
+export default function BarStrip({ title, counts, picked, onPick, onLift, onSliding, name, mark, ends, note, height: full = 96, folded, holdScroll = true, label, palette }: {
   counts: number[];
-  tone?: string;
+  title?: string;
   picked: number | null; onPick: (index: number) => void;
   onLift?: (index: number) => void;
   onSliding?: (sliding: boolean) => void;
   name: (index: number) => string;
-  under?: boolean;
   mark?: number;
-  ends?: [string, string];
+  ends: [string, string];
+  note: string;
   height?: number; folded?: number; holdScroll?: boolean; label: string; palette: Palette;
 }) {
   const [width, setWidth] = useState(0);
   const [sliding, setSlidingState] = useState(false);
   const [unfolded, setUnfolded] = useState(false);
-  const height = folded !== undefined && !unfolded ? folded : full;
+  const apart = !counts.some((count, i) => count && counts[i + 1]);
+  const height = folded !== undefined && (!unfolded || apart) ? folded : full;
   const grantY = useRef(0);
   const setSliding = (now: boolean) => { setSlidingState(now); onSliding?.(now); };
-  const max = Math.max(1, ...counts);
+  const max = Math.max(SCALE, ...counts);
   const bar = width / Math.max(1, counts.length);
   const at = (event: GestureResponderEvent) => nearestBar(counts, Math.floor((1 - event.nativeEvent.locationX / width) * counts.length));
   const pick = (event: GestureResponderEvent) => {
@@ -37,10 +42,15 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
   };
   const step = (by: 1 | -1) => counts.some(Boolean) && onPick(picked === null ? counts.findIndex(Boolean) : stepBar(counts, picked, by));
   const centre = (index: number) => (index + 0.5) * bar;
+  const least = counts.includes(0) ? LEAST : SLOT;
+  const snap = PixelRatio.roundToNearestPixel;
+  const slot = Math.max(1, Math.round(bar * 0.7));
+  const wide = apart ? Math.max(slot, ALONE) : slot;
   const pill = Math.min(width, PILL);
   const top = mark === undefined ? 0 : 10;
   return (
     <HoldTabSwipe>
+      {title && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginBottom: 6 }}>{title}</Text>}
       <View accessible onLayout={event => setWidth(event.nativeEvent.layout.width)} accessibilityLabel={label}
         accessibilityRole="adjustable" accessibilityValue={picked === null ? undefined : { text: name(picked) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, ...(onLift ? [{ name: 'activate' }] : [])]}
@@ -54,11 +64,13 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
           setSliding(false);
           if (onLift && width && Math.abs(event.nativeEvent.pageY - grantY.current) <= LIFT_SLOP) onLift(at(event));
         }}
-        onResponderTerminate={() => setSliding(false)} style={{ height: height + top + (under ? 20 : 0), direction: 'ltr' }}>
+        onResponderTerminate={() => setSliding(false)} style={{ height: height + top, direction: 'ltr' }}>
         <View pointerEvents="none" style={{ marginTop: top, height, borderBottomWidth: 1, borderColor: palette.rule }}>
-          {width > 0 && counts.map((count, i) => count > 0 && (
-            <View key={i} style={{ position: 'absolute', bottom: 0, right: i * bar + bar * 0.15, width: Math.max(1, bar * 0.7),
-              height: Math.max(2, (count / max) * (height - 2)), borderRadius: 1, backgroundColor: i === picked ? palette.accent : i === mark ? palette.amber : tone ?? palette.rule, opacity: tone && picked !== null && i !== picked ? 0.55 : 1 }} />
+          {width > 0 && counts.map((count, i) => count === 0 ? (
+            <View key={i} style={{ position: 'absolute', bottom: 0, right: snap(centre(i) - slot / 2), width: slot, height: SLOT, backgroundColor: palette.rule }} />
+          ) : (
+            <View key={i} style={{ position: 'absolute', bottom: 0, right: snap(centre(i) - wide / 2), width: wide,
+              height: Math.max(least, (count / max) * (height - 2)), borderRadius: 1, backgroundColor: i === picked ? palette.accent : i === mark ? palette.amber : palette.muted, opacity: picked !== null && i !== picked ? 0.55 : 1 }} />
           ))}
         </View>
         {mark !== undefined && width > 0 && (
@@ -70,18 +82,11 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
             <Chip label={name(picked)} on role="text" small palette={palette} />
           </View>
         )}
-        {under && !sliding && picked !== null && width > 0 && (
-          <View pointerEvents="none" style={{ position: 'absolute', top: height + top + 1, width: 120, right: Math.min(width - 120, Math.max(0, centre(picked) - 60)) }}>
-            <Text numberOfLines={1} style={{ textAlign: 'center', color: palette.ink, fontSize: 13 }}>{name(picked)}</Text>
-          </View>
-        )}
       </View>
-      {ends && (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-          <Text style={{ color: palette.muted, fontSize: 13 }}>{ends[0]}</Text>
-          <Text style={{ color: palette.muted, fontSize: 13 }}>{ends[1]}</Text>
-        </View>
-      )}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        {ends.map(end => <Text key={end} style={{ color: palette.muted, fontSize: 13 }}>{end}</Text>)}
+      </View>
+      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: 6 }}>{note}</Text>
     </HoldTabSwipe>
   );
 }

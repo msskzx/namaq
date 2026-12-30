@@ -49,6 +49,15 @@ test.describe('a new user', () => {
     expect(await readerPage(page)).toBe(300);
   });
 
+  // Owner, 2026-12-30: the card's title opens the mushaf too, not the Quran page.
+  test('a tap on the reading card\'s title opens the mushaf where it was left', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
+    await open(page, '/');
+    await page.getByRole('button', { name: 'تابع القراءة', exact: true }).click();
+    await expect(page).toHaveURL(/\/read/);
+    expect(await readerPage(page)).toBe(300);
+  });
+
   // Owner, 2026-12-28 (screenshot): back from reading, the card showed the new page at the old page's widths and cut its words.
   test('the reading card shows whole lines after the reader moves to another page', async ({ page }) => {
     await page.addInitScript(() => { if (!localStorage.getItem('reader-place')) localStorage.setItem('reader-place', JSON.stringify({ page: 1, position: null })); });
@@ -378,9 +387,8 @@ test.describe('a new user', () => {
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
-    // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
-    await expect(page.getByText(/ · الجزء ١٥\n/).first()).toBeVisible();
-    await expect(page.getByText(/^سورة .+، الجزء ١٥، الصفحة ٣٠٠$/).first()).toBeVisible();
+    // The juz and the page on the head's second line beside the surah (owner, 2026-11-22).
+    await expect(page.getByText(/ · الجزء ١٥ · ص ٣٠٠\n/).first()).toBeVisible();
     const juz = page.getByRole('button', { name: /^اقرأ الجزءا?ن? .*، جزء اليوم$/ });
     await juz.scrollIntoViewIfNeeded();
     await juz.click();

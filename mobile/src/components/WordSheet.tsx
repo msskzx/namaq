@@ -139,8 +139,9 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
             ? lemmaTabs
             : <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>}
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-            {`ترد في القرآن ${counted(count, ['مرة', 'مرتين', 'مرات'])} في ${counted(places.length, ['آية', 'آيتين', 'آيات'])}${root ? `، وجذرها «${root}»` : ''}`}
+            {`ترد في القرآن ${counted(count, ['مرة', 'مرتين', 'مرات'])} في ${counted(places.length, ['آية', 'آيتين', 'آيات'])}`}
             {showing === 'places' && surah !== null && <Text style={{ color: palette.ink, fontSize: 15 }}>{`، منها ${num(counts[surah])} في ${surahNames[surah + 1]}`}</Text>}
+            {root ? `، وجذرها «${root}»` : ''}
           </Text>
           {sectionTabs}
           {strip}

@@ -118,11 +118,9 @@ export function SahihShape({ book, onOpenKitab, palette }: { book: SahihIndex; o
         <BarStrip counts={book.kitabs.map(sizeOf)} picked={picked} onPick={setPicked} height={64} holdScroll={false}
           mark={lastKitab >= 0 ? lastKitab : undefined} name={name} label={`كتب ${book.title}، المس واسحب`}
           ends={[book.kitabs[0].title, book.kitabs[book.kitabs.length - 1].title]}
+          note={`كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.${lastKitab >= 0 ? ' المؤشر حيث وقفت.' : ''}`}
           onLift={i => { setPicked(null); onOpenKitab(book.kitabs[i].n); }} palette={palette} />
       </View>
-      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
-        {`كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.${lastKitab >= 0 ? ' المؤشر حيث وقفت.' : ''}`}
-      </Text>
     </View>
   );
 }
