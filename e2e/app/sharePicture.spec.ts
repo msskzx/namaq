@@ -67,10 +67,10 @@ test('«انسخ» on a report of the Siyar in the virtues of a person copies it
 
 // Two printed pages of a long life stand for it: a copy cut there says so, and cites those two pages alone.
 test('«انسخ» on a life in the Siyar marks where it is cut and cites only the pages copied', async ({ page }) => {
-  await open(page, '/person-part?slug=abu-bakr-as-siddiq&part=tarjama');
+  await open(page, '/person?slug=al-walid-ibn-uqbah');
   const [, words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
   expect(words.endsWith('…')).toBe(true);
-  expect(books).toMatch(/٧–٨$/);
+  expect(books).toMatch(/٤١٢–٤١٣$/);
 });
 
 // Owner, 2026-12-28: a paragraph of a book was shared as bare text. It is a picture of its book now, and its words are copied once, with their page.

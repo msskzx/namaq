@@ -1,3 +1,4 @@
+import { byLine } from '@shared/quiz/sources';
 import { useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -80,7 +81,7 @@ export default function TuhfaScreen() {
               <SaveButton saves={{ kind: 'tuhfa-part', item: tuhfaPartItem(part.verses), text: `${poem.title}: ${part.title}` }} />
               <CardShare label={`شارك ${part.title}`} palette={palette} pad={[8, 14]}
                 head={<ShareHead title={poem.title} sub={part.title} palette={palette} />}
-                sources={[{ line: `${poem.title} · ${poem.author}`, quotes: [],
+                sources={[{ line: byLine(poem.title, poem.author), book: poem.title, quotes: [],
                   places: [part.verses.length === 1 ? `البيت ${num(part.verses[0].number)}` : `الأبيات ${num(part.verses[0].number)}–${num(part.verses[part.verses.length - 1].number)}`], editions: [`الضبط: ${poem.edition.name}`] }]}>
                 <TuhfaVerses verses={part.verses} palette={palette} />
               </CardShare>

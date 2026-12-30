@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { OPENING_KINDS, openingCardOf, openingFound, type OpeningKindId } from '@shared/quran/openingKinds';
 import { oathGroups } from '@shared/quran/oathReadings';
 import Opening, { OPENING_ART } from '@/components/OpeningCard';
@@ -7,12 +7,11 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { ayahOf, surahNames } from '@/lib/branches';
 import { openingList } from '@/lib/quranViews';
 import { goTo } from '@/lib/ways';
-import { isTablet } from '@/ui/column';
 import Empty from '@/ui/Empty';
 import InTurn from '@/ui/InTurn';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
-import { HalfDoors } from '@/ui/SectionDoors';
+import { DoorWall } from '@/ui/SectionDoors';
 import SectionHead from '@/ui/SectionHead';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
@@ -24,7 +23,6 @@ const DOORS = OPENING_KINDS.map(({ id, label }) => ({ label, line: `مثل ${sur
 export default function OpeningsScreen() {
   const { palette, onScroll, atHead } = usePicturePage('openings');
   const bottom = useTabBarSpace();
-  const { width, height } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   const cards = useMemo(() => [...openingList().filter(card => card.kind !== 'oath'), ...oathGroups(null).map(group => openingCardOf(group, ayahOf))], []);
@@ -34,7 +32,7 @@ export default function OpeningsScreen() {
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في فواتح السور', label: 'ابحث في فواتح السور' }} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
         <PageHead art="openings" title="فواتح السور" palette={palette} />
-        {typed ? null : <HalfDoors links={DOORS} across={isTablet(width, height) ? 3 : 2} />}
+        {typed ? null : <DoorWall doors={DOORS} palette={palette} />}
         {typed && !found.length ? <Empty text="لا سورة بهذا الاسم ولا فاتحة فيها هذه الكلمة" palette={palette} /> : null}
         {OPENING_KINDS.filter(kind => found.some(card => card.kind === kind.id)).map(kind => (
           <View key={kind.id}>

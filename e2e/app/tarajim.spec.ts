@@ -470,7 +470,7 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await open(page, '/library');
-  await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
+  await expect(page.getByText(/^ترجمة، محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
 });
 
@@ -478,10 +478,10 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
 test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   test.use({ seed: { 'books-saved': ['siyar'] } });
 
-  test('«افتح ترجمته» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
+  test('the door «ترجمته في السير» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
-    await open(page, '/person-part?slug=abu-bakr-as-siddiq&part=tarjama');
-    await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+    await open(page, '/person?slug=abu-bakr-as-siddiq');
+    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
     await expect(page).toHaveURL(/\/book/);
     // The editor's bracketed heading names the contents row; the page holds al-Dhahabi's words only.
     await expect(page.getByText(/\[- أبو بكر الصديق/)).toHaveCount(0);
@@ -492,10 +492,10 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   });
 
   // Hamzah's tarjama starts low on its printed page: the reader scrolls down to it, not to the page's top.
-  test('«افتح ترجمته» scrolls the page down to where his tarjama starts', async ({ page }) => {
+  test('the door «ترجمته في السير» scrolls the page down to where his tarjama starts', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
-    await open(page, '/person-part?slug=hamzah-ibn-abd-al-muttalib&part=tarjama');
-    await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+    await open(page, '/person?slug=hamzah-ibn-abd-al-muttalib');
+    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
     await expect(page).toHaveURL(/\/book/);
     await expect(shown(page.getByText(loose(/^حمزة بن عبد المطلب بن هاشم بن عبد مناف القرشي$/)))).toBeInViewport();
   });

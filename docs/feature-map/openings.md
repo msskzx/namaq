@@ -22,7 +22,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `OathScholarChips` | ‹›:1 | [صفحة الآية](ayah.md) | [components/OathScholars.tsx:21](../../mobile/src/components/OathScholars.tsx#L21) |
-| `DOORS` | (open) | [نوع من فواتح السور](opening-kind.md) | [screens/openings.tsx:22](../../mobile/src/screens/openings.tsx#L22) |
+| `DOORS` | (open) | [نوع من فواتح السور](opening-kind.md) | [screens/openings.tsx:21](../../mobile/src/screens/openings.tsx#L21) |
 
 ## Sheets
 

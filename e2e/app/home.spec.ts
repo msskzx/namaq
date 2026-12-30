@@ -53,7 +53,7 @@ test.describe('a new user', () => {
   test('a tap on the reading card\'s title opens the mushaf where it was left', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
-    await page.getByRole('button', { name: 'تابع القراءة', exact: true }).click();
+    await page.getByRole('button', { name: 'تابع القراءة في المصحف', exact: true }).click();
     await expect(page).toHaveURL(/\/read/);
     expect(await readerPage(page)).toBe(300);
   });
@@ -388,13 +388,33 @@ test.describe('a new user', () => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     // The juz and the page on the head's second line beside the surah (owner, 2026-11-22).
-    await expect(page.getByText(/ · الجزء ١٥ · ص ٣٠٠\n/).first()).toBeVisible();
+    await expect(page.getByText(/، الجزء ١٥، ص ٣٠٠\n/).first()).toBeVisible();
     const juz = page.getByRole('button', { name: /^اقرأ الجزءا?ن? .*، جزء اليوم$/ });
     await juz.scrollIntoViewIfNeeded();
     await juz.click();
     await expect(page).toHaveURL(/\/read/);
     // The stored place starts at page 300, no juz's first page: wait for the juz's page.
     await expect.poll(() => readerPage(page)).not.toBe(300);
+  });
+
+  // Owner, 2026-12-30: «قرأته» gives way to «تمّ», a press on it takes that back, and the juz leaves on the next visit.
+  test('marking today\'s juz read shows it is done, can be undone, and hides the juz on the next visit', async ({ page }) => {
+    await open(page, '/');
+    const juz = page.getByRole('button', { name: /، جزء اليوم$/ });
+    const mark = page.getByRole('button', { name: 'قرأته', exact: true });
+    const done = page.getByRole('button', { name: /^تمّ، اضغط للتراجع/ });
+    await mark.click();
+    await expect(mark).toHaveCount(0);
+    await done.click();
+    await expect(done).toHaveCount(0);
+    await mark.click();
+    await expect(done).toBeVisible();
+    await expect(juz).toBeVisible();
+    const { width, height } = (await done.boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+    await page.reload();
+    await expect(page.getByText('ابدأ القراءة في المصحف').first()).toBeVisible();
+    await expect(juz).toHaveCount(0);
   });
 
   // Owner, 2026-12-24: the chips follow the app's sections, so the scenes have their own. The books card stays outside
@@ -621,14 +641,14 @@ test.describe('a new user', () => {
         expect(save.x).toBeGreaterThan(more.x);
         // Apart from the group: more room before it than a button's width.
         expect(row.at(-2)!.x - more.x).toBeGreaterThan(2 * more.width);
-        expect(named('المصدر: تيسير الكريم الرحمن · السعدي').y).toBeGreaterThan(save.y);
+        expect(named('المصدر: تيسير الكريم الرحمن للسعدي').y).toBeGreaterThan(save.y);
       }).toPass({ timeout: 10_000 });
       // The «⋯» opens the menu that holds «ليس من اهتماماتي».
       await card.getByRole('button', { name: 'خيارات البطاقة' }).click();
       await expect(page.getByRole('button', { name: /ليس من اهتماماتي$/ })).toBeVisible();
       await page.mouse.click(195, 60);
       await expect(page.getByRole('button', { name: /ليس من اهتماماتي$/ })).toHaveCount(0);
-      const line = card.getByRole('button', { name: 'المصدر: تيسير الكريم الرحمن · السعدي' });
+      const line = card.getByRole('button', { name: 'المصدر: تيسير الكريم الرحمن للسعدي' });
       await line.click();
       await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
       await expect(page.getByRole('link', { name: /^في التطبيق، ص [٠-٩]+/ }).last()).toBeVisible();
@@ -893,13 +913,13 @@ test.describe('«مدونتي» with more than ayat', () => {
   test('lists newest first under kind chips, and «آيات» shows the ayat in the mushaf\'s order', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('radio')).toHaveText(['الكل', 'آيات', 'أحاديث', 'غزوات']);
-    await expect(page.getByText(/ · محفوظة? /)).toHaveText([/^حديث · محفوظ /, /^غزوة · محفوظة /, /^آية · محفوظة /]);
+    await expect(page.getByText(/، محفوظة? /)).toHaveText([/^حديث، محفوظ /, /^غزوة، محفوظة /, /^آية، محفوظة /]);
     await expect(page.getByLabel(/^الأجزاء،/)).toHaveCount(0);
     await page.getByRole('radio', { name: 'آيات', exact: true }).click();
     await expect(page.getByRole('heading', { name: /^سورة / })).toHaveText([`سورة ${S(2)}`]);
     await expect(page.getByLabel(/^الأجزاء،/)).toBeVisible();
     await page.getByRole('radio', { name: 'غزوات', exact: true }).click();
-    await expect(page.getByText(/ · محفوظة? /)).toHaveText([/^غزوة · محفوظة /]);
+    await expect(page.getByText(/، محفوظة? /)).toHaveText([/^غزوة، محفوظة /]);
   });
 });
 
@@ -923,7 +943,7 @@ test.describe('a returning user', () => {
     await openTool(page, 'مدونتي');
     const heads = page.getByRole('heading', { name: /^سورة / });
     await expect(heads).toHaveText([`سورة ${S(2)}`, `سورة ${S(18)}`]);
-    await expect(page.getByText(/^تأملي · كتبته يوم /)).toBeVisible();
+    await expect(page.getByText(/^تأملي، كتبته يوم /)).toBeVisible();
     await expect(page.getByText(/^منسيّة|نسيتها يوم/)).toHaveCount(0);
     // The juz as bars, the first on the right (owner, 2026-11-24: like a histogram): lifting the finger on the fifteenth,
     // where الكهف ١٠ is, takes the list there.

@@ -11,7 +11,7 @@ test.describe('«القسم» in the openings page', () => {
     await expect(page.getByRole('radio', { name: 'بلا تجميع' })).toBeChecked();
     await expect(page.getByRole('heading', { name: /عند السيوطي/ })).toHaveCount(0);
     await page.getByRole('radio', { name: 'السيوطي' }).click();
-    await expect(page.getByRole('heading', { name: /بالحيوان الناطق · عند السيوطي/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /بالحيوان الناطق، عند السيوطي/ })).toBeVisible();
     await page.getByRole('radio', { name: 'بلا تجميع' }).click();
     await page.getByRole('button', { name: `السيوطي: بالحيوان الناطق، افتح كلامه في ${SURAH_NAMES[79]} ١` }).click();
     await expect(page).toHaveURL(/\/ayah\?key=79%3A1&at=oath&scholar=suyuti|\/ayah\?key=79:1&at=oath&scholar=suyuti/);

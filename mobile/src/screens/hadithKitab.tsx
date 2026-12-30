@@ -39,7 +39,7 @@ function BabRow({ book, kitab, at, palette }: { book: SahihIndex; kitab: SahihKi
   return (
     <TapRow role="link" label={title} onPress={() => openBab(book.slug, kitab.n, at)} style={{ gap: 12, paddingVertical: 10 }}>
       <View style={{ marginTop: 3 }}>
-        <Ring tone={palette.rule} size={32} palette={palette}><Text style={{ color: palette.muted, fontSize: 14 }}>{bab.title ? num(babNumber(kitab, at)) : '·'}</Text></Ring>
+        <Ring tone={palette.rule} size={32} palette={palette}><Text style={{ color: palette.muted, fontSize: 14 }}>{bab.title ? num(babNumber(kitab, at)) : ''}</Text></Ring>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: bab.title ? palette.ink : palette.muted, fontSize: 18, lineHeight: 31, textAlign: 'right' }}>{title}</Text>
@@ -71,7 +71,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
           {kitab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{kitab.opening}</Text>}
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{kitab.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
-            {`${num(headed)} ${headed > 10 ? 'بابًا' : headed > 2 ? 'أبواب' : headed === 2 ? 'بابان' : 'باب'}${kitab.from ? ` · الأحاديث ${num(kitab.from)}–${num(kitab.to)}` : ''}`}
+            {`${num(headed)} ${headed > 10 ? 'بابًا' : headed > 2 ? 'أبواب' : headed === 2 ? 'بابان' : 'باب'}${kitab.from ? `، الأحاديث ${num(kitab.from)}–${num(kitab.to)}` : ''}`}
           </Text>
           {book.headingsBy === 'nawawi' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تراجم الأبواب من وضع النووي، كما في طبعة عبد الباقي.</Text>}
         </View>}
@@ -108,7 +108,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art={book.slug} title={book.title} palette={palette} />
         <View style={{ flexDirection: 'row', marginRight: -BUTTON_SIDE }}>
-          <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
+          <Button variant="plain" label={`${kitab.title}${bab.title ? `، الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
         </View>
         {bab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{bab.opening}</Text>}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>

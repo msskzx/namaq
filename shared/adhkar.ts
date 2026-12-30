@@ -37,7 +37,6 @@ export type Dhikr = {
   repeat?: { count: number; quote: string; scope: 'whole-selection' };
   instructionQuote?: string;
   virtueQuote?: string;
-  promiseThrough?: string;
   noteQuote?: string;
   fixes?: readonly DhikrFix[];
   reportFixes?: readonly DhikrFix[];
@@ -60,7 +59,6 @@ export type DhikrNarration = SahihNarration | JudgedNarration;
 
 export type DhikrSahih = SahihCitation & {
   also: readonly SahihCitation[];
-  promise?: string;
   judgment?: DhikrJudgment;
 };
 
@@ -583,8 +581,7 @@ export const ADHKAR: readonly Dhikr[] = [
       "book": "muslim",
       "n": 596,
       "shamela": 1290,
-      "also": [],
-      "promise": "مُعَقِّبَاتٌ لَا يَخِيبُ قَائِلُهُنَّ (أَوْ فَاعِلُهُنَّ) دُبُرَ كُلِّ صَلَاةٍ مَكْتُوبَةٍ. ثَلَاثٌ وَثَلَاثُونَ تَسْبِيحَةً. وَثَلَاثٌ وَثَلَاثُونَ تَحْمِيدَةً. وَأَرْبَعٌ وَثَلَاثُونَ تَكْبِيرَةً"
+      "also": []
     },
     "narrations": [
       {
@@ -812,7 +809,6 @@ export const ADHKAR: readonly Dhikr[] = [
     },
     "instructionQuote": "وإذَا صَلَّيْتَ الصُّبْحَ فَقُلْ كذَلِكَ",
     "virtueQuote": "فإنَّكَ إذَا قُلْتَ ذلكَ ثُمَّ مُتَّ مِنْ لَيْلَتِكَ كُتِبَ لَكَ جِوَارٌ مِنْها",
-    "promiseThrough": "فإنَّكَ إنْ مُتَّ مِنْ يَوْمِكَ كُتِبَ لَكَ جِوَارٌ مِنْها",
     "narrations": [
       {
         "citation": {
@@ -1293,8 +1289,7 @@ export const ADHKAR: readonly Dhikr[] = [
           "n": 6323,
           "shamela": 9483
         }
-      ],
-      "promise": "سَيِّدُ الِاسْتِغْفَارِ أَنْ تَقُولَ: اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، اغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ. قَالَ: وَمَنْ قَالَهَا مِنَ النَّهَارِ مُوقِنًا بِهَا فَمَاتَ مِنْ يَوْمِهِ قَبْلَ أَنْ يُمْسِيَ فَهُوَ مِنْ أَهْلِ الْجَنَّةِ، وَمَنْ قَالَهَا مِنَ اللَّيْلِ وَهْوَ مُوقِنٌ بِهَا فَمَاتَ قَبْلَ أَنْ يُصْبِحَ فَهْوَ مِنْ أَهْلِ الْجَنَّةِ"
+      ]
     },
     "narrations": [
       {
@@ -1353,8 +1348,7 @@ export const ADHKAR: readonly Dhikr[] = [
       "book": "muslim",
       "n": 2692,
       "shamela": 6778,
-      "also": [],
-      "promise": "مَنْ قَالَ، حِينَ يُصْبِحُ وَحِينَ يُمْسِي: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، مِائَةَ مَرَّةٍ، لَمْ يَأْتِ أَحَدٌ، يَوْمَ الْقِيَامَةِ، بِأَفْضَلَ مِمَّا جَاءَ بِهِ. إِلَّا أَحَدٌ قَالَ مِثْلَ مَا قَالَ أَوْ زَادَ عَلَيْهِ"
+      "also": []
     },
     "narrations": [
       {
@@ -1465,8 +1459,7 @@ export const ADHKAR: readonly Dhikr[] = [
       "book": "muslim",
       "n": 2709,
       "shamela": 6814,
-      "also": [],
-      "promise": "أَمَا لَوْ قُلْتَ، حِينَ أَمْسَيْتَ: أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ، لَمْ تَضُرَّكَ"
+      "also": []
     },
     "narrations": [
       {
@@ -1763,8 +1756,7 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "occasionQuote": "مَنْ قالَ إِذَا أصْبَحَ",
     "instructionQuote": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح",
-    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ",
-    "promiseThrough": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح"
+    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ"
   },
   {
     "id": "morning-evening-wellness",
@@ -2345,8 +2337,7 @@ export const ADHKAR: readonly Dhikr[] = [
           "n": 2710,
           "shamela": 6816
         }
-      ],
-      "promise": "إِذَا أَتَيْتَ مَضْجَعَكَ فَتَوَضَّأْ وُضُوءَكَ لِلصَّلَاةِ، ثُمَّ اضْطَجِعْ عَلَى شِقِّكَ الْأَيْمَنِ وَقُلِ: اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَهْبَةً وَرَغْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ. فَإِنْ مُتَّ مُتَّ عَلَى الْفِطْرَةِ"
+      ]
     },
     "narrations": [
       {
@@ -2577,8 +2568,7 @@ export const ADHKAR: readonly Dhikr[] = [
           "n": 5051,
           "shamela": 7528
         }
-      ],
-      "promise": "مَنْ قَرَأَ بِالْآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ"
+      ]
     }
   },
   {
@@ -2636,8 +2626,7 @@ export const ADHKAR: readonly Dhikr[] = [
           "n": 5010,
           "shamela": 7463
         }
-      ],
-      "promise": "إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ مِنْ أَوَّلِهَا حَتَّى تَخْتِمَ ﴿اللهُ لا إِلَهَ إِلا هُوَ الْحَيُّ الْقَيُّومُ﴾ وَقَالَ لِي لَنْ يَزَالَ عَلَيْكَ مِنَ اللهِ حَافِظٌ وَلَا يَقْرَبَكَ شَيْطَانٌ حَتَّى تُصْبِحَ وَكَانُوا أَحْرَصَ شَيْءٍ عَلَى الْخَيْرِ فَقَالَ النَّبِيُّ ﷺ أَمَا إِنَّهُ قَدْ صَدَقَكَ وَهُوَ كَذُوبٌ تَعْلَمُ مَنْ تُخَاطِبُ مُنْذُ ثَلَاثِ لَيَالٍ يَا أَبَا هُرَيْرَةَ؟ قَالَ: لَا، قَالَ: ذَاكَ شَيْطَانٌ"
+      ]
     }
   },
   {
@@ -3495,8 +3484,7 @@ export const ADHKAR: readonly Dhikr[] = [
       "book": "muslim",
       "n": 2708,
       "shamela": 6812,
-      "also": [],
-      "promise": "مَنْ نَزَلَ مَنْزِلًا ثُمَّ قَالَ: أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ، لَمْ يَضُرَّهُ شَيْءٌ، حَتَّى يَرْتَحِلَ مِنْ مَنْزِلِهِ ذَلِكَ"
+      "also": []
     }
   },
   {
@@ -3661,25 +3649,6 @@ export function dhikrOpening(item: Dhikr, text: string): BookPiece[] {
   }
   if (left) throw new Error(`${item.id}: the opening runs past the saying`);
   return out;
-}
-
-const NARRATOR_TURN = /(?:^|\s)[فو]?قال/u;
-
-export function dhikrPromise(item: Dhikr): Passage | undefined {
-  if (!item.virtueQuote) return undefined;
-  if (item.sahih) return item.sahih.promise ? sahihWords(item.sahih, item.sahih.promise) : undefined;
-  const whole = reportWords(item);
-  const pieces = [item.occasionQuote, ...dhikrSayingParts(item), item.virtueQuote, item.promiseThrough ?? ''].filter(Boolean).flatMap(piece => {
-    const at = whole.indexOf(piece);
-    return at < 0 ? [] : [{ from: at, to: at + piece.length }];
-  });
-  if (!pieces.length) return undefined;
-  const first = Math.min(...pieces.map(piece => piece.from));
-  const to = Math.max(...pieces.map(piece => piece.to));
-  const quote = whole.lastIndexOf('"', first);
-  const from = quote >= 0 && !NARRATOR_TURN.test(whole.slice(quote + 1, first)) ? quote + 1 : whole.lastIndexOf(':', first) + 1;
-  const text = whole.slice(from, to).trim();
-  return passage('adhkar', reportOf(item), text, text !== whole);
 }
 
 export const dhikrSayingParts = (item: Dhikr): readonly string[] => (item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []);

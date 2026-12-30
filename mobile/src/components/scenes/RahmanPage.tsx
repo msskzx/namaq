@@ -51,8 +51,8 @@ export function hadithRef(id: string): string {
   return hadithNumbers(hadith).map(({ book, numbers }) => {
     const [first, ...rest] = numbers;
     const route = book === hadith.book && first === hadith.n ? hadith.route : undefined;
-    return [sahihName({ title: BOOK_TITLE[book] }, first, num, route), ...rest.map(n => num(n))].join('، ');
-  }).join(' · ');
+    return [sahihName({ title: BOOK_TITLE[book] }, first, num, route), ...rest.map(n => num(n))].join(' و');
+  }).join('، ');
 }
 
 function Ref({ children }: { children: string }) {

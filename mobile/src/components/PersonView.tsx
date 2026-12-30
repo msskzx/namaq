@@ -12,8 +12,7 @@ import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
-import SectionDoors, { HalfDoors } from '@/ui/SectionDoors';
-import { DOOR_GAP } from '@/ui/PictureDoor';
+import { DoorWall } from '@/ui/SectionDoors';
 import Button from '@/ui/Button';
 import { openBookPage, goTo, openBattle } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
@@ -352,8 +351,7 @@ export function PersonLife({ person, palette, linked, marked, onPerson }: { pers
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-const PART_KEYS = ['virtues', 'looks', 'life', 'places', 'ties', 'ayat', 'tarjama'] as const;
-type PartKey = typeof PART_KEYS[number];
+type PartKey = 'virtues' | 'looks' | 'life' | 'places' | 'ties' | 'ayat' | 'tarjama';
 type PersonPart = { key: PartKey; title: string; door?: string; art: typeof PICTURES[PartKey]; open: () => void; view: React.ReactNode };
 
 function usePersonParts({ person, palette, linked, marked, onPerson, big = false, alone = false }: { person: AppPerson; palette: Palette; linked: boolean; marked?: PersonMark; big?: boolean; alone?: boolean;
@@ -379,7 +377,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
-  const openPart = (part: PartKey) => () => goTo({ pathname: '/person-part', params: { slug: person.slug, part } });
+  const openPart = (part: PagePart) => () => goTo({ pathname: '/person-part', params: { slug: person.slug, part } });
   const all: (PersonPart | false)[] = [
     person.virtues.length > 0 && { key: 'virtues', title: f ? 'مناقبها' : 'مناقبه', art: PICTURES.virtues, open: openVirtues, view: (
       <Part head={head} big={big} alone={alone} picture={PICTURES.virtues} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
@@ -423,7 +421,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
         <AyatCards items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onIndex={setAyahAt} onOpen={linked ? openAyat : undefined} />
       </Part>
     ) },
-    hasTarjama(person.entry) && { key: 'tarjama', title: f ? 'ترجمتها' : 'ترجمته', door: f ? 'ترجمتها في السير' : 'ترجمته في السير', art: PICTURES.tarjama, open: openPart('tarjama'), view: (
+    hasTarjama(person.entry) && { key: 'tarjama', title: f ? 'ترجمتها' : 'ترجمته', door: f ? 'ترجمتها في السير' : 'ترجمته في السير', art: PICTURES.tarjama, open: openTarjama, view: (
       <Part head={head} big={big} alone={alone} picture={PICTURES.tarjama} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry, cardPages(person.entry))]}
         press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
         lead={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
@@ -434,26 +432,18 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   return { parts: all.filter(part => !!part), sheet: <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} /> };
 }
 
-const WIDE_DOORS: readonly PartKey[] = ['life', 'virtues'];
+const FIRST_DOORS: readonly PartKey[] = ['life', 'virtues'];
 
 function PartDoors({ parts, palette }: { parts: readonly PersonPart[]; palette: Palette }) {
-  const doorOf = ({ title, door = title, art, open }: PersonPart) => ({ label: door, art, open });
-  const wide = WIDE_DOORS.flatMap(key => parts.filter(part => part.key === key));
-  const rest = parts.filter(part => !wide.includes(part));
-  const paired = rest.length - rest.length % 2;
-  return (
-    <View style={{ gap: DOOR_GAP }}>
-      <SectionDoors links={wide.map(doorOf)} palette={palette} />
-      <HalfDoors across={2} links={rest.slice(0, paired).map(doorOf)} />
-      <SectionDoors links={rest.slice(paired).map(doorOf)} palette={palette} />
-    </View>
-  );
+  const first = FIRST_DOORS.flatMap(key => parts.filter(part => part.key === key));
+  const ordered = [...first, ...parts.filter(part => !first.includes(part))];
+  return <DoorWall doors={ordered.map(({ title, door = title, art, open }) => ({ label: door, art, open }))} palette={palette} />;
 }
 
-const PART_OF: Record<PartKey, string> = { virtues: 'مناقب', looks: 'صفة', life: 'حياة', places: 'أماكن', ties: 'صلات', ayat: 'آيات في', tarjama: 'ترجمة' };
-const isPart = (part: string): part is PartKey => (PART_KEYS as readonly string[]).includes(part);
-export const partHead = (part: string) =>
-  (isPart(part) ? { name: PART_OF[part], art: PICTURES[part] } : undefined);
+const PART_PAGES = { looks: 'صفة', life: 'حياة', places: 'أماكن', ties: 'صلات' } as const satisfies Partial<Record<PartKey, string>>;
+type PagePart = keyof typeof PART_PAGES;
+const isPagePart = (part: string): part is PagePart => part in PART_PAGES;
+export const partHead = (part: string) => (isPagePart(part) ? { name: PART_PAGES[part], art: PICTURES[part] } : undefined);
 
 export function PersonPartView({ person, part, palette, onPerson }: { person: AppPerson; part: string; palette: Palette; onPerson: (slug: string) => void }) {
   const { parts, sheet } = usePersonParts({ person, palette, linked: true, onPerson, alone: true });

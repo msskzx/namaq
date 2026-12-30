@@ -75,7 +75,7 @@ const HADITH_PART = 'الأحاديث';
 type Part = { title: string; page: number; hadith: boolean };
 function partsOf(pages: Laid[]): Part[] {
   return SECTIONS().map((section, s) => ({
-    title: section.title || PART_NAMES[section.id] || hadithRef(section.id).split(/ · |، /)[0],
+    title: section.title || PART_NAMES[section.id] || hadithRef(section.id).split(/، | و(?=[٠-٩])/)[0],
     page: pages.findIndex(page => page.section === s),
     hadith: !section.title && !PART_NAMES[section.id] && !!SCENE_HADITH_BY_ID[section.id],
   })).filter(part => part.page >= 0);
