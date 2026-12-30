@@ -391,7 +391,7 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
 
 const FeedPairPost = memo(function FeedPairPost({ pair, palette: base }: { pair: PairCard; palette: Palette }) {
   const palette = usePictured(base, 'compare');
-  return <PairPost pair={pair} aside={<NotMineMenu />} palette={palette}
+  return <PairPost pair={pair} tools={false} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.compare} art="compare" title="آيتان متشابهتان" open={opensNamed(() => openPair(pair), 'آيتان متشابهتان')} palette={palette} />} />;
 });
 
@@ -1103,7 +1103,7 @@ export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind
 const TreeFeedPost = memo(function TreeFeedPost({ piece, palette: base }: { piece: BranchPiece; palette: Palette }) {
   const palette = usePictured(base, 'trees');
   const pieces = useMemo(() => [piece], [piece]);
-  return <TreePost pieces={pieces} aside={<NotMineMenu />} palette={palette}
+  return <TreePost pieces={pieces} tools={false} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.trees} art="trees" title="من متشابهات القرآن" open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
 });
 

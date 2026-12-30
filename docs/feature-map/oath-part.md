@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:28](../../mobile/src/components/OathCard.tsx#L28) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:29](../../mobile/src/components/OathCard.tsx#L29) |
 
 ## Sheets
 
