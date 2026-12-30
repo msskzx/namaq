@@ -155,7 +155,7 @@ test('the i\'rab section switches words in place, and the balagha section shows 
 
 test('the ayah page shows the scene of the prophet\'s story it belongs to, and opens it', async ({ page }) => {
   await open(page, '/ayah?key=12:19&at=prophet');
-  await page.getByRole('button', { name: 'افتح مشهد الآية في قصة يوسف عليه السلام', exact: true }).first().click();
+  await page.getByRole('button').filter({ hasText: 'جُمْلَةِ مَتْجَرِهِمْ' }).first().click();
   await expect(page).toHaveURL(/\/scene\?prophet=yusuf&at=\d+/);
   await open(page, '/ayah?key=12:19&at=prophet');
   await page.getByRole('button', { name: 'قصة يوسف عليه السلام كاملة', exact: true }).first().click();

@@ -15,7 +15,7 @@ flowchart RL
   in6(["الاختبار"]) --> me
   in7(["العلم"]) --> me
   me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "افتح مشهد ‹›" --> out1["المشهد"]
+  me -- "…" --> out1["المشهد"]
   me -- "…" --> out2["القبلة والأذكار"]
   me -.-> sheet0{{"MoreMenu"}}
 ```
@@ -38,7 +38,7 @@ flowchart RL
 | `SahihReport` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:285](../../mobile/src/components/Adhkar.tsx#L285) |
 | `OtherNarrations` | ‹›، ‹›، يفتح الحديث | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:317](../../mobile/src/components/Adhkar.tsx#L317) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
+| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 | `DhikrDetailsScreen` | (back) | [القبلة والأذكار](utilities.md) | [screens/dhikrDetails.tsx:19](../../mobile/src/screens/dhikrDetails.tsx#L19) |
 
 ## Sheets

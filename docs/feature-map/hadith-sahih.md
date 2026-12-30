@@ -8,7 +8,7 @@ flowchart RL
   style me stroke-width:3px
   me -- "…" --> out0["أبواب الكتاب"]
   me -- "…" --> out1["الترجمة"]
-  me -- "افتح مشهد ‹›" --> out2["المشهد"]
+  me -- "…" --> out2["المشهد"]
   me -- "…" --> out3["القصة"]
   me -- "…" --> out4["مشاهدة الحديث"]
   me -- "افتح ‹› ‹›" --> out5["حديث الأربعين"]
@@ -56,7 +56,7 @@ flowchart RL
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:167](../../mobile/src/components/battles/BattleParts.tsx#L167) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:14](../../mobile/src/components/scenes/SceneLinkCard.tsx#L14) |
+| `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
 | `SahihPage` | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:66](../../mobile/src/screens/hadithSahih.tsx#L66) |
 |  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithSahih.tsx:68](../../mobile/src/screens/hadithSahih.tsx#L68) |

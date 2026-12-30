@@ -32,20 +32,11 @@ const turnPage = async (page: Page) => {
 
 test.describe('a new user', () => {
 
+  // Owner, 2026-11-23 and 2026-12-30: a tap on the page itself opens the mushaf there, with no «افتح» under it.
   test('the reading card opens the mushaf where it was left', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     await page.getByRole('button', { name: new RegExp(`^افتح المصحف حيث توقفت، سورة ${S(18)}`) }).click();
-    await expect(page).toHaveURL(/\/read/);
-    expect(await readerPage(page)).toBe(300);
-  });
-
-  // Owner, 2026-11-23: a tap on the reading card's page opens the mushaf there too, and «افتح» stays.
-  test('a tap on the reading card\'s page opens the mushaf where it was left', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
-    await open(page, '/');
-    await expect(page.getByRole('button', { name: new RegExp(`^افتح المصحف حيث توقفت، سورة ${S(18)}`) })).toBeVisible();
-    await page.getByRole('button', { name: 'الصفحة ٣٠٠ من المصحف', exact: true }).click();
     await expect(page).toHaveURL(/\/read/);
     expect(await readerPage(page)).toBe(300);
   });
@@ -63,7 +54,7 @@ test.describe('a new user', () => {
   test('the reading card shows whole lines after the reader moves to another page', async ({ page }) => {
     await page.addInitScript(() => { if (!localStorage.getItem('reader-place')) localStorage.setItem('reader-place', JSON.stringify({ page: 1, position: null })); });
     await open(page, '/');
-    const card = (at: number) => page.getByRole('button', { name: `الصفحة ${num(at)} من المصحف`, exact: true });
+    const card = (at: number) => page.getByRole('button', { name: new RegExp(`^افتح المصحف .*الصفحة ${num(at)}$`) });
     await expect(card(1)).toBeVisible();
     await tab(page, 'القرآن').click();
     await page.evaluate(() => localStorage.setItem('reader-place', JSON.stringify({ page: 559, position: null })));
@@ -114,13 +105,13 @@ test.describe('a new user', () => {
     await expect(page.getByRole('button', { name: 'أزل موضع الحفظ' })).toBeVisible();
     await open(page, '/');
     await expect(page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٦$/ })).toBeVisible();
-    await page.getByRole('button', { name: 'الصفحة ٥٧٤ من المصحف', exact: true }).click();
+    await page.getByRole('button', { name: /^افتح المصحف .*الصفحة ٥٧٤$/ }).click();
     await expect.poll(() => readerPage(page)).toBe(574);
     await turnPage(page);
     await expect.poll(() => readerPage(page)).toBe(575);
     await open(page, '/');
     await expect(page.getByRole('button', { name: /^تابع الحفظ، .*٤٨٦$/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'الصفحة ٥٧٥ من المصحف', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^افتح المصحف .*الصفحة ٥٧٥$/ })).toBeVisible();
   });
 
   test.describe('with the mutashabih picked', () => {
