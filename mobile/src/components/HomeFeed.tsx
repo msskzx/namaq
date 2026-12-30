@@ -138,7 +138,7 @@ import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
 import { HeadPictures, usePictured, type PostArt } from '@/ui/headArt';
 import { juzLabel, openJuz } from '@/lib/juz';
-import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
+import { prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH_SLUGS, sahihIndex, useLinkedHadith } from '@/lib/sahih';
@@ -442,8 +442,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, writing, o
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
-  const [pen] = penRule.use();
-  const recite = useRecite({ model, position, setPosition, writing, pen, until: ayah, floor: shows });
+  const recite = useRecite({ model, position, setPosition, writing, until: ayah, floor: shows });
   const shown = recite.done || !!revealed;
   const run = (action: GestureAction, key: string | null) => {
     if (action === 'next-ayah') recite.nextAyah();

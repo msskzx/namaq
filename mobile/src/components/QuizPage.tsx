@@ -3,13 +3,13 @@ import { UnderCard, useCardRow } from '@/ui/Card';
 import { useWindowDimensions, View } from 'react-native';
 import type { RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
-import { shownCut, type PageAsk, type PenRule } from '@shared/quran/writeAyah';
+import { shownCut, type PageAsk } from '@shared/quran/writeAyah';
 import MushafPageView, { blankOf, type Recite } from './MushafPageView';
 import RecitePill from './recite/RecitePill';
 import { writtenGrade } from '@shared/quiz/score';
 import { useRecite } from './recite/useRecite';
 import { pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
-import { quizPageBefore, useQuizPen } from '@/lib/settings';
+import { quizPageBefore } from '@/lib/settings';
 import { isBoolean, readJson, writeJson } from '@/lib/storage';
 import type { Graded } from '@/lib/useWriteBoxes';
 import type { Palette } from '@/lib/theme';
@@ -24,7 +24,7 @@ const NONE: Readonly<Record<string, unknown>> = {};
 const NO_SAVES: ReadonlySet<string> = new Set();
 const noTouch = () => {};
 const END = Number.MAX_SAFE_INTEGER;
-export type PartyWrite = { pen: PenRule; asked: number[];
+export type PartyWrite = { asked: number[];
   onWrite: (answer: string[], done: boolean) => void; words?: string[]; answer?: string[] | null };
 
 const WRITE = 'quiz-write';
@@ -36,8 +36,6 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
   const widest = Math.max(NARROWEST, Math.round((useWindowDimensions().height * MOST_OF_SCREEN) / PAGE_TEXT_RATIO));
   const inRow = useCardRow();
   const [before] = quizPageBefore.use();
-  const quizPen = useQuizPen();
-  const pen = party?.pen ?? quizPen;
   const [sent, setSent] = useState(false);
   const page = pageOfAyah(ayah);
   const parts = useMemo(() => {
@@ -50,7 +48,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
   const [position, setPosition] = useState<RecitePosition>(() => ({ start: ayah, shown: null, words: parts?.cut ?? 0 }));
   const [writing, setWriting] = useState(() => readJson(WRITE, isBoolean) ?? true);
   const toggleWriting = () => setWriting(on => { writeJson(WRITE, !on); return !on; });
-  const recite = useRecite({ model: ask.recite ? parts?.model ?? null : null, position, setPosition, writing: (writing || !!party) && !shown && !sent, pen, until: ayah, floor: parts?.cut ?? 0,
+  const recite = useRecite({ model: ask.recite ? parts?.model ?? null : null, position, setPosition, writing: (writing || !!party) && !shown && !sent, until: ayah, floor: parts?.cut ?? 0,
     onWritten: (_key, graded) => onWritten?.(graded),
     onSubmit: party ? (_key, typed) => { setSent(true); party.onWrite(party.asked.map(at => typed[at] ?? ''), true); } : undefined });
   const typedSoFar = recite.write?.typed;

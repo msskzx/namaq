@@ -2,16 +2,16 @@ import { useMemo, useRef, useState } from 'react';
 import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { atStart, revealAyah, stepBack, type RecitePosition } from '@shared/quran/recite';
 import { reciteView, type PageModel } from '@shared/quran/recitePage';
-import { penTargets, type PenRule } from '@shared/quran/writeAyah';
+import { penTargets } from '@shared/quran/writeAyah';
 import { blankBoxes, blankText, boxesOf, type WriteBlank } from '@shared/quiz/writeBlanks';
 import { ayahCounts } from '@/lib/mushaf';
 import { useWriteBoxes, type Graded } from '@/lib/useWriteBoxes';
 import type { Checked } from '../MushafPageView';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export function useRecite({ model, position, setPosition, writing, pen, until = null, floor = 0, onPastEnd, onWritten, onSubmit, autoFocus = false }: {
+export function useRecite({ model, position, setPosition, writing, until = null, floor = 0, onPastEnd, onWritten, onSubmit, autoFocus = false }: {
   model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void;
-  writing: boolean; pen: PenRule; until?: string | null;
+  writing: boolean; until?: string | null;
   floor?: number; onPastEnd?: () => void;
   onWritten?: (key: string, graded: Graded) => void; autoFocus?: boolean;
   onSubmit?: (key: string, typed: Record<number, string>) => void;
@@ -22,7 +22,7 @@ export function useRecite({ model, position, setPosition, writing, pen, until = 
   const writeKey = writing && view?.upcoming && !done && (!position?.gaps || gap) ? view.upcoming : null;
   const words = useMemo(() => (writeKey && model ? model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === writeKey).map(group => group.word!) ?? []) : []), [writeKey, model]);
   const offset = writeKey?.endsWith(':1') ? view?.titled.get(Number(writeKey.split(':')[0])) ?? 0 : 0;
-  const asked = writeKey && view ? (gap ? [gap.at] : penTargets(words, pen)).filter(at => view.hidden(writeKey, at + offset)) : [];
+  const asked = writeKey && view ? (gap ? [gap.at] : penTargets(words, 'whole')).filter(at => view.hidden(writeKey, at + offset)) : [];
   const [checked, setChecked] = useState<Checked | null>(null);
   useOnChange([position?.start, position?.gaps], () => setChecked(null));
   const boxes = useWriteBoxes({ ayah: writeKey && gap ? wordMarkKey(writeKey, gap.place) : writeKey, words, asked, autoFocus, onDone: (graded, typed) => {
@@ -59,7 +59,7 @@ export function useRecite({ model, position, setPosition, writing, pen, until = 
     setChecked(null);
   };
   return {
-    view, done, pen, checked, setChecked, boxes, nextAyah, nextWord, back,
+    view, done, checked, setChecked, boxes, nextAyah, nextWord, back,
     atStart: onSubmit ? !Object.values(boxes.typed).some(Boolean) : first,
     party: !!onSubmit,
     write: writeKey ? { key: writeKey, targets: asked, typed: boxes.typed, current: boxes.current, onBox: boxes.pick } : null,

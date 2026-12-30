@@ -24,11 +24,11 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:25](../../mobile/src/components/MoveList.tsx#L25) |
-| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:90](../../mobile/src/components/Settings.tsx#L90) |
-| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:82](../../mobile/src/components/Settings.tsx#L82) |
-|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:83](../../mobile/src/components/Settings.tsx#L83) |
-|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:84](../../mobile/src/components/Settings.tsx#L84) |
-|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:85](../../mobile/src/components/Settings.tsx#L85) |
+| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:85](../../mobile/src/components/Settings.tsx#L85) |
+| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:77](../../mobile/src/components/Settings.tsx#L77) |
+|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:78](../../mobile/src/components/Settings.tsx#L78) |
+|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:79](../../mobile/src/components/Settings.tsx#L79) |
+|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:80](../../mobile/src/components/Settings.tsx#L80) |
 | `SettingsScreen` | (back) | [الرئيسية](home.md) | [screens/settings.tsx:18](../../mobile/src/screens/settings.tsx#L18) |
 
 ## Sheets

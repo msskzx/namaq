@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { ArrowLeftRight, BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
+import { ArrowLeftRight, BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, Paintbrush, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MUSHAF_LOOK_NAMES, MarkTiles, MushafLookTiles } from './ThemeTiles';
@@ -18,14 +18,13 @@ import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
 import { GestureSettings } from './ReaderSheets';
 import { replayHints } from '@/lib/moveHints';
-import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
 import ColourKey from '@/ui/ColourKey';
 import { TAJWEED_RULES } from '@shared/quran/tajweed';
 import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
-import { PEN_NAMES, PenSetting } from './recite/PenSetting';
 import type { Palette } from '@/lib/theme';
 import { runWhenIdle } from '@/lib/idle';
 import { STORE_BUILD } from '@/lib/storeBuild';
@@ -36,7 +35,6 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [marks] = markMode.use();
   const [surround] = around.use();
   const [beside] = besideLayout.use();
-  const [pen] = penRule.use();
   const [tajweed] = tajweedColours.use();
   const [look] = mushafLook.use();
   const { width, height } = useWindowDimensions();
@@ -68,9 +66,6 @@ export function MushafSettings({ palette }: { palette: Palette }) {
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
         <View style={{ paddingBottom: 8 }}><GestureSettings palette={palette} mode="read" /></View>
-      </SettingRow>
-      <SettingRow Icon={PenLine} title="التسميع بالقلم" value={PEN_NAMES[pen]} palette={palette}>
-        <View style={{ paddingBottom: 8 }}><PenSetting palette={palette} /></View>
       </SettingRow>
     </>
   );

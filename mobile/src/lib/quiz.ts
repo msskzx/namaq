@@ -200,7 +200,7 @@ export function partyQuiz(settings: PartySettings, random: Random = Math.random)
   const written = settings.topics.some(topic => WRITTEN_TOPICS.includes(topic));
   const questions = kunyaNotFirst(mixQuestions<SoloQuestion>([trees, ...kinds], settings.length, random, questionAyat)).map(question => {
     const choice = question as ChoiceQuestion;
-    const write = written && choice.ayahKey && choice.page?.recite ? writeAsk(choice.ayahKey, choice.page, settings.pen) : null;
+    const write = written && choice.ayahKey && choice.page?.recite ? writeAsk(choice.ayahKey, choice.page, 'whole') : null;
     return {
       ...question,
       choices: recited(choice) || ticks(choice) || orders(choice) ? question.choices : shuffle(question.choices, random),

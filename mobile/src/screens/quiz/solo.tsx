@@ -13,7 +13,6 @@ import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import QuizExplainer from '@/components/QuizExplainer';
 import Toggle from '@/ui/Toggle';
-import { QuizPenSetting } from '@/components/recite/PenSetting';
 import { quizPageBefore } from '@/lib/settings';
 import { DifficultyPicker, KindPicker, LeavesPicker, Section, usesDifficulty } from '@/components/QuizForm';
 import { FilterFields } from '@/components/FilterFields';
@@ -102,7 +101,6 @@ export default function SoloSetup() {
         </Section>}
         {onPage && <Section uncapped="task" title="صفحة المصحف" palette={palette}>
           <Toggle on={pageBefore} onChange={setPageBefore} label="اكتب الآيات قبلها في الصفحة" palette={palette} />
-          <QuizPenSetting palette={palette} />
         </Section>}
         <Section uncapped="task" title="عدد الأسئلة" palette={palette}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{counted(available, ['سؤال متاح', 'سؤالان متاحان', 'أسئلة متاحة', 'سؤالًا متاحًا'])}</Text>

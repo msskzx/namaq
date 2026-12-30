@@ -1,10 +1,12 @@
 import { LEAF_WORDS, spoken } from './branchAnswers';
 
-export type WriteBlank = { id: number; words: string[]; write: number };
+export type WriteBlank = { id: number; words: string[]; write: number; rest: string[] };
 
 export function writeBlank(id: number, words: string[], whole = false): WriteBlank {
   const said = spoken(words);
-  return { id, words: said, write: whole ? said.length : Math.min(LEAF_WORDS, said.length) };
+  const write = whole ? said.length : Math.min(LEAF_WORDS, said.length);
+  const saidAt = words.flatMap((word, at) => (spoken([word]).length ? [at] : []));
+  return { id, words: said, write, rest: words.slice((saidAt[write - 1] ?? words.length - 1) + 1) };
 }
 
 export function blankBoxes(blanks: WriteBlank[]) {
