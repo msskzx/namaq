@@ -565,3 +565,110 @@ it('requires the preceding chain even if the reading omits both context and attr
     expect(() => sourcedReadings({ ...readings, siyar }), anchor).toThrow(/Unbound reading context/);
   }
 });
+
+it.each([
+  ['MAWLA_OF', 'PACT_BROTHER'],
+  ['DURATION', 'CAUSE'],
+  ['DURATION', 'OUTCOME'],
+  ['DURATION', 'EVENT_DATE'],
+  ['BEFORE', 'CAUSED'],
+  ['CAUSED', 'BEFORE'],
+  ['CAUSE', 'DURATION'],
+  ['CAUSE', 'EVENT_DATE'],
+  ['OUTCOME', 'EVENT_DATE'],
+  ['EVENT_DATE', 'OUTCOME'],
+])('rejects relabeling %s as %s without changing the passage', (kind, replacement) => {
+  const row = readings.siyar.readings.find(r => r.kind === kind && (kind !== 'BEFORE' || 'targetName' in r))!;
+  const siyar = { ...readings.siyar, readings: [{ ...row, kind: replacement }] };
+  expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound predicate/);
+});
+
+it('keeps separate witnesses when one sentence orders two earlier events', () => {
+  const row = readings.siyar.readings.find(r => 'earlier' in r);
+  if (!row || !('earlier' in row)) throw Error('Missing event order');
+  const siyar = { ...readings.siyar, readings: row.earlier.map(event => ({ ...row, earlier: [event] })) };
+  const graph = sourcedReadings({ ...readings, siyar });
+  const witnesses = new Map(graph.witnesses!.map(w => [w.id, w.payload]));
+  const edges = graph.relations.filter(e => e.kind === 'BEFORE');
+  expect(new Set(edges.map(edge => edge.evidence[0])).size).toBe(row.earlier.length);
+  for (const edge of edges) {
+    expect(witnesses.get(edge.evidence[0])).toMatchObject({ reading: { earlier: [JSON.parse(edge.source)[1]] } });
+  }
+});
+
+it.each([
+  ['3/103-p1', 'بعث عمر سعدا', 'SENT', 'PERSON', 'عمر', 'سعدا'],
+  ['1/172-p3', 'مشركي قريش، بعثوا النضر بن الحارث', 'SENT', 'GROUP', 'مشركي قريش', 'النضر بن الحارث'],
+  ['2/6-p1', 'فترامت الخيول إلى رسول الله -صلى الله عليه وسلم-: المقداد، وعباد بن بشر، وأسيد بن ظهير، وعكاشة بن محصن وغيرهم. فأمَّر عليهم سعد بن زيد', 'COMMANDED', 'PERSON', 'سعد بن زيد', 'المقداد، وعباد بن بشر، وأسيد بن ظهير، وعكاشة بن محصن وغيرهم'],
+])('binds both printed roles in %s', (anchor, basis, kind, sourceKind, sender, recipient) => {
+  const page = eventPassages([anchor.split('-')[0]]).paragraphs.find(p => p.anchor === anchor)!;
+  const targetKind = kind === 'SENT' ? 'PERSON' : 'GROUP';
+  const source = { kind: sourceKind, scope: 'event', key: 'sender', wording: sender };
+  const target = { kind: targetKind, scope: 'event', key: 'recipient', wording: recipient };
+  const event = 'local-mission';
+  const attribution = anchor === '1/172-p3' ? { route: 'يونس', holder: 'ابن إسحاق' } : {};
+  const row = { kind: 'ACTION', event, name: basis, anchor, basis, ...attribution,
+    actions: [{ kind, occurrence: 'mission', source, target }] };
+  const siyar = { pins: { [anchor]: page.hash }, personNames: {}, eventNames: { [event]: [basis] },
+    eventActors: { [event]: { sender: { kind: sourceKind, names: [sender] }, recipient: { kind: targetKind, names: [recipient] } } },
+    readings: [row] };
+  const graph = sourcedReadings({ ...readings, siyar });
+  expect(graph.relations.find(r => r.kind === kind)).toMatchObject({
+    source: expect.stringContaining('sender'), target: expect.stringContaining('recipient'),
+  });
+  row.actions = [{ kind, occurrence: 'mission', source: target, target: source }];
+  expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound dispatch|Unbound command/);
+});
+
+it('keeps separate participation readings from the same account retrievable', () => {
+  const row = readings.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === '1/398-p1');
+  if (row?.kind !== 'ACTION') throw Error('Missing participants');
+  const siyar = { ...readings.siyar, readings: row.actions.map(action => ({ ...row, actions: [action] })) };
+  const graph = sourcedReadings({ ...readings, siyar });
+  const edges = graph.relations.filter(r => r.kind === 'PARTICIPATED_IN');
+  expect(new Set(edges.map(edge => edge.evidence[0])).size).toBe(row.actions.length);
+});
+
+it('keeps each result of a battle linked to its own wording in a shared passage', () => {
+  const passage = readings.siyar.readings.find(r => r.kind === 'BEFORE' && r.event === 'ajnadayn');
+  if (!passage || !('targetName' in passage)) throw Error('Missing Ajnadayn account');
+  const { anchor, basis, holder, event, name } = passage;
+  const results = ['فهزمهم الله', 'ففاءت فئة إلى فحل'];
+  const siyar = { ...readings.siyar, readings: results.map(wording =>
+    ({ anchor, basis, holder, event, name, kind: 'OUTCOME', wording })) };
+  const graph = sourcedReadings({ ...readings, siyar });
+  const witnesses = new Map(graph.witnesses!.map(w => [w.id, w.payload]));
+  const facts = graph.entities.flatMap(e => e.facts).filter(f => f.predicate === 'OUTCOME');
+  expect(facts.map(f => f.value).sort()).toEqual(results.sort());
+  for (const fact of facts) expect(witnesses.get(fact.evidence[0])).toMatchObject({ reading: { wording: fact.value } });
+});
+
+it('binds the direction of the order to the named event following the preposition', () => {
+  const row = readings.siyar.readings.find(r => 'later' in r && r.later === 'uhud');
+  if (!row || !('later' in row)) throw Error('Missing chronology');
+  const { later, ...reading } = row;
+  const siyar = { ...readings.siyar, readings: [{ ...reading, earlier: [later] }] };
+  expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound predicate/);
+});
+
+it.each([
+  ['1/33-p4', 'خمس وعشرين سنة'],
+  ['1/65-p2', 'خمس عشرة سنة'],
+])('keeps the date offset in %s out of the duration of construction', (anchor, wording) => {
+  const row = readings.siyar.readings.find(r => r.anchor === anchor);
+  if (!row || !('event' in row)) throw Error('Missing construction account');
+  const { event, name, basis, holder } = row;
+  const siyar = { ...readings.siyar, readings: [{ event, name, anchor, basis, holder, route: row.route, kind: 'DURATION', wording }] };
+  expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound predicate/);
+});
+
+it('does not split the party sent into a sender and a recipient', () => {
+  const row = readings.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === '2/5-p3');
+  if (row?.kind !== 'ACTION') throw Error('Missing dispatch');
+  const actors = { riders: { kind: 'GROUP', names: ['فارسين'] }, party: { kind: 'GROUP', names: ['من أصحابه'] } };
+  const action = { kind: 'SENT', occurrence: 'dispatch',
+    source: { kind: 'GROUP', scope: 'event', key: 'riders', wording: 'فارسين' },
+    target: { kind: 'GROUP', scope: 'event', key: 'party', wording: 'من أصحابه' } };
+  const siyar = { ...readings.siyar, eventActors: { [row.event]: actors }, readings: [{ ...row, actions: [action] }] };
+  expect(() => sourcedReadings({ ...readings, siyar })).toThrow(/Unbound dispatch/);
+});

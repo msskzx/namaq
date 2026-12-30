@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import { expect,it,vi } from 'vitest';
 import { progress,inventory } from './pages';
 
@@ -36,7 +37,7 @@ it('keeps an unbounded unit pending even after all cited pages were read',async(
   const coverage = await import('../../../src/lib/model/coverage');
   unit.unit.numbers.printed = '٣';
   const unresolved = vi.spyOn(coverage,'coverageOf').mockReturnValueOnce({
-    unit:unit.unit.id,pages:[],bounded:false,sentences:0,covered:0,notModeled:[],unresolvedPeople:[],unresolvedEvents:[],outside:[],
+    unit:unit.unit.id,pages:[],segments:[],bounded:false,sentences:0,covered:0,notModeled:[],unresolvedPeople:[],unresolvedEvents:[],outside:[],
   });
   try {
     expect(readingExtent(folder,unit).range).toBe('cited-pages');
@@ -50,6 +51,15 @@ it('keeps an unbounded unit pending even after all cited pages were read',async(
   expect(job.range).toBe('cited-pages');
   const keys = new Set(readingPages(folder,unit));
   const {pages} = inventory();
+  const segment = readingExtent(folder,unit).segments[0];
+  const body = readFileSync(segment.key,'utf8');
+  const question = (quote:string)=>{
+    const issue={page:segment.key,quote,question:'Does the passage support this reading?'};
+    const open={...job,review:{readers:['a','b'],verifier:'c',issue},complete:false,outcome:'ambiguous' as const,evidence:[]};
+    return confirmedRuns([job],{runs:[open],intervals:[]},pages,folders)[0].outcome;
+  };
+  expect(question(body.slice(segment.from,segment.to))).toBe('ambiguous');
+  expect(question(body)).toBe('failed');
   const intervals = pages.filter(p=>keys.has(p.key)).map(p=>({
     work:job.id,key:p.key,hash:p.hash,from:0,to:p.length,outcome:'absent' as const}));
   const run = {...job,review:{readers:['a','b'],verifier:'c'},complete:true,outcome:'absent' as const,evidence:[]};

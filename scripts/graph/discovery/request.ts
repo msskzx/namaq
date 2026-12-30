@@ -1,4 +1,4 @@
-import { renameSync,writeFileSync } from 'node:fs';
+import { closeSync,openSync,renameSync,unlinkSync,writeFileSync } from 'node:fs';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { readingSnapshot } from '../../../src/lib/model/verification';
 import { loadModel } from '../../../src/lib/model/load';
@@ -6,7 +6,7 @@ import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
 import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
 import { supportsUnit,unitEndpoints } from '../../../src/lib/glossary/capabilities';
-import { readingGuide,currentPlan,readingPages,type Work } from './plan';
+import { readingGuide,currentPlan,readingExtent,type Work } from './plan';
 
 export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
 
@@ -78,6 +78,28 @@ export function checkSavedReadings(previous?:Ledger) {
   return new Set(log.runs.flatMap(r=>r.evidence));
 }
 
+export function updateLedger(path:string, merge:(saved:Ledger)=>Ledger) {
+  const temp = path+'.pending';
+  let fd;
+  try {
+    fd = openSync(temp,'wx');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code==='EEXIST') throw Error('Reading save in progress. Retry after checking '+temp);
+    throw error;
+  }
+  try {
+    try {
+      writeFileSync(fd,JSON.stringify(merge(loadLedger(path===savedLedger ? undefined : path)),null,2)+'\n');
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(temp,path);
+  } catch (error) {
+    unlinkSync(temp);
+    throw error;
+  }
+}
+
 export function requestReadings(request:Request) {
   const folders = loadModel('.');
   const definitions = readingDefinitions();
@@ -95,10 +117,7 @@ export function requestReadings(request:Request) {
   if (request.save) {
     if (!request.ledger||request.plan) throw Error('Use --save with --ledger and without --plan');
     const selected = work.filter(job=>units.has(job.unit)&&predicates.has(job.predicate));
-    const merged = mergeReadings(loadLedger(),log,selected,runs);
-    const temp = savedLedger+'.'+process.pid;
-    writeFileSync(temp,JSON.stringify(merged,null,2)+'\n',{flag:'wx'});
-    renameSync(temp,savedLedger);
+    updateLedger(savedLedger, saved=>mergeReadings(saved,log,selected,runs));
     return {saved:log.runs.length};
   }
   const report = pendingReadings(work,runs,units,predicates);
@@ -106,13 +125,15 @@ export function requestReadings(request:Request) {
   const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>readingGuide(definitions,id));
   const pending = new Set(report.pending.map(job=>job.unit));
   const index = new Map(pages.map(page=>[page.key,page]));
-  const passages = folders.flatMap(folder=>folder.units.filter(file=>pending.has(file.unit.id)).map(file=>({
-    unit:file.unit.id,bounds:file.unit.bounds,pages:readingPages(folder,file).map(key=>{
+  const passages = folders.flatMap(folder=>folder.units.filter(file=>pending.has(file.unit.id)).map(file=>{
+    const extent = readingExtent(folder,file);
+    const pages = extent.pages.map(key=>{
       const page = index.get(key);
       if (!page) throw Error('Missing source page '+key);
       return page;
-    }),
-  })));
+    });
+    return {unit:file.unit.id,bounds:file.unit.bounds,pages,segments:extent.segments};
+  }));
   const revisions = request.unit ? readingSnapshot(folders,'.') : undefined;
   const assertions = revisions && folders.flatMap(f=>f.units.filter(u=>u.unit.id===request.unit).flatMap(u=>
     u.assertions.filter(a=>a.status!=='REJECTED' && predicates.has(a.predicate)).map(a=>{

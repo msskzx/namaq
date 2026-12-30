@@ -8,6 +8,7 @@ import type { Definition } from '../../../src/lib/glossary/schema';
 import { loadModel } from '../../../src/lib/model/load';
 import { coverageOf,isBounded } from '../../../src/lib/model/coverage';
 import type { WorkFolder,UnitFile } from '../../../src/lib/model/types';
+import { locateSpanRecord } from '../../../src/lib/model/render';
 import { splitRef } from '../../../src/lib/model/refs';
 import { canonical,digest } from '../assembly/records';
 import { fingerprints } from '../../glossary/generate';
@@ -32,20 +33,34 @@ export function extractorRevision(revision = (path:string)=>digest(readFileSync(
 }
 
 export function readingExtent(folder:WorkFolder,file:UnitFile) {
-  const paths = new Set(file.spans.map(span=>{
-    const witness = folder.witnesses.find(w=>w.edition===span.edition);
+  const path = (edition:string,volume:number,page:string,notes=false)=>{
+    const witness = folder.witnesses.find(w=>w.edition===edition);
     if (!witness) throw Error('missing witness for '+file.unit.id);
-    return 'data/history/sources/'+witness.slug+'/v'+span.volume+'/'+span.page+(span.layer==='MAIN'?'.md':'.notes.md');
-  }));
+    return 'data/history/sources/'+witness.slug+'/v'+volume+'/'+page+(notes?'.notes.md':'.md');
+  };
+  const paths = new Set(file.spans.map(s=>path(s.edition,s.volume,s.page,s.layer==='NOTES')));
   const coverage = isBounded(file) ? coverageOf(folder,file,'.') : undefined;
+  const segments:{key:string;from:number;to:number}[]=[];
   if (coverage) {
     const main = file.spans.find(span=>span.layer==='MAIN')!;
-    const witness = folder.witnesses.find(w=>w.edition===main.edition)!;
     const volume = file.unit.bounds?.volume??main.volume;
-    for (const page of coverage.pages) paths.add('data/history/sources/'+witness.slug+'/v'+volume+'/'+page+'.md');
+    for (const {page,start,end} of coverage.segments) {
+      const key=path(main.edition,volume,page);
+      paths.add(key);
+      if (coverage.bounded) segments.push({key,from:start,to:end});
+    }
+  }
+  const cited=file.spans.filter(s=>!coverage?.bounded || s.layer==='NOTES').map(s=>{
+    const {start,end}=locateSpanRecord(folder,s,'.');
+    return {key:path(s.edition,s.volume,s.page,s.layer==='NOTES'),from:start,to:end};
+  }).sort((a,b)=>a.key.localeCompare(b.key)||a.from-b.from);
+  for (const span of cited) {
+    const last=segments.at(-1);
+    if (last && last.key===span.key && span.from<=last.to) last.to=Math.max(span.to,last.to);
+    else segments.push(span);
   }
   const range = coverage?.bounded ? 'whole-unit' as const : 'cited-pages' as const;
-  return {range,pages:[...paths].sort()};
+  return {range,pages:[...paths].sort(),segments};
 }
 
 export function readingPages(folder:WorkFolder,file:UnitFile) {

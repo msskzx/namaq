@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "8087a92f2d18d4d21b942ccb4914e7e1bcf20d07c369506631432ccff5d393fb",
+    "dependenciesHash": "6eefb384ba50c383746b244e2abb4812a5c36b18fc579ac17d8baaf4e0b99965",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -64,7 +64,7 @@
     "graph": {
       "decisions": "f911df816d4956830ab60393284dc4c683de500cccfd778675a0e55bd38ebb7b",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
-      "readings": "e160b2ff98a158c8a4dc5259366d8251ef3286cbb6c56d1ec3a76a79bd08b794",
+      "readings": "f9ae7bb12a21181d1b5b4608a2327884594aabac24f784236db0f55521056c03",
       "vocabulary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "data": {
@@ -76,16 +76,16 @@
     },
     "tools": {
       "scripts/graph/assembly": "f022095327c50dfaa9d08e81d7a8a4471fbd297a51694ae70fc0ce34dc959fe3",
-      "scripts/graph/discovery": "a87e71c1c3edd38644455b6a82e718ceec25e113fec6d3377788585153811200",
-      "scripts/graph/extraction": "805c1db27767de8e75b5b416f77705983d14aaaa6f93fff237911b9b0d33a43a",
+      "scripts/graph/discovery": "5c49958a66f14177c6c5ca0f32d91036f59924a650327a7cbf039c362dedfd71",
+      "scripts/graph/extraction": "6596964b894d352cddb45e39e245e992218135ed06a02120e953e8595c26360c",
       "scripts/graph/resolution": "238d8d2b8a30115ad9a1eb2d015aaf074bfcef835e0f07519089a3d19b882947",
       "scripts/graph/writers": "92477259aa1ae15b91faec91a34973e824ce23405487796159c3c48dee4cd32b",
       "scripts/app": "dd589a6eea16c51f613ec22bab12feed31b4386d2bde685e7d6814fc85403480",
-      "src/lib/model": "aec5b77398a40b13bd1d4b27817b86383abe15e15cb7734fee1f7fafe9a83fe1",
+      "src/lib/model": "0884d2797906d8ef92ab3ae54e7ae841bdf5728a120589753e9cfd5b85f0a19b",
       "src/lib/knowledge": "cb3122a6cb653522ebae62aa891107b50b2a9ebd4d1cee6064dd1d0a4dba6b90"
     }
   },
-  "graph": "f43831c8c31b5b5e6a065f72ebc810180976adeadcedb7b28da5c015d28a5c61",
+  "graph": "90d3bcf9b2ec5e2928a6f7b330c4ddd7f7820a069374797008651d1b01f08b1c",
   "phone": {
     "policy": "preview",
     "selection": "354acf8a80e20a909ed7038c02568fa0e8909f5bfea9d8078d16bf557b7e251e",

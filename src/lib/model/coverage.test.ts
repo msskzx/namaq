@@ -228,6 +228,10 @@ describe('coverageOf', () => {
     it('runs from its heading to the closing heading, and a span on either side is outside', () => {
       const cov = coverageFor(chapter({ page: '42', heading: '[سنة ثلاث:]' }), pages);
       expect(cov.pages).toEqual(['41', '42']);
+      expect(cov.segments).toEqual([
+        { page: '41', start: pages['41'].indexOf('[سنة اثنتين:]'), end: pages['41'].length },
+        { page: '42', start: 0, end: pages['42'].lastIndexOf('[سنة ثلاث:]') },
+      ]);
       expect(cov.outside).toEqual(['after', 'before']);
       expect(cov.bounded).toBe(true);
     });

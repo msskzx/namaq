@@ -5,7 +5,7 @@ import {isBounded} from '../../../src/lib/model/coverage';
 import {readingSnapshot} from '../../../src/lib/model/verification';
 import {loadModel} from '../../../src/lib/model/load';
 import {inventory} from '../extraction/pages';
-import {currentPlan,readingPages} from './plan';
+import {currentPlan,readingExtent} from './plan';
 import {confirmedRuns,loadLedger,readingLog} from './coverage';
 import {unitLookup} from '../../../src/lib/model/review';
 import {keyOf,resolveEvidence} from '../../../src/lib/knowledge/evidence';
@@ -26,10 +26,11 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   });
   const [job]=currentPlan('CHILD_OF',folders);
   const {pages}=inventory();
-  const keys=new Set(readingPages(folder,file));
+  const {segments}=readingExtent(folder,file);
+  const keys=new Set(segments.map(s=>s.key));
   const cited = new Set(file.statements.filter(s=>file.assertions.some(a=>a.predicate==='CHILD_OF' && a.restsOn.includes(s.id))).flatMap(s=>s.spans));
-  const intervals=pages.filter(p=>keys.has(p.key)).map(p=>({
-    key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,
+  const intervals=segments.map(p=>({
+    ...p,hash:pages.find(page=>page.key===p.key)!.hash,work:job.id,
     outcome:file.spans.some(s=>cited.has(s.id) && p.key.endsWith('/v'+s.volume+'/'+s.page+'.md'))?'found' as const:'absent' as const,
   }));
   const run={...job,review:{readers:['a','b'],verifier:'c'},evidence,complete:true,outcome:'found' as const};
@@ -42,7 +43,7 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   expect(confirmedRuns([job],{runs:[run],intervals},pages)[0].complete).toBe(false);
   expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
   const page=intervals[0].key;
-  const issue={page,quote:readFileSync(page,'utf8').trim().slice(0,30),question:'Which event does the other account refer to?'};
+  const issue={page,quote:readFileSync(page,'utf8').slice(segments[0].from,segments[0].to).trim().slice(0,30),question:'Which event does the other account refer to?'};
   const open=readingLog({runs:[{...run,review:{...run.review,issue},complete:false,outcome:'ambiguous',evidence:evidence.slice(0,1)}],intervals:[]});
   const partial=confirmedRuns([job],open,pages,folders);
   expect(partial[0].outcome).toBe('ambiguous');
@@ -70,7 +71,7 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   expect(confirmedRuns([job],{runs:[run],intervals:empty},pages,folders)[0].complete).toBe(false);
   const positive=intervals.find(i=>i.outcome==='found')!;
   expect(confirmedRuns([job],{runs:[run],intervals:[...empty,positive]},pages,folders)[0].complete).toBe(false);
-  const split=intervals.flatMap(i=>i===positive?[{...i,to:1},{...i,from:1,outcome:'absent' as const}]:[i]);
+  const split=intervals.flatMap(i=>i===positive?[{...i,to:i.from+1},{...i,from:i.from+1,outcome:'absent' as const}]:[i]);
   expect(confirmedRuns([job],{runs:[run],intervals:split},pages,folders)[0].complete).toBe(false);
   const reversed=intervals.map(i=>({...i,outcome:i.outcome==='found'?'absent' as const:'found' as const}));
   expect(confirmedRuns([job],{runs:[run],intervals:reversed},pages,folders)[0].complete).toBe(false);
@@ -87,10 +88,11 @@ it('keeps a source question open until a complete reading replaces it',()=>{
     !u.assertions.some(a=>a.predicate===w.predicate))))!;
   const folder=folders.find(f=>f.units.some(u=>u.unit.id===job.unit))!;
   const file=folder.units.find(u=>u.unit.id===job.unit)!;
-  const keys=new Set(readingPages(folder,file));
+  const {segments}=readingExtent(folder,file);
+  const keys=new Set(segments.map(s=>s.key));
   const pages=inventory().pages.filter(p=>keys.has(p.key));
-  const page=pages[0].key;
-  const quote=readFileSync(page,'utf8').trim().slice(0,30);
+  const page=segments[0].key;
+  const quote=readFileSync(page,'utf8').slice(segments[0].from,segments[0].to).trim().slice(0,30);
   const review={readers:['a','b'],verifier:'c',issue:{page,quote,question:'Who is the speaker?'}};
   const open={...job,review,evidence:[],complete:false,outcome:'ambiguous' as const};
   const log=readingLog({runs:[open],intervals:[]});
@@ -101,7 +103,7 @@ it('keeps a source question open until a complete reading replaces it',()=>{
   invalid.runs[0].review.issue!.quote='invented quotation';
   expect(()=>mergeReadings(saved,invalid,[job],confirmedRuns([job],invalid,pages,folders))).toThrow(/incomplete/);
   const final={...job,review:{readers:['d','e'],verifier:'f'},evidence:[],complete:true,outcome:'absent' as const};
-  const intervals=pages.map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'absent' as const}));
+  const intervals=segments.map(p=>({...p,hash:pages.find(page=>page.key===p.key)!.hash,work:job.id,outcome:'absent' as const}));
   const wrong=intervals.map(i=>({...i,outcome:'found' as const}));
   expect(confirmedRuns([job],{runs:[final],intervals:wrong},pages,folders)[0].complete).toBe(false);
   const completed=readingLog({runs:[final],intervals});
@@ -130,4 +132,28 @@ it('rejects a completed reading that marks the author’s verdict absent',()=>{
     {...i,to:Number(start)},{...i,from:Number(start),outcome:'absent' as const},
   ].filter(part=>part.from<part.to));
   expect(check(split)).toBe(false);
+});
+
+it('keeps the preceding biography on Bilal’s opening page out of his questions and completed reading',()=>{
+  const folders=loadModel('.');
+  const unit='siyar-v4-76-bilal';
+  const {file,folder}=unitLookup(folders)(unit)!;
+  const {segments}=readingExtent(folder,file);
+  const first=segments[0];
+  const pages=inventory().pages.filter(p=>segments.some(s=>s.key===p.key));
+  const run=loadLedger().runs.find(r=>r.unit===unit && r.complete)!;
+  const intervals=loadLedger().intervals.filter(i=>i.work===run.id);
+  const check=(parts:typeof intervals)=>confirmedRuns([run],{runs:[run],intervals:parts},pages,folders)[0].complete;
+  expect(check(intervals)).toBe(true);
+  expect(check(intervals.map(i=>i.key===first.key?{...i,from:0}:i))).toBe(false);
+  expect(check(intervals.map(i=>i.key===first.key?{...i,from:first.from+1}:i))).toBe(false);
+  const question=(quote:string)=>{
+    const issue={page:first.key,quote,question:'Who is being described?'};
+    const open={...run,review:{...run.review,issue},complete:false,outcome:'ambiguous' as const};
+    return confirmedRuns([run],{runs:[open],intervals:[]},pages,folders)[0].outcome;
+  };
+  const adjacent='وَقَدْ عُدَّ وَلَدُهُ عَمْرٌو';
+  expect(readFileSync(first.key,'utf8')).toContain(adjacent);
+  expect(question(adjacent)).toBe('failed');
+  expect(question('وَأُمُّهُ: حَمَامَةُ')).toBe('ambiguous');
 });

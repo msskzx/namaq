@@ -3,6 +3,7 @@ import places from '../../../data/graph/readings/place-excerpts.json';
 import { bookPagesOf, pageOfSpot } from '../../../shared/bookReader';
 import { headedEntries, type ItqanBookData } from '../../../shared/readerBooks';
 import { surahName } from '../../../shared/quran/surahNames';
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { canonical, digest } from '../assembly/records';
 import { readYearHeading } from '../../../src/lib/model/dateReader';
@@ -232,26 +233,112 @@ function checkActor(input: Input['siyar'], event: string, basis: string, actor: 
   if (local?.kind !== actor.kind || !local.names.includes(actor.wording)) throw Error('Unbound event actor ' + actor.key);
 }
 
+const personCues = new Map(readingDefinitions().filter(d => d.kind === 'vocabulary').map(d =>
+  [d.predicate, d.include.map(letters)]));
+
+function checkPredicate(reading: SiyarReading, names: Input['siyar']['eventNames']) {
+  const text = letters(reading.basis).replace(/\(\p{N}+\) /gu, '');
+  const { kind } = reading;
+  if ('source' in reading) {
+    if (personCues.get(kind)?.some(cue => text.includes(cue))) return;
+    const patterns = {
+      PACT_BROTHER: /(?:اخى|واخى) .+ بين|المواخاة/u,
+      MILK_SIBLING_OF: /(?:اخ|اخت).+من (?:ال)?رضاع/u,
+      NURSED: /ارضعت/u,
+      KIN_OF: /(?<!\p{L})[ولف]?(?:عم|خال|سبط|قريب|نسيب)(?:ه|ها|هما)?(?!\p{L})/u,
+      PATERNAL_COUSIN: /(?:ابن|ابنة|بنت) عم/u,
+      ALLIED_WITH: /حليف|حالف|حلفاء/u,
+      MAWLA_OF: /موالي|مولاه|ولاء/u,
+      CALLED_TO_ISLAM: /دعا.+ الى الاسلام/u,
+    };
+    if (patterns[reading.kind].test(text)) return;
+  } else {
+    const cause = /(?:^|\s)[وف]?(?:ب?سبب|السبب|ادى الى|من اجل|لان|جراء|نتيجة ل)/u.test(text);
+    if (kind === 'CAUSED') {
+      if (cause) return;
+    } else if (kind === 'CAUSE') {
+      if (cause || text.includes('لما ' + letters(reading.wording) + ' ')) return;
+    } else if ('wording' in reading) {
+      const unit = /(?:^|\s)(?:ليلة|ليلتين|ليال\p{L}*|يوم(?:ا|ين|ان)?|ايام\p{L}*|شهر(?:ا|ين|ان)?|اشهر|شهور|سنة|سنتين|سنين|سنوات|عام(?:ا|ين|ان)?|ساعة|ساعات)$/u;
+      const value = letters(reading.wording);
+      const date = /^(?:على راس |قبل |بعد |سنة |عام |يوم |ليلة |في شهر |في سنة )/u;
+      if (kind === 'EVENT_DATE' && date.test(value)) return;
+      if (kind === 'OUTCOME' && !date.test(value) && !unit.test(value) &&
+          /^(?:ف\p{L}|كانت النتيجة |اسفر |نتج )/u.test(value)) return;
+      if (kind === 'DURATION' && unit.test(value) && !date.test(value)) {
+        const prefix = text.slice(0, text.indexOf(value)).split(/[،,؛.:]/u).at(-1)!;
+        const relative = /(?:^|\s)[وف]?(?:على راس|قبل|بعد)(?: |$)/u;
+        if (!relative.test(prefix) && !relative.test(value)) return;
+      }
+    } else if (kind === 'BEFORE') {
+      const governed = (cue: string, id: string) => names[id]?.some(name =>
+        text.includes(cue + ' ' + letters(name)));
+      if ('earlier' in reading) {
+        if (reading.earlier.every(id => governed('بعد', id))) return;
+      } else if ('later' in reading) {
+        if (governed('قبل', reading.later)) return;
+      } else {
+        const between = text.slice(text.indexOf(letters(reading.name)) + letters(reading.name).length,
+          text.indexOf(letters(reading.targetName)));
+        if (governed('قبل', reading.target) ||
+            (!cause && !governed('بعد', reading.target) && /(?:ثم |[،,] ف\p{L})/u.test(between))) return;
+      }
+    } else return;
+  }
+  throw Error('Unbound predicate ' + kind + ' at ' + reading.anchor);
+}
+
+function readingEndpoints(row: SiyarReading) {
+  if ('source' in row) return [row.source[0], row.target[0]];
+  if ('earlier' in row) return [row.event, 'earlier', ...row.earlier.toSorted()];
+  if ('later' in row) return [row.event, 'later', row.later];
+  if ('target' in row) return [row.event, 'target', row.target];
+  if ('wording' in row) return [row.event, row.wording];
+  if ('actions' in row) return [row.event, ...row.actions.map(a =>
+    keyOf(a.kind, a.occurrence, a.source.key, 'target' in a ? a.target.key : row.event)).sort()];
+  return [row.event];
+}
+
 function checkActionRoles(claim: Span, kind: 'SENT' | 'COMMANDED', from: Actor, to: Actor) {
   const text = letters(claim.passage);
   const start = letters(claim.passage.slice(0, claim.start)).length;
   const end = letters(claim.passage.slice(0, claim.end)).length;
   const actor = letters(from.wording);
   const group = letters(to.wording);
+  const basis = text.slice(start, end);
   if (kind === 'SENT') {
+    if (from.kind === 'GROUP') {
+      for (const cue of text.matchAll(/[،,]? (?:بعثوا|ارسلوا) /gu)) {
+        const object = cue.index + cue[0].length;
+        const party = text.slice(object).split(/[،,.؛]| الى /u)[0];
+        if (text.slice(start, cue.index).endsWith(actor) && party === group && object + party.length <= end) return;
+      }
+    }
     for (const cue of text.matchAll(/(?<!\S)[وف]?(?:بعث|ارسل) /gu)) {
       const afterCue = cue.index + cue[0].length;
       if (cue.index < start || afterCue >= end) continue;
       const clause = text.slice(afterCue).split(/[،,.؛]/u)[0];
       const explicit = /^(.+?) -[^-]+- /u.exec(clause);
-      const subject = explicit?.[1] ?? /(?:^|: )(?:ثم )?اقام (.+?)(?: -| بال|،)/u.exec(text.slice(0, cue.index))?.[1];
-      const object = clause.slice(explicit?.[0].length ?? 0);
+      const direct = !explicit && /^(\S+(?: بن \S+)*) (?!من |الى |على |بن |بنت )/u.exec(clause);
+      const subject = (direct && direct[1]) || explicit?.[1] || /(?:^|: )(?:ثم )?اقام (.+?)(?: -| بال|،)/u.exec(text.slice(0, cue.index))?.[1];
+      const object = clause.slice(direct ? direct[0].length : explicit?.[0].length ?? 0);
+      if (actor === subject && (direct || (explicit && from.kind === 'PERSON')) && !object.startsWith('الى ') &&
+          (to.kind === 'GROUP' || !/^\S+ من /u.test(object)) &&
+          object.split(/ (?:الى|حتى|فامر|على|في|مددا) /u)[0] === group &&
+          afterCue + clause.lastIndexOf(group) + group.length <= end) return;
       const party = /^(?:الى .+? )?(\S+ من \S+)(?: (?:الى|حتى) .+)?$/u.exec(object)?.[1];
       if (from.kind === 'PERSON' && actor === subject && to.kind === 'GROUP' && party === group &&
           afterCue + clause.indexOf(party) + party.length <= end) return;
     }
     throw Error('Unbound dispatch ' + actor);
   }
+  for (const command of text.matchAll(/(?<!\S)[وف]?امر عليهم ([^،,.؛]+)/gu)) {
+    if (command.index < start || command.index + command[0].length > end) continue;
+    const party = text.slice(start, command.index).split(': ').at(-1)!.replace(/[.،,]?\s+$/u, '');
+    if (to.kind === 'GROUP' && party === group && command[1] === actor) return;
+  }
+  const direct = basis.replace(/^[وف](?=قاد |امر )/u, '');
+  if (direct === 'قاد ' + actor + ' ' + group || direct === 'امر ' + actor + ' على ' + group) return;
   const command = /(?<!\S)(\S+ من \S+)[،,] عليهم ([^،,.؛]+)/u.exec(text) ??
     /(?<!\S)جعل [^،,.؛]+? على (\S+) يوم [^،,.؛]+[،,] وكانوا \S+[،,] ([^،,.؛]+)/u.exec(text);
   if (from.kind === 'PERSON' && to.kind === 'GROUP' && command?.[1] === group && command[2] === actor &&
@@ -385,8 +472,9 @@ function siyarEvidence(input: Input['siyar']): ReadingEvidence[] {
       if (word && word !== 'الذهبي' && !context.includes(letters(word))) throw Error('Unbound reading context ' + word);
     }
     if ('event' in reading) checkEvent(input, reading, claim);
+    checkPredicate(reading, input.eventNames);
     const id = keyOf('SOURCED_READING', source, reading.anchor, String(spans[0].start), reading.kind,
-      ...('source' in reading ? [reading.source[0], reading.target[0]] : []));
+      ...readingEndpoints(reading));
     return { id, source, reading, spans, ...status };
   });
 }

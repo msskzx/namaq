@@ -1,7 +1,11 @@
+import { mkdtempSync,rmSync,writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadLedger } from './coverage';
 import { expect,it } from 'vitest';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { plan } from './plan';
-import { mergeReadings,pendingReadings,requestReadings } from './request';
+import { mergeReadings,pendingReadings,requestReadings,updateLedger } from './request';
 
 it('adds a second source without reassigning completed work or hiding stale dependencies outside the request',()=>{
   const predicate = 'CHILD_OF';
@@ -54,4 +58,24 @@ it('offers shared event readings in history without leaking dedicated, person-on
 
 it('refuses explicit unit requests for dedicated readings before accepting an absence',()=>{
   expect(()=>requestReadings({predicate:'SAID',plan:true})).toThrow(/scope/);
+});
+
+it('prevents overlapping saves from losing another review and allows retry after failure',()=>{
+  const dir = mkdtempSync(join(tmpdir(),'namaq-readings-'));
+  try {
+    const path = join(dir,'ledger.json');
+    writeFileSync(path,JSON.stringify({runs:[],intervals:[]}));
+    const jobs = plan(loadGlossary(),['first','second'].map(unit=>({unit,witness:'w',source:unit,dependencies:[]})),'CHILD_OF','reader');
+    const [first,second] = jobs.map(job=>({...job,review:{readers:['a','b'],verifier:'c'},outcome:'absent' as const,complete:true,evidence:[]}));
+    const retry = ()=>updateLedger(path,saved=>({...saved,runs:[...saved.runs,second]}));
+    updateLedger(path,saved=>{
+      expect(retry).toThrow(/save in progress/);
+      return {...saved,runs:[...saved.runs,first]};
+    });
+    expect(()=>updateLedger(path,()=>{throw Error('invalid review');})).toThrow('invalid review');
+    retry();
+    expect(loadLedger(path).runs).toEqual([first,second]);
+  } finally {
+    rmSync(dir,{recursive:true,force:true});
+  }
 });

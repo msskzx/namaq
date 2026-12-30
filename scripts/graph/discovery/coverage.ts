@@ -70,20 +70,28 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const context = lookup(run.unit);
     if (!context) return incomplete;
     const {file,folder} = context;
-    const {range,pages:paths} = readingExtent(folder,file);
-    const keys = new Set(paths);
+    const {range,pages:paths,segments} = readingExtent(folder,file);
+    const contains = (key:string,from:number,to:number)=>segments.some(s=>s.key===key && s.from<=from && to<=s.to);
     if (run.review.issue) {
       const {page,quote} = run.review.issue;
-      if (!keys.has(page) || !source.has(page) || !readFileSync(page,'utf8').includes(quote)) return incomplete;
+      if (!paths.includes(page) || !source.has(page)) return incomplete;
+      const body = readFileSync(page,'utf8');
+      if (!segments.some(s=>s.key===page && body.slice(s.from,s.to).includes(quote))) return incomplete;
       if (!run.evidence.length) return run;
     }
     if (range!=='whole-unit') return incomplete;
     const pending = run.outcome==='ambiguous';
     if (!pending && (!run.complete || !['found','absent'].includes(run.outcome))) return incomplete;
-    const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
-    if (intervals.some(i=>!keys.has(i.key)||source.get(i.key)?.hash!==i.hash)) return incomplete;
-    if (required.length!==keys.size || !pending && !progress(required,intervals).complete) return incomplete;
+    if (!segments.length || intervals.some(i=>!contains(i.key,i.from,i.to)||source.get(i.key)?.hash!==i.hash)) return incomplete;
+    for (const {key,from,to} of segments) {
+      const page = source.get(key);
+      if (!page || to>page.length) return incomplete;
+      if (pending) continue;
+      const parts = intervals.filter(i=>i.key===key && i.from>=from && i.to<=to)
+        .map(i=>({...i,from:i.from-from,to:i.to-from}));
+      if (!progress([{...page,length:to-from}],parts).complete) return incomplete;
+    }
     const found = intervals.filter(i=>i.outcome==='found');
     if (!!found.length !== (run.outcome==='found')) return incomplete;
     if (intervals.some(i=>i.outcome==='absent' && found.some(f=>f.key===i.key && i.from<f.to && f.from<i.to))) return incomplete;
@@ -105,9 +113,9 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
           ...evidence.reportJudgments?.map(j=>j.verdict)??[],
         ];
         for (const quote of statements.flatMap(s=>s.quotes)) {
-          if (!keys.has(quote.source.filePath)) return incomplete;
-          if (pending) continue;
           const [,start,end] = JSON.parse(quote.anchor);
+          if (!contains(quote.source.filePath,Number(start),Number(end))) return incomplete;
+          if (pending) continue;
           const overlaps = (i:typeof intervals[number]) => i.key===quote.source.filePath && i.from<Number(end) && Number(start)<i.to;
           if (intervals.some(i=>i.outcome==='absent' && overlaps(i))) return incomplete;
           const covering = found.filter(overlaps);

@@ -17,6 +17,7 @@ export interface NotModeled {
 export interface Coverage {
   unit: string;
   pages: string[];
+  segments: { page: string; start: number; end: number }[];
   sentences: number;
   covered: number;
   notModeled: NotModeled[];
@@ -189,6 +190,7 @@ export function coverageOf(folder: WorkFolder, file: UnitFile, root: string): Co
   return {
     unit: file.unit.id,
     pages: segments.map((s) => s.page),
+    segments: segments.map(({ page, start, end }) => ({ page, start, end })),
     sentences,
     covered,
     notModeled,
