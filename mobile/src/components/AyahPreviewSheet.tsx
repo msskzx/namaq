@@ -23,6 +23,8 @@ import { CardWithRow } from '@/ui/Card';
 import { FadeEdge } from '@/ui/FadeCut';
 import QuoteBar from '@/ui/QuoteBar';
 import { useSheetHead } from '@/ui/SheetHead';
+import { useSheetStop } from '@/ui/Sheet';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import QiraatPlace from './QiraatPlace';
 
 export type Preview = { kind: 'trees' | 'compare' | 'readings' | 'tafsir'; key: string };
@@ -34,10 +36,15 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const started = useRef(false);
   const [under, setUnder] = useState(false);
+  const { small } = useSheetStop();
+  const offset = useRef(0);
+  const lineTop = useRef<number | null>(null);
+  const startAt = (y: number) => scroller.current?.scrollTo({ y: Math.max(0, small ? y : y - TOP_FADE), animated: false });
+  useOnChange([small], () => { if (lineTop.current !== null && Math.abs(offset.current - lineTop.current) <= TOP_FADE + 1) startAt(lineTop.current); });
   const passQuote = (quote: Seen) => {
     if (started.current) return;
     started.current = true;
-    quote.measureInWindow((_, y, _w, height) => frame.current?.measureInWindow((_x, top) => scroller.current?.scrollTo({ y: Math.max(0, y + height - top - SADI_LINE - TOP_FADE), animated: false })));
+    quote.measureInWindow((_, y, _w, height) => frame.current?.measureInWindow((_x, top) => { lineTop.current = y + height - top - SADI_LINE; startAt(lineTop.current); }));
   };
   const trees = useMemo(() => (preview.kind === 'trees' ? treePiecesOfAyah(preview.key) : []), [preview]);
   const [treeAt, setTreeAt] = useState(0);
@@ -57,7 +64,7 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
   ) : null;
   return (
     <View ref={frame} collapsable={false} style={{ flexShrink: 1 }}>
-    <ScrollView ref={scroller} style={{ flexShrink: 1 }} onScroll={event => setUnder(event.nativeEvent.contentOffset.y > 1)} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
+    <ScrollView ref={scroller} style={{ flexShrink: 1 }} onScroll={event => { offset.current = event.nativeEvent.contentOffset.y; setUnder(offset.current > 1); }} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
       {sheetHead}
       {preview.kind === 'tafsir' && !tafsir && <>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
@@ -70,7 +77,7 @@ export function PreviewBody({ preview, onClose, fromWords = false, palette }: { 
         head={trees.length > 1 ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`${num(treeAt + 1)} / ${num(trees.length)}`}</Text> : null} />}
       {preview.kind === 'compare' && open}
     </ScrollView>
-    {fromWords && under && <FadeEdge height={TOP_FADE} side="top" palette={palette} />}
+    {fromWords && under && !small && <FadeEdge height={TOP_FADE} side="top" palette={palette} />}
     </View>
   );
 }
@@ -82,7 +89,7 @@ export function TafsirPassage({ ayah, palette, onClose, onOpening, whole = false
   if (!passage) return null;
   if (inline) return <SadiText ayah={ayah} palette={palette} selectable={selectable} />;
   return (
-    <CardWithRow uncapped={whole ? 'opened' : undefined} palette={palette} pad={[10, 14]} lead={onClose && <OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
+    <CardWithRow uncapped={whole ? 'opened' : undefined} palette={palette} pad={[10, 14]} lead={onClose && <OpenInBook book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       onPress={onClose ? () => { onClose(); openBookAt('sadi', ayah); } : undefined} accessibilityHint={onClose ? 'يقرأ التفسير في الكتاب' : undefined}
       source={tafsirSources(passage)}>
       <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} selectable={!onClose} onOpening={onOpening} /></QuoteBar>

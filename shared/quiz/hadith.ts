@@ -28,9 +28,10 @@ const sayingOf = (record: FortyRecord) => {
 const shamela = (book: keyof AppForty['books'], id: number) => `https://shamela.ws/book/${hadithDirectory().forty.books[book].shamela}/${id}`;
 export const compiledSource = (entry: FortyEntry): QuizSource => {
   const { book, name } = compilerOf(entry);
-  return { book: hadithDirectory().forty.books[book].title, author: name, at: `${entry.heading}، ${entry.volume ? `ج ${num(entry.volume)}، ` : ''}ص ${num(entry.pages[entry.pages.length - 1])}`, url: shamela(book, entry.shamela) };
+  return { book: hadithDirectory().forty.books[book].title, author: name, at: `${entry.heading}، ${entry.volume ? `ج ${num(entry.volume)}، ` : ''}ص ${num(entry.pages[entry.pages.length - 1])}`, url: shamela(book, entry.shamela), read: { book: 'forty', n: entry.n } };
 };
-export const recordSource = (record: FortyRecord): QuizSource => ({ book: hadithDirectory().forty.books[record.book].title, at: `رقم ${num(record.number)}${record.route ? ` (${record.route})` : ''}، ج ${num(record.volume)}، ص ${num(record.pages[0])}`, url: shamela(record.book, record.shamela) });
+export const recordSource = (record: FortyRecord): QuizSource => ({ book: hadithDirectory().forty.books[record.book].title, at: `رقم ${num(record.number)}${record.route ? ` (${record.route})` : ''}، ج ${num(record.volume)}، ص ${num(record.pages[0])}`, url: shamela(record.book, record.shamela),
+  ...((record.book === 'bukhari' || record.book === 'muslim') && { read: { book: record.book, n: record.number } }) });
 const sources = (entry: FortyEntry, record: FortyRecord): QuizSource[] => [recordSource(record), compiledSource(entry)];
 
 function choose(key: string, family: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], entry: FortyEntry, random: Random): ChoiceQuestion | null {

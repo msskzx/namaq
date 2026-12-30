@@ -10,8 +10,9 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["البحث"]) --> me
   in3(["الذكر"]) --> me
-  in4(["الحديث"]) --> me
-  in5(["الأدوات"]) --> me
+  in4(["تفاصيل الذكر"]) --> me
+  in5(["الحديث"]) --> me
+  in6(["الأدوات"]) --> me
   me -- "…" --> out0["الذكر"]
   me -- "اقرأ جزء اليوم: ‹›" --> out1["المصحف"]
   me -.-> sheet0{{"PlaceSheet"}}
@@ -23,6 +24,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [الذكر](dhikr.md)
+- [تفاصيل الذكر](dhikr-details.md)
 - [الحديث](hadith.md)
 - [الأدوات](tools.md)
 
@@ -30,7 +32,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:107](../../mobile/src/components/Adhkar.tsx#L107) |
+| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:111](../../mobile/src/components/Adhkar.tsx#L111) |
 | `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:392](../../mobile/src/components/Utilities.tsx#L392) |
 | `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:422](../../mobile/src/components/Utilities.tsx#L422) |
 

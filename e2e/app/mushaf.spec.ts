@@ -292,7 +292,9 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await expect(page.getByText('هو المألوه المعبود', { exact: false })).toBeVisible();
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'ص ٣٩', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مرجع خارجي، ص ٣٩، الموسوعة القرآنية', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'في التطبيق، ص ٣٩', exact: true }).click();
+  await expect(page).toHaveURL(/\/book\?id=sadi/);
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {
@@ -306,7 +308,7 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await expect(page.getByRole('tab', { name: HAMD })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/اسم مرفوع/).first()).toBeVisible();
   await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).click();
-  await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري، ص ٤/ })).toBeVisible();
+  for (const way of ['في التطبيق', 'مرجع خارجي']) await expect(page.getByRole('link', { name: new RegExp(`^${way}، التبيان في إعراب القرآن للعكبري، ص ٤`) })).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['ukbari']);
   // Another word of the ayah: its own line, and where he says nothing, nothing of his and no line of ours saying so
   // (owner, 2026-12-05: the app adds no words about the book).
@@ -852,13 +854,15 @@ for (const word of [HAMD, IHDINA]) {
   });
 }
 
-// Owner, 2026-12-29: the menu is a sheet over half the page, and the page moves up so the ayah stays above it.
+// Owner, 2026-12-29: the menu is a sheet, and the page moves up so the ayah stays above it. Owner, 2026-12-30: it opens
+// small, and a section picked or a pull up raises it.
 test.describe('an ayah low on the page', () => {
   test.use({ seed: { 'reader-place': { page: 42 } } });
   test('moves up whole above the menu, and back down when the menu closes', async ({ page }) => {
     await open(page, '/read');
     const last = page.getByText('سَمِيعٌ', { exact: true }).first();
-    await expect(last).toBeVisible();
+    // The page draws itself again once after it measures its lines, so its first box can be gone.
+    await expect.poll(() => last.boundingBox()).not.toBeNull();
     const before = (await last.boundingBox())!;
     // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
     await last.click();
@@ -867,7 +871,16 @@ test.describe('an ayah low on the page', () => {
     const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
     await expect.poll(async () => (await sheet.boundingBox())!.y - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
     await expect.poll(async () => (await tab(page, 'القرآن').boundingBox())!.y - (await sheet.boundingBox())!.y).toBeGreaterThan(0);
-    await tapOutside(page);
+    const top = async () => (await page.getByRole('button', { name: /الورقة$/ }).boundingBox())!.y;
+    const small = await top();
+    expect(small).toBeGreaterThan(page.viewportSize()!.height / 2);
+    await menuTab(page, 'التفسير').click();
+    await expect.poll(top).toBeLessThan(page.viewportSize()!.height / 2);
+    await expect.poll(async () => (await top()) - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
+    // The last height fills the screen (owner, 2026-12-30), so nothing of the mushaf is left to press beside it.
+    await sheet.click();
+    await expect.poll(top).toBeLessThan(before.height);
+    await page.getByRole('button', { name: 'إغلاق' }).last().click();
     await expect.poll(async () => Math.round((await last.boundingBox())!.y)).toBe(Math.round(before.y));
   });
 });

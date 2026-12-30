@@ -3,15 +3,15 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookMarked } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import ExternalLink from '@/ui/ExternalLink';
 import Sheet from '@/ui/Sheet';
 import { Tap } from '@/ui/Tap';
-import OpenInBook from '@/ui/OpenInBook';
+import PlaceLinks, { BookToGet } from '@/ui/PlaceLinks';
 import Preserved from '@/ui/Preserved';
 import type { Palette } from '@/lib/theme';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
 import { mergeSources, notesOf, sourceEntries, type QuizSource } from '@shared/quiz/sources';
+import { inBookOf } from '@shared/inApp';
 import { mutashabihQuote } from '@shared/quran/mutashabih/quoteText';
 import { siyarQuote } from '@shared/hadith/siyarQuoteText';
 
@@ -61,32 +61,36 @@ export default function SourceLine({ named, sources, palette, label, small = fal
 const QUOTE = (palette: Palette) => ({ color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' as const });
 const DETAIL = (palette: Palette) => ({ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right' as const });
 
+const readOf = (quote: Quote) => quote.read ?? (quote.url ? inBookOf(quote.url, quote.text) : undefined);
+
 function Book({ source, first, onClose, palette }: { source: Source; first: boolean; onClose: () => void; palette: Palette }) {
   const editions = source.editions ?? [];
-  const quotes = source.quotes.filter(quote => quote.url || quote.cite || !editions.some(edition => quote.text === edition || quote.text.endsWith(`، ${edition}`)));
+  const quotes = [...source.quotes.filter(quote => quote.url || quote.cite || !editions.some(edition => quote.text === edition || quote.text.endsWith(`، ${edition}`))),
+    ...(source.links ?? []).map((link): Quote => ({ text: '', cite: link.label, url: link.url }))];
+  const reads = quotes.flatMap(quote => readOf(quote) ?? []);
+  const held = reads.filter((read, at) => reads.findIndex(other => other.book === read.book) === at);
   return (
     <View style={{ gap: 4, paddingTop: first ? 4 : 12, marginTop: first ? 0 : 12, borderTopWidth: first ? 0 : 1, borderColor: palette.rule }}>
       <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', textAlign: 'right' }}>{source.line}</Text>
       {editions.map(edition => <Text key={edition} style={DETAIL(palette)}>{edition}</Text>)}
-      {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} onClose={onClose} palette={palette} />)}
-      {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.ink} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
+      {held.map(read => <BookToGet key={read.book} read={read} palette={palette} />)}
+      {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} apart={i > 0 && !!quotes[i - 1].url} onClose={onClose} palette={palette} />)}
     </View>
   );
 }
 
-function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
-  const words = quote.words ?? (quote.cited ? mutashabihQuote(quote.cited) : quote.url ? siyarQuote(quote.text, quote.url) : undefined);
+function Cited({ quote, apart, onClose, palette }: { quote: Quote; apart: boolean; onClose: () => void; palette: Palette }) {
+  const { url, cite } = quote;
+  const words = quote.words ?? (quote.cited ? mutashabihQuote(quote.cited) : url ? siyarQuote(quote.text, url) : undefined);
+  const place = cite ? `، ${cite}` : '';
   const said = words
-    ? <Text style={QUOTE(palette)}>«<Preserved inline passage={words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
+    ? <Text style={QUOTE(palette)}>«<Preserved inline passage={words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{place}</Text>
     : null;
-  if (!quote.url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{inlineQuote(quote.text)}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
+  if (!url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{inlineQuote(quote.text)}{cite ? ` ${cite}` : ''}</Text>;
   return (
-    <View style={{ gap: 2 }}>
-      {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${inlineQuote(quote.text)}»`}</Text> : null)}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <ExternalLink url={quote.url} color={palette.ink} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
-        {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} words={quote.read.words} onClose={onClose} palette={palette} />}
-      </View>
+    <View style={{ marginTop: apart ? 10 : 0 }}>
+      {said ?? (quote.text || cite ? <Text style={QUOTE(palette)}>{quote.text ? `«${inlineQuote(quote.text)}»${place}` : cite}</Text> : null)}
+      <PlaceLinks url={url} read={readOf(quote)} place={cite} onClose={onClose} palette={palette} />
     </View>
   );
 }

@@ -118,7 +118,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, scrol
   const open = () => openCompare({ lead: asked[0], other: shown[0], ayat: [asked[1], shown[1]] });
   const Page = scroll ? ScrollView : View;
   return (
-    <Page {...(scroll ? { onScroll, scrollEventThrottle: 16 } : null)} style={scroll ? { flex: 1 } : undefined}>
+    <Page {...(scroll ? { onScroll, scrollEventThrottle: 16, contentContainerStyle: { flexGrow: 1 } } : null)} style={scroll ? { flex: 1 } : undefined}>
         {header}
         <QuizAyat>
           {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,

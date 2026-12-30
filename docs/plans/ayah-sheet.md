@@ -5,15 +5,20 @@ First asked by the owner, 2026-12-03 (thread «Move between ayah sheets without 
 ## The sheet is the long-press menu (owner, 2026-12-29)
 
 A long press opens `AyahMenu` (`mobile/src/components/AyahMenu.tsx`), the same sheet on every page, instead of a floating
-menu of up to seventeen buttons (thread «Find UI issues across the app», design D). It covers a little over half the
-screen with nothing dimmed, and the page moves up so the ayah stays above it (`ui/pageLift.ts`). From the top:
+menu of up to seventeen buttons (thread «Find UI issues across the app», design D). Nothing is dimmed, and the page moves
+up so the ayah stays above it (`ui/pageLift.ts`).
+
+It has three heights (owner, 2026-12-30: the first look showed too much). It opens small, with the band of actions, the
+sections' tabs and the first line under them. Pulling it up brings it to a little over half the screen, then up
+to just under the clock. A tap on a section or on that first line raises it to half. Pulling down goes back a height, and closes it from
+the smallest. With a screen reader on, it opens at half. From the top:
 
 - «صفحة الآية» on the right (not on the ayah's own page), the ayah's name in the middle, the close button on the left.
 - Number chips, when the card pressed holds more than one ayah.
 - A band of actions. «المصحف» is first outside the mushaf, then استمع، سمّع، نسيت، دوّن، احفظ، انسخ، شارك. The sheet closes itself after each.
 - The sections' tabs, open on التفسير, or on المواضع when several words are picked.
 
-Pulling the handle up makes the sheet tall. Sheets, and a quiz before its answer, have no menu inside them; the book reader keeps
+Sheets, and a quiz before its answer, have no menu inside them; the book reader keeps
 its small floating menu.
 
 ## The sections in one sheet (owner, 2026-12-03)
