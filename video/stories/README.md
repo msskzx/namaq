@@ -56,7 +56,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `inshiqaq` | al-Inshiqaq 16 to 19 | mother-of-pearl inlay |
 | `maeen` | al-Mulk 30 | coloured sand |
 | `mahd` | al-Zukhruf 10 to 14 | patchwork quilt |
-| `farsh` | al-Dhariyat 47 to 51 | pointillist dots |
+| `farsh` | al-Dhariyat 47 to 51 | night ink with gold, made by image generation |
 | `sabeel` | al-Bukhari 6416 | aquatint |
 | `salman` | Siyar 1/506 to 509 | manhwa panels |
 | `itq` | Siyar 1/506 to 511 | manhwa panels |
@@ -149,7 +149,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `falaq` draws nothing for al-An'am 98, on the creation of man: the night sky of ayah 97 stays.
 - `rabwah` draws the garden and the fire only, never the old man or his children. Its whirlwind is a column because Ibn Qutaybah describes it so («كأنه عمود»). The owner chose the style on 2026-12-27: thin ink lines over dull washes, landscape only. `styles/wash.js` has the brushes and `rabwah/lib.js` the drawings. The hill's fruit comes out in two halves for «ضعفين», and no stream runs on the hill. Page 5 has five steps (owner, 2026-12-27): the wind, the storm that fills the page, the strike in black and white with only the fire in colour, the fire over the whole garden, and the storm leaving. The strike darkens over half a second and stays for more than a second, so nothing flashes. The three hill pages share one sheet, and page 5 ends on the burnt garden of page 6.
 - A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
-- `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا». Ayat 50 and 51 add no picture: the evening of 49 goes on under them.
+- `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its pictures are generated from our prompts, cleaned by code and kept in `farsh/pictures` (owner, 2026-12-30): `painted` in `story.js` names them, and nothing in them moves. The male and the female palm at 49 are one example of «ذكرًا وأنثى»; the male has no dates. The dark plain of 50 stays under 51.
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
 - `fatiha` keeps its land, mountains and road at one place and size on every page (owner, 2026-12-26), and long words go on to another page. The road appears at «ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ» and passes out of sight with no light at its end, because al-Sa'di says that it leads to Allah and to His Paradise, and neither is drawn. The valley is green, so that nobody takes it for the land of the Last Day behind «مَٰلِكِ يَوۡمِ ٱلدِّينِ».
