@@ -208,7 +208,8 @@ the sources disagree on as settled.
   Actions on the post (open, save, share, «⋯») sit in the row under the card. Tools
   that change the card itself go in its `CardStrip`, inside the card: the quiz card's
   «تلميح» | «تحقق» (owner, 2026-12-05), «هل تذكرها؟»'s recite buttons (2026-12-04),
-  the compare card's tools (2026-12-06); `mobile/src/ui/README.md` lists which card
+  the compare card's tools (2026-12-06; on Home the compare and tree cards have none,
+  2026-12-30); `mobile/src/ui/README.md` lists which card
   uses which. The shared pieces do it for you: a `Card`
   inside a card draws flat (app `ui/Card`, website `common/Card` with `Card.css`), and a
   button row wrapped in `UnderCard` joins the row under the card (app `ui/Card`,

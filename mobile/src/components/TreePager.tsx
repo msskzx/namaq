@@ -137,6 +137,7 @@ type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around:
     ayatRoom?: { height: number; set: (height: number) => void };
     onFit?: (overflow: number | null) => boolean;
     frameless?: boolean;
+    tools: boolean;
     extra?: { lead?: React.ReactNode; aside?: React.ReactNode };
   }; };
 
@@ -300,7 +301,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>
             );
-            const tools = embedded && (
+            const tools = embedded?.tools && (
               <CardTools palette={palette}
                 onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
                 onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}

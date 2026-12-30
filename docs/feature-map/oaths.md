@@ -9,7 +9,7 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
-  me -- "…" --> out1["نوع من الأقسام"]
+  me -- "أقسم غيره" --> out1["نوع من الأقسام"]
 ```
 
 ## Ways in
@@ -21,9 +21,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:28](../../mobile/src/components/OathCard.tsx#L28) |
-| `DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:22](../../mobile/src/screens/oaths.tsx#L22) |
-| `PartRow` | ‹›، مثل ‹› | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:34](../../mobile/src/screens/oaths.tsx#L34) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/OathCard.tsx:29](../../mobile/src/components/OathCard.tsx#L29) |
+| `DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:20](../../mobile/src/screens/oaths.tsx#L20) |
+| `BY_DOORS` | (open) | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:30](../../mobile/src/screens/oaths.tsx#L30) |
+| `OTHERS_DOOR` | أقسم غيره | [نوع من الأقسام](oath-part.md) | [screens/oaths.tsx:31](../../mobile/src/screens/oaths.tsx#L31) |
 
 ## Sheets
 
