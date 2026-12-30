@@ -9,8 +9,8 @@ menu of up to seventeen buttons (thread «Find UI issues across the app», desig
 up so the ayah stays above it (`ui/pageLift.ts`).
 
 It has three heights (owner, 2026-12-30: the first look showed too much). It opens small, with the band of actions, the
-sections' tabs and the first line under them. Pulling it up brings it to a little over half the screen, then to its
-tallest. A tap on a section or on that first line raises it to half. Pulling down goes back a height, and closes it from
+sections' tabs and the first line under them. Pulling it up brings it to a little over half the screen, then up
+to just under the clock. A tap on a section or on that first line raises it to half. Pulling down goes back a height, and closes it from
 the smallest. With a screen reader on, it opens at half. From the top:
 
 - «صفحة الآية» on the right (not on the ayah's own page), the ayah's name in the middle, the close button on the left.

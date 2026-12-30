@@ -36,6 +36,7 @@ export const CLOSE_MS = 220;
 const HALF = 0.58;
 const HALF_LEAST = 420;
 const TALL = 0.85;
+const UNDER_CLOCK = 8;
 const THROW = 500;
 const SWIPE_UP = 40;
 
@@ -85,7 +86,7 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
   const openNow = useRef(open);
   const settle = () => { if (!openNow.current) setShown(false); };
   const keyboard = useKeyboardHeight(shown && !!tall);
-  const tallest = Math.round((screen - keyboard) * TALL);
+  const tallest = half ? screen - insets.top - UNDER_CLOCK : Math.round((screen - keyboard) * TALL);
   const halfway = Math.min(tallest, Math.max(HALF_LEAST, Math.round(screen * HALF)));
   const [handleHigh, setHandleHigh] = useState(0);
   const small = Math.min(halfway, half?.first && handleHigh ? Math.round(handleHigh + half.first + Math.max(SMALL_SHOWS, ONE_LINE + insets.bottom)) : FIRST_GUESS);

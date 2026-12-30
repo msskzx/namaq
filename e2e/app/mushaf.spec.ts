@@ -872,10 +872,13 @@ test.describe('an ayah low on the page', () => {
     const top = async () => (await page.getByRole('button', { name: /الورقة$/ }).boundingBox())!.y;
     const small = await top();
     expect(small).toBeGreaterThan(page.viewportSize()!.height / 2);
-    await menuTab(page, 'الإعراب').click();
+    await menuTab(page, 'التفسير').click();
     await expect.poll(top).toBeLessThan(page.viewportSize()!.height / 2);
     await expect.poll(async () => (await top()) - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
-    await tapOutside(page);
+    // The last height fills the screen (owner, 2026-12-30), so nothing of the mushaf is left to press beside it.
+    await sheet.click();
+    await expect.poll(top).toBeLessThan(before.height);
+    await page.getByRole('button', { name: 'إغلاق' }).last().click();
     await expect.poll(async () => Math.round((await last.boundingBox())!.y)).toBe(Math.round(before.y));
   });
 });
