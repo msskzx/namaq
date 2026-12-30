@@ -6,10 +6,10 @@ import { usePalette } from '@/lib/theme';
 const SHOW = { Icon: Eye, name: 'أظهر الجواب' } as const;
 const CHECK = { Icon: Check, name: 'تحقق' } as const;
 
-export function CheckHalf({ empty, rule, onPress }: { empty: boolean; rule: boolean; onPress: () => void }) {
+export function CheckHalf({ empty, onPress }: { empty: boolean; onPress: () => void }) {
   const palette = usePalette();
   const { Icon, name } = empty ? SHOW : CHECK;
-  return <StripHalf filled={!empty} rule={rule} Icon={Icon} name={name} label={name} color={palette.ink} on={false} onPress={onPress} />;
+  return <StripHalf filled={!empty} Icon={Icon} name={name} label={name} color={palette.ink} on={false} onPress={onPress} />;
 }
 
 export function CheckButton({ empty, onPress }: { empty: boolean; onPress: () => void }) {
@@ -24,8 +24,8 @@ export default function QuizStrip({ hint, onCheck, empty = false, check }: { hin
     <CardStrip label="أدوات السؤال">
       {hint && <StripHalf Icon={BookSearch} name="تلميح" label={hint.label} color={palette.ink} on={false} onPress={hint.onPress} />}
       {onCheck && (check
-        ? <StripHalf filled rule={!!hint} Icon={check.Icon} name={check.name} label={check.name} color={palette.ink} on={false} onPress={onCheck} />
-        : <CheckHalf empty={empty} rule={!!hint} onPress={onCheck} />)}
+        ? <StripHalf filled Icon={check.Icon} name={check.name} label={check.name} color={palette.ink} on={false} onPress={onCheck} />
+        : <CheckHalf empty={empty} onPress={onCheck} />)}
     </CardStrip>
   );
 }
