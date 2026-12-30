@@ -6,7 +6,6 @@ export const PAGER = 'mobile/src/ui/Pager.tsx';
 
 export const TO_MOVE: Record<string, Allowed> = {
   'mobile/src/components/ComparePager.tsx': { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'its own copy of the paging list for compare visits' },
-  'mobile/src/screens/hadithSahih.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the Sahih\'s hadiths' },
   'mobile/src/screens/stories.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the year pages' },
   'mobile/src/screens/utilities.tsx': { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'its own copy of the paging list for the tools' },
   'mobile/src/components/ShareSheet.tsx': { counts: { pagingEnabled: 1 }, reason: 'a paging ScrollView for the pictures to share' },
@@ -21,6 +20,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/CaliphScene.tsx': { counts: { snapToOffsets: 1 }, reason: 'the scenes of Abu Bakr, Uthman and Ali scroll down one step per name or phrase, as Umar\'s does; no sideways page turn' },
   'mobile/src/components/TreeCard.tsx': { counts: { 'Gesture.Pan(': 2, onResponderRelease: 1 }, reason: 'pans a zoomed tree, and a tap on its empty part clears the pick; its lane swipe serves TreePager only (see LANE)' },
   'mobile/src/components/MatrixCard.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides a matrix\'s columns; its lane swipe serves TreePager only (see LANE)' },
+  'mobile/src/screens/hadithKitab.tsx': { counts: { snapToOffsets: 1 }, reason: 'a chapter scrolls down one hadith at a time and settles on it; the turn to the next chapter uses Pager' },
   'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen; not a sideways page turn' },
   'mobile/src/components/DrawnScene.tsx': { counts: { snapToOffsets: 1, 'Gesture.Pan(': 1 }, reason: 'a drawn scene scrolls down through its ayat, each a full screen, and a sideways drag moves the picture of the page back and forth; neither is a sideways page turn' },
   'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'a swipe down closes the sheet, a pull on a half sheet sizes it, a swipe up on the page above it marks the ayah' },

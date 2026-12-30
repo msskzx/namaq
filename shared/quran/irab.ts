@@ -13,6 +13,8 @@ export function irabWordsOf(data: IrabData, starts: number[], key: string): Irab
   return data.ayat[at].map(([role, morph, head]) => ({ role: role < 0 ? null : data.strings[role], morph: data.strings[morph], head: head < 0 ? null : head }));
 }
 
+export const morphLines = (morph: string) => morph.replaceAll(' · ', '\n');
+
 export const IRAB_SOURCES = [
   { name: 'المدونة القرآنية', url: 'https://corpus.quran.com' },
   { name: 'الشجرة النحوية للقرآن', url: 'https://github.com/NoorBayan/Quranic' },

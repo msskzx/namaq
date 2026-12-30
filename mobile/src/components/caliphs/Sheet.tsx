@@ -90,7 +90,7 @@ export function Sheet({ sheet, caliph, f, t, life, step }: { sheet: CaliphSheet;
   const title = useAnimatedStyle(() => { const p = part(t.get(), start + 1, 0, TITLE_LEAVES); return { opacity: 1 - p, transform: [{ translateY: -RISE * p }] }; });
   const here = step >= start && step < next;
   const titled = here && step === start;
-  const refs = sheet.page.ayah ? `${ayahPlace(sheet.page.ayah.key)} · ${sheet.page.ref}` : sheet.page.ref;
+  const refs = sheet.page.ayah ? `${ayahPlace(sheet.page.ayah.key)}، ${sheet.page.ref}` : sheet.page.ref;
   return (
     <View pointerEvents={here ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }} aria-hidden={!here} accessibilityElementsHidden={!here}
       importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}>

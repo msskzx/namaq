@@ -10,3 +10,5 @@ export function stepStops(stretches: readonly Stretch[], screen: number, kept: n
     return stops;
   });
 }
+
+export const stepAt = (stretches: readonly Stretch[], y: number) => Math.max(0, stretches.findLastIndex(each => each && each.top <= y));

@@ -1,6 +1,7 @@
 import itqan from '../data/quran/itqanBalagha';
 import { balaghaNote, withoutOpeningQuote, type AyahNote } from './ayahNotes';
 import { itqanAt } from './itqanBalagha';
+import { morphLines } from './irab';
 import { irabWordsAt } from './irabData';
 import { qiraatOf } from './qiraatData';
 import type { WordDifference } from './qiraat';
@@ -27,7 +28,7 @@ export function noteBody(kind: AyahNote, key: string, day: number, words: readon
     const particle = (i: number) => corpusWords(key, i).every(c => lines[c]?.morph.startsWith('حرف'));
     const word = order.find(i => hasRole(i) && !particle(i)) ?? order.find(hasRole);
     if (word === undefined) return null;
-    return { key, sources: irabSources(key), word, shown: words[word], role: corpusWords(key, word).map(c => lines[c]?.role).filter(Boolean).join('، '), morph: corpusWords(key, word).map(c => lines[c]?.morph).filter(Boolean).join(' · ') };
+    return { key, sources: irabSources(key), word, shown: words[word], role: corpusWords(key, word).map(c => lines[c]?.role).filter(Boolean).join('، '), morph: corpusWords(key, word).map(c => lines[c]?.morph).filter((morph): morph is string => !!morph).map(morphLines).join('\n') };
   }
   return { key, sources: qiraatSources(key), readings: qiraatOf(key) };
 }

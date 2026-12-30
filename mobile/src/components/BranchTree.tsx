@@ -210,7 +210,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
             <View style={{ gap: 4, paddingVertical: 4 }}>
               {strands.map(strand => (
                 <Strand key={strand.words.join(' ')} words={quranText(strand.words.join(' '))} size={size} palette={palette}
-                  refs={strand.keys.map(key => { const [surah, ayah] = key.split(':').map(Number); return `${shared.names[surah] ?? num(surah)} ${num(ayah)}`; }).join(' · ')} />
+                  refs={strand.keys.map(key => { const [surah, ayah] = key.split(':').map(Number); return `${shared.names[surah] ?? num(surah)} ${num(ayah)}`; }).join('، ')} />
               ))}
             </View>
             <BraidEdge count={strands.length} join palette={palette} />
@@ -465,10 +465,10 @@ function Node({ node, path, shared, starts }: { node: Branch; path: string[]; sh
   }), ...afters];
   if (!bare) entries.forEach(entry => edge(shared, id, entry.id));
   if (rejoinId) node.children.forEach(child => edge(shared, nodeId(shared.indices.get(child)!), rejoinId));
-  const references = runs.map(run => ayatLabel(run, shared.names)).join(' · ');
+  const references = runs.map(run => ayatLabel(run, shared.names)).join('، ');
   const shownWords = { words: [...words, ...closingSign(words, endedIn(node, path))], ayahKeys: all, at: path.length, shared, size: shared.size, forms: shared.spellings ? node.forms : undefined, differs: shared.spellings ? node.differs : undefined, tones: node.tones };
   const start = starts && startLabel(shared, starts, node.ayat);
-  const text: SceneText = { ...sceneWords(shownWords), ...(runs.length ? singleSurah ? { header: references } : { footer: references } : {}), ...(start ? { header: singleSurah ? `${start} · ${references}` : start } : {}) };
+  const text: SceneText = { ...sceneWords(shownWords), ...(runs.length ? singleSurah ? { header: references } : { footer: references } : {}), ...(start ? { header: singleSurah ? `${start}، ${references}` : start } : {}) };
   return (
     <View style={{ flexDirection: shared.down ? 'column' : 'row', alignItems: 'center' }}>
       {boundary && <Fade id={id}><Mark id={id} text={quranText(words.join(' '))} shared={shared} /></Fade>}

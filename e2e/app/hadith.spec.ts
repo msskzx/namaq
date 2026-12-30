@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
 import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
-import { expect, innerHeight, named, open, openTool, tab, test } from './fixtures';
+import { expect, innerHeight, named, open, openTool, stored, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -101,8 +101,24 @@ test('a kitab lists its babs, and a bab opens on its own page with the next one 
   await page.getByRole('link', { name: 'بَابُ أُمُورِ الْإِيمَانِ', exact: true }).click();
   await expect(page).toHaveURL(/bab=2$/);
   await expect(page.getByRole('heading', { name: 'بَابُ أُمُورِ الْإِيمَانِ' }).first()).toBeVisible();
-  await page.getByText('افتح الباب التالي').filter({ visible: true }).click();
-  await expect(page).toHaveURL(/bab=3$/);
+  const next = page.getByRole('button', { name: 'بَابٌ: الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ', exact: true }).filter({ visible: true });
+  await next.click();
+  await expect(page.getByRole('heading', { name: /^بَابٌ: الْمُسْلِمُ مَنْ سَلِمَ/ }).filter({ visible: true })).toBeInViewport();
+});
+
+// Owner, 2026-12-30: a bab shows one whole hadith at a time, down for the next one, sideways for the next bab; its buttons
+// only after the last hadith.
+test('a bab steps through its hadiths, names its neighbours after the last, and is taken up again where it was left', async ({ page }) => {
+  await open(page, '/hadith-kitab?book=bukhari&kitab=78&bab=17');
+  await expect(page.getByText('١ من ٦ في هذا الباب')).toBeInViewport();
+  const after = page.getByRole('button', { name: bookDirectory().indexes.bukhari.kitabs[77].babs[18].title, exact: true });
+  await expect(after).toHaveCount(1);
+  await expect(after).not.toBeInViewport();
+  await page.getByText('٤ من ٦ في هذا الباب').evaluate(line => line.scrollIntoView());
+  await expect.poll(async () => (await stored<{ n: number }>(page, 'sahih-last-read'))?.n).toBe(bookDirectory().indexes.bukhari.kitabs[77].babs[17].from + 3);
+  await open(page, '/hadith');
+  await page.getByRole('button', { name: /^تابع من حيث وقفت/ }).filter({ visible: true }).click();
+  await expect(page.getByText('٤ من ٦ في هذا الباب')).toBeInViewport();
 });
 
 test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async ({ page }) => {
@@ -368,7 +384,7 @@ test('a hadith saved on its unit page comes up in «مدونتي» under «أح�
   await open(page, '/hadith-unit?unit=muslim-jibril');
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await open(page, '/library');
-  await expect(page.getByText(/^حديث · محفوظ /)).toBeVisible();
+  await expect(page.getByText(/^حديث، محفوظ /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح الحديث في صحيح مسلم' })).toBeVisible();
 });
 

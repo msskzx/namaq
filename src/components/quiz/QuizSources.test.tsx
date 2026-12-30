@@ -13,7 +13,7 @@ describe('QuizSources', () => {
       { book: 'سير أعلام النبلاء', author: 'الذهبي', at: '١/٤٤', quote: 'وقيل غير ذلك' },
       { book: 'زاد المعاد', author: 'ابن القيم', at: '١/٧٧' },
     ]} />);
-    const line = screen.getByRole('button', { name: 'المصدر: سير أعلام النبلاء · الذهبي، زاد المعاد · ابن القيم' });
+    const line = screen.getByRole('button', { name: 'المصدر: سير أعلام النبلاء للذهبي، زاد المعاد لابن القيم' });
     expect(screen.queryByRole('link', { name: /١\/٤١/ })).toBeNull();
     fireEvent.click(line);
     expect(screen.getByRole('link', { name: /١\/٤١/ }).getAttribute('href')).toBe('https://shamela.ws/book/10906/41');

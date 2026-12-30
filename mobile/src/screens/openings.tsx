@@ -54,7 +54,7 @@ function Opening({ card, sole, by, palette, onLayout }: { card: OpeningCard; sol
   return (
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
       {!sole && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingBottom: 4 }}>
-        {card.title}{by && card.kind === 'oath' ? <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '400' }}>{` · عند ${scholarName(by)}`}</Text> : null}
+        {card.title}{by && card.kind === 'oath' ? <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '400' }}>{`، عند ${scholarName(by)}`}</Text> : null}
       </Text>}
       <CardWithRow uncapped="home" palette={palette} pad={[0, 16]} clip bleed source={[...kindSource, ...cardSource]}
         foot={<MarkLegend kinds={marks} palette={palette} />} row={<>

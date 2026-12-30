@@ -45,10 +45,10 @@ const runsOf = (keys: string[]) => ayahRuns(keys, key => key);
 
 export const ayatName = (keys: string[]) => placesLabel(keys, SURAH_NAMES);
 
-const itemLine = (item: PersonAyahItem, lead: string) => [ayatName(item.keys), lead].join(' · ');
+const itemLine = (item: PersonAyahItem, lead: string) => [ayatName(item.keys), lead].join('، ');
 
 export const cardLead = (item: PersonAyahItem, mark?: string) =>
-  [item.told?.story.name ?? sourcesOf(itemSources(item))[0]?.line, mark].filter(Boolean).join(' · ');
+  [item.told?.story.name ?? sourcesOf(itemSources(item))[0]?.line, mark].filter(Boolean).join('، ');
 
 const cardKey = (item: PersonAyahItem) => [item.told?.story.slug, ...item.keys].join(' ');
 
@@ -78,7 +78,7 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
 }
 
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {
-  const place = [ayatName(item.keys), mark].filter(Boolean).join(' · ');
+  const place = [ayatName(item.keys), mark].filter(Boolean).join('، ');
   return (
     <SharedCard uncapped="home" palette={palette} pad={[0, PAGE_GUTTER]} clip bleed source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
       <View style={{ gap: 12, paddingBottom: CARD_PAD }}>
