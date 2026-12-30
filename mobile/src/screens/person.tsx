@@ -32,7 +32,7 @@ export default function PersonScreen() {
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
         <PageHead art={art} title={pageTitle(person)} seal={personSeal(person).seal.written} palette={palette} />
         <PersonPage headed person={person} palette={palette} onPerson={open => openPerson(open)} />
-        {scenesOf({ person: slug }).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
+        {scenesOf({ person: slug }).map((id, i) => <SceneLinkCard key={id} id={id} palette={palette} headed={i === 0} />)}
         <PrevNext before={step(place - 1, 'الترجمة السابقة')} after={step(place + 1, 'الترجمة التالية')} />
       </ScrollView>
     </PicturePage>

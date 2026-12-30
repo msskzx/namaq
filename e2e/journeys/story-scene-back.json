@@ -1,0 +1,10 @@
+{"steps": [
+  ["open","/story?slug=the-killing-of-abu-rafi"],
+  ["tap","افتح مشهد حصن أبي رافع"],
+  ["tap","افتح قصة قتل أبي رافع"],
+  ["back"],
+  ["open","/battle?slug=tabuk"],
+  ["tap","مشاهدها"],
+  ["tap","افتح مشهد ريح تبوك"],
+  ["tap","افتح غزوة تبوك"]
+]}

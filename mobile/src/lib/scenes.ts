@@ -42,7 +42,7 @@ const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: '
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
-  [id, id === UMAR_KEY || caliphOf(id) || links.some(link => 'person' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
+  [id, id === UMAR_KEY || caliphOf(id) || links.every(link => 'person' in link || 'story' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
 
 export const heldSections = () => SECTIONS.filter(({ id }) => id === 'prophets' || (id === 'kids' && shownGames().length > 0) || [...sections().values()].includes(id));
 
