@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkedEntities } from './checkInputs';
-import { againstKnown, checkDatabase, knownFailuresFile, openDatabase, TIE_PREDICATES, type Entities } from './database';
+import { checkDatabase, openDatabase, TIE_PREDICATES, type Entities } from './database';
 import { loadModel } from './load';
 import { profilesFromModel } from './profile';
 import type { UnitFile, WorkFolder } from './types';
@@ -309,18 +308,9 @@ describe('the person tie view', () => {
   });
 });
 
-describe('the known failures', () => {
-  it('counts a repeated line once for each time it fails', () => {
-    expect(againstKnown(['a', 'a'], ['a'])).toEqual({ fresh: ['a'], fixed: [] });
-    expect(againstKnown(['a'], ['a', 'a', 'b'])).toEqual({ fresh: [], fixed: ['a', 'b'] });
-  });
-});
-
 describe('the repo data', () => {
-  it('fails only the rows the known list holds, and the list holds no fixed row', async () => {
-    const failing = checkDatabase(loadModel('.'), await checkedEntities());
-    const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
-    expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
+  it('accepts every row and resolves every foreign key', async () => {
+    expect(checkDatabase(loadModel('.'), await checkedEntities())).toEqual([]);
   });
 
   it('holds the same person ties the profiles read, each from the same assertion', async () => {

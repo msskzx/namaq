@@ -25,7 +25,7 @@ it('counts participants grouped by side without treating a side label as evidenc
 });
 
 it('counts one event location while retaining each source and its original label',()=>{
-  const links=['FOUGHT_AT','TOOK_PLACE_AT','event.place'].map(t=>({from:'battle:a',to:'place:b',t,src:[t]}));
+  const links=['HAPPENED_AT','event.place'].map(t=>({from:'battle:a',to:'place:b',t,src:[t]}));
   const edges=links.map(({t})=>({id:t,kind:'HAPPENED_AT',from:'["EVENT","a"]',to:'["PLACE","b"]',evidence:[t] as const,qualifiers:[]}));
   const result=compare(links,edges);
   expect(result.totals).toEqual({'HAPPENED_AT':{links:1,matched:1}});

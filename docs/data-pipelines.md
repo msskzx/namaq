@@ -303,12 +303,7 @@ link that names no row. Each failing row is one line that names its table, its u
 of its own, every column), and the missing row; other fields stay out of the line, so editing them does not change it. The
 database is thrown away.
 
-Rows that fail today are in `data/known-failures.json`. The check fails on a row that is not in the list, and on a
-listed row that no longer fails, so the list can only shrink: after fixing data, `npm run graph:validate -- --only=integrity --shrink`
-takes the fixed rows off. The list started with 420 identifications that name a person with no record yet (388 people
-the books name only in passing, such as kin; see docs/person-identity.md, "Not yet in a record"). Each is fixed by
-adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
-check in the tests, so CI runs it with `npm test`.
+Any refused row or missing reference fails the check. `src/lib/model/database.test.ts` runs the same check in CI.
 
 **Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run graph:inspect -- --report=unsourced`,
 `scripts/data/unsourced.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked

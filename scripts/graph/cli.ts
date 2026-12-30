@@ -34,7 +34,7 @@ export async function run(command:string,args:string[]) {
     const only = first==='--only'?rest[0]:first?.startsWith('--only=')?first.slice(7):undefined;
     if (only!==undefined && only!=='glossary' && only!=='phone') {
       const options = first==='--only'?rest.slice(1):rest;
-      const allowed = ['integrity','unsourced'].includes(only)?'--shrink':only==='adhkar'?'--show':undefined;
+      const allowed = only==='unsourced'?'--shrink':only==='adhkar'?'--show':undefined;
       if (options.length && (options.length!==1 || !(only==='model'&&!options[0].startsWith('-')||options[0]===allowed)))
         throw Error('Unexpected validation options');
       return diagnostic(command,only,options);
@@ -126,14 +126,8 @@ export async function run(command:string,args:string[]) {
       if (rest.length && !(name==='quran:ayah-quizzes'&&rest.length===1&&rest[0]==='--candidates')) throw Error('Unexpected artifact arguments');
       return buildArtifacts(name,rest);
     }
-    if (first==='--mode=recover') return (await import('./assembly/recover')).recover(rest);
     if (first==='--mode=fixture'&&!rest.length) return (await import('./buildFixture')).buildFixture();
     if (first==='--mode=integrate'&&!rest.length) return (await import('./assembly/integrated')).integrate();
-    if (first==='--mode=reuse') {
-      const {values} = parseArgs({args:rest,options:{pages:flag}});
-      const {recovered} = await import('./assembly/reuse');
-      return (await import('./assembly/build')).publishGraph(recovered().graph,!!values.pages);
-    }
     const {values:v} = parseArgs({args,options:{source:scope.source,domain:scope.domain,target:{type:'string',default:'research'},
       offline:{type:'boolean'},'update-lock':{type:'boolean'},'frozen-lock':{type:'boolean'}}});
     if (v['update-lock']&&v['frozen-lock']) throw Error('Incompatible lock flags');
@@ -141,7 +135,7 @@ export async function run(command:string,args:string[]) {
     (await import('./discovery/request')).checkSavedReadings();
     if (v.target==='research'&&!v['update-lock']&&!v['frozen-lock']&&!v.source&&!v.domain) {
       const {publishGraph} = await import('./assembly/build');
-      return publishGraph(await (await import('./assembly/core')).buildHistory(),true);
+      return publishGraph(await (await import('./assembly/core')).buildHistory());
     }
     if (v.target!=='phone') throw Error('Expected --target=phone for lock or scope options');
     if (v.source!==undefined||v.domain!==undefined) {
@@ -178,7 +172,7 @@ function help(command:string) {
     validate:'[--source=ID] | [--only=glossary|model|catalog|integrity|unsourced|adhkar|sahih|phone]',
     review:'--type=vocabulary|cards|story|compare | --cards | --proposals DIR',
     approve:'--type=vocabulary|cards|story|compare --by=NAME --revision=ID [--file=FILE --base=SHA]',
-    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|recover|integrate|reuse | --artifact=NAME [--candidates]',
+    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|integrate | --artifact=NAME [--candidates]',
     export:'--build=ID --target=research|phone --writer=json|sqlite|neo4j|all',
     coverage:'--base=SHA --build=ID | --readings [--ledger=FILE] | --model UNIT',
     inspect:'--status | --entity=ID | --report=search|sweep|ledger|quotes|story|unsourced|witnesses|roots',

@@ -53,7 +53,7 @@ Source readers build one graph for research and phone selection with the [genera
 
 The frozen phone selection at `48f090457` was `ca42eba501e473a12a647517a58a777c535a327a623f0741a09557d3c48cd3a6`. Its comparison digest was `6a86a7cdeea911419093ee9e27e365f696d9b7ccb6356c88f2e7e089e328df05`.
 
-The [frozen comparison](../../../scripts/graph/APP.md#compare-glossary-queries) applies these corrections to the old records before comparing them with the new database.
+The [comparison at commit 50e4cba9d](../../../scripts/graph/APP.md#compare-glossary-queries) applied these corrections to the old records before comparing them with the new database.
 
 - The place reading guide changed. Its revision affects 73 evidence hashes. The passages stay the same.
 - The readings for الأبواء and السويق and the classifications from al-Bukhari 4340 and 4128 describe expeditions. The two classifications change IDs because the predicate forms part of each ID.

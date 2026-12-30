@@ -1,5 +1,4 @@
 import { narratorBasis } from './narratorBasis';
-import { routeReview } from './routeReview';
 import { splitRoute,type SahihRoute } from '@shared/sahih';
 import { loadReviews } from '../../../src/lib/model/review';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
@@ -37,16 +36,6 @@ export function reviewKey(input:RouteInput,index:number,candidate:string) {
 }
 export type Transmission={id:string;isnad:RouteInput;position:number;modeKey:string;disputed:boolean;
   spans:ReturnType<typeof positions>;from:string;to:string};
-
-export function auditRoutes(graph:Graph) {
-  return (graph.witnesses??[]).flatMap(({id,payload})=>'hadith' in payload?routeReview(payload).map((entry,i)=>{
-    const route=payload.hadith.routes[i];
-    const spans=positions(route);
-    const pairs=spans.slice(1).map((source,j)=>({position:j,transmitter:spans[j],source,
-      reason:!source || !spans[j]?'check printed boundaries':!source.modeKey?'verify mode':'needs reviewed identities and continuity'}));
-    return {witness:id,route:i,pairs,reason:entry.reason};
-  }):[]);
-}
 
 export function isnad(inputs:RouteInput[]):Graph {
   const graph:Graph={schema:1,target:'research',projection:'isnad',entities:[],relations:[],witnesses:[],evidence:[]};

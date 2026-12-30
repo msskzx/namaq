@@ -22,11 +22,11 @@ export function readAnnotations(){
 }
 
 export async function recoverEvidence(original:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
-  const { added } = await researchReading(original,rows);
+  const added = researchReading(original,rows);
   return new Map([...added].filter(([, record]) => !evidenceHold(record.evidence)));
 }
 
-export async function researchReading(folders:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
+export function researchReading(folders:WorkFolder[],rows:ReturnType<typeof readAnnotations>) {
   const lookup=unitLookup(folders);
   const jobs=new Map(work.map(j=>[j.work,j]));
   const refs=rows.flatMap(row=>{
@@ -57,7 +57,7 @@ export async function researchReading(folders:WorkFolder[],rows:ReturnType<typeo
     return [evidence.id,{evidence,hash:revision(evidence)}];
   }));
   if(added.size!==refs.length) throw Error('duplicate discovery');
-  return {folders,added};
+  return added;
 }
 
 export function locate(c:ClaimRecord['citations'][number]) {

@@ -82,27 +82,17 @@ revision with itself. Changes to the glossary still need a comparison against pr
 
 ## Compare glossary queries
 
-By default the projected records must match exactly. Put the previous database first.
+The graph records must match exactly. Put the previous database first.
 
 ```sh
 node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts /path/to/previous/namaq.db .cache/graph/phone/namaq.db
 ```
 
-For the migration from commit `48f090457`, use the database built at that commit.
+The tool opens both files read-only, checks each graph against the glossary and verifies the
+hashes of its source records. It compares entity and relation IDs, roles, values, endpoints,
+qualifiers and ordered citations. Compare reader answers and review files separately.
 
-```sh
-node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/glossaryComparison.ts --from=48f090457 /path/to/frozen/namaq.db .cache/graph/phone/namaq.db
-```
-
-This mode verifies the frozen digest before applying the [reviewed corrections](evaluation/reviewedGlossary.ts)
-to the previous records in memory. It verifies the evidence hashes on both sides and compares the full result
-with the candidate. A missing correction or any other difference fails the comparison.
-
-The tool opens both files read-only. It uses the fact role column to recognize the new schema.
-It translates the previous records independently, including report formats and reversed links.
-It compares entity and relation IDs, roles, values, endpoints, qualifiers and evidence references
-against the generated graph. The default mode trusts stored evidence hashes. Use the frozen builds above to
-verify the source contents. Compare the two revisions’ answers and review files separately.
+Commit `50e4cba9d` contains the historical comparison with `48f090457` and the corrections it applied.
 
 [Graph definitions](../../data/glossary/graph.json) specify the output kinds, fact roles and relation directions.
 The generator writes [the shared glossary](../../shared/graphGlossary.ts). Source units retain their original vocabulary and citation keys.
@@ -127,9 +117,6 @@ The comparison therefore excludes pending readings such as the competing names f
 | What descriptions does this event or place have? | Use TYPE for browsing only. Keep the entity kind. | An expedition label and its principal action answer different questions even when both read «سرية». |
 | When did this happen? | Group components by birth, death or event. | Each year, month and day has its own evidence. Joining unrelated components can invent a date. |
 | How many people were on each side? | Keep the side on each reading and separate force, killed and captured counts. | At Badr two accounts give 313. Both references matter. The view retains the event as owner until a sourced army exists. |
-| Who or what was a verse revealed about? | Start at the verse for both subject lookups. | Person links run toward the verse and event links run from it. Keep both original edge IDs, endpoints and qualifiers. Recitation alone establishes neither. |
+| Who or what was a verse revealed about? | Start at the verse for both subject lookups. | The verse points to the person or event. Each relation retains its own evidence and qualifiers. Recitation alone establishes neither. |
 
-Keep these queries in research while the readers use the existing glossary. The experiments
-also preserve independent report judgments, verification, scoped groups, competing ties,
-revelation opinions, place names, chronology and causation. Those distinctions require
-evidence of their own. A shared lookup cannot supply missing evidence or make a reading publishable.
+A shared lookup cannot supply missing evidence or make a reading publishable.

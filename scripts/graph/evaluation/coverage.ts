@@ -15,30 +15,31 @@ import personHolds from '../../../data/graph/holds/person-holds.json';
 import { reviewedIds,sourceBaseline,sourceGraph,sourceOf,type Source } from './sourceCoverage';
 import { candidatePassages,scanPeople } from '../extraction/people';
 import { nameCandidates } from './nameCandidates';
-import { execFileSync,spawnSync } from 'node:child_process';
-import { existsSync,mkdirSync,readFileSync,writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AppBattle } from '../../../shared/battles/battle';
-import type { LinkIndex } from '../../../shared/links';
+import { BATTLES } from '../../../shared/history';
+import { allPeople } from '../../../shared/peopleDirectory';
+import { baseline,status } from '../lock';
 import type { AppPerson } from '../../../shared/tarajim';
-import { peopleGraph } from '../../../shared/tarajimGraph';
 import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { titleCoverage } from './titleCoverage';
 import { withDatabase } from '../../../src/lib/model/buildDatabase';
-import { battleAssertions,rosterLinks,id,triple,verifyMain,relationKind,statedPlaces,type Written } from './compareMain';
+import { battleAssertions,storyLinks,rosterLinks,id,triple,relationKind,statedPlaces,type Written } from './compareMain';
 import { canonical,digest,openPackage,type Graph } from '../assembly/package';
 import { holds,roleIndex } from '../extraction/eventRoles';
 import { storyReferences } from '../extraction/catalogStories';
 import { initialGraph } from '../assembly/core';
 import { enrich } from '../assembly/build';
+import { publicationInput } from '../assembly/researchReadings';
 import { decisions as reviewDecisions,readAnnotations,recoverEvidence } from '../extraction/historyRecovery';
 import { reconciliation } from './reconcile';
 import { packageIdentity,verify } from '../assembly/package';
 import { writers } from '../writers';
 import { jsonWriter } from '../writers/json';
 
-const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'));
 const output='.cache/graph/evaluation';
 const baselineInputs=['data/entities','data/catalog','data/graph/decisions/history','data/works'];
 const key=(kind:string,from:string,to:string)=>canonical([relationKind(kind),...(['MARRIED','SIBLING_OF','PATERNAL_COUSIN'].includes(kind)?[from,to].sort():[from,to])]);
@@ -48,23 +49,27 @@ export function profileEvent(slug:string,events:Set<string>,battles:Set<string>)
   return (events.has(slug)&&!battles.has(slug)?'event:':'battle:')+slug;
 }
 
-function current(people:AppPerson[],battles:AppBattle[],links:LinkIndex,catalog:Awaited<ReturnType<typeof loadCatalog>>) {
+type Profile=Pick<AppPerson,'slug'|'battles'|'absentFrom'|'ayat'|'parents'|'children'|'spouses'|'siblings'|'cousins'|'companionOf'>;
+
+export function baselineRows(people:Profile[],battles:Pick<AppBattle,'slug'|'present'|'martyrs'|'sides'>[],catalog:Awaited<ReturnType<typeof loadCatalog>>) {
   const eventIds=new Set(catalog.events.map(e=>e.slug));
   const battleIds=new Set(catalog.battles.map(b=>b.slug));
-  const rows=withDatabase(catalog,db=>[...statedPlaces(db,battleIds),...battleAssertions(db,battleIds)]);
-  for(const [from,items] of Object.entries(links)) for(const {t,to,src,at} of items)
-    if(from.startsWith('event:')||from.startsWith('person:')&&to.startsWith('ayah:'))
-      rows.push({from,t,to,src,at:at?.join(', ')});
+  const rows=withDatabase(catalog,db=>[
+    ...statedPlaces(db,battleIds),...battleAssertions(db,battleIds),
+    ...storyLinks(db),
+  ]);
   rows.push(...battles.flatMap(rosterLinks));
   for(const p of people) {
     for(const [t,list] of [['PARTICIPATED_IN',p.battles],['ABSENT_FROM',p.absentFrom]] as const)
-      for(const b of list) if(b.slug) rows.push({from:profileEvent(b.slug,eventIds,battleIds),t,to:'person:'+p.slug,src:[b.id??'people.json#'+p.slug]});
-    for(const a of p.ayat) if(a.value) rows.push({from:'person:'+p.slug,t:a.kind==='ABOUT'?'ABOUT_AYAH':a.kind,to:'ayah:'+a.value,src:[a.id??'people.json#'+p.slug]});
+      for(const b of list) if(b.slug) rows.push({from:profileEvent(b.slug,eventIds,battleIds),t,to:'person:'+p.slug,src:[b.id??'phone:person#'+p.slug]});
+    for(const a of p.ayat) if(a.value) rows.push({from:'person:'+p.slug,t:a.kind==='ABOUT'?'ABOUT_AYAH':a.kind,to:'ayah:'+a.value,src:[a.id??'phone:person#'+p.slug]});
   }
-  const kinds={parent:'CHILD_OF',child:'CHILD_OF',spouse:'MARRIED',sibling:'SIBLING_OF',cousin:'PATERNAL_COUSIN',accompanied:'COMPANION_OF',companion:'COMPANION_OF'};
-  for(const [slug,ties] of peopleGraph(people).ties) for(const {kind,to,link} of ties) {
-    const [a,b]=kind==='child'||kind==='companion'?[to,slug]:[slug,to];
-    rows.push({from:'person:'+a,t:kinds[kind],to:'person:'+b,src:[link.id??'people.json#'+slug]});
+  const ties=[['parents','CHILD_OF'],['children','CHILD_OF'],['spouses','MARRIED'],['siblings','SIBLING_OF'],
+    ['cousins','PATERNAL_COUSIN'],['companionOf','COMPANION_OF']] as const;
+  for(const p of people)for(const [field,t] of ties)for(const link of p[field]){
+    if(link.slug===p.slug)continue;
+    const [a,b]=field==='children'?[link.slug,p.slug]:[p.slug,link.slug];
+    rows.push({from:'person:'+a,t,to:'person:'+b,src:[link.id??'phone:person#'+p.slug]});
   }
   return rows;
 }
@@ -194,7 +199,7 @@ type Row={
   citations?:string[];
   elsewhere?:string[];
   reviewed?:boolean;
-  disputed?:boolean;conflicting?:boolean;correctedPerson?:string;modelRole?:'INVOLVED_IN';storyCorrection?:'Narration only'|'Incidental mention';classification?:{name:string;state:'assigned'|'suggested'|'deferred'|'unread';detail:string};properties?:string[];nameAudit?:{derived:boolean;disputedClaims:string[];reason:string;name:string;spans:string[]};canonicalItem?:string;identityChange?:'record'|'correction';replacement?:boolean;gap?:string;readings?:{predicate?:string;citation:string;passage:string;basis:string;reused:boolean;criterion?:string}[];personOrigin?:'legacy'|'fresh'|'candidate'|'unlocated';candidate?:{anchor:string;quote:string};evidence?:readonly string[];proposed?:boolean;scope:string;family:string;item:string;source:string;before:boolean;after:boolean;reason:string;missing:string[];context:boolean;edges:string[];review?:{decision:string;citation:string;passage:string};locations?:string[];missingBefore?:string[]};
+  disputed?:boolean;conflicting?:boolean;correctedPerson?:string;modelRole?:'INVOLVED_IN';storyCorrection?:'Narration only'|'Incidental mention';classification?:{name:string;state:'assigned'|'suggested'|'deferred'|'unread';detail:string};hasPin?:boolean;properties?:string[];nameAudit?:{derived:boolean;disputedClaims:string[];reason:string;name:string;spans:string[]};canonicalItem?:string;identityChange?:'record'|'correction';replacement?:boolean;gap?:string;readings?:{predicate?:string;citation:string;passage:string;basis:string;reused:boolean;criterion?:string}[];personOrigin?:'legacy'|'fresh'|'candidate'|'unlocated';candidate?:{anchor:string;quote:string};evidence?:readonly string[];proposed?:boolean;scope:string;family:string;item:string;source:string;before:boolean;after:boolean;reason:string;missing:string[];context:boolean;edges:string[];review?:{decision:string;citation:string;passage:string};locations?:string[];missingBefore?:string[]};
 
 export function compareRows(scope:string,rows:Written[],before:ReturnType<typeof index>,after:ReturnType<typeof index>,decisions:Decision[]):Row[] {
   const groups=Object.groupBy(rows,relation);
@@ -246,12 +251,12 @@ export function difference(r:Row,additional=false){
   }
   if(additional)return 'added';
   if(!r.after)return 'missing';
-  if(r.family==='IN_EVENT'&&(r.scope==='Main links'||r.scope==='Frozen links'))return 'equivalent';
+  if(r.family==='IN_EVENT'&&r.scope==='Main links')return 'equivalent';
   return r.identityChange??'matched';
 }
 
 export function markOtherSources(scoped:Row[],full:Row[]){
-  const supported=new Map(full.filter(r=>r.logicalKey&&r.after&&r.scope!=='Frozen links').map(r=>[r.logicalKey,r]));
+  const supported=new Map(full.filter(r=>r.logicalKey&&r.after).map(r=>[r.logicalKey,r]));
   for(const r of scoped){
     if(r.after||!r.logicalKey)continue;
     const match=supported.get(r.logicalKey);
@@ -302,7 +307,7 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
     if(speaker&&!locations.length) throw Error('missing speaker location');
     extra.push({...after.support(k),scope:'Main links',family,item:label(from)+' → '+label(to),
       source:speaker?'Attributed speech in this hadith':'Research graph',before:false,after:true,
-      context:!!locations.length,review,conflicting:reading.conflicting,readings:reading.readings?.map(r=>({...r,reused:false})),reason:review?.reason??reading?.basis??'No corresponding link in the main comparison',missing:[],edges,locations,
+      context:!!locations.length,review,conflicting:reading.conflicting,readings:reading.readings?.map(r=>({...r,reused:false})),reason:review?.reason??reading?.basis??'No corresponding link in the baseline',missing:[],edges,locations,
       evidence:[...new Set(edges.flatMap(edge=>evidence.get(edge)!))]});
   }
   for(const e of graph.entities) {
@@ -310,14 +315,14 @@ export function additions(input:Written[],entities:Map<string,string>,graph:Grap
     const family=hasFormat(e,'UTTERANCE')?'UTTERANCE':e.kind;
     if(!['PERSON','EVENT','PLACE','UTTERANCE'].includes(family)) {skip(String(e.facts.find(f=>f.predicate==='TYPE'&&f.role==='format')?.value??family));continue}
     extra.push({scope:'Entities',family:family.toLowerCase(),item:label(e.id),source:'Research graph',
-      before:false,after:true,context:false,reason:'No corresponding ID in the main comparison',missing:[],edges:[],evidence:e.attestations});
+      before:false,after:true,context:false,reason:'No corresponding ID in the baseline',missing:[],edges:[],evidence:e.attestations});
   }
   return {extra,outside};
 }
 
 export function domainFor(family:string,item:string,owners:Map<string,string>) {
   const name=family.split(' · ')[0].toUpperCase();
-  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',HAPPENED_AT:'EVENT.PLACE',FOUGHT_AT:'EVENT.PLACE',TOOK_PLACE_AT:'EVENT.PLACE',
+  const aliases:Record<string,string>={IN_EVENT:'INVOLVED_IN',RECITED:'RECITED_IN',HAPPENED_AT:'EVENT.PLACE',
     SAID:'SPOKEN_BY',ABOUT:'ABOUT_PERSON',SAID_AT:'SAID_DURING',IN_MOMENT:'EVENT'};
   const predicate=name==='REVEALED_ABOUT'&&item.startsWith('event:')?'REVEALED_ABOUT_EVENT':aliases[name]??name;
   const owner=owners.get(predicate);
@@ -337,11 +342,13 @@ export function placeDetails(items:Row[],graph:Graph){
   for(const row of items){
     if(row.scope!=='Entities'||row.family!=='place'||!row.after)continue;
     const place=places.get(id(row.item))!;
+    const coordinates=new Set(place.facts.map(f=>f.predicate));
+    row.hasPin=coordinates.has('LATITUDE')&&coordinates.has('LONGITUDE');
     row.readings=place.attestations.flatMap(ref=>{
       const p=witnesses.get(ref);
       const e=statements.get(ref);
-      if(e?.assertion.predicate==='event.place')return e.statements.flatMap(s=>s.quotes.map(q=>({
-        citation:q.witness.slug+' '+q.volume+'/'+q.page,passage:q.raw,basis:'Event location',reused:true,
+      if(e)return e.statements.flatMap(s=>s.quotes.map(q=>({
+        citation:(sourceOf(q.witness.slug)==='siyar'?'Siyar':q.witness.slug)+' '+q.volume+'/'+q.page,passage:q.raw,basis:e.assertion.predicate,reused:true,
       })));
       if(!p||!('place' in p))return [];
       return [{citation:p.citation,passage:p.passage,basis:p.basis,reused:p.reused}];
@@ -374,16 +381,23 @@ function comparisonBuild(graph:Graph):Build{
   return {graph,build:digest(canonical(packageIdentity(graph,writers)))};
 }
 
-async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:Build,decisions:Decision[]) {
-  const before=index(base.graph),after=index(reuse.graph);
-  const baseline = <T>(file:string):T => JSON.parse(execFileSync('git',['show',main+':shared/data/'+file+'.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
-  const people = baseline<AppPerson[]>('tarajim/people');
-  const battles = baseline<AppBattle[]>('battles/battles');
+async function phoneBaseline() {
+  const state=status();
+  if(!state.verified)throw Error('Coverage requires a verified phone database. '+state.actions.join('. '));
+  const phone=baseline()!.phone.selection;
+  const {openContent,phoneDb}=await import('../openContent');
+  if(phoneDb.prepare('SELECT build FROM metadata').get()?.build!==phone)throw Error('Phone selection changed during coverage');
+  await openContent();
+  const people=allPeople();
   const catalog=await loadCatalog();
-  const input=current(people,battles,baseline<LinkIndex>('links'),catalog);
+  const input=baselineRows(people,BATTLES,catalog);
+  return {people,catalog,input,phone};
+}
+
+async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:Build,decisions:Decision[],baselineData:Awaited<ReturnType<typeof phoneBaseline>>) {
+  const before=index(base.graph),after=index(reuse.graph);
+  const {people,catalog,input,phone}=baselineData;
   const rows=compareRows('Main links',input,before,after,decisions);
-  const frozen=join(output,'frozen/main.json');
-  if(existsSync(frozen)) rows.push(...compareRows('Frozen links',verifyMain(frozen),before,after,decisions));
   const entities=new Map<string,string>();
   const endpoints=new Map<string,Set<string>>();
   for(const r of input)for(const end of [r.from,r.to]){
@@ -546,7 +560,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
     const name=e.facts.find(f=>f.predicate==='NAME'&&f.role==='full')??e.facts.find(f=>f.predicate==='KUNYA');
     if(name)displayNames[label(e.id)]??=String(name.value);
   }
-  const report={displayNames,...(phase==='pages'?{vocabulary:vocabularyReview(reuse.graph)}:{}),main,base:base.build,reuse:reuse.build,phase,rows:rows.map(assign),hadithSpeakers,extra:extra.map(assign),outside,inventory:Object.entries(outside).map(([kind,count])=>({kind,count,domain:domainFor(kind,"",owners)}))};
+  const report={displayNames,...(phase==='pages'?{vocabulary:vocabularyReview(reuse.graph)}:{}),main,phone,base:base.build,reuse:reuse.build,phase,rows:rows.map(assign),hadithSpeakers,extra:extra.map(assign),outside,inventory:Object.entries(outside).map(([kind,count])=>({kind,count,domain:domainFor(kind,"",owners)}))};
   const sources=[];
   if(phase==='pages'){
     const baseline=sourceBaseline(input,catalog,people);
@@ -653,7 +667,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
       if(row.scope!=='Entities'||!row.item.startsWith('person:')||row.canonicalItem||!row.after)continue;
       const result=audit.get(id(row.item));
       if(result)row.nameAudit={disputedClaims:result.disputedClaims,derived:!!result.facts.length,reason:result.reason,
-        name:String(result.facts[0]?.value??('Main · '+identities.get(row.item.slice(7))!.name)),spans:result.facts.length?result.support:result.spans};
+        name:String(result.facts[0]?.value??('Registry · '+identities.get(row.item.slice(7))!.name)),spans:result.facts.length?result.support:result.spans};
     }
   }
   const witnesses=new Map(reuse.graph.witnesses?.map(w=>[w.id,w.payload]));
@@ -700,31 +714,20 @@ async function run() {
   const [main,candidate,...extra]=process.argv.slice(2);
   if(!/^[0-9a-f]{40}$/.test(main)||!/^[0-9a-f]{64}$/.test(candidate)||extra.length)throw Error('Expected a baseline commit and build ID');
   execFileSync('git',['diff','--exit-code','--quiet',main,'--',...baselineInputs]);
-  const selected=openPackage('.cache/graph/research/pages',jsonWriter,'research',candidate);
+  const baselineData=await phoneBaseline();
+  const research=openPackage('.cache/graph/research/pages',jsonWriter,'research',candidate);
+  const selected={build:research.build,graph:publicationInput(research.graph)};
   const {graph,folders,excluded,held}=await initialGraph();
   const added=await recoverEvidence(folders,readAnnotations());
   const review=reviewDecisions(await reconciliation(graph,folders),graph,added);
   const base=comparisonBuild(graph);
   const subset=comparisonBuild(enrich(base.graph,false));
-  const {report:reuse}=await compareBuild('reuse',main,base,subset,review);
-  const {report:pages,sources,decisions}=await compareBuild('pages',main,base,selected,review);
+  const {report:reuse}=await compareBuild('reuse',main,base,subset,review,baselineData);
+  const {report:pages,sources,decisions}=await compareBuild('pages',main,base,selected,review,baselineData);
   execFileSync('git',['diff','--exit-code','--quiet',main,'--',...baselineInputs]);
-  const previousFile=join(output,'before-independent/pages-coverage.json');
-  const previous=existsSync(previousFile)?read(previousFile):undefined;
-  const sameInputs=previous&&/^[a-f0-9]{40}$/.test(previous.main)&&
-    (previous.main===pages.main||spawnSync('git',['diff','--quiet',previous.main,pages.main,'--',...baselineInputs]).status===0);
-  const keys=(rows:Row[])=>rows.filter(r=>r.scope==='Entities'&&r.family!=='title'||r.scope==='Main links')
-    .map(r=>canonical([r.scope,r.family,r.item])).sort();
-  const before=sameInputs&&canonical(keys(previous.rows))===canonical(keys(pages.rows))?previous.rows as Row[]:undefined;
-  const summary=(rows:Row[])=>{
-    const people=rows.filter(r=>r.scope==='Entities'&&r.item.startsWith('person:')&&r.after&&(!r.canonicalItem||r.replacement));
-    return {people:people.length,named:people.filter(r=>!r.nameAudit||r.nameAudit.derived).length,
-      entities:rows.filter(r=>r.scope==='Entities'&&r.after).length,links:rows.filter(r=>r.scope==='Main links'&&r.after).length};
-  };
-  const comparison=before?{main:previous.main,build:previous.reuse,before:summary(before),after:summary(pages.rows)}:undefined;
-  const reports={pages:{...pages,comparison,decisions,rows:markGains(pages.rows,reuse.rows)},reuse};
+  const reports={pages:{...pages,decisions,rows:markGains(pages.rows,reuse.rows)},reuse};
   mkdirSync(output,{recursive:true});
-  writeFileSync(join(output,'exclusions.json'),JSON.stringify({main,build:selected.build,excluded,held}));
+  writeFileSync(join(output,'exclusions.json'),JSON.stringify({main,phone:baselineData.phone,build:selected.build,excluded,held}));
   const html=readFileSync('scripts/graph/evaluation/coverage.html','utf8');
   writeFileSync(join(output,'coverage.html'),html.replace('DATA_HERE',()=>JSON.stringify({...reports,...Object.fromEntries(sources.map(r=>[r.phase,r]))}).replaceAll('<','\\u003c')));
   for(const source of sources)writeFileSync(join(output,source.phase+'-coverage.json'),JSON.stringify(source));

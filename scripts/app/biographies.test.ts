@@ -110,7 +110,7 @@ it('shows which of two printed accounts a judgment covers in the biography sourc
   const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
   const kunya=resolveEvidence({unit,assertion:'a_bl_k1',predicate:'name.kunya'},lookup);
   const id=name.subject.key;
-  const selection={history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}} as Parameters<typeof presentBiographies>[1];
+  const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
   const author=name.statements[0];
   const verdict={...author,statement:{...author.statement,id:'test-verdict',role:'AUTHOR_SYNTHESIS' as const},
     quotes:[{...author.quotes[0],raw:'حكم للاختبار'}]};
@@ -156,7 +156,7 @@ it('includes each supporting page once and omits a withheld account from a death
   const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
   const death=resolveEvidence({unit,assertion:'a_bl_d20',predicate:'died.year'},lookup);
   const id=name.subject.key;
-  const selection={history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}} as Parameters<typeof presentBiographies>[1];
+  const selection={virtues:{rows:[]},history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}}};
   async function pages(){
     const [person]=await presentBiographies({
       schema:1,projection:'people',target:'preview',relations:[],
@@ -171,4 +171,28 @@ it('includes each supporting page once and omits a withheld account from a death
   expect(await pages()).toEqual(['359','347']);
   death.withheldStatements=death.statements.splice(0,1);
   expect(await pages()).toEqual(['359']);
+});
+
+it('keeps the selected Sahih wording and the original biography citation together',async()=>{
+  const unit='siyar-v4-76-bilal';
+  const lookup=unitLookup(loadModel('.'));
+  const name=resolveEvidence({unit,assertion:'a_bl_name',predicate:'name.full'},lookup);
+  const virtue=resolveEvidence({unit,assertion:'a_bl_v_muadhdhin',predicate:'virtue'},lookup);
+  const id=name.subject.key;
+  const quote={book:'bukhari' as const,n:1,isnad:'سند الاختبار',words:'لفظ الاختبار',volume:1,pages:[1],shamela:1};
+  const selected={person:id,ref:virtue.id,sahih:[{quote}],by:['راوي الاختبار'],isnad:'إسناد الاختبار'};
+  const selection:Parameters<typeof presentBiographies>[1]={history:{reader:{directory:[{id,unit,accounts:[{ref:name.id}]}]}},virtues:{rows:[selected]}};
+  const graph:Parameters<typeof presentBiographies>[0]={
+    schema:1,projection:'people',target:'preview',relations:[],
+    evidence:[name,virtue].map(evidence=>({evidence,hash:'test'})),
+    entities:[{id,kind:'PERSON',attestations:[name.id],facts:[
+      {id:'name',predicate:'NAME',role:'full',value:name.statements[0].quotes[0].raw,evidence:[name.id]},
+      {id:'virtue',predicate:'VIRTUE',value:virtue.statements[0].quotes[0].raw,evidence:[virtue.id]},
+    ]}],
+  };
+  const [person]=await presentBiographies(graph,selection);
+  expect(person.virtues[0]).toMatchObject({sahih:[quote],by:selected.by,isnad:selected.isnad});
+  expect(person.virtues[0].refs).toContainEqual(expect.objectContaining({page:virtue.statements[0].quotes[0].page}));
+  selection.virtues.rows=[];
+  await expect(presentBiographies(graph,selection)).rejects.toThrow('Missing selected virtue');
 });

@@ -190,7 +190,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 2. **Pinned inputs** (#1303, #1304): `data/inputs.lock.json`, read only through `scripts/inputs/pinned.ts`; `npm run history:sweep`. Left: raw snapshots of the downloads (a host that replaces a dump leaves us unable to rebuild), fetch dates and a diff report on a re-pin.
 3. **Sahihayn witness, mechanism only** (#1306, #1311, #1312): `npm run hadith:witness-diff`, decision records in `data/hadith/sahih-text-decisions.json`; no reader mark on corrected words (owner, 2026-12-02). Settling the differences, Muslim 868 included, is data-pass work.
 4. **Declared schemas** (#1314): zod in `src/lib/model/types.ts`. Left: inference and review records, JSON Schema for editors, the field-to-column test.
-5. **The SQLite check** (#1315): `npm run data:check`; `data/known-failures.json` may only shrink.
+5. **The SQLite check** (#1315): `npm run graph:validate -- --only=integrity` fails on any refused row or missing reference.
 
 Pilot: the forty moved onto `data/build-manifest.json` byte-identical (#1316). The combined plan below continues from here; its steps replace the old steps 6 to 8.
 

@@ -26,7 +26,6 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
   for (const entity of books?.entities??[]) entities.set(entity.id,entity);
   const quran:DomainAdapter = {
     id:'quran',applies:()=>predicates.filter(p=>p==='ABOUT_AYAH'||p==='REVEALED_ABOUT'||isAyahTie(p)),
-    extract:()=>({suggestions:[],proposals:[],unresolved:[]}),
     *project({records}) {
       const ayah = (address:string)=>{
         if (!index || !books) throw new Error('unsupported verse '+address);
@@ -84,7 +83,7 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     if (!records.length) continue;
     const output = project({file,scope:unitScope(file),records},[peopleAdapter,historyAdapter,quran]);
     const emitted = new Set<string>();
-    for (const record of output.records) {
+    for (const record of output) {
       if ('assertion' in record) emitted.add(record.id);
       else if ('from' in record) relations.push(record);
       else {

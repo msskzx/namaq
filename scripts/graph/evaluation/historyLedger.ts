@@ -61,8 +61,9 @@ function compareCitation(cite: CitationRecord, candidates: Evidence[]) {
   return { cite, location: 'exact paragraph', pageHash: hit.pageHash, start, end, matches };
 }
 
-async function siyarEvidence() {
-  const { folders } = await researchReading(loadModel('.'), readAnnotations());
+function siyarEvidence() {
+  const folders = loadModel('.');
+  researchReading(folders, readAnnotations());
   const lookup = unitLookup(folders);
   const work = folders.find(f => f.work.slug === 'siyar-alam-al-nubala')!;
   const unresolved: string[] = [];
@@ -81,7 +82,7 @@ async function siyarEvidence() {
 }
 
 export async function historyLedger() {
-  const { evidence, unresolved } = await siyarEvidence();
+  const { evidence, unresolved } = siyarEvidence();
   const catalog = await loadCatalog();
   const entities = {
     PERSON: loadIdentities(), TITLE: loadTitles(),

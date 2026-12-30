@@ -2,7 +2,9 @@ import { findHadith,type SahihRoute } from '../../../shared/sahih';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { scanner } from '../discovery/discover';
-import { verifyMain,type Written } from './compareMain';
+import { storyLinks,type Written } from './compareMain';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import { withDatabase } from '../../../src/lib/model/buildDatabase';
 
 export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entries=loadGlossary()) {
   const {scan}=scanner(entries);
@@ -27,8 +29,8 @@ export function cueAudit(rows:Written[],routes:(ref:string)=>SahihRoute[],entrie
   });
 }
 
-if(process.argv[1]?.endsWith('/cueAudit.ts')) {
-  const rows=verifyMain('.cache/graph/evaluation/frozen/main.json');
+async function main() {
+  const rows=withDatabase(await loadCatalog(),storyLinks);
   const books=new Map([['bukhari',sahihVolume('bukhari').data],['muslim',sahihVolume('muslim').data]]);
   console.table(cueAudit(rows,ref=>{
     const [,book,n]=ref.split(':');
@@ -36,3 +38,5 @@ if(process.argv[1]?.endsWith('/cueAudit.ts')) {
     return text?findHadith(text,Number(n))?.hadith.routes??[]:[];
   },loadGlossary(process.argv[2])));
 }
+
+if(process.argv[1]?.endsWith('/cueAudit.ts')) void main();

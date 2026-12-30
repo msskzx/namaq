@@ -1,20 +1,16 @@
+import { publicationInput } from '../assembly/researchReadings';
 import { fates } from '../../../src/lib/model/types';
 import { graphRoster } from '../assembly/graphRoster';
 import { attendanceConflict,attendanceKinds } from '../extraction/historyLinks';
-import { readFileSync,writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { findHadith,type SahihText } from '../../../shared/sahih';
-import { RIWAYAT } from '../../../shared/quran/qiraat';
-import type { AppPerson } from '../../../shared/tarajim';
-import type { LinkIndex } from '../../../shared/links';
+import { readFileSync } from 'node:fs';
 import { openPackage,type Graph } from '../assembly/package';
 import { jsonWriter } from '../writers/json';
 import { storyReferences } from '../extraction/catalogStories';
-import { verifyMain } from './compareMain';
 
 type Query={kind:string;person?:string;event?:string;ayah?:string;report?:number;book?:string;rawi?:string;volume?:number;page?:string;witness?:string};
 const kinds:Record<string,string[]>={revelation:['REVEALED_ABOUT'],battle:[...attendanceKinds,...fates],attendance:attendanceKinds,kinship:['CHILD_OF'],marriage:['MARRIED'],companion:['COMPANION_OF']};
-export function graphAnswer(graph:Graph,q:Query):unknown[] {
+export function graphAnswer(input:Graph,q:Query):unknown[] {
+  const graph=publicationInput(input);
   const {kind,person,event,ayah,rawi,book,report,volume:queryVolume,page:queryPage,witness:queryWitness}=q;
   const key=(...parts:unknown[])=>JSON.stringify(parts);
   const witnesses=graph.witnesses??[];
@@ -106,49 +102,11 @@ export function graphAnswer(graph:Graph,q:Query):unknown[] {
   return answers;
 }
 
-const root='.cache/graph/evaluation/frozen';
-function mainReader() {
-  const asset=<T>(name:string):T=>JSON.parse(readFileSync(join(root,'main',name+'.json'),'utf8'));
-  const people=asset<AppPerson[]>('people');
-  const links=asset<LinkIndex>('links');
-  const stories=asset<{slug:string}[]>('stories');
-  const tafsir=asset<{passages:[number,number,number,number,number,string][];source:unknown}>('tafsirSadi');
-  const variants=asset<{ayat:Record<string,{at:number[];readings:{rawis:number[];text:string}[]}[]>}>('qiraat');
-  const books=new Map(['bukhari','muslim'].map(b=>[b,asset<SahihText>(b+'Text')]));
-  return ({kind,person,event,ayah,rawi,book,report,volume,page,witness}:Query):unknown[]=>{
-    if(kind==='battle'||kind==='roster'){
-      const items=asset<{event:string;agent:string}[]>(kind==='battle'?'model_event_tie':'battle_roster');
-      return items.filter(row=>row.event===event&&(!person||row.agent===person));
-    }
-    if(kind==='hadith') {
-      const result=findHadith(books.get(book!)!,report!);
-      return result?[result.hadith]:[];
-    }
-    if(kind==='reading') return (variants.ayat[ayah!]??[]).flatMap(v=>v.readings.filter(r=>r.rawis.some(n=>RIWAYAT[n-1]?.id===rawi)).map(r=>({text:r.text,at:v.at})));
-    if(kind==='tafsir') {
-      const [s,a]=ayah!.split(':').map(Number);
-      return tafsir.passages.flatMap(([surah,from,to,first,last,text])=>s===surah&&from<=a&&a<=to?[{surah,from,to,first,last,text,source:tafsir.source}]:[]);
-    }
-    if(kind==='story') return stories.filter(s=>ayah?links['ayah:'+ayah]?.some(l=>l.t==='REVEALED_ABOUT'&&l.to==='event:'+s.slug):s.slug===event);
-    const p=people.find(p=>p.slug===person);
-    if(kind==='unresolved') return [{reason:'unresolved identity'}];
-    if(kind==='transmission') return (p?.companionOf??[]).filter(x=>witness==='siyar-alam-al-nubala-risalah'&&x.id?.startsWith('siyar-')&&x.slug===event&&x.refs.some(r=>r.page===page&&r.volume===volume)).map(x=>({text:x.text,refs:x.refs}));
-    const facts=p?(kind==='kinship'?p.parents:kind==='marriage'?p.spouses:kind==='companion'?p.companionOf:[...p.battles,...p.absentFrom]):[];
-    return [...facts.filter(x=>x.slug===event).map(x=>({...x,kind:kind==='attendance'?(p?.absentFrom.some(a=>a.id===x.id)?'ABSENT_FROM':'PARTICIPATED_IN'):kinds[kind]?.[0]})),...(links['person:'+person]??[]).filter(l=>l.to==='battle:'+event&&kinds[kind]?.includes(l.t))];
-  };
-}
 if(process.argv[1]?.endsWith('/readerComparison.ts')){
-  const [, ,dir,cases='scripts/graph/evaluation/readerCases.json',out='diagnostic']=process.argv;
-  const queries:(Query&{id:string})[]=JSON.parse(readFileSync(cases,'utf8'));
-  verifyMain(join(root,'main.json'));
-  const main=mainReader();
-  const {graph,build}=openPackage(dir,jsonWriter,'research');
-  const started=performance.now();
-  const mainAnswers=queries.map(main);
-  const middle=performance.now();
-  const graphAnswers=queries.map(q=>graphAnswer(graph,q));
-  console.log({mainMs:middle-started,graphMs:performance.now()-middle});
-  const rows=queries.map((q,i)=>({id:q.id,main:mainAnswers[i],graph:graphAnswers[i]}));
-  writeFileSync(join(root,out+'-'+build+'.json'),JSON.stringify(rows));
-  console.log(rows.map(r=>[r.id,r.main.length,r.graph.length]));
+  const [, ,dir='.cache/graph/research/pages',cases='scripts/graph/evaluation/readerCases.json']=process.argv;
+  const queries:(Query&{id:string;question:string})[]=JSON.parse(readFileSync(cases,'utf8'));
+  const {graph:research,build}=openPackage(dir,jsonWriter,'research');
+  const graph=publicationInput(research);
+  const rows=queries.map(q=>({id:q.id,question:q.question,answers:graphAnswer(graph,q)}));
+  console.log(JSON.stringify({build,rows},null,2));
 }

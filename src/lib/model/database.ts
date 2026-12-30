@@ -286,19 +286,3 @@ export function checkDatabase(folders: WorkFolder[], entities: Entities): string
   db.close();
   return problems;
 }
-
-export const knownFailuresFile = 'data/known-failures.json';
-
-function without(lines: string[], taken: string[]) {
-  const left = new Map<string, number>();
-  for (const line of taken) left.set(line, (left.get(line) ?? 0) + 1);
-  return lines.filter((line) => {
-    const count = left.get(line) ?? 0;
-    left.set(line, count - 1);
-    return count <= 0;
-  });
-}
-
-export function againstKnown(failing: string[], known: string[]) {
-  return { fresh: without(failing, known), fixed: without(known, failing) };
-}

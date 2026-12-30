@@ -2,6 +2,8 @@ import { expect,it } from 'vitest';
 import { run } from './cli';
 
 it('refuses mixed lock modes and a second target before starting a writer',async()=>{
+  for (const mode of ['recover','reuse'])
+    await expect(run('build',['--mode='+mode])).rejects.toThrow(/mode/);
   await expect(run('build',['--target=phone','--update-lock','--frozen-lock'])).rejects.toThrow(/lock flags/);
   await expect(run('build',['--target=phone','--target=research'])).rejects.toThrow(/Duplicate/);
   await expect(run('export',['--target=phone','--writer=json','--build=current'])).rejects.toThrow(/sqlite/);
@@ -19,7 +21,7 @@ it('refuses empty and unknown scopes instead of extracting every unit',async()=>
 });
 
 it('rejects unknown validators, mixed validation scopes and unscoped ledger writes',async()=>{
-  for (const args of [['--only','typo'],['--only='],['--only=model','--source=one']])
+  for (const args of [['--only','typo'],['--only=integrity','--shrink'],['--only='],['--only=model','--source=one']])
     await expect(run('validate',args)).rejects.toThrow(/validate|validation/);
   await expect(run('extract',['--ledger=file','--save'])).rejects.toThrow(/scope/);
 });

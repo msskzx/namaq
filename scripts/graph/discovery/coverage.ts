@@ -78,16 +78,16 @@ export async function reportCoverage(args:string[]) {
   const research=args.includes('--research');
   const folders=loadModel('.');
   const {readAnnotations,researchReading}=await import('../extraction/historyRecovery');
-  const overlay=research?await researchReading(folders,readAnnotations()):undefined;
+  const findings=research?researchReading(folders,readAnnotations()):undefined;
   const path = args.find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = loadLedger(path);
   const work = currentPlan();
   const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = args.includes('--details');
-  const runs = confirmedRuns(work,log,pages,overlay?.folders??folders);
+  const runs = confirmedRuns(work,log,pages,folders);
   const valid = new Set(runs.filter(r=>coverage([r],[r]).complete===1).map(r=>r.id));
   const intervals = log.intervals.filter(i=>i.work && valid.has(i.work));
-  console.log(JSON.stringify({...coverage(work,runs),researchFindings:overlay?.added.size,excluded,pages:progress(pages,intervals),...(details && {pageIndex:pages}),...scope,
+  console.log(JSON.stringify({...coverage(work,runs),researchFindings:findings?.size,excluded,pages:progress(pages,intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }

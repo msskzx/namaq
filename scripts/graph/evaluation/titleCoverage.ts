@@ -13,7 +13,7 @@ export function titleCoverage(graph:Graph,people:Pick<AppPerson,'slug'|'titles'>
     all.add(key);
     if(book&&(!t.id||sourceOf(t.id)!==book))continue;
     const refs=baseline.get(key)??new Set<string>();
-    baseline.set(key,refs.add(t.id??'people.json'));
+    baseline.set(key,refs.add(t.id??'phone:person#'+person.slug));
   }
   const claims=new Map(graph.evidence.map(r=>[r.evidence.id,r.evidence]));
   const observed=new Map<string,string[]>();

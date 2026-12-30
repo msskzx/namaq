@@ -4,8 +4,28 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { placeLayer } from '../extraction/places';
 import { loadModel } from '../../../src/lib/model/load';
 import { peopleFixture } from '../experiments/pilot';
-import { markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
+import { baselineRows,markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
 import type { Graph } from '../assembly/records';
+import { corpus } from '../assembly/corpus';
+
+it('keeps each catalog verse citation and the original direction and evidence of phone profile ties',async()=>{
+  const catalog=await loadCatalog();
+  const child={slug:'child',name:'ابن',text:'ابن',by:[],refs:[],inApp:true};
+  const profile={slug:'parent',battles:[],absentFrom:[],ayat:[],parents:[],spouses:[],siblings:[],cousins:[],companionOf:[],
+    children:[{...child,id:'siyar-u#one'},{...child,id:'other#two'}]};
+  const rows=baselineRows([profile],[],catalog);
+  const ties=rows.filter(r=>r.t==='CHILD_OF');
+  expect(ties.map(r=>[r.from,r.to,...r.src])).toEqual([
+    ['person:child','person:parent','siyar-u#one'],['person:child','person:parent','other#two'],
+  ]);
+  const verses=rows.filter(r=>r.t==='REVEALED_ABOUT'&&r.from.startsWith('person:'));
+  expect(verses.length).toBeGreaterThan(0);
+  for(const verse of verses){
+    expect(verse.to).toMatch(/^ayah:/);
+    expect(verse.src[0]).toBeTruthy();
+    expect(rows.some(r=>r.from===verse.at&&r.t===verse.t&&r.to===verse.to&&r.src[0]===verse.src[0])).toBe(true);
+  }
+});
 
 it('deduplicates reciprocal marriages and preserves direction and endpoint gaps for parentage',()=>{
   const base:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]};
@@ -54,11 +74,35 @@ it('recognizes explicit names in a cited report after a conjunction and excludes
   expect(containsName('عمي أنس بن النضر','أنس بن النضر')).toBe(true);
 });
 
+it('shows the quoted source of a revelation place without requiring a separate event location',()=>{
+  const folders=loadModel('.');
+  const units=folders.flatMap(f=>f.units).filter(u=>u.assertions.some(a=>a.predicate==='REVEALED_AT'||a.predicate==='DIED_AT'));
+  const {graph}=corpus(folders,units);
+  const rows=additions([],new Map(),graph,index(graph)).extra;
+  placeDetails(rows,graph);
+  const deathPlaces=rows.filter(r=>r.readings?.some(q=>q.basis==='DIED_AT'&&q.citation.startsWith('Siyar ')));
+  expect(deathPlaces.length).toBeGreaterThan(0);
+  for(const row of deathPlaces) expect(row.reason).toContain('Identified in Siyar');
+  const readings=rows.flatMap(r=>r.readings??[]).filter(r=>r.basis==='REVEALED_AT');
+  expect(readings.length).toBeGreaterThan(0);
+  for(const reading of readings){
+    expect(reading.passage.trim()).toBeTruthy();
+    expect(reading.citation).toMatch(/\S+ \d+\//);
+  }
+});
+
 it('matches sourced catalog places even without coordinates and keeps fresh place readings under review',async()=>{
   const {places=[]}=await loadCatalog();
   const graph=placeLayer(places.map(({slug,name,books})=>({slug,name,books})));
   const rows=additions([],new Map(),graph,index(graph)).extra;
   placeDetails(rows,graph);
+  expect(rows.some(r=>r.hasPin)).toBe(false);
+  const mapped=placeLayer(places);
+  const mappedRows=additions([],new Map(),mapped,index(mapped)).extra;
+  placeDetails(mappedRows,mapped);
+  const pinned=mappedRows.filter(r=>r.hasPin).map(r=>r.item);
+  expect(pinned.length).toBeGreaterThan(0);
+  expect(new Set(pinned)).toEqual(new Set(places.filter(p=>p.at).map(p=>'place:'+p.slug)));
   const catalog=new Set(places.map(p=>'place:'+p.slug));
   expect(catalog.size).toBeGreaterThan(0);
   expect(new Set(rows.filter(r=>r.proposed===false).map(r=>r.item))).toEqual(catalog);

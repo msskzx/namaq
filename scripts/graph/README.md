@@ -16,10 +16,20 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 | `approve` | Apply a reviewed revision with `--type`, `--by` and `--revision`. Vocabulary also requires the approvals file and baseline commit. |
 | `build` | Assemble saved readings for research or the [phone](APP.md). Use `--artifact=manifest` to regenerate the declared data files, or name one [builder](../build/artifacts.ts). |
 | `export` | Reopen a verified research package and write the selected formats under `.cache/graph/exports`. The phone target uses SQLite. |
-| `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. Use `--lists` to [compare a reading with the free lists](../../docs/data-pass/README.md). |
+| `coverage` | Compare the verified phone database and the catalog against a research build with `--base=SHA --build=ID`. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. Use `--lists` to [compare a reading with the free lists](../../docs/data-pass/README.md). |
 | `inspect` | Check generation status or run a named report, for example `--report=story SLUG`. |
 
 To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- --artifact=quran:ayah-quizzes` after ingestion. Add `--candidates` to write the review list to `.cache/ayah-quiz-candidates.json`. This builder works without an installed phone database.
+
+## Compare coverage
+
+Run `npm run graph:inspect -- --status` to check the phone database against the lock. The dashboard uses its biographies and battle rosters. It reads story links, battle assertions and places from the catalog and source units. Each link keeps the references from all its sources.
+
+```sh
+npm run graph:coverage -- --base="$(git rev-parse HEAD)" --build="$(cat .cache/graph/research/pages/current)"
+```
+
+`--base` checks only the catalog, entities, history decisions and works against the given commit. The phone selection always comes from the **current local lock**. Coverage stops if those source inputs differ or the current phone database fails verification. The dashboard lists the commit and phone selection separately. It excludes pending research readings before comparing the selected build. Open `.cache/graph/evaluation/coverage.html` to compare the baseline against the selected research build.
 
 ## Approve an event or place type
 
@@ -47,8 +57,6 @@ npm run graph:export -- --build="$id" --target=research --writer=all
 ```
 
 The build reads the source units and [saved decisions](../../data/graph/README.md), resolves identities, adds claims and their evidence, then validates the graph before writing it. Inspect the package under `.cache/graph/research/pages/`. Checking JSON, SQLite and Neo4j files does not exercise a running Neo4j server. Run `npm run graph:neo4j-test -- --pages` with Docker to import the full package twice in a disposable container.
-
-The historical coverage dashboard reads the former JSON catalog. Vocabulary approval compares research builds directly.
 
 For the small people fixture, run `npm run graph:build -- --mode=fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
 

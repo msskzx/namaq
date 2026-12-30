@@ -106,7 +106,6 @@ export function historyRecords<T extends {evidence:Evidence}>(records:T[]) {
 export const historyAdapter:DomainAdapter = {
   id:'history',
   applies:()=>predicates.filter(p=>ofBattle(p)||isPlaceTie(p)||p.startsWith('event.')),
-  extract:()=>({suggestions:[],unresolved:[],proposals:[]}),
   project:({records})=>{
     const graph = historyRecords(records);
     return [...graph.entities,...graph.relations,...records.map(r=>r.evidence)];

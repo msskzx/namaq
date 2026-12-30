@@ -79,5 +79,5 @@ The chip shows the entity's name, and a tap shows the book's sentence.
 ## The check
 
 `npm run graph:validate -- --only=integrity` loads the records into the throwaway database beside the units. An identification names a person
-record, a title assertion names a title entity, and `nameFrom` names a mention that exists. Each is a foreign key, and
-`data/known-failures.json` is empty. `src/lib/catalog/identity.test.ts` guards the names and sexes in the records.
+record, a title assertion names a title entity, and `nameFrom` names a mention that exists. A missing reference fails
+the foreign key check. `src/lib/catalog/identity.test.ts` guards the names and sexes in the records.

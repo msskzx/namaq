@@ -3,13 +3,11 @@ import {graphFact} from '../../shared/graphGlossary';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
 import {loadModel} from '../../src/lib/model/load';
 import {joinName} from '../../src/lib/model/name';
-import {presentPeople} from '../../src/lib/model/appPeople';
-import type {ProfileEntry} from '../../src/lib/model/profile';
+import {presentPeople,type BiographyEntry} from '../../src/lib/model/appPeople';
 import type {PersonTie} from '../../src/lib/model/buildDatabase';
 import type { Graph } from '../graph/assembly/records';
-import type { readerSelection } from '../graph/assembly/readerSelection';
 import {tarjamaOf, type Pages} from '../../src/lib/model/tarjama';
-import {OTHER_WORKS,pageSources,type AppPerson,type PersonFact} from '../../shared/tarajim';
+import {OTHER_WORKS,pageSources,type AppPerson,type PersonFact,type SahihQuote} from '../../shared/tarajim';
 import {citationStatements,judgmentScope} from '../../shared/citationStatements';
 import type {DatabaseSync} from 'node:sqlite';
 import {keyOf} from '../../src/lib/knowledge/evidence';
@@ -41,11 +39,23 @@ export function biographyJudgments(record:Graph['evidence'][number]['evidence'])
   });
 }
 
-export async function presentBiographies(graph:Graph,selection:ReturnType<typeof readerSelection>){
+type BiographySelection={
+  history:{reader:{directory:readonly {id:string;unit:string;accounts:readonly {ref:string}[]}[]}};
+  virtues:{rows:readonly {person:string;ref:string;by:string[];isnad?:string;sahih:readonly {quote:SahihQuote}[]}[]};
+};
+
+export async function presentBiographies(graph:Graph,selection:BiographySelection){
   const folders=loadModel('.');
   const directory=new Map(selection.history.reader.directory.map(row=>[row.id,row]));
+  const virtues=new Map(selection.virtues.rows.map(row=>[row.ref,row]));
+  function selectedVirtue(ref:string,subject:string){
+    const row=virtues.get(ref);
+    if(!row||row.person!==subject)throw Error('Missing selected virtue '+ref);
+    const sahih=row.sahih.map(match=>match.quote);
+    return {by:row.by,isnad:row.isnad,...sahih.length&&{sahih}};
+  }
   const claims=new Map(graph.evidence.map(row=>[row.evidence.id,row.evidence]));
-  const entries=new Map<string,{subject:string;entry:ProfileEntry}>();
+  const entries=new Map<string,{subject:string;entry:BiographyEntry}>();
   const ties:PersonTie[]=[];
   function add(ref:string,subject:string,target?:string){
     const record=claims.get(ref);
@@ -61,10 +71,11 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       return quote.rendered;
     });
     const judgments=record.counterEvidence||record.reportJudgments?biographyJudgments(record):[];
-    const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
+    const entry:BiographyEntry={unit:unit.id,assertionId:assertion.id,predicate,
+      ...predicate==='virtue'&&{virtue:selectedVirtue(ref,subject)},
       ...judgments.length&&{judgments},
       text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:record.statements.map(s=>s.statement.id),
-      status:assertion.status,identification:owner.identification?.status??'PROPOSED',origins:[],
+      status:assertion.status,
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
       ...target&&{object:slug(target),objectMention:record.object?.mention.exact},
       ...'word' in value&&{word:value.word}};
@@ -89,7 +100,7 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
   }
   const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));
   ties.sort((a,b)=>order.get(a.unit+'#'+a.assertion)!-order.get(b.unit+'#'+b.assertion)!);
-  const profiles=new Map<string,ProfileEntry[]>();
+  const profiles=new Map<string,BiographyEntry[]>();
   for(const folder of folders)for(const file of folder.units)for(const assertion of file.assertions){
     const row=entries.get(keyOf('assertion',file.unit.id,assertion.id));
     if(row)profiles.set(row.subject,[...profiles.get(row.subject)??[],row.entry]);

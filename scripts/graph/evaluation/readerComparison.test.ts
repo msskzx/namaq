@@ -1,6 +1,13 @@
+import { withResearchReadings } from '../assembly/researchReadings';
 import { expect,it } from 'vitest';
 import { graphAnswer } from './readerComparison';
 import type { Graph } from '../assembly/records';
+
+it('keeps pending research readings out of reader roster answers',()=>{
+  const graph:Graph={schema:1,projection:'integrated',target:'research',entities:[],relations:[],witnesses:[],evidence:[]};
+  const research=withResearchReadings(graph);
+  expect(graphAnswer(research,{kind:'roster',event:'uhud'})).toEqual([]);
+});
 
 it('cannot recover an answer from copied assets after losing its relation',()=>{
   const graph:Graph={schema:1,projection:'integrated',target:'research',entities:[],relations:[],evidence:[]};
