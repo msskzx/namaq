@@ -852,14 +852,16 @@ for (const word of [HAMD, IHDINA]) {
   });
 }
 
-// Owner, 2026-12-29: the menu is a sheet over half the page, and the page moves up so the ayah stays above it.
+// Owner, 2026-12-29: the menu is a sheet, and the page moves up so the ayah stays above it. Owner, 2026-12-30: it opens
+// small, and a section picked or a pull up raises it.
 test.describe('an ayah low on the page', () => {
   test.use({ seed: { 'reader-place': { page: 42 } } });
   test('moves up whole above the menu, and back down when the menu closes', async ({ page }) => {
     await open(page, '/read');
     const last = page.getByText('سَمِيعٌ', { exact: true }).first();
-    let before = { y: 0, height: 0 };
-    await expect.poll(async () => { const box = await last.boundingBox(); if (box) before = box; return !!box; }).toBe(true);
+    // The page draws itself again once after it measures its lines, so its first box can be gone.
+    await expect.poll(() => last.boundingBox()).not.toBeNull();
+    const before = (await last.boundingBox())!;
     // The bars show, and hide while the page is up, so the tab bar never covers the ayah.
     await last.click();
     await expect(tab(page, 'القرآن')).toBeInViewport();
@@ -867,7 +869,16 @@ test.describe('an ayah low on the page', () => {
     const sheet = page.getByRole('button', { name: 'كبّر الورقة' });
     await expect.poll(async () => (await sheet.boundingBox())!.y - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
     await expect.poll(async () => (await tab(page, 'القرآن').boundingBox())!.y - (await sheet.boundingBox())!.y).toBeGreaterThan(0);
-    await tapOutside(page);
+    const top = async () => (await page.getByRole('button', { name: /الورقة$/ }).boundingBox())!.y;
+    const small = await top();
+    expect(small).toBeGreaterThan(page.viewportSize()!.height / 2);
+    await menuTab(page, 'التفسير').click();
+    await expect.poll(top).toBeLessThan(page.viewportSize()!.height / 2);
+    await expect.poll(async () => (await top()) - (await last.boundingBox())!.y).toBeGreaterThan(before.height);
+    // The last height fills the screen (owner, 2026-12-30), so nothing of the mushaf is left to press beside it.
+    await sheet.click();
+    await expect.poll(top).toBeLessThan(before.height);
+    await page.getByRole('button', { name: 'إغلاق' }).last().click();
     await expect.poll(async () => Math.round((await last.boundingBox())!.y)).toBe(Math.round(before.y));
   });
 });

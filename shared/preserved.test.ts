@@ -12,7 +12,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize, mukhtarStretch } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import { lexicon } from '../src/lib/knowledge/domains/lexicon';
-import { ADHKAR, citedWords, dhikrGradeWords, shamelaPage, dhikrReport, dhikrSaying } from './adhkar';
+import { ADHKAR, citedWords, dhikrGradeWords, shamelaPage, dhikrReport, dhikrSaying, type Dhikr } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -163,11 +163,15 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\btuhfaLabel\(/);
   });
 
+  const reportOf = (item: Dhikr) => (item.sahih
+    ? findHadith(sahihVolume(item.sahih.book).data, item.sahih.n)!.hadith.routes.find(route => route.shamela === item.sahih!.shamela)!.text
+    : bookText(dhikrReport(item).text));
+
   it("names the cut of a dhikr's saying: each part is one unbroken stretch of its report, word for word, and says when it is cut", () => {
     const sayings = ADHKAR.map(item => ({ item, parts: dhikrSaying(item) })).filter(({ parts }) => parts.length);
     expect(sayings.length).toBeGreaterThan(0);
     for (const { item, parts } of sayings) {
-      const report = item.sahih ? findHadith(sahihVolume(item.sahih.book).data, item.sahih.n)!.hadith.routes[0].text : bookText(dhikrReport(item).text);
+      const report = reportOf(item);
       for (const part of parts) {
         expect(report, `${item.id}: «${bookText(part.text)}»`).toContain(bookText(part.text));
         expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);

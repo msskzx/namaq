@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { OpenCards, OutsideCard } from '@/ui/cardContext';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { ALL_ORIENTATIONS, COLUMN, PageWidthProvider } from './column';
@@ -14,11 +14,14 @@ import { AyahMenuContext } from './ayahMenuContext';
 import { HeadPictures } from '@/ui/headArt';
 import { BarOnPicture } from '@/ui/barOnPicture';
 import { StandardButton } from '@/ui/IconButton';
+import { useScreenReader } from '@/lib/hooks/useScreenReader';
+import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { holdLifted } from '@/lib/chrome';
 import { liftFor, usePageLift, type InSight } from './pageLift';
+import { stopAfter } from './sheetStops';
 import { Tap } from './Tap';
 import { useCloseOnLeave } from '@/lib/routeLeaf';
 import ModalBar, { useLeave, type ModalEnd } from './ModalBar';
@@ -34,10 +37,28 @@ export const CLOSE_MS = 220;
 const HALF = 0.58;
 const HALF_LEAST = 420;
 const TALL = 0.85;
-const THROW = 500;
+const UNDER_CLOCK = 8;
 const SWIPE_UP = 40;
 
-export type HalfSheet = { sight?: InSight; over?: React.ReactNode; onSwipeUp?: () => void };
+const FIRST_GUESS = 280;
+const SMALL_SHOWS = 64;
+const ONE_LINE = 40;
+
+type Stop = 0 | 1 | 2;
+const SMALL: Stop = 0;
+const MIDDLE: Stop = 1;
+const WHOLE: Stop = 2;
+
+type SheetStop = { small: boolean; rise: () => void };
+const SheetStopContext = createContext<SheetStop>({ small: false, rise: () => {} });
+export const useSheetStop = () => useContext(SheetStopContext);
+
+export function RaiseOnTap() {
+  const { small, rise } = useSheetStop();
+  return small ? <Pressable accessible={false} onPress={rise} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} /> : null;
+}
+
+export type HalfSheet = { first?: number; sight?: InSight; over?: React.ReactNode; onSwipeUp?: () => void };
 
 type Task = { end: ModalEnd; loses: string | null };
 
@@ -64,30 +85,36 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
   const openNow = useRef(open);
   const settle = () => { if (!openNow.current) setShown(false); };
   const keyboard = useKeyboardHeight(shown && !!tall);
-  const tallest = Math.round((screen - keyboard) * TALL);
+  const tallest = half ? screen - insets.top - UNDER_CLOCK : Math.round((screen - keyboard) * TALL);
   const halfway = Math.min(tallest, Math.max(HALF_LEAST, Math.round(screen * HALF)));
-  const [raised, setRaised] = useState(false);
-  const high = useSharedValue(halfway);
-  const pulledFrom = useSharedValue(halfway);
+  const [handleHigh, setHandleHigh] = useState(0);
+  const small = Math.min(halfway, half?.first && handleHigh ? Math.round(handleHigh + half.first + Math.max(SMALL_SHOWS, ONE_LINE + insets.bottom)) : FIRST_GUESS);
+  const stops = [small, halfway, tallest];
+  const first = useScreenReader() ? MIDDLE : SMALL;
+  const [picked, setStop] = useState<Stop>(first);
+  const stop = picked === SMALL && small === halfway ? MIDDLE : picked;
+  const high = useSharedValue(stops[first]);
+  const pulledFrom = useSharedValue(stops[first]);
   const lift = usePageLift();
   const isHalf = !!half;
   useWhileOpen(() => (isHalf && open ? holdLifted() : undefined), [isHalf, open]);
-  useOnChange([halfway, tallest], () => { high.set(raised ? tallest : halfway); });
   useOnLeave(() => { if (isHalf) lift?.set(0); });
 
-  const raise = () => {
-    if (half?.sight) lift?.set(withTiming(liftFor(half.sight, insets.top, screen - halfway, halfway), { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
+  const raise = (at: Stop) => {
+    const over = Math.min(stops[at], halfway);
+    if (half?.sight) lift?.set(withTiming(liftFor(half.sight, insets.top, screen - over, over), { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
   };
-  useOnChange([half?.sight?.top, half?.sight?.bottom], () => { if (open && openNow.current) raise(); });
+  useOnChange([half?.sight?.top, half?.sight?.bottom], () => { if (open && openNow.current) raise(stop); });
+  useOnChange([small, halfway, tallest], () => { high.set(stops[stop]); if (open) raise(stop); });
 
   useOnChange([open], () => {
     openNow.current = open;
     if (open) {
       setShown(true);
       if (half) {
-        setRaised(false);
-        high.set(halfway);
-        raise();
+        setStop(first);
+        high.set(stops[first]);
+        raise(first);
       }
       drag.set(withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
     } else {
@@ -96,25 +123,30 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
     }
   });
 
-  const settleAt = (up: boolean) => {
-    if (up) setRaised(true);
-    high.set(withTiming(up ? tallest : halfway, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }, done => { if (done && !up) scheduleOnRN(setRaised, false); }));
+  const settleAt = (to: Stop) => {
+    if (to > stop) setStop(to);
+    raise(to);
+    high.set(withTiming(stops[to], { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }, done => { if (done) scheduleOnRN(setStop, to); }));
     drag.set(withTiming(0, { duration: 180 }));
   };
-  const pull = Gesture.Pan()
+  const letGo = (to: number, speed: number) => {
+    const next = stopAfter(stops, to, speed);
+    if (next === null) onClose();
+    else settleAt(next as Stop);
+  };
+  const pulling = () => Gesture.Pan()
     .activeOffsetY([-10, 10])
     .onStart(() => { pulledFrom.set(high.get()); })
     .onUpdate(event => {
       const to = pulledFrom.get() - event.translationY;
-      high.set(Math.min(tallest, Math.max(halfway, to)));
-      drag.set(Math.max(0, halfway - to));
+      high.set(Math.min(tallest, Math.max(small, to)));
+      drag.set(Math.max(0, small - to));
     })
-    .onEnd(event => {
-      const to = pulledFrom.get() - event.translationY;
-      const low = pulledFrom.get() <= halfway;
-      if (to < halfway - 100 || (low && event.velocityY > 800)) scheduleOnRN(onClose);
-      else scheduleOnRN(settleAt, event.velocityY < -THROW || (event.velocityY < THROW && to > (halfway + tallest) / 2));
-    });
+    .onEnd(event => { scheduleOnRN(letGo, pulledFrom.get() - event.translationY, event.velocityY); });
+  const pull = pulling();
+  const pullBody = pulling().enabled(isHalf && stop === SMALL).failOffsetX([-10, 10]);
+  const rise = useLatest(() => settleAt(MIDDLE));
+  const sheetStop = useMemo<SheetStop>(() => ({ small: isHalf && stop === SMALL, rise: () => rise.current() }), [isHalf, stop, rise]);
   const onSwipeUp = half?.onSwipeUp;
   const swipeUp = Gesture.Pan().enabled(!!onSwipeUp).runOnJS(true).activeOffsetY(-SWIPE_UP).failOffsetX([-SWIPE_UP, SWIPE_UP]).onEnd(() => onSwipeUp?.());
   const swipe = Gesture.Pan()
@@ -130,9 +162,9 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
   const grabber = <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: palette.rule }} />;
   const handle = task ? <ModalBar title={title} end={task.end} onEnd={leaving.ask} /> : (
     <GestureDetector gesture={half ? pull : swipe}>
-      <View>
+      <View onLayout={event => setHandleHigh(event.nativeEvent.layout.height)}>
         {half
-          ? <Tap onPress={() => settleAt(!raised)} accessibilityRole="button" accessibilityLabel={raised ? 'صغّر الورقة' : 'كبّر الورقة'} style={{ alignItems: 'center', paddingVertical: 10 }}>{grabber}</Tap>
+          ? <Tap onPress={() => settleAt(stop === WHOLE ? SMALL : (stop + 1) as Stop)} accessibilityRole="button" accessibilityLabel={stop === WHOLE ? 'صغّر الورقة' : 'كبّر الورقة'} style={{ alignItems: 'center', paddingVertical: 10 }}>{grabber}</Tap>
           : <View style={{ alignItems: 'center', paddingVertical: 10 }}>{grabber}</View>}
         {title && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
           {half ? <View style={{ flex: 1, alignItems: 'flex-start' }}>{lead}</View> : lead}
@@ -164,7 +196,9 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
         </Animated.View>}
         {!full && <View pointerEvents="none" style={{ flex: 1 }} />}
         <Animated.View style={[{ direction: 'rtl', ...size, backgroundColor: palette.paper, ...edge, paddingBottom: half ? 0 : bottom }, moved, grown]}>
-          {half ? <View style={{ height: (raised ? tallest : halfway) - 1, paddingBottom: bottom }}>{inside}</View> : inside}
+          {half ? <GestureDetector gesture={pullBody}><View style={{ height: (stop === WHOLE ? tallest : halfway) - 1, paddingBottom: bottom }}>
+            <SheetStopContext.Provider value={sheetStop}>{inside}</SheetStopContext.Provider>
+          </View></GestureDetector> : inside}
         </Animated.View>
         {half?.over}
         {leaving.prompt}

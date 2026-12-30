@@ -1,7 +1,7 @@
 import { Fragment, useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
-import { ayatCount, counted, num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import { countsBySurah, lemmasAtMushafWord, mushafPlacesOf, placesOf } from '@shared/quran/words';
 import type { GharibPlaced } from '@shared/quran/gharib';
 import { ayahOf, surahNames } from '@/lib/branches';
@@ -35,7 +35,7 @@ import Tabs from '@/ui/Tabs';
 import OpenPart from '@/ui/OpenPart';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import PostHead from '@/ui/PostHead';
-import WordFace from './WordFace';
+import WordFace, { WordCounts } from './WordFace';
 import { useLater } from '@/lib/hooks/useLater';
 import { useSheetHead } from '@/ui/SheetHead';
 import { gharibAtPlaces, mufradatAtPlaces } from '@shared/quran/wordBooks';
@@ -107,7 +107,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const [name, count, root] = words.lemmas[id];
   const open = (key: string) => { onOpen?.(); readAyah(key); };
   const openEntry = (at: number) => { onOpen?.(); goTo({ pathname: '/lexicon-entry', params: { at: String(at) } }); };
-  const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; };
   const pickSurah = (at: number) => {
     setSurah(at);
     const first = places.findIndex(place => place.key.startsWith(`${at + 1}:`));
@@ -121,7 +121,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const lemmaTabs = (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {lemmas.map((lemma, i) => (
-        <Chip key={lemma} role="tab" lit quran label={words.lemmas[lemma][0]} on={i === picked} palette={palette} onPress={() => { setPicked(i); restart(); }} />
+        <Chip key={lemma} role="tab" lit quran label={words.lemmas[lemma][0]} on={i === picked} palette={palette} onPress={() => { setPicked(i); restart(); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
       ))}
     </View>
   );
@@ -149,13 +149,14 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
         {full && <PageHead art="words" title="غريب القرآن" palette={palette} />}
         {full && <View style={{ gap: 18, marginBottom: 8 }} onLayout={event => { faceAt.current = event.nativeEvent.layout.y; }}>
           {lemmas.length > 1 && lemmaTabs}
-          <WordFace name={name} root={root || undefined} count={count} ayat={places.length} counts={counts} entries={entries} article={articles[0]}
+          <WordFace name={name} root={root || undefined} entries={entries} article={articles[0]}
             onOpen={open} onWhole={() => { setSection('mufradat'); setShown(PLACES_STEP); jump(faceAt.current + sectionsAt.current - under); }} palette={palette} />
           <View style={{ gap: 8 }} onLayout={event => { sectionsAt.current = event.nativeEvent.layout.y; }}>
-            <PostHead Icon={FEATURE_ICON.mushaf} title="مواضعها" sub={ayatCount(places.length)} palette={palette} />
+            <PostHead Icon={FEATURE_ICON.mushaf} title="مواضعها" palette={palette} />
             {sectionTabs}
           </View>
         </View>}
+        {full && showing === 'places' && <WordCounts count={count} ayat={places.length} counts={counts} palette={palette} />}
         {full && charted && <View style={{ paddingBottom: 4 }}>
           {strip}
           <Text style={{ color: palette.ink, fontSize: 15, lineHeight: 24, minHeight: 24, textAlign: 'right' }}>{surah !== null ? `منها ${num(counts[surah])} في ${surahNames[surah + 1]}` : ''}</Text>
