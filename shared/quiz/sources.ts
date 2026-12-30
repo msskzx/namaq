@@ -77,7 +77,7 @@ const placed = (places: string[]) => (OF_SURAH.test(`${letters(places[0]).trim()
 const ofAuthor = (author: string) => (author.startsWith('ال') ? `لل${author.slice(2)}` : `ل${author.replace(/^أبو /, 'أبي ')}`);
 
 export function byLine(book: string, author?: string) {
-  if (!author || book.split(' ').includes(author)) return book;
+  if (!author || book.includes(author)) return book;
   if (!/^[ء-ي]/.test(author)) return `${book}، ${author}`;
   const [name, ...rest] = book.split('، ');
   return [`${name} ${ofAuthor(author)}`, ...rest].join('، ');

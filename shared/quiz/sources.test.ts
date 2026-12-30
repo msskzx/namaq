@@ -47,7 +47,7 @@ describe('how a reference is written', () => {
   it('leaves out an author his book already names, and the surah is said only for a place in one (owner, 2026-12-24)', () => {
     const titles = (sources: QuizSource[]) => referenceGroups(sources).map(group => group.title);
     expect(titles([{ book: 'صحيح البخاري', author: 'البخاري' }, { book: 'سنن الترمذي', author: 'الترمذي' }, { book: 'الأربعون النووية', author: 'النووي' }]))
-      .toEqual(['صحيح البخاري', 'سنن الترمذي', 'الأربعون النووية للنووي']);
+      .toEqual(['صحيح البخاري', 'سنن الترمذي', 'الأربعون النووية']);
     expect(titles([{ book: 'الأذكار، تحقيق مستو', author: 'النووي' }, { book: 'زاد المعاد', author: 'ابن القيم' }, { book: 'المصاحف', author: 'أبو داود' }]))
       .toEqual(['الأذكار للنووي، تحقيق مستو', 'زاد المعاد لابن القيم', 'المصاحف لأبي داود']);
     expect(titles([{ book: MUSHAF_BOOK, at: 'ترتيب السور' }])).toEqual(['القرآن الكريم، ترتيب السور']);
