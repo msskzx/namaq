@@ -21,6 +21,7 @@ import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { holdLifted } from '@/lib/chrome';
 import { liftFor, usePageLift, type InSight } from './pageLift';
+import { stopAfter } from './sheetStops';
 import { Tap } from './Tap';
 import { useCloseOnLeave } from '@/lib/routeLeaf';
 import ModalBar, { useLeave, type ModalEnd } from './ModalBar';
@@ -37,13 +38,11 @@ const HALF = 0.58;
 const HALF_LEAST = 420;
 const TALL = 0.85;
 const UNDER_CLOCK = 8;
-const THROW = 500;
 const SWIPE_UP = 40;
 
 const FIRST_GUESS = 280;
 const SMALL_SHOWS = 64;
 const ONE_LINE = 40;
-const CLOSE_UNDER = 0.65;
 
 type Stop = 0 | 1 | 2;
 const SMALL: Stop = 0;
@@ -92,9 +91,10 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
   const small = Math.min(halfway, half?.first && handleHigh ? Math.round(handleHigh + half.first + Math.max(SMALL_SHOWS, ONE_LINE + insets.bottom)) : FIRST_GUESS);
   const stops = [small, halfway, tallest];
   const first = useScreenReader() ? MIDDLE : SMALL;
-  const [stop, setStop] = useState<Stop>(first);
-  const high = useSharedValue(small);
-  const pulledFrom = useSharedValue(small);
+  const [picked, setStop] = useState<Stop>(first);
+  const stop = picked === SMALL && small === halfway ? MIDDLE : picked;
+  const high = useSharedValue(stops[first]);
+  const pulledFrom = useSharedValue(stops[first]);
   const lift = usePageLift();
   const isHalf = !!half;
   useWhileOpen(() => (isHalf && open ? holdLifted() : undefined), [isHalf, open]);
@@ -129,14 +129,10 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
     high.set(withTiming(stops[to], { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }, done => { if (done) scheduleOnRN(setStop, to); }));
     drag.set(withTiming(0, { duration: 180 }));
   };
-  const letGo = (from: number, to: number, speed: number) => {
-    const above = stops.findIndex(each => each > from + 1);
-    const below = stops.findLastIndex(each => each < from - 1);
-    if (speed < -THROW) return settleAt((above < 0 ? WHOLE : above) as Stop);
-    if (speed > THROW) return below < 0 ? onClose() : settleAt(below as Stop);
-    if (to < small * CLOSE_UNDER) return onClose();
-    const near = stops.map(each => Math.abs(each - to));
-    settleAt(near.indexOf(Math.min(...near)) as Stop);
+  const letGo = (to: number, speed: number) => {
+    const next = stopAfter(stops, to, speed);
+    if (next === null) onClose();
+    else settleAt(next as Stop);
   };
   const pulling = () => Gesture.Pan()
     .activeOffsetY([-10, 10])
@@ -146,7 +142,7 @@ function Presented({ open, onClose, palette, tall, half, task, title: named, lea
       high.set(Math.min(tallest, Math.max(small, to)));
       drag.set(Math.max(0, small - to));
     })
-    .onEnd(event => { scheduleOnRN(letGo, pulledFrom.get(), pulledFrom.get() - event.translationY, event.velocityY); });
+    .onEnd(event => { scheduleOnRN(letGo, pulledFrom.get() - event.translationY, event.velocityY); });
   const pull = pulling();
   const pullBody = pulling().enabled(isHalf && stop === SMALL).failOffsetX([-10, 10]);
   const rise = useLatest(() => settleAt(MIDDLE));
