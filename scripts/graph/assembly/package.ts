@@ -31,7 +31,7 @@ import { revision } from '../../../src/lib/knowledge/closure';
 import type { Entity } from '../../../src/lib/knowledge/types';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
-import { keyOf, resolveEvidence } from '../../../src/lib/knowledge/evidence';
+import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { tieQualifiers,eventValue } from '../../../src/lib/knowledge/domains/history';
 import { propertyValue } from '../../../src/lib/knowledge/domains/people';
 import { evidenceHold, select } from '../../../src/lib/knowledge/publication';
@@ -221,11 +221,6 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       const reviewed=reviewedFacts.get(fact.id);
       if(reviewed){
         if(reviewed.entity!==entity.id||canonical(reviewed.fact)!==canonical(fact))throw Error('invalid reviewed property '+fact.id);
-        if(fact.predicate==='TYPE'&&fact.role==='expedition'&&fact.id!==keyOf('classification',entity.id,'event.kind',String(fact.value))){
-          const [claim]=requireRefs([fact.evidence[0]]);
-          if(claim.subject.key!==entity.id || claim.assertion.predicate!=='event.kind' || eventValue(claim)!==fact.value)
-            throw Error('invalid event kind '+fact.id);
-        }
         reviewedFacts.delete(fact.id);
         continue;
       }

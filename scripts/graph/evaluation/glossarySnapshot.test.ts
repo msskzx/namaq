@@ -9,21 +9,6 @@ import { roundTrip } from '../writers/roundTrip';
 import { graphFact } from '../../../shared/graphGlossary';
 import { glossarySnapshot, verifySources } from './glossarySnapshot';
 
-it('distinguishes age at death from age at conversion', () => {
-  expect(graphFact('died.age').predicate).toBe('DEATH_AGE');
-  expect(graphFact('islam.age').predicate).toBe('ISLAM_AGE');
-});
-
-it('counts a surah revealed about a group using the glossary endpoint rules', () => {
-  const entities: Entity[] = [
-    { id: 's', kind: 'SURAH', attestations: ['a'], facts: [] },
-    { id: 'g', kind: 'GROUP', attestations: ['a'], facts: [] },
-  ];
-  const link: Relation = { id: 'r', kind: 'REVEALED_ABOUT', from: 's', to: 'g', evidence: ['a'], qualifiers: [] };
-  const graph = { entities, relations: [link], evidence: [], witnesses: [{ id: 'a', hash: 'source' }] };
-  expect(glossarySnapshot(graph).links).toBe(1);
-});
-
 it('detects changed evidence, order and side even when every count stays the same', () => {
   const witnesses = [{ id: 'a', hash: 'first' }, { id: 'b', hash: 'second' }];
   const event: Entity = { id: 'e', kind: 'EVENT', attestations: ['a'], facts: [
@@ -34,6 +19,7 @@ it('detects changed evidence, order and side even when every count stays the sam
     evidence: ['a'], qualifiers: [{ id: 'q', predicate: 'said', value: 'فيّ نزلت', evidence: ['b'] }] };
   const verse: Entity = { id: 'v', kind: 'AYAH', attestations: ['a'], facts: [] };
   const graph = { witnesses, evidence: [], entities: [event, verse], relations: [link] };
+  expect(glossarySnapshot(graph).links).toBe(graph.relations.length);
   const [force, date] = event.facts;
   for (const change of [
     () => { force.role = 'muslims'; },

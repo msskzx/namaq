@@ -53,7 +53,7 @@ it('holds all five dependent readings despite explicit publication, and only the
   const source = sample();
   const [one, two] = source.assertions;
   source.assertions.push({ ...one, id: 'fourth' }, { ...two, id: 'fifth' });
-  const all = publication(source);
+  const all = publication(source, 'prod');
   expect(all.selected).toEqual([]);
   expect(all.excluded).toEqual(source.assertions.map(a => ({
     id: keyOf('assertion', unit, a.id), reason: 'challenged support',
@@ -63,7 +63,7 @@ it('holds all five dependent readings despite explicit publication, and only the
   expect(partial.selected.map(s => s.evidence.assertion.id)).toEqual(
     source.assertions.filter(a => !a.restsOn.includes(one.restsOn[0])).map(a => a.id));
   source.reportJudgments = [];
-  expect(publication(source).selected).toHaveLength(source.assertions.length);
+  expect(publication(source, 'prod').selected).toHaveLength(source.assertions.length);
 });
 
 it('retains disputed attribution and its judge while publishing only independent support', () => {
@@ -75,14 +75,22 @@ it('retains disputed attribution and its judge while publishing only independent
   claim.verification = 'CHECKED';
   const independent = 'st_bl_mother';
   claim.restsOn.push(independent);
+  const reach = () => traceJudgment(source, { ...scope, unit, report: 'r_bl_saad' }).impacts[0].reach;
+  expect(reach()).toBe('unresolved');
   expect(publication(source).selected).toEqual([]);
   claim.supportRoutes = [[first, independent]];
+  expect(reach()).toBe('all');
   expect(publication(source).selected).toEqual([]);
   claim.supportRoutes = [[first], [independent]];
   const { selected } = publication(source);
   expect(publication(source, 'prod').selected.map(row => row.evidence)).toEqual(selected.map(row => row.evidence));
   expect(selected.map(s => s.evidence.statements.map(s => s.statement.id))).toEqual([[independent]]);
-  expect(selected[0].evidence.withheldStatements?.map(s => s.statement.id)).toEqual([first]);
+  expect(selected[0].evidence).toMatchObject({
+    subject: { mention: { exact: 'وَأُمُّهُ' }, quote: { page: '347' } },
+    object: { quote: { page: '347' } },
+    withheldStatements: [{ statement: { id: first }, quotes: [{ page: '351' }] }],
+    assertion: { subject: 'm_bl_sa' },
+  });
   expect(selected[0].evidence.reportJudgments).toMatchObject([{
     target: { kind: 'attribution' }, verdict: { statement: { id: scope.judgment } }, matched: [first], reach: 'partial',
   }]);
@@ -178,16 +186,6 @@ it('holds a relationship when a surviving route lacks either endpoint', () => {
   expect(publication(source).selected).toEqual([]);
 });
 
-it('holds challenged and as-printed claims even with a current publication and review', () => {
-  const source = sample();
-  const selected = () => publication(source, 'prod').selected;
-  expect(selected()).toHaveLength(0);
-  source.reportJudgments = [];
-  expect(selected().length).toBeGreaterThan(0);
-  for (const claim of source.assertions) claim.verification = 'AS_PRINTED';
-  expect(selected()).toHaveLength(0);
-});
-
 it('expires verification when the scope changes even if the text and asserted value are unchanged', () => {
   const source = sample();
   const [claim] = source.assertions;
@@ -209,6 +207,7 @@ it('excludes printed readings before research projection and from publication ev
   const result = corpus(folders(source), [source], { target: 'preview', publications: [] });
   expect(result.excluded).toEqual(source.assertions.map(row => ({ unit, assertion: row.id, reason: 'AS_PRINTED' })));
   expect(corpus(folders(source), [source]).graph.evidence).toEqual([]);
+  expect(publication(source, 'prod').selected).toEqual([]);
   expect(publication(source).selected).toEqual([]);
 });
 
@@ -245,7 +244,7 @@ it('requires quoted values to come from a surviving route', () => {
   expect(publication(source).selected.map(s => s.evidence.assertion.id)).toEqual([claim.id]);
 });
 
-it('holds a year or a fighting side supplied only by the challenged account', () => {
+it('holds a year when only the challenged account supplies its decade', () => {
   const source = sample();
   const [claim] = source.assertions;
   const [challenged] = claim.restsOn;
@@ -254,11 +253,6 @@ it('holds a year or a fighting side supplied only by the challenged account', ()
   const quotes = (id: string) => source.statements.find(s => s.id === id)!.spans;
   claim.restsOn.push(surviving);
   claim.supportRoutes = [[challenged], [surviving]];
-  const value = claim.value;
-  if (!('object' in value)) throw Error('Expected a place tie');
-  claim.predicate = 'PARTICIPATED_IN';
-  claim.value = { ...value, with: value.object };
-  expect(publication(source).selected).toEqual([]);
   claim.predicate = 'died.year';
   claim.value = { parsed: 28, spans: quotes(surviving), decadeFrom: quotes(challenged)[0] };
   expect(publication(source).selected).toEqual([]);
@@ -369,19 +363,10 @@ it('shows disputed readings with the objection and holds them if the report itse
   expect(publication(source, 'prod').selected).toEqual([]);
 });
 
-it('tracks partial and joint support separately and rejects mismatched judgment targets', () => {
+it('rejects mismatched judgment targets', () => {
   const whole = { ...scope, unit };
   expect(() => traceJudgment(file, { ...whole, target: { kind: 'attribution', mention: 'another' } })).toThrow(/origin/);
   expect(() => traceJudgment(file, { ...whole, target: { kind: 'statements', ids: ['st_bl_musayyab'] } })).toThrow(/outside/);
-  const source = sample();
-  const [claim] = source.assertions;
-  const [first] = claim.restsOn;
-  claim.restsOn = [first, 'st_bl_musayyab'];
-  expect(traceJudgment(source, whole).impacts[0].reach).toBe('unresolved');
-  claim.supportRoutes = [[first], ['st_bl_musayyab']];
-  expect(traceJudgment(source, whole).impacts[0].reach).toBe('partial');
-  claim.supportRoutes = [[first, 'st_bl_musayyab']];
-  expect(traceJudgment(source, whole).impacts[0].reach).toBe('all');
 });
 
 it('keeps a marriage judgment off separate parentage claims from the same sentence', () => {
@@ -564,6 +549,8 @@ it('does not count the same passage in the same report twice to escape a judgmen
   const originalClaim = { ...claim, id: 'original', restsOn: [first], verification: 'AS_PRINTED' as const };
   delete originalClaim.checkedRevision;
   source.assertions.push(originalClaim);
+  expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support', 'as printed']);
+  originalClaim.predicate = 'WENT_TO';
   expect(publication(source, 'prod').excluded.map(e => e.reason)).toEqual(['challenged support', 'as printed']);
   source.assertions.pop();
   duplicate.report = 'r_bl_musayyab';

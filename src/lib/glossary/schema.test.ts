@@ -10,6 +10,7 @@ describe('active glossary', () => {
     expect(() => registry(active.map(d=>d.id==='title'?{...d,projectsTo:'name.full'}:d))).toThrow(/invalid projection/);
     expect(() => registry(active.map(d=>d.id==='name.full'?{...d,unitFrom:['EVENT']}:d))).toThrow(/unit endpoint/);
     expect(() => append({ id: 'PERSON', domain: 'history' })).toThrow(/duplicate/);
+    expect(() => append({ label: '١٢٣' })).toThrow();
     expect(() => append({ parent: 'OTHER' })).toThrow(/cycle/);
     expect(() => append({ aliases: ['PERSON'] })).toThrow(/alias/);
     expect(() => append({ handler: 'missing' })).toThrow();

@@ -110,7 +110,8 @@ export function traceJudgment(file: UnitFile, scope: Judgment, support: Support 
   const passages = scope.target.kind === 'statements' && scope.effect !== 'AFFIRM'
     ? scope.target.ids.map(id => ({
       parts: sources.get(id)!.spans.map(passageKey),
-      claims: file.assertions.filter(row => row.restsOn.includes(id)),
+      claims: file.assertions.filter(row =>
+        row.status !== 'REJECTED' && row.verification !== 'AS_PRINTED' && row.restsOn.includes(id)),
     })) : [];
 
   const impacts = (only ? [only] : file.assertions).flatMap(assertion => {

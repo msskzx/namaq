@@ -1,3 +1,4 @@
+import { eventValue } from '../../../src/lib/knowledge/domains/history';
 import { graphFact } from '../../../shared/graphGlossary';
 import { saysExpedition } from '../../../src/lib/model/eventKind';
 import { eventKinds } from '../../../src/lib/model/types';
@@ -38,6 +39,17 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
   const stories=new Map<string,{ref:string;name:string;quote:string}>();
   const entities=new Map(graph.entities.map(e=>[e.id,e]));
   const facts=new Map<string,{entity:string;fact:Fact}>();
+  const claims=new Map(graph.evidence.map(({evidence})=>[evidence.id,evidence]));
+  function expeditionFact(kind:Fact,entity:string):Fact{
+    const [first,...rest]=kind.evidence.filter(ref=>claims.has(ref));
+    if(!first)throw Error('missing event kind evidence '+kind.id);
+    for(const ref of [first,...rest]){
+      const claim=claims.get(ref)!;
+      if(claim.subject.key!==entity||claim.assertion.predicate!=='event.kind'||eventValue(claim)!==kind.value)
+        throw Error('invalid event kind '+kind.id);
+    }
+    return {...kind,evidence:[first,...rest]};
+  }
   function classifyEvent(predicate:string,raw:string,use:Use){
     const {entity,ref}=use;
     const expedition=predicate==='event.kind';
@@ -51,7 +63,7 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
     const id=keyOf('classification',entity,predicate,value);
     const kind=expedition&&entities.get(entity)?.facts.find(f=>f.id!==id&&f.predicate==='TYPE'&&f.role==='expedition'&&f.value===value);
     if(kind){
-      const fact=facts.get(kind.id)?.fact??{...kind,evidence:[kind.evidence[0]] as Fact['evidence']};
+      const fact=facts.get(kind.id)?.fact??expeditionFact(kind,entity);
       if(!fact.evidence.includes(ref))fact.evidence=[...fact.evidence,ref];
       facts.set(kind.id,{entity,fact});
       return;

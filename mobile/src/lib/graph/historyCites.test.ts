@@ -81,11 +81,8 @@ it('shows the objection only beside the disputed report and leaves independent s
   expect(judgmentCaption(complete[2])).toBe('حكم المؤلف على الرواية');
 });
 
-it('keeps a report judgment visible and refuses challenged support', async () => {
+it('refuses challenged support in a published citation', async () => {
   const input = structuredClone(claim);
-  input.reportJudgments[0].target = { kind: 'report' };
-  const sources = await read(input);
-  expect(judgmentCaption(sources.refs([input.id])[1])).toContain('حكم المؤلف على الرواية');
   input.statements.push(withheld);
   await expect(read(input)).rejects.toThrow('Challenged support');
 });

@@ -117,9 +117,23 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
     if (!passage || digest(passage) !== hash) throw Error('Invalid Itqan entry ' + entry);
     const { start, end } = locate(passage, basis);
     const spans = spansFor(entry, start, end);
-    for (const word of [reading.holder, reading.transmitter]) if (word) {
-      const range = locate(basis, word);
-      if (cutsWord(passage, start + range.start, start + range.end)) throw Error('Missing or ambiguous reading ' + word);
+    const words = basis.split(' ');
+    const cues = words.map(letters);
+    const said = cues.findIndex(word => word === 'قال' || word === 'قال:');
+    const route = cues.slice(0, said);
+    const first = route.indexOf('عن');
+    if (said > 0 && first > 1 && /^و?(?:اخرج|روى)$/u.test(cues[0])) {
+      const end = route.findIndex((word, i) => word === 'عن' || word === 'في' ||
+        (word === 'من' && route[i + 1] === 'طريق'));
+      if ((reading.transmitter && reading.transmitter !== words.slice(1, end).join(' ')) ||
+          (reading.holder && reading.holder !== words.slice(route.lastIndexOf('عن') + 1, said).join(' '))) {
+        throw Error('Unbound attribution');
+      }
+    } else {
+      for (const word of [reading.holder, reading.transmitter]) if (word) {
+        const range = locate(basis, word);
+        if (cutsWord(passage, start + range.start, start + range.end)) throw Error('Missing or ambiguous reading ' + word);
+      }
     }
     if ('surah' in reading) {
       const heading = passage.lastIndexOf(reading.heading, start);
@@ -135,7 +149,8 @@ function itqanEvidence(input: Input['itqan']): ReadingEvidence[] {
       } else if (!basis.includes(reading.wording)) throw Error('Missing value ' + reading.wording);
     } else {
       const context = locate(passage, reading.context);
-      if (context.start > start || !reading.context.includes(reading.name)) throw Error('Missing printed name');
+      if (context.start > start || !reading.context.includes(reading.name) ||
+          passage.slice(context.start, Math.max(context.end, end)).includes('\n')) throw Error('Missing printed name');
       if (context.start !== start || context.end > end) spans.push(...spansFor(entry, context.start, context.end));
       checkPlace(reading.place, basis);
     }

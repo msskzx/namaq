@@ -1,3 +1,4 @@
+import { arabicLetter } from '../../src/lib/glossary/schema';
 import type { Fact } from '../../src/lib/knowledge/types';
 import { graphFact } from '../../shared/graphGlossary';
 import { execFileSync } from 'node:child_process';
@@ -35,7 +36,7 @@ export function vocabularyReview(graph:Graph){
 }
 
 const approval=z.object({revision:z.string(),approve:z.array(z.object({
-  predicate:z.enum(['event.type','place.type']),value:z.string(),label:z.string().trim().regex(/\p{Script=Arabic}/u).optional()
+  predicate:z.enum(['event.type','place.type']),value:z.string(),label:z.string().trim().regex(arabicLetter).optional()
 }).strict()).min(1)}).strict();
 
 export function approveValues(values:Vocabulary,groups:Group[],input:unknown,definitions:ReviewDefinitions){
@@ -54,7 +55,7 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown,def
     const existing=Object.hasOwn(kind.types,value)?kind.types[value]:undefined;
     if(existing&&label&&existing!==label)throw Error('Conflicting Arabic label '+value);
     const wording=existing??label;
-    if(!wording||!/\p{Script=Arabic}/u.test(wording))throw Error('Missing Arabic label '+value);
+    if(!wording||!arabicLetter.test(wording))throw Error('Missing Arabic label '+value);
     if(value==='__proto__')throw Error('Invalid type '+value);
     kind.types[value]=wording;
     if(kind.graphOnly)kind.graphOnly=kind.graphOnly.filter(term=>term!==value);

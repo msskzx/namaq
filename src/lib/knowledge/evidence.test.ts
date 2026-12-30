@@ -95,22 +95,6 @@ it('resolves a basis in another unit despite duplicate local IDs', () => {
   expect(result.object?.basis[0].metadataGaps).toContain('retrievedAt');
 });
 
-it('uses both endpoint mentions from the surviving account and preserves the challenged attribution', () => {
-  const unit = 'siyar-v4-76-bilal';
-  const { folder, file } = structuredClone(lookup(unit)!);
-  const claim = file.assertions.find(a => a.id === 'a_bl_mother2')!;
-  claim.restsOn.push('st_bl_mother');
-  claim.supportRoutes = claim.restsOn.map(id => [id]);
-  file.reportJudgments = [{ report: 'r_bl_saad', judgment: 'st_bl_munkar', effect: 'WEAK',
-    target: { kind: 'attribution', mention: 'm_bl_saad' } }];
-  const result = resolveEvidence({ unit, assertion: claim.id, predicate: claim.predicate }, () => ({ folder, file }));
-  expect(result.subject.mention.exact).toBe('وَأُمُّهُ');
-  expect(result.subject.quote.page).toBe('347');
-  expect(result.object?.quote.page).toBe('347');
-  expect(result.withheldStatements?.[0].quotes[0].page).toBe('351');
-  expect(result.assertion.subject).toBe('m_bl_sa');
-});
-
 it('takes the battle side wording from the surviving excerpt', () => {
   const unit = 'siyar-v6-108-hashim-ibn-utbah';
   const { folder, file } = structuredClone(lookup(unit)!);
@@ -133,8 +117,15 @@ it('takes the battle side wording from the surviving excerpt', () => {
   claim.verification = 'CHECKED';
   claim.restsOn.push('short');
   claim.supportRoutes = claim.restsOn.map(id => [id]);
-  const result = resolveEvidence({ unit, assertion: claim.id, predicate: claim.predicate },
+  const evidence = () => resolveEvidence({ unit, assertion: claim.id, predicate: claim.predicate },
     id => id === unit ? { folder, file } : lookup(id));
+  const result = evidence();
   expect(evidenceHold(result)).toBeUndefined();
   expect(tieQualifiers(result)).toMatchObject([{ predicate: 'with', value: 'عَلِيٍّ' }]);
+  file.mentions.pop();
+  file.identifications.pop();
+  expect(evidenceHold(evidence())).toBe('challenged support');
+  if (!('object' in claim.value)) throw Error('Expected participation');
+  delete claim.value.with;
+  expect(evidenceHold(evidence())).toBeUndefined();
 });

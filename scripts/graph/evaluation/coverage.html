@@ -206,7 +206,7 @@ function renderVocabulary(queue){
  status.setAttribute('aria-live','polite');
  function update(){
   const selected=groups.filter(g=>chosen.has(g));
-  const missing=selected.filter(g=>!g.label&&!/\p{Script=Arabic}/u.test(drafts.get(g)??'')).length;
+  const missing=selected.filter(g=>!g.label&&!/(?=\p{Script=Arabic})\p{L}/u.test(drafts.get(g)??'')).length;
   download.disabled=!selected.length||missing>0;
   status.textContent=selected.length+' selected'+(missing?' · '+missing+' need an Arabic label':'');
  }
@@ -449,7 +449,7 @@ function setScope(s){
  el('families').replaceChildren();
  el('family').replaceChildren(new Option('All families',''));
  el('status').replaceChildren();
- for(const [k,[name,fn]] of Object.entries(filters))if((!(k in gapLabels)||phase()==='pages'&&rows.some(fn))&&(![...Object.keys(typeLabels),...Object.keys(roleLabels),'conflicting','corrected','storyChanges','improved','directEvents','derivedNames','disputedNames','missingNames','mapped','legacy','fresh','candidate','unlocated'].includes(k)||rows.some(fn))&&(!['gained','lost'].includes(k)||phase()==='pages'))el('status').add(new Option(name+' · '+fmt(rows.filter(fn).length),k));
+ for(const [k,[name,fn]] of Object.entries(filters))if((!(k in gapLabels)||phase()==='pages'&&rows.some(fn))&&(![...Object.keys(typeLabels),...Object.keys(roleLabels),'reviewed','conflicting','corrected','storyChanges','improved','directEvents','derivedNames','disputedNames','missingNames','mapped','legacy','fresh','candidate','unlocated'].includes(k)||rows.some(fn))&&(!['gained','lost'].includes(k)||phase()==='pages'))el('status').add(new Option(name+' · '+fmt(rows.filter(fn).length),k));
  const groups=Object.entries(Object.groupBy(rows,r=>r.family)).map(([f,list])=>[f,counts(list)]).sort((a,b)=>b[1].missing-a[1].missing||b[1].added-a[1].added||b[1].total-a[1].total);
  for(const [f,c] of [['',counts(rows)],...groups]){
   const tr=add(el('families'),'tr','');

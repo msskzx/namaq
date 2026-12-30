@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
+export const arabicLetter = /(?=\p{Script=Arabic})\p{L}/u;
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9._-]*$/);
 const phrase = z.string().trim().min(1);
 const common = {
-  id: key, domain: key, label: phrase.regex(/\p{Script=Arabic}/u), definition: phrase,
+  id: key, domain: key, label: phrase.regex(arabicLetter), definition: phrase,
   revision: z.number().int().positive(), status: z.literal('active'),
   adr: z.string().regex(/^\d{4}$/), handler: z.literal('manual'),
   aliases: z.array(key).default([]),

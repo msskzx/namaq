@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { headedEntries, type ItqanBookData } from '../../../shared/readerBooks';
+import { digest } from '../assembly/records';
 import { eventPassages } from './entry';
 import { sourcedReadings } from './sourcedReadings';
 import { inputSchema } from './sourcedReadingsSchema';
@@ -16,6 +17,8 @@ it('rejects existing people and local groups substituted for the named participa
   const person = leader.from.key;
   leader.from.key = 'abu-salamah';
   expect(() => sourcedReadings(command)).toThrow(/person wording/);
+  leader.from.key = 'unknown-person';
+  expect(() => sourcedReadings(command)).toThrow(/Unknown shared/);
   leader.from.key = person;
   leader.to.key = 'ansar-party';
   expect(() => sourcedReadings(command)).toThrow(/Unbound event actor/);
@@ -65,20 +68,43 @@ it('retains context that starts at the quote and continues beyond it', () => {
   expect(saved.spans.map(s => s.passage.slice(s.start, s.end)).join('')).toBe(name.basis + name.context);
 });
 
+const basis = 'أَخْرَجَ ابْنُ جَرِيرٍ عَنِ الشَّعْبِيِّ قَالَ كَانَتْ بَدْرٌ لِرَجُلٍ مِنْ جُهَيْنَةَ يُسَمَّى بَدْرًا فَسُمِّيَتْ بِهِ';
+const badr = {
+  kind: 'NAME' as const, entry: 64, alternative: 'badr', basis, context: basis, place: 'badr', name: 'بَدْرٌ',
+  holder: 'الشَّعْبِيِّ', transmitter: 'ابْنُ جَرِيرٍ',
+};
+
+it('rejects a place name borrowed from an earlier paragraph in the same Itqan entry', () => {
+  const input = structuredClone(readings);
+  input.itqan.readings = [{ ...badr, context: 'بَكَّةُ اسْمٌ لِمَكَّةَ', name: 'بَكَّةُ' }];
+  expect(() => sourcedReadings(input)).toThrow(/Missing printed name/);
+});
+
+it('distinguishes the holder from an intermediate transmitter even when their names overlap', () => {
+  const input = structuredClone(readings);
+  const entry = 10;
+  const book: ItqanBookData = JSON.parse(readFileSync('data/books/itqan.json', 'utf8'));
+  input.itqan.pins[entry] = digest(headedEntries(book)[entry].text);
+  const quote = 'وَأَخْرَجَ مُسْلِمٌ عَنِ ابْنِ عُمَرَ عَنْ عُمَرَ قَالَ وَافَقْتُ رَبِّي فِي ثَلَاثٍ فِي الحجاب وفي أساري بَدْرٍ وَفِي مَقَامِ إِبْرَاهِيمَ.';
+  const name = { ...badr, entry, basis: quote, context: quote, name: 'بَدْرٍ', transmitter: 'مُسْلِمٌ', holder: 'عُمَرَ' };
+  input.itqan.readings = [name];
+  expect(() => sourcedReadings(input)).not.toThrow();
+  for (const holder of ['ابْنِ عُمَرَ', 'عُمَر', 'ابْنِ عُمَرَ عَنْ عُمَرَ']) {
+    name.holder = holder;
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
+  }
+});
+
 it('keeps the holder and transmitter of a place name tied to its own Itqan quotation', () => {
   const input = structuredClone(readings);
-  const basis = 'أَخْرَجَ ابْنُ جَرِيرٍ عَنِ الشَّعْبِيِّ قَالَ كَانَتْ بَدْرٌ لِرَجُلٍ مِنْ جُهَيْنَةَ يُسَمَّى بَدْرًا فَسُمِّيَتْ بِهِ';
-  const name = {
-    kind: 'NAME' as const, entry: 64, alternative: 'badr', basis, context: basis, place: 'badr', name: 'بَدْرٌ',
-    holder: 'الشَّعْبِيِّ', transmitter: 'ابْنُ جَرِيرٍ',
-  };
-  input.itqan.readings = [name];
+  input.itqan.readings = [badr];
   const graph = sourcedReadings(input);
-  const fact = graph.entities.flatMap(e => e.facts).find(f => f.predicate === 'NAME' && f.value === name.name);
-  expect(graph.witnesses!.find(w => w.id === fact?.evidence[0])?.payload).toMatchObject({ reading: name });
-  for (const role of ['holder', 'transmitter'] as const) {
-    input.itqan.readings = [{ ...name, [role]: 'الْوَاقِدِيُّ' }];
-    expect(() => sourcedReadings(input)).toThrow(/Missing or ambiguous reading/);
+  const fact = graph.entities.flatMap(e => e.facts).find(f => f.predicate === 'NAME' && f.value === badr.name);
+  expect(graph.witnesses!.find(w => w.id === fact?.evidence[0])?.payload).toMatchObject({ reading: badr });
+  for (const change of [{ holder: 'الْوَاقِدِيُّ' }, { transmitter: 'الْوَاقِدِيُّ' },
+    { holder: badr.transmitter, transmitter: badr.holder }]) {
+    input.itqan.readings = [{ ...badr, ...change }];
+    expect(() => sourcedReadings(input)).toThrow(/Unbound attribution/);
   }
 });
 
@@ -305,4 +331,39 @@ it('rejects truncated names in attributions', () => {
   const halves = input.itqan.readings.find(r => r.transmitter)!;
   halves.transmitter = halves.transmitter!.slice(0, -3);
   expect(() => sourcedReadings(input)).toThrow(/Missing or ambiguous reading/);
+});
+
+it('rejects changed source text and a holder absent from the source', () => {
+  const input = structuredClone(readings);
+  input.siyar.pins['4/76-p2'] = '0'.repeat(64);
+  expect(() => sourcedReadings(input)).toThrow(/invalid event passage/);
+  input.siyar.pins = readings.siyar.pins;
+  input.siyar.readings.find(r => r.anchor === '4/76-p2')!.holder = 'فلان';
+  expect(() => sourcedReadings(input)).toThrow(/Unbound/);
+});
+
+it('rejects conflicting endpoints for one dispatch and an unrelated target for a dated event', () => {
+  const input = structuredClone(readings);
+  const dispatch = input.siyar.readings.find(r => r.kind === 'ACTION' && r.anchor === '2/14-p3');
+  if (dispatch?.kind !== 'ACTION' || !('to' in dispatch.actions[0])) throw Error('Missing dispatch');
+  const actors = input.siyar.eventActors[dispatch.event];
+  actors['another-party'] = actors['ansar-party'];
+  dispatch.actions[0].to.key = 'another-party';
+  expect(() => sourcedReadings(input)).toThrow(/Conflicting occurrence/);
+  const order = structuredClone(readings);
+  const row = order.siyar.readings.find(r => 'later' in r && r.later === 'uhud');
+  if (!row || !('later' in row)) throw Error('Missing event order');
+  row.later = 'fihl';
+  expect(() => sourcedReadings(order)).toThrow(/Unbound event target/);
+});
+
+it('keeps each half with its place and rejects a missing half', () => {
+  const input = structuredClone(readings);
+  const row = input.itqan.readings.find(r => r.kind === 'REVEALED_AT' && r.extent === 'halves');
+  if (row?.kind !== 'REVEALED_AT') throw Error('Missing halves');
+  const [first, second] = row.parts;
+  [first[0], second[0]] = [second[0], first[0]];
+  expect(() => sourcedReadings(input)).toThrow(/Unbound place/);
+  row.parts = [second];
+  expect(() => sourcedReadings(input)).toThrow(/parts/);
 });

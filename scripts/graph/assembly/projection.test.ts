@@ -26,6 +26,8 @@ it('retains report IDs, parallel name accounts and date components in the genera
   person.facts = [
     { id: 'full', ...graphFact('name.full'), value: 'الاسم', evidence: [a] },
     { id: 'variant', ...graphFact('name.variant'), value: 'الاسم', evidence: [b] },
+    { id: 'death', ...graphFact('died.age'), value: 63, evidence: [a] },
+    { id: 'conversion', ...graphFact('islam.age'), value: 10, evidence: [b] },
     { id: 'year', ...graphFact('died.year'), value: 3, evidence: [c] },
     { id: 'month', ...graphFact('died.month'), value: 3, evidence: [d] },
   ];
@@ -36,6 +38,8 @@ it('retains report IDs, parallel name accounts and date components in the genera
   expect(graph.entities.find(e => e.id === person.id)?.facts).toMatchObject([
     { id: 'full', predicate: 'NAME', role: 'full', evidence: [a] },
     { id: 'variant', predicate: 'NAME', role: 'variant', evidence: [b] },
+    { id: 'death', predicate: 'DEATH_AGE', value: 63, evidence: [a] },
+    { id: 'conversion', predicate: 'ISLAM_AGE', value: 10, evidence: [b] },
     { id: 'year', predicate: 'DEATH_DATE', role: 'year', evidence: [c] },
     { id: 'month', predicate: 'DEATH_DATE', role: 'month', evidence: [d] },
   ]);
@@ -53,6 +57,11 @@ it('normalizes subject direction without reversing event links or changing citat
     { ...link, from: verse.id, to: person.id }, { ...second, kind: 'REVEALED_ABOUT' },
   ]);
   graph.relations = graph.relations.map(projectRelation);
+  const surah = entity('SURAH', '1');
+  const group = entity('GROUP', 'people');
+  graph.entities.push(surah, group);
+  graph.relations.push({ ...link, id: 'three', from: surah.id, to: group.id, qualifiers: [] });
+  validateProjection(graph);
   graph.relations[0].from = event.id;
   expect(() => validateProjection(graph)).toThrow('Invalid graph endpoints');
 });

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { roundTrip } from '../writers/roundTrip';
@@ -103,37 +102,4 @@ it('preserves heading context, relative dates, different durations and opposing 
   }]);
   expect(facts('CAUSE').map(f => f.value)).toEqual(['استحر القتل بقراء القرآن يوم اليمامة']);
   expect(facts('OUTCOME').map(f => f.value)).toEqual(['فنفاهم عن فحل']);
-});
-
-it('rejects source drift, invented attributions, unknown shared actors and incomplete opinions', () => {
-  const data = () => JSON.parse(readFileSync('data/graph/readings/sourced-readings.json', 'utf8'));
-  const changed = data();
-  changed.siyar.pins['4/76-p2'] = '0'.repeat(64);
-  expect(() => sourcedReadings(changed)).toThrow(/invalid event passage/);
-  const invented = data();
-  invented.siyar.readings.find((r: { anchor: string }) => r.anchor === '4/76-p2').holder = 'فلان';
-  expect(() => sourcedReadings(invented)).toThrow(/Unbound/);
-  const unknown = data();
-  unknown.siyar.readings.find((r: { kind: string }) => r.kind === 'ACTION').actions[0].from.key = 'unknown-person';
-  expect(() => sourcedReadings(unknown)).toThrow(/Unknown shared/);
-  const conflict = data();
-  const dispatch = conflict.siyar.readings.find((r: { kind: string; anchor: string }) =>
-    r.kind === 'ACTION' && r.anchor === '2/14-p3');
-  const actors = conflict.siyar.eventActors[dispatch.event];
-  actors['another-party'] = actors['ansar-party'];
-  dispatch.actions[0].to.key = 'another-party';
-  expect(() => sourcedReadings(conflict)).toThrow(/Conflicting occurrence/);
-  const swapped = data();
-  const parts = swapped.itqan.readings.find((r: { extent: string }) => r.extent === 'halves').parts;
-  [parts[0][0], parts[1][0]] = [parts[1][0], parts[0][0]];
-  expect(() => sourcedReadings(swapped)).toThrow(/Unbound place/);
-  const order = data();
-  order.siyar.readings.find((r: { later?: string }) => r.later === 'uhud').later = 'fihl';
-  expect(() => sourcedReadings(order)).toThrow(/Unbound event target/);
-  const denial = data();
-  denial.siyar.readings.find((r: { anchor: string }) => r.anchor === '4/213-p5').response.holder = 'ابن إسحاق';
-  expect(() => sourcedReadings(denial)).toThrow(/Unbound critic/);
-  const partial = data();
-  partial.itqan.readings.find((r: { extent: string }) => r.extent === 'halves').parts.pop();
-  expect(() => sourcedReadings(partial)).toThrow();
 });

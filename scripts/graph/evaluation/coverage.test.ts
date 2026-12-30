@@ -298,11 +298,12 @@ it('exports a usable Arabic label for new types and keeps the existing label for
   }});
   try{
     const {document}=dom.window;
+    expect(document.querySelector('#status option[value=reviewed]')).toBeNull();
     const panel=document.querySelector('#vocabulary')!;
     const submit=panel.querySelector('button')!;
     for(const box of panel.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))box.click();
     const input=panel.querySelector<HTMLInputElement>('input[lang=ar]')!;
-    for(const text of ['','Illness','مرض']){
+    for(const text of ['','Illness','١٢٣','Illness٤','مرض']){
       input.value=text;
       input.dispatchEvent(new dom.window.Event('input'));
       expect(submit.disabled).toBe(text!=='مرض');
