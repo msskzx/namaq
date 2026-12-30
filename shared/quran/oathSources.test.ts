@@ -5,9 +5,10 @@ import { ALLAH_OATHS, OTHER_OATHS } from './oaths';
 const id = (o: { surah: number; range: [number, number] }) => `${o.surah}:${o.range[0]}`;
 
 describe('oath sources', () => {
-  it('quotes a scholar for every oath of Allah and for nothing else', () => {
-    expect(Object.keys(OATH_QUOTES).sort()).toEqual(ALLAH_OATHS.map(id).sort());
-    for (const o of OTHER_OATHS) expect(OATH_QUOTES[id(o)]).toBeUndefined();
+  it('quotes a scholar for every oath of Allah, and of the others only for the one Ibn al-Qayyim names', () => {
+    expect(Object.keys(OATH_QUOTES).sort()).toEqual([...ALLAH_OATHS.map(id), '21:57'].sort());
+    expect(OTHER_OATHS.map(id)).toContain('21:57');
+    expect(OATH_QUOTES['21:57'][0].text).toContain('﴿وتالله لأكيدن أصنامكم﴾');
   });
 
   it('gives each quote its book, page and a link to that page', () => {
