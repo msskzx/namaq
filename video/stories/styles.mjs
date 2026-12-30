@@ -36,7 +36,7 @@ export const STYLES = {
   saba: 'miniature',
   maeen: 'sand',
   mahd: 'quilt',
-  farsh: 'dots',
+  farsh: [],
   sabeel: 'aquatint',
   salman: 'manhwa',
   itq: 'manhwa',

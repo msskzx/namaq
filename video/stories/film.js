@@ -357,7 +357,17 @@ function render(t) {
   if (BARE) return;
   text(t);
 }
+let PAINTED = [];
+const opened = async (src) => {
+  const image = new Image();
+  image.src = `/${src}`;
+  await image.decode();
+  const c = cv(W, H);
+  c.drawImage(image, 0, 0, W, H);
+  return c.c;
+};
 window.ready = (async () => {
+  PAINTED = await Promise.all((STORY.painted ?? []).map(opened));
   await document.fonts.load('60px Am', 'ا');
   await document.fonts.load('700 60px Am', 'ا');
   if (STORY.pages[0]?.f) await document.fonts.load('60px Hf', 'ا');
