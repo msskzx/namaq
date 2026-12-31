@@ -26,6 +26,10 @@ cheapest way to read those letters as the words of the page.
   and the follower waits there. It marks no more words until two are said right (`BACK_RIGHT`). The isti'adha and the
   basmala before the next words do not count. Owner, 2026-12-31: before, he recited another surah's ayat in the middle of
   a page and nothing moved.
+- **Leaving out ayat.** Skipping words costs more with every letter, so a long skip was never worth it, and the page stood
+  still. A leap to a later word has one price (`LEAP`), and the nearest of two equal places wins (`LEAP_ON`). After 12
+  letters with no word said right the follower looks 80 words ahead, not 25 (`LOOK_FAR`). In 25 simulated pages with one
+  ayah left out, 517 of the 1,158 words after it were never shown. Now all of them are.
 - **«ن» before «م».** An unvoiced «ن» at the end of a word is not expected when the next word begins with «م». In
   «حَبۡلٞ مِّن مَّسَدِۭ» only one «م» is heard, and «مِّن» was marked as left out.
 

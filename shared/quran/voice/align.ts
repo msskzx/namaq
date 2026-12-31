@@ -9,6 +9,8 @@ const EXTRA_ON = 0.5;
 const LOOSE_MATCH = 0.3;
 const SPARE_HAMZA = 0.2;
 const GO_BACK = 1.5;
+const LEAP = 7;
+const LEAP_ON = 0.005;
 const SKIP_SPARE = 0.1;
 const LEAST_DOUBT = 0.1;
 const CERTAIN = 5;
@@ -29,7 +31,8 @@ const MATCH = 0;
 const SKIP = 1;
 const EXTRA = 2;
 const RETURN = 3;
-const STATES = 4;
+const LEAPT = 4;
+const STATES = 5;
 const NEVER = -1;
 
 // see docs/quality/voice-following.md
@@ -51,6 +54,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
   const cost = new Float64Array(rows * cols * STATES).fill(Infinity);
   const came = new Uint8Array(rows * cols * STATES);
   const left = new Int32Array(rows);
+  const leapt = new Int32Array(rows * cols);
   const cell = (i: number, j: number) => (i * cols + j) * STATES;
   const reach = (to: number, before: number, open: number, on: number, same: number) => {
     for (let state = 0; state < STATES; state++) {
@@ -80,6 +84,19 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
     }
   };
 
+  const leap = (i: number) => {
+    let best = 0;
+    for (let j = 1; j < cols; j++) {
+      const value = least(i, best) + LEAP + (j - best) * LEAP_ON;
+      if (wordStarts.has(j) && value < least(i, j)) {
+        cost[cell(i, j) + LEAPT] = value;
+        came[cell(i, j) + LEAPT] = lowest(i, best);
+        leapt[i * cols + j] = best;
+      }
+      if (least(i, j) < least(i, best)) best = j;
+    }
+  };
+
   cost[cell(0, first)] = 0;
   for (let i = 0; i < rows; i++) {
     for (let j = 0; i > 0 && j < cols; j++) {
@@ -89,6 +106,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
       reach(cell(i, j) + EXTRA, cell(i - 1, j), extraCost(letter, true), extraCost(letter, false), EXTRA);
     }
     skip(i);
+    leap(i);
     goBack(i);
     skip(i);
   }
@@ -100,11 +118,14 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
   let returning = false;
   let extras = 0;
   let trailing = 0;
+  let landing = -1;
+  let previous = 0;
   let i = rows - 1;
   let j = end;
   let state = lowest(i, j);
   while (i > 0 || j !== first || state === RETURN) {
-    const previous = came[cell(i, j) + state];
+    if (state !== LEAPT || landing === -1) previous = came[cell(i, j) + state];
+    if (state === LEAPT && landing === -1) landing = leapt[i * cols + j];
     if (state === EXTRA) { extras++; i--; }
     else if (state === RETURN) {
       if (visits.length) visits[0].before += extras;
@@ -129,6 +150,8 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
       if (said) { visits[0].until = Math.max(visits[0].until, heard[i - 1].at); i--; }
       j--;
     }
+    if (state === LEAPT && j !== landing) continue;
+    landing = -1;
     state = previous;
   }
   if (visits.length) visits[0].before += extras;
