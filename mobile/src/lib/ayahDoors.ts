@@ -9,12 +9,12 @@ import { surahName } from '@shared/quran/surahNames';
 import { contested } from '@shared/placeTies';
 import { placeOf } from '@shared/history';
 import { reportHadith, revealedIn } from '@shared/stories/story';
-import { once } from '@shared/once';
 import type { HeadArt } from '@/ui/headArt';
 import type { AyahSection } from './ayahPage';
 import { compareTargetsOfAyah } from './compare';
 import { pageOfAyah } from './mushaf';
 import { storyName } from './prophets';
+import { referredAyat } from './referredAyat';
 import { findPerson, personName, unvowelled } from './tarajim';
 import { goTo, openAyahPart, openBookAt, openCompare, openMushaf, openPerson, openProphetScene, openProphetStory, openSahih, openScene, openStory, openTreesOf } from './ways';
 
@@ -44,18 +44,6 @@ export function ayahPartHead(key: string, part: AyahPart) {
 export const sectionsOf = <I extends AyahSection['id']>(sections: AyahSection[], id: I) =>
   sections.filter((section): section is Extract<AyahSection, { id: I }> => section.id === id);
 
-const drawnWith = once(() => {
-  const people = new Map<string, Set<string>>();
-  for (const caliph of CALIPHS) {
-    caliph.pages.forEach((_, at) => {
-      const links = caliphPageLinks(caliph, at);
-      const named = links.flatMap(link => ('person' in link ? [link.person] : []));
-      for (const link of links) if ('ayah' in link) people.set(link.ayah, new Set([...people.get(link.ayah) ?? [], ...named]));
-    });
-  }
-  return people;
-});
-
 const CALIPH_PEOPLE: ReadonlySet<string> = new Set([...CALIPHS.flatMap(caliph => caliphPageLinks(caliph, 0).flatMap(link => ('person' in link ? [link.person] : []))), 'umar-ibn-al-khattab']);
 
 type Why = 'فيمن نزلت' | 'من تشير إليه' | 'في التراجم';
@@ -65,7 +53,7 @@ export function peopleOfAyah(key: string, sections: AyahSection[]): AyahPerson[]
   const add = (slug: string, why: Why) => { if (!people.has(slug)) people.set(slug, why); };
   for (const { ayat } of sectionsOf(sections, 'sira')) if (revealedIn(ayat) && ayat.about) add(ayat.about.slug, 'فيمن نزلت');
   for (const { slug, kind } of sectionsOf(sections, 'person')) add(slug, kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم');
-  for (const slug of drawnWith().get(key) ?? []) add(slug, 'من تشير إليه');
+  for (const { person } of referredAyat().filter(each => each.key === key)) add(person, 'من تشير إليه');
   return [...people].map(([slug, why]) => ({ slug, why })).filter(({ slug }) => findPerson(slug));
 }
 
