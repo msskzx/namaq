@@ -4,7 +4,7 @@ import { pageSources, type AppPerson } from '../tarajim';
 import { bareName } from '../tarajimLine';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { nameOf, plain } from './personName';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 
 export const TARAJIM_GROUP = 'TARAJIM_GROUP';
@@ -53,8 +53,9 @@ function groupQuestions(group: Group, people: AppPerson[], random: Random): Choi
   if (!members.length || others.length < GROUP_CHOICES - RIGHT_COUNTS[0]) return [];
   const questions = new Map<string, ChoiceQuestion>();
   for (let tries = 0; questions.size < group.each && tries < group.each * 10; tries += 1) {
-    const right = shuffle(members, random).slice(0, Math.min(most, RIGHT_COUNTS[Math.floor(random() * RIGHT_COUNTS.length)]));
-    const shown = shuffle([...right, ...shuffle(others, random).slice(0, GROUP_CHOICES - right.length)], random);
+    const inOrder = (from: AppPerson[]) => fixedOrder(from, `${group.title}:${tries}`, person => person.slug);
+    const right = inOrder(members).slice(0, Math.min(most, RIGHT_COUNTS[tries % RIGHT_COUNTS.length]));
+    const shown = shuffle([...right, ...inOrder(others).slice(0, GROUP_CHOICES - right.length)], random);
     const correctAnswers = shown.filter(person => right.includes(person)).map(person => person.slug);
     const key = `${TARAJIM_GROUP}:${group.title}:${shown.map(person => person.slug).sort().join('|')}`;
     questions.set(key, {

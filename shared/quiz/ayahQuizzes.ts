@@ -16,7 +16,7 @@ import { qiraatOf } from '../quran/qiraatData';
 import { READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
 import { irabSources, itqanSource, qiraatSources, sadiSource } from './bookSources';
 import { hideQuotes, quoteSpans } from './ayahQuizText';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 
 export type AyahQuizzes = {
@@ -173,7 +173,7 @@ export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(
   const [key, at, reader] = row;
   const difference = qiraatOf(key)[at];
   const reading = difference.readings.findIndex(r => r.rawis.some(n => RIWAYAT[n - 1].reader === READERS[reader].id));
-  const wrong = shuffle(otherReaders(row), random).slice(0, 3);
+  const wrong = fixedOrder(otherReaders(row), `${key}:${at}`, other => READERS[other].id).slice(0, 3);
   return {
     key: `${QIRAAT_WHO_QUIZ}:${key}:${at}`,
     family: QIRAAT_WHO_QUIZ,

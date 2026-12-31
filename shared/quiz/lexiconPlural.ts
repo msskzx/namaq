@@ -2,9 +2,9 @@
 import { mukhtarDirectory } from '../lexicon/directory';
 import { markless } from '../quran/normalize';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, spelledIn, type Pair } from './lexiconScan';
+import { bareWord, placeOfPair, spelledIn, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
@@ -22,13 +22,13 @@ const definite = (pair: Pair) => /^ال/u.test(markless(pluralsIn(pair)[0]).bare
 
 function question(pair: Pair, random: Random): ChoiceQuestion {
   const own = pluralsIn(pair);
-  const right = shuffle(own, random).slice(0, CHOICES - 1);
+  const right = fixedOrder(own, pair.word, bareWord).slice(0, CHOICES - 1);
   const taken = new Set([bareWord(pair.word), ...own.map(bareWord)]);
   const wrong: [string, Pair][] = [];
-  for (const other of shuffle(pluralPairs(), random)) {
+  for (const other of fixedOrder(pluralPairs(), `${pair.word}:${own[0]}`, placeOfPair)) {
     if (wrong.length === CHOICES - right.length) break;
     if (other.at === pair.at || taken.has(bareWord(other.word)) || definite(other) !== definite(pair)) continue;
-    const plural = shuffle(pluralsIn(other), random)[0];
+    const plural = pluralsIn(other)[0];
     if (taken.has(bareWord(plural)) || spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), mukhtarFold(plural))) continue;
     taken.add(bareWord(other.word));
     taken.add(bareWord(plural));

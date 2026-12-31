@@ -1,9 +1,9 @@
 // see docs/plans/language-quizzes.md
 
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 
 import { uniqueSources } from './sources';
-import { WRONG, bareWord, meaningOf, sideOf, type Pair } from './lexiconScan';
+import { WRONG, bareWord, meaningOf, nameOfPair, placeOfPair, sideOf, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
@@ -37,10 +37,10 @@ export function kin(...words: string[]) {
   return new Set([...near].flatMap(side => [...tiesOf(side)]));
 }
 
-function meaningWrong(asked: Pair, random: Random | null): string[] {
+function meaningWrong(asked: Pair): string[] {
   const used = kin(asked.word, ...glossPairs().filter(pair => bareWord(pair.word) === bareWord(asked.word)).map(pair => pair.other));
   const picked: string[] = [];
-  for (const pair of random ? shuffle(glossPairs(), random) : glossPairs()) {
+  for (const pair of fixedOrder(glossPairs(), nameOfPair(asked), placeOfPair)) {
     if (picked.length === WRONG) break;
     if (used.has(sideOf(pair.other)) || picked.some(each => kin(each).has(sideOf(pair.other)))) continue;
     picked.push(pair.other);
@@ -49,7 +49,7 @@ function meaningWrong(asked: Pair, random: Random | null): string[] {
 }
 
 function meaningQuestion(pair: Pair, random: Random): ChoiceQuestion {
-  const choices = shuffle([pair.other, ...meaningWrong(pair, random)], random);
+  const choices = shuffle([pair.other, ...meaningWrong(pair)], random);
   return {
     key: `${LEXICON_MEANING}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`,
     family: LEXICON_MEANING,
@@ -84,11 +84,11 @@ export function sameGroups() {
 const CHOICES = 4;
 
 function sameQuestion(group: Group, random: Random): ChoiceQuestion {
-  const right = shuffle(group.pairs, random).slice(0, CHOICES - 1);
+  const right = fixedOrder(group.pairs, group.meaning, placeOfPair).slice(0, CHOICES - 1);
   const words = new Set(group.pairs.map(pair => bareWord(pair.word)));
   const side = sideOf(group.pairs[0].other);
   const wrong: Pair[] = [];
-  for (const pair of shuffle(glossPairs(), random)) {
+  for (const pair of fixedOrder(glossPairs(), group.meaning, placeOfPair)) {
     if (right.length + wrong.length === CHOICES) break;
     if (words.has(bareWord(pair.word)) || meaningsOfWord(pair.word).has(side) || kin(group.pairs[0].other).has(sideOf(pair.word)) || wrong.some(each => sideOf(each.other) === sideOf(pair.other) || bareWord(each.word) === bareWord(pair.word))) continue;
     wrong.push(pair);

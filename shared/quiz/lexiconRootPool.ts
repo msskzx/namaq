@@ -3,7 +3,7 @@ import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
 import { corpusWords, type WordsData } from '../quran/words';
 import { fold } from '../lexicon/entry';
 import { spelledIn, type StoredHead } from './lexiconScan';
-import { shuffle, type Random } from './random';
+import { fixedOrder } from './random';
 
 // see docs/plans/quiz-pools.md
 export type RootPool = [key: string, places: [word: number, answer: number][]][];
@@ -54,13 +54,13 @@ export function wrongRoots({ roots, heading, folded }: RootBook) {
     return found;
   }
 
-  return function wrongOf(word: string, lemma: string, answer: number, random: Random | null): number[] {
+  return function wrongOf(word: string, lemma: string, answer: number, question?: string): number[] {
     const own = new Set(rootLetters(word));
     const forms = lexiconWordForms(word, lemma);
     const near = nearOf(answer).filter(([, letters]) => [...letters].every(letter => own.has(letter) || WEAK.has(letter)));
     const shown = new Set([heading(answer)]);
     const picked: number[] = [];
-    for (const [at] of random ? shuffle(near, random) : near) {
+    for (const [at] of question === undefined ? near : fixedOrder(near, question, ([head]) => heading(head) ?? '')) {
       if (picked.length === WRONG) break;
       const text = heading(at);
       if (shown.has(text) || forms.some(form => folded(at).includes(form))) continue;
@@ -80,7 +80,7 @@ export function rootPool(ayat: BranchAyah[], data: WordsData, book: RootBook, en
     const heading = answer === undefined ? null : book.heading(answer);
     if (!lemma || answer === undefined || !heading || spelledIn(rootLetters(heading), rootLetters(text))) return null;
     const id = `${text}:${answer}`;
-    if (!enough.has(id)) enough.set(id, wrongOf(text, lemma.name, answer, null).length === WRONG);
+    if (!enough.has(id)) enough.set(id, wrongOf(text, lemma.name, answer).length === WRONG);
     return enough.get(id) ? answer : null;
   }
   return ayat.flatMap(({ key, words }): RootPool => {

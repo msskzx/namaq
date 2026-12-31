@@ -3,7 +3,8 @@ import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { byDifficulty, HARD_FROM, type Difficulty } from './difficulty';
-import { shuffle, type Random } from './random';
+import { seededRandom } from './feedQuiz';
+import { placeOf, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
 import { SURAH_NAMES } from '../quran/surahNames';
@@ -62,7 +63,7 @@ function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, rand
 
 function question(ayah: BranchAyah, alike: Alike[], difficulty: Difficulty, random: Random, allowed: Set<number>): ChoiceQuestion {
   const surah = surahOf(ayah.key);
-  const wrong = wrongSurahs(surah, alike, difficulty, random, allowed, pool('whichSurah').held[ayah.key] ?? []);
+  const wrong = wrongSurahs(surah, alike, difficulty, seededRandom(placeOf(ayah.key)), allowed, pool('whichSurah').held[ayah.key] ?? []);
   const closest = Object.fromEntries(wrong.flatMap(n => {
     const found = alike.find(item => surahOf(item.key) === n);
     return found ? [[String(n), { key: found.key, words: ayatOf().get(found.key)!.words }]] : [];

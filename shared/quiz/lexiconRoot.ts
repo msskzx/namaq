@@ -26,7 +26,7 @@ const inScope = (scope: ChoiceScope) => [...filteredAyat(ayatByKey(), scope.filt
 
 function question({ key, word, answer }: Place, random: Random): ChoiceQuestion {
   const ayah = ayatByKey().get(key)!;
-  const wrong = wrongOf()(ayah.words[word], lemmaAt(wordData(), key, word)!.name, answer, random);
+  const wrong = wrongOf()(ayah.words[word], lemmaAt(wordData(), key, word)!.name, answer, `${key}:${word}`);
   const { entry } = mukhtarEntry(answer);
   return {
     key: `${LEXICON_ROOT}:${key}:${word}`,

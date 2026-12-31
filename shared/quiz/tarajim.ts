@@ -7,7 +7,7 @@ import { uniqueSources } from './sources';
 import { kunyaFacts, laqabFacts, type NameFact } from '../tarajimNames';
 import { bareName, lineOf, settledFather, type LineName } from '../tarajimLine';
 import { genitive, peopleGraph, TIE_KINDS, tieWord, uncleWord, type TieKind } from '../tarajimGraph';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { once } from '../once';
 import { pool } from './poolReader';
@@ -210,7 +210,7 @@ export const nameIds = (family: NameFamily, people: AppPerson[] = allPeople()): 
 export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion {
   const set = nameSet(family, people);
   const { person, name, fact } = set.facts[k];
-  const others = shuffle(otherNames(family, set, k, people), random).slice(0, 3);
+  const others = fixedOrder(otherNames(family, set, k, people), `${person.slug}:${name}`, other => bareName(other.name)).slice(0, 3);
   const female = person.sex === 'FEMALE';
   const promptArabic = family === TARAJIM_KUNYA ? `ما كنية ${genitive(nameOf(person))}؟` : `بمَ ${female ? 'لُقّبت' : 'لُقّب'} ${nameOf(person)}؟`;
   const wrong = others.map(other => ({ name: other.name, ...set.bearer(other.name) }));
@@ -251,8 +251,8 @@ export function prophetNameQuestions(people: AppPerson[] = allPeople(), random: 
   if (names.length < 4 || others.length < 3) return [];
   const questions = new Map<string, ChoiceQuestion>();
   for (let tries = 0; questions.size < count && tries < count * 10; tries += 1) {
-    const right = shuffle(names, random).slice(0, RIGHT_COUNTS[Math.floor(random() * RIGHT_COUNTS.length)]);
-    const wrong = shuffle(others, random).slice(0, 4 - right.length);
+    const right = fixedOrder(names, `${tries}`, title => title.name).slice(0, RIGHT_COUNTS[tries % RIGHT_COUNTS.length]);
+    const wrong = fixedOrder(others, `${tries}`, bareName).slice(0, 4 - right.length);
     const choices = shuffle([...right.map(title => title.name), ...wrong], random);
     const correctAnswers = choices.filter(name => right.some(title => title.name === name));
     const key = `${PROPHET_NAMES}:${[...choices].sort().join('|')}`;

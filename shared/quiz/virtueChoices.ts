@@ -1,7 +1,7 @@
 import virtueSkip from '../data/tarajim/virtueQuizSkip.json';
 import { bareName } from '../tarajimLine';
 import { plain, nameOf } from './personName';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { pageSources, saidBy, type PersonFact } from '../tarajim';
 
 const SKIP: Record<string, string> = virtueSkip.skip;
@@ -55,7 +55,7 @@ export function virtueChoices<T extends Person>(person: T, people: T[], fatherKe
 export function virtueContent<T extends { slug: string; name: string }>(person: T, others: T[], virtue: PersonFact, random: Random) {
   return {
     promptArabic: `${virtue.by.length ? `${saidBy(virtue)} ` : ''}«${virtue.text}»\nفيمن قيل هذا؟`,
-    choices: shuffle([person, ...shuffle(others, random).slice(0, 3)], random).map(p => ({ value: p.slug, labelArabic: nameOf(p) })),
+    choices: shuffle([person, ...fixedOrder(others, `${person.slug}:${virtue.text}`, other => other.slug).slice(0, 3)], random).map(p => ({ value: p.slug, labelArabic: nameOf(p) })),
     correctAnswer: person.slug,
     sources: pageSources(virtue.refs, { text: virtue.text, by: saidBy(virtue) }),
   };

@@ -3,7 +3,7 @@ import { SAHIH, sahihUrl } from '../adhkarCite';
 import { num } from '../quran/arabicNumber';
 import { plainText } from '../sahih';
 import { pool } from './poolReader';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { rhyme } from '../tajwid/questions';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { uniqueSources, type QuizSource } from './sources';
@@ -79,15 +79,11 @@ export function dhikrPool() {
 const slots = Array.from({ length: CHOICES }, (_, i) => i);
 
 export function completeDhikrQuestions(random: Random, limit = Infinity): ChoiceQuestion[] {
-  const draws = pool('adhkar').map(({ at, candidates }) => ({
-    at,
-    candidates: shuffle(candidates, random),
-    order: shuffle(slots, random),
-  }));
-  return shuffle(draws, random).slice(0, limit).map(({ at, candidates, order }) => {
+  return shuffle(pool('adhkar'), random).slice(0, limit).map(({ at, candidates }) => {
     const { item, start, end } = ending(at)!;
+    const order = shuffle(slots, random);
     const picked = [{ label: end, of: null as Dhikr | null }];
-    for (const [index] of candidates.sort((a, b) => b[1] - a[1])) {
+    for (const [index] of fixedOrder(candidates, item.id, ([index]) => ADHKAR[index].id).sort((a, b) => b[1] - a[1])) {
       const other = ending(index)!;
       if (picked.some(choice => bare(choice.label) === bare(other.end) || sharesWord(choice.label, other.end))) continue;
       picked.push({ label: other.end, of: other.item });

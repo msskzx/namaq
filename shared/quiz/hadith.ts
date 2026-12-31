@@ -3,7 +3,7 @@ import { hadithDirectory } from '../hadith/directory';
 import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { sayingOpening } from '../hadith/fortyText';
 import type { QuizSource } from './sources';
@@ -37,7 +37,7 @@ const sources = (entry: FortyEntry, record: FortyRecord): QuizSource[] => [recor
 function choose(key: string, family: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], entry: FortyEntry, random: Random): ChoiceQuestion | null {
   const others = [...new Map(wrong.filter(label => bare(label) !== bare(right)).map(label => [bare(label), label])).values()];
   if (others.length < CHOICES - 1) return null;
-  const choices = shuffle([right, ...shuffle(others, random).slice(0, CHOICES - 1)], random);
+  const choices = shuffle([right, ...fixedOrder(others, `${family}:${key}`, bare).slice(0, CHOICES - 1)], random);
   return {
     key: `${family}:${key}`,
     family,
@@ -77,7 +77,7 @@ export function completeQuestions(random: Random): ChoiceQuestion[] {
   const all = bukhari().flatMap(item => { const end = ending(item.record); return end ? [{ ...item, ...end }] : []; });
   return shuffle(all.flatMap(({ entry, record, start, end }) => {
     const seen = new Set([bare(end)]);
-    const wrong = shuffle(all.filter(other => other.record !== record), random)
+    const wrong = fixedOrder(all.filter(other => other.record !== record), `${record.number}`, other => `${other.record.number}`)
       .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
     const question = choose(`${record.number}`, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(other => other.end), sources(entry, record), entry, random);
     return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, start) }, { mark: `${GOES_ON}»` }] }] : [];

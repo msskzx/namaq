@@ -1,7 +1,7 @@
 import { num } from '../quran/arabicNumber';
 import { GOES_ON, type ChoiceQuestion } from '../quiz/choiceKinds';
 import type { QuizSource } from '../quiz/sources';
-import { shuffle, type Random } from '../quiz/random';
+import { fixedOrder, shuffle, type Random } from '../quiz/random';
 import { numberVerses, type NumberedVerse, type Poem } from './poem';
 import poemData from './tuhfat-al-atfal.json';
 import { TUHFA_JOIN, tuhfaHalves, tuhfaPieces } from './tuhfaText';
@@ -42,8 +42,9 @@ export const rhyme = (text: string) => {
 
 export function halfChoices(poem: readonly NumberedVerse[], right: string, near: number, half: 'first' | 'second', shown: number, random: Random) {
   const pool = poem.filter(item => item[half] !== right && item.number !== shown);
-  const rhyming = shuffle(pool.filter(item => rhyme(item[half]) === rhyme(right)), random);
-  const nearest = shuffle([...pool].sort((a, b) => Math.abs(a.number - near) - Math.abs(b.number - near)).slice(0, 6), random);
+  const inOrder = (from: NumberedVerse[]) => fixedOrder(from, `${half}:${shown}`, item => item[half]);
+  const rhyming = inOrder(pool.filter(item => rhyme(item[half]) === rhyme(right)));
+  const nearest = inOrder([...pool].sort((a, b) => Math.abs(a.number - near) - Math.abs(b.number - near)).slice(0, 6));
   const wrong = [...new Set([...rhyming, ...nearest].map(item => item[half]))].slice(0, 3);
   return shuffle([right, ...wrong], random).map(text => ({ value: text, labelArabic: text }));
 }
@@ -81,7 +82,7 @@ export function nextQuestions(random: Random): ChoiceQuestion[] {
 
 function letterQuestions(name: string, rules: Rules, prompt: (letter: string) => string, random: Random): ChoiceQuestion[] {
   return rules.flatMap(({ rule, letters, verse: number }) => [...letters].map(letter => {
-    const others = shuffle(rules.filter(item => item.rule !== rule), random).slice(0, 3).map(item => item.rule);
+    const others = fixedOrder(rules.filter(item => item.rule !== rule), `${name}:${letter}`, item => item.rule).slice(0, 3).map(item => item.rule);
     return {
       key: `tuhfa:${name}:${letter}`,
       family: TUHFA_RULE,

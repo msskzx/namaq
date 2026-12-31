@@ -4,7 +4,7 @@ import { uniqueSources } from './sources';
 import { normalizeWord } from '../quran/normalize';
 import { hideSpans, stem } from './ayahQuizText';
 import type { Hidden } from '../bookText';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
 export const TERM_QUIZ = 'TERM';
@@ -112,11 +112,11 @@ function question(right: BalaghaTerm, random: Random): ChoiceQuestion | null {
   const quotes = asked(right);
   const text = quotes.map(quote => quote.text).join(' ');
   const chapter = right.kind <= 55;
-  const wrong = shuffle(defined().filter(term => term !== right
+  const wrong = fixedOrder(defined().filter(term => term !== right
     && !BROAD.has(term.name)
     && ![plainName(term.name), ...aliases(term)].some(name => namedIn(name, `${plainName(right.name)} ${text}`))
     && !term.quotes.some(quote => quotes.some(own => own.text === quote.text))
-    && !(chapter && term.kind <= 55)), random).slice(0, WRONG);
+    && !(chapter && term.kind <= 55)), right.name, term => term.name).slice(0, WRONG);
   if (wrong.length < WRONG) return null;
   const choices = [right, ...wrong];
   const offered = shuffle(choices, random);

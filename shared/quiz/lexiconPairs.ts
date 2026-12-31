@@ -3,8 +3,8 @@ import { mukhtarDirectory } from '../lexicon/directory';
 import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch } from '../lexicon/mukhtar';
 
 import { pool } from './poolReader';
-import { shuffle, type Random } from './random';
-import { WRONG, bareWord, oppositeWrong, readPair, spelledIn, type Pair, type StoredPair } from './lexiconScan';
+import { fixedOrder, shuffle, type Random } from './random';
+import { WRONG, bareWord, nameOfPair, placeOfPair, oppositeWrong, readPair, spelledIn, type Pair, type StoredPair } from './lexiconScan';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 export const unstore = (stored: StoredPair) => readPair(stored, mukhtarDirectory().entry(stored.at).raw);
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';
@@ -24,7 +24,7 @@ let asked: Pair[] | undefined;
 const oppositeAsked = () => (asked ??= pool('lexicon').oppositeAsked.map(index => oppositePairs()[index]));
 
 function oppositeQuestion(pair: Pair, random: Random): ChoiceQuestion {
-  const choices = shuffle([pair.other, ...oppositeWrong(pair, random, oppositePairs())], random);
+  const choices = shuffle([pair.other, ...oppositeWrong(pair, oppositePairs(), nameOfPair(pair))], random);
   return {
     key: `${LEXICON_OPPOSITE}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`,
     family: LEXICON_OPPOSITE,
@@ -61,12 +61,12 @@ function thingAsked() {
   });
 }
 
-function thingWrong(asked: Pair, random: Random): string[] {
+function thingWrong(asked: Pair): string[] {
   const same = new Set(thingPairs().filter(pair => thingOf(pair) === thingOf(asked)).map(pair => bareWord(pair.word)));
   const kin = thingPairs().filter(pair => relation(pair) === relation(asked) && !tells(pair));
   const pool = kin.length > WRONG + same.size ? kin : thingPairs();
   const picked: string[] = [];
-  for (const pair of shuffle(pool, random)) {
+  for (const pair of fixedOrder(pool, nameOfPair(asked), placeOfPair)) {
     if (picked.length === WRONG) break;
     if (same.has(bareWord(pair.word)) || picked.some(word => bareWord(word) === bareWord(pair.word))) continue;
     picked.push(pair.word);
@@ -75,7 +75,7 @@ function thingWrong(asked: Pair, random: Random): string[] {
 }
 
 function thingQuestion(pair: Pair, random: Random): ChoiceQuestion {
-  const choices = shuffle([pair.word, ...thingWrong(pair, random)], random);
+  const choices = shuffle([pair.word, ...thingWrong(pair)], random);
   return {
     key: `${LEXICON_THING}:${pair.at}:${bareWord(pair.word)}`,
     family: LEXICON_THING,

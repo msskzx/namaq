@@ -1,6 +1,6 @@
 import { markless, isAccusative, isGenitive, unended, vowelOf, rootLetters } from '../quran/normalize';
 import { fold as mukhtarFold, headingOf } from '../lexicon/entry';
-import { shuffle, type Random } from './random';
+import { fixedOrder, keptPlace } from './random';
 
 type Entry = { heading: string; raw: string };
 
@@ -67,13 +67,16 @@ const left = (pair: Pair) => NOT_ASKED.has(bareWord(pair.word)) || NOT_ASKED.has
 const SHAPES: [string, RegExp][] = [['است', /^است/u], ['ت', /^ت.{3,}/u], ['م', /^م.{4,}/u], ['ا', /^ا.{4,}/u], ['ي', /^...[يا]$/u]];
 const shapeOf = (word: string) => SHAPES.find(([, pattern]) => pattern.test(bareWord(word)))?.[0] ?? '';
 
-export function oppositeWrong(asked: Pair, random: Random | null, pairs: Pair[]): string[] {
+export const nameOfPair = (pair: Pair) => `${bareWord(pair.word)}:${bareWord(pair.other)}`;
+export const placeOfPair = keptPlace(nameOfPair);
+
+export function oppositeWrong(asked: Pair, pairs: Pair[], question?: string): string[] {
   const own = new Set([sideOf(asked.word), sideOf(asked.other)]);
   const tied = new Set(pairs.filter(pair => own.has(sideOf(pair.word)) || own.has(sideOf(pair.other))).flatMap(pair => [sideOf(pair.word), sideOf(pair.other)]));
   const shape = shapeOf(asked.other);
   const picked: string[] = [];
   const used = new Set(tied);
-  for (const pair of random ? shuffle(pairs, random) : pairs) {
+  for (const pair of question === undefined ? pairs : fixedOrder(pairs, question, placeOfPair)) {
     if (picked.length === WRONG) break;
     const side = sideOf(pair.other);
     if (used.has(side) || left(pair) || shapeOf(pair.other) !== shape) continue;
@@ -87,7 +90,7 @@ function askedOf(pairs: Pair[]): number[] {
   const seen = new Set<string>();
   return pairs.flatMap((pair, index) => {
     const key = `${bareWord(pair.word)}|${bareWord(pair.other)}`;
-    if (left(pair) || seen.has(key) || oppositeWrong(pair, null, pairs).length < WRONG) return [];
+    if (left(pair) || seen.has(key) || oppositeWrong(pair, pairs).length < WRONG) return [];
     seen.add(key);
     return [index];
   });
