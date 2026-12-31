@@ -54,6 +54,39 @@ describe('following a recitation word by word', () => {
   });
 });
 
+describe('the vowels of a recitation', () => {
+  const slipsOf = (words: string[], heard: string) => followRecitation(words, heard, true).flatMap(({ slips }, word) => slips.map(() => word));
+
+  it('are all as written when a teacher recites', () => {
+    for (const run of recorded.runs.filter(run => run.ayat.length === 1)) expect(slipsOf(wordsOf(...run.ayat), run.heard), `${run.reciter} ${run.ayat}`).toEqual([]);
+  });
+
+  it('give away the word where one is changed, though its letters are right', () => {
+    for (const reciter of reciters) {
+      const words = wordsOf('112:1');
+      const changed = words.map((word, at) => (at === 0 ? word.replace('ُ', 'َ') : word));
+      expect(slipsOf(changed, heardOf(reciter, '112:1')), reciter).toEqual([0]);
+      expect(verdicts(changed, heardOf(reciter, '112:1')), reciter).toEqual(words.map(() => 'right'));
+    }
+  });
+
+  it.each([
+    ['غَفُورٞ رَّحِيمٞ', 'غَفُۥۥرُررَحِۦۦم'],
+    ['مِن مَّآءٖ', 'مِممَمَااااءِ'],
+  ])('are not judged where three equal letters meet, as in %s', (text, heard) => {
+    expect(slipsOf(text.split(' '), heard)).toEqual([]);
+  });
+
+  it('are charged to the word that wrote them when two words share a letter', () => {
+    expect(slipsOf(['مِن', 'نُّورٖ'], 'مِننَۥۥر')).toEqual([1]);
+  });
+
+  it('may be either of the two that Hafs reads in ضعف', () => {
+    const word = wordsOf('30:54').find(word => word.startsWith('ضَعۡف'))!;
+    expect(slipsOf([word], 'ضُعف')).toEqual([]);
+  });
+});
+
 describe('the sounds a mushaf word is expected to make', () => {
   it('gives every word of the Quran a sound to listen for', () => {
     const words = [...new Set(Object.values(quran).flatMap(wordsOnly))];

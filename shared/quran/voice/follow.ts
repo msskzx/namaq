@@ -1,4 +1,4 @@
-import { expectedSounds, heardSounds, type HeardSound, type Sound } from './spoken';
+import { expectedSounds, heardSounds, type HeardSound, type Sound, type Vowel } from './spoken';
 
 export type WordHeard = 'right' | 'wrong' | 'skipped' | 'pending' | 'ahead';
 
@@ -24,7 +24,7 @@ const SKIP = 1;
 const EXTRA = 2;
 type State = typeof MATCH | typeof SKIP | typeof EXTRA;
 
-function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; extras: number[]; end: number; lastHeard: number[]; cost: number } {
+function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; pair: number[]; extras: number[]; end: number; lastHeard: number[]; cost: number } {
   const got = heard.map(sound => sound.letter);
   const rows = got.length + 1;
   const cols = want.length + 1;
@@ -52,26 +52,31 @@ function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; extras
   const matched = new Array<boolean>(want.length).fill(false);
   const extras = new Array<number>(cols).fill(0);
   const lastHeard = new Array<number>(want.length).fill(-1);
+  const pair = new Array<number>(want.length).fill(-1);
   let state = best(rows - 1, end, () => 0)[1];
   for (let i = rows - 1, j = end; i > 0 || j > 0;) {
     const previous = from[state][i][j] as State;
     if (state === MATCH) {
       matched[j - 1] = matchCost(want[j - 1], got[i - 1]) < 1;
       lastHeard[j - 1] = heard[i - 1].at;
+      if (want[j - 1].letter === got[i - 1]) pair[j - 1] = i - 1;
     }
     if (state === EXTRA) extras[j]++;
     if (state !== EXTRA) j--;
     if (state !== SKIP) i--;
     state = previous;
   }
-  return { matched, extras, end, lastHeard, cost: last(end) };
+  return { matched, pair, extras, end, lastHeard, cost: last(end) };
 }
 
-export type Followed = { heard: WordHeard; until: number };
+export type VowelSlip = { at: number; said: Vowel; want: Vowel };
+export type Followed = { heard: WordHeard; until: number; slips: VowelSlip[] };
+const EITHER_VOWEL = /^ضَعۡف/;
 
 function follow(words: readonly string[], heard: string, finished: boolean): { followed: Followed[]; cost: number } {
   const want = expectedSounds(words);
-  const { matched, extras, end, lastHeard, cost } = align(want, heardSounds(heard));
+  const sounds = heardSounds(heard);
+  const { matched, pair, extras, end, lastHeard, cost } = align(want, sounds);
   const reached = end === 0 ? -1 : want[end - 1].word;
   const strayed = extras[end] >= STRAY_SOUNDS && end < want.length ? want[end].word : null;
   const verdict = (word: number): WordHeard => {
@@ -87,7 +92,12 @@ function follow(words: readonly string[], heard: string, finished: boolean): { f
     if (said === 0) return spoken ? 'wrong' : 'skipped';
     return !broken && said / sounds.length >= SAID_SHARE ? 'right' : 'wrong';
   };
+  const slipsIn = (word: number): VowelSlip[] => (EITHER_VOWEL.test(words[word]) ? [] : want.flatMap((sound, at) => {
+    const said = sound.vowelWord === word ? sounds[pair[at]] : undefined;
+    return said?.vowel && sound.vowel && said.vowel !== sound.vowel ? [{ at: said.vowelAt, said: said.vowel, want: sound.vowel }] : [];
+  }));
   const followed = words.map((_, word) => ({
+    slips: slipsIn(word),
     heard: verdict(word),
     until: word === strayed ? heard.length - 1 : Math.max(-1, ...want.flatMap((sound, at) => (sound.word === word ? [lastHeard[at]] : []))),
   }));
