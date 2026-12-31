@@ -9,7 +9,7 @@ approach: "Our screens set `direction: 'rtl'` themselves and use left and right 
 outcome: "solved"
 conditions: "React Native 0.88 Fabric, iOS and Android. `allowRTL` is stored on the phone and read at the next start, so from JavaScript alone (Expo Go, or an update to an older build) the first launch is still swapped."
 evidence: "mobile/plugins/withPhoneDirectionOff.js, mobile/index.ts"
-implication: "To see the fault, launch the app in a simulator with `-RCTI18nUtil_forceRTL YES`. Do not set `android:supportsRtl` to false instead: Android then ignores the direction our own views ask for."
+implication: "To see the fault, launch the app in a simulator with `-RCTI18nUtil_forceRTL YES`; that flag wins over `allowRTL(false)`, so check the fix with `-AppleLanguages \"(ar)\"` instead. Do not set `android:supportsRtl` to false instead: Android then ignores the direction our own views ask for."
 date: "2026-12-31"
 topics: ["mobile"]
 ---
