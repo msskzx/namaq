@@ -14,6 +14,7 @@ type Props = {
   disabled?: boolean;
   accessibilityLabel?: string;
   big?: boolean;
+  huge?: boolean;
   grow?: boolean;
   pill?: boolean;
   tone?: 'green' | 'muted';
@@ -23,7 +24,7 @@ type Props = {
 export const BUTTON_SIDE = 14;
 export const BUTTON_CORNER = 10;
 
-export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone, iconFirst = false }: Props) {
+export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, huge, grow, pill = false, tone, iconFirst = false }: Props) {
   const palette = usePalette();
   const green = tone === 'green';
   const filled = !disabled && (variant === 'primary' || (active && !green));
@@ -34,13 +35,13 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
       accessibilityState={onPress ? { disabled, selected: active } : undefined} hitSlop={6}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : BUTTON_SIDE) : 8, borderRadius: pill ? (big ? 25 : 21) : BUTTON_CORNER, flexGrow: grow ? 1 : 0,
+        minHeight: huge ? 88 : big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : BUTTON_SIDE) : 8, borderRadius: pill ? (big ? 25 : 21) : BUTTON_CORNER, flexGrow: grow ? 1 : 0,
         backgroundColor: filled ? palette.accentFill : 'transparent',
         borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? palette[FILL_EDGE] : green && active ? palette.green : palette.rule,
         opacity: disabled ? 0.6 : pressed ? 0.7 : 1,
       })}>
       {iconFirst && icon}
-      {label ? <Text style={{ color, fontSize: big ? 18 : 16, fontWeight: variant === 'primary' ? '600' : '400' }}>{label}</Text> : null}
+      {label ? <Text style={{ color, fontSize: huge ? 36 : big ? 18 : 16, lineHeight: huge ? 54 : undefined, marginTop: huge ? 8 : 0, fontWeight: huge ? '700' : variant === 'primary' ? '600' : '400' }}>{label}</Text> : null}
       {!iconFirst && icon}
     </Tap>
   );
