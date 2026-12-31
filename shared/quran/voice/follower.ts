@@ -1,18 +1,19 @@
-import { bestPath, FRAME_SECONDS, likelier } from './ctc';
+import { bestPath, FRAME_SECONDS, likelier, type Heard } from './ctc';
 import { follow, followOpening, type Followed } from './follow';
 import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
-import { findPlace, type Place, type SoundBook } from './place';
+import { findPlace, type Search, type SoundBook } from './place';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
 export type WordVerdict = 'right' | 'wrong' | 'skipped' | 'forgotten';
 export type WordEvent = { word: number; heard: WordVerdict };
-export type Seek = { book: SoundBook; here: string; found: (place: Place) => void };
+export type Seek = { book: SoundBook; here: string; found: (key: string) => void };
 
 export const PAUSE_SECONDS = 1;
 export const FORGET_SECONDS = 5;
 // see docs/quality/voice-vowels.md
 export const VOWEL_CERTAINTY = 4;
 const ISTIADHA = ['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَّيۡطَٰنِ', 'ٱلرَّجِيمِ'];
+const CLOSING_SECONDS = 0.3;
 const LEAD_SECONDS = 0.4;
 const LOOK_AHEAD = 25;
 const LOOK_BACK = 40;
@@ -26,12 +27,13 @@ const VOICE_SHARE = 0.1;
 const LOUDEST_FADE = 0.999;
 const SILENCE_LEVEL = 0.003;
 
-type Said = { word: string; heard: WordVerdict };
+type Said = { word: string; spare: boolean; heard: WordVerdict };
 
 export function createFollower({ listen, symbols, basmala }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[] }) {
   const opensWithBasmala = (first: readonly string[]) => basmala.every((word, at) => first[at] === word);
   const leadsTo = (first: readonly string[]) => (opensWithBasmala(first) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]);
   let words: readonly string[] = [];
+  let spare: readonly boolean[] = [];
   const stream = new MelStream();
   stream.push(new Float32Array(LEAD_SECONDS * SAMPLE_RATE));
   let next = 0;
@@ -48,6 +50,10 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     resume = 0;
     waitingSince = Math.max(waitingSince, time);
   };
+  const dropHeard = (now: number) => {
+    listenFrom(Math.max(from, now - PAUSE_SECONDS));
+    stream.forget(from);
+  };
   const hear = (chunk: Float32Array) => {
     stream.push(chunk);
     for (let at = 0; at < chunk.length; at += VOICE_STEP) {
@@ -62,9 +68,28 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
   let seek: Seek | null = null;
   let shown = 0;
   let placed = false;
+  let searched: { text: string; search: Search } | null = null;
+  const goesTo = ({ book, here, found }: Seek, heard: Heard, start: number) => {
+    const first = heard.times.findIndex(time => start + time >= waitingSince);
+    const text = first === -1 ? '' : heard.text.slice(first);
+    if (searched?.text !== text) searched = { text, search: findPlace(book, text, [ISTIADHA, basmala]) };
+    const { found: to, letters } = searched.search;
+    const moves = !!to && to.key !== here;
+    if (moves) {
+      from = Math.max(from, start + heard.times[first + to.from] - BEFORE_PLACE);
+      past = [];
+      resume = 0;
+      seek = null;
+      placed = true;
+      stream.forget(from);
+      found(to.key);
+    }
+    return { moves, stays: !!to && !moves, letters };
+  };
   const step = async (): Promise<WordEvent[]> => {
     if (placed) return [];
-    if (next >= words.length) {
+    const atEnd = next >= words.length;
+    if (atEnd && !seek) {
       from = Math.max(from, stream.seconds - FORGET_SECONDS);
       stream.forget(from);
       return [];
@@ -77,14 +102,21 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     const heard = bestPath(output.logprobs, output.frames, symbols);
     const now = stream.seconds;
     const quiet = now - Math.max(lastVoice, waitingSince);
+    if (atEnd) {
+      if (!seek) return [];
+      const { moves, letters } = goesTo(seek, heard, window.start);
+      if (!moves && (letters >= SEEK_LETTERS || quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES)) dropHeard(now);
+      return [];
+    }
     const endOf = (at: number) => window.start + heard.times[at] + FRAME_SECONDS;
     const doubt = (at: number, letter: string) => likelier(output.logprobs, symbols, heard.times[at], letter, heard.text[at]);
     const known = past.length;
     const upcoming = words.slice(next, next + LOOK_AHEAD);
     const paused = quiet >= PAUSE_SECONDS;
+    const isSpare = (at: number) => (at < known ? past[at].spare : !!spare[next + at - known]);
     const { followed, passed, sure, finished } = begun
-      ? { ...follow([...past.map(({ word }) => word), ...upcoming], heard.text, { finished: paused, doubt, from: known + resume, known }), sure: true }
-      : followOpening(leadsTo(upcoming), upcoming, heard.text, { finished: paused, doubt });
+      ? { ...follow([...past.map(({ word }) => word), ...upcoming], heard.text, { finished: paused, doubt, from: known + resume, known, spare: isSpare }), sure: true }
+      : followOpening(leadsTo(upcoming), upcoming, heard.text, { finished: paused, doubt, spare: at => !!spare[next + at] });
     const behind = begun ? followed.slice(0, known) : [];
     const ahead = followed.slice(behind.length);
     const decided = ahead.findIndex(word => word.heard === 'pending' || word.heard === 'ahead');
@@ -93,40 +125,39 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     const lastRight = firm.findLastIndex(word => word.heard === 'right');
     const lastSaid = firm.findLastIndex(word => word.heard !== 'skipped');
     const opens = begun || (sure && (firm[0]?.heard === 'right' || rights >= OPENING_RIGHT || (finished && rights > 0)));
-    const done = !opens ? 0 : (finished ? lastSaid : lastRight) + 1;
+    const soon = ahead[firm.length];
+    const whole = begun && soon?.heard === 'pending' && soon.full;
+    const closes = whole && next + firm.length + 1 === words.length && (quiet >= CLOSING_SECONDS || soon.until < heard.text.length - 1);
+    const done = !opens ? 0 : closes ? firm.length + 1 : finished ? lastSaid + 1 : whole ? firm.length : lastRight + 1;
     const slipped = (word: Followed) => word.slips.some(({ at, said, want }) => likelier(output.logprobs, symbols, heard.times[at], want, said) > VOWEL_CERTAINTY);
-    const judged = (word: Followed): WordVerdict => (word.heard === 'right' && slipped(word) ? 'wrong' : word.heard as WordVerdict);
+    const judged = (word: Followed): WordVerdict => (word.heard !== 'right' && word.heard !== 'pending' ? word.heard as WordVerdict : slipped(word) ? 'wrong' : 'right');
     const events: WordEvent[] = behind.flatMap((word, at) => {
       if (past[at].heard === 'right' || word.heard !== 'right' || slipped(word)) return [];
       past[at].heard = 'right';
-      return [{ word: at - known, heard: 'right' as const }];
+      return [{ word: at - known - Math.max(0, shown - next), heard: 'right' as const }];
     });
     if (seek) {
-      const { here, found } = seek;
-      const search = findPlace(seek.book, heard.text, [ISTIADHA, basmala], here);
-      if (search.found && (search.found.place.key !== here || search.found.place.word > 0)) {
-        from = Math.max(from, window.start + heard.times[search.found.from] - BEFORE_PLACE);
-        seek = null;
-        placed = true;
-        stream.forget(from);
-        found(search.found.place);
-        return [];
+      const { moves, stays, letters } = goesTo(seek, heard, window.start);
+      if (moves) return [];
+      if (begun && !letters) {
+        if (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES) dropHeard(now);
+        return events;
       }
       const wrongAt = firm.findIndex(word => word.heard !== 'right' || slipped(word));
       const run = opens ? Math.min(done, wrongAt === -1 ? firm.length : wrongAt) : 0;
-      const over = !heard.text || search.found || run >= OPENING_RIGHT + (opensWithBasmala(words) ? basmala.length : 0) || search.letters >= SEEK_LETTERS || quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES;
+      const over = !heard.text || stays || run >= OPENING_RIGHT + (opensWithBasmala(words) ? basmala.length : 0) || letters >= SEEK_LETTERS || quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES;
       if (!over) {
         const more = Array.from({ length: Math.max(0, run - shown) }, (_, at): WordEvent => ({ word: shown + at, heard: 'right' }));
-        shown += more.length;
-        return more;
+        shown = Math.max(shown, run);
+        return [...events, ...more];
       }
       if (opens) seek = null;
     }
     const fresh: WordEvent[] = ahead.slice(0, done).map((word, at) => ({ word: next + at, heard: judged(word) }));
     if (fresh.length) begun = true;
-    past.push(...fresh.map(({ word, heard }) => ({ word: words[word], heard })));
+    past.push(...fresh.map(({ word, heard }) => ({ word: words[word], spare: !!spare[word], heard })));
     if (begun) {
-      const heardOut = passed.filter(({ word }) => word < known + done);
+      const heardOut = [...passed, ...(closes ? [{ word: known + firm.length, until: soon.until }] : [])].filter(({ word }) => word < known + done);
       const settled = heardOut.at(-1 - KEPT_WORDS);
       if (settled) from = endOf(settled.until);
       resume = settled ? settled.word + 1 - past.length : resume - fresh.length;
@@ -137,23 +168,26 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     if (!begun && (!heard.text || finished || window.frames >= MAX_FRAMES)) from = Math.max(from, now - PAUSE_SECONDS);
     if (begun && !fresh.length && (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES)) {
       const lost = quiet >= FORGET_SECONDS ? 'forgotten' : 'wrong';
-      past.push({ word: words[next], heard: lost });
+      past.push({ word: words[next], spare: !!spare[next], heard: lost });
       fresh.push({ word: next++, heard: lost });
       listenFrom(now);
     }
     if (past.length > LOOK_BACK) past = past.slice(-LOOK_BACK);
     if (past.length + resume < 0) resume = -past.length;
     stream.forget(from);
-    const told = shown;
-    if (fresh.length) shown = 0;
-    return [...events, ...fresh.filter(({ word }) => word >= told)];
+    const told = [...events, ...fresh.filter(({ word, heard }) => word >= shown || heard !== 'right')];
+    shown = Math.max(shown, next);
+    if (whole && done === firm.length && shown === next && next + 1 < words.length) told.push({ word: shown++, heard: 'right' });
+    return told;
   };
-  const followFrom = (upcoming: readonly string[], { fresh, waits = false, seeks = null }: { fresh: boolean; waits?: boolean; seeks?: Seek | null }) => {
+  const followFrom = (upcoming: readonly string[], { fresh, waits = false, seeks = null, spares = [] }: { fresh: boolean; waits?: boolean; seeks?: Seek | null; spares?: readonly boolean[] }) => {
     if (waits) begun = false;
     seek = seeks;
+    searched = null;
     shown = 0;
     placed = false;
     words = upcoming;
+    spare = spares;
     next = 0;
     generation++;
     if (!fresh) return;

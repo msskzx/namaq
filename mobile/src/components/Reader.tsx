@@ -38,12 +38,11 @@ import VoiceWaves from '@/ui/VoiceWaves';
 import { foldBar } from '@shared/barPlaces';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
-import type { Place as FoundPlace } from '@shared/quran/voice/place';
 import { useVoiceRecite } from './recite/useVoiceRecite';
 import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { spreadOf, turn } from '@shared/quran/readerPage';
-import { pageModel, positionAt, reciteView } from '@shared/quran/recitePage';
+import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { back } from '@/lib/ways';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
 import { holdImmersive } from '@/lib/chrome';
@@ -207,10 +206,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       if (reviewing) { if (reviewNext) jump({ page: pageOfAyah(markAyah(reviewNext)) ?? page, key: reviewNext, mark: false }, 'review'); }
       else if (page < PAGES) turnTo(page + 1);
     } });
-  const goToPlace = (place: FoundPlace) => {
-    const to = pageOfAyah(place.key) ?? page;
+  const goToPlace = (key: string) => {
+    const to = pageOfAyah(key) ?? page;
     if (to !== page) { setMemorizing(false); setPage(to); }
-    setPosition(positionAt(modelOf(to), place));
+    setPosition({ start: key, shown: null, words: 0 });
   };
   const voice = useVoiceRecite({ model, position: reviewing ? null : position, setPosition, onPastEnd: () => { if (page < PAGES) turnTo(page + 1); }, onPlace: goToPlace });
   const { view, boxes, checked, setChecked } = recite;

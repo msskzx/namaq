@@ -2,7 +2,8 @@ export const SAMPLE_RATE = 16_000;
 export const MEL_BINS = 80;
 const WINDOW = 400;
 const HOP = 160;
-const BINS = WINDOW / 2 + 1;
+const HALF = WINDOW / 2;
+const BINS = HALF + 1;
 const FLOOR = 1e-10;
 const RANGE = 8;
 
@@ -15,7 +16,8 @@ function hzScale(mel: number): number {
   return mel >= 15 ? 1000 * Math.exp((Math.log(6.4) / 27) * (mel - 15)) : 200 * mel / 3;
 }
 
-const filters: Float32Array[] = (() => {
+type Filter = { start: number; weights: Float32Array };
+const filters: Filter[] = (() => {
   const top = melScale(SAMPLE_RATE / 2);
   const points = Array.from({ length: MEL_BINS + 2 }, (_, at) => hzScale(top * at / (MEL_BINS + 1)));
   return Array.from({ length: MEL_BINS }, (_, mel) => {
@@ -27,14 +29,17 @@ const filters: Float32Array[] = (() => {
       const falling = (points[mel + 2] - hz) / (points[mel + 2] - points[mel + 1]);
       row[bin] = Math.max(0, Math.min(rising, falling)) * norm;
     }
-    return row;
+    const start = row.findIndex(weight => weight > 0);
+    return { start, weights: row.slice(start, row.findLastIndex(weight => weight > 0) + 1) };
   });
 })();
 
 const hann = Float32Array.from({ length: WINDOW }, (_, at) => 0.5 - 0.5 * Math.cos(2 * Math.PI * at / WINDOW));
 const cosTable = Float64Array.from({ length: WINDOW }, (_, at) => Math.cos(2 * Math.PI * at / WINDOW));
 const sinTable = Float64Array.from({ length: WINDOW }, (_, at) => -Math.sin(2 * Math.PI * at / WINDOW));
-const RADICES = [5, 5, 2, 2, 2, 2];
+const RADICES = [5, 5, 2, 2, 2];
+const sumRe = new Float64Array(5);
+const sumIm = new Float64Array(5);
 
 function fft(re: Float64Array, im: Float64Array, offset: number, stride: number, size: number, outRe: Float64Array, outIm: Float64Array, out: number, depth: number) {
   if (size === 1) {
@@ -46,8 +51,6 @@ function fft(re: Float64Array, im: Float64Array, offset: number, stride: number,
   const part = size / radix;
   for (let r = 0; r < radix; r++) fft(re, im, offset + r * stride, stride * radix, part, outRe, outIm, out + r * part, depth + 1);
   const step = WINDOW / size;
-  const sumRe = new Float64Array(radix);
-  const sumIm = new Float64Array(radix);
   for (let k = 0; k < part; k++) {
     for (let q = 0; q < radix; q++) {
       let accRe = 0;
@@ -76,18 +79,34 @@ function reflect(samples: ArrayLike<number>, at: number, length: number): number
   return samples[at];
 }
 
-const frame = new Float64Array(WINDOW);
-const zeros = new Float64Array(WINDOW);
-const spectrumRe = new Float64Array(WINDOW);
-const spectrumIm = new Float64Array(WINDOW);
+const even = new Float64Array(HALF);
+const odd = new Float64Array(HALF);
+const mixedRe = new Float64Array(HALF);
+const mixedIm = new Float64Array(HALF);
+const power = new Float64Array(BINS);
 
 function frameLogs(samples: ArrayLike<number>, length: number, at: number, into: Float32Array, offset: number) {
-  for (let i = 0; i < WINDOW; i++) frame[i] = reflect(samples, at * HOP + i - WINDOW / 2, length) * hann[i];
-  fft(frame, zeros, 0, 1, WINDOW, spectrumRe, spectrumIm, 0, 0);
+  const start = at * HOP - HALF;
+  for (let i = 0; i < HALF; i++) {
+    even[i] = reflect(samples, start + 2 * i, length) * hann[2 * i];
+    odd[i] = reflect(samples, start + 2 * i + 1, length) * hann[2 * i + 1];
+  }
+  fft(even, odd, 0, 1, HALF, mixedRe, mixedIm, 0, 0);
+  for (let bin = 0; bin < BINS; bin++) {
+    const here = bin % HALF;
+    const mirror = (HALF - bin) % HALF;
+    const evenRe = (mixedRe[here] + mixedRe[mirror]) / 2;
+    const evenIm = (mixedIm[here] - mixedIm[mirror]) / 2;
+    const oddRe = (mixedIm[here] + mixedIm[mirror]) / 2;
+    const oddIm = (mixedRe[mirror] - mixedRe[here]) / 2;
+    const re = evenRe + oddRe * cosTable[bin] - oddIm * sinTable[bin];
+    const im = evenIm + oddRe * sinTable[bin] + oddIm * cosTable[bin];
+    power[bin] = re * re + im * im;
+  }
   for (let m = 0; m < MEL_BINS; m++) {
     let sum = 0;
-    const row = filters[m];
-    for (let bin = 0; bin < BINS; bin++) sum += row[bin] * (spectrumRe[bin] ** 2 + spectrumIm[bin] ** 2);
+    const { start, weights } = filters[m];
+    for (let at = 0; at < weights.length; at++) sum += weights[at] * power[start + at];
     into[offset + m] = Math.log10(Math.max(sum, FLOOR));
   }
 }
@@ -123,7 +142,7 @@ export class MelStream {
     this.samples = fit(this.samples, this.length, this.length + chunk.length);
     this.samples.set(chunk, this.length);
     this.length += chunk.length;
-    const ready = Math.max(0, Math.floor((this.length - WINDOW / 2) / HOP));
+    const ready = Math.max(0, Math.floor((this.length - HALF) / HOP));
     this.logs = fit(this.logs, this.frames * MEL_BINS, ready * MEL_BINS);
     for (; this.frames < ready; this.frames++) frameLogs(this.samples, this.length, this.frames, this.logs, this.frames * MEL_BINS);
   }

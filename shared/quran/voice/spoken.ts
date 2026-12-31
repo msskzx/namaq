@@ -65,7 +65,9 @@ function wordSounds(word: string, index: number): Sound[] {
 }
 
 export function expectedSounds(words: readonly string[]): Sound[] {
-  return merged(words.flatMap(wordSounds), (last, sound) => { last.vowelWord = sound.word; });
+  const written = words.flatMap(wordSounds);
+  const joins = ({ letter, soft, word }: Sound, next?: Sound) => letter === 'ن' && soft && next?.letter === 'م' && next.word !== word;
+  return merged(written.filter((sound, at) => !joins(sound, written[at + 1])), (last, sound) => { last.vowelWord = sound.word; });
 }
 
 const HEARD_AS: Record<string, string> = { 'ں': 'ن', '۾': 'م' };

@@ -14,8 +14,8 @@ it('finds an ayah from what follows its start, also when one letter in nine is m
     if (index % EVERY) return [];
     const said = soundLetters(ayat.slice(index, index + 30).flatMap(({ words }) => words)).slice(0, LETTERS_SAID);
     const heard = [...said].map((letter, at) => (at % MISHEARD === 4 ? (letter === 'ب' ? 'س' : 'ب') : letter)).join('');
-    const { found } = findPlace(book, heard, [], '');
-    return found?.place.key === key && found.place.word === 0 ? [] : [key];
+    const { found } = findPlace(book, heard, []);
+    return found?.key === key ? [] : [key];
   });
   expect(missed).toEqual([]);
 });
@@ -25,12 +25,19 @@ it('loses no word of the ayah to a misheard basmala when only the isti\'adha cam
   const late = ayat.flatMap(({ key }, index) => {
     if (index % EVERY || key === '1:1') return [];
     const said = soundLetters(ayat.slice(index, index + 30).flatMap(({ words }) => words)).slice(0, LETTERS_SAID);
-    const { found } = findPlace(book, soundLetters(istiadha) + said, [istiadha, ayat[0].words], '');
-    return found?.place.key === key && found.place.word === 0 ? [] : [`${key} ${found?.place.key}:${found?.place.word}`];
+    const { found } = findPlace(book, soundLetters(istiadha) + said, [istiadha, ayat[0].words]);
+    return found?.key === key ? [] : [`${key} ${found?.key}`];
   });
   expect(late).toEqual([]);
 });
 
 it('goes nowhere while what was said fits several ayat', () => {
-  expect(findPlace(book, soundLetters(['فَبِأَيِّ', 'ءَالَآءِ', 'رَبِّكُمَا', 'تُكَذِّبَانِ']), [], '').found).toBeNull();
+  expect(findPlace(book, soundLetters(['فَبِأَيِّ', 'ءَالَآءِ', 'رَبِّكُمَا', 'تُكَذِّبَانِ']), []).found).toBeNull();
+});
+
+it('needs only the opening letters of a surah when no other ayah starts with them', () => {
+  const placeOf = (word: string) => findPlace(book, soundLetters([word]), []).found?.key;
+  expect(placeOf('عٓسٓقٓ')).toBe('42:2');
+  expect(placeOf('كٓهيعٓصٓ')).toBe('19:1');
+  expect(placeOf('الٓمٓ')).toBeUndefined();
 });

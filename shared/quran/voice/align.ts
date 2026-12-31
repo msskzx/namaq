@@ -9,6 +9,7 @@ const EXTRA_ON = 0.5;
 const LOOSE_MATCH = 0.3;
 const SPARE_HAMZA = 0.2;
 const GO_BACK = 1.5;
+const SKIP_SPARE = 0.1;
 const LEAST_DOUBT = 0.1;
 const CERTAIN = 5;
 const LOOSE: Record<string, string> = { 'ت': 'ه', 'ن': 'م', 'م': 'ن' };
@@ -32,7 +33,7 @@ const STATES = 4;
 const NEVER = -1;
 
 // see docs/quality/voice-following.md
-export function align(want: Sound[], heard: HeardSound[], { doubt, from, known }: { doubt: Doubt; from: number; known: number }): Path {
+export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, spare }: { doubt: Doubt; from: number; known: number; spare: (word: number) => boolean }): Path {
   const rows = heard.length + 1;
   const cols = want.length + 1;
   const starts = want.flatMap((sound, at) => (want[at - 1]?.word === sound.word ? [] : [at]));
@@ -44,7 +45,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known }
     return same === -1 ? kinds.push(sound) - 1 : same;
   });
   const wordStarts = new Set(starts);
-  const skipping = want.map((sound, at) => ({ open: skipCost(sound, true, wordStarts.has(at)), on: skipCost(sound, false, wordStarts.has(at)) }));
+  const skipping = want.map((sound, at) => (spare(sound.word) ? { open: SKIP_SPARE, on: 0 } : { open: skipCost(sound, true, wordStarts.has(at)), on: skipCost(sound, false, wordStarts.has(at)) }));
   const matching = heard.map(sound => kinds.map(kind => matchCost(kind, sound, doubt)));
 
   const cost = new Float64Array(rows * cols * STATES).fill(Infinity);
