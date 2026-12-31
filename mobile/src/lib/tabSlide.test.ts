@@ -1,13 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FLICK, SWIPE_ORDER, besideSlot, nearness, pull, settleOn, shownWhile, slideX, slotOf, swipesFrom } from './tabSlide';
+import { FLICK, START, SWIPE_ORDER, besideSlot, nearness, pull, settleOn, shownWhile, slideX, slotOf, swipesFrom, withinTap } from './tabSlide';
 import { TAB_HOME } from './tabGroups';
 
 const WIDTH = 440;
 const FAR = WIDTH / 2;
 
 describe('swiping between the main tabs (owner 2026-12-12)', () => {
+  it('accepts drift up to the start of a swipe but rejects a swipe or vertical scroll', () => {
+    for (const direction of [-1, 1]) {
+      expect(withinTap(direction * START, 0)).toBe(true);
+      expect(withinTap(direction * (START + 1), 0)).toBe(false);
+      expect(withinTap(0, direction * 11)).toBe(false);
+    }
+  });
+
   it('goes along the bar in its own order, every tab once', () => {
     const bar = readFileSync(join(__dirname, '../ui/TabBar.tsx'), 'utf8');
     const keys = [...bar.slice(bar.indexOf('const BUTTONS'), bar.indexOf('];', bar.indexOf('const BUTTONS'))).matchAll(/key: '([^']+)'/g)].map(match => match[1]);

@@ -7,6 +7,12 @@ const AWAY_FROM = 100;
 
 export const START = 16;
 export const LEAVE = 12;
+const VERTICAL_SLOP = 10;
+
+export function withinTap(dx: number, dy: number) {
+  return Math.abs(dx) <= START && Math.abs(dy) <= VERTICAL_SLOP;
+}
+
 export const PULL_AT_END = 0.25;
 export const FLICK = 600;
 

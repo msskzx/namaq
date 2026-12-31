@@ -8,6 +8,7 @@ import type { LexiconPools } from './lexiconScan';
 import type { RootPool } from './lexiconRootPool';
 
 export type PhonePools = {
+  adhkar: { at: number; candidates: [at: number, score: number][] }[];
   nasabFill: string[];
   nasabFathers: Father[];
   fatherKeys: Record<string, string>;

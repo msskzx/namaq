@@ -790,6 +790,7 @@ test('the recite bar opens with its way out, and every button behind «المز�
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
   await expect(bar.getByRole('button', { name: 'إنهاء التسميع' })).toBeVisible();
   await moreRecite(page);
+  await expect(bar).toBeInViewport({ ratio: 1 });
   const edge = (await bar.boundingBox())!;
   expect(edge.x).toBeGreaterThanOrEqual(0);
   expect(edge.x + edge.width).toBeLessThanOrEqual(360);

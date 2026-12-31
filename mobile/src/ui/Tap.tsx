@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { Pressable, type GestureResponderEvent } from 'react-native';
 import { slopFor, type Slop } from './tapSize';
-import { tabSlide } from '@/lib/tabSwipe';
+import { tabSlide, withinTap } from '@/lib/tabSwipe';
 
-const SLOP = 10;
 const HOVER_OPACITY = 0.85;
 
 function point(event: GestureResponderEvent): { x: number; y: number } | null {
@@ -32,7 +31,7 @@ export function Tap({ onPressIn, onPress, onLayout, hitSlop, style, onHoverIn, o
         const from = start.current, to = point(event);
         start.current = null;
         if (tabSlide.drag.get() !== 0) return;
-        if (!from || !to || Math.hypot(to.x - from.x, to.y - from.y) <= SLOP) onPress(event);
+        if (!from || !to || withinTap(to.x - from.x, to.y - from.y)) onPress(event);
       } : undefined} />
   );
 }
