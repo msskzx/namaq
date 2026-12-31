@@ -83,7 +83,7 @@ export const USE = {
 
 export const SOURCES: Source[] = [
   {
-    id: 'adhkar-nawawi', group: 'books',
+    id: 'adhkar-nawawi', group: 'books', files: ['shared/data/quiz/endings.json'],
     title: { ar: 'الأذكار', en: 'al-Adhkar' }, author: { ar: 'يحيى بن شرف النووي', en: 'al-Nawawi' },
     edition: 'تحقيق عبد القادر الأرنؤوط، دار الفكر، طبعة جديدة منقحة ١٤١٤هـ/١٩٩٤م، جزء واحد', link: shamela(1956),
     licence: {
@@ -128,12 +128,12 @@ export const SOURCES: Source[] = [
     edition: 'دار المنهاج، بيروت، الطبعة الأولى ١٤٣٠هـ، عناية قصي محمد نورس الحلاق وأنور بن أبي بكر الشيخي؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(12836), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
+    id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json', 'shared/data/quiz/endings.json', 'shared/data/quiz/held.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
     edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar, USE.caliphs, USE.told, USE.drawn, USE.adhkar],
   },
   {
-    id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
+    id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json', 'shared/data/quiz/endings.json', 'shared/data/quiz/held.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
     edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.caliphs, USE.drawn, USE.adhkar],
   },
@@ -575,7 +575,7 @@ export const SOURCES: Source[] = [
     uses: [USE.tafsir],
   },
   {
-    id: 'quranpedia', group: 'data', files: ['shared/data/quran/surahTopics.json', 'scripts/quran/buildQiraat.ts'],
+    id: 'quranpedia', group: 'data', files: ['shared/data/quran/surahTopics.json', 'scripts/quran/buildQiraat.ts', 'shared/data/quiz/held.json'],
     title: { ar: 'الموسوعة القرآنية: ملفات القراءات والتفسير والسور', en: 'Quranpedia: the qira’at, tafsir and surahs dumps' },
     edition: 'القراءات إصدار ٢٠٢٦-١٢-٢٢، تفسير السعدي إصدار ٢٠٢٦-١٢-٢٢، السور إصدار ٢٠٢٦-١٢-٢٢، الصرف والإعراب النحوي إصدار ٢٠٢٦-١١-١٤، التبيان للعكبري إصدار ٢٠٢٦-٠٨-١٠ وأرقام صفحاته من إصدار ٢٠٢٦-١٢-٢٢، الكشاف إصدار ٢٠٢٦-٠٨-١٠', link: { url: 'https://quranpedia.net/dumps', label: 'quranpedia.net' },
     licence: {
@@ -605,7 +605,7 @@ export const SOURCES: Source[] = [
     uses: [USE.meaning, USE.darkSea, USE.drawn],
   },
   {
-    id: 'mukhtar-razi', group: 'books', files: ['scripts/lexicon/aliases.json', 'scripts/lexicon/mukhtar.ts'],
+    id: 'mukhtar-razi', group: 'books', files: ['scripts/lexicon/aliases.json', 'scripts/lexicon/mukhtar.ts', 'shared/data/quiz/held.json'],
     title: { ar: 'مختار الصحاح', en: 'Mukhtar al-Sihah' }, author: { ar: 'زين الدين الرازي', en: 'Zayn al-Din al-Razi' },
     edition: 'تحقيق يوسف الشيخ محمد، المكتبة العصرية والدار النموذجية، الطبعة الخامسة ١٤٢٠هـ/١٩٩٩م', link: shamela(23193),
     licence: {

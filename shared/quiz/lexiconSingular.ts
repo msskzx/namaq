@@ -11,8 +11,11 @@ import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 export const LEXICON_NO_SINGULAR = 'LEXICON_NO_SINGULAR';
 export const LEXICON_NO_SINGULAR_NAME = 'لا واحد له من لفظه';
 
+const BOOK_GIVES_A_SINGULAR = new Set(['حماال', 'عرم']);
+const READ_AS_ANOTHER_WORD = new Set(['اولي']);
+
 let none: Pair[] | undefined;
-export const noSingular = () => (none ??= pool('lexicon').none.map(unstore));
+export const noSingular = () => (none ??= pool('lexicon').none.map(unstore).filter(pair => !BOOK_GIVES_A_SINGULAR.has(bareWord(pair.word)) && !READ_AS_ANOTHER_WORD.has(bareWord(pair.word))));
 
 let plurals: Pair[] | undefined;
 export const pluralsOfSingular = () => (plurals ??= pool('lexicon').plural.map(unstore));

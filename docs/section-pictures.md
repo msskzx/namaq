@@ -4,9 +4,9 @@ Pictures that head the sections of three pages and the cards of the home feed (o
 
 ## A person's page
 
-One picture for each kind of section, the same for every person: مناقبه a summit in the first light, صفته still water that reflects what stands over it, حياته one road from morning to night, صلاته a tree, آيات a closed mushaf on its stand, ترجمته an open book. أماكنه has no picture, because its map is one.
+The owner painted مناقبه, نسبه, أماكنه and صفته in Muse as cut paper from our plans (2026-12-31), so a new picture beside them needs the same paper. One picture for each kind of section, the same for every person: مناقبه a bright star among others, صفته three palms and their reflection in still water, حياته one road from morning to night, نسبه a tree, صلاته two ropes looped through each other, آيات three ayah roundels, ترجمته an open book, أماكنه a map with a marked place. The water under صفته reflects no moon or other light, because the Prophet ﷺ has the same card.
 
-The top of the page has a picture for each group (owner, 2026-12-25). A person in several groups takes the first in this table. Everyone else, a person whose place in a group is disputed, and the Prophet ﷺ keep the star. The choice is in `mobile/src/lib/personArt.ts`.
+The top of the page has a picture for each group (owner, 2026-12-25). A person in several groups takes the first in this table. Everyone else, and a person whose place in a group is disputed, keep the star. The Prophet ﷺ has a picture of his own, rain on the land. The choice is in `mobile/src/lib/personArt.ts`.
 
 | Picture (`mobile/assets/heads`) | Group | What it shows |
 |---|---|---|
@@ -149,12 +149,12 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
 | mustalah | scales that weigh a sound link against a broken one |
 | people | what someone carries on a long walk: a tied bundle, a staff and a full water skin, with nobody there. For everything that opens التراجم as a whole (owner, 2026-12-30). No cloak or sandals, which read as relics of the Prophet ﷺ. The objects were painted in Muse from our sketch; the paper rings, the shelf and the shadows are drawn by code |
-| person | a bright star among others |
+| person | a bright star among others, over dark hills. The owner painted it in Muse from our sketch (2026-12-31) |
 | life | two lines of footprints that meet and go on together toward the sun |
-| nasab | a tree |
+| nasab | a wide old tree whose trunk parts again and again. The owner painted it in Muse from our sketch (2026-12-31) |
 | ties | two ropes looped through each other |
 | battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |
-| atlas | a map with a marked place |
+| atlas | a map with a dashed path to a marked place |
 | stories | a scroll with a road through palms |
 | scenes | a framed picture |
 | adhkar | morning and evening in one sky |

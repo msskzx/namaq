@@ -60,9 +60,9 @@ export function RaiseOnTap() {
 
 export type HalfSheet = { first?: number; sight?: InSight; over?: React.ReactNode; onSwipeUp?: () => void };
 
-type Task = { end: ModalEnd; loses: string | null };
+type Task = { end: ModalEnd | null; loses: string | null };
 
-export function FullScreen({ open, onClose, title, end, loses = null, onDismiss, palette, children }: { open: boolean; onClose: () => void; title: string; end: ModalEnd;
+export function FullScreen({ open, onClose, title, end, loses = null, onDismiss, palette, children }: { open: boolean; onClose: () => void; title: string; end: ModalEnd | null;
   loses?: string | null; onDismiss?: () => void; palette: Palette; children: React.ReactNode }) {
   return <Presented open={open} onClose={onClose} title={title} task={{ end, loses }} onDismiss={onDismiss} palette={palette}>{children}</Presented>;
 }

@@ -12,6 +12,7 @@ export type RootBook = { roots: StoredHead[]; heading: (at: number) => string | 
 const WRONG = 3;
 const WEAK = new Set(['ا', 'و', 'ي', 'ء']);
 const SHORTEST_FORM = 3;
+const ALSO_ITS_ROOT: Record<string, string[]> = { ءله: ['ليه', 'ءلل'] };
 
 export const lexiconWordForms = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(fold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);
 
@@ -48,7 +49,7 @@ export function wrongRoots({ roots, heading, folded }: RootBook) {
     if (!found) {
       const right = rootLetters(heading(answer)!);
       const near = new Map(pairsOf(right).flatMap(pair => byPair.get(pair) ?? []).map(head => [head[0], head]));
-      found = [...near.values()].filter(([at, letters]) => at !== answer && letters !== right && letters.length === right.length && shared(letters, right) >= 2);
+      found = [...near.values()].filter(([at, letters]) => at !== answer && letters !== right && !ALSO_ITS_ROOT[right]?.includes(letters) && letters.length === right.length && shared(letters, right) >= 2);
       nearAnswer.set(answer, found);
     }
     return found;

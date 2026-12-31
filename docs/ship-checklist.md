@@ -43,7 +43,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Every page shows its sources, inline where something is quoted, each section with its own reference. A reference is collapsed to the book name (and author); a tap opens volume, page, edition and link. On a home card it is the source line under the buttons (section 4). No global sources sheet. (owner 11-16, 11-19)
 - [ ] A reference gives the surah name first, then the ayah: «الطور ١٧». (owner 11-14)
 - [ ] No review labels ("unreviewed", "pending") in the UI. A value without a book page still shows plainly; its review status stays in the data (ADR 0008). (owner 11-17, 11-18)
-- [ ] Prophets carry «عليه السلام» and the Prophet ﷺ. ﷺ is the only honorific kept as a sign; the others are spelled out, except beside the big name on a scene's card (owner 12-28).
+- [ ] Prophets carry «عليه السلام» and the Prophet ﷺ. ﷺ is the only honorific kept as a sign; the others are spelled out, except beside the big name on a scene's card (owner 12-28) and in our own words in the welcome (owner 12-31).
 - [ ] Tarajim: one speaker per virtue, and the Prophet's words inside a report are credited to him. A mention is tied to a catalog person only when the page makes it certain. Al-Waqidi is used only for maghazi facts.
 - [ ] An ayah-to-person link carries its kind and the source's wording. Tafsir and asbab sources are graded through a named scholar. (owner 11-18)
 - [ ] Sira stories: the whole report, split into moments word for word, with the whole isnad open before it (owner 12-02) and other reports full but folded. Plain paragraphs, people chips once under the title, enough background to follow. Fitna battles show only name, year, place and people. (owner 11-18, 11-19)
