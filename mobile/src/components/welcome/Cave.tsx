@@ -59,9 +59,9 @@ export function Cave({ width, height, palette, motion }: { width: number; height
           <View style={{ flex: 1, backgroundColor: WELCOME_ART.cave }} />
         </>
       ))}
-      {piece('words', motion?.words, { position: 'absolute', left: width * WORDS.side, width: width * (1 - 2 * WORDS.side), top: width * WORDS.from, height: height - width * (WORDS.from + WORDS.bottom), justifyContent: 'space-between' }, (
+      {piece('words', motion?.words, { position: 'absolute', left: width * WORDS.side, width: width * (1 - 2 * WORDS.side), top: width * WORDS.from, minHeight: height - width * (WORDS.from + WORDS.bottom), justifyContent: 'space-between' }, (
         <>
-          <View style={{ height: width * WORDS.line * WORDS.lines }}>
+          <View style={{ minHeight: width * WORDS.line * WORDS.lines }}>
             <WhenRead draw={() => <Preserved passage={caveWords()} quran={WELCOME_ART.words} selectable={false} style={{ ...ink, fontSize: width * WORDS.size / fontScale, lineHeight: width * WORDS.line / fontScale }} />} />
           </View>
           <Text allowFontScaling={false} style={{ ...ink, fontSize: source, lineHeight: source * 1.6 }}>{CAVE_SOURCE}</Text>
