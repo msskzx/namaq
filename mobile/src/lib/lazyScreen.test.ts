@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { lazyScreen, warmScreens } from './lazyScreen';
-import { noteTouch } from './touches';
+import { noteActivity, noteTouch } from './touches';
 
 vi.mock('./appData', () => ({ loadAppData: async () => {} }));
 vi.mock('../components/WhenRead', () => ({ default: () => null }));
 
-it('leaves a quiet interval after each touch before loading another unused screen', async () => {
+it('leaves a quiet interval after touches and momentum scrolling before loading another unused screen', async () => {
   vi.useFakeTimers();
   const load = vi.fn(() => ({ default: () => null }));
   lazyScreen(load);
@@ -16,10 +16,10 @@ it('leaves a quiet interval after each touch before loading another unused scree
     expect(load).toHaveBeenCalledTimes(1);
     noteTouch();
     await vi.advanceTimersByTimeAsync(400);
-    noteTouch();
-    await vi.advanceTimersByTimeAsync(400);
+    noteActivity();
+    await vi.advanceTimersByTimeAsync(499);
     expect(load).toHaveBeenCalledTimes(1);
-    await vi.runAllTimersAsync();
+    await vi.advanceTimersByTimeAsync(1);
     expect(load).toHaveBeenCalledTimes(2);
   } finally {
     stop();

@@ -67,33 +67,34 @@ function ending(at: number) {
 export function dhikrPool() {
   const all = ADHKAR.flatMap((_, at) => ending(at) ?? []);
   return all.map(({ at, text, start, end }) => {
-    const ranks = new Map<number, number[]>();
+    const candidates: [number, number][] = [];
     for (const other of all) {
-      if (other.at === at || bare(text).includes(bare(other.end)) || bare(other.text).startsWith(bare(start)) || sharesWord(end, other.end)) continue;
-      const score = likeness(end, other.end);
-      const group = ranks.get(score) ?? [];
-      group.push(other.at);
-      ranks.set(score, group);
+      if (other.at === at || bare(text).includes(bare(other.end)) || bare(other.text).startsWith(bare(start))) continue;
+      candidates.push([other.at, likeness(end, other.end)]);
     }
-    return { at, ranks: [...ranks].sort(([a], [b]) => b - a).map(([, group]) => group) };
+    return { at, candidates };
   });
 }
 
+const slots = Array.from({ length: CHOICES }, (_, i) => i);
+
 export function completeDhikrQuestions(random: Random, limit = Infinity): ChoiceQuestion[] {
-  return shuffle(pool('adhkar'), random).slice(0, limit).map(({ at, ranks }) => {
+  const draws = pool('adhkar').map(({ at, candidates }) => ({
+    at,
+    candidates: shuffle(candidates, random),
+    order: shuffle(slots, random),
+  }));
+  return shuffle(draws, random).slice(0, limit).map(({ at, candidates, order }) => {
     const { item, start, end } = ending(at)!;
     const picked = [{ label: end, of: null as Dhikr | null }];
-    for (const group of ranks) {
-      for (const index of shuffle(group, random)) {
-        const other = ending(index)!;
-        if (picked.some(choice => bare(choice.label) === bare(other.end) || sharesWord(choice.label, other.end))) continue;
-        picked.push({ label: other.end, of: other.item });
-        if (picked.length === CHOICES) break;
-      }
+    for (const [index] of candidates.sort((a, b) => b[1] - a[1])) {
+      const other = ending(index)!;
+      if (picked.some(choice => bare(choice.label) === bare(other.end) || sharesWord(choice.label, other.end))) continue;
+      picked.push({ label: other.end, of: other.item });
       if (picked.length === CHOICES) break;
     }
     if (picked.length < CHOICES) throw Error('Missing endings for ' + item.id);
-    const choices = shuffle(picked, random);
+    const choices = order.map(i => picked[i]);
     const question: ChoiceQuestion = {
       key: `${ADHKAR_COMPLETE}:${item.id}`,
       family: ADHKAR_COMPLETE,

@@ -2,7 +2,7 @@ import { createElement, type ComponentType } from 'react';
 import { reportError } from '@shared/errors';
 import WhenRead from '../components/WhenRead';
 import { loadAppData } from './appData';
-import { onTouch } from './touches';
+import { quietFor } from './touches';
 
 type Screen = ComponentType<object>;
 type Loader = () => { default: Screen };
@@ -21,22 +21,20 @@ export function lazyScreen(load: Loader, { warm = true } = {}): Screen {
 export function warmScreens(first: number, gap = 120) {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const pause = () => {
-    clearTimeout(timer);
-    timer = setTimeout(next, first);
-  };
-  const unsubscribe = onTouch(() => { if (timer !== undefined) pause(); });
   const next = () => {
+    const wait = first - quietFor();
+    if (wait > 0) {
+      timer = setTimeout(next, wait);
+      return;
+    }
     const get = pending.shift();
     if (get) {
       try { get(); } catch (error) { reportError('lazy screen: preload', error); }
     }
     if (pending.length) timer = setTimeout(next, gap);
-    else unsubscribe();
   };
-  loadAppData().then(() => { if (!stopped) pause(); }, error => {
-    unsubscribe();
+  loadAppData().then(() => { if (!stopped) timer = setTimeout(next, first); }, error => {
     reportError('lazy screen: content', error);
   });
-  return () => { stopped = true; clearTimeout(timer); unsubscribe(); };
+  return () => { stopped = true; clearTimeout(timer); };
 }
