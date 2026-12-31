@@ -36,7 +36,7 @@ function NameSheet({ name, linked, onClose, palette }: { name?: CardName; linked
         <Credit facts={name.facts} palette={palette} quotes />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {holders && <OpenButton what="قائمتهم" label={`قائمة من وُصف بـ«${name.name}»`} onPress={holders} />}
-          {linked && first && <OpenInBook book="siyar" printed={siyarPlace(first.volume, Number(first.page))} words={nameParts(name.facts[0])[0]} onClose={onClose} palette={palette} />}
+          {linked && first && !first.work && <OpenInBook book="siyar" printed={siyarPlace(first.volume, Number(first.page))} words={nameParts(name.facts[0])[0]} onClose={onClose} palette={palette} />}
         </View>
       </ScrollView>}
     </Sheet>
