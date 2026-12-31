@@ -32,11 +32,11 @@ const SKIP = 1;
 const EXTRA = 2;
 const RETURN = 3;
 const LEAPT = 4;
-const STATES = 5;
 const NEVER = -1;
 
 // see docs/quality/voice-following.md
-export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, spare }: { doubt: Doubt; from: number; known: number; spare: (word: number) => boolean }): Path {
+export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, spare, leaps, anywhere }: { doubt: Doubt; from: number; known: number; spare: (word: number) => boolean; leaps: boolean; anywhere: boolean }): Path {
+  const STATES = leaps ? LEAPT + 1 : LEAPT;
   const rows = heard.length + 1;
   const cols = want.length + 1;
   const starts = want.flatMap((sound, at) => (want[at - 1]?.word === sound.word ? [] : [at]));
@@ -97,7 +97,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
     }
   };
 
-  cost[cell(0, first)] = 0;
+  for (const at of anywhere ? starts : [first]) cost[cell(0, at)] = 0;
   for (let i = 0; i < rows; i++) {
     for (let j = 0; i > 0 && j < cols; j++) {
       const { letter } = heard[i - 1];
@@ -106,7 +106,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
       reach(cell(i, j) + EXTRA, cell(i - 1, j), extraCost(letter, true), extraCost(letter, false), EXTRA);
     }
     skip(i);
-    leap(i);
+    if (leaps) leap(i);
     goBack(i);
     skip(i);
   }
@@ -123,7 +123,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
   let i = rows - 1;
   let j = end;
   let state = lowest(i, j);
-  while (i > 0 || j !== first || state === RETURN) {
+  while (i > 0 || cost[cell(0, j) + state] > 0) {
     if (state !== LEAPT || landing === -1) previous = came[cell(i, j) + state];
     if (state === LEAPT && landing === -1) landing = leapt[i * cols + j];
     if (state === EXTRA) { extras++; i--; }
