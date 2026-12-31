@@ -93,7 +93,7 @@ export function createContentSync(keys: SyncKeys) {
     try {
       return { status: 200, body: await sync(reciter, params.get('t') || undefined) };
     } catch (error) {
-      if (!(error instanceof SyncError)) return { status: 502, body: { error: 'Sync failed' } };
+      if (!(error instanceof SyncError)) return { status: 502, body: { error: 'Sync failed', reason: 'network' } };
       if (START_AGAIN.includes(error.code ?? '')) return { status: 200, body: { resync: true } };
       return { status: error.status, body: { error: 'Sync failed', reason: error.message } };
     }

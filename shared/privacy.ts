@@ -4,7 +4,7 @@ export const CONTACT_EMAIL = 'namaq.namariq@gmail.com';
 
 export const PRIVACY_TITLE: Bi = { ar: 'سياسة الخصوصية لتطبيق نمق', en: 'Privacy policy of the Namaq app' };
 
-export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٩ ديسمبر ٢٠٢٦', en: 'Last updated: 29 December 2026' };
+export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٣١ ديسمبر ٢٠٢٦', en: 'Last updated: 31 December 2026' };
 
 export type PrivacySection = { title: Bi; body: Bi; points?: Bi[]; link?: { url: string; label: Bi } };
 

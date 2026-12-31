@@ -15,7 +15,7 @@ interface Env {
 }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 const html = (page: string) => new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 const PAGES = new Map([['', homePage], ['about', aboutPage], ['privacy', privacyPage]]);
 const CODE = /^\d{6}$/;
@@ -141,7 +141,7 @@ export default {
     if (root === 'listen-sync' && !code && request.method === 'GET') {
       listenSync ??= createContentSync({ id: env.QF_CLIENT_ID, secret: env.QF_CLIENT_SECRET, env: env.QF_ENV });
       const { status, body } = await listenSync(url.searchParams);
-      return json(body, status);
+      return json(body, status, { 'Cache-Control': 'no-store' });
     }
     if (root !== 'parties') return json({ error: 'Not found' }, 404);
     if (!code && request.method === 'POST') {
