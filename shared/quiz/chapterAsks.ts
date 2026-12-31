@@ -21,6 +21,9 @@ const named = (kitab: SahihKitab, title: string) => {
   if (!kitabWords.has(kitab)) kitabWords.set(kitab, words(kitab.title).filter(word => !LITTLE.has(word)).map(core).filter(word => word.length >= 2));
   return kitabWords.get(kitab)!.some(word => mine.some(other => near(other, word)));
 };
+const MISPRINTED = new Set(['كتاب الحولات']);
+const plain = (title: string) => title.split(/\s+/).map(word => normalizeWord(word).replace(/[^ء-ي]/g, '')).join(' ').trim();
+export const isKitab = (title: string) => /^(?:كتاب|ابواب|فضائل|بدء) /.test(plain(title)) && !MISPRINTED.has(plain(title));
 export type SahihAsk = [n: number, i: number, ...kept: number[]];
 
 export function chapterAsks(books: readonly Pick<SahihIndex, 'slug' | 'kitabs'>[]): Record<string, SahihAsk[]> {
@@ -30,11 +33,12 @@ export function chapterAsks(books: readonly Pick<SahihIndex, 'slug' | 'kitabs'>[
       const key = words(bab.title).join(' ');
       homes.set(key, (homes.get(key) ?? new Set()).add(kitab.n));
     }
-    return [book.slug, book.kitabs.flatMap(kitab => kitab.babs.flatMap((bab, i): SahihAsk[] => {
+    return [book.slug, book.kitabs.filter(kitab => isKitab(kitab.title)).flatMap(kitab => kitab.babs.flatMap((bab, i): SahihAsk[] => {
       const said = words(bab.title);
       if (said.length < 3 || !bab.from || named(kitab, bab.title)) return [];
       if (/^و?(?:قول|قوله|قولوا|حدثنا)$/.test(said[0] ?? '') || /﴿/.test(bab.title)) return [];
-      const kept = book.kitabs.filter(other => other !== kitab && (homes.get(said.join(' '))!.has(other.n) || named(other, bab.title))).map(other => other.n);
+      if (said.some(word => /^حدثن[اي]$/.test(word)) || isKitab(bab.title)) return [];
+      const kept = book.kitabs.filter(other => other !== kitab && (!isKitab(other.title) || homes.get(said.join(' '))!.has(other.n) || named(other, bab.title))).map(other => other.n);
       return book.kitabs.length - 1 - kept.length >= CHOICES - 1 ? [[kitab.n, i, ...kept]] : [];
     }))];
   }));

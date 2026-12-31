@@ -37,7 +37,8 @@ function textOf(question: BranchQuestion | ChoiceQuestion): [shown: string[], ri
     return [[shown.key, shown.words.join(' '), asked.key, given.join(' ')], blanks.map(([from, to]) => asked.words.slice(from, to).join(' ')), []];
   }
   const labels = (right: boolean) => question.choices.filter(choice => isRightChoice(question, choice.value) === right).map(choice => choice.labelArabic).sort();
-  return [[question.promptArabic], labels(true), labels(false)];
+  const passage = 'passage' in question && question.passage ? [question.passage] : [];
+  return [[question.promptArabic, ...passage], labels(true), labels(false)];
 }
 
 export const printOf = (question: BranchQuestion | ChoiceQuestion) => questionPrint(...textOf(question));

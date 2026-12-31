@@ -65,6 +65,14 @@ describe('«في أي مادة؟»', () => {
     }
   });
 
+  it('never offers «ل ي هـ» or «أل ل» as wrong for the name «الله», since the book gives both for it', () => {
+    const fath = lexiconRootQuiz.questions({ range: null, filters: { surahs: '48' } }, 'medium', () => 0).filter(question => mukhtarHeading(Number(question.correctAnswer)) === 'أل هـ');
+    expect(fath).toHaveLength(1);
+    const offered = fath[0].choices.map(choice => rootLetters(mukhtarHeading(Number(choice.value))!));
+    expect(offered).not.toContain('ليه');
+    expect(offered).not.toContain('ءلل');
+  });
+
   it('asks «يَسۡرِ» (الفجر ٤) under «س ر ا», where the book quotes the ayah, beside headings like «ي س ر»', () => {
     const fajr = lexiconRootQuiz.questions({ range: null, filters: { surahs: '89' } }, 'medium', seeded(2)).find(question => question.ayahKey === '89:4');
     expect(fajr?.choices.find(choice => choice.value === fajr.correctAnswer)?.labelArabic).toBe(['س', 'ر', 'ا'].join(LETTER_GAP));

@@ -19,6 +19,14 @@ Every quiz kind gives a question the same choices each time it is asked, so the 
 
 «في أي سورة؟» is the one exception. Its wrong surahs also follow the level and the part of the Quran the user chose. No reader is needed for them, because a surah that holds the ayah's words is never offered.
 
+## Kinds read as a whole
+
+Two readers read every question of the kinds listed in `shared/quiz/readQuestions.test.ts` with all its choices, and opened the books for the right answers. `docs/quality/quiz-questions-read.tsv` holds the print of each question. When a question or one of its choices changes, the test fails. Read that question again, then update the file with `npx vitest run shared/quiz/readQuestions.test.ts -u`.
+
+`shared/data/quiz/held.json` names the questions that wait, each with its reason. Most hold a misprint that a printed copy has to settle, because the digital copy has it too. A question leaves the file once its fault is fixed.
+
+`shared/data/quiz/endings.json` holds the endings of «أكمل الذكر» and «أكمل الحديث». For each it gives how many words are hidden and three wrong endings, each one a run of words in another dhikr or hadith. They were picked by hand so that every one fits the grammar of the sentence and none is reported for that same text. No wrong ending is written by us.
+
 ## What passes for the mutashabihat
 
 The book must compare these ayat with each other. A book's group is everything it discusses in one place, so a group is often not a question. A comparison whose blanks leave one given word or none waits too, because the reader has nothing to go by.
