@@ -1,4 +1,4 @@
-import { expect, innerHeight, onScreen, open, scrollersIn, shown, stored, swipePager, test } from './fixtures';
+import { expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { tallCards } from '../longCards.mjs';
@@ -74,11 +74,16 @@ test('the mushaf card opens with the ayah selected, so reciting there starts fro
   await open(page, '/ayah?key=2:255');
   await shown(page.getByRole('link', { name: /^في المصحف/ })).first().click();
   await expect(page).toHaveURL(/\/mushaf\?at=2(%3A|:)255/);
+  // The reciting stands on the page itself: the ayah before stays readable, and the picked one is covered from its first word.
+  const inked = (word: string) => page.evaluate(text => [...document.querySelectorAll('span, div')]
+    .filter(node => !node.children.length && node.textContent?.normalize().trim() === text.normalize() && !node.closest('[aria-hidden="true"]') && getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, word);
+  await expect.poll(() => inked('ٱلۡحَيُّ')).toBe(1);
   await shown(page.getByRole('button', { name: /^تسميع/ })).first().click();
-  await expect(shown(page.getByText('الآية ٢٥٥ من سورة البقرة', { exact: true })).first()).toBeVisible();
+  await expect(shown(page.getByText(`الآية ٢٥٥ من سورة ${S(2)}`, { exact: true })).first()).toBeVisible();
   await expect(page.getByRole('radio')).toHaveCount(0);
   await shown(page.getByRole('button', { name: 'ابدأ التسميع' })).first().click();
-  await expect.poll(async () => (await stored<{ position: { start: string } }>(page, 'reader-recite-last'))?.position.start).toBe('2:255');
+  await expect.poll(() => inked('ٱلۡحَيُّ')).toBe(0);
+  expect(await inked('شَفَٰعَةٞۗ')).toBe(1);
 });
 
 // Every section is capped (owner, 2026-12-18: «كلماتها» and «البلاغة» showed a whole book entry): al-Raghib's article
