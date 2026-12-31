@@ -1,5 +1,5 @@
 import { tieName, turned, type JoinStep as Step } from '@shared/tarajimGraph';
-import { tiesGraph } from './tarajim';
+import { PROPHET, tiesGraph } from './tarajim';
 import { onLine, placeWords, wordWidth, type Spot } from './tieWords';
 import { arrange, ARROW, edge, mirrored, type Box, type Spots } from './tiesLayout';
 
@@ -20,7 +20,8 @@ const PAGE: Spacing = { w: LOOSE_W, gapX: 90, gapY: 52, link: 150 };
 type Place = Box;
 
 export function layout(nodes: readonly string[], steps: readonly Step[], first: string, width: number, tall: (slug: string) => number, spacing = PAGE) {
-  const depth = new Map<string, number>([[first, 0]]);
+  const highest = nodes.includes(PROPHET) ? PROPHET : undefined;
+  const depth = new Map<string, number>([[highest ?? first, 0]]);
   for (let changed = true; changed;) {
     changed = false;
     for (const step of steps) {
@@ -54,10 +55,10 @@ export function layout(nodes: readonly string[], steps: readonly Step[], first: 
   const sideways = steps.some(step => depth.get(step.from) === depth.get(step.to));
   const fits = !apart && !sideways && [...xs.values()].every(at => at.w >= READABLE_W);
   const pairs = steps.map(step => ({ a: step.from, b: step.to }));
-  const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: NODE_H, width });
+  const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: NODE_H, width, top: highest });
   if (relaxed) {
     const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: spacing.w, h: Math.max(NODE_H, tall(node)) }]));
-    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: false, scale: spacing.scale, fanned: () => false };
+    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: !!highest, scale: spacing.scale, fanned: () => false };
   }
   return { place, height: top.get(lastRow)! + half(lastRow) + 8, upright: true, scale: spacing.scale, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
 }

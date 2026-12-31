@@ -71,6 +71,12 @@ describe('what a relations video draws', () => {
     expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan']).film!.band).toEqual(TIES_WHOLE);
   });
 
+  it('shows no one beside or above the Prophet ﷺ at any step', () => {
+    for (const { place } of filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!.steps) {
+      expect(Object.keys(place).filter(slug => slug !== PROPHET && place[slug].y <= place[PROPHET].y)).toEqual([]);
+    }
+  });
+
   it('keeps every name and word off the buttons beside the lower half, on whichever side the phone\'s language puts them (owner, 2026-12-24)', () => {
     const { band, steps } = filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!;
     const least = 2 * TIES_SIZES.pillSide;

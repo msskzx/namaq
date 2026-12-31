@@ -839,7 +839,7 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'الإعدادات' }).click();
     await expect(page).toHaveURL(/\/settings$/);
     await page.getByRole('button', { name: 'اعرض الترحيب من جديد' }).click();
-    await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ابدأ من آية' })).toBeVisible();
   });
 
   // About, privacy and the sources are pages of the app, offline (owner, 2026-11-18), not links to the website.

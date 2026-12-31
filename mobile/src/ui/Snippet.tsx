@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react';
+import { Image, View, type ViewStyle } from 'react-native';
+import { Tap } from '@/ui/Tap';
+import { Text } from '@/ui/Text';
+import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
+import { ON_PICTURE, WELCOME_ART } from '@/lib/palette';
+import type { Palette } from '@/lib/theme';
+
+const CORNER = 12;
+const FRAME = 1;
+const lit = { borderWidth: 3, borderColor: WELCOME_ART.lit, boxShadow: WELCOME_ART.glow } as const;
+
+export default function Snippet({ label, onPress, width, height, palette, children }: { label: string; onPress: () => void; width: number; height: number; palette: Palette; children: ReactNode }) {
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={{ alignSelf: 'center', width: width + 2 * FRAME, height: height + 2 * FRAME, borderRadius: 16, borderWidth: FRAME, borderColor: palette.rule, overflow: 'hidden', backgroundColor: palette.paper }}>
+      {children}
+    </Tap>
+  );
+}
+
+export const LitRing = ({ width, height, style }: { width: number; height: number; style: ViewStyle }) =>
+  <View style={{ ...style, width, height, borderRadius: height / 2, ...lit }} />;
+
+export type SnippetDoorProps = { art: HeadArt; label: string; line?: string; width: number; height: number; on?: boolean };
+export function SnippetDoor({ art, label, line, width, height, on = false }: SnippetDoorProps) {
+  const edge = on ? lit.borderWidth : 0;
+  return (
+    <View style={{ width, height, ...(on ? { borderRadius: CORNER, zIndex: 1, ...lit } : null) }}>
+      <View style={{ flex: 1, borderRadius: on ? CORNER - edge : 0, overflow: 'hidden', justifyContent: 'center', paddingRight: height * 0.16, backgroundColor: ON_PICTURE.ground }}>
+        <Image source={HEAD_ART[art]} accessible={false} fadeDuration={0} style={{ position: 'absolute', bottom: 0, left: 0, width: width - 2 * edge, height: width * HEAD_ART_SHAPE }} />
+        <Text style={{ color: ON_PICTURE.ink, fontSize: height * 0.23, lineHeight: height * 0.36, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
+        {line ? <Text style={{ color: ON_PICTURE.ink, fontSize: height * 0.17, lineHeight: height * 0.27, textAlign: 'right' }}>{line}</Text> : null}
+      </View>
+    </View>
+  );
+}
