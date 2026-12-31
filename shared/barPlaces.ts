@@ -26,6 +26,12 @@ export function keepBarPlace(id: string, centre: { x: number; y: number }, scree
   store.write(JSON.stringify({ ...readBarPlaces(), [id]: { x: share(centre.x, screen.width), y: share(centre.y, screen.height), folded } }));
 }
 
+export function foldBar(id: string, start: { x: number; y: number }, folded: boolean) {
+  const saved = readBarPlaces()[id];
+  if ((saved?.folded ?? false) === folded) return;
+  store.write(JSON.stringify({ ...readBarPlaces(), [id]: { ...(saved ?? start), folded } }));
+}
+
 export function clampBox(centre: { x: number; y: number }, box: { width: number; height: number }, screen: { width: number; height: number }, clear: { top: number; bottom: number; side: number }) {
   'worklet';
   const left = Math.min(Math.max(clear.side, screen.width - clear.side - box.width), Math.max(clear.side, centre.x - box.width / 2));

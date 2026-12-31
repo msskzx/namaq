@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, Linking, Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as adhan from 'adhan';
 import { adhkarOf, anyAlert, planAll, plannedHere, planKey } from '@shared/adhanAlerts';
@@ -32,8 +32,6 @@ export async function allowAlerts(): Promise<boolean> {
 export async function alertsAllowed(): Promise<boolean> {
   try { return (await Notifications.getPermissionsAsync()).granted; } catch { return false; }
 }
-
-export const openPhoneSettings = () => { Linking.openSettings().catch(error => reportError('adhan: open settings', error)); };
 
 let lastKey = '';
 let running: Promise<void> = Promise.resolve();

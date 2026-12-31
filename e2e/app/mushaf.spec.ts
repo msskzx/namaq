@@ -47,6 +47,8 @@ const reciteFrom = async (page: Page, row?: RegExp, start: string | RegExp = 'ا
   await page.getByRole('button', { name: start }).click();
   await expect(page.getByRole('radiogroup', { name: 'من أين تبدأ؟' })).toHaveCount(0);
 };
+/** The recite bar shows one button and «المزيد»; the rest open above them (owner, 2026-12-31). */
+const moreRecite = (page: Page) => page.getByRole('button', { name: 'بقية أدوات التسميع', exact: true }).click();
 /** «نسيت» and «احفظ» open a bubble over the button: the ayah, or the lit words (owner, 2026-11-19, 2026-12-05). */
 const bubble = async (page: import('@playwright/test').Page, button: string, choice: string) => {
   await page.getByRole('button', { name: button, exact: true }).click();
@@ -673,6 +675,7 @@ test.describe('a forgotten ayah after ۞ in recite mode', () => {
   test('its ۞ takes the rose band only when the ayah\'s first word shows', async ({ page }) => {
     await open(page, '/read');
     const next = page.getByRole('button', { name: 'أظهر الكلمة التالية' });
+    await moreRecite(page);
     await expect(next).toBeVisible();
     const roses = [light.bands.forgot, dark.bands.forgot].map(rgb);
     const roseOnSign = () => page.evaluate(rose => {
@@ -776,23 +779,46 @@ test('recite from the top bar starts at the page start', async ({ page }) => {
   await reciteBarsHidden(page);
 });
 
-test('the recite bar keeps the owner\'s order, right to left, and every button fits inside it on a 360-point phone', async ({ page }) => {
-  // Owner, 2026-11-28: from the left, fold, end, page reset, step back, pen, next ayah, next word, each with its name under it.
+test('the recite bar opens as two buttons, and every button behind «المزيد» fits inside it on a 360-point phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
   await reciteFrom(page);
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
+  await expect(bar.getByRole('button')).toHaveCount(2);
+  await moreRecite(page);
+  await expect(bar.getByRole('button', { name: 'إنهاء التسميع' })).toBeVisible();
   const edge = (await bar.boundingBox())!;
-  const fromLeft = ['اطوِ', 'أنهِ', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
-  const buttons = await Promise.all(fromLeft.map(name => bar.getByRole('button').filter({ hasText: name }).boundingBox()));
-  for (const [at, box] of buttons.entries()) {
-    expect(box!.x).toBeGreaterThanOrEqual(edge.x);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(edge.x + edge.width);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(edge.y + edge.height);
-    expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
-    if (at) expect(box!.x).toBeGreaterThanOrEqual(buttons[at - 1]!.x + buttons[at - 1]!.width);
+  expect(edge.x).toBeGreaterThanOrEqual(0);
+  expect(edge.x + edge.width).toBeLessThanOrEqual(360);
+  for (const button of await bar.getByRole('button').all()) {
+    const box = (await button.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(edge.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(edge.y + edge.height);
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('reciting by touching the page folds the bar, and the circle leads back to ending it', async ({ page }) => {
+  await open(page, '/read');
+  await page.getByText(IHDINA, { exact: true }).first().click();
+  await reciteFrom(page);
+  const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
+  await expect(bar).toBeVisible();
+  await page.mouse.click(220, 400);
+  await expect(bar).toHaveCount(0);
+  const circle = page.getByRole('button', { name: 'افتح أدوات التسميع' });
+  const box = (await circle.boundingBox())!;
+  const screen = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
+  await circle.click();
+  await moreRecite(page);
+  await bar.getByRole('button', { name: 'إنهاء التسميع' }).click();
+  await expect.poll(async () => (await stored<{ position: unknown }>(page, 'reader-place'))?.position).toBeNull();
+  await expect(circle).toHaveCount(0);
 });
 
 test('the recite sheet offers the page and the selected ayah, and nothing to continue or review on a first visit', async ({ page }) => {
@@ -928,6 +954,7 @@ test('recite from an ayah\'s long-press menu starts at that ayah', async ({ page
   const shown = async () => (await stored<{ position: { start: string; shown: string | null } }>(page, 'reader-recite-last'))?.position;
   await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
   await expect.poll(async () => (await shown())?.shown).toBe('1:6');
+  await moreRecite(page);
   await page.getByRole('button', { name: 'أخفِ الصفحة وسمّع من أولها' }).click();
   await expect.poll(shown).toEqual({ start: '1:1', shown: null, words: 0 });
   await expect(page.getByRole('button', { name: 'ارجع خطوة' })).toBeDisabled();
@@ -949,8 +976,8 @@ test('the recite bar floats over a full-size page, goes wherever it is dragged, 
   // wider screen lays the lines out at fractions of a point.
   await expect.poll(pageTop).toBeCloseTo(before, 0);
   // Every bar button is a full 44-point box (ui/tapSize.ts).
-  const undo = (await page.getByRole('button', { name: 'ارجع خطوة' }).boundingBox())!;
-  expect(Math.min(undo.width, undo.height)).toBeGreaterThanOrEqual(44);
+  const button = (await page.getByRole('button', { name: 'أظهر الآية التالية' }).boundingBox())!;
+  expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
   // Dragged up and to the side, by a spot that is not a button, it stays where it is let go.
   const from = await box();
   const grab = { x: from.x + 3, y: from.y + from.height / 2 };
@@ -966,13 +993,14 @@ test('the recite bar floats over a full-size page, goes wherever it is dragged, 
   await expect.poll(() => stored<{ recite: { y: number } }>(page, 'floating-bars').then(places => Math.round((places?.recite.y ?? 1) * screen)))
     .toBeCloseTo(dropped.y + dropped.height / 2, -1);
   // Folded, it is a circle where it was; a tap on the circle opens it again.
+  await moreRecite(page);
   await page.getByRole('button', { name: 'اطوِ الشريط في دائرة' }).click();
   const circle = page.getByRole('button', { name: 'افتح أدوات التسميع' });
   await expect(circle).toBeVisible();
   expect(Math.abs((await circle.boundingBox())!.y - dropped.y)).toBeLessThan(40);
   await expect.poll(() => stored<{ recite: { folded: boolean } }>(page, 'floating-bars').then(places => places?.recite.folded)).toBe(true);
   await circle.click();
-  await expect(page.getByRole('button', { name: 'ارجع خطوة' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
 });
 
 test.describe('zoom', () => {
