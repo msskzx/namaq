@@ -1,0 +1,49 @@
+name: voice probe
+on:
+  push:
+    branches: [claude/project-thread-8jt6a4]
+    paths: ['.github/workflows/voice-probe.yml']
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot
+        working-directory: .
+        run: |
+          ID=$(xcrun simctl list devices available | grep 'Pro Max' | head -1 | grep -oE '[0-9A-F-]{36}')
+          echo "ID=$ID" >> $GITHUB_ENV
+          (xcrun simctl boot $ID; xcrun simctl bootstatus $ID) > boot.txt 2>&1 &
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compile
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Namaq.xcworkspace -scheme Namaq -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
+      - name: Probe
+        run: |
+          set +e
+          for a in 5 6 7; do curl -sSo $a.mp3 https://everyayah.com/data/Husary_128kbps/00100$a.mp3; afconvert -f WAVE -d LEF32@16000 -c 1 $a.mp3 $a.wav; done
+          python3 - <<'P'
+          import struct
+          out=b''
+          for a in '567':
+              b=open(a+'.wav','rb').read(); i=12
+              while b[i:i+4]!=b'data': i+=8+struct.unpack('<I',b[i+4:i+8])[0]
+              out+=b[i+8:]
+          open('say.wav','wb').write(b'RIFF'+struct.pack('<I',36+len(out))+b'WAVEfmt '+struct.pack('<IHHIIHH',16,3,1,16000,64000,4,32)+b'data'+struct.pack('<I',len(out))+out)
+          P
+          APP=com.namariq.namaq
+          perl -e 'alarm 420; exec @ARGV' xcrun simctl bootstatus $ID | tail -1
+          date; perl -e 'alarm 240; exec @ARGV' xcrun simctl install $ID dd/Build/Products/Release-iphonesimulator/Namaq.app; date
+          perl -e 'alarm 60; exec @ARGV' xcrun simctl privacy $ID grant microphone $APP
+          D=$(perl -e 'alarm 60; exec @ARGV' xcrun simctl get_app_container $ID $APP data); mkdir -p "$D/Documents"; cp say.wav "$D/Documents/"
+          perl -e 'alarm 90; exec @ARGV' xcrun simctl launch $ID $APP; date
+          for i in $(seq 1 40); do sleep 5; grep -q END "$D/Documents/probe.txt" 2>/dev/null && break; done
+          cat "$D/Documents/probe.txt"; echo
+          perl -e 'alarm 60; exec @ARGV' xcrun simctl spawn $ID log show --last 5m --predicate 'process == "Namaq" AND (messageType == error OR messageType == fault OR subsystem == "com.facebook.react.log")' | tail -40 | cut -c1-400 || true
+          ls ~/Library/Logs/DiagnosticReports | tail; cat ~/Library/Logs/DiagnosticReports/Namaq* 2>/dev/null | head -c 6000 || true
