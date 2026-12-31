@@ -1,0 +1,55 @@
+name: simulator shot
+on:
+  push:
+    branches: [claude/project-thread-tsg30h]
+    paths: ['.github/workflows/sim-shot.yml']
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
+          restore-keys: pinned-inputs-
+      - run: npm run graph:ingest
+      - run: npm run graph:build -- --target=phone --offline --frozen-lock
+      - uses: actions/upload-artifact@v4
+        with: { name: db, path: .cache/graph/phone/namaq.db, include-hidden-files: true }
+  shot:
+    needs: db
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: db, path: .cache/graph/phone }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - name: Show a switch on Home, then open another page
+        run: python3 ../.github/sim-shot.py
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compile
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Namaq.xcworkspace -scheme Namaq -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
+      - name: Shots
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          ID=$(xcrun simctl list devices available | grep 'Pro Max' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID; xcrun simctl ui $ID appearance dark
+          APP=com.namariq.namaq
+          xcrun simctl install $ID dd/Build/Products/Release-iphonesimulator/Namaq.app
+          run() { N=$1; shift; xcrun simctl launch $ID $APP "$@"; sleep 25; xcrun simctl io $ID screenshot $N-home.png; sleep 25; xcrun simctl io $ID screenshot $N-tarajim.png; xcrun simctl terminate $ID $APP; }
+          run 1-fixed-arabic-first-launch -AppleLanguages "(ar)"
+          run 2-fault-forced -RCTI18nUtil_forceRTL YES
+          run 3-fixed-arabic-second-launch -AppleLanguages "(ar)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: mobile/*.png }
