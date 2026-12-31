@@ -16,7 +16,6 @@ import { nameSearch } from '@shared/search/names';
 import { findQuestions, kindCounts } from '@shared/quiz/questionSearch';
 import { buildQuestionIndex, useQuestionIndex } from '@/lib/questionIndex';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { nowQuiz } from '@/lib/later';
 import { quizBookOn } from '@/components/HomeFeed';
 import { ALL_KINDS, QuestionResults } from '@/components/QuestionResults';
 
@@ -39,7 +38,7 @@ export default function QuizzesScreen() {
   const typed = query.trim();
   const asked = useDeferredValue(query.trim());
   const questionIndex = useQuestionIndex();
-  useOnChange([!!asked], () => { if (asked) buildQuestionIndex(kind => nowQuiz(kind.id) && quizBookOn(kind.id as FeedQuizKind)); });
+  useOnChange([!!asked], () => { if (asked) buildQuestionIndex(kind => quizBookOn(kind.id as FeedQuizKind)); });
   const questions = useMemo(() => (asked ? findQuestions(questionIndex.entries, asked) : []), [asked, questionIndex.entries]);
   const counts = useMemo(() => kindCounts(questions), [questions]);
   const [picked, setPicked] = useState({ asked: '', kind: ALL_KINDS });
@@ -76,7 +75,7 @@ export default function QuizzesScreen() {
             { label: 'اختبار جماعي', art: 'party', way: pageWay('/quiz/party') },
             ...(due.length > 0 ? [{ label: 'عادت إليك', art: 'missed' as const, way: pageWay('/quiz/missed') }] : [])]} />
           <Heading title="العلوم" palette={palette} />
-          <SectionDoors palette={palette} links={SECTIONS.map(each => ({ label: each.name, art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } }))} />
+          <SectionDoors palette={palette} links={SECTIONS.filter(each => branchesOf(each.id).length).map(each => ({ label: each.name, art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } }))} />
         </>}
       </ScrollView>
     </View>

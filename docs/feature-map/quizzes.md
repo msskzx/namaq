@@ -34,11 +34,11 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `QuestionCard` | (onPress) | [سؤال من البحث](quiz-found.md) | [components/QuestionResults.tsx:28](../../mobile/src/components/QuestionResults.tsx#L28) |
-| `QuizzesScreen` | (back) | [الرئيسية](home.md) | [screens/quizzes.tsx:61](../../mobile/src/screens/quizzes.tsx#L61) |
-|  | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:68](../../mobile/src/screens/quizzes.tsx#L68) |
-|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:75](../../mobile/src/screens/quizzes.tsx#L75) |
-|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:76](../../mobile/src/screens/quizzes.tsx#L76) |
-|  | عادت إليك | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:77](../../mobile/src/screens/quizzes.tsx#L77) |
+| `QuizzesScreen` | (back) | [الرئيسية](home.md) | [screens/quizzes.tsx:60](../../mobile/src/screens/quizzes.tsx#L60) |
+|  | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:67](../../mobile/src/screens/quizzes.tsx#L67) |
+|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:74](../../mobile/src/screens/quizzes.tsx#L74) |
+|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:75](../../mobile/src/screens/quizzes.tsx#L75) |
+|  | عادت إليك | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:76](../../mobile/src/screens/quizzes.tsx#L76) |
 
 ## Sheets
 

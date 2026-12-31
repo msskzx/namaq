@@ -19,6 +19,7 @@ import { FeedQuiz } from '@/components/HomeFeed';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
 import { firstKind, freshSeed, SCIENCE_ART, shownBranches, useQuizList, type Asked } from '@/components/quizSections';
 import { interestOf, SECTIONS, type SectionId } from '@shared/interests';
+import { nowQuiz } from '@/lib/later';
 import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import type { QuizTopic } from '@shared/quiz/settings';
 
@@ -33,7 +34,7 @@ export default function ScienceScreen() {
   const cardAt = useRef(0);
   const [asked, setAsked] = useState<Asked | undefined>(() => {
     const given = params.kind as FeedQuizKind | undefined;
-    if (given && FEED_QUIZ_NAMES[given] && interestOf(given)?.section === section.id) return { kind: given, seed: Number(params.seed) || freshSeed() };
+    if (given && FEED_QUIZ_NAMES[given] && nowQuiz(given) && interestOf(given)?.section === section.id) return { kind: given, seed: Number(params.seed) || freshSeed() };
     const seed = freshSeed();
     const kind = firstKind(section.id as SectionId, seed);
     return kind ? { kind, seed } : undefined;

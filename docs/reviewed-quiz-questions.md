@@ -13,6 +13,20 @@ A quiz kind with a file in `shared/data/quiz/reviewed/` asks only the questions 
 
 A question is asked only when all its ayat are in the part of the Quran the user chose.
 
+## Which kinds the public release shows
+
+Testers see every kind. The public release shows only the kinds in `shared/quiz/reviewedKinds.ts`. Add a kind there when its review is finished, and it appears everywhere at once: Home, quiz setup, the group quiz, search and the missed questions that come back.
+
+`nowQuiz` in `mobile/src/lib/later.ts` decides. It shows every kind only when the build sets `EXPO_PUBLIC_ALL_QUESTIONS=1`, so a forgotten setting hides kinds and never shows unread questions.
+
+| Who | EAS profile and channel | `EXPO_PUBLIC_ALL_QUESTIONS` |
+| --- | --- | --- |
+| Expo Go | `trial` branch | 1 |
+| Testers, from TestFlight and the Play test tracks | `production` | 1 |
+| The public, from both stores | `public` | 0 |
+
+The public release is always its own build from the `public` profile. Never promote a tester build to the public in App Store Connect or the Play Console, because it carries the testers' setting. The quick fix workflow asks who gets the fix and sets the same values.
+
 ## The same choices every time
 
 Every quiz kind gives a question the same choices each time it is asked, so the choices can be read once and trusted. Only their order changes. `fixedOrder` in `shared/quiz/random.ts` sorts the possible wrong choices by a hash of the question and the choice, and the question takes the first ones that fit. New data can still change them. An added or removed choice changes the questions it falls in, and where the hash uses a place in the data, an entry added earlier can change many questions at once. Their `print` changes with them, so they are read again. `shared/quiz/sameChoices.test.ts` checks every kind.

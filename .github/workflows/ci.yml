@@ -232,6 +232,7 @@ jobs:
         working-directory: mobile
         env:
           EXPO_PUBLIC_PARTY_URL: http://127.0.0.1:8787
+          EXPO_PUBLIC_ALL_QUESTIONS: '1'
       # Expo refuses an update with more than 1,000 files (https://expo.fyi/eas-update-asset-limits), and then no merge reaches the phone.
       # The phone's update has about 10 files more than the web export. The rest of the 50 is for pull requests that merge side by side.
       - name: Check that an app update fits in Expo's 1,000 files

@@ -17,6 +17,7 @@ export default defineConfig({
   test: {
     ...(manualGraph ? { testTimeout: 120_000, hookTimeout: 120_000 } : { testTimeout: 30_000 }),
     exclude,
+    env: { EXPO_PUBLIC_ALL_QUESTIONS: '1' },
     projects: [
       { extends: true, test: { name: 'unit', include: tests('ts'), exclude: [...exclude, ...phone], environment: 'node' } },
       ...(['ts', 'tsx'] as const).flatMap(ext => {

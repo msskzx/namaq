@@ -59,5 +59,6 @@ jobs:
         working-directory: mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_ALL_QUESTIONS: '1'
           MESSAGE: ${{ github.event.head_commit.message }}
         run: npx -y eas-cli@latest update --branch trial --environment preview --non-interactive --message "$(printf '%s' "${MESSAGE:-manual publish}" | head -n 1)"

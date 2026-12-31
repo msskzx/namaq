@@ -1,0 +1,8 @@
+// see docs/reviewed-quiz-questions.md
+import type { FeedQuizKind } from './feedQuiz';
+
+export const REVIEWED_KINDS: readonly FeedQuizKind[] = [
+  'BRANCHES', 'COMPARE', 'SURAH', 'ORDER', 'RECITE', 'OPENINGS', 'ENDS', 'TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE', 'BAYQUNIYYA_COMPLETE',
+  'HADITH_NARRATOR', 'HADITH_COMPLETE', 'ADHKAR_COMPLETE', 'SURAH_AIM', 'TERM',
+  'LEXICON_OPPOSITE', 'LEXICON_THING', 'LEXICON_SAME', 'LEXICON_NO_SINGULAR', 'LEXICON_VOWEL', 'LEXICON_PLURAL',
+];
