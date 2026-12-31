@@ -1888,20 +1888,6 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1150,
-  "owner": "StoryPost",
-  "key": "open",
-  "label": "افتح قصص الأنبياء",
-  "how": "goTo",
-  "route": "/prophets",
-  "opens": "قصص الأنبياء",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeFeed.tsx",
   "line": 1170,
   "owner": "PrayerPost",
   "key": "onPress",
@@ -1981,27 +1967,13 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1244,
-  "owner": "ScenePost",
-  "key": "onPress",
-  "label": "افتح المشاهد",
-  "how": "goTo",
-  "route": "/scenes",
-  "opens": "المشاهد",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeFeed.tsx",
   "line": 1259,
   "owner": "SiraPost",
   "key": "open",
-  "label": "افتح قصص السيرة",
-  "how": "goTo",
-  "route": "/stories",
-  "opens": "قصص السيرة",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2598,10 +2570,10 @@
   "line": 1840,
   "owner": "SavedReportPost",
   "key": "open",
-  "label": "افتح قصص السيرة",
-  "how": "goTo",
-  "route": "/stories",
-  "opens": "قصص السيرة",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3114,7 +3086,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "Box",
   "key": "onPress",
   "label": null,

@@ -9,17 +9,18 @@ repository; update it in the PR that adds a feature, a card, a quiz kind or an e
 ## The row of categories on Home
 
 After «لك» the categories come with the most visual first (owner, 2026-12-31): `MOST_VISUAL_FIRST` in
-`shared/interests.ts`. Give a new interest its place there. The interests picker, the quiz tree and the feed keep the
+`shared/interests.ts`. Give a new interest its place there. An interest split out of another names it in
+`shares`, and the two take one turn a round in the mixed feed, so a new category does not crowd out the other sciences. The interests picker, the quiz tree and the feed keep the
 order of `INTERESTS`.
 
 ## Cards in the feed now
 
-Continue reading, today's juz, prayer time, books, scenes (من المشاهد: a «مشاهد» scene's card as on the list, its still
+Continue reading, today's juz, prayer time, books, scenes (titled by the name on its own picture, with no section's name over it, as a prophet's story is (owner, 2026-12-31): a «مشاهد» scene's card as on the list, its still
 picture, its title from the ayah, the surah and ayah, under التفسير; «افتح» opens the scene full screen; `ScenePost` drawing
 `DarkSeaCard` from `components/DarkSea`, the list's own card; for «الرحمن» its first page and al-Sa'di's line, `RahmanCard`
 from `components/RahmanScene`, sharing that page; for a drawn scene its cover and the first ayah of the cover's page, `DrawnCard` from `components/DrawnScene`), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
-al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
+al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (the story's name and its year, its chapter's picture in the head's circle, its first report with
 the ayat folded under it, opening the story's page), one of the Forty (من الحديث, the text of al-Nawawi, or of Ibn Rajab in the eight he added, for an entry whole
 from the Sahihayn, opening the hadith's page; `HadithPost`), a passage of Ibn Rajab's
 commentary (من شرح ابن رجب, a paragraph where he explains a phrase of one of those hadith, opening the hadith's page;
@@ -50,7 +51,7 @@ with one narrator left out, the wrong choices narrators of other chains named no
 `shared/quiz/hadith.ts`), في أيّ كتاب؟ (`shared/quiz/sahih.ts`: a bab heading of either Sahih and the kitab it stands in), and أكمل الذكر
 (`shared/quiz/adhkar.ts`: a text dhikr of the adhkar page with its last clause or last three words hidden, the wrong choices the
 endings of other adhkar said nowhere in it; no Quran passage; «متى يُقال؟» is left out because other sound reports name more
-times for some adhkar, so a wrong time could be right), and أين كانت؟ (`shared/quiz/atlas.ts`, under السيرة والمغازي: a battle's
+times for some adhkar, so a wrong time could be right), and أين كانت؟ (`shared/quiz/atlas.ts`, under الغزوات: a battle's
 name, and the reader taps its place on the atlas's map of its layer, every pin nameless until answered; only places whose pin
 stands alone on the narrowest map are asked; the sources the book that places it and GeoNames; «افتح» opens the atlas at the
 place; solo only, since a party draws choices as rows).
@@ -120,18 +121,18 @@ mushaf at the ayah (owner, 2026-12-30: whoever is memorizing needs the page arou
 The drawings built for their pages (owner, 2026-11-20; items and sources in `shared/drawingCards.ts`, the website's
 cards in `src/lib/drawingCards.ts`). Each draws the page's own component and its open button opens that page at the item.
 An item whose own data names no source is left out:
-- نسبه (`NasabPost`, under التراجم): the nasab tree with its long runs folded, credited to the entries each name comes from.
-- صلاته (`TiesPost`, under التراجم): the ties ring; a person on it opens his page.
-- غزوة … (`BattlePost`, under السيرة والمغازي): the battle's map and the two sides' numbers. Jamal, Siffin and Nahrawan show only
+- نسبه (`NasabPost`, under النسب): the nasab tree with its long runs folded, credited to the entries each name comes from.
+- صلاته (`TiesPost`, under العلاقات): the ties ring; a person on it opens his page.
+- غزوة … (`BattlePost`, under الغزوات): the battle's map and the two sides' numbers. Jamal, Siffin and Nahrawan show only
   their name, year, place and people, whatever their data holds (`FITNA_BATTLES`); Siffin and Nahrawan have no cited
   year or place yet, so they stay out.
-- من الغزوات والمعارك (`BattleYearPost`, under السيرة والمغازي, phone only; owner 2026-11-23): one year of the battles timeline with the year
+- من الغزوات والمعارك (`BattleYearPost`, under الغزوات, phone only; owner 2026-11-23): one year of the battles timeline with the year
   before and after it on its axis, the year lit, and the year on the atlas's map: in the Prophet's ﷺ years its places lit and the
   earlier years' quiet on the atlas's still frame, a later year its own places only (places too close to tell apart share a pin,
   and no name covers another). Its battles are listed under it, each opening its page; the head, a year or the open button opens
   the battles and maps page («الغزوات والمعارك», `mobile/src/screens/atlas.tsx`) at that year. Items are the years with a cited battle; the line names the
   pages for the years drawn and the books that place every pin.
-- الجيشان في الغزوات (`ArmiesPost`, under السيرة والمغازي, phone only): the battles whose data cites both sides in the field (now
+- الجيشان في الغزوات (`ArmiesPost`, under الغزوات, phone only): the battles whose data cites both sides in the field (now
   Badr, Uhud, al-Khandaq), a row of the battle page's numbers each, tabs «في الميدان | القتلى», a dash where no number is
   cited, and a note where the battle page has another reading of a number.
 - من صحيح … (`HadithScenePost`, under الحديث): one scene of a hadith drawn as a chat, only scenes where someone speaks.

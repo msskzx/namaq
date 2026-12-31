@@ -204,12 +204,12 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   const ranged = settings.topics.some(topic => RANGED_TOPICS.includes(topic));
   const isTyped = (topic: QuizTopic) => topic === 'BRANCHES' || topic === 'COMPARE' || WRITTEN_TOPICS.includes(topic);
   const typed = settings.topics.filter(isTyped);
-  const typedLabel = branches && typed.length === 1 ? 'وقت سؤال المتشابه اللفظي' : 'وقت سؤال الكتابة';
+  const typedLabel = branches && typed.length === 1 ? 'وقت سؤال المتشابهات' : 'وقت سؤال الكتابة';
   const others = settings.topics.some(topic => !isTyped(topic));
   if (!editable) {
     const rows: [string, string][] = [
       ['عدد الأسئلة', num(settings.length)],
-      ...(ranged ? [[branches ? 'المتشابه اللفظي' : 'النطاق', scopeSummary(settings, true, branches)]] as [string, string][] : []),
+      ...(ranged ? [[branches ? 'المتشابهات' : 'النطاق', scopeSummary(settings, true, branches)]] as [string, string][] : []),
       ...(usesDifficulty(settings.topics) ? [['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
       ...(branches ? [['الإجابات في كل سؤال', num(settings.leaves)]] as [string, string][] : []),
       ...(typed.length ? [[typedLabel, duration(settings.treeSeconds)]] as [string, string][] : []),

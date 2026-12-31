@@ -16,7 +16,7 @@ test.describe('interests on the website', () => {
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     await expect(sheet.getByRole('button', { name: 'ابدأ بالكل' })).toBeVisible();
     await sheet.getByRole('button', { name: 'التفسير', exact: true }).click();
-    await sheet.getByRole('button', { name: 'المتشابه اللفظي', exact: true }).click();
+    await sheet.getByRole('button', { name: 'المتشابهات', exact: true }).click();
     await sheet.getByRole('button', { name: 'ابدأ', exact: true }).click();
     expect(JSON.parse((await stored(page, 'interests'))!)).toEqual(['mutashabih', 'tafsir']);
     expect(await stored(page, 'interests-asked')).toBe('1');
@@ -114,7 +114,7 @@ test.describe('interests on the website', () => {
     await expect(tree).toBeVisible({ timeout: 30_000 });
     await aloneAtLeft(tree, tree.getByRole('button', { name: more }));
     await tree.getByRole('button', { name: more }).click();
-    await expect(tree.getByRole('menuitem', { name: '«المتشابه اللفظي» ليس من اهتماماتي' })).toBeVisible();
+    await expect(tree.getByRole('menuitem', { name: '«المتشابهات» ليس من اهتماماتي' })).toBeVisible();
     await page.keyboard.press('Escape');
     // The card's place in the feed, to find it again after undo.
     const at = await post.evaluate(card => [...card.parentElement!.children].indexOf(card));

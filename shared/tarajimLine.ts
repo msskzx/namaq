@@ -18,6 +18,7 @@ export interface LineName {
   bare: string;
   from: string;
   added?: AddedFather;
+  page?: string;
 }
 
 export function bareName(name: string) {
@@ -133,6 +134,13 @@ function fullLineOf(person: Lineage, people: readonly Lineage[]): LineName[] {
     if (best.length === 0) break;
     line.push(...best);
   }
+  let child = person;
+  for (let k = 1; k < line.length && !line[k].added; k += 1) {
+    const above = people.find((p) => p.slug === fatherOf(child));
+    if (!above) break;
+    line[k] = { ...line[k], page: above.slug };
+    child = above;
+  }
   return line;
 }
 
@@ -201,6 +209,7 @@ export interface NasabNode {
   key: string;
   name: string;
   people: string[];
+  page?: string;
   children: NasabNode[];
 }
 
@@ -208,7 +217,7 @@ export function nasabTree(picked: { slug: string; line: LineName[] }[]): NasabNo
   const roots: NasabNode[] = [];
   const parentOf = new Map<NasabNode, NasabNode>();
   const placed: { line: LineName[]; nodes: NasabNode[] }[] = [];
-  const node = (n: LineName): NasabNode => ({ key: n.bare, name: boxName(n.name), people: [], children: [] });
+  const node = (n: LineName): NasabNode => ({ key: n.bare, name: boxName(n.name), people: [], page: n.page, children: [] });
   const adopt = (parent: NasabNode, child: NasabNode) => {
     parent.children.push(child);
     parentOf.set(child, parent);
@@ -248,6 +257,7 @@ export function nasabTree(picked: { slug: string; line: LineName[] }[]): NasabNo
       nodes[k] = found ?? node(line[k]);
       if (!found) adopt(parent, nodes[k]);
     }
+    line.forEach((n, k) => { nodes[k].page ??= n.page; });
     if (!nodes[0].people.includes(slug)) nodes[0].people.push(slug);
     placed.push({ line, nodes });
   }
