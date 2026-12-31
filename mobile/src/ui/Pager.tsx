@@ -13,8 +13,8 @@ export function HoldPagerWhileTouched({ on = true, ...view }: ViewProps & { on?:
   return <View {...view} onTouchStart={() => hold(on)} onTouchEnd={() => hold(false)} onTouchCancel={() => hold(false)} />;
 }
 
-export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked, progress, peek = 0, vertical = false }: {
-  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean; peek?: number; vertical?: boolean;
+export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked, still, progress, peek = 0, vertical = false }: {
+  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean; still?: boolean; peek?: number; vertical?: boolean;
   progress?: SharedValue<number>;
   renderPage: (item: T, size: { width: number; height: number }) => ReactNode;
 }) {
@@ -41,7 +41,7 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
   const web = useWebScrollEnd(settle, step, passed);
   useOnChange([index, step], () => {
     if (!step || shown.current === index) return;
-    const near = Math.abs(index - shown.current) === 1;
+    const near = !still && Math.abs(index - shown.current) === 1;
     shown.current = index;
     if (!near) progress?.set(index);
     web.moved();

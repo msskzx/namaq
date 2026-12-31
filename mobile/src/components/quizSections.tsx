@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
@@ -8,7 +8,7 @@ import { branchesOf, type TreeBranch } from '@/components/QuizKindTree';
 import { interestOf, type SectionId } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { readMissed, subscribeMissed } from '@shared/quiz/missedQuestions';
-import { memorizedQuestions, readMemorized, subscribeMemorized, withMemorizedScope, type Memorized } from '@shared/memorized';
+import { memorizedQuestions, questionScope, readMemorized, subscribeMemorized, withMemorizedScope, type Memorized } from '@shared/memorized';
 import { DEFAULT_LIST } from '@/lib/quiz';
 import { PAGE_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 
@@ -38,31 +38,39 @@ export function Heading({ title, line, palette }: { title: string; line?: string
   );
 }
 
-function dueNow(now: number, only: Memorized | null): Asked[] {
+type ScopeOf = (kind: FeedQuizKind) => Memorized | null;
+
+function dueNow(now: number, scopeOf: ScopeOf): Asked[] {
   return Object.values(readMissed()).filter(item => item.due <= now && FEED_QUIZ_NAMES[item.kind as FeedQuizKind])
     .sort((a, b) => a.due - b.due).flatMap(item => {
       const kind = item.kind as FeedQuizKind;
-      return quizBookOn(kind) && feedRun(kind as QuizTopic, item.seed, only)?.questions[0] ? [{ kind, seed: item.seed }] : [];
+      return quizBookOn(kind) && feedRun(kind as QuizTopic, item.seed, scopeOf(kind))?.questions[0] ? [{ kind, seed: item.seed }] : [];
     });
+}
+
+function useScopeOf(): ScopeOf {
+  const memorized = useSyncExternalStore(subscribeMemorized, readMemorized);
+  const only = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
+  return useCallback(kind => questionScope(memorized, only, kind), [memorized, only]);
 }
 
 export function useDue() {
   const missed = useSyncExternalStore(subscribeMissed, readMissed);
-  const memorized = useSyncExternalStore(subscribeMemorized, readMemorized);
-  const only = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
+  const scopeOf = useScopeOf();
   const [now] = useState(Date.now);
-  return useMemo(() => (missed ? dueNow(now, memorized && only ? memorized : null) : []), [missed, now, memorized, only]);
+  return useMemo(() => (missed ? dueNow(now, scopeOf) : []), [missed, now, scopeOf]);
 }
 
 export function useDueOnOpen() {
-  const memorized = useSyncExternalStore(subscribeMemorized, readMemorized);
-  const only = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
-  const [due] = useState(() => dueNow(Date.now(), memorized && only ? memorized : null));
+  const scopeOf = useScopeOf();
+  const [due] = useState(() => dueNow(Date.now(), scopeOf));
   return due;
 }
 
 export function useQuizList() {
-  const memorized = useSyncExternalStore(subscribeMemorized, readMemorized);
-  const only = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
-  return useMemo(() => (memorized && only ? { ...DEFAULT_LIST, filters: withMemorizedScope(DEFAULT_LIST.filters, memorized) } : DEFAULT_LIST), [memorized, only]);
+  const scopeOf = useScopeOf();
+  return (kind: FeedQuizKind) => {
+    const scope = scopeOf(kind);
+    return scope ? { ...DEFAULT_LIST, filters: withMemorizedScope(DEFAULT_LIST.filters, scope) } : DEFAULT_LIST;
+  };
 }

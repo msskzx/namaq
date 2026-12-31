@@ -63,6 +63,13 @@ export const caliphIsnad = (key: CaliphTextKey): Passage | undefined => {
   return isnad === undefined ? undefined : passage(book, n, isnad);
 };
 
+export const caliphSaying = (key: CaliphTextKey): Passage => {
+  const { book, n, text } = caliphReading(key);
+  const at = text.indexOf('«');
+  if (at < 0) throw new Error(`no saying opens in the report «${key}»`);
+  return passage(book, n, text.slice(at), true);
+};
+
 function sheetOf(page: CaliphPage, start: number, seconds: number[]): CaliphSheet {
   const { book, n, text } = caliphReading(page.text);
   const words = text.split(/ +/);
