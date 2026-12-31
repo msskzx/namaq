@@ -23,8 +23,9 @@ cheapest way to read those letters as the words of the page.
   forgetting until something is said. The red words of the first round are cleared when the second begins.
 - **Turning the page** keeps the sound heard after the last word, because it is often the start of the next page.
 - **Reciting something else.** When 12 letters in a row fit nothing on the page (`STRAY_SOUNDS`), the next word turns red
-  and the follower waits there. It marks no more words until one is said right. Owner, 2026-12-31: before, he recited
-  another surah's ayat in the middle of a page and nothing moved.
+  and the follower waits there. It marks no more words until two are said right (`BACK_RIGHT`). The isti'adha and the
+  basmala before the next words do not count. Owner, 2026-12-31: before, he recited another surah's ayat in the middle of
+  a page and nothing moved.
 - **«ن» before «م».** An unvoiced «ن» at the end of a word is not expected when the next word begins with «م». In
   «حَبۡلٞ مِّن مَّسَدِۭ» only one «م» is heard, and «مِّن» was marked as left out.
 

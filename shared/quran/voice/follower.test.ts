@@ -7,6 +7,7 @@ import { createFollower, type Confirm, FORGET_SECONDS, PAUSE_SECONDS, VOWEL_CERT
 import { MAX_FRAMES, SAMPLE_RATE } from './logMel';
 import { soundBook } from './place';
 import { createRecitation } from './recitation';
+import { expectedSounds } from './spoken';
 
 const quran = ayahWordsOf(printedPages());
 const wordsOf = (key: string) => wordsOnly(quran[key]);
@@ -76,7 +77,8 @@ describe('a reciter heard letter by letter', () => {
   const MASAD_END = 'فِۦۦجِۦۦدِهَااحَبلُممِممَسَد';
   const KAFIRUN = 'قُليَاااءَييُهَلكَاافِرُۥۥن';
   const NAS_END = 'مِنَلجِننَةِوَننَاااس';
-  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}${IKHLAS_END}${FALAQ}${NAS_END}${MASAD_END}${KAFIRUN}ذَاالِكَلكِتَاابُصفع`)];
+  const spokenAs = (words: string[]) => expectedSounds(words).map(({ letter, vowel }) => `${letter}${vowel ?? ''}`).join('');
+  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}${IKHLAS_END}${FALAQ}${NAS_END}${MASAD_END}${KAFIRUN}ذَاالِكَلكِتَاابُصفعخضظغزشثجطق`)];
   type Setting = { confirm?: Confirm; hears?: (letter: string, ago: number) => boolean };
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
@@ -186,6 +188,47 @@ describe('a reciter heard letter by letter', () => {
   ])('%s', async (_, heardWhen, verdict) => {
     const hears = (letter: string, ago: number) => letter !== '\u0650' || heardWhen(ago);
     expect(await reciteWith({ hears }, wordsOf('112:1'), 'قُلهُوِللَااهُءَحَد')).toEqual(['right', verdict, 'right', 'right']);
+  });
+
+  const wordsTurnedRed = async (words: string[], ...said: (string | number)[]) => {
+    const { follower, play } = reader(said);
+    const heardSoFar: string[] = [];
+    const red = new Set<number>();
+    follower.follow(words, { fresh: true });
+    await play(events => {
+      const decided = heardSoFar.length;
+      for (const { word, heard } of events) {
+        const at = word < 0 ? decided + word : word;
+        heardSoFar[at] = heard;
+        if (heard !== 'right') red.add(at);
+      }
+    });
+    return [...red];
+  };
+
+  const MARYAM = Array.from({ length: 12 }, (_, at) => wordsOf(`19:${39 + at}`));
+
+  it('has no word left red by the isti\'adha and the basmala said in the middle of a page', async () => {
+    const marked = [];
+    for (const [at, ayah] of MARYAM.slice(1).entries()) {
+      const words = [...MARYAM[at], ...ayah];
+      const verdicts = await recite(words, spokenAs(MARYAM[at]), 0.8, ISTIADHA, 0.8, SAID_BASMALA, 0.8, spokenAs(ayah));
+      marked.push(...words.filter((_, word) => verdicts[word] !== 'right'));
+    }
+    expect(marked).toEqual([]);
+  });
+
+  it('has a whole ayah left out shown as skipped, and goes on after it', async () => {
+    const [first, leftOut, ...after] = MARYAM.slice(0, 4);
+    const words = [...first, ...leftOut, ...after.flat()];
+    const verdicts = [...first.map(() => 'right'), ...leftOut.map(() => 'skipped'), ...after.flat().map(() => 'right')];
+    expect(await recite(words, spokenAs(first), 0.8, spokenAs(after.flat()))).toEqual(verdicts);
+  });
+
+  it('keeps the words he said right when he goes back to the top of the page', async () => {
+    const said = MARYAM.slice(0, -1).flat();
+    const red = await wordsTurnedRed(MARYAM.flat(), spokenAs(said), 2, spokenAs(MARYAM.flat()));
+    expect(red.filter(at => at < said.length)).toEqual([]);
   });
 
   it('is shown one wrong word when he goes on with another surah, and is followed again when he comes back', async () => {
