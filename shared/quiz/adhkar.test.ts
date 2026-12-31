@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from '../adhkar';
 import { SAHIH, sahihUrl } from '../adhkarCite';
-import { askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
+import { adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
 
@@ -9,6 +9,19 @@ const bare = plainText;
 const questions = completeDhikrQuestions(seededRandom(7));
 
 describe('«أكمل الذكر»', () => {
+  it('draws the same first question without preparing every set of choices', () => {
+    const scope = { range: null, filters: {} };
+    const seed = seededRandom(7);
+    let calls = 0;
+    const draw = () => { calls++; return seed(); };
+    expect(adhkarCompleteQuiz.questions(scope, 'medium', draw, 1)).toEqual(questions.slice(0, 1));
+    expect(adhkarCompleteQuiz.count(scope)).toBe(questions.length);
+    const first = calls;
+    calls = 0;
+    completeDhikrQuestions(draw);
+    expect(first).toBeLessThan(calls);
+  });
+
   it('asks the words its book prints: the shown start and the right ending make the whole dhikr', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;
