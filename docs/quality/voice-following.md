@@ -35,6 +35,10 @@ Owner, 2026-12-31: a person can press start without choosing a place, and the mu
   better than any other place. An ayah that occurs twice goes nowhere until more is recited.
 - **When it stops searching.** After three right words on the open page, 45 letters, or 5 seconds of silence. From then
   on a slip into a similar ayah is a mistake, not a new place.
+- **Before the ayah.** The isti'adha is taken off first, then the basmala. Looking for both at once took the first words
+  of an ayah for a misheard basmala.
+- **After each word** `recitation.ts` moves the page's position, and the follower goes on without starting again. Starting
+  again would end the search at the first word it shows.
 - **While it searches** no word is marked wrong. The words said before the mushaf turned are shown and judged after it.
 
 Measured on 2026-12-31. On the text, 500 random ayat with 5%, 12% and 20% of the letters misheard: 499, 497 and 493

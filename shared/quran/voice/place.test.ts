@@ -20,6 +20,17 @@ it('finds an ayah from what follows its start, also when one letter in nine is m
   expect(missed).toEqual([]);
 });
 
+it('loses no word of the ayah to a misheard basmala when only the isti\'adha came before it', () => {
+  const istiadha = ['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَّيۡطَٰنِ', 'ٱلرَّجِيمِ'];
+  const late = ayat.flatMap(({ key }, index) => {
+    if (index % EVERY || key === '1:1') return [];
+    const said = soundLetters(ayat.slice(index, index + 30).flatMap(({ words }) => words)).slice(0, LETTERS_SAID);
+    const { found } = findPlace(book, soundLetters(istiadha) + said, [istiadha, ayat[0].words], '');
+    return found?.place.key === key && found.place.word === 0 ? [] : [`${key} ${found?.place.key}:${found?.place.word}`];
+  });
+  expect(late).toEqual([]);
+});
+
 it('goes nowhere while what was said fits several ayat', () => {
   expect(findPlace(book, soundLetters(['فَبِأَيِّ', 'ءَالَآءِ', 'رَبِّكُمَا', 'تُكَذِّبَانِ']), [], '').found).toBeNull();
 });

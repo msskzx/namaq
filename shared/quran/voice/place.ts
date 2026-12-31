@@ -77,8 +77,8 @@ export function findPlace(book: SoundBook, text: string, leads: readonly (readon
   const all = sounds.map(({ letter }) => letter).join('');
   let after = 0;
   for (const lead of leads.map(soundLetters)) {
-    const { cost, until } = prefixDistance(lead, all);
-    if (cost <= lead.length * LEAD_SHARE) after = Math.max(after, until);
+    const { cost, until } = prefixDistance(lead, all.slice(after));
+    if (cost <= lead.length * LEAD_SHARE) after += until;
   }
   const heard = all.slice(after);
   const nowhere: Search = { found: null, letters: heard.length };

@@ -103,7 +103,7 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     });
     if (seek) {
       const { here, found } = seek;
-      const search = findPlace(seek.book, heard.text, [ISTIADHA, basmala, [...ISTIADHA, ...basmala]], here);
+      const search = findPlace(seek.book, heard.text, [ISTIADHA, basmala], here);
       if (search.found && (search.found.place.key !== here || search.found.place.word > 0)) {
         from = Math.max(from, window.start + heard.times[search.found.from] - BEFORE_PLACE);
         seek = null;
