@@ -22,6 +22,9 @@ cheapest way to read those letters as the words of the page.
   that page. When the page turned by itself, it searches that page and the one before, and no silence counts as
   forgetting until something is said. The red words of the first round are cleared when the second begins.
 - **Turning the page** keeps the sound heard after the last word, because it is often the start of the next page.
+- **Reciting something else.** When 12 letters in a row fit nothing on the page (`STRAY_SOUNDS`), the next word turns red
+  and the follower waits there. It marks no more words until one is said right. Owner, 2026-12-31: before, he recited
+  another surah's ayat in the middle of a page and nothing moved.
 - **«ن» before «م».** An unvoiced «ن» at the end of a word is not expected when the next word begins with «م». In
   «حَبۡلٞ مِّن مَّسَدِۭ» only one «م» is heard, and «مِّن» was marked as left out.
 
@@ -31,7 +34,10 @@ Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
 
 - **Said wrong.** The word is written in `misread`, with no band. It turns back to ink when it is said right, and all of
   them are cleared when the next recitation starts or the page is left. Nothing is saved.
-- **Forgotten or left out.** The word is saved in «ما نسيته» at once, but its band shows only when the recitation stops.
+- **Left out.** The same red letters, and nothing is saved, because the app can't be sure. Owner, 2026-12-31: a skipped
+  ayah was saved as forgotten and looked as if it had been recited.
+- **Forgotten**, after 5 seconds of silence. The word is saved in «ما نسيته» at once, but its band shows only when the
+  recitation stops.
 - **Old marks** are not drawn while the recitation runs. A word said right loses its mark.
 
 ## Finding the place

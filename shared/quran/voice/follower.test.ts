@@ -77,11 +77,12 @@ describe('a reciter heard letter by letter', () => {
   const KAFIRUN = 'قُليَاااءَييُهَلكَاافِرُۥۥن';
   const NAS_END = 'مِنَلجِننَةِوَننَاااس';
   const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}${IKHLAS_END}${FALAQ}${NAS_END}${MASAD_END}${KAFIRUN}ذَاالِكَلكِتَاابُصفع`)];
+  type Setting = { confirm?: Confirm; hears?: (letter: string, ago: number) => boolean };
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
   const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
   const book = soundBook(Object.keys(quran).map(key => ({ key, words: wordsOf(key) })));
-  const reader = (said: (string | number)[], confirm?: Confirm) => {
+  const reader = (said: (string | number)[], { confirm, hears = () => true }: Setting = {}) => {
     const spoken = said.flatMap(part => (typeof part === 'number' ? pause(part) : [...part]));
     let from = 0;
     const listen: Listen = async (_, frames) => {
@@ -89,7 +90,8 @@ describe('a reciter heard letter by letter', () => {
       const logprobs = new Float32Array(out * (letters.length + 1)).fill(-Infinity);
       for (let frame = 0; frame < out; frame++) {
         const at = from - out + frame;
-        const letter = at >= 0 && at % FRAMES_A_LETTER < FRAMES_A_LETTER - 1 ? letters.indexOf(spoken[at / FRAMES_A_LETTER | 0] || '-') : -1;
+        const said = at >= 0 && at % FRAMES_A_LETTER < FRAMES_A_LETTER - 1 ? spoken[at / FRAMES_A_LETTER | 0] : '';
+        const letter = said && hears(said, from / FRAMES_A_LETTER - (at / FRAMES_A_LETTER | 0)) ? letters.indexOf(said) : -1;
         logprobs[frame * (letters.length + 1) + letter + 1] = 0;
       }
       return { logprobs, frames: out };
@@ -105,9 +107,9 @@ describe('a reciter heard letter by letter', () => {
     };
     return { follower, play };
   };
-  const recite = (words: string[], ...said: (string | number)[]) => reciteChecked(words, undefined, ...said);
-  const reciteChecked = async (words: string[], confirm: Confirm | undefined, ...said: (string | number)[]) => {
-    const { follower, play } = reader(said, confirm);
+  const recite = (words: string[], ...said: (string | number)[]) => reciteWith({}, words, ...said);
+  const reciteWith = async (setting: Setting, words: string[], ...said: (string | number)[]) => {
+    const { follower, play } = reader(said, setting);
     const verdicts: string[] = [];
     follower.follow(words, { fresh: true });
     await play(events => {
@@ -170,11 +172,27 @@ describe('a reciter heard letter by letter', () => {
     const words = [...wordsOf('112:1'), ...wordsOf('112:2')];
     const asked: number[] = [];
     const confirm: Confirm = async samples => { asked.push(samples.length); return heardAgain; };
-    expect(await reciteChecked(words, confirm, 'قُلهُوَللَااهُفَسف', 'ءَللَااهُصصَمَد')).toEqual(['right', 'right', 'right', verdict, 'right', 'right']);
+    expect(await reciteWith({ confirm }, words, 'قُلهُوَللَااهُفَسف', 'ءَللَااهُصصَمَد')).toEqual(['right', 'right', 'right', verdict, 'right', 'right']);
     expect(asked).toHaveLength(1);
     asked.length = 0;
-    await reciteChecked(words, confirm, IKHLAS, 'ءَللَااهُصصَمَد');
+    await reciteWith({ confirm }, words, IKHLAS, 'ءَللَااهُصصَمَد');
     expect(asked).toEqual([]);
+  });
+
+  it.each([
+    ['turns red a word whose wrong vowel is heard only after the next word began', (ago: number) => ago > 3, 'wrong'],
+    ['leaves a word alone whose wrong vowel was heard only once', (ago: number) => ago === 4, 'right'],
+    ['keeps a word red when a later listening misses its vowel', (ago: number) => ago < 6, 'wrong'],
+  ])('%s', async (_, heardWhen, verdict) => {
+    const hears = (letter: string, ago: number) => letter !== '\u0650' || heardWhen(ago);
+    expect(await reciteWith({ hears }, wordsOf('112:1'), 'قُلهُوِللَااهُءَحَد')).toEqual(['right', verdict, 'right', 'right']);
+  });
+
+  it('is shown one wrong word when he goes on with another surah, and is followed again when he comes back', async () => {
+    const words = [...wordsOf('112:1'), ...wordsOf('112:2')];
+    const strayed = [IKHLAS, HAJJ, FALAQ];
+    expect(await recite(words, ...strayed)).toEqual([...allRight(wordsOf('112:1')), 'wrong']);
+    expect(await recite(words, ...strayed, 'ءَللَااهُصصَمَد')).toEqual(allRight(words));
   });
 
   it('clears a slip in a word that is written with a silent letter', async () => {
