@@ -11,6 +11,20 @@ const drag = async (page: Page, toward: 1 | -1, y = 100) => {
   await page.mouse.up();
 };
 
+test('one press with a little horizontal drift opens the chosen tab', async ({ page }) => {
+  await open(page, '/');
+  const tab = page.getByRole('tab', { name: 'التراجم', exact: true });
+  await expect(tab).toBeVisible();
+  const box = (await tab.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 13, y);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/tarajim$/);
+});
+
 test('a sideways swipe on a first page moves along the bar, and stops at its ends', async ({ page }) => {
   await open(page, '/');
   const lit = (name: string) => expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
