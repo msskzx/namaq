@@ -27,7 +27,7 @@ flowchart RL
 - [قصة النبي](prophets-slug.md)
 - [المشاهد](scenes.md)
 - [قسم من قصة النبي](prophet-part.md)
-- [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [قسم من الغزوة](battle-part.md)
 - [تفاصيل الذكر](dhikr-details.md)
 - [الذكر](dhikr.md)
@@ -41,6 +41,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [صفحة الآية](ayah.md)
 
 ## What it opens
 

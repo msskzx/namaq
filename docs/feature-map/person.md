@@ -27,7 +27,6 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [شبكة الصلات](between.md)
 - [الصلات](ties.md)
-- [صفحة الآية](ayah.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [مادة المعجم](lexicon-entry.md)
 - [القصة](story.md)
@@ -42,6 +41,8 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [التراجم](tarajim.md)
+- [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [الكتاب](book.md)
 
 ## What it opens

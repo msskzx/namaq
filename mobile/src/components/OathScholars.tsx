@@ -5,7 +5,7 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import QuoteBar from '@/ui/QuoteBar';
 import Preserved, { type Marks } from '@/ui/Preserved';
-import { openAyahPage } from '@/lib/ways';
+import { openAyahPart } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 
 const chipLabel = (reading: OathReading) => (reading.word ? `${scholarName(reading.scholar)}: ${reading.word}` : scholarName(reading.scholar));
@@ -18,7 +18,7 @@ export function OathScholarChips({ surah, palette }: { surah: number; palette: P
       {readings.map(reading => (
         <Chip key={reading.scholar} small on={false} label={chipLabel(reading)} palette={palette}
           accessibilityLabel={`${chipLabel(reading)}، افتح كلامه في ${surahName(surah)} ١`}
-          onPress={() => openAyahPage(`${surah}:1`, 'oath', undefined, reading.scholar)} />
+          onPress={() => openAyahPart(`${surah}:1`, 'oath', { scholar: reading.scholar })} />
       ))}
     </View>
   );

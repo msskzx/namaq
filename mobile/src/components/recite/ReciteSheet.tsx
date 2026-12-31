@@ -76,20 +76,20 @@ function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place:
 
 export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, speaks, downloads, onStart, onClose, palette }: {
   memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
-  open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[]; speaks: boolean; downloads: boolean;
+  open: boolean; first: 'page' | 'ayah' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[]; speaks: boolean; downloads: boolean;
   onStart: (start: ReciteStart, aloud: boolean) => void; onClose: () => void; palette: Palette;
 }) {
   const [choice, setChoice] = useState<Choice>(first);
   const [more, setMore] = useState(false);
   const [which, setWhich] = useState<Which>('all');
   const [surahs, setSurahs] = useState<number[]>([]);
-  const [fromPage, setFromPage] = useState(first === 'page');
+  const [fromPage, setFromPage] = useState(first !== 'forgotten');
   useOnChange([open], () => {
     if (!open) return;
     const review = first === 'forgotten' && forgotten.length > 0;
-    setChoice(review ? 'forgotten' : 'page');
+    setChoice(review ? 'forgotten' : first === 'ayah' && picked ? 'ayah' : 'page');
     setMore(review);
-    setFromPage(first === 'page');
+    setFromPage(first !== 'forgotten');
   });
 
   const counts = useMemo(() => forgottenBySurah(forgotten), [forgotten]);
@@ -106,6 +106,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
     if (scope && chosen) onStart({ kind: 'forgotten', scope, fromPage }, false);
   };
   const aloud = speaks && !reviewing;
+  const fromAyah = choice === 'ayah' && picked;
   const pageLine = `الصفحة ${num(page)}، سورة ${surahName(hereSurah)}`;
 
   return (
@@ -113,7 +114,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: more ? 14 : 6 }}>
         {!more && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{aloud && downloads ? DOWNLOAD_LINE : pageLine}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{fromAyah ? ayahLine(fromAyah) : aloud && downloads ? DOWNLOAD_LINE : pageLine}</Text>
             <Button variant="plain" label="المزيد" accessibilityLabel="المزيد من طرق التسميع" onPress={() => setMore(true)} />
           </View>
         )}
@@ -144,7 +145,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
           </View>
         )}
         <Button variant="primary" big pill iconFirst Icon={aloud ? Mic : undefined} label={reviewing ? reviewLabel(chosen) : aloud ? 'سمّع بصوتك' : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={() => start(aloud)} />
-        {more && aloud && downloads && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{DOWNLOAD_LINE}</Text>}
+        {(more || fromAyah) && aloud && downloads && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{DOWNLOAD_LINE}</Text>}
         {more && aloud && <Button big pill iconFirst Icon={Pointer} label="اكشف الآيات بلمسة" onPress={() => start(false)} />}
         {more && <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />}
       </ScrollView>

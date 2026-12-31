@@ -10,22 +10,17 @@ const files = (dir: string): string[] => readdirSync(join(SRC, dir)).flatMap(nam
 });
 
 const VIEWS = [
-  { feature: 'tafsir', view: 'TafsirPassage', sheet: 'components/AyahPreviewSheet.tsx' },
-  { feature: 'readings', view: 'QiraatPlace', sheet: 'components/AyahPreviewSheet.tsx' },
   { feature: 'compare', view: 'CompareBody', sheet: 'components/AyahPreviewSheet.tsx' },
   { feature: 'word meanings', view: 'WordMeanings', sheet: 'components/GharibSheet.tsx' },
   { feature: "i'rab", view: 'IrabBody', sheet: 'components/AyahSheet.tsx' },
   { feature: 'balagha', view: 'BalaghaBody', sheet: 'components/AyahSheet.tsx' },
-  { feature: 'openings', view: 'OpeningRows', sheet: 'components/OpeningCard.tsx' },
   { feature: 'oaths', view: 'OathWords', sheet: 'components/OathCard.tsx' },
-  { feature: 'prophet stories', view: 'Explained', sheet: 'components/prophets/SceneText.tsx' },
-  { feature: 'sira', view: 'SiraBody', sheet: 'components/HomeFeed.tsx' },
 ];
 
 const BOOK_TEXT = ['tafsirRuns', 'kashshafRuns', 'BookRuns', 'QuranWords', 'withoutOpeningQuote'];
 
 describe("an ayah page section is its feature's own view (owner, 2026-11-30)", () => {
-  const page = read('screens/ayah.tsx');
+  const page = read('screens/ayah.tsx') + read('screens/ayahPart.tsx');
 
   it('draws each feature with the same view its sheet draws', () => {
     for (const { feature, view, sheet } of VIEWS) {

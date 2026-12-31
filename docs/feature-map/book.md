@@ -28,6 +28,7 @@ flowchart RL
 - [ألقابه](person-titles.md)
 - [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 
 ## What it opens
 

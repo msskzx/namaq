@@ -12,7 +12,6 @@ flowchart RL
   in3(["الإعدادات"]) --> me
   in4(["القرآن"]) --> me
   in5(["القبلة والأذكار"]) --> me
-  in6(["صفحة الآية"]) --> me
   me -.-> sheet0{{"AyahMenu"}}
   me -.-> sheet1{{"IndexSheet"}}
   me -.-> sheet2{{"ListenSheet"}}
@@ -28,7 +27,6 @@ flowchart RL
 - [الإعدادات](settings.md)
 - [القرآن](quran.md)
 - [القبلة والأذكار](utilities.md)
-- [صفحة الآية](ayah.md)
 
 ## What it opens
 
