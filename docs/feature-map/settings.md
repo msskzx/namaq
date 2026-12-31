@@ -23,7 +23,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:25](../../mobile/src/components/MoveList.tsx#L25) |
+| `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:26](../../mobile/src/components/MoveList.tsx#L26) |
 | `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:85](../../mobile/src/components/Settings.tsx#L85) |
 | `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:77](../../mobile/src/components/Settings.tsx#L77) |
 |  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:78](../../mobile/src/components/Settings.tsx#L78) |
