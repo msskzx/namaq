@@ -3,7 +3,6 @@ import type { QuizSource } from '@shared/quiz/sources';
 import { caliphPageLinks } from '@shared/scenes/links';
 import { once } from '@shared/once';
 
-/** An ayah that refers to a person, as the hadith drawn with it tells: no report we hold says it came down about them. */
 export type ReferredAyah = { key: string; person: string; hadith: { key: CaliphTextKey; cite: string } };
 
 export const referredAyat = once((): ReferredAyah[] => CALIPHS.flatMap(caliph => caliph.pages.flatMap((page, at) => (page.ayah

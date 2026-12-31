@@ -13,7 +13,6 @@ import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
-// `sahihQuoteWords` reads these four alone; its own type asks for the printed place too, and a change in shared/hadith rebuilds the phone's database lock.
 type SahihWords = Pick<SahihQuote, 'book' | 'n' | 'isnad' | 'words'>;
 
 export function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihWords; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
