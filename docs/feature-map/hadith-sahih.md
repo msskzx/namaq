@@ -40,12 +40,13 @@ flowchart RL
 - [القرآن](quran.md)
 - [القصة](story.md)
 - [قسم من قصة النبي](prophet-part.md)
-- [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [قسم من الغزوة](battle-part.md)
 - [قصة النبي](prophets-slug.md)
 - [المشهد](scene.md)
 - [المشاهد](scenes.md)
 - [المناقب](virtues.md)
+- [صفحة الآية](ayah.md)
 - [أبواب الكتاب](hadith-kitab.md)
 
 ## What it opens

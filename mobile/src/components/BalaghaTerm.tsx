@@ -12,7 +12,7 @@ import { placesLabel } from '@shared/quran/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import OpenButton from '@/ui/OpenButton';
-import { openAyahPage } from '@/lib/ways';
+import { openAyahPart } from '@/lib/ways';
 import OpenPart from '@/ui/OpenPart';
 import LitAyat from './quran/text/LitAyat';
 import Preserved from '@/ui/Preserved';
@@ -80,7 +80,7 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
   const leads = !example.inDefinition && !!exampleLead(example);
   const note = example.inDefinition && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>;
   return (
-    <SharedCard uncapped="home" palette={palette} pad={[0, edge]} clip bleed={open} lead={<OpenButton what="الآية" label={`افتح صفحة ${ayatName(example.ayat.slice(0, 1))}`} onPress={() => openAyahPage(example.ayat[0], 'balagha')} />} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
+    <SharedCard uncapped="home" palette={palette} pad={[0, edge]} clip bleed={open} lead={<OpenButton what="الآية" label={`افتح صفحة ${ayatName(example.ayat.slice(0, 1))}`} onPress={() => openAyahPart(example.ayat[0], 'balagha')} />} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
       saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }}>
       <View style={{ paddingTop: leads ? 10 : 0, paddingBottom: 10, gap: 6 }}>
         <ExampleView example={example} edge={edge} palette={palette} />

@@ -28,7 +28,7 @@ flowchart RL
 - [الغزوات والمعارك](atlas.md)
 - [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
-- [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 
 ## What it opens
 

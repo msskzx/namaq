@@ -12,7 +12,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'tools', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/tools.tsx'], only: { side: 'app', why: 'other-form', note: 'the website lists its tools in its menu' } },
   { id: 'utilities', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr-details.tsx'], web: ['utilities'] },
   { id: 'library', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx'], web: ['library'] },
-  { id: 'ayah', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx'] },
+  { id: 'ayah', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah-part.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx'] },
   { id: 'books', app: ['(tabs)/(library)/books.tsx'], web: ['quran/books'] },
   { id: 'book', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/book.tsx'], web: ['quran/books/[id]', 'quran/books/[id]/[page]'] },
   { id: 'hadith', app: ['(tabs)/(hadith)/hadith.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/bayquniyya.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-terms.tsx'], web: ['hadith'] },

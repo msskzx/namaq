@@ -6,7 +6,7 @@ import { surahName as S } from '../../shared/quran/surahNames';
 // the same buttons as the mushaf's, with the mushaf first and the ayah's page first of the tools (owner, 2026-11-28).
 // The ayah page's own card, not a neighbour ayah's page the pager keeps drawn beside it (its opening card can hold «مَا» too).
 const firstWord = (page: Page) => page.locator('div')
-  .filter({ has: page.getByRole('button', { name: `افتح ${S(93)} ٣ في المصحف` }) })
+  .filter({ has: page.getByRole('heading', { name: `${S(93)} ٣`, exact: true }) })
   .filter({ has: page.getByText('مَا', { exact: true }) }).last()
   .getByText('مَا', { exact: true }).first();
 
@@ -23,6 +23,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته' }).filter({ visible: true }).last().click();
     await page.getByRole('toolbar', { name: 'ما تحفظه' }).getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
+    await expect(menuTab(page, 'التفسير')).toHaveCount(0);
     await longPress(page, ayah);
     await menuTab(page, 'التفسير').click();
     await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(1);
@@ -106,7 +107,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('the pressed ayah and word turn yellow while the menu is open, as in the mushaf (owner, 2026-12-03)', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
-    const cardEnd = async () => (await page.getByRole('button', { name: /^المصدر: سورة / }).first().boundingBox())!.y;
+    const cardEnd = async () => (await page.getByRole('button', { name: 'نسيت الآية', exact: true }).first().boundingBox())!.y;
     const banded = async (tone: string) => page.locator('div').evaluateAll((nodes, [rgb, end]) => nodes.filter(node => getComputedStyle(node).backgroundColor === rgb
       && node.getBoundingClientRect().bottom <= end).length, [tone, await cardEnd()] as const);
     const held = { ayah: 'rgb(246, 220, 154)', word: 'rgb(230, 177, 62)' };
@@ -268,8 +269,8 @@ test('on the ayah page, a held word opens its menu and stays, and a short tap on
   await expect(page).toHaveURL(/\/mushaf\?at=93(%3A|:)3/);
 });
 
-test('on the ayah page, a tap on a book\'s words on a word opens the word\'s page, and the section is saved', async ({ page }) => {
-  await open(page, '/ayah?key=43:79');
+test('on an ayah\'s words, a tap on a book\'s words on a word opens the word\'s page, and the section is saved', async ({ page }) => {
+  await open(page, '/ayah-part?key=43:79&part=words');
   const words = page.getByRole('button', { name: /^(غريب القرآن لابن قتيبة|المفردات للراغب)/ }).first();
   const section = page.getByTestId('feed-card').filter({ has: words }).first().locator('xpath=..');
   await section.getByRole('button', { name: /^احفظ/ }).click();

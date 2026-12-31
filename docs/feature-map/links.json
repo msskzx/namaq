@@ -242,8 +242,8 @@
   "key": "onPress",
   "label": "افتح صفحة ‹›",
   "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
+  "route": "/ayah-part",
+  "opens": "قسم من الآية",
   "on": [
    "المصطلح"
   ]
@@ -2385,13 +2385,13 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1595,
-  "owner": "AyahNotePost",
-  "key": "show",
-  "label": "افتح صفحة الآية، ‹›",
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
+  "line": 1585,
+  "owner": "openNote",
+  "key": "tafsir",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2399,7 +2399,49 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1633,
+  "line": 1586,
+  "owner": "openNote",
+  "key": "balagha",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah-part",
+  "opens": "قسم من الآية",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1587,
+  "owner": "openNote",
+  "key": "irab",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah-part",
+  "opens": "قسم من الآية",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1588,
+  "owner": "openNote",
+  "key": "qiraat",
+  "label": null,
+  "how": "goTo",
+  "route": "/qiraat",
+  "opens": "القراءات",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1640,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": null,
@@ -2413,7 +2455,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1633,
+  "line": 1640,
   "owner": "HadithTermPost",
   "key": "open",
   "label": "افتح مصطلحات الحديث",
@@ -2427,7 +2469,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1634,
+  "line": 1641,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2441,7 +2483,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1656,
+  "line": 1663,
   "owner": "DhikrPost",
   "key": "open",
   "label": "افتح الذكر في الأذكار",
@@ -2455,7 +2497,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1657,
+  "line": 1664,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
@@ -2469,7 +2511,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1796,
+  "line": 1803,
   "owner": "SavedPersonPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -2483,7 +2525,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1797,
+  "line": 1804,
   "owner": "SavedPersonPost",
   "key": "way",
   "label": "افتح ترجمة ‹›",
@@ -2497,7 +2539,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1807,
+  "line": 1814,
   "owner": "SavedMukhtarPost",
   "key": "onPress",
   "label": null,
@@ -2511,7 +2553,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1807,
+  "line": 1814,
   "owner": "SavedMukhtarPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2525,7 +2567,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1808,
+  "line": 1815,
   "owner": "SavedMukhtarPost",
   "key": "onPress",
   "label": "افتح المادة",
@@ -2539,7 +2581,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1819,
+  "line": 1826,
   "owner": "SavedMaqayisPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2553,7 +2595,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1831,
+  "line": 1838,
   "owner": "SavedReportPost",
   "key": "open",
   "label": "افتح قصص السيرة",
@@ -2567,7 +2609,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1832,
+  "line": 1839,
   "owner": "SavedReportPost",
   "key": "way",
   "label": "افتح ‹›",
@@ -2581,7 +2623,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1848,
+  "line": 1855,
   "owner": "SavedMufradatPost",
   "key": "open",
   "label": "افتح غريب القرآن",
@@ -2595,7 +2637,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1859,
+  "line": 1866,
   "owner": "SavedExamplePost",
   "key": "open",
   "label": "‹›: تعريفه وأمثلته",
@@ -2609,7 +2651,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1861,
+  "line": 1868,
   "owner": "SavedExamplePost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
@@ -2623,7 +2665,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1877,
+  "line": 1884,
   "owner": "SavedTuhfaPartPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2637,7 +2679,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1879,
+  "line": 1886,
   "owner": "SavedTuhfaPartPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
@@ -2651,7 +2693,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1895,
+  "line": 1902,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": null,
@@ -2665,7 +2707,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1895,
+  "line": 1902,
   "owner": "SavedParagraphPost",
   "key": "open",
   "label": "افتح المكتبة",
@@ -2679,7 +2721,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1896,
+  "line": 1903,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": "افتح الفقرة في ‹›",
@@ -3114,8 +3156,8 @@
   "key": "onPress",
   "label": "‹›:1",
   "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
+  "route": "/ayah-part",
+  "opens": "قسم من الآية",
   "on": [
    "نوع من فواتح السور",
    "فواتح السور"
@@ -4526,7 +4568,6 @@
   "opens": "الترجمة",
   "on": [
    "الرئيسية",
-   "صفحة الآية",
    "حديث الصحيح",
    "مادة المعجم",
    "مدونتي",
@@ -4906,7 +4947,7 @@
   "opens": "حديث الصحيح",
   "on": [
    "الرئيسية",
-   "صفحة الآية",
+   "قسم من الآية",
    "قسم من الغزوة",
    "تفاصيل الذكر",
    "الذكر",
@@ -4937,7 +4978,7 @@
   "opens": "المشهد",
   "on": [
    "الرئيسية",
-   "صفحة الآية",
+   "قسم من الآية",
    "قسم من الغزوة",
    "تفاصيل الذكر",
    "الذكر",
@@ -5364,7 +5405,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 92,
+  "line": 41,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -5377,153 +5418,49 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 99,
-  "owner": "AyahScreen",
-  "key": "onJump",
-  "label": "‹›:‹›",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 130,
+  "line": 57,
   "owner": "AyahPage",
-  "key": "onPress",
-  "label": "افتح ‹› في المصحف",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 132,
-  "owner": "AyahPage",
-  "key": "onPress",
-  "label": "سمّع من هذه الآية",
-  "how": "goTo",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 138,
-  "owner": "AyahPage",
-  "key": "onPress",
+  "key": "doors",
   "label": null,
   "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "route": "/ayah-part",
+  "opens": "قسم من الآية",
   "on": [
    "صفحة الآية"
   ]
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 139,
+  "line": 57,
   "owner": "AyahPage",
-  "key": "onPress",
+  "key": "doors",
+  "label": null,
+  "how": "goTo",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
   "label": null,
   "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "route": "/prophets/[slug]",
+  "opens": "قصة النبي",
   "on": [
    "صفحة الآية"
   ]
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 182,
-  "owner": "TreesPart",
-  "key": "onPress",
-  "label": "افتح متشابهات الآية",
-  "how": "goTo",
-  "route": "/branches",
-  "opens": "متشابهات القرآن",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 203,
-  "owner": "SectionPart",
-  "key": "open",
-  "label": "التفسير في الكتاب",
-  "how": "goTo",
-  "route": "/book",
-  "opens": "الكتاب",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 216,
-  "owner": "SectionPart",
-  "key": "open",
-  "label": "القراءات في صفحتها",
-  "how": "goTo",
-  "route": "/qiraat",
-  "opens": "القراءات",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 218,
-  "owner": "SectionPart",
-  "key": "onOpen",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
   "label": null,
-  "how": "goTo",
-  "route": "/qiraat",
-  "opens": "القراءات",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 229,
-  "owner": "SectionPart",
-  "key": "onPress",
-  "label": "كل مقارنات ‹›، ‹›",
-  "how": "goTo",
-  "route": "/compare",
-  "opens": "مقارنة السور",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 237,
-  "owner": "SectionPart",
-  "key": "open",
-  "label": "افتح «‹›» في فواتح السور",
-  "how": "goTo",
-  "route": "/opening-kind",
-  "opens": "نوع من فواتح السور",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 249,
-  "owner": "SectionPart",
-  "key": "openTold",
-  "label": "افتح ‹›",
   "how": "inTab",
   "route": "/story",
   "opens": "القصة",
@@ -5533,9 +5470,35 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 259,
-  "owner": "SectionPart",
-  "key": "onPress",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
   "label": null,
   "how": "inTab",
   "route": "/hadith-sahih",
@@ -5546,49 +5509,62 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 282,
-  "owner": "SectionPart",
-  "key": "open",
-  "label": "افتح ‹›",
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 298,
-  "owner": "SectionPart",
-  "key": "open",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
   "label": null,
-  "how": "inTab",
-  "route": "/place",
-  "opens": "صفحة الموضع",
+  "how": "goTo",
+  "route": "/branches",
+  "opens": "متشابهات القرآن",
   "on": [
    "صفحة الآية"
   ]
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 313,
-  "owner": "SectionPart",
-  "key": "onJump",
-  "label": "‹›:‹›",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "goTo",
+  "route": "/compare",
+  "opens": "مقارنة السور",
   "on": [
    "صفحة الآية"
   ]
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 325,
-  "owner": "OathPart",
-  "key": "open",
-  "label": "افتح ‹› في الأقسام",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "goTo",
+  "route": "/qiraat",
+  "opens": "القراءات",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "goTo",
+  "route": "/opening-kind",
+  "opens": "نوع من فواتح السور",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
   "how": "goTo",
   "route": "/oath-part",
   "opens": "نوع من الأقسام",
@@ -5598,33 +5574,163 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 350,
-  "owner": "ProphetPart",
-  "key": "open",
-  "label": "افتح مشهد الآية في ‹›",
+  "line": 57,
+  "owner": "AyahPage",
+  "key": "doors",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 77,
+  "owner": "AyahPage",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 89,
+  "owner": "PartView",
+  "key": "onPress",
+  "label": "كل مقارنات ‹›، ‹›",
+  "how": "goTo",
+  "route": "/compare",
+  "opens": "مقارنة السور",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 98,
+  "owner": "PartView",
+  "key": "links",
+  "label": null,
   "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 351,
-  "owner": "ProphetPart",
-  "key": "onPress",
-  "label": "‹› كاملة",
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 98,
+  "owner": "PartView",
+  "key": "links",
+  "label": null,
   "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 368,
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 98,
+  "owner": "PartView",
+  "key": "links",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 107,
+  "owner": "PartView",
+  "key": "onJump",
+  "label": "‹›:‹›",
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 127,
+  "owner": "PeoplePart",
+  "key": "open",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 135,
+  "owner": "EVENT_PAGE",
+  "key": "battle",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 135,
+  "owner": "EVENT_PAGE",
+  "key": "story",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 142,
+  "owner": "PlacePart",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 176,
+  "owner": "OathPart",
+  "key": "open",
+  "label": "افتح ‹› في الأقسام",
+  "how": "goTo",
+  "route": "/oath-part",
+  "opens": "نوع من الأقسام",
+  "on": [
+   "قسم من الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 207,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -5632,12 +5738,12 @@
   "route": "/term",
   "opens": "المصطلح",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 368,
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 207,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -5645,12 +5751,12 @@
   "route": "/book",
   "opens": "الكتاب",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 384,
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 223,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -5658,12 +5764,12 @@
   "route": "/book",
   "opens": "الكتاب",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 398,
+  "file": "mobile/src/screens/ayahPart.tsx",
+  "line": 237,
   "owner": "WordsPart",
   "key": "open",
   "label": null,
@@ -5671,7 +5777,7 @@
   "route": "/word",
   "opens": "الكلمة",
   "on": [
-   "صفحة الآية"
+   "قسم من الآية"
   ]
  },
  {
@@ -7334,6 +7440,7 @@
    "عن نمق",
    "الغزوات والمعارك",
    "المصادر والتراخيص",
+   "قسم من الآية",
    "صفحة الآية",
    "آيات السورة",
    "الآيات",
@@ -7421,6 +7528,7 @@
    "عن نمق",
    "الغزوات والمعارك",
    "المصادر والتراخيص",
+   "قسم من الآية",
    "صفحة الآية",
    "آيات السورة",
    "الآيات",
@@ -7508,6 +7616,7 @@
    "عن نمق",
    "الغزوات والمعارك",
    "المصادر والتراخيص",
+   "قسم من الآية",
    "صفحة الآية",
    "آيات السورة",
    "الآيات",

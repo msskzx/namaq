@@ -12,7 +12,7 @@ flowchart RL
   in3(["القرآن"]) --> me
   in4(["صفحة الآية"]) --> me
   in5(["فواتح السور"]) --> me
-  me -- "…" --> out0["صفحة الآية"]
+  me -- "…" --> out0["قسم من الآية"]
 ```
 
 ## Ways in
@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathScholarChips` | ‹›:1 | [صفحة الآية](ayah.md) | [components/OathScholars.tsx:21](../../mobile/src/components/OathScholars.tsx#L21) |
+| `OathScholarChips` | ‹›:1 | [قسم من الآية](ayah-part.md) | [components/OathScholars.tsx:21](../../mobile/src/components/OathScholars.tsx#L21) |
 | `OpeningKindScreen` | (onPress) | [نوع من فواتح السور](opening-kind.md) | [screens/openingKind.tsx:37](../../mobile/src/screens/openingKind.tsx#L37) |
 
 ## Sheets
