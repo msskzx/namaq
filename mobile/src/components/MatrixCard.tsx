@@ -102,7 +102,7 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   const front = current && !still;
   const [ownSurah, ownNumber] = own.key.split(':').map(Number);
   const place = <AyahPlace keys={keys} at={own.key} read={front ? 'tap' : 'none'} label={`قراءة ${surahNames[ownSurah]} ${num(ownNumber)}`} note={at === 'before' ? 'قبلها' : at === 'after' ? 'بعدها' : undefined}
-    mark={at === 'ayah' ? badge?.(own.key) : undefined} aside={front && tools ? <View style={{ justifyContent: 'center', paddingEnd: PAD }}>{tools}</View> : undefined} pad={PAD} style={stacked ? { marginRight: -(reach?.right ?? 0), marginLeft: -(reach?.left ?? 0) } : undefined} palette={palette} />;
+    mark={at === 'ayah' ? badge?.(own.key) : undefined} aside={front && tools ? <View style={{ justifyContent: 'center', paddingEnd: PAD }}>{tools}</View> : undefined} pad={PAD} style={stacked ? { marginRight: -(reach?.right ?? 0), marginLeft: -(reach?.left ?? 0) } : undefined} square={!stacked} palette={palette} />;
   return (
     // see R0055
     <View style={stacked ? { width } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: still ? palette.card : palette.rule, ...CARD, overflow: 'hidden' }}>

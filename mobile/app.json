@@ -158,6 +158,7 @@
           "enableBackgroundPlayback": true
         }
       ],
+      "./plugins/withPhoneDirectionOff",
       [
         "./plugins/withHomeName",
         {

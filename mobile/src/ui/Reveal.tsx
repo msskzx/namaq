@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { I18nManager, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
@@ -35,5 +35,4 @@ function Ghost({ under, onDone, children }: { under: string; onDone: () => void;
   );
 }
 
-const swapped = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
-const styles = StyleSheet.create({ ghost: { position: 'absolute', top: 0, bottom: 0, ...(swapped ? { left: 0 } : { right: 0 }), justifyContent: 'center' } });
+const styles = StyleSheet.create({ ghost: { position: 'absolute', top: 0, bottom: 0, right: 0, justifyContent: 'center' } });
