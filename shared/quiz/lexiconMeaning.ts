@@ -83,6 +83,8 @@ export function sameGroups() {
 
 const CHOICES = 4;
 
+const NOT_OFFERED = new Set(['ضراط', 'تنقل']);
+
 function sameQuestion(group: Group, random: Random): ChoiceQuestion {
   const right = fixedOrder(group.pairs, group.meaning, placeOfPair).slice(0, CHOICES - 1);
   const words = new Set(group.pairs.map(pair => bareWord(pair.word)));
@@ -90,7 +92,7 @@ function sameQuestion(group: Group, random: Random): ChoiceQuestion {
   const wrong: Pair[] = [];
   for (const pair of fixedOrder(glossPairs(), group.meaning, placeOfPair)) {
     if (right.length + wrong.length === CHOICES) break;
-    if (words.has(bareWord(pair.word)) || meaningsOfWord(pair.word).has(side) || kin(group.pairs[0].other).has(sideOf(pair.word)) || wrong.some(each => sideOf(each.other) === sideOf(pair.other) || bareWord(each.word) === bareWord(pair.word))) continue;
+    if (words.has(bareWord(pair.word)) || NOT_OFFERED.has(bareWord(pair.word)) || meaningsOfWord(pair.word).has(side) || kin(group.pairs[0].other).has(sideOf(pair.word)) || wrong.some(each => sideOf(each.other) === sideOf(pair.other) || bareWord(each.word) === bareWord(pair.word))) continue;
     wrong.push(pair);
   }
   const shown = shuffle([...right, ...wrong], random);

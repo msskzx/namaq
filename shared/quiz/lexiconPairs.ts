@@ -23,8 +23,10 @@ export const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الراز
 let asked: Pair[] | undefined;
 const oppositeAsked = () => (asked ??= pool('lexicon').oppositeAsked.map(index => oppositePairs()[index]));
 
+const ALSO_OPPOSITE: Record<string, string> = { شكران: 'ذم', حزن: 'سعد', حمد: 'كفران' };
+
 function oppositeQuestion(pair: Pair, random: Random): ChoiceQuestion {
-  const choices = shuffle([pair.other, ...oppositeWrong(pair, oppositePairs(), nameOfPair(pair))], random);
+  const choices = shuffle([pair.other, ...oppositeWrong(pair, oppositePairs().filter(other => bareWord(other.other) !== ALSO_OPPOSITE[bareWord(pair.word)]), nameOfPair(pair))], random);
   return {
     key: `${LEXICON_OPPOSITE}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`,
     family: LEXICON_OPPOSITE,
@@ -46,7 +48,13 @@ export const lexiconOppositeQuiz: ChoiceKind = {
 };
 
 const PLACE = new Set(['موضع', 'ماوي']);
-const relation = (pair: Pair) => (PLACE.has(bareWord(pair.said.split(' ')[0])) ? 'موضع' : bareWord(pair.said.split(' ')[0]));
+const ON_THE_BODY = new Set(['عاتق', 'معصم', 'مثانه']);
+const BUZZES_TOO: Record<string, string> = { طنين: 'ازيز' };
+const relation = (pair: Pair) => {
+  const first = bareWord(pair.said.split(' ')[0]);
+  if (!PLACE.has(first)) return first;
+  return ON_THE_BODY.has(bareWord(pair.word)) ? 'عضو' : 'موضع';
+};
 
 const thingOf = (pair: Pair) => `${relation(pair)} ${bareWord(pair.said.split(' ')[1])}`;
 const tells = (pair: Pair) => pair.said.split(' ').some(word => spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), bareWord(word)));
@@ -64,11 +72,10 @@ function thingAsked() {
 function thingWrong(asked: Pair): string[] {
   const same = new Set(thingPairs().filter(pair => thingOf(pair) === thingOf(asked)).map(pair => bareWord(pair.word)));
   const kin = thingPairs().filter(pair => relation(pair) === relation(asked) && !tells(pair));
-  const pool = kin.length > WRONG + same.size ? kin : thingPairs();
   const picked: string[] = [];
-  for (const pair of fixedOrder(pool, nameOfPair(asked), placeOfPair)) {
+  for (const pair of fixedOrder(kin, nameOfPair(asked), placeOfPair)) {
     if (picked.length === WRONG) break;
-    if (same.has(bareWord(pair.word)) || picked.some(word => bareWord(word) === bareWord(pair.word))) continue;
+    if (same.has(bareWord(pair.word)) || bareWord(pair.word) === BUZZES_TOO[bareWord(asked.word)] || picked.some(word => bareWord(word) === bareWord(pair.word))) continue;
     picked.push(pair.word);
   }
   return picked;

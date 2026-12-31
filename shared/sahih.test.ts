@@ -106,6 +106,13 @@ describe('«في أيّ كتاب؟»', () => {
     }
   });
 
+  it('offers only kitabs, spelled right, and never asks an isnad («باب حدثني محمد بن بشار») or a kitab\'s own title', () => {
+    for (const question of questions) {
+      expect(bare(question.promptArabic)).not.toMatch(/^باب.*حدثن[يا]|^كتاب/);
+      for (const { labelArabic } of question.choices) expect(['باب جزاء الصيد ونحوه', 'المقدمة', 'كتاب الحولات']).not.toContain(labelArabic);
+    }
+  });
+
   it('never shows a heading that holds a word of the right kitab\'s name («باب فضل الوضوء» under «كتاب الوضوء»)', () => {
     for (const question of questions) {
       const right = bare(question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);

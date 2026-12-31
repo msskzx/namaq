@@ -1,19 +1,13 @@
 import { ADHKAR, dhikrGradeWords, dhikrOpening, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
 import { SAHIH, sahihUrl } from '../adhkarCite';
 import { num } from '../quran/arabicNumber';
-import { plainText } from '../sahih';
-import { pool } from './poolReader';
-import { fixedOrder, shuffle, type Random } from './random';
-import { rhyme } from '../tajwid/questions';
+import { cutEnding, endingsOf } from './endings';
+import { shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { uniqueSources, type QuizSource } from './sources';
 
 export const ADHKAR_COMPLETE = 'ADHKAR_COMPLETE';
 export const ADHKAR_COMPLETE_NAME = 'أكمل الذكر';
-const CHOICES = 4;
-
-const bare = plainText;
-
 const TIME: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'دبر الصلاة', clothing: 'لبس الثوب', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر', wudu: 'الخلاء والوضوء', adhan: 'الأذان', mosque: 'المسجد', 'in-prayer': 'داخل الصلاة', distress: 'الاستخارة والكرب', illness: 'المرض', death: 'الموت والعزاء', weather: 'الريح والمطر' };
 export const adhkarTimes = (item: Dhikr) => {
   const times = item.occasions.map(occasion => TIME[occasion]);
@@ -36,61 +30,20 @@ export function dhikrSources(item: Dhikr): QuizSource[] {
   ]);
 }
 
-export function dhikrEnding(text: string): { start: string; end: string } | null {
-  const words = text.replace(/[.]+$/, '').trim().split(/\s+/);
-  if (words.length < 6) return null;
-  const comma = words.findLastIndex((word, i) => i < words.length - 1 && word.endsWith('،'));
-  const clause = comma >= 0 ? words.length - 1 - comma : 0;
-  const cut = clause >= 2 && clause <= 5 ? comma + 1 : words.length - 3;
-  const start = words.slice(0, cut).join(' ').replace(/،$/, '');
-  const end = words.slice(cut).join(' ');
-  return bare(start).includes(bare(end)) ? null : { start, end };
-}
-
-const wordsIn = (text: string) => text.trim().split(/\s+/);
-const joined = (text: string) => bare(wordsIn(text)[0] ?? '').startsWith('و');
-
-export function likeness(right: string, other: string): number {
-  return (rhyme(other) === rhyme(right) ? 2 : 0) + (joined(other) === joined(right) ? 1 : 0) - Math.abs(wordsIn(other).length - wordsIn(right).length) / 2;
-}
-
-const contentWords = (text: string) => new Set(wordsIn(bare(text)).map(word => word.replace(/^و/, '').replace(/^ال/, '')).filter(word => word.length > 2));
-export const sharesWord = (right: string, other: string) => { const own = contentWords(right); return [...contentWords(other)].some(word => own.has(word)); };
-
-function ending(at: number) {
-  const item = ADHKAR[at];
-  if (item.content.kind !== 'text' || item.instructionQuote === item.content.text) return null;
-  const cut = dhikrEnding(item.content.text);
-  return cut && { at, item, text: item.content.text, ...cut };
-}
-
-export function dhikrPool() {
-  const all = ADHKAR.flatMap((_, at) => ending(at) ?? []);
-  return all.map(({ at, text, start, end }) => {
-    const candidates: [number, number][] = [];
-    for (const other of all) {
-      if (other.at === at || bare(text).includes(bare(other.end)) || bare(other.text).startsWith(bare(start))) continue;
-      candidates.push([other.at, likeness(end, other.end)]);
-    }
-    return { at, candidates };
-  });
-}
-
-const slots = Array.from({ length: CHOICES }, (_, i) => i);
+const byId = new Map(ADHKAR.map(item => [item.id, item]));
+const textOf = (id: string) => {
+  const content = byId.get(id)?.content;
+  if (content?.kind !== 'text') throw Error(`No dhikr text for ${id}`);
+  return content.text;
+};
+const asked = endingsOf('adhkar');
 
 export function completeDhikrQuestions(random: Random, limit = Infinity): ChoiceQuestion[] {
-  return shuffle(pool('adhkar'), random).slice(0, limit).map(({ at, candidates }) => {
-    const { item, start, end } = ending(at)!;
-    const order = shuffle(slots, random);
-    const picked = [{ label: end, of: null as Dhikr | null }];
-    for (const [index] of fixedOrder(candidates, item.id, ([index]) => ADHKAR[index].id).sort((a, b) => b[1] - a[1])) {
-      const other = ending(index)!;
-      if (picked.some(choice => bare(choice.label) === bare(other.end) || sharesWord(choice.label, other.end))) continue;
-      picked.push({ label: other.end, of: other.item });
-      if (picked.length === CHOICES) break;
-    }
-    if (picked.length < CHOICES) throw Error('Missing endings for ' + item.id);
-    const choices = order.map(i => picked[i]);
+  return shuffle(asked, random).slice(0, limit).map(([id, ending]) => {
+    const item = byId.get(id)!;
+    const { start, end, wrong } = cutEnding(textOf(id), ending, textOf);
+    const picked = [{ label: end, of: null as Dhikr | null }, ...wrong.map(({ from, label }) => ({ label, of: byId.get(from)! }))];
+    const choices = shuffle(picked, random);
     const question: ChoiceQuestion = {
       key: `${ADHKAR_COMPLETE}:${item.id}`,
       family: ADHKAR_COMPLETE,
@@ -114,5 +67,5 @@ export const adhkarCompleteQuiz: ChoiceKind = {
   name: ADHKAR_COMPLETE_NAME,
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => completeDhikrQuestions(random, limit),
-  count: () => pool('adhkar').length,
+  count: () => asked.length,
 };

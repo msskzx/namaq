@@ -28,7 +28,8 @@ import { whichSurah } from './whichSurah';
 import { surahOrderQuiz } from './surahOrderQuiz';
 import { surahAimQuiz } from './surahAimQuiz';
 import { prophetStoryQuiz } from './prophetStory';
+import { withoutHeld } from './held';
 
-export const CHOICE_KINDS: ChoiceKind[] = [compareQuiz, whichSurah, surahOrderQuiz, surahAimQuiz, reciteSnippet, surahOpenings, ayahEnds, meaningQuiz, lexiconRootQuiz, tafsirQuiz, balaghaQuiz, termQuiz, irabQuiz, qiraatQuiz, qiraatWhoQuiz, tuhfaComplete, tuhfaNext, tuhfaRule, tarajimNasab, tarajimNasabFill, tarajimVirtue, tarajimTie, tarajimLife, tarajimLaqab, tarajimKunya, tarajimGroup, prophetNamesQuiz, prophetStoryQuiz, siraQuiz, hadithNarratorQuiz, hadithCompleteQuiz, hadithChainQuiz, sahihKitabQuiz, adhkarCompleteQuiz, atlasWhereQuiz, bayquniyyaComplete, lexiconOppositeQuiz, lexiconThingQuiz, lexiconMeaningQuiz, lexiconSameQuiz, lexiconNoSingularQuiz, lexiconVowelQuiz, lexiconPluralQuiz, lexiconDefinitionQuiz];
+export const CHOICE_KINDS: ChoiceKind[] = [compareQuiz, whichSurah, surahOrderQuiz, surahAimQuiz, reciteSnippet, surahOpenings, ayahEnds, meaningQuiz, lexiconRootQuiz, tafsirQuiz, balaghaQuiz, termQuiz, irabQuiz, qiraatQuiz, qiraatWhoQuiz, tuhfaComplete, tuhfaNext, tuhfaRule, tarajimNasab, tarajimNasabFill, tarajimVirtue, tarajimTie, tarajimLife, tarajimLaqab, tarajimKunya, tarajimGroup, prophetNamesQuiz, prophetStoryQuiz, siraQuiz, hadithNarratorQuiz, hadithCompleteQuiz, hadithChainQuiz, sahihKitabQuiz, adhkarCompleteQuiz, atlasWhereQuiz, bayquniyyaComplete, lexiconOppositeQuiz, lexiconThingQuiz, lexiconMeaningQuiz, lexiconSameQuiz, lexiconNoSingularQuiz, lexiconVowelQuiz, lexiconPluralQuiz, lexiconDefinitionQuiz].map(withoutHeld);
 
 export const choiceKind = (topic: QuizTopic) => CHOICE_KINDS.find(kind => kind.id === topic);

@@ -3,6 +3,7 @@ import { hadithDirectory } from '../hadith/directory';
 import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
+import { cutEnding, endingsOf } from './endings';
 import { fixedOrder, shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { sayingOpening } from '../hadith/fortyText';
@@ -64,23 +65,16 @@ export function narratorQuestions(random: Random): ChoiceQuestion[] {
   }), random);
 }
 
-function ending(record: FortyRecord) {
-  const saying = sayingOf(record);
-  const words = saying.replace(/[«»]/g, '').replace(/[.،:]+$/, '').trim().split(/\s+/);
-  if (words.length < 6) return null;
-  const start = saying.replace(/»$/, '').trim().split(/\s+/).slice(0, -2).join(' ');
-  const end = words.slice(-2).join(' ');
-  return bare(start).includes(bare(end)) ? null : { start, end };
-}
+const recordId = (record: FortyRecord) => `${record.book}:${record.number}${record.route ?? ''}`;
 
 export function completeQuestions(random: Random): ChoiceQuestion[] {
-  const all = bukhari().flatMap(item => { const end = ending(item.record); return end ? [{ ...item, ...end }] : []; });
-  return shuffle(all.flatMap(({ entry, record, start, end }) => {
-    const seen = new Set([bare(end)]);
-    const wrong = fixedOrder(all.filter(other => other.record !== record), `${record.number}`, other => `${other.record.number}`)
-      .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
-    const question = choose(`${record.number}`, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(other => other.end), sources(entry, record), entry, random);
-    return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, start) }, { mark: `${GOES_ON}»` }] }] : [];
+  const texts = new Map(hadithDirectory().forty.entries.flatMap(entry => entry.records.map(record => [recordId(record), record.text])));
+  const all = new Map(bukhari().map(each => [`${each.record.number}`, each]));
+  return shuffle(endingsOf('hadith').map(([number, ending]) => {
+    const { entry, record } = all.get(number)!;
+    const { start, end, wrong } = cutEnding(sayingOf(record).replace(/»$/u, ''), ending, from => texts.get(from)!);
+    const question = choose(number, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(each => each.label), sources(entry, record), entry, random)!;
+    return { ...question, promptWords: [{ words: sayingOpening(record, start) }, { mark: `${GOES_ON}»` }] };
   }), random);
 }
 
@@ -97,7 +91,7 @@ export const hadithCompleteQuiz: ChoiceKind = {
   name: HADITH_COMPLETE_NAME,
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => completeQuestions(random).slice(0, limit),
-  count: () => completeQuestions(Math.random).length,
+  count: () => endingsOf('hadith').length,
 };
 
 export const HADITH_CHAIN = 'HADITH_CHAIN';

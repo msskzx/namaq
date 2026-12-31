@@ -55,6 +55,9 @@ const names = (word: string, marks: ReturnType<typeof nameMarks>) => {
   return marks.stems.has(stemmed) || [...marks.stems].some(name => name.length >= 3 && bare.startsWith(name)) || letters.some(core => marks.cores.has(core));
 };
 
+const ALSO_NAMED: Record<string, string> = { 'الْإِيهَامُ': 'فيتوهمه', 'الْجَمْعُ وَالتَّفْرِيقُ': 'فرق', 'الْفَرَائِدُ': 'الفريده', 'الْمُزَاوَجَةُ': 'يزاوج' };
+const MISPRINTED = 'التَّفْوِيتُ';
+
 export function nameSpans(text: string, name: string): Hidden[] {
   const marks = nameMarks(name);
   const spans: Hidden[] = [];
@@ -66,7 +69,7 @@ export function nameSpans(text: string, name: string): Hidden[] {
     if (/^\s+$/.test(word) || !word) continue;
     const bare = normalizeWord(word).replace(/[^ء-ي]/g, '');
     if (afterNaming && (bare === 'له' || bare === 'ايضا')) continue;
-    const hide = afterNaming || names(word, marks);
+    const hide = afterNaming || names(word, marks) || bare === ALSO_NAMED[name];
     afterNaming = NAMING.has(bare);
     if (!hide) continue;
     for (const letters of word.matchAll(/[ء-يً-ٰٟ]+/g)) spans.push([at + letters.index, at + letters.index + letters[0].length, '…']);
@@ -114,6 +117,7 @@ function question(right: BalaghaTerm, random: Random): ChoiceQuestion | null {
   const chapter = right.kind <= 55;
   const wrong = fixedOrder(defined().filter(term => term !== right
     && !BROAD.has(term.name)
+    && term.name !== MISPRINTED
     && ![plainName(term.name), ...aliases(term)].some(name => namedIn(name, `${plainName(right.name)} ${text}`))
     && !term.quotes.some(quote => quotes.some(own => own.text === quote.text))
     && !(chapter && term.kind <= 55)), right.name, term => term.name).slice(0, WRONG);

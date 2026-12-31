@@ -29,8 +29,8 @@ describe('«ما مقصود هذه السورة؟»', () => {
     }
   });
 
-  it('never asks nor offers a saying that names the surah or one near it (owner, 2026-11-21)', () => {
-    for (const surah of [108, 110, 37, 4]) expect(askable(surah)).toBe(false);
+  it('never asks nor offers a saying that names the surah or one near it, or echoes its name («بالمشاورة» for الشورى) (owner, 2026-11-21)', () => {
+    for (const surah of [108, 110, 37, 4, 42, 103, 113]) expect(askable(surah)).toBe(false);
     expect(askable(1)).toBe(true);
     expect(askable(6)).toBe(true);
   });

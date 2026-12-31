@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as adhkar from '../adhkar';
 import { ADHKAR } from '../adhkar';
 import { SAHIH, sahihUrl } from '../adhkarCite';
-import { adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
+import { adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions } from './adhkar';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
 
@@ -46,12 +46,11 @@ describe('«أكمل الذكر»', () => {
     }
   });
 
-  it('never offers the ending of another dhikr that starts with the same shown words, since that ending is also right after them', () => {
+  it('never offers words that another dhikr says after the same shown words («اللهم إني أعوذ بك من الهم والحزن»), since they are also right there', () => {
     const shown = (question: { promptArabic: string }) => bare(question.promptArabic.replace(/ …$/u, ''));
-    const all = Array.from({ length: 20 }, (_, seed) => completeDhikrQuestions(seededRandom(seed))).flat();
-    for (const question of all) {
+    for (const question of questions) {
       for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) {
-        const sharing = ADHKAR.filter(item => item.content.kind === 'text' && bare(item.content.text).startsWith(shown(question)) && bare(item.content.text).endsWith(bare(choice.labelArabic)));
+        const sharing = ADHKAR.filter(item => item.content.kind === 'text' && bare(item.content.text).includes(`${shown(question)} ${bare(choice.labelArabic)}`)).map(item => item.id);
         expect(sharing, `${question.key}: ${choice.labelArabic}`).toEqual([]);
       }
     }
@@ -64,27 +63,5 @@ describe('«أكمل الذكر»', () => {
       expect(question.sources.some(source => source.url === from.url && source.book === from.book)).toBe(true);
       for (const grade of item.grades) expect(question.sources.some(source => source.quote === grade.quote && source.by === grade.scholar)).toBe(true);
     }
-  });
-
-  it('asks every text dhikr long enough to hide an ending, and no Quran passage', () => {
-    const asked = new Set(questions.map(question => askedDhikr(question.key)!.id));
-    for (const item of ADHKAR) {
-      const askable = item.content.kind === 'text' && item.instructionQuote !== item.content.text && dhikrEnding(item.content.text) !== null;
-      expect(asked.has(item.id), item.id).toBe(askable);
-    }
-  });
-});
-
-describe('«أكمل الذكر» wrong endings', () => {
-  it('share no content word with the right ending or with each other, so only one choice can be true and none is ruled out by its twin', () => {
-    for (const question of questions) {
-      const labels = question.choices.map(choice => choice.labelArabic);
-      labels.forEach((label, i) => labels.slice(i + 1).forEach(other => expect(sharesWord(label, other), `${label} / ${other}`).toBe(false)));
-    }
-  });
-  it('tells a near ending apart from the right one', () => {
-    expect(sharesWord('وَالفَقْرِ وَعَذَابِ القَبْرِ', 'وَعَذَابٍ في القَبْرِ')).toBe(true);
-    expect(sharesWord('وَالفَقْرِ وَعَذَابِ القَبْرِ', 'وأغْنِنا مِنَ الفَقْرِ')).toBe(true);
-    expect(sharesWord('وبمحمد ﷺ نبيا', 'شر ما خلق')).toBe(false);
   });
 });

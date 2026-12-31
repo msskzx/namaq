@@ -9,7 +9,6 @@ import { kunyaFacts, laqabFacts } from '../../shared/tarajimNames';
 import { peoplePairs, tiesFor } from '../../shared/peoplePairs';
 import { buildFeedLists } from '../../shared/buildFeedLists';
 import { fold, headingOf } from '../../shared/lexicon/entry';
-import { dhikrPool } from '../../shared/quiz/adhkar';
 import { rootPool } from '../../shared/quiz/lexiconRootPool';
 import type { PhonePools } from '../../shared/quiz/poolData';
 import type { readerSelection } from '../graph/assembly/readerSelection';
@@ -58,7 +57,6 @@ export async function writePools(db: DatabaseSync, selection: ReturnType<typeof 
   }, root => roots.get(root));
   const pools: PhonePools = {
     ...questions, ...selection.pools, lexicon, lexiconRoot, virtue, hadithChain, ties, pairs, feed,
-    adhkar: dhikrPool(),
     kunya: namesOf('kunya'), laqab: namesOf('laqab'), nasabFill: lineage.nasabFill,
     nasabFathers: lineage.nasabFathers, fatherKeys: lineage.fatherKeys,
   };

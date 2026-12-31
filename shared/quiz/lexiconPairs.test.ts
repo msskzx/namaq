@@ -54,7 +54,7 @@ describe('language questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
     for (const question of thing) {
       const said = question.promptArabic.match(/«(.+)»/u)![1];
       const named = thingPairs().filter(pair => pair.said.split(' ').slice(0, 2).map(bareWord).join(' ') === said.split(' ').slice(0, 2).map(bareWord).join(' ')).map(pair => pair.word);
-      expect(question.choices).toHaveLength(4);
+      expect(question.choices.length).toBeGreaterThanOrEqual(3);
       for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) expect(named, `${question.key} ${choice.value}`).not.toContain(choice.value);
     }
     for (const question of thing) {

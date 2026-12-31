@@ -23,7 +23,7 @@
     "metadata": 1,
     "mushaf_page": 604,
     "passage": 7710,
-    "quiz_pool": 19,
+    "quiz_pool": 18,
     "quran_item": 26110,
     "rajab_chapter": 50,
     "rajab_passage": 76,
@@ -55,7 +55,6 @@
     "story": 201
   },
   "pools": {
-    "adhkar": 81,
     "compare": 540,
     "feed.gharib": 1753,
     "feed.lexicon": 1446,
@@ -81,8 +80,8 @@
     "pairs.lives": 5717,
     "prophetStory": 92,
     "recite": 6236,
-    "sahihKitab.bukhari": 2110,
-    "sahihKitab.muslim": 841,
+    "sahihKitab.bukhari": 2083,
+    "sahihKitab.muslim": 838,
     "ties": 1763,
     "virtue": 112,
     "whichSurah.asked": 5761,
