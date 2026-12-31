@@ -13,6 +13,12 @@ A quiz kind with a file in `shared/data/quiz/reviewed/` asks only the questions 
 
 A question is asked only when all its ayat are in the part of the Quran the user chose.
 
+## The same choices every time
+
+Every quiz kind gives a question the same choices each time it is asked, so the choices can be read once and trusted. Only their order changes. `fixedOrder` in `shared/quiz/random.ts` sorts the possible wrong choices by a hash of the question and the choice, and the question takes the first ones that fit. New data changes a question's choices only when a new choice sorts before one it already has, and then its `print` changes too. `shared/quiz/sameChoices.test.ts` checks every kind.
+
+«في أي سورة؟» is the one exception. Its wrong surahs also follow the level and the part of the Quran the user chose. No reader is needed for them, because a surah that holds the ayah's words is never offered.
+
 ## What passes for the mutashabihat
 
 The book must compare these ayat with each other. A book's group is everything it discusses in one place, so a group is often not a question. A comparison whose blanks leave one given word or none waits too, because the reader has nothing to go by.

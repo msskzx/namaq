@@ -56,9 +56,7 @@ export async function comparePhoneHistory(db: DatabaseSync) {
       const labels = question.choices.map(c => c.labelArabic).sort();
       equal(labels.length, 4);
       equal(new Set(labels).size, labels.length);
-      if (selected.choices.length > labels.length && previous.has(question.key)) {
-        ok(labels.some(label => !previous.get(question.key)!.includes(label)), question.key);
-      }
+      equal(labels, previous.get(question.key) ?? labels);
       previous.set(question.key, labels);
       equal(question.sources, selected.sources);
       for (const choice of question.choices) {

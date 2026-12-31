@@ -1,6 +1,6 @@
 import { SIRA_ALTERNATIVES } from './siraBuilder';
 import type { ChoiceQuestion } from './choiceKinds';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { siraKind } from './siraKind';
 
 let selected: ChoiceQuestion[] | undefined;
@@ -15,7 +15,7 @@ export function siraQuestions(random: Random) {
   return shuffle(selected, random).map(question => {
     const { choices, correctAnswer, choiceWords } = question;
     const right = choices.find(choice => choice.value === correctAnswer)!;
-    const others = shuffle(choices.filter(choice => choice !== right), random).slice(0, SIRA_ALTERNATIVES);
+    const others = fixedOrder(choices.filter(choice => choice !== right), question.key, choice => choice.labelArabic).slice(0, SIRA_ALTERNATIVES);
     const drawn = shuffle([right, ...others], random);
     return {
       ...question,

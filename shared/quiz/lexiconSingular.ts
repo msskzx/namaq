@@ -1,8 +1,8 @@
 // see docs/plans/language-quizzes.md
 
-import { shuffle, type Random } from './random';
+import { fixedOrder, placeOf, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, type Pair } from './lexiconScan';
+import { bareWord, nameOfPair, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 
@@ -20,9 +20,9 @@ export const pluralsOfSingular = () => (plurals ??= pool('lexicon').plural.map(u
 const CHOICES = 4;
 
 function question(anchor: Pair, random: Random): ChoiceQuestion {
-  const others = shuffle(noSingular().filter(pair => bareWord(pair.word) !== bareWord(anchor.word)), random);
-  const right = [anchor, ...others.slice(0, Math.floor(random() * 3))];
-  const wrong = shuffle(pluralsOfSingular(), random).filter((pair, index, all) => all.findIndex(each => bareWord(each.word) === bareWord(pair.word)) === index).slice(0, CHOICES - right.length);
+  const others = fixedOrder(noSingular().filter(pair => bareWord(pair.word) !== bareWord(anchor.word)), bareWord(anchor.word), nameOfPair);
+  const right = [anchor, ...others.slice(0, placeOf(bareWord(anchor.word)) % 3)];
+  const wrong = fixedOrder(pluralsOfSingular(), bareWord(anchor.word), nameOfPair).filter((pair, index, all) => all.findIndex(each => bareWord(each.word) === bareWord(pair.word)) === index).slice(0, CHOICES - right.length);
   const shown = shuffle([...right, ...wrong], random);
   const correctAnswers = shown.filter(pair => right.includes(pair)).map(pair => pair.word);
   return {

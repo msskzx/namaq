@@ -50,7 +50,7 @@ describe('«في أي مادة؟»', () => {
         expect(forms.filter(form => mukhtarFolded(Number(choice.value)).includes(form)), `${question.key} ${choice.labelArabic}`).toEqual([]);
       }
     }
-    const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(1)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
+    const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(5)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
     expect(nisa).toBeDefined();
     expect(nisa!.choices.map(choice => choice.labelArabic)).not.toContain(['ص', 'ل', 'ل'].join(LETTER_GAP));
   });

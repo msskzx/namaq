@@ -5,7 +5,7 @@ import { pageSources, type AppPerson, type PersonFact } from '../tarajim';
 import type { AppLife, AppLifeEntry } from '../events/life';
 import { yearsName } from './yearsName';
 import { genitive } from '../tarajimGraph';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { citeSource, uniqueSources, type QuizSource } from './sources';
 import { storyNamed } from './quoted';
@@ -79,7 +79,7 @@ export function yearQuestion(thing: Dated, pools: Pools, random: Random): Choice
   const found = wrongYears(thing, pools);
   if (!found) return null;
   const { given, gap, years } = found;
-  const wrong = shuffle(years, random).slice(0, CHOICES - 1).map(year => (gap ? [year, year + gap] : [year]));
+  const wrong = fixedOrder(years, thing.key, String).slice(0, CHOICES - 1).map(year => (gap ? [year, year + gap] : [year]));
   const choices = shuffle([given, ...wrong], random);
   return {
     key: `${TARAJIM_LIFE}:${thing.key}`,

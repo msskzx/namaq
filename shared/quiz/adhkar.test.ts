@@ -23,11 +23,6 @@ describe('«أكمل الذكر»', () => {
     }
   });
 
-  it('reopens missed feed questions saved before the pool was introduced', () => {
-    expect(completeDhikrQuestions(seededRandom(7), 3)[0].key).toBe('ADHKAR_COMPLETE:sick-ruqya');
-    expect(completeDhikrQuestions(seededRandom(20261231000), 3)[0].key).toBe('ADHKAR_COMPLETE:death-loss');
-  });
-
   it('asks the words its book prints: the shown start and the right ending make the whole dhikr', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;

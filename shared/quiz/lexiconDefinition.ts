@@ -1,7 +1,7 @@
 // see docs/plans/language-quizzes.md
 
 import { markless } from '../quran/normalize';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 import { bareWord, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
@@ -24,7 +24,7 @@ const near = (a: Pair, b: Pair) => bareWord(a.word) === bareWord(b.word) || cont
 
 function question(pair: Pair, random: Random): ChoiceQuestion {
   const wrong: Pair[] = [];
-  for (const stored of shuffle(definitions(), random)) {
+  for (const stored of fixedOrder(definitions(), `${pair.word}:${pair.other}`, each => `${each.at}:${each.word[0]}:${each.other[0]}`)) {
     if (wrong.length === CHOICES - 1) break;
     const other = unstore(stored);
     if (!near(pair, other) && !wrong.some(each => near(each, other))) wrong.push(other);

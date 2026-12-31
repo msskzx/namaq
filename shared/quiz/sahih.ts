@@ -3,7 +3,7 @@ import { hadithDirectory } from '../hadith/directory';
 import { num } from '../quran/arabicNumber';
 import type { SahihIndex, SahihKitab } from '../sahih';
 import { babWords } from '../hadith/reportText';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { pool } from './poolReader';
 
@@ -20,7 +20,7 @@ function question({ book, ask: [n, i, ...kept] }: ReturnType<typeof asks>[number
   const kitab = book.kitabs.find(each => each.n === n)!;
   const bab = kitab.babs[i];
   const wrong = book.kitabs.filter(other => other !== kitab && !kept.includes(other.n));
-  const choices = shuffle([kitab, ...shuffle(wrong, random).slice(0, CHOICES - 1)], random);
+  const choices = shuffle([kitab, ...fixedOrder(wrong, `${book.slug}:${n}:${i}`, other => `${other.n}`).slice(0, CHOICES - 1)], random);
   const ask = book.headingsBy === 'nawawi' ? `في أيّ كتاب من ${book.title} بوّب النووي هذا الباب؟` : `في أيّ كتاب من ${book.title} هذا الباب؟`;
   return {
     key: `${SAHIH_KITAB}:${book.slug}:${kitab.n}:${i}`,

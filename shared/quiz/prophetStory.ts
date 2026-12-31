@@ -3,7 +3,7 @@ import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { ASKED, TOLD_TOGETHER, prophetPool, type ProphetAyah } from './prophetPool';
 import { prophetName } from '../quran/prophets';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { MUSHAF_BOOK } from './sources';
 import { ayahPlaces } from '../quran/ayahPlaces';
@@ -21,7 +21,7 @@ let built: ProphetAyah[] | undefined;
 export const prophetAyat = () => (built ??= prophetPool(ayatByKey()));
 
 function question(item: ProphetAyah, random: Random): ChoiceQuestion {
-  const others = shuffle(ASKED.filter(prophet => prophet.slug !== item.slug && prophet.slug !== TOLD_TOGETHER[item.slug] && !item.nearby.includes(prophet.slug)), random).slice(0, CHOICES - 1);
+  const others = fixedOrder(ASKED.filter(prophet => prophet.slug !== item.slug && prophet.slug !== TOLD_TOGETHER[item.slug] && !item.nearby.includes(prophet.slug)), item.keys[0], prophet => prophet.slug).slice(0, CHOICES - 1);
   const choices = shuffle([ASKED.find(prophet => prophet.slug === item.slug)!, ...others], random);
   const quran = item.keys.flatMap((key, at) => [...(at ? [num(Number(item.keys[at - 1].split(':')[1]))] : []), ...wordsOf(key)]);
   return {

@@ -1,7 +1,7 @@
 import { allPeople } from '../peopleDirectory';
 import type { AppPerson } from '../tarajim';
 import { gapLine } from '../tarajimLine';
-import { shuffle, type Random } from './random';
+import { fixedOrder, shuffle, type Random } from './random';
 import { nasabFathers as fathers, nasabFillIds as fillIds, fillOf, bySlugOf, wrongOf, type Fill } from './lineagePool';
 import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { pool } from './poolReader';
@@ -26,7 +26,7 @@ export function nasabFillQuestion(id: string, people: AppPerson[] = allPeople(),
   const answer = fill.names[k];
   const distinct = wrongOf(fill, k);
   const nears = [...new Set(distinct.map(each => each.near))];
-  const wrong = nears.flatMap(near => shuffle(distinct.filter(each => each.near === near), random)).slice(0, CHOICES - 1).map(each => each.name);
+  const wrong = nears.flatMap(near => fixedOrder(distinct.filter(each => each.near === near), id, each => each.name)).slice(0, CHOICES - 1).map(each => each.name);
   return {
     key: `${TARAJIM_NASAB_FILL}:${slug}:${k}`,
     family: TARAJIM_NASAB_FILL,
