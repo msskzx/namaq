@@ -44,6 +44,8 @@ export function pickedPlaces({ fought, lived }: PlacesOfPerson, picked: string):
 
 const namesOf = ({ lived }: PlacesOfPerson) => [...new Set(lived.flatMap(({ rows }) => rows.map(({ place }) => placeOf(place)!.name)))];
 
+export const placeNamesOf = (shown: PlacesOfPerson) => new Set([...namesOf(shown), ...shown.fought.map(battle => battle.place!.name)]);
+
 export function openPin(shown: PlacesOfPerson, pin: string[]) {
   const pinned = leadName(pin, mapCities());
   const battle = !namesOf(shown).includes(pinned) && shown.fought.find(each => each.place!.name === pinned);

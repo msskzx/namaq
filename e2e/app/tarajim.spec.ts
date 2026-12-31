@@ -277,15 +277,17 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   // His full name as the book gives it, with no drawing of it (owner, 2026-11-23).
   await expect(page.getByText(drawn('الزُّبَيْرُ بنُ العَوَّامِ'), { exact: false }).first()).toBeVisible();
-  // The card's «النسب» opens his tree, and «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
-  await page.getByRole('button', { name: 'شجرة نسبه، وقارنه بغيره' }).click();
-  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  // «نسبه» is a door like the others, not a button under the card, and opens beside the Prophet ﷺ where the two lines meet
+  // (owner, 2026-12-31). «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
+  await expect(page.getByRole('button', { name: /^شجرة نسب/ })).toHaveCount(0);
+  await page.getByRole('link', { name: 'نسبه', exact: true }).click();
+  await expect(page).toHaveURL(url => url.searchParams.get('slug') === 'prophet-muhammad,az-zubayr-ibn-al-awwam');
   await page.getByRole('button', { name: 'أضف' }).click();
   // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'رسول الله ﷺ' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: loose(/أبو بكر/) }).first()).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from the top card alone, not again from the ties row
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from its door alone, not again from the ties row
   // (owner, 2026-12-18).
   await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'النسب', exact: true })).toHaveCount(0);
@@ -303,6 +305,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'غزوة بدر' }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
+  // A line of one or two names has nothing to draw, so it gets no door.
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await expect(page.getByRole('link', { name: 'صلاته', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نسبه', exact: true })).toHaveCount(0);
 });
 
 test('a timeline event shows the account dating the event separately from the person’s death', async ({ page }) => {
@@ -667,12 +673,15 @@ test('a pin on the map of a person opens the place it is named after', async ({ 
   await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'المدينة');
 });
 
-test('a tap on the map of a person, away from its pins, opens the map on its own page', async ({ page }) => {
+test('a tap on the map of a person, away from its pins, opens the big map on that person’s places', async ({ page }) => {
   await open(page, '/person-part?slug=abu-bakr-as-siddiq&part=places');
   const map = page.getByRole('button', { name: 'افتح خريطة أماكنه' }).first();
   await map.scrollIntoViewIfNeeded();
   await map.click({ position: { x: 12, y: 150 } });
-  await expect(page).toHaveURL(/person-map\?slug=abu-bakr-as-siddiq/);
+  await expect(page).toHaveURL(url => url.pathname === '/atlas' && url.searchParams.get('person') === 'abu-bakr-as-siddiq');
+  await expect(page.getByRole('radio', { name: 'أماكن أبي بكر الصديق' })).toBeChecked();
+  await expect(page.getByPlaceholder('ابحث في الخريطة')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'الطبقات' })).toBeVisible();
 });
 
 test('the biography map keeps the chain and the author’s verdict beside the disputed place account', async ({ page }) => {

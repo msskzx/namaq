@@ -44,22 +44,24 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:60](../../mobile/src/components/NasabTree.tsx#L60) |
 | `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:168](../../mobile/src/components/PersonView.tsx#L168) |
-| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:309](../../mobile/src/components/PersonView.tsx#L309) |
-| `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:341](../../mobile/src/components/PersonView.tsx#L341) |
-| `usePersonParts` | افتح خريطة أماكنه | [خريطة أماكنه](person-map.md) | [components/PersonView.tsx:385](../../mobile/src/components/PersonView.tsx#L385) |
-|  | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:387](../../mobile/src/components/PersonView.tsx#L387) |
-|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:388](../../mobile/src/components/PersonView.tsx#L388) |
-|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:389](../../mobile/src/components/PersonView.tsx#L389) |
-|  | (openPart) | [قسم من الترجمة](person-part.md) | [components/PersonView.tsx:393](../../mobile/src/components/PersonView.tsx#L393) |
-|  | افتح حياته | [حياتهم معًا](life.md) | [components/PersonView.tsx:409](../../mobile/src/components/PersonView.tsx#L409) |
-|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:423](../../mobile/src/components/PersonView.tsx#L423) |
-| `PersonPage` | ({ parts, sheet }) | [خريطة أماكنه](person-map.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [الكتاب](book.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [المناقب](virtues.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [قسم من الترجمة](person-part.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [حياتهم معًا](life.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
-|  | ({ parts, sheet }) | [الصلات](ties.md) | [components/PersonView.tsx:469](../../mobile/src/components/PersonView.tsx#L469) |
+| `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:339](../../mobile/src/components/PersonView.tsx#L339) |
+| `usePersonParts` | افتح خريطة أماكنه | [الغزوات والمعارك](atlas.md) | [components/PersonView.tsx:383](../../mobile/src/components/PersonView.tsx#L383) |
+|  | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:385](../../mobile/src/components/PersonView.tsx#L385) |
+|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:386](../../mobile/src/components/PersonView.tsx#L386) |
+|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:387](../../mobile/src/components/PersonView.tsx#L387) |
+|  | (openPart) | [قسم من الترجمة](person-part.md) | [components/PersonView.tsx:392](../../mobile/src/components/PersonView.tsx#L392) |
+|  | افتح حياته | [حياتهم معًا](life.md) | [components/PersonView.tsx:408](../../mobile/src/components/PersonView.tsx#L408) |
+|  | نسبه | [النسب](nasab.md) | [components/PersonView.tsx:419](../../mobile/src/components/PersonView.tsx#L419) |
+|  | افتح نسبه | [النسب](nasab.md) | [components/PersonView.tsx:421](../../mobile/src/components/PersonView.tsx#L421) |
+|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:428](../../mobile/src/components/PersonView.tsx#L428) |
+| `PersonPage` | ({ parts, sheet }) | [الغزوات والمعارك](atlas.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [الكتاب](book.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [المناقب](virtues.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [قسم من الترجمة](person-part.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [حياتهم معًا](life.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [النسب](nasab.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
+|  | ({ parts, sheet }) | [الصلات](ties.md) | [components/PersonView.tsx:474](../../mobile/src/components/PersonView.tsx#L474) |
 | `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:119](../../mobile/src/components/QuizCompare.tsx#L119) |
 | `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:194](../../mobile/src/components/QuizLook.tsx#L194) |
 | `QuizFeedback` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:180](../../mobile/src/components/QuizTree.tsx#L180) |
@@ -78,10 +80,10 @@ flowchart RL
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
-| `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:77](../../mobile/src/components/tarajim/PersonPlaces.tsx#L77) |
-|  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:79](../../mobile/src/components/tarajim/PersonPlaces.tsx#L79) |
-| `PersonPlaces` | (onPin) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:96](../../mobile/src/components/tarajim/PersonPlaces.tsx#L96) |
-|  | (onPin) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:96](../../mobile/src/components/tarajim/PersonPlaces.tsx#L96) |
+| `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:79](../../mobile/src/components/tarajim/PersonPlaces.tsx#L79) |
+|  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:81](../../mobile/src/components/tarajim/PersonPlaces.tsx#L81) |
+| `PersonPlaces` | (onPin) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:98](../../mobile/src/components/tarajim/PersonPlaces.tsx#L98) |
+|  | (onPin) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:98](../../mobile/src/components/tarajim/PersonPlaces.tsx#L98) |
 
 ## Sheets
 

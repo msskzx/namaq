@@ -36,7 +36,7 @@ import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/P
 import type { DrawingOrText } from '@shared/drawingText';
 import DrawingSwap from '@/ui/DrawingSwap';
 import Chip from '@/ui/Chip';
-import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, tiePairs, tiePair } from '@/lib/tarajim';
+import { findPerson, tiesGraph, ofName, allPeople, nasabSlugs, personName, sentenceName, tiePairs, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import TieLine from './TieLine';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
@@ -127,7 +127,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openNasab, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -713,7 +713,7 @@ function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) 
   const palette = usePictured(base, 'nasab');
   const person = findPerson(slug);
   if (!person) return null;
-  const open = () => goTo({ pathname: '/nasab', params: { slug } });
+  const open = () => openNasab(nasabSlugs(person));
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} art="nasab" title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={opensNamed(open, herOrHis(slug, 'نسبه', 'نسبها'))} openSub={() => openPerson(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${ofName(person)}`} onPress={open} palette={palette} />}

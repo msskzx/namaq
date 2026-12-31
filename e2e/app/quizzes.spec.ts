@@ -522,18 +522,15 @@ test('a hint shows the person without links, and so does «افتح» after the 
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
   const question = run!.questions[0];
-  const compareNasab = page.getByRole('button', { name: /^شجرة نسب/ });
   // The hint is for looking and coming back (owner, 2026-12-02): nothing in it leaves the question.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
   await expect(page.getByText('مناقبه', { exact: false }).or(page.getByText('مناقبها', { exact: false })).first()).toBeVisible();
-  await expect(compareNasab).toHaveCount(0);
   await expect(page.getByRole('link')).toHaveCount(0);
   await backToQuestion(page);
   await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
   // Answered, the source still opens over the quiz, which nothing leaves until «إنهاء» (owner, 2026-12-03).
   await page.getByRole('button', { name: 'افتح مصدر الجواب' }).click();
   await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
-  await expect(compareNasab).toHaveCount(0);
   await expect(page.getByRole('link')).toHaveCount(0);
 });
 

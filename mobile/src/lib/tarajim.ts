@@ -1,6 +1,6 @@
 import { inAppOrder, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, personLine, unvowelled } from '@shared/tarajimGroups';
-import { bareName } from '@shared/tarajimLine';
+import { bareName, lineOf, meetingOf } from '@shared/tarajimLine';
 import { nameSearch } from '@shared/search/names';
 import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
 import { allPeople as directory } from '@shared/peopleDirectory';
@@ -13,6 +13,12 @@ export const allPeople = once((): AppPerson[] => inAppOrder(directory()));
 
 const bySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
 export const findPerson = (slug: string) => bySlug().get(slug);
+
+export function nasabSlugs(person: AppPerson): string[] {
+  const prophet = findPerson(PROPHET);
+  const meets = prophet && person.slug !== PROPHET && meetingOf(lineOf(prophet, allPeople()), lineOf(person, allPeople()));
+  return meets ? [PROPHET, person.slug] : [person.slug];
+}
 
 export const tiesGraph = once(() => peopleGraph(allPeople()));
 
