@@ -4,7 +4,7 @@ Pictures that head the sections of three pages and the cards of the home feed (o
 
 ## A person's page
 
-One picture for each kind of section, the same for every person: مناقبه a bright star among others, صفته still water that reflects what stands over it, حياته one road from morning to night, نسبه a tree, صلاته two ropes looped through each other, آيات three ayah roundels, ترجمته an open book, أماكنه a map with a marked place. The virtues of the Prophet ﷺ have the mosque at night instead of the star, because one light above all others could be taken as standing for him. The mosque follows «وجعلت لي الأرض طهورا ومسجدا» (Muslim 523), which his page shows.
+The owner painted مناقبه, نسبه, أماكنه and صفته in Muse as cut paper from our plans (2026-12-31), so a new picture beside them needs the same paper. One picture for each kind of section, the same for every person: مناقبه a bright star among others, صفته three palms and their reflection in still water, with no moon or other light, because the Prophet ﷺ has the same card, حياته one road from morning to night, نسبه a tree, صلاته two ropes looped through each other, آيات three ayah roundels, ترجمته an open book, أماكنه a map with a marked place. The virtues of the Prophet ﷺ have the mosque at night instead of the star, because one light above all others could be taken as standing for him. The mosque follows «وجعلت لي الأرض طهورا ومسجدا» (Muslim 523), which his page shows.
 
 The top of the page has a picture for each group (owner, 2026-12-25). A person in several groups takes the first in this table. Everyone else, and a person whose place in a group is disputed, keep the star. The Prophet ﷺ has a picture of his own, rain on the land. The choice is in `mobile/src/lib/personArt.ts`.
 
@@ -154,7 +154,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | nasab | a wide old tree whose trunk parts again and again. The owner painted it in Muse from our sketch (2026-12-31) |
 | ties | two ropes looped through each other |
 | battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |
-| atlas | a map with a marked place |
+| atlas | a map with a dashed path to a marked place |
 | stories | a scroll with a road through palms |
 | scenes | a framed picture |
 | adhkar | morning and evening in one sky |
