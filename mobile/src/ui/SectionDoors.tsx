@@ -39,7 +39,7 @@ export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: 
   );
 }
 
-export function HalfDoors({ links, across, onAny }: { links: readonly { label: string; line?: string; art: HeadArt; open?: () => void }[]; across: number; onAny?: () => void }) {
+export function HalfDoors({ links, across }: { links: readonly { label: string; line?: string; art: HeadArt; open?: () => void }[]; across: number }) {
   const width = (usePageWidth() - DOOR_GAP * (across - 1)) / across;
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;
@@ -47,7 +47,7 @@ export function HalfDoors({ links, across, onAny }: { links: readonly { label: s
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, line, art, open }) => (
-        <Tap key={spoken(label, line)} onPress={open ?? onAny} disabled={!open && !onAny} accessibilityRole={open ? 'link' : 'text'} accessibilityLabel={spoken(label, line)}
+        <Tap key={spoken(label, line)} onPress={open} disabled={!open} accessibilityRole={open ? 'link' : 'text'} accessibilityLabel={spoken(label, line)}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: '100%', minHeight: width * HEAD_ART_SHAPE }} resizeMode="cover" />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
