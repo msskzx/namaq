@@ -1,4 +1,4 @@
-import { expect, open, test } from './fixtures';
+import { expect, open, swipePager, test } from './fixtures';
 import { isCardBookmark } from '../../shared/bookmarkKind';
 
 const stored = (page: import('@playwright/test').Page, key: string) => page.evaluate(name => localStorage.getItem(name), key);
@@ -6,49 +6,55 @@ const stored = (page: import('@playwright/test').Page, key: string) => page.eval
 test.describe('the first open', () => {
   test.use({ seed: { 'interests-asked': null } });
 
-  test('asks what is memorized, then what to show with the first picks ticked, keeps a change and never asks again', async ({ page }) => {
+  test('walks from an ayah to the cards of what else is there by its lit things, a swipe and its button, then opens Home with the first picks and never comes back', async ({ page }) => {
+    const heading = (name: string) => page.getByRole('heading', { name }).filter({ visible: true });
+    const onward = page.getByRole('button', { name: /^تابع/ });
     await open(page, '/');
-    await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
-    await page.getByRole('button', { name: 'تابع', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'ماذا تحب أن يظهر لك؟' })).toBeVisible();
-    await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
-    const tafsir = page.getByRole('checkbox', { name: 'من تفسير السعدي', exact: true });
-    await expect(tafsir).not.toBeChecked();
-    await tafsir.click();
-    await expect(tafsir).toBeChecked();
+    await expect(heading('ابدأ من آية')).toBeInViewport();
+    await page.getByRole('button', { name: 'المس الآية المضاءة.' }).click();
+    await expect(heading('افهم معناها')).toBeInViewport();
+    await swipePager(page, 0.6);
+    await expect(heading('تعرّف إلى أبي بكر رضي الله عنه')).toBeInViewport();
+    await swipePager(page, -0.6);
+    await expect(heading('افهم معناها')).toBeInViewport();
+    await page.getByRole('tab', { name: 'وشاهد قصة مرسومة' }).click();
+    await expect(heading('وشاهد قصة مرسومة')).toBeInViewport();
+    await onward.last().click();
+    await expect(heading('ستجد أيضًا')).toBeInViewport();
     await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
-    const items = JSON.parse((await stored(page, 'interest-items'))!) as string[];
-    expect(items).toContain('note-tafsir');
-    expect(items).toContain('pair');
-    expect(items).not.toContain('note-qiraat');
-    expect(await stored(page, 'interests-asked')).toBe('1');
-    expect(await stored(page, 'memorized-asked')).toBe('1');
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'التفسير', exact: true })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'القراءات', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'ما الذي تحفظه؟' })).toBeVisible();
+    expect(await stored(page, 'interest-items')).toBeNull();
     await page.reload();
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'ماذا تحب أن يظهر لك؟' })).toHaveCount(0);
+    await expect(heading('ابدأ من آية')).toHaveCount(0);
   });
 
-  test('«القرآن كله» marks the whole Quran, and «تخطَّ» ends the welcome with the first picks', async ({ page }) => {
+  test('«تخطَّ» opens Home at once', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'القرآن كله', exact: true }).click();
-    expect(JSON.parse((await stored(page, 'memorized'))!)).toMatchObject({ all: true });
     await page.getByRole('button', { name: 'تخطَّ' }).filter({ visible: true }).click();
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
     expect(await stored(page, 'interests-asked')).toBe('1');
-    expect(await stored(page, 'interest-items')).toBeNull();
   });
+});
 
-  test('«ارجع» goes back to what is memorized, and «اختر الكل» picks every item', async ({ page }) => {
-    await open(page, '/');
-    await page.getByRole('button', { name: 'تابع', exact: true }).click();
-    await page.getByRole('button', { name: 'اختر الكل', exact: true }).click();
-    await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
-    await expect(page.getByRole('checkbox', { name: 'من تفسير السعدي', exact: true })).toBeChecked();
-    await page.getByRole('button', { name: 'ارجع', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
+test.describe('the choices in settings, before anything is picked', () => {
+  test.use({ seed: { 'interests-asked': null } });
+
+  test('settings offer the first picks, everything, or one\'s own, for the feed and for what is memorized', async ({ page }) => {
+    await open(page, '/settings');
+    await page.getByRole('button', { name: /^اهتماماتي:/ }).click();
+    await expect(page.getByRole('radio', { name: /^المقترح،/ })).toBeChecked();
+    await expect(page.getByRole('button', { name: /^علوم القرآن،/ })).toHaveCount(0);
+    await page.getByRole('radio', { name: /^كل شيء،/ }).click();
+    expect(JSON.parse((await stored(page, 'interest-items'))!)).toContain('note-qiraat');
+    await page.getByRole('radio', { name: /^أختار بنفسي، قسم/ }).click();
+    await expect(page.getByRole('button', { name: /^علوم القرآن،/ })).toBeVisible();
+    await page.getByRole('button', { name: /^ما أحفظه:/ }).click();
+    await page.getByRole('radio', { name: /^جزء عمّ،/ }).click();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toEqual({ unit: 'juz', picked: [30] });
+    await page.getByRole('radio', { name: /^القرآن كله،/ }).click();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toMatchObject({ all: true });
   });
 });
 
@@ -98,20 +104,17 @@ test.describe('with balagha and the sira picked', () => {
   });
 });
 
-for (const from of ['the welcome', 'the pencil on home'] as const) test.describe(`topics changed in ${from}`, () => {
-  test.use({ seed: { interests: '["tajwid"]', 'interests-surprise': '0', ...(from === 'the welcome' ? { 'interests-asked': null } : {}) } });
+test.describe('topics changed in the pencil on home', () => {
+  test.use({ seed: { interests: '["tajwid"]', 'interests-surprise': '0' } });
 
   test('the feed that follows shows the new topic and not the old one', async ({ page }) => {
     await open(page, '/');
-    if (from === 'the welcome') await page.getByRole('button', { name: 'تابع', exact: true }).click();
-    else {
-      await expect(page.getByRole('heading', { name: 'من تحفة الأطفال' }).first()).toBeVisible();
-      await page.getByRole('button', { name: 'عدّل اهتماماتي' }).click();
-    }
+    await expect(page.getByRole('heading', { name: 'من تحفة الأطفال' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'عدّل اهتماماتي' }).click();
     await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
     await page.getByRole('checkbox', { name: 'من غريب القرآن', exact: true }).click();
     await page.getByRole('checkbox', { name: 'من تحفة الأطفال', exact: true }).click();
-    await page.getByRole('button', { name: from === 'the welcome' ? 'ابدأ' : 'إغلاق', exact: true }).filter({ visible: true }).last().click();
+    await page.getByRole('button', { name: 'إغلاق', exact: true }).filter({ visible: true }).last().click();
     await expect(page.getByRole('heading', { name: /غريب القرآن/ }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /تحفة الأطفال/ })).toHaveCount(0);
   });

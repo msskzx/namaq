@@ -1,14 +1,14 @@
 import RowScroll from '@/ui/RowScroll';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { CheckCheck, Pencil, RotateCcw, Shuffle, Sparkles } from 'lucide-react-native';
+import { Pencil, Shuffle, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
 import Chip from '@/ui/Chip';
 import Toggle from '@/ui/Toggle';
 import Sheet from '@/ui/Sheet';
-import Button, { Row } from '@/ui/Button';
+import Choices from '@/ui/Choices';
 import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
 import { heldStore } from '@/lib/hooks/heldStore';
@@ -47,14 +47,20 @@ export function InterestTree({ palette }: { palette: Palette }) {
   return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked.length ? picked : ALL_ITEMS} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;
 }
 
+const sameItems = (a: readonly ItemKind[], b: readonly ItemKind[]) => a.length === b.length && a.every(kind => b.includes(kind));
+
 export function InterestPicker({ palette }: { palette: Palette }) {
+  const picked = usePicked();
+  const [own, setOwn] = useState(false);
+  const preset = own ? null : sameItems(picked, FIRST_ITEMS) ? 'first' : !picked.length || sameItems(picked, EVERY_ITEM) ? 'all' : null;
   return (
     <View style={{ gap: 14 }}>
-      <InterestTree palette={palette} />
-      <Row>
-        <Button grow Icon={CheckCheck} label="اختر الكل" onPress={() => pickedItems.write(EVERY_ITEM)} />
-        <Button grow Icon={RotateCcw} label="استعمل المقترح" onPress={() => pickedItems.write(FIRST_ITEMS)} />
-      </Row>
+      <Choices palette={palette} at={preset ?? 'own'} choices={[
+        { id: 'first', name: 'المقترح', line: 'الأنسب للبداية', pick: () => { setOwn(false); pickedItems.write(FIRST_ITEMS); } },
+        { id: 'all', name: 'كل شيء', line: 'كل العلوم وكل أنواع الأسئلة', pick: () => { setOwn(false); pickedItems.write(EVERY_ITEM); } },
+        { id: 'own', name: 'أختار بنفسي', line: 'قسمًا قسمًا', pick: () => setOwn(true) },
+      ]} />
+      {!preset && <InterestTree palette={palette} />}
     </View>
   );
 }
