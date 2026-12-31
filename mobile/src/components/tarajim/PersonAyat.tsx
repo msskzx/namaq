@@ -19,12 +19,13 @@ import { openAyahPage, openSahih } from '@/lib/ways';
 import { ayatName, cardKey, cardLead, itemLine, itemSources, runsOf, type PersonAyahItem } from '@/lib/personAyat';
 import type { ReferredAyah } from '@/lib/referredAyat';
 import { personName } from '@/lib/tarajim';
+import { HoldPagerWhileTouched } from '@/ui/Pager';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 
 export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { items: PersonAyahItem[]; palette: Palette;
   revealedMark: (item: PersonAyahItem) => string | undefined; onIndex: (index: number) => void; onOpen?: (key: string) => void }) {
   return (
-    <SwipeCards data={items} keyOf={cardKey} palette={palette} onIndex={onIndex} onPress={onOpen && (item => onOpen(item.keys[0]))}
+    <HoldPagerWhileTouched on={items.length > 1}><SwipeCards data={items} keyOf={cardKey} palette={palette} onIndex={onIndex} onPress={onOpen && (item => onOpen(item.keys[0]))}
       label={item => itemLine(item, cardLead(item, revealedMark(item)))}
       head={item => {
         const runs = runsOf(item.keys);
@@ -42,7 +43,7 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
         <View style={{ gap: 10 }}>
           {runsOf(item.keys).map(run => <LitAyat key={run[0]} ayat={run.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={run} palette={palette} />)}
         </View>
-      )} />
+      )} /></HoldPagerWhileTouched>
   );
 }
 

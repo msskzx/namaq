@@ -22,6 +22,7 @@ import { findPerson, knownAs, allPeople, personName, PROPHET } from '@/lib/taraj
 import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
+import { HoldPagerWhileTouched } from '@/ui/Pager';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { CutTop, GrownLine, GrownNode, PUSH, PushedDown, SWELL, type Growth } from '@/ui/TreeGrow';
@@ -131,13 +132,13 @@ function Fitted({ tallest, palette, growth, root, drawnAt, fewer, children }: { 
   return (
     <View style={cut ? { height: tallest, overflow: 'hidden' } : undefined}>
       <HoldTabSwipe style={cut ? { position: 'absolute', left: 0, right: 0, bottom: 0 } : undefined}>
-        <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <HoldPagerWhileTouched><ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
           <View onLayout={e => {
             const width = e.nativeEvent.layout.width / scale;
             const height = e.nativeEvent.layout.height / scale;
             if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
           }}><CutTop growth={growth} from={WAIT} length={growth?.length ?? 0} hidden={cut ? natural.height * scale - tallest + CARD_FADE : 0}>{fewer && drawnAt ? <Resized was={drawnAt} root={root} to={fitted ? scale : 0}>{drawn}</Resized> : drawn}</CutTop></View>
-        </ScrollView>
+        </ScrollView></HoldPagerWhileTouched>
       </HoldTabSwipe>
       {cut && <FadeEdge side="top" height={CARD_FADE} palette={palette} />}
     </View>

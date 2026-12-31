@@ -88,4 +88,11 @@ export const heldGroups = () => heldIn(allPeople());
 
 export const personOrder = once(() => byVolume(allPeople()).flatMap(part => part.people));
 
+export type Among = { title?: string; find?: string; people?: string };
+
+export function peopleAmong({ title, find = '', people }: Among): readonly AppPerson[] {
+  if (people) return people.split(',').flatMap(slug => findPerson(slug) ?? []);
+  return find || title ? searchPeople(find, title) : personOrder();
+}
+
 export { byVolume, personLine, unvowelled };

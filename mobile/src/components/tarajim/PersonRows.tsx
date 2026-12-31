@@ -3,7 +3,7 @@ import type { AppPerson } from '@shared/tarajim';
 import { personSeal } from '@shared/titleSeals';
 import { useLinked } from '@/lib/linksOff';
 import { washOf } from '@/lib/palette';
-import { PROPHET, inDispute, pageTitle } from '@/lib/tarajim';
+import { PROPHET, inDispute, pageTitle, type Among } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
 import { personWay } from '@/lib/ways';
 import Card from '@/ui/Card';
@@ -12,11 +12,11 @@ import { Text } from '@/ui/Text';
 import TitleSeal from '@/ui/TitleSeal';
 import ZoomOpen from '@/ui/ZoomOpen';
 
-type Shown = { person: AppPerson; group?: string; onPick?: () => void; palette: Palette };
+type Shown = { person: AppPerson; group?: string; among: Among; onPick?: () => void; palette: Palette };
 
 const ROW = { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12 } as const;
 
-function PersonRow({ person, group, onPick, parted, palette }: Shown & { parted: boolean }) {
+function PersonRow({ person, group, among, onPick, parted, palette }: Shown & { parted: boolean }) {
   const linked = useLinked();
   const first = person.slug === PROPHET;
   const { seal, line } = personSeal(person, group);
@@ -41,13 +41,13 @@ function PersonRow({ person, group, onPick, parted, palette }: Shown & { parted:
     </>;
     return press ? <TapRow role="link" label={said} onPress={press} style={ROW}>{row}</TapRow> : <View accessible accessibilityLabel={said} style={ROW}>{row}</View>;
   };
-  return linked ? <ZoomOpen way={personWay(person.slug)}>{face}</ZoomOpen> : face();
+  return linked ? <ZoomOpen way={personWay(person.slug, among)}>{face}</ZoomOpen> : face();
 }
 
-export default function PersonRows({ people, ...shown }: Omit<Shown, 'person'> & { people: readonly AppPerson[] }) {
+export default function PersonRows({ people, among = { people: people.map(({ slug }) => slug).join(',') }, ...shown }: Omit<Shown, 'person' | 'among'> & { people: readonly AppPerson[]; among?: Among }) {
   return (
     <View>
-      {people.map((person, i) => <PersonRow key={person.slug} person={person} parted={i > 0 && people[i - 1].slug !== PROPHET} {...shown} />)}
+      {people.map((person, i) => <PersonRow key={person.slug} person={person} among={among} parted={i > 0 && people[i - 1].slug !== PROPHET} {...shown} />)}
     </View>
   );
 }

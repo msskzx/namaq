@@ -30,8 +30,8 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:51](../../mobile/src/components/SahihSaying.tsx#L51) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
-| `Referred` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/PersonAyat.tsx:52](../../mobile/src/components/tarajim/PersonAyat.tsx#L52) |
-| `AyahCard` | (onPress) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:67](../../mobile/src/components/tarajim/PersonAyat.tsx#L67) |
+| `Referred` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/PersonAyat.tsx:53](../../mobile/src/components/tarajim/PersonAyat.tsx#L53) |
+| `AyahCard` | (onPress) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:68](../../mobile/src/components/tarajim/PersonAyat.tsx#L68) |
 | `PersonAyatScreen` | (back) | [التراجم](tarajim.md) | [screens/personAyat.tsx:21](../../mobile/src/screens/personAyat.tsx#L21) |
 
 ## Sheets
