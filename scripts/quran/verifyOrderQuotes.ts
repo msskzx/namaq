@@ -6,14 +6,14 @@ type Page = { text: string; vol: string; page: number };
 const books = new Map<string, Page[]>();
 for (const [book, id] of Object.entries(sources)) books.set(book, pinnedJson<{ pages: Page[] }>(`turath-${id}`).pages);
 
-const letters = (text: string) => text.normalize('NFKD').replace(/<[^>]+>/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[^ء-غف-ي]/g, '');
+const letters = (text: string) => text.replace(/﷾/g, 'سبحانه وتعالى').normalize('NFKD').replace(/<[^>]+>/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[^ء-غف-ي]/g, '');
 let checked = 0;
 for (const [kind, quotes] of Object.entries({ aim: ORDER_AIMS, link: ORDER_LINKS })) {
   for (const [surah, quote] of Object.entries(quotes)) {
     const { src } = quote;
     const typos: Aim['typos'] = 'typos' in quote ? quote.typos : undefined;
     const text = (typos ?? []).reduce((ours, [fixed, copy]) => ours.replace(fixed, copy), quote.text);
-    if (Number(surah) > 41) continue;
+    if (kind === 'link' && Number(surah) > 41) continue;
     const pages = books.get(src.book)!;
     const first = pages[src.sh - 1];
     if (!first || first.page !== src.page || (src.vol !== undefined && Number(first.vol) !== src.vol)) throw new Error(`${kind} ${surah}: wrong printed page`);
@@ -23,9 +23,10 @@ for (const [kind, quotes] of Object.entries({ aim: ORDER_AIMS, link: ORDER_LINKS
     for (const piece of text.split('…').map(letters).filter(Boolean)) {
       const found = source.indexOf(piece, at);
       if (found < 0) throw new Error(`${kind} ${surah}: quotation absent from its cited page`);
+      if (kind === 'aim' && at === 0 && source.slice(0, found).endsWith('لان')) throw new Error(`${kind} ${surah}: the book says this of another surah`);
       at = found + piece.length;
     }
     checked++;
   }
 }
-console.log(`Verified ${checked} early-surah quotations against three checksum-pinned source editions.`);
+console.log(`Verified ${checked} quotations against three checksum-pinned source editions.`);
