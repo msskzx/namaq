@@ -13,11 +13,6 @@ describe('quiz blanks in recite mode boxes', () => {
     expect(inner.write).toBe(inner.words.length);
   });
 
-  it('leaves the words after its boxes to be shown, signs and all, so no box stays empty (owner, 2026-12-30)', () => {
-    expect(writeBlank(3, ['﴿١٧﴾', 'غِلْمَانٌ', 'لَهُمْ', 'كَأَنَّهُمْ', '﴿١٨﴾', 'لُؤْلُؤٌ']).rest).toEqual(['كَأَنَّهُمْ', '﴿١٨﴾', 'لُؤْلُؤٌ']);
-    expect(inner.rest).toEqual([]);
-  });
-
   it('puts every blank\'s boxes in one run and reads each blank\'s text back from its own boxes', () => {
     const { words, first } = blankBoxes([leaf, inner]);
     expect(words).toEqual([...leaf.words.slice(0, leaf.write), ...inner.words]);

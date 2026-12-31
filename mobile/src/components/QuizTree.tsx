@@ -90,7 +90,6 @@ export function MatrixInputs({ question, values, hints, write, palette }: { ques
                   : <Fragment key={index}>
                     {signsBefore(nodes[index], palette)}
                     <RowItem key="blank"><BlankBoxes blank={blanks[at]} index={at} write={write} palette={palette} hint={hints[index]} name={`الطرف ${num(at + 1)}`} /></RowItem>
-                    {blanks[at].rest.length > 0 && <AyahWords key="rest" look={{ color: palette.muted }}>{blanks[at].rest.join(' ')}</AyahWords>}
                   </Fragment>;
               })}
             </AyahFlow>

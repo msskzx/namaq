@@ -38,11 +38,11 @@ const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشه
 
 export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSpelling(typed).replace(/\d+/g, digits => num(Number(digits))));
 
-const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }, { id: 'prophets', name: 'الأنبياء' }, { id: 'kids', name: 'للأطفال' }] as const;
+const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسير' }, { id: 'prophets', name: 'الأنبياء' }, { id: 'kids', name: 'للأطفال' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
-  [id, id === UMAR_KEY || caliphOf(id) || links.every(link => 'person' in link || 'story' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
+  [id, id !== UMAR_KEY && !caliphOf(id) && links[0] && 'ayah' in links[0] ? 'quran' : 'hadith'])));
 
 export const heldSections = () => SECTIONS.filter(({ id }) => id === 'prophets' || (id === 'kids' && shownGames().length > 0) || [...sections().values()].includes(id));
 
@@ -60,6 +60,8 @@ export const shownScenes = (query: string, section?: SceneSection): string[] =>
   (query.trim() ? scenesFound(query).map(({ id }) => id) : listed()).filter(id => !section || sections().get(id) === section);
 
 export type SceneItem = { scene: string } | { prophet: string } | { game: GameId };
+
+export const itemKey = (item: SceneItem) => ('scene' in item ? item.scene : 'game' in item ? `game-${item.game}` : `prophet-${item.prophet}`);
 
 const SCENES_BETWEEN = 2;
 

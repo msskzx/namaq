@@ -69,7 +69,7 @@ export default function QiraatScreen() {
         <IconButton name="الفهرس" Icon={List} label="فهرس القراءات بالسور" onPress={() => setPicking(true)} size="bar" />
       </TopBar>
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
-        keyExtractor={row => row.key}
+        keyExtractor={row => row.key} initialNumToRender={3} windowSize={5}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 10 }}
         ListHeaderComponent={head}
         ListEmptyComponent={<Empty text="لا موضع بهذه الكلمة. جرّب كلمة أقصر." palette={palette} />}

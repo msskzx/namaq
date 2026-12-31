@@ -24,7 +24,7 @@ const SKIP = 1;
 const EXTRA = 2;
 type State = typeof MATCH | typeof SKIP | typeof EXTRA;
 
-function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; extras: number[]; end: number; lastHeard: number[] } {
+function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; extras: number[]; end: number; lastHeard: number[]; cost: number } {
   const got = heard.map(sound => sound.letter);
   const rows = got.length + 1;
   const cols = want.length + 1;
@@ -64,14 +64,14 @@ function align(want: Sound[], heard: HeardSound[]): { matched: boolean[]; extras
     if (state !== SKIP) i--;
     state = previous;
   }
-  return { matched, extras, end, lastHeard };
+  return { matched, extras, end, lastHeard, cost: last(end) };
 }
 
 export type Followed = { heard: WordHeard; until: number };
 
-export function followRecitation(words: readonly string[], heard: string, finished: boolean): Followed[] {
+function follow(words: readonly string[], heard: string, finished: boolean): { followed: Followed[]; cost: number } {
   const want = expectedSounds(words);
-  const { matched, extras, end, lastHeard } = align(want, heardSounds(heard));
+  const { matched, extras, end, lastHeard, cost } = align(want, heardSounds(heard));
   const reached = end === 0 ? -1 : want[end - 1].word;
   const strayed = extras[end] >= STRAY_SOUNDS && end < want.length ? want[end].word : null;
   const verdict = (word: number): WordHeard => {
@@ -87,8 +87,20 @@ export function followRecitation(words: readonly string[], heard: string, finish
     if (said === 0) return spoken ? 'wrong' : 'skipped';
     return !broken && said / sounds.length >= SAID_SHARE ? 'right' : 'wrong';
   };
-  return words.map((_, word) => ({
+  const followed = words.map((_, word) => ({
     heard: verdict(word),
     until: word === strayed ? heard.length - 1 : Math.max(-1, ...want.flatMap((sound, at) => (sound.word === word ? [lastHeard[at]] : []))),
   }));
+  return { followed, cost };
+}
+
+export const followRecitation = (words: readonly string[], heard: string, finished: boolean): Followed[] => follow(words, heard, finished).followed;
+
+export function followOpening(leads: readonly (readonly string[])[], words: readonly string[], heard: string, finished: boolean): Followed[] {
+  let best = follow(words, heard, finished);
+  for (const lead of leads) {
+    const { followed, cost } = follow([...lead, ...words], heard, finished);
+    if (cost < best.cost) best = { followed: followed.slice(lead.length), cost };
+  }
+  return best.followed;
 }

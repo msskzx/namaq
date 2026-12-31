@@ -38,4 +38,9 @@ describe('litRuns marks the words a reader says inside a report without adding o
     const runs = litRuns('سبحان الله قال الراوي الحمد لله', ['سبحان الله', 'الحمد لله']);
     expect(runs.filter(run => run.lit).map(run => run.text)).toEqual(['سبحان الله', 'الحمد لله']);
   });
+
+  it('marks the phrase where it stands as a word, not inside an earlier longer one', () => {
+    expect(litRuns('وعليه أبو بكر، وعلي', ['وعلي'])).toEqual([{ text: 'وعليه أبو بكر، ', lit: false }, { text: 'وعلي', lit: true }]);
+    expect(litRuns('ويعرف بالمرقال', ['المرقال'])).toEqual([{ text: 'ويعرف ب', lit: false }, { text: 'المرقال', lit: true }]);
+  });
 });

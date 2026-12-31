@@ -88,7 +88,7 @@ function YearPage({ page, width, height, top, bottom, palette }: { page: Stories
           {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
         </View>
       )}
-      renderItem={({ item }) => <ChapterRow chapters={item} />} />
+      initialNumToRender={4} windowSize={5} renderItem={({ item }) => <ChapterRow chapters={item} />} />
   );
 }
 
@@ -169,7 +169,7 @@ export default function StoriesScreen() {
         {width > 0 && (
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            initialNumToRender={1} windowSize={3} extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
             renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} />} />
         )}
       </View>

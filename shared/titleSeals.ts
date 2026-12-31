@@ -1,6 +1,6 @@
 import { kunyaName, type AppPerson } from './tarajim';
 import { bareName } from './tarajimLine';
-import { agreed, cardNames, inName, laqabKey } from './tarajimNames';
+import { agreed, cardNames, inName, laqabKey, type CardName } from './tarajimNames';
 import { TARAJIM_GROUPS, unvowelled } from './tarajimGroups';
 
 export const SEAL_OF_THE_PROPHET = { key: 'title:messenger', written: ['رَسُوْلُ اللهِ', 'ﷺ'], said: 'رَسُوْلُ اللهِ ﷺ' } as const;
@@ -94,4 +94,21 @@ export function personSeal(person: AppPerson, group?: string): { seal: Seal; lin
 const NOT_TITLES = new Set(['kunya', 'tribe', 'name']);
 export const holdsTitle = ({ key }: Pick<Seal, 'key'>) => !NOT_TITLES.has(key);
 
-export const sealLines = (people: readonly AppPerson[]) => [...new Set([...TITLE_SEALS, ...people.flatMap(person => [personSeal(person).seal, ...TARAJIM_GROUPS.map(({ key }) => personSeal(person, key).seal)])].flatMap(({ written }) => written))];
+const WITH_THE_WORD_BEFORE = new Set(['الله', 'أهل', 'ولد']);
+const WITH_THE_WORD_AFTER = new Set(['أبي', 'أحد', 'ليلة']);
+
+export function nameInRing({ name }: Pick<CardName, 'name'>): string[] {
+  const lines: string[] = [];
+  let word = '';
+  for (const each of words(unvowelled(name).replace('صلى الله عليه وسلم', 'ﷺ'))) {
+    if (lines.length > 0 && (WITH_THE_WORD_BEFORE.has(each) || WITH_THE_WORD_AFTER.has(word))) lines[lines.length - 1] += ` ${each}`;
+    else lines.push(each);
+    word = each;
+  }
+  return lines;
+}
+
+export const sealLines = (people: readonly AppPerson[]) => [...new Set([
+  ...[...TITLE_SEALS, ...people.flatMap(person => [personSeal(person).seal, ...TARAJIM_GROUPS.map(({ key }) => personSeal(person, key).seal)])].flatMap(({ written }) => written),
+  ...people.flatMap(person => cardNames(person).flatMap(nameInRing)),
+])];

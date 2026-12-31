@@ -69,6 +69,7 @@ export const HEAD_ART = {
   tafsir: require('../../assets/heads/tafsir.webp') as number,
   the_ten: require('../../assets/heads/the_ten.webp') as number,
   ties: require('../../assets/heads/ties.webp') as number,
+  titles: require('../../assets/heads/titles.webp') as number,
   tools: require('../../assets/heads/tools.webp') as number,
   trees: require('../../assets/heads/trees.webp') as number,
   tuhfa: require('../../assets/heads/tuhfa.webp') as number,

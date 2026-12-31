@@ -1,5 +1,5 @@
 import { bestPath, FRAME_SECONDS } from './ctc';
-import { followRecitation } from './follow';
+import { followOpening, followRecitation } from './follow';
 import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
@@ -8,6 +8,7 @@ export type WordEvent = { word: number; heard: WordVerdict };
 
 export const PAUSE_SECONDS = 1;
 export const FORGET_SECONDS = 5;
+const ISTIADHA = ['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَّيۡطَٰنِ', 'ٱلرَّجِيمِ'];
 const LEAD_SECONDS = 0.4;
 const LOOK_AHEAD = 40;
 const SHORTEST_SECONDS = 0.3;
@@ -16,7 +17,8 @@ const VOICE_SHARE = 0.1;
 const LOUDEST_FADE = 0.999;
 const SILENCE_LEVEL = 0.003;
 
-export function createFollower({ listen, symbols }: { listen: Listen; symbols: readonly string[] }) {
+export function createFollower({ listen, symbols, basmala }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[] }) {
+  const leads = [ISTIADHA, basmala, [...ISTIADHA, ...basmala]];
   let words: readonly string[] = [];
   const stream = new MelStream();
   stream.push(new Float32Array(LEAD_SECONDS * SAMPLE_RATE));
@@ -24,6 +26,8 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
   let from = 0;
   let loudest = 0;
   let lastVoice = LEAD_SECONDS;
+  let begun = false;
+  let waitingSince = 0;
   let heardSeconds = LEAD_SECONDS;
   const hear = (chunk: Float32Array) => {
     stream.push(chunk);
@@ -39,6 +43,7 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
   const step = async (): Promise<WordEvent[]> => {
     if (next >= words.length) {
       from = stream.seconds;
+      waitingSince = from;
       stream.forget(from);
       return [];
     }
@@ -49,33 +54,40 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
     if (asked !== generation) return [];
     const heard = bestPath(output.logprobs, output.frames, symbols);
     const now = stream.seconds;
-    const quiet = now - Math.max(lastVoice, from);
+    const quiet = now - Math.max(lastVoice, waitingSince);
     const ahead = words.slice(next, next + LOOK_AHEAD);
     const finished = quiet >= PAUSE_SECONDS;
-    const followed = followRecitation(ahead, heard.text, finished);
+    const followed = begun ? followRecitation(ahead, heard.text, finished) : followOpening(leads, ahead, heard.text, finished);
     const decided = followed.findIndex(word => word.heard === 'pending' || word.heard === 'ahead');
     const firm = followed.slice(0, decided === -1 ? followed.length : decided);
     const lastRight = firm.findLastIndex(word => word.heard === 'right');
     const lastSaid = firm.findLastIndex(word => word.heard !== 'skipped');
-    const done = (finished ? lastSaid : lastRight) + 1;
+    const done = !begun && lastRight === -1 ? 0 : (finished ? lastSaid : lastRight) + 1;
     const events: WordEvent[] = followed.slice(0, done).map((word, at) => ({ word: next + at, heard: word.heard as WordVerdict }));
     if (events.length) {
+      begun = true;
       const until = Math.max(...followed.slice(0, done).map(word => word.until));
       from = until >= 0 ? window.start + heard.times[until] + FRAME_SECONDS : now;
+      waitingSince = from;
+    } else if (!begun) {
+      if (!heard.text || finished || window.frames >= MAX_FRAMES) from = Math.max(from, now - PAUSE_SECONDS);
     } else if (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES) {
       events.push({ word: next, heard: quiet >= FORGET_SECONDS ? 'forgotten' : 'wrong' });
       from = now;
+      waitingSince = now;
     }
     next += events.length;
     stream.forget(from);
     return events;
   };
-  const follow = (upcoming: readonly string[], { fresh }: { fresh: boolean }) => {
+  const follow = (upcoming: readonly string[], { fresh, waits = false }: { fresh: boolean; waits?: boolean }) => {
+    if (waits) begun = false;
     words = upcoming;
     next = 0;
     generation++;
     if (!fresh) return;
     from = stream.seconds;
+    waitingSince = from;
     stream.forget(from);
   };
   return {

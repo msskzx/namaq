@@ -7,21 +7,25 @@ import PageTitle from '@/ui/PageTitle';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
+import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { usePalette } from '@/lib/theme';
 import { ChapterHeading, SceneInText, SceneSheet } from './SceneText';
+
+const FIRST_SCENES = 2;
 
 export default function ProphetText({ prophet, story }: { prophet: Prophet; story: ToldStory }) {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
+  const more = useMoreOnScroll(story.scenes.length, prophet.slug, { first: FIRST_SCENES });
   const [others, setOthers] = useState<ToldScene>();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top + 16, paddingBottom: bottom, paddingHorizontal: 16, gap: 26 }}>
+      <ScrollView onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top + 16, paddingBottom: bottom, paddingHorizontal: 16, gap: 26 }}>
         <PageTitle text={storyName(prophet)} />
-        {story.scenes.map((scene, at) => {
+        {story.scenes.slice(0, more.shown).map((scene, at) => {
           const heading = story.headings?.find(({ from }) => from === at);
           return (
             <Fragment key={sceneName(scene)}>

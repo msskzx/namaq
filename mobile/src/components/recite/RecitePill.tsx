@@ -1,59 +1,50 @@
-import type { StyleProp, ViewStyle } from 'react-native';
-import { ChevronLeft, ChevronsLeft, Mic, Minimize2, PenLine, RotateCcw, Undo2, X, type LucideProps } from 'lucide-react-native';
+import { ArrowLeft, ChevronLeft, ChevronsLeft, PenLine, Undo2, type LucideProps } from 'lucide-react-native';
 import IconButton from '@/ui/IconButton';
 import ActButton, { ACT_HEIGHT } from '@/ui/ActButton';
 import GlassBar from '@/ui/GlassBar';
 import CardStrip from '@/ui/CardStrip';
 import type { Palette } from '@/lib/theme';
 import type { Recite } from './useRecite';
-import type { VoiceRecite } from './useVoiceRecite';
 
 export const RECITE_BAR = ACT_HEIGHT + 2;
 
 type Icon = (props: LucideProps) => React.ReactNode;
+type Look = { recite: Recite; small?: boolean; palette: Palette };
 
-const VOICE_LABEL = {
-  on: 'أوقف الاستماع',
-  denied: 'اسمح لنمق بالميكروفون من إعدادات الهاتف',
-  ready: 'سمّع بصوتك وتظهر الكلمات كلما قرأتها',
-  missing: 'سمّع بصوتك: يُنزَّل نموذج الاستماع مرة واحدة (٢٣ ميغابايت)',
-  downloading: 'يُنزَّل نموذج الاستماع، المس للإلغاء',
-  failed: 'تعذّر تنزيل نموذج الاستماع، المس للمحاولة مرة أخرى',
-  unavailable: '',
-} as const;
-
-function Control({ Icon, label, name, onPress, disabled, on, muted, small, palette }: {
-  Icon: Icon; label: string; name: string; onPress: () => void; disabled?: boolean; on?: boolean; muted?: boolean; small: boolean; palette: Palette;
+function Control({ Icon, label, name, onPress, disabled, on, small = false, palette }: {
+  Icon: Icon; label: string; name: string; onPress: () => void; disabled?: boolean; on?: boolean; small?: boolean; palette: Palette;
 }) {
   return small
-    ? <IconButton Icon={Icon} name={name} label={label} size="small" tone={muted ? 'muted' : 'ink'} on={on} disabled={disabled} onPress={onPress} />
-    : <ActButton Icon={Icon} label={label} name={name} palette={palette} color={muted ? palette.muted : palette.ink} on={on} disabled={disabled} onPress={onPress} shrink />;
+    ? <IconButton Icon={Icon} name={name} label={label} size="small" tone="ink" on={on} disabled={disabled} onPress={onPress} />
+    : <ActButton Icon={Icon} label={label} name={name} palette={palette} on={on} disabled={disabled} onPress={onPress} shrink />;
 }
 
-export default function RecitePill({ recite, voice, writing, onWriting, onClose, onRestart, after, more = false, lead, style, onFold, small = false, strip = false, palette }: {
-  recite: Recite; voice?: VoiceRecite; writing: boolean; onWriting: () => void; onClose?: () => void;
-  onRestart?: () => void;
-  small?: boolean;
-  strip?: boolean;
-  onFold?: () => void;
-  after?: { Icon: Icon; label: string; name: string }; more?: boolean; lead?: React.ReactNode;
-  style?: StyleProp<ViewStyle>; palette: Palette;
-}) {
+export const WordStep = ({ recite, ...look }: Look) =>
+  <Control {...look} Icon={ChevronLeft} label="أظهر الكلمة التالية" name="كلمة" disabled={recite.done} onPress={recite.nextWord} />;
+
+export function AyahStep({ recite, reviewing = false, more = false, ...look }: Look & { reviewing?: boolean; more?: boolean }) {
   const ended = recite.done || !recite.view?.upcoming;
-  const next = recite.done && after ? after : { Icon: ChevronsLeft, label: 'أظهر الآية التالية', name: 'آية' };
-  const look = { small, palette };
+  const next = reviewing && recite.done ? { Icon: ArrowLeft, label: 'الآية المنسية التالية', name: 'آية منسية' } : { Icon: ChevronsLeft, label: 'أظهر الآية التالية', name: 'آية' };
+  return <Control {...look} {...next} disabled={ended && !more} onPress={recite.nextAyah} />;
+}
+
+export const PenSwitch = ({ recite: _, writing, onWriting, disabled, ...look }: Look & { writing: boolean; onWriting: () => void; disabled: boolean }) =>
+  <Control {...look} Icon={PenLine} label={writing ? 'أوقف الكتابة' : 'اكتب كل آية كاملة'} name="اكتب" on={writing} disabled={disabled} onPress={onWriting} />;
+
+export const BackStep = ({ recite, ...look }: Look) =>
+  <Control {...look} Icon={Undo2} label="ارجع خطوة" name="تراجع" disabled={recite.atStart} onPress={recite.back} />;
+
+export default function RecitePill({ recite, writing, onWriting, small = false, strip = false, palette }: {
+  recite: Recite; writing: boolean; onWriting: () => void; small?: boolean; strip?: boolean; palette: Palette;
+}) {
+  const look = { recite, small, palette };
   const controls = <>
-    {lead}
-    <Control {...look} Icon={ChevronLeft} label="أظهر الكلمة التالية" name="كلمة" disabled={recite.done} onPress={recite.nextWord} />
-    {!recite.party && <Control {...look} Icon={next.Icon} label={next.label} name={next.name} disabled={ended && !more} onPress={recite.nextAyah} />}
-    {voice?.available && <Control {...look} Icon={Mic} label={VOICE_LABEL[voice.on ? 'on' : voice.starting ? (voice.state === 'downloading' ? 'downloading' : 'on') : voice.denied ? 'denied' : voice.state]} name="صوت" on={voice.on || voice.starting} disabled={writing || !!recite.view?.gap} onPress={voice.toggle} />}
-    <Control {...look} Icon={PenLine} label={writing ? 'أوقف الكتابة' : 'اكتب كل آية كاملة'} name="اكتب" on={writing} disabled={recite.party || !!voice?.on} onPress={onWriting} />
-    <Control {...look} Icon={Undo2} label="ارجع خطوة" name="تراجع" disabled={recite.atStart} onPress={recite.back} />
-    {onRestart && <Control {...look} Icon={RotateCcw} label="أخفِ الصفحة وسمّع من أولها" name="أعد الصفحة" onPress={onRestart} />}
-    {onClose && <Control {...look} Icon={X} label="إنهاء التسميع" name="أنهِ" onPress={onClose} />}
-    {onFold && <Control {...look} Icon={Minimize2} label="اطوِ الشريط في دائرة" name="اطوِ" muted onPress={onFold} />}
+    <WordStep {...look} />
+    {!recite.party && <AyahStep {...look} />}
+    <PenSwitch {...look} writing={writing} onWriting={onWriting} disabled={recite.party} />
+    <BackStep {...look} />
   </>;
   return strip
     ? <CardStrip label="أدوات التسميع">{controls}</CardStrip>
-    : <GlassBar label="أدوات التسميع" style={[small ? null : { height: RECITE_BAR, paddingHorizontal: 4 }, style]} small={small}>{controls}</GlassBar>;
+    : <GlassBar label="أدوات التسميع" style={small ? null : { height: RECITE_BAR, paddingHorizontal: 4 }} small={small}>{controls}</GlassBar>;
 }

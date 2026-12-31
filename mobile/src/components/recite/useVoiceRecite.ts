@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
+import { useSharedValue } from 'react-native-reanimated';
 import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
 import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
+import { loudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
@@ -12,12 +14,14 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { loadVoiceModel, useVoiceModel } from '@/lib/voice/voiceModel';
+import { WAVES_KEPT } from '@/ui/VoiceWaves';
+import { loadVoiceModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Follower = ReturnType<typeof createFollower>;
 type Plan = { steps: SpokenStep[]; words: number[] };
 type Session = { follower: Follower; stop: () => void };
-type Current = { plan: Plan; decided: number; passed: number; position: RecitePosition };
+export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
+type Current = { model: PageModel; plan: Plan; decided: number; passed: number; position: RecitePosition };
 
 const plan = (model: PageModel, position: RecitePosition): Plan => {
   const steps = spokenSteps(model, position, ayahMushafWords('1:1'));
@@ -43,12 +47,15 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const state = useVoiceModel();
   const [on, setOn] = useState(false);
   const [starting, setStarting] = useState(false);
-  const [denied, setDenied] = useState(false);
+  const [problem, setProblem] = useState<VoiceProblem | null>(null);
+  const downloaded = useVoiceDownload();
   const session = useRef<Session | null>(null);
   const current = useRef<Current | null>(null);
   const slips = useRef(new Set<string>());
   const attempt = useRef(0);
   const busy = useRef(false);
+  const heard = useSharedValue<number[]>([]);
+  const latestHeard = useRef<number[]>([]);
   const latest = useLatest({ model, position, setPosition, onPastEnd });
 
   const advance = (events: WordEvent[]) => {
@@ -81,8 +88,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     const { model, position } = latest.current;
     if (!session.current || !model || !position) return;
     const next = plan(model, position);
-    current.current = { plan: next, decided: 0, passed: 0, position };
-    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh });
+    const waits = current.current?.model === model && !position.shown && !position.words;
+    current.current = { model, plan: next, decided: 0, passed: 0, position };
+    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh, waits });
     advance([]);
   };
 
@@ -95,6 +103,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
       if (events.length && session.current?.follower === follower) advance(events);
     } catch (error) {
       reportError('voice: follow', error);
+      if (session.current?.follower === follower) fail('unheard');
     } finally {
       busy.current = false;
     }
@@ -105,38 +114,47 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     setStarting(false);
     setOn(false);
     current.current = null;
+    latestHeard.current = [];
+    heard.set([]);
     if (!session.current) return;
     session.current.stop();
     session.current = null;
     setAudioModeAsync({ allowsRecording: false }).catch(error => reportError('voice: audio mode', error));
   };
 
+  const fail = (why: VoiceProblem) => { stop(); setProblem(why); };
+
   const start = async () => {
     const mine = ++attempt.current;
     const live = () => attempt.current === mine;
     setStarting(true);
+    setProblem(null);
     const permission = await requestRecordingPermissionsAsync();
     if (!live()) return;
-    setDenied(!permission.granted);
-    if (!permission.granted) { setStarting(false); return; }
+    if (!permission.granted) { fail('denied'); return; }
     const listen = await loadVoiceModel();
     if (!live()) return;
-    if (!listen || !latest.current.position) { setStarting(false); return; }
+    if (!listen) { fail(voiceModelState() === 'undownloaded' ? 'undownloaded' : 'unheard'); return; }
+    if (!latest.current.position) { setStarting(false); return; }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     if (!live()) return;
-    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols });
+    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala: ayahMushafWords('1:1') });
     let resample: ((samples: Float32Array) => Float32Array) | null = null;
     const microphone = openMicrophone(buffer => {
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
-      follower.hear(resample(new Float32Array(buffer.data)));
+      const sound = resample(new Float32Array(buffer.data));
+      follower.hear(sound);
+      latestHeard.current = [loudness(sound), ...latestHeard.current].slice(0, WAVES_KEPT);
+      heard.set(latestHeard.current);
       void listenOn();
     });
     session.current = { follower, stop: microphone.stop };
     slips.current = new Set();
-    setOn(true);
-    setStarting(false);
     restart(true);
     await microphone.start();
+    if (!live()) return;
+    setOn(true);
+    setStarting(false);
   };
 
   useOnChange([position, model], () => {
@@ -150,11 +168,14 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     available: state !== 'unavailable',
     on,
     starting,
-    state,
-    denied,
+    problem,
+    downloading: starting && state === 'downloading' ? downloaded : null,
+    heard,
     toggle: () => {
       if (on || starting) { stop(); return; }
-      start().catch(error => { reportError('voice: start', error); stop(); });
+      const begun = start();
+      const mine = attempt.current;
+      begun.catch(error => { reportError('voice: start', error); if (attempt.current === mine) fail('unheard'); });
     },
   };
 }

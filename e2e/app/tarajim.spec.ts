@@ -393,6 +393,25 @@ test('his virtues put the Prophet\'s ﷺ words first in the Sahih\'s wording, hi
   await expect(page).toHaveURL(/\/lexicon-entry\?at=/);
 });
 
+// Owner, 2026-12-31: the titles under his name are the overview, and one opens the page of his titles at that title; the
+// door «ألقابه» opens the same page. The words that name him are marked, his own titles come before those he shares, the
+// source line opens the book, and the seal of a title he shares opens its people.
+test('a title on the person page opens his titles, each with its words and its book', async ({ page }) => {
+  await open(page, '/person?slug=abu-ubaydah-ibn-al-jarrah');
+  await page.getByRole('button', { name: 'العشرة المبشرون بالجنة، نصه في الكتاب' }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/person-titles' && url.searchParams.get('at') === 'title:the-ten-promised-paradise');
+  await expect(page.getByRole('heading', { name: 'العشرة المبشرون بالجنة' })).toBeInViewport();
+  await page.goBack();
+  await page.getByRole('link', { name: 'ألقابه', exact: true }).click();
+  for (const title of ['أمين الأمة', 'السابقون', 'العشرة المبشرون بالجنة']) await expect(page.getByRole('heading', { name: title })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^اقرأ/ })).toHaveCount(2);
+  await page.getByRole('link', { name: /^اقرأ «أَمِيْنَ الأُمَّةِ» في سير أعلام النبلاء/ }).click();
+  await expect(page).toHaveURL(/\/book\?/);
+  await page.goBack();
+  await page.getByRole('heading', { name: 'السابقون', exact: true }).click();
+  await expect(page).toHaveURL(/\/people\?title=al-sabiqoon/);
+});
+
 // Owner, 2026-12-30: his page is his card, then a door for each section, so whoever came for one thing sees it at once.
 // Three sections or more make doors; fewer stay open on the page.
 test('the person page is his card and a door to each section, and a person with few sections has them open', async ({ page }) => {

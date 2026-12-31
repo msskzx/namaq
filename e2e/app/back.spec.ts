@@ -22,6 +22,7 @@ test.describe('going back', () => {
   // Back returns to where the reader was (docs/plans/links-stay-in-tab.md): it used to skip the scene a page was opened from.
   test('a page opened from a scene goes back to the scene, and the scene to the page it was opened from', async ({ page }) => {
     await open(page, '/scenes');
+    await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
     await page.getByRole('link', { name: `افتح مشهد ${S(24)} ٤٠` }).click();
     // `cover` says the scene grew from its picture: the dark sea's card once had no width, and opened without it (#2032).
     await expect(page).toHaveURL(/\/scene\?.*cover=/);

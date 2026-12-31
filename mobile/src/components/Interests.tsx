@@ -11,11 +11,14 @@ import Sheet from '@/ui/Sheet';
 import Button, { Row } from '@/ui/Button';
 import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
+import { heldStore } from '@/lib/hooks/heldStore';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { forPhone } from '@/lib/later';
 import { FEATURE_ICON, QUIZ_ICON } from '@/components/featureIcons';
 import { SectionsTree, type TreeSection } from '@/components/QuizKindTree';
 
+const settledPicked = heldStore(pickedItems);
+export const useSettledPicked = settledPicked.useValue;
 export const usePicked = () => useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
 
 export const INTEREST_TREE: readonly TreeSection<ItemKind>[] = [
@@ -38,6 +41,7 @@ export const interestsLabel = (picked: readonly ItemKind[]) => {
 
 export function InterestTree({ palette }: { palette: Palette }) {
   const picked = usePicked();
+  settledPicked.useHold();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) => setOpen(now => new Set(now.has(id) ? [...now].filter(each => each !== id) : [...now, id]));
   return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked.length ? picked : ALL_ITEMS} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;

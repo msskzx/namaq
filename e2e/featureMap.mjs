@@ -53,6 +53,7 @@ export const SCREENS = [
   { file: '(tabs)/(tarajim)/tarajim', name: 'التراجم', section: 'التراجم', tabBar: 'التراجم' },
   { file: `${IN_EVERY_TAB}/people`, name: 'كل التراجم', section: 'التراجم', from: [['التراجم', 'كل التراجم'], ['التراجم', '‹اسم المجموعة›']] },
   { file: `${IN_EVERY_TAB}/person`, name: 'الترجمة', section: 'التراجم', from: [['كل التراجم', '‹اسم الشخص›'], ['التراجم', '‹اكتب الاسم في البحث›', '‹اسم الشخص›'], ['حديث الصحيح', '‹اسم الشخص›'], ['مادة المعجم', '‹اسم الشخص›']], sample: '?slug=abu-bakr-as-siddiq' },
+  { file: `${IN_EVERY_TAB}/person-titles`, name: 'ألقابه', section: 'التراجم', from: [['الترجمة', 'ألقابه'], ['الترجمة', '‹أحد ألقابه›']], sample: '?slug=abu-ubaydah-ibn-al-jarrah' },
   { file: `${IN_EVERY_TAB}/person-part`, name: 'قسم من الترجمة', section: 'التراجم', from: [['الترجمة', '‹باب القسم، مثل حياته أو أماكنه›']], sample: '?slug=abu-bakr-as-siddiq&part=life' },
   { file: `${IN_EVERY_TAB}/person-ayat`, name: 'آيات في الشخص', section: 'التراجم', from: [['الترجمة', 'آيات فيه']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/virtues`, name: 'المناقب', section: 'التراجم', from: [['الترجمة', 'مناقبه']], sample: '?slug=abu-bakr-as-siddiq' },
