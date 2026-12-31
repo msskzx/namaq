@@ -23,6 +23,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته' }).filter({ visible: true }).last().click();
     await page.getByRole('toolbar', { name: 'ما تحفظه' }).getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await longPress(page, ayah);
     await menuTab(page, 'التفسير').click();
     await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(1);
