@@ -1,5 +1,5 @@
 # Publishes the phone app to Expo Go's `trial` branch after every merge to main that changes it.
-# Needs the repository secret EXPO_TOKEN (an Expo access token for the brilliant-star account).
+# Needs the repository secret EXPO_TOKEN (an Expo access token for the namariq account).
 name: expo update
 
 on:
