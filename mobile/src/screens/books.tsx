@@ -8,6 +8,7 @@ import Empty from '@/ui/Empty';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { bookState, useBooks } from '@/lib/books';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { goTo } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
@@ -19,11 +20,14 @@ export default function LibraryScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const { find, edit } = useLocalSearchParams<{ find?: string; edit?: string }>();
+  const { find, edit, asked } = useLocalSearchParams<{ find?: string; edit?: string; asked?: string }>();
   const [editing, setEditing] = useState(edit === '1');
   useBooks();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState(find ?? '');
+  useAdjustOn([find, edit, asked], () => {
+    if (find) { setQuery(find); setEditing(edit === '1'); }
+  });
   const found = booksNamed(query, editing);
   const shown = found.filter(book => book.id !== 'tuhfa').filter(book => editing || !book.builtIn || bookState(book.id) !== 'off');
   const tuhfa = found.includes(TUHFA);

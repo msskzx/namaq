@@ -1,6 +1,6 @@
 import type { judgmentScope } from '../citationStatements';
 import type { RosterPlace } from './roster';
-import type { Place } from './places';
+import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
 import { nameSearch } from '../search/names';
 
@@ -20,6 +20,8 @@ export type AppMoment = {
   url: string;
   people: AppPersonLink[];
 };
+
+export type Place = { name: string; aliases?: string[]; at: LonLat; refs: AppCite[] };
 
 export type AppBattle = {
   slug: string;

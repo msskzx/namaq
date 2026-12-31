@@ -16,7 +16,7 @@ export const surahAyat = (surah: number) => corpus.ayat.filter(inSurah(surah));
 function surahNamed(name: string): SurahRow | undefined {
   const rest = normalizeWord(westernDigits(name)).replace(/^سوره\s*/, '').trim();
   if (/^\d+$/.test(rest)) return SURAHS.find(row => row.number === Number(rest));
-  if (!/^[\p{L}\s-]+$/u.test(rest)) return undefined;
+  if (rest.replace(/\s/g, '').startsWith('سوره') || !/^(?:[ء-ي\s]+|[a-z]+(?:['\s-]+[a-z]+)*)$/i.test(rest)) return undefined;
   return SURAHS.find(surah => surahRank(surah, rest) === 0);
 }
 

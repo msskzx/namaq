@@ -94,7 +94,7 @@ const MORE: { kind: AppKind; find: (query: string, ref: string | null) => AppHit
     const ayat = ref ? ayahFirst(ref, keys).slice(0, FIND) : keys;
     return ayat.map(key => ({ kind: 'ayah', key, typed }));
   } },
-  { kind: 'book', find: typed => booksNamed(typed).map(book => ({ kind: 'book', book })) },
+  { kind: 'book', find: typed => /\p{L}/u.test(typed) ? booksNamed(typed).map(book => ({ kind: 'book', book })) : [] },
   { kind: 'place', find: typed => placesFound(typed).slice(0, FIND).map(place => ({ kind: 'place', name: place.name, alias: place.alias, mapped: !!place.at })) },
   { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
   { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },

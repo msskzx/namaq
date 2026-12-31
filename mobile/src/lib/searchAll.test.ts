@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { booksNamed } from './bookSearch';
 import { searchApp, type AppHit } from './searchAll';
 
 vi.mock('./storeBuild', () => ({ STORE_BUILD: false }));
@@ -6,6 +7,11 @@ vi.mock('./storeBuild', () => ({ STORE_BUILD: false }));
 const group = async (query: string, kind: string) => (await searchApp(query)).find(found => found.kind === kind)?.hits ?? [];
 
 describe('the app search on the bundled data', () => {
+  it('keeps author dates searchable on the shelf without mixing them into numbered report results', async () => {
+    expect(booksNamed('٢٥٦').map(book => book.id)).toContain('bukhari');
+    expect(await group('٢٥٦', 'book')).toEqual([]);
+  });
+
   it('lists the surah first when the query names one', async () => {
     const groups = await searchApp('البقرة');
     expect(groups[0].kind).toBe('surah');

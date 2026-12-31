@@ -5925,7 +5925,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 32,
+  "line": 36,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -5938,7 +5938,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 38,
+  "line": 42,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,

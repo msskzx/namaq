@@ -119,9 +119,24 @@ test('global and Quran search find a book by subject and author and open it', as
   }
 });
 
-test('a search for a downloadable book goes to its own download without starting it', async ({ page }) => {
+test('Hadith books stay in global search and out of Quran studies', async ({ page }) => {
   await open(page, '/search');
-  await page.getByLabel('ابحث في كل شيء').fill('الكشاف');
-  await page.getByRole('link', { name: /الكشاف.*يحتاج إلى تنزيل/ }).click();
-  await expect(page.getByRole('button', { name: /نزّل الكشاف/ })).toBeVisible();
+  await page.getByLabel('ابحث في كل شيء').fill('صحيح البخاري');
+  await expect(page.getByRole('link', { name: /صحيح البخاري.*جاهز للقراءة/ })).toBeVisible();
+  await open(page, '/quran');
+  await page.getByLabel('ابحث في علوم القرآن').fill('صحيح البخاري');
+  await expect(page.getByText('لا توجد نتيجة مطابقة.')).toBeVisible();
+});
+
+test('a download result replaces the library filter even when opening the same title again', async ({ page }) => {
+  await open(page, '/books');
+  for (const filter of ['البخاري', 'مسلم']) {
+    await page.getByLabel('ابحث في المكتبة').fill(filter);
+    await page.getByRole('button', { name: 'تعديل الكتب' }).click();
+    await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
+    await page.getByRole('button', { name: 'البحث', exact: true }).click();
+    await page.getByLabel('ابحث في كل شيء').fill('الكشاف');
+    await page.getByRole('link', { name: /الكشاف.*يحتاج إلى تنزيل/ }).click();
+    await expect(page.getByRole('button', { name: /نزّل الكشاف/ })).toBeVisible();
+  }
 });

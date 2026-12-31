@@ -10,6 +10,7 @@ it('resolves each quotation independently, leaving repeated and incomplete wordi
   expect(key('﴿خَتَمَ')).toBe('2:7');
   expect(bookQuoteKey('﴿الكوثر﴾')).toBe('108:1');
   expect(bookQuoteKey('﴿نَارٌ حَامِيَةٌ﴾')).toBe('101:11');
+  expect(bookQuoteKey('﴿وَالَّذِينَ سَعَوْا فِي﴾')).toBeUndefined();
   expect(key('﴿وَلَهُمْ')).toBeUndefined();
   expect(bookQuoteKey('﴿وَنُقَلِّبُ أَفْئِدَتَهُمْ')).toBeUndefined();
 });

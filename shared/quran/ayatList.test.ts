@@ -28,10 +28,13 @@ describe('the ayat list', () => {
   });
 
   it('only treats complete addresses as verse requests', () => {
-    for (const query of ['سُورَة ٢', 'النس ٢', 'البقرة ٢٥٥ - ٢٥٧', 'البقرة ٢٥٥:١', 'آل ٢', '2::255']) {
+    for (const query of ['سُورَة ٢', 'سورة سورة ١', "سورة'سورة ١", 'سورة-سورة ٢', 'النس ٢', 'البقرة ٢٥٥ - ٢٥٧', 'البقرة ٢٥٥:١', 'آل ٢', '2::255']) {
       expect(typedAyah(query), query).toBeNull();
     }
-    for (const surah of SURAHS) expect(typedAyah(surah.name + ' ١')).toBe(surah.number + ':1');
+    for (const surah of SURAHS) {
+      expect(typedAyah(surah.name + ' ١')).toBe(surah.number + ':1');
+      if (surah.nameTransliterated) expect(typedAyah(surah.nameTransliterated + ' 1')).toBe(surah.number + ':1');
+    }
   });
 
   it('finds ayat by their words, and only inside the surah when searching a surah', async () => {

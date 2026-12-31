@@ -25,7 +25,7 @@ import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { openIntent as go, openPlace, openMushaf, openProphetStory, goTo, openScene } from '@/lib/ways';
+import { openIntent as go, findOnShelf, openPlace, openMushaf, openProphetStory, goTo, openScene } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useSearch } from '@/lib/hooks/useSearch';
 
@@ -84,13 +84,13 @@ function AyahHit({ ayah, typed, onOpen, palette }: { ayah: string; typed: string
 function bookResult(book: ShelfBook) {
   if (book.id === 'maqayis' && bookState('mukhtar') !== 'on') {
     const title = bookOf('mukhtar').title;
-    return { title: book.title, line: 'أظهر ' + title + ' لتقرأ مقاييس اللغة معه', open: () => goTo({ pathname: '/books', params: { find: title, edit: '1' } }) };
+    return { title: book.title, line: 'أظهر ' + title + ' لتقرأ مقاييس اللغة معه', open: () => findOnShelf(title, true) };
   }
   const state = book.id === 'tuhfa' ? 'on' : bookState(book.id);
   const hidden = state === 'off' && book.id !== 'tuhfa' && book.builtIn;
   const status = { on: 'جاهز للقراءة', downloading: 'جارٍ التنزيل', failed: 'تعذّر التنزيل', off: hidden ? 'مخفيّ في المكتبة' : 'يحتاج إلى تنزيل' };
   const open = book.id === 'tuhfa' ? () => goTo('/tuhfa') : bookAction(book, state)
-    ?? (() => goTo({ pathname: '/books', params: { find: book.title, ...(hidden && { edit: '1' }) } }));
+    ?? (() => findOnShelf(book.title, hidden));
   return { title: book.title, line: book.by + ' · ' + status[state], open };
 }
 

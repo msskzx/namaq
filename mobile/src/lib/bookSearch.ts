@@ -9,4 +9,4 @@ const named = nameSearch<ShelfBook>(book => [book.title, book.by, book.id === 't
 const shelf = [...APP_BOOKS, TUHFA];
 
 export const booksNamed = (query: string, editing = false) =>
-  query.trim() && !/\p{L}/u.test(query) ? [] : named(shelf.filter(book => editing || book.id !== 'irab-words'), query);
+  named(shelf.filter(book => editing || book.id !== 'irab-words'), query);

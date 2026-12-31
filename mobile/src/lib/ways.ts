@@ -63,6 +63,7 @@ export const toHub = () => router.dismissTo('/quran');
 
 export const toTabRoot = (root: Href) => router.dismissTo(root);
 
+export const findOnShelf = (find: string, edit = false) => goTo({ pathname: '/books', params: { find, edit: edit ? '1' : '0', ...askedNow() } });
 export const toShelf = () => router.dismissTo('/books');
 
 export const openIntent = (intent: Intent) => { setIntent(intent); goTo(TAB_OF[intent.tab]); };

@@ -49,9 +49,9 @@ export function quotedAyah(quote: string, candidates: (match: string, limit: num
   if (!quote.startsWith('﴿') || !quote.endsWith('﴾') || /[…*]/.test(quote)) return;
   const wanted = partsOf([quote.slice(1, -1)]);
   if (!wanted.length) return;
-  const phrase = quoted(wanted.map(part => part.order).join(' '), false);
+  const terms = wanted.map(part => '(' + part.text.map(word => quoted(word, false)).join(' OR ') + ')');
   const limit = 12;
-  const keys = candidates('text_order : ' + phrase, limit);
+  const keys = candidates('text : (' + terms.join(' AND ') + ')', limit);
   if (keys.length === limit) return;
   const matches = keys.filter(key => {
     const printed = partsOf(wordsOf(key));
