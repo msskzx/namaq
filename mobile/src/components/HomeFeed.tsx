@@ -38,6 +38,7 @@ import DrawingSwap from '@/ui/DrawingSwap';
 import Chip from '@/ui/Chip';
 import { findPerson, tiesGraph, ofName, allPeople, nasabSlugs, personName, sentenceName, tiePairs, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
+import { useSettledPicked } from './Interests';
 import TieLine from './TieLine';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
 import { groupWord } from '@shared/tarajimGraph';
@@ -349,7 +350,7 @@ function JuzCell({ juz, day, palette }: { juz: number[]; day: number; palette: P
 
 export function ReadingCard({ palette: base }: { palette: Palette }) {
   const palette = usePictured(base, 'mushaf');
-  const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
+  const picked = useSettledPicked();
   const visit = useSyncExternalStore(subscribeVisit, visitStart, serverVisit);
   const { day, date, juz } = useToday();
   const memorize = useSyncExternalStore(subscribeMemorizePage, readMemorizePage, serverMemorizePage);
@@ -1998,11 +1999,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const keep = held.visit === visit && held.asked && !!recalledNow(held.asked.ayah);
   const asked = keep ? held.asked : fresh;
   if (!keep && (held.visit !== visit || held.asked?.ayah !== fresh?.ayah || held.asked?.review !== fresh?.review)) setHeld({ visit, asked: fresh });
-  const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
+  const picked = useSettledPicked();
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
   const books = useBooks();
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
-  const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const frozen = useMemo(() => ({ picked: pickedItems.read(), surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
     const chosen = narrowedInterests(frozen.picked);
     if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(drawable), others: [] };

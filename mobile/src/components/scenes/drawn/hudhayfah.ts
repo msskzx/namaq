@@ -7,7 +7,7 @@ export const hudhayfah: SceneAssets = {
   coverPage: 9,
   sheets: {
     file: require('../../../../assets/scenes/layers/hudhayfah.pack') as number,
-    places: { lamp: [0, 210190], camp: [210190, 141586], trench: [351776, 144342], ropes: [496118, 150708], valley: [646826, 103864], fire: [750690, 151764], bow: [902454, 231614], tents: [1134068, 156480], shelter: [1290548, 196648], dawn: [1487196, 184836] },
+    places: { lamp: [0, 210244], camp: [210244, 141586], trench: [351830, 144342], ropes: [496172, 150708], valley: [646880, 103864], fire: [750744, 151764], bow: [902508, 231614], tents: [1134122, 156480], shelter: [1290602, 196648], dawn: [1487250, 184836] },
   },
   places: places as unknown as SceneAssets['places'],
 };

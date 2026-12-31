@@ -1,6 +1,7 @@
 // docs/adr/0031-a-live-party-runs-in-one-durable-object.md
 import { DurableObject } from 'cloudflare:workers';
 import { act, createParty, expired, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState, type PlayerAction } from '../../shared/party/rules';
+import { createContentSync } from '../../shared/quran/contentSync';
 import { aboutPage } from './aboutPage';
 import { homePage } from './homePage';
 import { privacyPage } from './privacyPage';
@@ -8,13 +9,17 @@ import { privacyPage } from './privacyPage';
 interface Env {
   PARTY: DurableObjectNamespace<Party>;
   APP_URL: string;
+  QF_CLIENT_ID?: string;
+  QF_CLIENT_SECRET?: string;
+  QF_ENV?: string;
 }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 const html = (page: string) => new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 const PAGES = new Map([['', homePage], ['about', aboutPage], ['privacy', privacyPage]]);
 const CODE = /^\d{6}$/;
+let listenSync: ReturnType<typeof createContentSync> | undefined;
 
 export class Party extends DurableObject<Env> {
   private state: PartyState | null | undefined;
@@ -133,6 +138,11 @@ export default {
     const [, root, code] = url.pathname.split('/');
     const page = PAGES.get(root);
     if (page && !code && (request.method === 'GET' || request.method === 'HEAD')) return html(page());
+    if (root === 'listen-sync' && !code && request.method === 'GET') {
+      listenSync ??= createContentSync({ id: env.QF_CLIENT_ID, secret: env.QF_CLIENT_SECRET, env: env.QF_ENV });
+      const { status, body } = await listenSync(url.searchParams);
+      return json(body, status, { 'Cache-Control': 'no-store' });
+    }
     if (root !== 'parties') return json({ error: 'Not found' }, 404);
     if (!code && request.method === 'POST') {
       const { playerId, name } = await request.json<{ playerId?: string; name?: string }>().catch(() => ({ playerId: undefined, name: undefined }));

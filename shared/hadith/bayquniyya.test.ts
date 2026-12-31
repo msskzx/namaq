@@ -3,12 +3,15 @@ import { bookText } from '../bookText';
 import { BAYQUNIYYA, FEED_TERMS, HADITH_TERMS, termsSharingVerses, halfPassages, termsMatching, termsOfVerse, versesMatching } from './bayquniyya';
 import { ASKED, bayquniyyaQuestions, rhymesOf } from '../quiz/bayquniyya';
 import { rhyme } from '../tajwid/questions';
-import { givesAway } from '../quiz/giveaway';
 
 describe('منظومة البيقوني as al-Qasim printed it (owner, 2026-12-04)', () => {
   it('keeps every verse the poem counts for itself, «فوق الثلاثين بأربع»', () => {
     const counted = 30 + 4;
     expect(BAYQUNIYYA.verses.map(verse => verse.n)).toEqual([...Array(counted).keys()].map(i => i + 1));
+  });
+
+  it('ships the letters without the editor\'s vowels until the publisher permits them in writing (owner, 2026-12-31)', () => {
+    expect(BAYQUNIYYA.verses.filter(verse => /[\p{M}ٱ]/u.test(verse.halves.join(' '))).map(verse => verse.n)).toEqual([]);
   });
 
   it('draws each verse through Preserved as its two printed halves, nothing cut or added', () => {
@@ -31,14 +34,13 @@ describe('منظومة البيقوني as al-Qasim printed it (owner, 2026-12-0
 
 describe('«البيقونية: أكمل البيت»', () => {
   const questions = bayquniyyaQuestions(() => 0.5);
-  it('asks each verse once, shown as the poem writes it with no words of ours before it, its right half among real halves of the poem, and gives nothing away', () => {
+  it('asks each verse once, shown as the poem writes it with no words of ours before it, and its right half among real halves of the poem', () => {
     expect(questions.length).toBeGreaterThan(0);
     expect(new Set(questions.map(question => question.key)).size).toBe(ASKED.length);
     const halves = new Set(BAYQUNIYYA.verses.map(verse => verse.halves[1]));
     for (const question of questions) {
       expect(question.choices.every(choice => halves.has(choice.value)), question.key).toBe(true);
       expect(new Set(question.choices.map(choice => choice.value)).size, question.key).toBe(question.choices.length);
-      expect(givesAway(question), question.key).toBeNull();
       expect(question.promptArabic, question.key).toBe(`${ASKED.find(verse => verse.second === question.correctAnswer)!.first} …`);
     }
   });

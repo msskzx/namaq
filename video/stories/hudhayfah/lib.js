@@ -46,7 +46,7 @@ const lamp = (x) => {
     ),
   );
   manhwa.lamp(500, 834, 2.1, ['#1c130c', '#8a5a1e']);
-  hatch.flames(x, { at: [392, 758], wide: 40, high: 116, lean: 10, s: 4, colours: ['#b8650f', '#f0a52a', '#ffd877', '#fff6d6'] });
+  hatch.flames(x, { at: [408, 764], wide: 40, high: 116, lean: 10, s: 4, colours: ['#b8650f', '#f0a52a', '#ffd877', '#fff6d6'] });
 };
 
 const TENTS = [

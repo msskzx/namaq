@@ -54,7 +54,7 @@ export function branchQuestionPool(all: BranchAyah[], range: JuzRange | null = n
     return {
       key: `${BRANCH_FAMILY}:${group.questionKey ?? group.id}`,
       family: BRANCH_FAMILY,
-      promptArabic: 'اكتب الكلمات الناقصة من كل آية.',
+      promptArabic: 'أكمل الأطراف الفارغة، وتكفي من كل طرف كلمتاه الأوليان.',
       phrase: group.id,
       choices: [],
       correctAnswer: tree.words.join(' '),

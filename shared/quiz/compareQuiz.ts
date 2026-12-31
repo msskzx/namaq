@@ -43,7 +43,7 @@ function question([at, id, side, , , , cited]: CompareEntry): ChoiceQuestion {
   return {
     key: `${COMPARE_QUIZ}:${ask.card}:${ask.asked.key}`,
     family: COMPARE_QUIZ,
-    promptArabic: `أكمل ${compareLabel(ask.asked.key)} حيث تفترق عن ${compareLabel(ask.shown.key)}.`,
+    promptArabic: `أكمل ${compareLabel(ask.asked.key)} حيث تفترق عن ${compareLabel(ask.shown.key)}، وتكفي من كل فراغ كلمتاه الأوليان.`,
     choices: [],
     correctAnswer: ask.blanks.map(([from, to]) => ask.asked.words.slice(from, to).join(' ')).join(' … '),
     compare: ask,
