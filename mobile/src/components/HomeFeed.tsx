@@ -2003,7 +2003,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
   const books = useBooks();
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
-  const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const frozen = useMemo(() => ({ picked: pickedItems.read(), surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
     const chosen = narrowedInterests(frozen.picked);
     if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(drawable), others: [] };

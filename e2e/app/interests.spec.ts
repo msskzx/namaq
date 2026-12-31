@@ -97,3 +97,22 @@ test.describe('with balagha and the sira picked', () => {
     expect(JSON.parse((await stored(page, 'interest-items'))!)).toContain('note-tafsir');
   });
 });
+
+for (const from of ['the welcome', 'the pencil on home'] as const) test.describe(`topics changed in ${from}`, () => {
+  test.use({ seed: { interests: '["tajwid"]', 'interests-surprise': '0', ...(from === 'the welcome' ? { 'interests-asked': null } : {}) } });
+
+  test('the feed that follows shows the new topic and not the old one', async ({ page }) => {
+    await open(page, '/');
+    if (from === 'the welcome') await page.getByRole('button', { name: 'تابع', exact: true }).click();
+    else {
+      await expect(page.getByRole('heading', { name: 'من تحفة الأطفال' }).first()).toBeVisible();
+      await page.getByRole('button', { name: 'عدّل اهتماماتي' }).click();
+    }
+    await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
+    await page.getByRole('checkbox', { name: 'من غريب القرآن', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'من تحفة الأطفال', exact: true }).click();
+    await page.getByRole('button', { name: from === 'the welcome' ? 'ابدأ' : 'إغلاق', exact: true }).filter({ visible: true }).last().click();
+    await expect(page.getByRole('heading', { name: /غريب القرآن/ }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /تحفة الأطفال/ })).toHaveCount(0);
+  });
+});

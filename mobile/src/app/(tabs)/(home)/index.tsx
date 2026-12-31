@@ -33,7 +33,8 @@ export default function HomeScreen() {
   const [chosen, setOnly] = useState<string | null>(null);
   const picked = usePicked();
   const welcomed = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
-  const [atHome] = useState(welcomed);
+  const [atHome, setAtHome] = useState(welcomed);
+  if (atHome && !welcomed) setAtHome(false);
   const only = onlyOf(chosen, picked);
   const [nearEnd, setNearEnd] = useState<Record<string, number>>({});
   const askedAt = useRef(0);
