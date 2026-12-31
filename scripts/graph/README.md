@@ -46,6 +46,21 @@ Types listed under `pendingTypes` have labels but await approval for extraction.
 
 The [glossary](../../data/glossary/) defines each relation's `source` and `target`. The research graph and phone database use those names for entity IDs. A report ID starts with `REPORT`. Its `TYPE` fact distinguishes a hadith from a commentary or a saying. A dictionary entry ID starts with `LEXICON_ENTRY`.
 
+## Relationship identity
+
+[Graph assembly](assembly/relations.ts) groups verified accounts by predicate, source ID and target ID.
+The JSON encoding of that triple is the relationship ID. Adding a citation leaves the ID unchanged.
+An account keeps its original subject, object, wording, review and attribution. Each qualifier points to the accounts that supply it.
+
+The glossary marks a symmetric predicate by naming itself as its inverse. Assembly sorts only those endpoints.
+For example, a marriage reported from either spouse’s perspective has one edge. A child points to a parent through
+`CHILD_OF`. The phone uses the incoming index to find the parent’s children. Both directions read the same citations.
+
+The phone selects each reference independently and keeps the qualifiers supported by the selected references.
+A link disappears when it has no eligible evidence or a required endpoint is unavailable.
+Two accounts of participation and one of absence give one `PARTICIPATED_IN` edge with two references and
+one `ABSENT_FROM` edge with one. The roster flags the conflict. Citation counts never settle it.
+
 ## Replay a build
 
 ```sh
@@ -72,7 +87,7 @@ Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit a
 
 ## Battle evidence
 
-The history adapter reads participation, absence, death, injury and capture from the same work units as the phone. Each relationship cites its own assertion. The `said` qualifier preserves the book’s words for an outcome or reason for absence. The `with` qualifier preserves the wording for a side or companion. The evidence retains the mention and any identification. A battle’s casualty count alone identifies nobody.
+The history adapter reads participation, absence, death, injury and capture from the same work units as the phone. Each relationship cites all its supporting accounts. The `said` qualifier preserves the book’s words for an outcome or reason for absence. The `with` qualifier preserves the wording for a side or companion. The evidence retains the mention and any identification. A battle’s casualty count alone identifies nobody.
 
 For example, the Siyar reports that Aqil went to Badr under coercion and was captured (4/218). The research graph preserves his participation with the opposing side and his capture. The [roster reader](assembly/graphRoster.ts) applies the [phone’s roster rules](../../src/lib/model/battleViews.ts) to source-unit assertions and existing witnessed attendance and absence links. It excludes him from the Muslim roster. The graph reader uses only the links and evidence in the snapshot. A person mentioned in a story does not qualify for the roster on that basis alone.
 
