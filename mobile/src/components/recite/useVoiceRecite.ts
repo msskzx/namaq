@@ -55,6 +55,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const attempt = useRef(0);
   const busy = useRef(false);
   const heard = useSharedValue<number[]>([]);
+  const latestHeard = useRef<number[]>([]);
   const latest = useLatest({ model, position, setPosition, onPastEnd });
 
   const advance = (events: WordEvent[]) => {
@@ -113,6 +114,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     setStarting(false);
     setOn(false);
     current.current = null;
+    latestHeard.current = [];
     heard.set([]);
     if (!session.current) return;
     session.current.stop();
@@ -142,7 +144,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
       const sound = resample(new Float32Array(buffer.data));
       follower.hear(sound);
-      heard.set([loudness(sound), ...heard.get()].slice(0, WAVES_KEPT));
+      latestHeard.current = [loudness(sound), ...latestHeard.current].slice(0, WAVES_KEPT);
+      heard.set(latestHeard.current);
       void listenOn();
     });
     session.current = { follower, stop: microphone.stop };
