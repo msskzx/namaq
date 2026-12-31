@@ -46,12 +46,12 @@ const wholeLines = (width: number, room: number): Size => {
 const BADR = { x: 0.4557, y: 0.5447, from: '60%', width: 0.132, height: 0.068 } as const;
 
 const MORE: readonly { label: string; art: HeadArt }[] = [
-  { label: 'الحديث', art: 'hadith' }, { label: 'الأذكار', art: 'adhkar' },
-  { label: 'التراجم', art: 'people' }, { label: 'قصص الأنبياء', art: 'prophets' },
-  { label: 'السيرة', art: 'stories' }, { label: 'الغزوات', art: 'battles' },
-  { label: 'المتشابهات', art: 'trees' }, { label: 'الاختبارات', art: 'quiz' },
-  { label: 'المعجم', art: 'lexicon' }, { label: 'المكتبة', art: 'library' },
-  { label: 'الأربعون', art: 'forty' }, { label: 'الصلاة', art: 'prayer' },
+  { label: 'الحديث', art: 'hadith' }, { label: 'التراجم', art: 'people' },
+  { label: 'قصص الأنبياء', art: 'prophets' }, { label: 'السيرة', art: 'stories' },
+  { label: 'الغزوات', art: 'battles' }, { label: 'المتشابهات', art: 'trees' },
+  { label: 'النسب', art: 'nasab' }, { label: 'العلاقات', art: 'ties' },
+  { label: 'المعجم', art: 'lexicon' }, { label: 'الأربعون النووية', art: 'forty' },
+  { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
 ];
 
 type Drawn = { width: number; palette: Palette };
