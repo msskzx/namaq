@@ -913,8 +913,8 @@ test.describe('a returning user', () => {
     await openTool(page, 'مدونتي');
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'افتح صفحة الآية', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
+    await expect(page.getByRole('link', { name: /^تفسيرها/ })).toBeVisible();
+    await page.getByRole('link', { name: /^في المصحف/ }).filter({ visible: true }).click();
     await mushafAt(page, '2:255', 42);
   });
 
