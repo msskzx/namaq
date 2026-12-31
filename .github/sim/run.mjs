@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import all, { bars } from './steps.mjs';
+import { host } from './host.mjs';
+const sim = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8' });
+const id = /([0-9A-F-]{36})/.exec(sim('list', 'devices', 'available').split('\n').find(line => line.includes('Pro Max')))[1];
+spawnSync('xcrun', ['simctl', 'boot', id]); sim('bootstatus', id); sim('ui', id, 'appearance', 'dark');
+sim('status_bar', id, 'override', '--time', '09:41');
+const APP = 'com.namariq.namaq', BUILT = 'dd/Build/Products/Release-iphonesimulator/Namaq.app';
+const go = async (name, app, args, steps) => {
+  spawnSync('xcrun', ['simctl', 'uninstall', id, APP]); sim('install', id, app);
+  const out = `shots/${name}`; fs.mkdirSync(out, { recursive: true });
+  sim('launch', id, APP, ...args);
+  await host({ steps, out, shot: async n => { const file = `${out}/${n}.png`; sim('io', id, 'screenshot', file); execFileSync('sips', ['-Z', '1100', '-s', 'format', 'jpeg', file, '--out', file.replace('png', 'jpg')]); fs.unlinkSync(file); } });
+  spawnSync('xcrun', ['simctl', 'terminate', id, APP]);
+};
+const first = [['home', ['go', '/']]];
+await go('fault', BUILT, ['-RCTI18nUtil_forceRTL', 'YES'], [...first, ...bars]);
+await go('fixed', BUILT, ['-AppleLanguages', '(ar)'], [...first, ...all]);
+execFileSync('cp', ['-R', BUILT, 'Expo.app']);
+execFileSync('plutil', ['-replace', 'CFBundleDevelopmentRegion', '-string', 'en', 'Expo.app/Info.plist']);
+spawnSync('codesign', ['--force', '--sign', '-', 'Expo.app']);
+await go('like-expo-go', 'Expo.app', ['-AppleLanguages', '(en)'], [...first, ...all]);
+process.exit(0);
