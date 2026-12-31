@@ -24,7 +24,7 @@ const SHOTS = {
   person: { height: 110, dark: require('../../assets/welcome/person-dark.webp'), light: require('../../assets/welcome/person-light.webp') },
   ties: { height: 338, dark: require('../../assets/welcome/ties-dark.webp'), light: require('../../assets/welcome/ties-light.webp') },
   map: { height: 956, dark: require('../../assets/welcome/map-dark.webp'), light: require('../../assets/welcome/map-light.webp') },
-  scene: { height: 850, dark: require('../../assets/welcome/scene.webp'), light: require('../../assets/welcome/scene.webp') },
+  scene: { height: 670, dark: require('../../assets/welcome/scene.webp'), light: require('../../assets/welcome/scene.webp') },
 } as const satisfies Record<string, { height: number; dark: ImageSourcePropType; light: ImageSourcePropType }>;
 
 const ROOM = { head: 78, button: 50, gap: 12, bottom: 16 };
@@ -48,9 +48,9 @@ const BADR = { x: 0.4557, y: 0.5447, from: '60%', width: 0.132, height: 0.068 } 
 const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'الحديث', art: 'hadith' }, { label: 'التراجم', art: 'people' },
   { label: 'قصص الأنبياء', art: 'prophets' }, { label: 'السيرة', art: 'stories' },
+  { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
   { label: 'الغزوات', art: 'battles' }, { label: 'المتشابهات', art: 'trees' },
   { label: 'النسب', art: 'nasab' }, { label: 'العلاقات', art: 'ties' },
-  { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
 ];
 
 type Drawn = { width: number; palette: Palette };
@@ -113,7 +113,7 @@ const STOPS: readonly Stop[] = [
   { title: 'افهم معناها', line: 'واعرف من تشير إليه. المس اسمه.', go: 'تابع الرحلة', ground: 'mushaf', size: shaped(SHOTS.ayah.height / SHOT_WIDTH + CARDS), Draw: Ayah },
   { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس أماكنه.', go: 'تابع الرحلة', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + DOOR.wide + DOOR.gap), Draw: Person },
   { title: 'انظر أين شهد بدرًا', line: 'المس بدرًا على الخريطة.', go: 'تابع الرحلة', size: (width, room) => ({ width, height: Math.min(room, MAP_MOST) }), Draw: Badr },
-  { title: 'وشاهد قصة مرسومة', line: 'عبد الله بن عتيك رضي الله عنه عند حصن أبي رافع.', go: 'تابع', size: shaped(1.38), Draw: Scene },
+  { title: 'وشاهد قصة مرسومة', line: 'عبد الله بن عتيك رضي الله عنه في حصن أبي رافع.', go: 'تابع', size: shaped(SHOTS.scene.height / SHOT_WIDTH), Draw: Scene },
 ];
 const LAST = STOPS.length;
 const STEPS = Array.from({ length: LAST + 1 }, (_, i) => i);
