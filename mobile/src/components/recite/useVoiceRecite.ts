@@ -166,6 +166,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
 
   return {
     available: state !== 'unavailable',
+    downloads: state === 'missing' || state === 'undownloaded',
     on,
     starting,
     problem,
