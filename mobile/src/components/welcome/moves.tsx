@@ -252,4 +252,4 @@ export const MOVES = [
   { Draw: OpenMap, heading: 330, length: 900 },
   { Draw: EnterCave, heading: NIGHT + 200, length: NIGHT + COMES },
 ] as const;
-export const LAST_MOVE = { heading: 1450, cards: 1500, each: 85, comes: 300, button: 1900, length: 2240 } as const;
+export const LAST_MOVE = { heading: 1120, cards: 1120, comes: 500, length: 1660 } as const;

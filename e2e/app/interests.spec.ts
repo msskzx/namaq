@@ -43,6 +43,14 @@ test.describe('the first open', () => {
     await expect(heading('ابدأ من آية')).toHaveCount(0);
   });
 
+  test('a tap on the last page\'s moving cards opens Home too', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('tab', { name: 'ستجد أيضًا' }).click();
+    await expect(page.getByRole('heading', { name: 'ستجد أيضًا' })).toBeInViewport();
+    await page.getByText('المشاهد', { exact: true }).first().click({ force: true });
+    await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
+  });
+
   test('«تخطَّ» opens Home at once', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'تخطَّ' }).filter({ visible: true }).click();
