@@ -12,6 +12,9 @@ import CardShare, { ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import { StandardButton } from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
+import SizeEase from '@/ui/SizeEase';
+import { SIZE_SHIFT } from '@/ui/motion';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { CARD, type Palette } from '@/lib/theme';
 import { nameLine, nameTone } from '@/lib/palette';
 import { openPerson } from '@/lib/ways';
@@ -20,9 +23,9 @@ import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { CutTop, GrownLine, GrownNode, PUSH, PushedDown, SWELL, type Growth } from '@/ui/TreeGrow';
-import { useCount, useTurn } from '@/lib/hooks/useTurn';
+import { useDrawing, useTurn } from '@/lib/hooks/useTurn';
 import { LONGEST, riseOf, type Rise } from '@/lib/nasabRise';
 
 const LINE = 1.5;
@@ -59,6 +62,8 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
     </View>
   );
 }
+
+const leafOf = (node: NasabNode): NasabNode => (node.children.length ? leafOf(node.children[0]) : node);
 
 type Growing = Growth & Rise & { meeting: NasabNode };
 type Tree = { palette: Palette; linked: boolean; scale: number; growing?: Growing; remove?: Removing; stacked: boolean };
@@ -99,10 +104,26 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   );
 }
 
-function Fitted({ tallest, palette, growth, children }: { tallest?: number; palette: Palette; growth?: Growth & { length: number }; children: (scale: number) => React.ReactNode }) {
+function Resized({ was, to, children }: { was: SharedValue<number>; to: number; children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const done = useSharedValue(reduced ? 1 : 0);
+  const from = useSharedValue(-1);
+  useOnChange([to > 0], () => {
+    if (to === 0 || reduced) return;
+    from.set(was.get() / to);
+    done.set(withTiming(1, SIZE_SHIFT));
+  });
+  const look = useAnimatedStyle(() => ({ transform: [{ scale: from.get() < 0 ? (reduced ? 1 : was.get()) : from.get() + (1 - from.get()) * done.get() }] }));
+  return <Animated.View style={look}>{children}</Animated.View>;
+}
+
+function Fitted({ tallest, palette, growth, drawnAt, fewer, children }: { drawnAt: SharedValue<number>; fewer: boolean; tallest?: number; palette: Palette; growth?: Growth & { length: number }; children: (scale: number) => React.ReactNode }) {
   const [room, setRoom] = useState(0);
   const [natural, setNatural] = useState({ width: 0, height: 0 });
   const scale = room && natural.width > room ? Math.max(MIN_SCALE, room / (natural.width * 1.02)) : 1;
+  const fitted = room > 0 && natural.width > 0;
+  useOnChange([fitted, scale], () => { if (fitted) drawnAt.set(scale); });
+  const drawn = children(scale);
   const cut = !!tallest && natural.height * scale > tallest;
   return (
     <View style={cut ? { height: tallest, overflow: 'hidden' } : undefined}>
@@ -112,7 +133,7 @@ function Fitted({ tallest, palette, growth, children }: { tallest?: number; pale
             const width = e.nativeEvent.layout.width / scale;
             const height = e.nativeEvent.layout.height / scale;
             if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
-          }}><CutTop growth={growth} from={WAIT} length={growth?.length ?? 0} hidden={cut ? natural.height * scale - tallest + CARD_FADE : 0}>{children(scale)}</CutTop></View>
+          }}><CutTop growth={growth} from={WAIT} length={growth?.length ?? 0} hidden={cut ? natural.height * scale - tallest + CARD_FADE : 0}>{fewer ? <Resized was={drawnAt} to={fitted ? scale : 0}>{drawn}</Resized> : drawn}</CutTop></View>
         </ScrollView>
       </HoldTabSwipe>
       {cut && <FadeEdge side="top" height={CARD_FADE} palette={palette} />}
@@ -140,7 +161,9 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const roots = useMemo(() => nasabTree(lines), [lines]);
   const rises = useMemo(() => new Map(lit && lines.length > 1 ? roots.map(root => [root, foldTop(root).start] as const).filter(([, meeting]) => meeting.children.length > 0).map(([root, meeting]) => [root, { ...riseOf(meeting), meeting }]) : []), [lit, lines, roots]);
   const drawing = shown === 'drawing' || (!withText && !single);
-  const { box, at, turn } = useTurn(useCount(slugs.join()), LENGTH, { id: inCard ? `nasab ${slugs.join()}` : undefined, still: !rises.size });
+  const { nth, fewer } = useDrawing(slugs);
+  const drawnAt = useSharedValue(1);
+  const { box, at, turn } = useTurn(nth, LENGTH, { id: inCard ? `nasab ${slugs.join()}` : undefined, still: !rises.size });
   if (lines.length === 0) return null;
   const meetings = showMeetings ? lines.slice(1).map(other => {
     const first = lines[0];
@@ -150,18 +173,17 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const names = lines.flatMap(({ line }) => line);
   const sources = [...[...new Set(names.map(n => n.from))].map(s => findPerson(s)?.fullName).filter(f => !!f), ...addedFacts(names)];
-  const tree = (scale: number, root: NasabNode, own: boolean): Tree => { const rise = rises.get(root); return { palette, linked, scale, remove: own ? onRemove : undefined, stacked: lines.length > MOST_BESIDE, growing: own && rise ? { at, turn, ...rise } : undefined }; };
+  const tree = (scale: number, root: NasabNode, own: boolean): Tree => { const rise = rises.get(root); return { palette, linked, scale, remove: own ? onRemove : undefined, stacked: lines.length > MOST_BESIDE, growing: own && rise && !fewer ? { at, turn, ...rise } : undefined }; };
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
-  const bodyOf = (own: boolean) => <>
-    {drawing ? roots.map((root, r) => {
+  const drawings = (own: boolean) => roots.map((root, r) => {
       const { above, start } = lines.length > 1 ? foldTop(root) : { above: [], start: root };
       const whole = opened.includes(root.key);
       const top = whole ? root : start;
       const id = `${r}:${root.key}`;
       return (
-        <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette} growth={own && rises.has(root) ? { at, turn, length: rises.get(root)!.length } : undefined}>{scale => (
+        <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette} drawnAt={drawnAt} fewer={own && fewer} growth={own && !fewer && rises.has(root) ? { at, turn, length: rises.get(root)!.length } : undefined}>{scale => (
           <View style={{ alignItems: 'center' }}>
-            {above.length > 0 && <GrownNode growth={rises.has(root) ? { at, turn } : undefined} from={own ? WAIT + (rises.get(root)?.length ?? 0) : undefined}><View style={{ alignItems: 'center' }}>
+            {above.length > 0 && <GrownNode growth={!fewer && rises.has(root) ? { at, turn } : undefined} from={own ? WAIT + (rises.get(root)?.length ?? 0) : undefined}><View style={{ alignItems: 'center' }}>
               {own ? <Button pill iconFirst Icon={whole ? ChevronDown : ChevronUp} label={whole ? 'أخفِ بقية النسب' : 'أظهر بقية النسب'} onPress={() => setOpened(whole ? opened.filter(key => key !== root.key) : [...opened, root.key])} />
                 : !whole && <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>}
               {!whole && <View style={{ width: LINE, height: 16 * scale, backgroundColor: nameLine(palette) }} />}
@@ -170,7 +192,10 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
           </View>
         )}</Fitted></Animated.View>
       );
-    }) : meetings.length > 0 ? meetings.map(({ a, b, at }) => (
+    });
+  const bodyOf = (own: boolean) => <>
+    {single && own && onRemove && <View style={{ flexDirection: 'row', justifyContent: 'center' }}><Box node={leafOf(roots[0])} palette={palette} linked={linked} scale={1} remove={onRemove} /></View>}
+    {drawing ? (own && onRemove ? <SizeEase style={{ gap: 10 }}>{drawings(own)}</SizeEase> : drawings(own)) : meetings.length > 0 ? meetings.map(({ a, b, at }) => (
       <Card key={b.slug} palette={palette} gap={6}>
         {at ? <>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>يلتقيان في: {chain(a.slug, a.line.slice(at.a), 0)}</Text>

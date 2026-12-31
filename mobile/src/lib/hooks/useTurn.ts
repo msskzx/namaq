@@ -29,9 +29,11 @@ export function useTurn(nth: number, length: number, { id, still = false }: { id
   return { box, at, turn: { since: (nth - 1) * length, length, still: reduced || (nth === 1 && skipped) } };
 }
 
-export function useCount(key: string) {
-  const [held, setHeld] = useState({ key, nth: 1 });
-  if (held.key === key) return held.nth;
-  setHeld({ key, nth: held.nth + 1 });
-  return held.nth + 1;
+export function useDrawing(slugs: readonly string[]) {
+  const [held, setHeld] = useState({ slugs, nth: 1, fewer: false });
+  if (held.slugs.join() === slugs.join()) return held;
+  const fewer = slugs.length < held.slugs.length && slugs.every(slug => held.slugs.includes(slug));
+  const next = { slugs, nth: fewer ? held.nth : held.nth + 1, fewer };
+  setHeld(next);
+  return next;
 }

@@ -1,8 +1,12 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView } from 'react-native';
+import { Plus } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
+import Card from '@/ui/Card';
+import Button, { Row } from '@/ui/Button';
+import { Text } from '@/ui/Text';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
@@ -36,7 +40,13 @@ export default function NasabScreen() {
         <PageHead art="nasab" title="النسب" palette={palette} />
         <TieLine headline ties={ties} palette={palette} />
         <NasabTree lit slugs={picked} palette={palette} credit={stepSources(ties)} onAdd={() => setAdding(true)}
-          onRemove={picked.length > 1 ? slug => setPicked(picked.filter(each => each !== slug)) : undefined} />
+          onRemove={slug => setPicked(picked.filter(each => each !== slug))} />
+        {picked.length === 0 && (
+          <Card palette={palette} gap={10}>
+            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>أضف علمًا لترى نسبه.</Text>
+            <Row><Button pill iconFirst label="أضف" Icon={Plus} onPress={() => setAdding(true)} /></Row>
+          </Card>
+        )}
         <NasabSuggestions drawn={picked} palette={palette} onPick={swap} />
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
