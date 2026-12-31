@@ -8,7 +8,7 @@ import Pickable from '@/ui/Pickable';
 import NameBox from './NameBox';
 import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
-import { tiesGraph, personName, sentenceName } from '@/lib/tarajim';
+import { PROPHET, tiesGraph, personName, sentenceName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { draw, layout, LABEL_H, NODE_H, pairOf, WORD_SIZE, type Drawing, type Label } from '@/lib/tiesDrawing';
@@ -86,7 +86,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         const node = tiesGraph().nodes.get(slug)!;
         const spot = place.get(slug)!;
         const was = before?.place.get(slug);
-        const dim = focus.length > 0 && !focus.includes(slug) && !steps.some(step => lit(step) && (step.from === slug || step.to === slug));
+        const dim = focus.length > 0 && slug !== PROPHET && !focus.includes(slug) && !steps.some(step => lit(step) && (step.from === slug || step.to === slug));
         const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => openPerson(slug) : () => setShown(sentenceOf(slug));
         return (
           <MovedPart key={slug} {...motion} to={spot} was={was} joins={!!before && !was} strength={dim ? DIM : 1}
