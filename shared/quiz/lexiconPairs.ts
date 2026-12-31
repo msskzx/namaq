@@ -4,7 +4,7 @@ import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch } 
 
 import { pool } from './poolReader';
 import { fixedOrder, shuffle, type Random } from './random';
-import { WRONG, bareWord, nameOfPair, oppositeWrong, readPair, spelledIn, type Pair, type StoredPair } from './lexiconScan';
+import { WRONG, bareWord, nameOfPair, placeOfPair, oppositeWrong, readPair, spelledIn, type Pair, type StoredPair } from './lexiconScan';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 export const unstore = (stored: StoredPair) => readPair(stored, mukhtarDirectory().entry(stored.at).raw);
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';
@@ -66,7 +66,7 @@ function thingWrong(asked: Pair): string[] {
   const kin = thingPairs().filter(pair => relation(pair) === relation(asked) && !tells(pair));
   const pool = kin.length > WRONG + same.size ? kin : thingPairs();
   const picked: string[] = [];
-  for (const pair of fixedOrder(pool, nameOfPair(asked), nameOfPair)) {
+  for (const pair of fixedOrder(pool, nameOfPair(asked), placeOfPair)) {
     if (picked.length === WRONG) break;
     if (same.has(bareWord(pair.word)) || picked.some(word => bareWord(word) === bareWord(pair.word))) continue;
     picked.push(pair.word);

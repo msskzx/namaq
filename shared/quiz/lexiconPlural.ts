@@ -4,7 +4,7 @@ import { markless } from '../quran/normalize';
 import { mukhtarFold } from '../lexicon/mukhtar';
 import { fixedOrder, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, nameOfPair, spelledIn, type Pair } from './lexiconScan';
+import { bareWord, placeOfPair, spelledIn, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
@@ -25,7 +25,7 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
   const right = fixedOrder(own, pair.word, bareWord).slice(0, CHOICES - 1);
   const taken = new Set([bareWord(pair.word), ...own.map(bareWord)]);
   const wrong: [string, Pair][] = [];
-  for (const other of fixedOrder(pluralPairs(), `${pair.word}:${own[0]}`, nameOfPair)) {
+  for (const other of fixedOrder(pluralPairs(), `${pair.word}:${own[0]}`, placeOfPair)) {
     if (wrong.length === CHOICES - right.length) break;
     if (other.at === pair.at || taken.has(bareWord(other.word)) || definite(other) !== definite(pair)) continue;
     const plural = pluralsIn(other)[0];

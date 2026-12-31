@@ -3,7 +3,7 @@ import branches from '../data/quiz/reviewed/BRANCHES.json';
 import compare from '../data/quiz/reviewed/COMPARE.json';
 import { byMushaf } from '../quran/growth';
 import type { BranchQuestion } from './branchQuestions';
-import type { ChoiceQuestion } from './choiceKinds';
+import { isRightChoice, type ChoiceQuestion } from './choiceKinds';
 
 export type ReviewedQuestion = { key: string; print: string; why?: string };
 export type ReviewedTree = ReviewedQuestion & { group: string; places: [key: string, start: number, end: number][] };
@@ -36,7 +36,7 @@ function textOf(question: BranchQuestion | ChoiceQuestion): [shown: string[], ri
     const given = asked.words.map((word, at) => blanks.some(([from, to]) => at >= from && at < to) ? '…' : word);
     return [[shown.key, shown.words.join(' '), asked.key, given.join(' ')], blanks.map(([from, to]) => asked.words.slice(from, to).join(' ')), []];
   }
-  const labels = (right: boolean) => question.choices.filter(choice => (choice.value === question.correctAnswer) === right).map(choice => choice.labelArabic);
+  const labels = (right: boolean) => question.choices.filter(choice => isRightChoice(question, choice.value) === right).map(choice => choice.labelArabic).sort();
   return [[question.promptArabic], labels(true), labels(false)];
 }
 

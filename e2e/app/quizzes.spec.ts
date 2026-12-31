@@ -169,7 +169,7 @@ test('the solo setup opens with nothing picked, says what a subject and the opti
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered writes nothing of ours under the choices and no «الشاهد» (owner, 2026-12-12), and one «افتح» to the place', async ({ page }) => {
-  const pastThreeLines = 250;
+  const pastThreeLines = 500;
   const longAt = (seed: number) => narratorQuestions(seededRandom(seed))[0].promptArabic.length > pastThreeLines;
   let seed = 1;
   while (!longAt(seed)) seed++;

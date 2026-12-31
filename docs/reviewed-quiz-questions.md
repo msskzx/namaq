@@ -15,7 +15,7 @@ A question is asked only when all its ayat are in the part of the Quran the user
 
 ## The same choices every time
 
-Every quiz kind gives a question the same choices each time it is asked, so the choices can be read once and trusted. Only their order changes. `fixedOrder` in `shared/quiz/random.ts` sorts the possible wrong choices by a hash of the question and the choice, and the question takes the first ones that fit. New data changes a question's choices only when a new choice sorts before one it already has, and then its `print` changes too. `shared/quiz/sameChoices.test.ts` checks every kind.
+Every quiz kind gives a question the same choices each time it is asked, so the choices can be read once and trusted. Only their order changes. `fixedOrder` in `shared/quiz/random.ts` sorts the possible wrong choices by a hash of the question and the choice, and the question takes the first ones that fit. New data can still change them. An added or removed choice changes the questions it falls in, and where the hash uses a place in the data, an entry added earlier can change many questions at once. Their `print` changes with them, so they are read again. `shared/quiz/sameChoices.test.ts` checks every kind.
 
 «في أي سورة؟» is the one exception. Its wrong surahs also follow the level and the part of the Quran the user chose. No reader is needed for them, because a surah that holds the ayah's words is never offered.
 

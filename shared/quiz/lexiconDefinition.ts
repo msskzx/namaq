@@ -1,9 +1,9 @@
 // see docs/plans/language-quizzes.md
 
 import { markless } from '../quran/normalize';
-import { fixedOrder, shuffle, type Random } from './random';
+import { fixedOrder, keptPlace, shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, type Pair } from './lexiconScan';
+import { bareWord, type Pair, type StoredPair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
 
 import { pool } from './poolReader';
@@ -22,9 +22,11 @@ export const contentWords = (text: string) => new Set(markless(text).bare.split(
 const headOf = (pair: Pair) => markless(pair.word).bare.slice(2);
 const near = (a: Pair, b: Pair) => bareWord(a.word) === bareWord(b.word) || contentWords(a.other).has(headOf(b)) || contentWords(b.other).has(headOf(a)) || [...contentWords(a.other)].some(word => contentWords(b.other).has(word));
 
+const placeOfStored = keptPlace<StoredPair>(stored => `${stored.at}:${stored.word[0]}:${stored.other[0]}`);
+
 function question(pair: Pair, random: Random): ChoiceQuestion {
   const wrong: Pair[] = [];
-  for (const stored of fixedOrder(definitions(), `${pair.word}:${pair.other}`, each => `${each.at}:${each.word[0]}:${each.other[0]}`)) {
+  for (const stored of fixedOrder(definitions(), `${pair.word}:${pair.other}`, placeOfStored)) {
     if (wrong.length === CHOICES - 1) break;
     const other = unstore(stored);
     if (!near(pair, other) && !wrong.some(each => near(each, other))) wrong.push(other);

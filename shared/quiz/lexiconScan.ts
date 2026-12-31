@@ -1,6 +1,6 @@
 import { markless, isAccusative, isGenitive, unended, vowelOf, rootLetters } from '../quran/normalize';
 import { fold as mukhtarFold, headingOf } from '../lexicon/entry';
-import { fixedOrder } from './random';
+import { fixedOrder, keptPlace } from './random';
 
 type Entry = { heading: string; raw: string };
 
@@ -68,6 +68,7 @@ const SHAPES: [string, RegExp][] = [['است', /^است/u], ['ت', /^ت.{3,}/u],
 const shapeOf = (word: string) => SHAPES.find(([, pattern]) => pattern.test(bareWord(word)))?.[0] ?? '';
 
 export const nameOfPair = (pair: Pair) => `${bareWord(pair.word)}:${bareWord(pair.other)}`;
+export const placeOfPair = keptPlace(nameOfPair);
 
 export function oppositeWrong(asked: Pair, pairs: Pair[], question?: string): string[] {
   const own = new Set([sideOf(asked.word), sideOf(asked.other)]);
@@ -75,7 +76,7 @@ export function oppositeWrong(asked: Pair, pairs: Pair[], question?: string): st
   const shape = shapeOf(asked.other);
   const picked: string[] = [];
   const used = new Set(tied);
-  for (const pair of question === undefined ? pairs : fixedOrder(pairs, question, nameOfPair)) {
+  for (const pair of question === undefined ? pairs : fixedOrder(pairs, question, placeOfPair)) {
     if (picked.length === WRONG) break;
     const side = sideOf(pair.other);
     if (used.has(side) || left(pair) || shapeOf(pair.other) !== shape) continue;
