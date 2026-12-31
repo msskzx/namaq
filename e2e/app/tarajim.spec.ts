@@ -216,7 +216,13 @@ test('between lights the person or the tie tapped in the drawing', async ({ page
   await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
   await sisters.click();
   await expect(page.getByRole('button', { name: /^افتح ترجمة/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'أظهر الصلات كلها' }).click({ position: { x: 4, y: 4 } });
+  const ground = page.getByRole('button', { name: 'أظهر الصلات كلها' });
+  const empty = await ground.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    for (let y = 4; y < box.height; y += 12) for (let x = 4; x < box.width; x += 12) if (node.contains(document.elementFromPoint(box.left + x, box.top + y))) return { x, y };
+    return null;
+  });
+  await ground.click({ position: empty! });
   await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
 });
 
