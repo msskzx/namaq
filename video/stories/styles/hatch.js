@@ -448,7 +448,7 @@ const hatch = (() => {
     const tied = [-1, -0.35, 0.35, 1].flatMap((a) => [-1, 1].flatMap((way) => [rod(at(a, 0.86 * way, 0.52), at(a * 1.12, 1.95 * way, 0.02), 0.012, IRON), rod(at(a * 1.12, 1.93 * way, -0.05), at(a * 1.13, 2.02 * way, 0.13), 0.03, WOOD)]));
     return [...roof, ...ends, ...poles, ...(ropes ? tied : [])];
   };
-  const flames = (x, { at: [a, b], wide, high, lean = 0, s = 1, colours }) => {
+  const flames = (x, { at: [a, b], wide, high, lean = 0, s = 1, colours, centred = false }) => {
     const shown = colours.map(hex),
       [w, h, left] = [Math.ceil(wide * 3 + Math.abs(lean) * 1.4), Math.ceil(high * 1.25), a - wide * 1.5 - Math.max(0, -lean) * 1.4],
       own = cv(w, h),
@@ -464,7 +464,21 @@ const hatch = (() => {
         if (n >= 0) page.data.set([...shown[n].slice(0, 3), 255], i);
       }
     own.putImageData(page, 0, 0);
-    x.drawImage(own.c, left, b - h);
+    const foot = Array.from({ length: w }, (_, q) => q).filter((q) => page.data[((h - Math.ceil(high * 0.06)) * w + q) * 4 + 3]);
+    x.drawImage(own.c, centred ? a - (foot[0] + foot.at(-1)) / 2 : left, b - h);
+  };
+  const RIM_INK = 3;
+  const burning = (x, view, [a, b, c], r, flame) => {
+    const { onPage } = camera(view, W, TALL),
+      towards = Math.atan2(view.eye[1] - b, view.eye[0] - a),
+      rim = Array.from({ length: 25 }, (_, i) => towards + (i / 24 - 0.5) * Math.PI).map((turn) => onPage([a + Math.cos(turn) * r, b + Math.sin(turn) * r, c])).map(([p, q]) => [p, q - RIM_INK]),
+      [first, last] = [rim[0], rim.at(-1)];
+    x.save();
+    x.beginPath();
+    [[first[0] * 2 - last[0], first[1] * 2 - last[1]], ...rim, [last[0] * 2 - first[0], last[1] * 2 - first[1]], [last[0] * 2 - first[0], 0], [first[0] * 2 - last[0], 0]].forEach(([p, q], i) => (i ? x.lineTo(p, q) : x.moveTo(p, q)));
+    x.clip();
+    flames(x, { ...flame, at: [(first[0] + last[0]) / 2, Math.max(...rim.map(([, q]) => q))], centred: true });
+    x.restore();
   };
   const blaze = (x, walls, { lean = 0.25, curls = 0.6, s = 1, colours, wide: [w, h] = [1080, 1300] }) => {
     const shown = colours.map(hex),
@@ -594,5 +608,5 @@ const hatch = (() => {
     o.after?.(x);
   };
 
-  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, dwelling, scaled, tent, draw, onto, flames, blaze, gusts, sparks, bands, strata, stones, worn, folded, view, TALL };
+  return { STONE, WOOD, IRON, EARTH, CLOTH, WATER, plus, cross, unit, dot, cloud, random, slab, block, rod, field, ground, land, massif, painted, boulder, dwelling, scaled, tent, draw, onto, flames, burning, blaze, gusts, sparks, bands, strata, stones, worn, folded, view, TALL };
 })();
