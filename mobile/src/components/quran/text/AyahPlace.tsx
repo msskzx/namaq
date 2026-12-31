@@ -30,9 +30,9 @@ export function PlaceName({ keys, note, palette }: { keys: string[]; note?: stri
   );
 }
 
-export function PlaceBand({ children, edge = 0, style, palette }: { children: React.ReactNode; edge?: number; style?: StyleProp<ViewStyle>; palette: Palette }) {
-  const onHome = useContext(HeadPictures);
-  return <View testID="ayah-place" {...({ dir: 'rtl' } as object)} style={[{ direction: 'rtl', flexDirection: 'row', alignItems: 'stretch', marginHorizontal: -edge, backgroundColor: washOf(palette, 'cardHead') }, onHome && { ...CARD, overflow: 'hidden' }, style]}>{children}</View>;
+export function PlaceBand({ children, edge = 0, square = false, style, palette }: { children: React.ReactNode; edge?: number; square?: boolean; style?: StyleProp<ViewStyle>; palette: Palette }) {
+  const round = useContext(HeadPictures) && !square;
+  return <View testID="ayah-place" {...({ dir: 'rtl' } as object)} style={[{ direction: 'rtl', flexDirection: 'row', alignItems: 'stretch', marginHorizontal: -edge, backgroundColor: washOf(palette, 'cardHead') }, round && { ...CARD, overflow: 'hidden' }, style]}>{children}</View>;
 }
 
 const ROW = { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: PLACE_HEIGHT, paddingVertical: 6 } as const;
@@ -67,7 +67,7 @@ export function SurahBand({ surah, says, ring = true, edge, palette }: { surah: 
   );
 }
 
-export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = readAyah, label, role = 'button', note, mark, tool, aside, edge = 0, pad = 14, style, palette }: {
+export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = readAyah, label, role = 'button', note, mark, tool, aside, edge = 0, square, pad = 14, style, palette }: {
   keys: string[];
   at?: string;
   read?: 'tap' | 'cue' | 'none';
@@ -79,6 +79,7 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
   tool?: React.ReactNode;
   aside?: React.ReactNode;
   edge?: number;
+  square?: boolean;
   pad?: number;
   style?: StyleProp<ViewStyle>;
   palette: Palette;
@@ -96,7 +97,7 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
     {!tool && cue}
   </>;
   return (
-    <PlaceBand edge={edge} style={style} palette={palette}>
+    <PlaceBand edge={edge} square={square} style={style} palette={palette}>
       {shown === 'tap'
         ? <BandRow pad={pad} onPress={() => onRead(at)} role={role} label={label ?? `اقرأ ${placesLabel(keys, SURAH_NAMES)} في المصحف`}>{inside}</BandRow>
         : <BandRow pad={pad}>{inside}</BandRow>}
