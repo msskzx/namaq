@@ -18,7 +18,7 @@ type Follower = ReturnType<typeof createFollower>;
 type Plan = { steps: SpokenStep[]; words: number[] };
 type Session = { follower: Follower; stop: () => void };
 export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
-type Current = { plan: Plan; decided: number; passed: number; position: RecitePosition };
+type Current = { model: PageModel; plan: Plan; decided: number; passed: number; position: RecitePosition };
 
 const plan = (model: PageModel, position: RecitePosition): Plan => {
   const steps = spokenSteps(model, position, ayahMushafWords('1:1'));
@@ -83,8 +83,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     const { model, position } = latest.current;
     if (!session.current || !model || !position) return;
     const next = plan(model, position);
-    current.current = { plan: next, decided: 0, passed: 0, position };
-    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh });
+    const waits = current.current?.model === model && !position.shown && !position.words;
+    current.current = { model, plan: next, decided: 0, passed: 0, position };
+    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh, waits });
     advance([]);
   };
 
@@ -130,7 +131,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     if (!latest.current.position) { setStarting(false); return; }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     if (!live()) return;
-    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols });
+    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala: ayahMushafWords('1:1') });
     let resample: ((samples: Float32Array) => Float32Array) | null = null;
     const microphone = openMicrophone(buffer => {
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
