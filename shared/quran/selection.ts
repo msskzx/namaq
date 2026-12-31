@@ -1,4 +1,4 @@
-import { wordMarkKey } from '../ayahMarks';
+import { forgotWord, markAyah, markWord, wordMarkKey } from '../ayahMarks';
 
 export type Selection = { key: string; from: number; to: number };
 
@@ -23,7 +23,7 @@ export const selectedWords = ({ from, to }: Selection) => Array.from({ length: t
 
 export const wordKeys = (selection: Selection) => selectedWords(selection).map(word => wordMarkKey(selection.key, word));
 
-export const isForgotten = (keys: string[], due: Record<string, unknown>) => keys.length > 0 && keys.every(key => !!due[key]);
+export const isForgotten = (keys: string[], due: Record<string, unknown>) => keys.length > 0 && keys.every(key => forgotWord(due, markAyah(key), markWord(key)));
 
 export const forgotToggle = (keys: string[], due: Record<string, unknown>) =>
   isForgotten(keys, due) ? { rest: keys, forget: [] } : { rest: [], forget: keys.filter(key => !due[key]) };

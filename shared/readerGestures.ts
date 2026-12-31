@@ -14,7 +14,7 @@ export const MODE_ACTIONS: Record<ReaderMode, GestureAction[]> = {
 };
 
 export const DEFAULT_GESTURES: ReaderGestures = {
-  read: { tap: 'tools', double: 'save', long: 'actions' },
+  read: { tap: 'tools', double: 'forgot', long: 'actions' },
   recite: { tap: 'next-ayah', double: 'next-word', long: 'actions' },
 };
 

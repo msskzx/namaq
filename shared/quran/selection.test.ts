@@ -13,6 +13,7 @@ describe('reader selection', () => {
     expect(keys).toEqual(['1:2:1', '1:2:2']);
     expect(isForgotten(keys, { '1:2:1': {} })).toBe(false);
     expect(isForgotten(keys, { '1:2:1': {}, '1:2:2': {} })).toBe(true);
+    expect(isForgotten(keys, { '1:2': {} })).toBe(true);
     expect(isForgotten([], {})).toBe(false);
   });
 

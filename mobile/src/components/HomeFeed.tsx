@@ -8,7 +8,7 @@ import { CalendarDays, MapPin, Bookmark, Check, Circle, CircleMinus, Clock, Comp
 import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
-import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, restoreMark, subscribeAyahMarks, type AyahMark } from '@shared/ayahMarks';
+import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, marksOfAyah, restoreMarks, subscribeAyahMarks, type AyahMarks } from '@shared/ayahMarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -396,7 +396,7 @@ const FeedPairPost = memo(function FeedPairPost({ pair, palette: base }: { pair:
     head={<PostHead Icon={FEATURE_ICON.compare} art="compare" title="آيتان متشابهتان" open={opensNamed(() => openPair(pair), 'آيتان متشابهتان')} palette={palette} />} />;
 });
 
-type Recalled = { did: 'remembered' | 'forgot'; before: Record<string, AyahMark | undefined>; visit: number };
+type Recalled = { did: 'remembered' | 'forgot'; before?: AyahMarks; visit: number };
 const recalled = new Map<string, Recalled>();
 const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
@@ -419,10 +419,9 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   const toggleWriting = () => setWriting(on => { writeJson(RECALL_WRITE, !on); return !on; });
   const mark = (did: Recalled['did']) => {
     setGraded(true);
-    if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
+    if (done?.before) restoreMarks(ayah, done.before);
     if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
-    const stored = readAyahMarks();
-    const now: Recalled = { did, before: Object.fromEntries(keys.map(key => [key, stored[key]])), visit: visitStart() };
+    const now: Recalled = { did, before: did === 'forgot' || forgotten ? marksOfAyah(ayah) : undefined, visit: visitStart() };
     if (did === 'forgot') keys.forEach(key => markForgotten(key));
     else if (forgotten) keys.forEach(key => rememberAyah(key));
     recalled.set(key, now);

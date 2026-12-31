@@ -19,6 +19,7 @@ function parse(raw: string | null): AyahMarks {
       }
     }
   } catch (error) { reportError('ayah marks: read', error); }
+  for (const key of Object.keys(marks)) if (key !== markAyah(key) && marks[markAyah(key)]) delete marks[key];
   return Object.keys(marks).length ? marks : NONE;
 }
 
@@ -32,28 +33,32 @@ export const markWord = (key: string) => key.split(':').length === 3 ? Number(ke
 export const wordMarkKey = (ayah: string, word: number) => `${ayah}:${word}`;
 export const forgotWord = (due: Readonly<Record<string, unknown>>, ayah: string, word?: number) => !!due[ayah] || (word !== undefined && !!due[wordMarkKey(ayah, word)]);
 
+const heldBy = (marks: AyahMarks, key: string) => (marks[markAyah(key)] ? markAyah(key) : key);
+const splitMarks = (marks: AyahMarks, ayah: string) => {
+  const entries = Object.entries(marks);
+  return { own: Object.fromEntries(entries.filter(([key]) => markAyah(key) === ayah)), others: Object.fromEntries(entries.filter(([key]) => markAyah(key) !== ayah)) };
+};
+
+export const marksOfAyah = (ayah: string): AyahMarks => splitMarks(readAyahMarks(), ayah).own;
+export const restoreMarks = (ayah: string, own: AyahMarks) => write({ ...splitMarks(readAyahMarks(), ayah).others, ...own });
+
 export function rememberAyah(key: string) {
   const marks = { ...readAyahMarks() };
-  delete marks[key];
+  delete marks[heldBy(marks, key)];
   write(marks);
 }
 
 export function markForgotten(key: string, now = Date.now()) {
   const marks = readAyahMarks();
-  write({ ...marks, [key]: { forgot: (marks[key]?.forgot ?? 0) + 1, at: now } });
-}
-
-export function restoreMark(key: string, mark: AyahMark | undefined) {
-  const marks = { ...readAyahMarks() };
-  if (mark) marks[key] = mark;
-  else delete marks[key];
-  write(marks);
+  const held = heldBy(marks, key);
+  const kept = held === markAyah(key) ? splitMarks(marks, held).others : marks;
+  write({ ...kept, [held]: { forgot: (marks[held]?.forgot ?? 0) + 1, at: now } });
 }
 
 export function toggleForgotten(keys: string | string[], now = Date.now()) {
   const list = typeof keys === 'string' ? [keys] : keys;
   const due = readAyahMarks();
-  const remembered = list.every(key => due[key]);
+  const remembered = list.every(key => due[heldBy(due, key)]);
   if (remembered) list.forEach(rememberAyah);
   else list.filter(key => !due[key]).forEach(key => markForgotten(key, now));
   return !remembered;
