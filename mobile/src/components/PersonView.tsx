@@ -18,7 +18,7 @@ import { openBookPage, goTo, openBattle, openNasab, openPersonMap, openPersonTit
 import { siyarPlace } from '@shared/readerBooks';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { allPeople, nasabSlugs, pageTitle, personName, PROPHET, sentenceName, tiesGraph, unvowelled } from '@/lib/tarajim';
+import { allPeople, nasabSlugs, pageTitle, personName, PROPHET, sentenceName, tiesGraph, titlesHeading, unvowelled } from '@/lib/tarajim';
 import { bareName, disputedFather, lineOf, nasabNote } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -318,7 +318,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}>
       <HeroBody>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 12 }}>{about}</OpenPart> : about}
-        <NameChips person={person} linked={linked} palette={palette} />
+        <NameChips person={person} linked={linked} heading={titlesHeading(person)} palette={palette} />
       </HeroBody>
     </SharedCard>
   );
@@ -424,7 +424,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
         <NasabTree slugs={[person.slug]} palette={palette} meetings={false} text={false} inCard />
       </Part>
     ) },
-    linked && cardNames(person).length > 0 && { key: 'titles', title: f ? 'ألقابها' : 'ألقابه', art: PICTURES.titles, open: () => openPersonTitles(person.slug) },
+    linked && cardNames(person).length > 0 && { key: 'titles', title: titlesHeading(person), art: PICTURES.titles, open: () => openPersonTitles(person.slug) },
     tieList.length > 0 && { key: 'ties', title: f ? 'صلاتها' : 'صلاته', art: PICTURES.ties, open: openPart('ties'), view: (
       <Part head={head} big={big} alone={alone} picture={PICTURES.ties} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined && !alone ? undefined : 'opened'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         row={<DrawingSwap value={tiesView} onChange={setTiesView} />}

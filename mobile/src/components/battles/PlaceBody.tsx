@@ -30,7 +30,7 @@ import { battleWay, chapterWay, goTo, openAyahPage, openBattle, openPerson, open
 import { BattleKindIcon } from '@/components/battles/KindIcon';
 import ChapterScene from '@/components/stories/ChapterScene';
 import LitAyat from '@/components/quran/text/LitAyat';
-import PersonCards from '@/components/tarajim/PersonCards';
+import PersonRows from '@/components/tarajim/PersonRows';
 
 const FIRST_STORIES = 3;
 const FIRST_PEOPLE = 4;
@@ -62,7 +62,7 @@ function BattleParts({ battle, palette }: { battle: AppBattle; palette: Palette 
       )}
       {martyrs.length > 0 && (
         <Part title={`من استشهد في ${battle.name}`} palette={palette}>
-          <PersonCards people={martyrs.slice(0, FIRST_PEOPLE)} palette={palette} />
+          <PersonRows people={martyrs.slice(0, FIRST_PEOPLE)} palette={palette} />
           {battle.martyrs.length > FIRST_PEOPLE && <View style={{ alignItems: 'flex-start' }}><Button label={`كل من استشهد في ${battle.name}`} onPress={() => openBattle(battle.slug)} /></View>}
         </Part>
       )}

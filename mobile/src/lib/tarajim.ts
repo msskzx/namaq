@@ -40,6 +40,8 @@ export function personName(person: { slug: string; name: string }) {
 
 export const sentenceName = (person: { slug: string; name: string }) => unvowelled(personName(person));
 
+export const titlesHeading = (person: { slug: string; sex?: string }) =>
+  person.slug === PROPHET ? 'أسماؤه وألقابه' : person.sex === 'FEMALE' ? 'ألقابها' : 'ألقابه';
 export const ofName = (person: { slug: string; name: string }) => genitive(sentenceName(person));
 
 export function nameCut(name: string, cut: (bare: string) => string) {

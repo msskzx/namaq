@@ -12,7 +12,7 @@ import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { byVolume, heldGroups, searchPeople, titleFilters } from '@/lib/tarajim';
-import PersonCards from '@/components/tarajim/PersonCards';
+import PersonRows from '@/components/tarajim/PersonRows';
 import PeoplePicture from '@/components/tarajim/PeoplePicture';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
@@ -56,7 +56,7 @@ export default function PeopleScreen() {
         {parts.map(part => (
           <View key={part.heading} style={{ gap: 6 }}>
             {part.heading ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text> : null}
-            <PersonCards people={part.people} group={title} palette={palette} />
+            <PersonRows people={part.people} group={title} palette={palette} />
           </View>
         ))}
       </ScrollView>

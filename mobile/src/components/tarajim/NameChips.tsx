@@ -4,6 +4,7 @@ import type { AppPerson } from '@shared/tarajim';
 import { cardNames, nameSayings, type CardName } from '@shared/tarajimNames';
 import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
+import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Preserved from '@/ui/Preserved';
 import QuoteBar from '@/ui/QuoteBar';
@@ -31,18 +32,21 @@ function NameSheet({ name, onClose, palette }: { name?: CardName; onClose: () =>
   );
 }
 
-export default function NameChips({ person, linked, titlesOnly = false, palette }: { person: AppPerson; linked: boolean; titlesOnly?: boolean; palette: Palette }) {
+export default function NameChips({ person, linked, heading, titlesOnly = false, palette }: { person: AppPerson; linked: boolean; heading?: string; titlesOnly?: boolean; palette: Palette }) {
   const names = useMemo(() => cardNames(person).filter(name => !titlesOnly || name.title), [person, titlesOnly]);
   const [open, setOpen] = useState<CardName | undefined>();
   const [used, setUsed] = useState(false);
   const show = (name: CardName) => { setUsed(true); setOpen(name); };
   if (!names.length) return null;
   return <>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-      {names.map(name => (
-        <Chip key={name.key} label={labelOf(name)} on={open?.key === name.key} small palette={palette}
-          accessibilityLabel={`${labelOf(name)}، نصه في الكتاب`} onPress={() => (linked ? openPersonTitles(person.slug, name.key) : show(name))} />
-      ))}
+    <View style={{ gap: 6 }}>
+      {heading && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{heading}</Text>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+        {names.map(name => (
+          <Chip key={name.key} label={labelOf(name)} on={open?.key === name.key} small palette={palette}
+            accessibilityLabel={`${labelOf(name)}، نصه في الكتاب`} onPress={() => (linked ? openPersonTitles(person.slug, name.key) : show(name))} />
+        ))}
+      </View>
     </View>
     {used && <NameSheet name={open} onClose={() => setOpen(undefined)} palette={palette} />}
   </>;

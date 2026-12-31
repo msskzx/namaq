@@ -3384,7 +3384,7 @@
   "line": 427,
   "owner": "usePersonParts",
   "key": "open",
-  "label": "ألقابه",
+  "label": null,
   "how": "goTo",
   "route": "/person-titles",
   "opens": "ألقابه",
@@ -5112,7 +5112,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/NameChips.tsx",
-  "line": 44,
+  "line": 47,
   "owner": "NameChips",
   "key": "onPress",
   "label": "‹›، نصه في الكتاب",
@@ -5157,44 +5157,6 @@
   "opens": "صفحة الآية",
   "on": [
    "آيات في الشخص"
-  ]
- },
- {
-  "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 36,
-  "owner": "PersonCard",
-  "key": "way",
-  "label": null,
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الرئيسية",
-   "الغزوات والمعارك",
-   "كل التراجم",
-   "صفحة الموضع",
-   "جواب السؤال",
-   "البحث",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم",
-   "القرآن",
-   "التراجم"
-  ]
- },
- {
-  "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 48,
-  "owner": "ProphetCard",
-  "key": "way",
-  "label": "‹›، ‹›",
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "التراجم"
   ]
  },
  {
@@ -5281,6 +5243,44 @@
    "غرفة الاختبار الجماعي",
    "الاختبار",
    "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonRows.tsx",
+  "line": 44,
+  "owner": "PersonRow",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الرئيسية",
+   "الغزوات والمعارك",
+   "كل التراجم",
+   "صفحة الموضع",
+   "جواب السؤال",
+   "البحث",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم",
+   "القرآن",
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/ProphetCard.tsx",
+  "line": 17,
+  "owner": "ProphetCard",
+  "key": "way",
+  "label": "‹›، ‹›",
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "التراجم"
   ]
  },
  {
@@ -7097,7 +7097,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 30,
+  "line": 31,
   "owner": "FIRST",
   "key": "way",
   "label": "قصص السيرة",
@@ -7110,7 +7110,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 31,
+  "line": 32,
   "owner": "FIRST",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -7123,7 +7123,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 34,
+  "line": 35,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7136,7 +7136,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 35,
+  "line": 36,
   "owner": "PEOPLE",
   "key": "way",
   "label": null,
@@ -7149,7 +7149,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 38,
+  "line": 39,
   "owner": "TOGETHER",
   "key": "way",
   "label": "النسب",
@@ -7162,7 +7162,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 39,
+  "line": 40,
   "owner": "TOGETHER",
   "key": "way",
   "label": "العلاقات",
@@ -7175,7 +7175,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 40,
+  "line": 41,
   "owner": "TOGETHER",
   "key": "way",
   "label": "حياتهم معًا",
