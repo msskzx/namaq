@@ -18,3 +18,15 @@ export function bestPath(logprobs: Float32Array, frames: number, symbols: readon
   }
   return { text, times };
 }
+
+const REACH = 1;
+export function likelier(logprobs: Float32Array, symbols: readonly string[], time: number, than: string, sign: string): number {
+  const width = symbols.length + 1;
+  const middle = Math.round(time / FRAME_SECONDS);
+  const peak = (symbol: string) => {
+    let best = -Infinity;
+    for (let frame = middle - REACH; frame <= middle + 2 * REACH; frame++) best = Math.max(best, logprobs[frame * width + symbols.indexOf(symbol) + 1] ?? -Infinity);
+    return best;
+  };
+  return peak(sign) - peak(than);
+}

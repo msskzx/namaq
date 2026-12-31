@@ -1,4 +1,5 @@
-export type Sound = { letter: string; word: number; soft: boolean };
+export type Vowel = 'َ' | 'ُ' | 'ِ';
+export type Sound = { letter: string; word: number; soft: boolean; vowel: Vowel | null };
 
 const LETTER = /[ء-يٱ]/;
 const HAMZAS = /[أإؤئءآ]/;
@@ -7,6 +8,7 @@ const NASALS = /[نم]/;
 const VOICED = /[ً-ْٖٗٞۡ]/;
 const TANWEEN = /[ً-ٍٖٗٞ]/;
 const SHORT_VOWEL = /[َ-ِ]/;
+const VOWEL_OF: Record<string, Vowel> = { 'َ': 'َ', 'ً': 'َ', 'ٗ': 'َ', 'ُ': 'ُ', 'ٌ': 'ُ', 'ٞ': 'ُ', 'ِ': 'ِ', 'ٍ': 'ِ', 'ٖ': 'ِ' };
 const SILENT = /[۟۠]/;
 const IQLAB = /[ۭۢ]/;
 const LETTER_NAMES: Record<string, string> = { 'ا': 'ءلف', 'ل': 'لم', 'م': 'م', 'ن': 'ن', 'ص': 'صد', 'ك': 'كف', 'ه': 'ه', 'ي': 'ي', 'ع': 'عين', 'ط': 'ط', 'س': 'سن', 'ح': 'ح', 'ق': 'قف', 'ر': 'ر' };
@@ -20,10 +22,24 @@ function marksAfter(word: string, at: number): string {
   return word.slice(at + 1, end);
 }
 
+const vowelIn = (marks: string): Vowel | null => VOWEL_OF[[...marks].find(mark => mark in VOWEL_OF) ?? ''] ?? null;
+
+function merged<T extends { letter: string; vowel: Vowel | null }>(sounds: T[], join: (last: T, sound: T) => void = () => {}): T[] {
+  const kept: T[] = [];
+  for (const sound of sounds) {
+    const last = kept.at(-1);
+    if (last?.letter !== sound.letter) { kept.push({ ...sound }); continue; }
+    const vowel = last.vowel && last.vowel !== sound.vowel ? null : sound.vowel;
+    join(last, sound);
+    last.vowel = vowel;
+  }
+  return kept;
+}
+
 function wordSounds(word: string, index: number): Sound[] {
-  if (!VOICED.test(word)) return [...word].flatMap(letter => [...(LETTER_NAMES[letter] ?? '')]).map(letter => ({ letter, word: index, soft: false }));
+  if (!VOICED.test(word)) return [...word].flatMap(letter => [...(LETTER_NAMES[letter] ?? '')]).map(letter => ({ letter, word: index, soft: false, vowel: null }));
   const sounds: Sound[] = [];
-  const add = (letter: string, soft = false) => sounds.push({ letter, word: index, soft });
+  const add = (letter: string, soft = false, vowel: Vowel | null = null) => sounds.push({ letter, word: index, soft, vowel });
   for (let at = 0; at < word.length; at++) {
     const letter = word[at];
     if (letter === SMALL_NOON) add('ن');
@@ -34,29 +50,29 @@ function wordSounds(word: string, index: number): Sound[] {
     const voiced = VOICED.test(marks) || tanween;
     if (letter === ALIF_WASL || SILENT.test(marks)) continue;
     if (!voiced && (VOWEL_LETTERS.test(letter) || letter === 'ل')) continue;
-    if (HAMZAS.test(letter)) add('ء');
-    else if (letter === TA_MARBUTA) add('ت', true);
+    const vowel = vowelIn(marks);
+    if (HAMZAS.test(letter)) add('ء', false, vowel);
+    else if (letter === TA_MARBUTA) add('ت', true, vowel);
     else if (iqlab && !tanween) add('م');
-    else add(letter, !voiced && NASALS.test(letter));
+    else add(letter, !voiced && NASALS.test(letter), vowel);
     if (tanween) add(iqlab ? 'م' : 'ن', true);
   }
   return sounds;
 }
 
 export function expectedSounds(words: readonly string[]): Sound[] {
-  const sounds = words.flatMap(wordSounds);
-  return sounds.filter((sound, at) => at === 0 || sound.letter !== sounds[at - 1].letter);
+  return merged(words.flatMap(wordSounds));
 }
 
 const HEARD_AS: Record<string, string> = { 'ں': 'ن', '۾': 'م' };
 const HEARD_LETTER = /[ء-نه-ي]/;
 
-export type HeardSound = { letter: string; at: number };
+export type HeardSound = { letter: string; at: number; vowel: Vowel | null; vowelAt: number };
 
 export function heardSounds(heard: string): HeardSound[] {
-  const letters = [...heard].flatMap((ch, at) => {
+  const signs = [...heard];
+  return merged(signs.flatMap((ch, at) => {
     const letter = HEARD_AS[ch] ?? ch;
-    return HEARD_LETTER.test(letter) && letter !== 'ا' ? [{ letter, at }] : [];
-  });
-  return letters.filter((sound, index) => sound.letter !== letters[index - 1]?.letter);
+    return HEARD_LETTER.test(letter) && letter !== 'ا' ? [{ letter, at, vowel: VOWEL_OF[signs[at + 1]] ?? null, vowelAt: at + 1 }] : [];
+  }), (last, sound) => { last.vowelAt = sound.vowelAt; });
 }
