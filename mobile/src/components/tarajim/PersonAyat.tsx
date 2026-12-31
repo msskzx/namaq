@@ -1,56 +1,25 @@
 import { useRef } from 'react';
 import { View } from 'react-native';
-import { ayahGroups, ayahGroupSources, namePieces, type AppPerson, type AyahGroup } from '@shared/tarajim';
-import { placesLabel } from '@shared/quran/branches';
-import { SURAH_NAMES } from '@shared/quran/surahNames';
-import { citeSource, type QuizSource } from '@shared/quiz/sources';
+import { namePieces, type AppPerson } from '@shared/tarajim';
 import { Text } from '@/ui/Text';
 import SwipeCards from '@/ui/SwipeCards';
 import { CARD_PAD } from '@/ui/Card';
+import OpenButton from '@/ui/OpenButton';
+import OpenPart from '@/ui/OpenPart';
+import { sourcesOf } from '@/ui/SourceLine';
 import QuoteBar from '@/ui/QuoteBar';
 import { SharedCard } from '@/ui/CardShare';
-import { sourcesOf } from '@/ui/SourceLine';
-import SahihSaying from '@/components/SahihSaying';
+import SahihSaying, { Route } from '@/components/SahihSaying';
 import { PlaceName } from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
+import { caliphReading } from '@shared/hadith/sceneReadings';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { ayahRuns } from '@shared/quran/ayahRuns';
-import { storyAyatOf } from '@/lib/links';
-import { openAyahPage } from '@/lib/ways';
+import { openAyahPage, openSahih } from '@/lib/ways';
+import { ayatName, cardKey, cardLead, itemLine, itemSources, runsOf, type PersonAyahItem } from '@/lib/personAyat';
+import type { ReferredAyah } from '@/lib/referredAyat';
 import { personName } from '@/lib/tarajim';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-
-type Told = ReturnType<typeof storyAyatOf>[number];
-export type PersonAyahItem = AyahGroup & { told?: Told };
-
-const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
-
-export function personAyat(person: AppPerson) {
-  const ayat = person.ayat.filter(fact => typeof fact.value === 'string');
-  const told = storyAyatOf(person.slug, ayat.map(fact => fact.value as string));
-  const items: PersonAyahItem[] = [...ayahGroups(ayat), ...told.map(each => ({ keys: each.keys, quotes: [], told: each }))]
-    .sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
-  const allRevealed = ayat.every(fact => fact.kind === 'REVEALED_ABOUT');
-  const f = person.sex === 'FEMALE';
-  const title = allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه');
-  const revealedMark = (item: PersonAyahItem) => (!allRevealed && item.quotes.some(quote => quote.facts.some(fact => fact.kind === 'REVEALED_ABOUT')) ? (f ? 'نزلت فيها' : 'نزلت فيه') : undefined);
-  return { ayat, items, title, revealedMark };
-}
-
-export const itemSources = (item: PersonAyahItem): QuizSource[] =>
-  [...ayahGroupSources(item, ayatName), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
-
-const runsOf = (keys: string[]) => ayahRuns(keys, key => key);
-
-export const ayatName = (keys: string[]) => placesLabel(keys, SURAH_NAMES);
-
-const itemLine = (item: PersonAyahItem, lead: string) => [ayatName(item.keys), lead].join('، ');
-
-export const cardLead = (item: PersonAyahItem, mark?: string) =>
-  [item.told?.story.name ?? sourcesOf(itemSources(item))[0]?.line, mark].filter(Boolean).join('، ');
-
-const cardKey = (item: PersonAyahItem) => [item.told?.story.slug, ...item.keys].join(' ');
 
 export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { items: PersonAyahItem[]; palette: Palette;
   revealedMark: (item: PersonAyahItem) => string | undefined; onIndex: (index: number) => void; onOpen?: (key: string) => void }) {
@@ -77,6 +46,19 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
   );
 }
 
+function Referred({ hadith, names, palette, linked }: { hadith: ReferredAyah['hadith']; names: string[]; palette: Palette; linked: boolean }) {
+  const { book, n, isnad = '', text } = caliphReading(hadith.key);
+  if (book !== 'bukhari' && book !== 'muslim') return null;
+  const open = () => openSahih(book, n);
+  const words = <Route quote={{ book, n, isnad, words: text }} names={names} palette={palette} size={18} selectable={!linked} />;
+  return (
+    <View style={{ gap: 4 }}>
+      {linked ? <OpenPart onPress={open} hint={`يفتح ${hadith.cite}`}>{words}</OpenPart> : words}
+      <View style={{ flexDirection: 'row' }}><OpenButton what="الحديث" label={`افتح ${hadith.cite}`} onPress={open} /></View>
+    </View>
+  );
+}
+
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {
   const place = [ayatName(item.keys), mark].filter(Boolean).join('، ');
   return (
@@ -86,6 +68,7 @@ export function AyahCard({ item, names, palette, linked, mark }: { item: PersonA
         ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />
       <View accessibilityElementsHidden importantForAccessibility="no" style={{ height: 1, backgroundColor: palette.rule, marginVertical: 2 }} />
       {item.told && <StoryLinkRow story={item.told.story} palette={palette} first />}
+      {item.referred && <Referred hadith={item.referred.hadith} names={names} palette={palette} linked={linked} />}
       {item.quotes.flatMap(quote => quote.facts).map(fact => (fact.sahih
         ? <SahihSaying key={fact.text} fact={fact} names={names} palette={palette} />
         : <QuoteBar key={fact.text} pieces={namePieces(fact.text, names)} palette={palette} size={17} />))}

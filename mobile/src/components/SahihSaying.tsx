@@ -13,8 +13,10 @@ import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
-export function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
-  const { isnad, lead, words } = sahihQuoteWords(quote, names);
+type SahihWords = Pick<SahihQuote, 'book' | 'n' | 'isnad' | 'words'>;
+
+export function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihWords; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
+  const { isnad, lead, words } = sahihQuoteWords(quote as SahihQuote, names);
   return (
     <View style={{ gap: 4 }}>
       {isnad ? <Preserved passage={isnad} quran={palette.quote} selectable={selectable} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
