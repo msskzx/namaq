@@ -19,7 +19,7 @@ export default function PersonPickerSheet({ open, onClose, picked, onPick, palet
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <SearchField palette={palette} label="ابحث في التراجم" placeholder="ابحث باسم أو كنية أو لقب" value={query} onChangeText={setQuery} />
       </View>
-      <ScrollView onScroll={more.onScroll} scrollEventThrottle={16} style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+      <ScrollView onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={more.onScroll} scrollEventThrottle={16} style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}>
         <PersonPickRows people={found.slice(0, more.shown)} palette={palette} onPick={pick} />
       </ScrollView>
     </Sheet>
