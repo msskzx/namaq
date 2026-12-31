@@ -148,7 +148,6 @@ test('quiz choices sit inside the card with an inset, and the strip stays full-b
 });
 
 // Owner, 2026-12-30: four subjects and nothing picked, on every visit; what was narrowed behind «خيارات أخرى» stays in sight.
-// Owner, 2026-12-31: until a person says what they memorized, the range is Juz Amma, and the row says so.
 test('the solo setup opens with nothing picked, says what a subject and the options hold, and is empty again on the next visit', async ({ page }) => {
   await open(page, '/quiz/solo');
   const start = page.getByRole('button', { name: 'ابدأ الاختبار' });
