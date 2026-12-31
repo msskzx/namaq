@@ -15,6 +15,15 @@ cheapest way to read those letters as the words of the page.
 - **Beginning.** Until the first word is decided, the same letters are also read as the isti'adha, the basmala, or
   both. While one of them fits about as well, no word is judged.
 
+## What the reader sees
+
+Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
+
+- **Said wrong.** The word is written in `misread`, with no band. It turns back to ink when it is said right, and all of
+  them are cleared when the next recitation starts or the page is left. Nothing is saved.
+- **Forgotten or left out.** The word is saved in «ما نسيته» at once, but its band shows only when the recitation stops.
+- **Old marks** are not drawn while the recitation runs. A word said right loses its mark.
+
 ## Measured
 
 On 2026-12-31 with the app's model, live in 0.3-second pieces, on 229 recordings of ordinary reciters with no mistake

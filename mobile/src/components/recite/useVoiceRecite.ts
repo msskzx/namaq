@@ -5,6 +5,7 @@ import { markAyah, markForgotten, readAyahMarks, rememberAyah, wordMarkKey } fro
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { loudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
+import { noted, NOTHING_NOTED, type Tally } from '@shared/quran/voice/tally';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
 import { reciteView, spokenSteps, type PageModel, type SpokenStep } from '@shared/quran/recitePage';
@@ -51,7 +52,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const downloaded = useVoiceDownload();
   const session = useRef<Session | null>(null);
   const current = useRef<Current | null>(null);
-  const slips = useRef(new Set<string>());
+  const [tally, setTally] = useState<Tally>(NOTHING_NOTED);
+  const latestTally = useRef<Tally>(NOTHING_NOTED);
+  const was = useRef({ model, reciting: !!position });
   const past = useRef<SpokenStep[]>([]);
   const attempt = useRef(0);
   const busy = useRef(false);
@@ -59,27 +62,34 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const latestHeard = useRef<number[]>([]);
   const latest = useLatest({ model, position, setPosition, onPastEnd });
 
+  const note = (next: Tally) => {
+    latestTally.current = next;
+    setTally(next);
+  };
+
   const advance = (events: WordEvent[]) => {
     const { model, setPosition, onPastEnd } = latest.current;
     const now = current.current;
     if (!model || !now) return;
     const { steps, words } = now.plan;
+    let said = latestTally.current;
     for (const event of events) {
       const step = event.word < 0 ? past.current.at(event.word) : steps[words[event.word]];
       if (!step) continue;
       if (event.word >= 0) { past.current.push(step); now.decided++; }
       if (step.place === null) continue;
       const key = wordMarkKey(step.key, step.place);
-      if (event.heard !== 'right') { markForgotten(key); slips.current.add(key); continue; }
-      slips.current.delete(key);
-      if (readAyahMarks()[key]) rememberAyah(key);
+      said = noted(said, key, event.heard);
+      if (said.forgotten.has(key)) markForgotten(key);
+      if (event.heard === 'right' && readAyahMarks()[key]) rememberAyah(key);
     }
+    if (events.length) note(said);
     const reached = now.decided >= words.length ? steps.length : words[now.decided];
     let position = now.position;
     for (; now.passed < reached; now.passed++) {
       const next = reciteView(model, position).nextWord();
       if (!next) break;
-      if (next.shown && next.shown !== position.shown && ![...slips.current].some(key => markAyah(key) === next.shown) && readAyahMarks()[next.shown]) rememberAyah(next.shown);
+      if (next.shown && next.shown !== position.shown && ![...said.wrong, ...said.forgotten].some(key => markAyah(key) === next.shown) && readAyahMarks()[next.shown]) rememberAyah(next.shown);
       position = next;
     }
     if (position === now.position) return;
@@ -153,7 +163,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
       void listenOn();
     });
     session.current = { follower, stop: microphone.stop };
-    slips.current = new Set();
+    note(NOTHING_NOTED);
     past.current = [];
     restart(true);
     await microphone.start();
@@ -163,6 +173,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   };
 
   useOnChange([position, model], () => {
+    const { model: before, reciting } = was.current;
+    was.current = { model, reciting: !!position };
+    if (position ? !reciting : before !== model) note(NOTHING_NOTED);
     if (!position) { stop(); return; }
     if (!session.current) return;
     restart(current.current?.position !== position);
@@ -177,6 +190,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     problem,
     downloading: starting && state === 'downloading' ? downloaded : null,
     heard,
+    wrong: tally.wrong,
     toggle: () => {
       if (on || starting) { stop(); return; }
       const begun = start();

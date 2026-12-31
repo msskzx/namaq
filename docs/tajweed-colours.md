@@ -65,8 +65,9 @@ none). The app reads an ayah's string the first time that ayah is drawn with the
 while it is off.
 
 `TajweedLetters` colours the mushaf page, and every word in an `AyahFlow` that has its place. A word on the
-yellow, rose or green band keeps its colours, and those bands are quieter while the switch is on (`tajweedBands`, owner
-2026-12-29). A word stays in one colour when it sits on a band of the mutashabihat, when the recite check grades it, when its text is muted, and in a scene, whose text has its own
+yellow, rose or green band keeps its colours. The yellow and green bands are quieter while the switch is on
+(`tajweedBands`, owner 2026-12-29); the band of a forgotten word is the same with the switch on or off (owner
+2026-12-31). A word stays in one colour when it sits on a band of the mutashabihat, when the recite check grades it, when its text is muted, and in a scene, whose text has its own
 colour. Share videos and the tree have no tajweed colours.
 
 The colours are ours, not a printed mushaf's. `palette.tajweed` holds them for both themes, and the contrast test checks
