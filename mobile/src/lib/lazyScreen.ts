@@ -1,7 +1,8 @@
 import { createElement, type ComponentType } from 'react';
 import { reportError } from '@shared/errors';
-import WhenRead from '@/components/WhenRead';
+import WhenRead from '../components/WhenRead';
 import { loadAppData } from './appData';
+import { onTouch } from './touches';
 
 type Screen = ComponentType<object>;
 type Loader = () => { default: Screen };
@@ -19,14 +20,23 @@ export function lazyScreen(load: Loader, { warm = true } = {}): Screen {
 
 export function warmScreens(first: number, gap = 120) {
   let stopped = false;
-  let start: ReturnType<typeof setTimeout> | undefined;
-  const next = () => {
-    if (stopped) return;
-    const get = pending.shift();
-    if (!get) return;
-    try { get(); } catch (error) { reportError('lazy screen: preload', error); }
-    setTimeout(next, gap);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const pause = () => {
+    clearTimeout(timer);
+    timer = setTimeout(next, first);
   };
-  loadAppData().then(() => { if (!stopped) start = setTimeout(next, first); }, error => reportError('lazy screen: content', error));
-  return () => { stopped = true; clearTimeout(start); };
+  const unsubscribe = onTouch(() => { if (timer !== undefined) pause(); });
+  const next = () => {
+    const get = pending.shift();
+    if (get) {
+      try { get(); } catch (error) { reportError('lazy screen: preload', error); }
+    }
+    if (pending.length) timer = setTimeout(next, gap);
+    else unsubscribe();
+  };
+  loadAppData().then(() => { if (!stopped) pause(); }, error => {
+    unsubscribe();
+    reportError('lazy screen: content', error);
+  });
+  return () => { stopped = true; clearTimeout(timer); unsubscribe(); };
 }
