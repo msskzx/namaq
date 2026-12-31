@@ -6772,7 +6772,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/found.tsx",
-  "line": 25,
+  "line": 23,
   "owner": "FoundScreen",
   "key": "back",
   "label": null,

@@ -1,6 +1,6 @@
 import corpus from '@shared/quran/quranText/corpus';
 import type { BranchAyah } from '@shared/quran/branches';
-import { branchQuestionPool, branchQuiz, type AskedBranchQuestion } from '@shared/quiz/branchQuestions';
+import { BRANCH_FAMILY, branchQuestionPool, branchQuiz, type AskedBranchQuestion } from '@shared/quiz/branchQuestions';
 import { branchesCorrect, emptyBranchAnswers, isAsked, questionPoints } from '@shared/quiz/score';
 import { DEFAULT_LEAVES, QUIZ_LEAVES, QUIZ_LENGTHS } from '@shared/quiz/settings';
 import { QUIZ_CATEGORIES } from '@shared/quiz/scopeParams';
@@ -16,6 +16,7 @@ import { mixQuestions, questionAyat, type ChoiceQuestion, type ChoiceScope } fro
 import { kunyaNotFirst } from '@shared/quiz/tarajim';
 import { emptyCompareAnswers, type CompareAsk } from '@shared/quiz/compareAnswers';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
+import { kindQuestions } from '@shared/quiz/questionSearch';
 import { CHOICE_TOPICS, currentTopics, RANGED_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { quizQuery, type PartyQuestion, type PartySettings } from '@shared/party/rules';
 import { parseJuzRange } from '@shared/quran/juz';
@@ -30,6 +31,8 @@ import { num } from '@shared/quran/arabicNumber';
 
 export type QuizList = { filters: GroupFilters; range: JuzRange | null; saved: boolean };
 export const SOLO_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_TOPICS.filter(nowQuiz)];
+export const nowQuestion = (question: { family: string }) => question.family === BRANCH_FAMILY || nowQuiz(question.family);
+export const foundQuestion = (id: string | undefined, at: number) => { const kind = CHOICE_KINDS.find(each => each.id === id && nowQuiz(each.id)); return kind && kindQuestions(kind)[at]; };
 export type SoloSettings = { kinds: QuizTopic[]; list: QuizList; difficulty: Difficulty; leaves: number; length: number; apart?: boolean; ranged?: boolean };
 export const DEFAULT_LIST: QuizList = { filters: { categories: QUIZ_CATEGORIES }, range: null, saved: false };
 export const DEFAULT_SOLO: SoloSettings = { kinds: ['BRANCHES'], list: DEFAULT_LIST, difficulty: DEFAULT_DIFFICULTY, leaves: DEFAULT_LEAVES, length: 5 };

@@ -4,7 +4,8 @@ import { FEED_QUIZ_KINDS } from '@shared/quiz/feedQuiz';
 import { REVIEWED_KINDS } from '@shared/quiz/reviewedKinds';
 import profiles from '../../eas.json';
 import { forPhone, nowQuiz } from './later';
-import { DEFAULT_SOLO, startSolo } from './quiz';
+import { DEFAULT_SOLO, foundQuestion, startSolo, type SoloSettings } from './quiz';
+import { isRun } from './soloStore';
 
 function shown(setting: string | undefined) {
   vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', setting);
@@ -20,6 +21,18 @@ describe('the public release asks only reviewed kinds', () => {
     expect([...kinds].sort()).toEqual([...REVIEWED_KINDS].sort());
     expect([...home].sort()).toEqual([...REVIEWED_KINDS].sort());
     expect(saved).toEqual(new Set(['SURAH']));
+  });
+
+  it('opens no unread question from a link, and drops an unfinished quiz that holds one', () => {
+    vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', '1');
+    const stored = (kinds: SoloSettings['kinds']): unknown => JSON.parse(JSON.stringify(startSolo({ ...DEFAULT_SOLO, kinds, length: 2 })));
+    const [unread, trees, surahs] = [stored(['IRAB']), stored(['BRANCHES']), stored(['SURAH'])];
+    expect([unread, trees, surahs].map(isRun)).toEqual([true, true, true]);
+    expect(foundQuestion('IRAB', 0)).toBeDefined();
+    vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', '0');
+    expect([unread, trees, surahs].map(isRun)).toEqual([false, true, true]);
+    expect(foundQuestion('IRAB', 0)).toBeUndefined();
+    expect(foundQuestion('SURAH', 0)).toBeDefined();
   });
 
   it('testers see the unreviewed kinds too', () => {

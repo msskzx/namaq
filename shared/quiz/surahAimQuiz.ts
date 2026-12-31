@@ -14,11 +14,12 @@ const tokens = (text: string) => text.split(/[\s،,.:؛«»()…-]+/).map(normal
 const NAMES = Object.entries(SURAH_NAMES).map(([n, name]) => ({ surah: Number(n), words: tokens(name) }));
 const has = (words: string[], name: string[]) => words.some((_, i) => name.every((part, j) => words[i + j] === part));
 const NEAR = 3;
+const MISPRINTED = new Set([5, 20, 40]);
 const AIM_ECHOES_THE_NAME = new Set([42, 55, 69, 87, 103, 113]);
 
 export function askable(surah: number) {
   const aim = ORDER_AIMS[surah];
-  if (!aim || AIM_ECHOES_THE_NAME.has(surah)) return false;
+  if (!aim || MISPRINTED.has(surah) || AIM_ECHOES_THE_NAME.has(surah)) return false;
   const words = tokens(aim.text);
   return !words.some(word => /^[وف]?(ب|ل)?اسم/.test(word)) && !NAMES.some(name => Math.abs(name.surah - surah) <= NEAR && has(words, name.words));
 }
@@ -32,7 +33,7 @@ function inScope(scope: ChoiceScope) {
   return ASKABLE.filter(surah => surahs.has(surah));
 }
 
-const SAY_THE_SAME = [[3, 5], [44, 46], [69, 70], [70, 71], [96, 97], [99, 101]];
+const SAY_THE_SAME = [[3, 6], [44, 46], [69, 70], [70, 71], [96, 97], [99, 101]];
 const nearest = (surah: number) => ASKABLE.filter(other => other !== surah && !SAY_THE_SAME.some(pair => pair.includes(surah) && pair.includes(other)))
   .sort((a, b) => Math.abs(a - surah) - Math.abs(b - surah) || a - b).slice(0, CHOICES - 1);
 
