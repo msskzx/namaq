@@ -7,8 +7,7 @@ const after = (file, anchor, line) => {
   return changed;
 };
 
-// The screens set their own right-to-left. When the phone's language adds it too, React Native swaps every left and right in them.
-// index.ts says the same, but only from the second launch.
+// see R0090
 module.exports = config => {
   const withIos = withAppDelegate(config, ios => {
     ios.modResults.contents = after(ios.modResults, /didFinishLaunchingWithOptions[^{]*\{/, '    RCTI18nUtil.sharedInstance().allowRTL(false)');

@@ -208,3 +208,4 @@ counts for neither.
 | [R0087](R0087-ios-clips-marks-past-the-text-box.md) | iOS draws a text only inside its own box, so Arabic marks past the line box are cut | challenge | solved |
 | [R0088](R0088-ease-a-folded-box-from-its-own-height-not-from-zero.md) | A folded box that is pinned at height 0 never opens on iPhone | challenge | solved |
 | [R0089](R0089-apple-text-leaves-a-dot-behind-a-kerned-letter.md) | On iPhone a dot stays where its letter stood before kerning | challenge | solved |
+| [R0090](R0090-the-phones-language-swaps-left-and-right.md) | The phone's language makes React Native swap every left and right | challenge | solved |
