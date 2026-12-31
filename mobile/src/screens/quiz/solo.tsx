@@ -114,7 +114,7 @@ export default function SoloSetup() {
         {hasOptions && <PickRow title="خيارات أخرى" line={changed} palette={palette} onPress={() => setMore(true)} />}
         <Sheet open={more} onClose={() => setMore(false)} title="خيارات أخرى" palette={palette}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingBottom: 24 }}>
-            {ranged && <Section uncapped="task" title={trees ? 'المتشابه اللفظي' : 'النطاق'} palette={palette}>
+            {ranged && <Section uncapped="task" title={trees ? 'المتشابهات' : 'النطاق'} palette={palette}>
               <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
               {trees && <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />}
             </Section>}
