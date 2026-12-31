@@ -510,7 +510,7 @@ test('a personal pin opens the place, and choosing a year keeps the person and o
   await page.getByRole('button', { name: 'بدر', exact: true }).click();
   await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'بدر');
   await page.goBack();
-  await page.getByRole('button', { name: 'افتح خريطة أماكنه' }).first().click({ position: { x: 12, y: 150 } });
+  await page.getByRole('button', { name: 'افتح الخريطة الكاملة', exact: true }).click();
   const person = page.getByRole('radio', { name: 'أماكن أبي بكر الصديق' });
   const year = page.getByRole('button', { name: 'السنة ٢', exact: true });
   const other = page.getByRole('button', { name: /حمراء الأسد/ });

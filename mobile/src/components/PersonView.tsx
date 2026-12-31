@@ -431,7 +431,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
     (places.fought.length > 0 || places.lived.length > 0) && { key: 'places', title: f ? 'أماكنها' : 'أماكنه', art: PICTURES.places, open: openPart('places'), view: (
       <Part head={head} big={big} alone={alone} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed
         source={personPlacesSources(places, person, lifeItems)}
-        lead={linked && mapped && <OpenButton label={f ? 'افتح خريطة أماكنها' : 'افتح خريطة أماكنه'} onPress={openMap} />}>
+        lead={linked && mapped && <OpenButton what="الخريطة الكاملة" label="افتح الخريطة الكاملة" onPress={openMap} />}>
         <PersonPlaces places={places} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} onMap={openMap} />
       </Part>
     ) },
