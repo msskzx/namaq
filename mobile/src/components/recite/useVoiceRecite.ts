@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
-import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
+import { markAyah, markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { loudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
@@ -52,6 +52,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const session = useRef<Session | null>(null);
   const current = useRef<Current | null>(null);
   const slips = useRef(new Set<string>());
+  const past = useRef<SpokenStep[]>([]);
   const attempt = useRef(0);
   const busy = useRef(false);
   const heard = useSharedValue<number[]>([]);
@@ -64,18 +65,21 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     if (!model || !now) return;
     const { steps, words } = now.plan;
     for (const event of events) {
-      const step = steps[words[event.word]];
-      if (event.heard === 'right' || step.place === null) continue;
-      markForgotten(wordMarkKey(step.key, step.place));
-      slips.current.add(step.key);
+      const step = event.word < 0 ? past.current.at(event.word) : steps[words[event.word]];
+      if (!step) continue;
+      if (event.word >= 0) { past.current.push(step); now.decided++; }
+      if (step.place === null) continue;
+      const key = wordMarkKey(step.key, step.place);
+      if (event.heard !== 'right') { markForgotten(key); slips.current.add(key); continue; }
+      slips.current.delete(key);
+      if (readAyahMarks()[key]) rememberAyah(key);
     }
-    now.decided += events.length;
     const reached = now.decided >= words.length ? steps.length : words[now.decided];
     let position = now.position;
     for (; now.passed < reached; now.passed++) {
       const next = reciteView(model, position).nextWord();
       if (!next) break;
-      if (next.shown && next.shown !== position.shown && !slips.current.has(next.shown) && readAyahMarks()[next.shown]) rememberAyah(next.shown);
+      if (next.shown && next.shown !== position.shown && ![...slips.current].some(key => markAyah(key) === next.shown) && readAyahMarks()[next.shown]) rememberAyah(next.shown);
       position = next;
     }
     if (position === now.position) return;
@@ -150,6 +154,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     });
     session.current = { follower, stop: microphone.stop };
     slips.current = new Set();
+    past.current = [];
     restart(true);
     await microphone.start();
     if (!live()) return;
