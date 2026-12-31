@@ -11,14 +11,15 @@ import { openIntent } from '@/lib/ways';
 const MOVES: { id: MoveHintId; move: string; does: string; needs?: 'long' | 'double' }[] = [
   { id: 'hold', move: 'أطِل الضغط على آية', does: 'تظهر أزرارها', needs: 'long' },
   { id: 'words', move: 'أطِل الضغط على كلمة ثم اسحب', does: 'تختار ما تمرّ عليه', needs: 'long' },
-  { id: 'twice', move: 'اضغط الآية مرتين', does: 'تُحفظ', needs: 'double' },
+  { id: 'twice', move: 'اضغط الآية مرتين', does: 'توضع عليها علامة «نسيت»', needs: 'double' },
+  { id: 'lift', move: 'اختر آية ثم اسحب لأعلى', does: 'تُحفظ', needs: 'double' },
   { id: 'fasila', move: 'اسحب الصفحة لأعلى', does: 'تنتقل الفاصلة إليها' },
   { id: 'index', move: 'اسحب الصفحة لأسفل', does: 'يظهر الفهرس' },
 ];
 
 export default function MoveList({ palette }: { palette: Palette }) {
   const { read } = useSyncExternalStore(subscribeGestures, readGestures, serverGestures);
-  const works = { long: read.long === 'actions', double: read.double === 'save' };
+  const works = { long: read.long === 'actions', double: read.double === 'forgot' };
   return (
     <View style={{ paddingBottom: 8 }}>
       {MOVES.filter(({ needs }) => !needs || works[needs]).map(({ id, move, does }) => (

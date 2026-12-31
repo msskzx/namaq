@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ayahHref, forgotWord, markAyah, markWord, wordMarkKey, markForgotten, readAyahMarks, mostForgotten, rememberAyah, restoreMark, toggleForgotten } from './ayahMarks';
+import { ayahHref, forgotWord, markAyah, markWord, wordMarkKey, markForgotten, readAyahMarks, mostForgotten, rememberAyah, marksOfAyah, restoreMarks, toggleForgotten } from './ayahMarks';
 
 describe('ayahMarks', () => {
   beforeEach(() => localStorage.clear());
@@ -43,6 +43,21 @@ describe('ayahMarks', () => {
     expect(Object.keys(readAyahMarks()).sort()).toEqual(['2:255:3', '2:255:4']);
   });
 
+  it('keeps one record per ayah: the whole replaces its words, and taking it off leaves no word behind (owner 2026-12-31)', () => {
+    toggleForgotten([wordMarkKey('2:255', 3)]);
+    toggleForgotten('2:255');
+    expect(Object.keys(readAyahMarks())).toEqual(['2:255']);
+    toggleForgotten('2:255');
+    expect(readAyahMarks()).toEqual({});
+  });
+
+  it('takes the whole ayah off when a word of a forgotten ayah is taken off, as a saved ayah does', () => {
+    toggleForgotten('2:255');
+    toggleForgotten('2:256');
+    expect(toggleForgotten([wordMarkKey('2:255', 3), wordMarkKey('2:255', 4)])).toBe(false);
+    expect(Object.keys(readAyahMarks())).toEqual(['2:256']);
+  });
+
   it('ignores damaged storage', () => {
     localStorage.setItem('ayah-forgot', '{"57:1":{"forgot":0},"x":{"forgot":3},"2:1":{"forgot":1}');
     expect(readAyahMarks()).toEqual({});
@@ -58,13 +73,11 @@ describe('ayahMarks', () => {
 describe('forgotten word positions', () => {
   beforeEach(() => localStorage.clear());
 
-  it('keeps an ayah and its distinct words in the same offline store without word text', () => {
-    markForgotten('2:255', 100);
+  it('keeps an ayah\'s distinct words in the offline store without word text', () => {
     markForgotten(wordMarkKey('2:255', 0), 200);
     markForgotten(wordMarkKey('2:255', 4), 300);
     markForgotten(wordMarkKey('2:255', 0), 400);
     expect(JSON.parse(localStorage.getItem('ayah-forgot')!)).toEqual({
-      '2:255': { forgot: 1, at: 100 },
       '2:255:0': { forgot: 2, at: 400 },
       '2:255:4': { forgot: 1, at: 300 },
     });
@@ -74,39 +87,41 @@ describe('forgotten word positions', () => {
     expect(markWord('2:255')).toBeUndefined();
   });
 
-  it('remembers a word without changing its ayah or another word', () => {
+  it('counts a word forgotten again inside a forgotten ayah on the ayah', () => {
     markForgotten('2:255', 100);
+    markForgotten('2:255:0', 200);
+    expect(readAyahMarks()).toEqual({ '2:255': { forgot: 2, at: 200 } });
+  });
+
+  it('remembers a word without changing another word', () => {
     markForgotten('2:255:0', 200);
     markForgotten('2:255:4', 300);
     rememberAyah('2:255:0');
-    expect(readAyahMarks()).toEqual({
-      '2:255': { forgot: 1, at: 100 },
-      '2:255:4': { forgot: 1, at: 300 },
-    });
+    expect(readAyahMarks()).toEqual({ '2:255:4': { forgot: 1, at: 300 } });
   });
 
-  it('reads old ayah marks and word zero while discarding malformed word positions and stored text', () => {
+  it('reads old ayah marks and word zero, one record an ayah, while discarding malformed word positions and stored text', () => {
     localStorage.setItem('ayah-forgot', JSON.stringify({
       '1:2': { forgot: 2, at: 10 },
-      '1:2:0': { forgot: 1, at: 20, text: 'not stored' },
+      '1:2:0': { forgot: 1, at: 20 },
+      '1:3:0': { forgot: 1, at: 20, text: 'not stored' },
       '1:2:-1': { forgot: 1, at: 20 },
       '1:2:1.5': { forgot: 1, at: 20 },
       '1:2:0:1': { forgot: 1, at: 20 },
     }));
     expect(readAyahMarks()).toEqual({
       '1:2': { forgot: 2, at: 10 },
-      '1:2:0': { forgot: 1, at: 20 },
+      '1:3:0': { forgot: 1, at: 20 },
     });
   });
 
   it('takes a card\'s tick back: the mark is as it was before, count and all', () => {
-    markForgotten('57:3', 0);
-    const before = readAyahMarks()['57:3'];
-    rememberAyah('57:3');
-    restoreMark('57:3', before);
-    expect(readAyahMarks()['57:3']).toEqual(before);
+    markForgotten('57:3:1', 0);
     markForgotten('2:255', 0);
-    restoreMark('2:255', undefined);
-    expect(readAyahMarks()['2:255']).toBeUndefined();
+    const before = readAyahMarks();
+    const own = marksOfAyah('57:3');
+    markForgotten('57:3', 10);
+    restoreMarks('57:3', own);
+    expect(readAyahMarks()).toEqual(before);
   });
 });

@@ -546,7 +546,7 @@ test('listening starts from a long press, and its sheet keeps the repeats and th
 });
 
 // Owner 2026-12-15: a choice from the menu pops its bulb and closes the menu, so the rose band shows at once.
-test('«نسيت» toggles the ayah or the lit word from its bubble, each on its own, and closes the menu', async ({ page }) => {
+test('«نسيت» marks the lit word or the whole ayah in its place, and closes the menu', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `نسيت «${HAMD}»`);
@@ -554,11 +554,11 @@ test('«نسيت» toggles the ayah or the lit word from its bubble, each on its
   await expect(page.getByRole('toolbar')).toHaveCount(0);
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', 'نسيت الآية');
-  await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2', '1:2:0']);
-  // Remembered marks are deleted, each on its own (owner 2026-12-14: no hidden rest that comes back).
+  await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2']);
+  // Owner, 2026-12-31: one record per ayah, so taking it off leaves nothing behind.
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `تذكّرت «${HAMD}»`);
-  await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2']);
+  await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual([]);
 });
 
 test('«انسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
@@ -1053,25 +1053,36 @@ test.describe('moving the فاصلة', () => {
     expect(await forgot(page)).toEqual([]);
   });
 
-  test('a swipe up on a pressed word marks that word forgotten when the double tap saves', async ({ page }) => {
+  // Owner, 2026-12-31: the double tap marks an ayah forgotten, since the swipe already saves it.
+  test('a double tap marks the ayah forgotten and a second one takes the mark off', async ({ page }) => {
     await open(page, '/read');
-    await pressWord(page, HAMD);
-    // The page above the menu's sheet.
-    await swipeUp(page, 0.38);
-    await expect.poll(() => forgot(page)).toEqual(['1:2:0']);
-    await expect(page.getByRole('toolbar')).toHaveCount(0);
+    const word = page.getByText(HAMD, { exact: true }).first();
+    await word.dblclick();
+    await expect.poll(() => forgot(page)).toEqual(['1:2']);
+    expect(await saved(page)).toEqual([]);
+    await word.dblclick();
+    await expect.poll(() => forgot(page)).toEqual([]);
+  });
+
+  test('a swipe up on a tapped ayah saves the ayah', async ({ page }) => {
+    await open(page, '/read');
+    await page.getByText(HAMD, { exact: true }).first().click();
+    await swipeUp(page);
+    await expect.poll(() => saved(page)).toEqual([expect.stringContaining('1:2')]);
+    expect(await forgot(page)).toEqual([]);
     expect(await fasilaPage(page)).toBe(2);
   });
 
-  test.describe('when the double tap marks forgotten', () => {
-    test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } }, 'reader-gestures': { read: { double: 'forgot' } } } });
+  test.describe('when the double tap saves', () => {
+    test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } }, 'reader-gestures': { read: { double: 'save' } } } });
 
-    test('a swipe up on a tapped ayah saves the ayah', async ({ page }) => {
+    test('a swipe up on a pressed word marks that word forgotten', async ({ page }) => {
       await open(page, '/read');
-      await page.getByText(HAMD, { exact: true }).first().click();
-      await swipeUp(page);
-      await expect.poll(() => saved(page)).toEqual([expect.stringContaining('1:2')]);
-      expect(await forgot(page)).toEqual([]);
+      await pressWord(page, HAMD);
+      // The page above the menu's sheet.
+      await swipeUp(page, 0.38);
+      await expect.poll(() => forgot(page)).toEqual(['1:2:0']);
+      await expect(page.getByRole('toolbar')).toHaveCount(0);
       expect(await fasilaPage(page)).toBe(2);
     });
   });
