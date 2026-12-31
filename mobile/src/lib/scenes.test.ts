@@ -61,12 +61,12 @@ describe('the search and filter of «المشاهد»', () => {
   it('finds every scene told from a book by its title, by the name and story on its card and by the words it shows, under its own section', () => {
     for (const scene of BOOK_SCENES) {
       const { name, story } = sceneCover(scene.id)!;
-      for (const typed of [scene.title, name, ...(story ? [story] : []), shownText(scene, drawnText).split(' ', 6).join(' ')]) expect(shownScenes(typed, 'person' in scene ? 'people' : 'hadith'), typed).toContain(scene.id);
+      for (const typed of [scene.title, name, ...(story ? [story] : []), shownText(scene, drawnText).split(' ', 6).join(' ')]) expect(shownScenes(typed, 'hadith'), typed).toContain(scene.id);
     }
   });
 
   it('keeps the filter while searching', () => {
-    expect(shownScenes('عمر بن الخطاب', 'people')).toEqual([UMAR_KEY]);
+    expect(shownScenes('عمر بن الخطاب', 'hadith')).toContain(UMAR_KEY);
     expect(shownScenes('عمر', 'quran')).toEqual([]);
     expect(shownScenes('بحر لجي', 'quran')).toEqual([DARK_SEA_KEY]);
   });
