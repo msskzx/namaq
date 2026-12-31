@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as adhkar from '../adhkar';
 import { ADHKAR } from '../adhkar';
 import { SAHIH, sahihUrl } from '../adhkarCite';
-import { askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
+import { adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
 
@@ -9,6 +10,24 @@ const bare = plainText;
 const questions = completeDhikrQuestions(seededRandom(7));
 
 describe('«أكمل الذكر»', () => {
+  it('draws the same first question without preparing every set of choices', () => {
+    const scope = { range: null, filters: {} };
+    const opening = vi.spyOn(adhkar, 'dhikrOpening');
+    try {
+      expect(adhkarCompleteQuiz.count(scope)).toBe(questions.length);
+      expect(opening).not.toHaveBeenCalled();
+      expect(adhkarCompleteQuiz.questions(scope, 'medium', seededRandom(7), 1)).toEqual(questions.slice(0, 1));
+      expect(opening).toHaveBeenCalledTimes(1);
+    } finally {
+      opening.mockRestore();
+    }
+  });
+
+  it('reopens missed feed questions saved before the pool was introduced', () => {
+    expect(completeDhikrQuestions(seededRandom(7), 3)[0].key).toBe('ADHKAR_COMPLETE:sick-ruqya');
+    expect(completeDhikrQuestions(seededRandom(20261231000), 3)[0].key).toBe('ADHKAR_COMPLETE:death-loss');
+  });
+
   it('asks the words its book prints: the shown start and the right ending make the whole dhikr', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;

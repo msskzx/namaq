@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { noteActivity, noteTouch } from './touches';
 import { gate, inTurn, runWhenIdle, setOpen, turnGroup, whenAllCome } from './idle';
 
 describe('inTurn', () => {
@@ -54,6 +55,24 @@ describe('inTurn', () => {
 describe('a page the reader left', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); });
+
+  it('pauses optional warmup during taps and scrolling without delaying requested cards', () => {
+    const page = gate();
+    const ran: string[] = [];
+    runWhenIdle([() => ran.push('warm')], 0, 'test', page, 500);
+    runWhenIdle([() => ran.push('card')], 0, 'test', page);
+    noteTouch();
+    vi.advanceTimersByTime(400);
+    noteActivity();
+    vi.advanceTimersByTime(400);
+    expect(ran).toEqual(['card']);
+    setOpen(page, false);
+    vi.runAllTimers();
+    expect(ran).toEqual(['card']);
+    setOpen(page, true);
+    vi.runAllTimers();
+    expect(ran).toEqual(['card', 'warm']);
+  });
 
   it('stops its steps, and goes on from the same step on the way back', () => {
     const page = gate();

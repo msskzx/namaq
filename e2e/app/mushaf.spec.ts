@@ -50,7 +50,7 @@ const reciteFrom = async (page: Page, row?: RegExp, start: string | RegExp = 'ا
   await page.getByRole('button', { name: start }).click();
   await expect(page.getByRole('button', { name: start })).toHaveCount(0);
 };
-/** The recite bar shows one button and «المزيد»; the rest open above them (owner, 2026-12-31). */
+/** The recite bar shows one button, «المزيد» and «أنهِ»; the rest open above them (owner, 2026-12-31). */
 const moreRecite = (page: Page) => page.getByRole('button', { name: 'بقية أدوات التسميع', exact: true }).click();
 /** «نسيت» and «احفظ» open a bubble over the button: the ayah, or the lit words (owner, 2026-11-19, 2026-12-05). */
 const bubble = async (page: import('@playwright/test').Page, button: string, choice: string) => {
@@ -782,15 +782,15 @@ test('recite from the top bar starts at the page start', async ({ page }) => {
   await reciteBarsHidden(page);
 });
 
-test('the recite bar opens as two buttons, and every button behind «المزيد» fits inside it on a 360-point phone', async ({ page }) => {
+test('the recite bar opens with its way out, and every button behind «المزيد» fits inside it on a 360-point phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
   await reciteFrom(page);
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
-  await expect(bar.getByRole('button')).toHaveCount(2);
-  await moreRecite(page);
   await expect(bar.getByRole('button', { name: 'إنهاء التسميع' })).toBeVisible();
+  await moreRecite(page);
+  await expect(bar).toBeInViewport({ ratio: 1 });
   const edge = (await bar.boundingBox())!;
   expect(edge.x).toBeGreaterThanOrEqual(0);
   expect(edge.x + edge.width).toBeLessThanOrEqual(360);
@@ -818,7 +818,6 @@ test('reciting by touching the page folds the bar, and the circle leads back to 
   expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
   expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
   await circle.click();
-  await moreRecite(page);
   await bar.getByRole('button', { name: 'إنهاء التسميع' }).click();
   await expect.poll(async () => (await stored<{ position: unknown }>(page, 'reader-place'))?.position).toBeNull();
   await expect(circle).toHaveCount(0);

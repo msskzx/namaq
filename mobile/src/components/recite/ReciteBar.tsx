@@ -78,7 +78,6 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
             <PenSwitch {...step} writing={writing} onWriting={onWriting} disabled={listening} />
             {!review && <ActButton {...look} Icon={RotateCcw} label="أخفِ الصفحة وسمّع من أولها" name="أعد الصفحة" onPress={onRestart} />}
             <ActButton {...look} Icon={Minimize2} label="اطوِ الشريط في دائرة" name="اطوِ" onPress={onFold} />
-            <ActButton {...look} Icon={X} label="إنهاء التسميع" name="أنهِ" onPress={onClose} />
           </View>
         )}
         <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
@@ -92,6 +91,7 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
             ? <ActButton {...look} Icon={listening ? CircleStop : Mic} label={listening ? 'أوقف الاستماع' : 'سمّع بصوتك وتظهر الكلمات كلما قرأتها'} name={listening ? 'أوقف' : 'صوت'} on={listening} onPress={listen} />
             : ayah}
           <ActButton {...look} Icon={Ellipsis} label={open ? 'أخفِ بقية أدوات التسميع' : 'بقية أدوات التسميع'} name="المزيد" expanded={open} on={open} onPress={() => setOpen(was => !was)} />
+          <ActButton {...look} Icon={X} label="إنهاء التسميع" name="أنهِ" onPress={onClose} />
         </View>
       </GlassBar>
     </View>

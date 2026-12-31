@@ -15,6 +15,7 @@ export const light = {
   toggleOff: '#87704f',
   accent: '#215a76',
   miss: '#783d49',
+  misread: '#a92a3f',
   onAccent: '#fff9f0',
   accentFill: '#215a76',
   onTint: '#fff9f0',
@@ -29,7 +30,7 @@ export const light = {
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
   markEdge: '#9c6f08',
-  bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
+  bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f2d3d7', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
   slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
   tajweed: { lazim: '#a8123e', joined: '#9c4200', pausal: '#6f5a00', qalqalah: '#0a5c9e', ghunnah: '#1c6b38', silent: '#5e615d' } satisfies Record<TajweedRule, string>,
@@ -52,6 +53,7 @@ export const dark: Palette = {
   toggleOff: '#88775f',
   accent: '#9dcae3',
   miss: '#d9a6b0',
+  misread: '#e87083',
   onAccent: '#fff9f0',
   accentFill: '#215a76',
   onTint: '#15191b',
@@ -66,7 +68,7 @@ export const dark: Palette = {
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
   markEdge: '#e6b13e',
-  bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
+  bands: { mark: '#8f6503', word: '#644601', forgot: '#762734', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
   slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
   tajweed: { lazim: '#ff7d9c', joined: '#ff9d66', pausal: '#f5cf6b', qalqalah: '#74c3ff', ghunnah: '#7ed69a', silent: '#9b9d99' },
@@ -270,8 +272,8 @@ export function raised(palette: Palette): Palette {
 }
 
 const QUIET_BANDS = {
-  light: { mark: '#f6dc9a', word: '#ecbd4e', forgot: '#f2d3d7', playing: '#f6dc9a', saved: '#cae1c2' },
-  dark: { mark: '#573f00', word: '#2e2100', forgot: '#762734', playing: '#573f00', saved: '#2d4426' },
+  light: { mark: '#f6dc9a', word: '#ecbd4e', playing: '#f6dc9a', saved: '#cae1c2' },
+  dark: { mark: '#573f00', word: '#2e2100', playing: '#573f00', saved: '#2d4426' },
 } as const;
 const ON_BAND = { light: 0.3, dark: 0.25 };
 const banded = new WeakMap<Palette, Palette>();
@@ -329,7 +331,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', states: 'text', tajweed: 'text',
+  ink: 'text', muted: 'text', miss: 'text', misread: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', states: 'text', tajweed: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',

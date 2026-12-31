@@ -21,6 +21,7 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 import { signal } from '@/lib/hooks/useSeenOnScreen';
+import { noteActivity } from '@/lib/touches';
 import { setOpen } from '@/lib/idle';
 import { showsSideList } from '@/ui/column';
 
@@ -52,6 +53,7 @@ export default function HomeScreen() {
   const [kept, setKept] = useState<(string | null)[]>([null]);
   if (!kept.includes(only)) setKept([null, only, ...kept.filter(view => view !== null)].slice(0, KEPT_FEEDS + 1));
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    noteActivity();
     shrink(event);
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     seenTo.current = { y: contentOffset.y, height: layoutMeasurement.height };

@@ -1750,7 +1750,7 @@ function warmFeed(day: number, memorized: Memorized | null) {
       }
     })),
   ];
-  runWhenIdle(steps, WARM_AFTER, 'home: warm a card kind', homeGate);
+  runWhenIdle(steps, WARM_AFTER, 'home: warm a card kind', homeGate, WARM_AFTER);
 }
 const WARM_AFTER = 1500;
 

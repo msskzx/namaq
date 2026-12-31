@@ -3,7 +3,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Pencil, Shuffle, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
-import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
+import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, mostVisualFirst, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
 import Chip from '@/ui/Chip';
 import Toggle from '@/ui/Toggle';
@@ -107,13 +107,13 @@ export const onlyOf = (only: string | null, picked: readonly ItemKind[]) => (onl
 export function InterestChips({ lead, only, onOnly, palette }: { lead: React.ReactNode; only: string | null; onOnly: (id: string | null) => void; palette: Palette }) {
   const picked = usePicked();
   const [editing, setEditing] = useState(false);
-  const shown = new Set(shownInterests(picked));
+  const shown = mostVisualFirst(narrowedInterests(picked));
   return (
     <>
       <RowScroll>
         {lead}
         <Chip label="لك" role="radio" on={!only} onPress={() => onOnly(null)} palette={palette} />
-        {INTERESTS.filter(interest => shown.has(interest.id)).map(interest => <Chip key={interest.id} role="radio" label={interest.name} on={only === interest.id} onPress={() => onOnly(only === interest.id ? null : interest.id)} palette={palette} />)}
+        {shown.map(interest => <Chip key={interest.id} role="radio" label={interest.name} on={only === interest.id} onPress={() => onOnly(only === interest.id ? null : interest.id)} palette={palette} />)}
         <Chip label="" Icon={Pencil} on={false} onPress={() => setEditing(true)} accessibilityLabel="عدّل اهتماماتي" palette={palette} />
       </RowScroll>
       <InterestsSheet open={editing} onClose={() => setEditing(false)} palette={palette} />

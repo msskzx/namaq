@@ -62,13 +62,16 @@ describe('a page recited again from its start', () => {
   });
 });
 
-describe('a reciter who seeks refuge first', () => {
+describe('a reciter heard letter by letter', () => {
   const ISTIADHA = 'ءَعُۥۥذُبِللَااهِمِنَششَيطَاانِررَجِۦۦم';
-  const letters = [...new Set(ISTIADHA + 'ذَاالِكَلكِتَاابُبِسمِللَااهِررَحمَاانِررَحِۦۦم')];
+  const SAID_BASMALA = 'بِسمِللَااهِررَحمَاانِررَحِۦۦم';
+  const IKHLAS = 'قُلهُوَللَااهُءَحَد';
+  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}ذَاالِكَلكِتَاابُصفع`)];
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
-  const recite = async (words: string[], said: string, { pause }: { pause: number }) => {
-    const spoken = [...ISTIADHA, ...Array<string>(pause * FRAMES_A_SECOND / FRAMES_A_LETTER).fill(''), ...said];
+  const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
+  const recite = async (words: string[], ...said: (string | number)[]) => {
+    const spoken = said.flatMap(part => (typeof part === 'number' ? pause(part) : [...part]));
     let from = 0;
     const listen: Listen = async (_, frames) => {
       const out = Math.floor(frames / 2);
@@ -82,20 +85,42 @@ describe('a reciter who seeks refuge first', () => {
     };
     const follower = createFollower({ listen, symbols: letters, basmala: BASMALA });
     follower.follow(words, { fresh: true });
-    const events: WordEvent[] = [];
+    const verdicts: string[] = [];
     const chunk = FRAMES_A_LETTER * 320;
-    for (const letter of [...spoken, ...Array<string>(2 * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('')]) {
+    for (const letter of [...spoken, ...pause(2)]) {
       from += FRAMES_A_LETTER;
       follower.hear(letter ? hum(chunk / SAMPLE_RATE) : new Float32Array(chunk));
-      events.push(...await follower.step());
+      const events = await follower.step();
+      const decided = verdicts.length;
+      for (const { word, heard } of events) verdicts[word < 0 ? decided + word : word] = heard;
     }
-    return events;
+    return verdicts;
   };
+  const allRight = (words: string[]) => words.map(() => 'right');
 
-  it.each([0, 2])('has no word marked, with %i seconds between it and the ayah', async pause => {
-    const right = (count: number) => Array.from({ length: count }, (_, word) => ({ word, heard: 'right' }));
-    expect(await recite(wordsOf('2:2').slice(0, 2), 'ذَاالِكَلكِتَااب', { pause })).toEqual(right(2));
-    expect(await recite(BASMALA, 'بِسمِللَااهِررَحمَاانِررَحِۦۦم', { pause })).toEqual(right(BASMALA.length));
+  it.each([0, 2])('has no word marked after the isti\'adha, with %i seconds between it and the ayah', async seconds => {
+    const words = wordsOf('2:2').slice(0, 2);
+    expect(await recite(words, ISTIADHA, seconds, 'ذَاالِكَلكِتَااب')).toEqual(allRight(words));
+    expect(await recite(BASMALA, ISTIADHA, seconds, SAID_BASMALA)).toEqual(allRight(BASMALA));
+  });
+
+  it.each([SAID_BASMALA, 'بِِللَه'])('has no word marked when the basmala before the surah is heard as %s', async basmala => {
+    const words = wordsOf('112:1');
+    for (const seconds of [0, 2]) expect(await recite(words, basmala, seconds, IKHLAS), `${seconds} seconds`).toEqual(allRight(words));
+  });
+
+  it('clears a slip when the reciter goes back and says it right', async () => {
+    const words = [...wordsOf('112:1'), ...wordsOf('112:2')];
+    const slipped = 'قُلهُوَللَااهُفَسف';
+    expect((await recite(words, slipped)).slice(0, 4)).toEqual(['right', 'right', 'right', 'wrong']);
+    expect(await recite(words, slipped, 2, IKHLAS, 'ءَللَااهُصصَمَد')).toEqual(allRight(words));
+  });
+
+  it('clears a slip in a word that is written with a silent letter', async () => {
+    const words = wordsOf('103:3').slice(0, 5);
+    const slipped = 'ءِللَللَذِۦۦنَكَفَرُۥۥوَعَمِلُۥۥ';
+    expect((await recite(words, slipped))[2]).not.toBe('right');
+    expect(await recite(words, slipped, 2, 'ءَاامَنُۥۥوَعَمِلُصصَاالِحَاات')).toEqual(allRight(words));
   });
 });
 
