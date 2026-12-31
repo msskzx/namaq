@@ -22,8 +22,9 @@ export type Drawn = Size & { palette: Palette; opened?: boolean };
 
 const MUSHAF = { from: 2.4, fades: 66 };
 const MAP_MOST = 610;
-const DOOR = { gap: 0.012, wide: 0.23 };
-const CARDS = 2 * 0.5 * HALF_SHAPE + 3 * DOOR.gap;
+const DOOR_GAP = 0.012;
+const FADING = 0.62 * HALF_SHAPE / 2;
+const CARDS = HALF_SHAPE + 3 * DOOR_GAP + FADING;
 export const MECCA = { x: 0.566, y: 0.6024, from: 0.56, width: 0.138, height: 0.069 } as const;
 
 const shaped = (tall: number) => (most: number, room: number): Size => {
@@ -53,41 +54,48 @@ type Door = Omit<SnippetDoorProps, 'width' | 'height'>;
 export const AYAH_DOORS: readonly Door[] = [
   { art: 'tafsir', label: 'تفسيرها', line: 'السعدي' }, { on: true, art: 'caliphs', label: 'من تشير إليه', line: 'أبو بكر الصديق' },
   { art: 'words', label: 'كلماتها' }, { art: 'irab', label: 'إعرابها' },
+  { art: 'order', label: 'مسار السورة' }, { art: 'mushaf', label: 'في المصحف' },
 ];
 export const TO_PERSON = AYAH_DOORS.findIndex(door => door.on);
-export const PLACES: Door = { on: true, art: 'atlas', label: 'أماكنه' };
+export const PERSON_DOORS: readonly Door[] = [
+  { art: 'person', label: 'مناقبه' }, { art: 'looks', label: 'صفته' },
+  { on: true, art: 'atlas', label: 'أماكنه' }, { art: 'nasab', label: 'نسبه' },
+  { art: 'titles', label: 'ألقابه' }, { art: 'ayat', label: 'آيات فيه' },
+];
+export const TO_MAP = PERSON_DOORS.findIndex(door => door.on);
 
-export const doorAt = (width: number, nth: number): Rect => {
-  const gap = width * DOOR.gap;
+const doorUnder = (top: number, width: number, nth: number): Rect => {
+  const gap = width * DOOR_GAP;
   const half = { width: (width - 3 * gap) / 2, height: width * HALF_SHAPE / 2 };
-  return { ...half, left: nth % 2 ? gap : 2 * gap + half.width, top: shotHeight('ayah', width) + Math.floor(nth / 2) * (half.height + gap) };
+  return { ...half, left: nth % 2 ? gap : 2 * gap + half.width, top: top + Math.floor(nth / 2) * (half.height + gap) };
 };
-export const placesAt = (width: number): Rect => {
-  const gap = width * DOOR.gap;
-  return { left: gap, top: shotHeight('person', width) + shotHeight('ties', width), width: width - 2 * gap, height: width * DOOR.wide };
-};
+export const doorAt = (width: number, nth: number) => doorUnder(shotHeight('ayah', width), width, nth);
+export const personDoorAt = (width: number, nth: number) => doorUnder(shotHeight('person', width) + shotHeight('ties', width), width, nth);
 export const at = ({ left, top }: Rect): ViewStyle => ({ position: 'absolute', left, top });
+
+export const MoreBelow = ({ width, palette }: { width: number; palette: Palette }) => <FadeEdge side="bottom" height={FADING * width} tone={palette.paper} palette={palette} />;
+
+const doorsOf = (doors: readonly Door[], spotAt: typeof doorAt, width: number, opened?: boolean) => doors.map((door, nth) => {
+  const spot = spotAt(width, nth);
+  return opened && door.on ? null : <View key={door.label} style={[at(spot), door.on && { zIndex: 1 }]}><SnippetDoor {...door} width={spot.width} height={spot.height} /></View>;
+});
 
 const Ayah = ({ width, palette, opened }: Drawn) => (
   <>
     <Shot name="ayah" width={width} palette={palette} />
-    {AYAH_DOORS.map((door, nth) => {
-      const spot = doorAt(width, nth);
-      return opened && door.on ? null : <View key={door.label} style={[at(spot), door.on && { zIndex: 1 }]}><SnippetDoor {...door} width={spot.width} height={spot.height} /></View>;
-    })}
+    {doorsOf(AYAH_DOORS, doorAt, width, opened)}
+    <MoreBelow width={width} palette={palette} />
   </>
 );
 
-const Person = ({ width, palette, opened }: Drawn) => {
-  const spot = placesAt(width);
-  return (
-    <>
-      <Shot name="person" width={width} palette={palette} />
-      <Shot name="ties" width={width} palette={palette} />
-      {opened ? null : <View style={at(spot)}><SnippetDoor {...PLACES} width={spot.width} height={spot.height} /></View>}
-    </>
-  );
-};
+const Person = ({ width, palette, opened }: Drawn) => (
+  <>
+    <Shot name="person" width={width} palette={palette} />
+    <Shot name="ties" width={width} palette={palette} />
+    {doorsOf(PERSON_DOORS, personDoorAt, width, opened)}
+    <MoreBelow width={width} palette={palette} />
+  </>
+);
 
 export const mapTop = (width: number, height: number) => height * MECCA.from - shotHeight('map', width) * MECCA.y;
 export const meccaAt = (width: number, height: number): Rect => {
@@ -109,7 +117,7 @@ export type Stop = { title: string; line: string; bare?: boolean; ground?: keyof
 export const STOPS: readonly Stop[] = [
   { title: 'ابدأ من آية', line: 'المس الآية المضاءة.', bare: true, size: shaped((SHOTS.mushaf.height - MUSHAF.from) / SHOT_WIDTH), Draw: Mushaf },
   { title: 'افهم معناها', line: 'واعرف من تشير إليه. المس اسمه.', ground: 'mushaf', size: shaped(SHOTS.ayah.height / SHOT_WIDTH + CARDS), Draw: Ayah },
-  { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس «أماكنه».', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + DOOR.wide + DOOR.gap), Draw: Person },
+  { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس «أماكنه».', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + CARDS), Draw: Person },
   { title: 'انظر أين الغار', line: 'في جبل ثور قرب مكة. المس مكة.', size: (width, room) => ({ width, height: Math.min(room, MAP_MOST) }), Draw: Mecca },
   { title: 'وشاهد قصة الغار', line: 'رواها أبو بكر رضي الله عنه. المس الصورة.', size: shaped(CAVE.tall), Draw: Cave },
 ];

@@ -4,6 +4,7 @@ import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { ArrowLeft, Check } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { interestsAsked } from '@shared/interests';
+import { RADI } from '@shared/scenes/umar';
 import { Text } from '@/ui/Text';
 import { FullScreen } from '@/ui/Sheet';
 import Button from '@/ui/Button';
@@ -35,11 +36,13 @@ const LAST = STOPS.length;
 const STEPS = Array.from({ length: LAST + 1 }, (_, i) => i);
 const NAMES = [...STOPS.map(stop => stop.title), REST.title];
 
+const withSign = (words: string) => words.replace('رضي الله عنه', RADI);
+
 function Heading({ title, line, palette }: { title: string; line: string; palette: Palette }) {
   return (
     <View style={{ gap: 2 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 40, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{line}</Text>
+      <Text accessibilityRole="header" accessibilityLabel={title} style={{ color: palette.ink, fontSize: 26, lineHeight: 40, fontWeight: '700', textAlign: 'right' }}>{withSign(title)}</Text>
+      <Text accessibilityLabel={line} style={{ color: palette.muted, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{withSign(line)}</Text>
     </View>
   );
 }

@@ -6,7 +6,7 @@ import { Moved, type Motion } from '@/ui/StepMove';
 import { WELCOME_ART } from '@/lib/palette';
 import type { Palette } from '@/lib/theme';
 import { Cave } from './Cave';
-import { at, AYAH_DOORS, doorAt, groundOf, mapTop, MECCA, meccaAt, PLACES, placesAt, Shot, ShotBand, SHOT_WIDTH, shotHeight, STOPS, TO_PERSON, type Rect } from './stops';
+import { at, AYAH_DOORS, doorAt, groundOf, mapTop, MECCA, meccaAt, MoreBelow, PERSON_DOORS, personDoorAt, Shot, ShotBand, SHOT_WIDTH, shotHeight, STOPS, TO_MAP, TO_PERSON, type Rect } from './stops';
 
 type Clock = SharedValue<number>;
 export type MoveProps = { clock: Clock; from: LayoutRectangle; to: LayoutRectangle; palette: Palette };
@@ -82,6 +82,7 @@ function LiftAyah({ clock, from, to, palette }: MoveProps) {
           const place = doorAt(next.width, nth);
           return <Moved key={door.label} clock={clock} motion={rises(SWAP.from + SWAP.each + nth * 50, 260, 22)} style={{ ...at(place), zIndex: door.on ? 1 : 0 }}><SnippetDoor {...door} width={place.width} height={place.height} /></Moved>;
         })}
+        <MoreBelow width={next.width} palette={ground} />
       </Moved>
       <Moved clock={clock} style={{ position: 'absolute', left: from.x + FRAME + spot.left, top: from.y + FRAME + spot.top, width: spot.width, height: spot.height }} motion={now => {
         'worklet';
@@ -131,7 +132,6 @@ function OpenPerson({ clock, from, to, palette }: MoveProps) {
   const moves = [40, 420] as const;
   const head = shotHeight('person', next.width);
   const each = next.width / SHOT_WIDTH;
-  const places = placesAt(next.width);
   return (
     <>
       <PageLeft clock={clock} nth={1} box={from} palette={palette} />
@@ -147,7 +147,11 @@ function OpenPerson({ clock, from, to, palette }: MoveProps) {
           const motion = TIES.arrows.includes(i) ? opensDown(comes, 320, (bottom - top) * each) : rises(comes, 240, 10);
           return <Moved key={comes} clock={clock} motion={motion} style={{ position: 'absolute', left: 0, top: head + top * each, width: next.width, overflow: 'hidden' }}><ShotBand name="ties" from={top} to={bottom} width={next.width} palette={ground} /></Moved>;
         })}
-        <Moved clock={clock} motion={rises(1420, 240, 20)} style={{ ...at(places), direction: 'rtl' }}><SnippetDoor {...PLACES} width={places.width} height={places.height} /></Moved>
+        {PERSON_DOORS.map((door, nth) => {
+          const place = personDoorAt(next.width, nth);
+          return <Moved key={door.label} clock={clock} motion={rises(1300 + nth * 50, 240, 20)} style={{ ...at(place), direction: 'rtl', zIndex: door.on ? 1 : 0 }}><SnippetDoor {...door} width={place.width} height={place.height} /></Moved>;
+        })}
+        <MoreBelow width={next.width} palette={ground} />
       </Moved>
     </>
   );
@@ -155,7 +159,7 @@ function OpenPerson({ clock, from, to, palette }: MoveProps) {
 
 function OpenMap({ clock, from, to, palette }: MoveProps) {
   const [page, next] = [inner(from), inner(to)];
-  const door = placesAt(page.width);
+  const door = personDoorAt(page.width, TO_MAP);
   const ring = meccaAt(next.width, next.height);
   const moves = [40, 480] as const;
   const point = { x: next.width * MECCA.x, y: next.height * MECCA.from };
@@ -177,7 +181,7 @@ function OpenMap({ clock, from, to, palette }: MoveProps) {
           }}><LitRing width={ring.width} height={ring.height} style={{}} /></Moved>
         </Moved>
         <Moved clock={clock} motion={growingInside(1, next.width / door.width, moves, [90, 200], true)} style={{ position: 'absolute', left: -FRAME, top: -FRAME, width: door.width, height: door.height, direction: 'rtl', ...corner }}>
-          <SnippetDoor {...PLACES} width={door.width} height={door.height} />
+          <SnippetDoor {...PERSON_DOORS[TO_MAP]} width={door.width} height={door.height} />
         </Moved>
       </Moved>
     </>
