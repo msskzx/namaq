@@ -1,3 +1,4 @@
+import { consolidateRelations, filterSupport } from '../assembly/relations';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { nameKey } from '../resolution/identity';
 import { sahihReader,sahihReference } from './sahihLinks';
@@ -29,13 +30,11 @@ function support(row:z.infer<typeof link>,read:ReturnType<typeof sahihReader>){
 }
 
 export type HistoryLink=ReturnType<typeof support>;
-export const historical=(edge:Graph['relations'][number])=>edge.id.startsWith('["history-link",');
-
 export function historyLinks(graph:Graph,input:unknown=JSON.parse(readFileSync('data/graph/readings/history-links.json','utf8'))){
   const layer:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],witnesses:[],evidence:[]};
   const glossary=readingDefinitions();
   const ids=new Map(graph.entities.map(e=>[e.id,e.kind]));
-  const seen=new Set(graph.relations.map(e=>e.id));
+  const seen=new Set(graph.relations.flatMap(e=>e.evidence));
   const read=sahihReader();
   for(const row of z.array(link).parse(input)){
     const payload=support(row,read);
@@ -44,20 +43,21 @@ export function historyLinks(graph:Graph,input:unknown=JSON.parse(readFileSync('
     if(graph.target!=='research'||definition?.kind!=='relation'||ids.get(from)!=='PERSON'||ids.get(to)!=='EVENT'||
       !definition.source.includes('PERSON')||!definition.target.includes('EVENT'))throw Error('invalid history endpoints '+payload.id);
     const id=keyOf('history-link',payload.id);
-    if(seen.has(id))throw Error('duplicate history link '+id);
-    seen.add(id);
     const ref=keyOf('canonical',payload.id);
+    if(seen.has(ref))throw Error('duplicate history link '+id);
+    seen.add(ref);
     layer.witnesses!.push({id:ref,hash:digest(canonical(payload)),payload});
     layer.relations.push({id,kind,source:from,target:to,evidence:[ref],qualifiers:[]});
   }
-  return ordered(layer);
+  return ordered({...layer,relations:consolidateRelations(layer.relations)});
 }
 
 export function verifyHistoryLinks(graph:Graph){
-  const relations=graph.relations.filter(historical);
   const witnesses=graph.witnesses?.filter(w=>'passages' in w.payload)??[];
-  if(!relations.length&&!witnesses.length)return graph;
-  const core={...graph,relations:graph.relations.filter(e=>!historical(e))};
+  if(!witnesses.length)return graph;
+  const refs=new Set(witnesses.map(w=>w.id));
+  const relations=filterSupport(graph.relations,ref=>refs.has(ref));
+  const core={...graph,relations:filterSupport(graph.relations,ref=>!refs.has(ref))};
   const expected=historyLinks(core);
   const actual=ordered({...graph,entities:[],evidence:[],relations,witnesses});
   if(canonical(actual)!==canonical(expected))throw Error('history link mismatch');

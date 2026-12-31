@@ -36,7 +36,7 @@ export function auditPublication(graph:Graph,policy:Policy,rows:Row[]){
     });
     if(!paths.length&&change!=='correction')throw Error('unaccounted dashboard link '+item);
     const reasons=new Set(paths.flatMap(p=>p.support.map(s=>s.reason)));
-    const status=!paths.length?'correction':paths.some(p=>p.support.every(s=>s.reason==='selected'))?
+    const status=!paths.length?'correction':reasons.has('selected')?
       'direct evidence selected':reasons.has('research witness')?
         (reasons.size===1?'research witnesses only':'mixed support'):'assertion held';
     return {family,item,change,status,paths};

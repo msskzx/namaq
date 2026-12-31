@@ -75,6 +75,11 @@ export function part(at: number, from: number, length: number) {
   return Math.min(1, Math.max(0, (at - from) / length));
 }
 
+export function mix(from: number, to: number, at: number) {
+  'worklet';
+  return from + (to - from) * at;
+}
+
 export function useAnswerClock(answered: boolean, length: number): SharedValue<number> {
   const reduced = useReducedMotion();
   const clock = useSharedValue(answered || reduced ? length : 0);

@@ -111,24 +111,24 @@
   },
   {
     "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/346-p3\",\"81\",\"ALLIED_WITH\",\"local-marthad\",\"hamzah-ibn-abd-al-muttalib\"]",
-    "revision": "44bf77fb4a26e02f239d50062a64a7b5394f21db5c29fe128dbc0ccfafaa13b4",
+    "revision": "97c3c0a0ce0278b846107c648a6781ac767dfb73df05b4fd50acbd42c2d83c78",
     "review": {
       "readers": [
-        "/root/guide_reader_east",
-        "/root/guide_reader_west"
+        "/root/alliance_read_east",
+        "/root/alliance_read_west"
       ],
-      "verifier": "/root/guide_verify_final"
+      "verifier": "/root/alliance_verify"
     }
   },
   {
     "id": "[\"SOURCED_READING\",\"siyar-alam-al-nubala-risalah\",\"1/446-p9\",\"154\",\"ALLIED_WITH\",\"local-marthad\",\"hamzah-ibn-abd-al-muttalib\"]",
-    "revision": "a0fbd3decaf0c05f716ae26f4aede2d9b38d7170679ec3e4dc3b5a8c269f48e3",
+    "revision": "de70ab4cfc6330361138786a07e9af446c726d0d94b9a59b6b13b8a0a099c1f6",
     "review": {
       "readers": [
-        "/root/guide_reader_east",
-        "/root/guide_reader_west"
+        "/root/alliance_read_east",
+        "/root/alliance_read_west"
       ],
-      "verifier": "/root/guide_verify_final"
+      "verifier": "/root/alliance_verify"
     }
   },
   {

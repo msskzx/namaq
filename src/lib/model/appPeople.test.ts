@@ -6,7 +6,7 @@ import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
 import { nasabOf, nominativeName, NAME_VOWELS, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
-import { PROPHET_NAME } from '@shared/tarajim';
+import { ayahAccounts, PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
 const withoutEndings = (text: string) => text.replace(/[\u064B-\u0650\u0652]+(?=\u0651?(?: |$))|(?<=\u0651)[\u064B-\u0650](?= |$)/gu, '');
@@ -93,7 +93,7 @@ describe('the phone app people', () => {
     expect(sayings.length).toBeGreaterThan(0);
     for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
     const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown>; siyar: Record<string, string>; byNote: Record<string, string> };
-    const withSahih = people.flatMap((person) => [...person.virtues, ...person.ayat]);
+    const withSahih = people.flatMap((person) => [...person.virtues, ...ayahAccounts(person.ayat)]);
     for (const [id, hadith] of Object.entries(read.byNote)) {
       const shown = withSahih.filter((fact) => fact.id === id);
       expect(shown.length, id).toBeGreaterThan(0);
@@ -214,7 +214,7 @@ describe('the phone app people', () => {
     const people = allPeople();
     const words = (text: string) => ` ${text.replace(/[^\p{L}\s]|[\u064B-\u065F\u0670]/gu, '').split(/\s+/u).filter(Boolean).join(' ')} `;
     const page = (volume: number, at: string) => readFileSync(`data/history/sources/siyar-alam-al-nubala-risalah/v${volume}/${at}.md`, 'utf8');
-    const quotes = people.flatMap((person) => person.ayat
+    const quotes = people.flatMap((person) => ayahAccounts(person.ayat)
       .filter((fact) => fact.text && fact.refs.length && fact.refs.every((ref) => !ref.work))
       .map((fact) => ({ slug: person.slug, fact })));
     expect(quotes.length).toBeGreaterThan(0);
@@ -228,7 +228,7 @@ describe('the phone app people', () => {
   it('gives a person only ayat the book ties him to in a model assertion', async () => {
     const people = allPeople();
     const units = new Map(loadModel('.').flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
-    const ties = people.flatMap((person) => person.ayat.map((fact) => ({ slug: person.slug, fact })));
+    const ties = people.flatMap((person) => ayahAccounts(person.ayat).map((fact) => ({ slug: person.slug, fact })));
     expect(ties.length).toBeGreaterThan(0);
     for (const { slug, fact } of ties) {
       const [unit, id] = fact.id!.split('#');

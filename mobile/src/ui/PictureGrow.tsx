@@ -7,7 +7,7 @@ import { useBackHeld } from '@/lib/hooks/useBackHeld';
 import { useLater } from '@/lib/hooks/useLater';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
-import { glide } from './motion';
+import { glide, mix } from './motion';
 
 const GROW = { duration: 440, easing: glide };
 const SHRINK = { duration: 380, easing: glide };
@@ -18,11 +18,6 @@ const LONGEST_LOAD = 1500;
 const LONGEST_PICTURE = 300;
 const SHAPE = 9 / 16;
 const LAST_FADE = 0.12;
-
-const mix = (from: number, to: number, at: number) => {
-  'worklet';
-  return from + (to - from) * at;
-};
 
 export default function PictureGrow() {
   const { width, height } = useWindowDimensions();

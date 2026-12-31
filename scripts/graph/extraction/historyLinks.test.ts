@@ -18,7 +18,8 @@ it('keeps source-bound roles separate from attendance and rejects a reassigned e
     const scoped=sourceGraph(graph,scope);
     const expected=rows.filter(r=>Array.isArray(r.passages)===(scope==='siyar'));
     expect(expected.length).toBeGreaterThan(0);
-    expect(scoped.relations).toHaveLength(expected.length);
+    expect(scoped.relations.flatMap(e=>e.evidence)).toHaveLength(expected.length);
+    expect(scoped.relations).toHaveLength(new Set(expected.map(r=>keyOf(r.predicate,r.person,r.event))).size);
     for(const r of expected)expect(scoped.relations).toContainEqual(expect.objectContaining({
       kind:r.predicate,source:keyOf('PERSON',r.person),target:keyOf('EVENT',r.event)
     }));
@@ -106,5 +107,5 @@ it('uses witnessed attendance for rosters and keeps contradictory absences visib
     const disputed=rows.some(r=>r.person===person&&r.event===event&&r.predicate==='ABSENT_FROM');
     expect(roster).toContainEqual(expect.objectContaining({event,agent:person,disputed:Number(disputed),killed:0}));
   }
-  expect(()=>graphAnswer({...graph,witnesses:[]},{kind:'roster'})).toThrow(/invalid roster witness/);
+  expect(()=>graphAnswer({...graph,witnesses:[]},{kind:'roster'})).toThrow(/missing roster assertion/);
 });

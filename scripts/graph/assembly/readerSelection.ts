@@ -1,3 +1,4 @@
+import { filterSupport } from './relations';
 import { publicationInput } from './researchReadings';
 import { validateProjection } from './projection';
 import { deepStrictEqual as equal,ok } from 'node:assert';
@@ -93,12 +94,14 @@ function readerSelection(graph:Graph,policy:Policy){
   const visible=new Set([...endpoints,...references.destinations.keys()]);
   const revealed=new Set([...reader.places.keys(),...events.events.keys()]);
   for(const edge of graph.relations){
+    if(edge.kind==='HAS_READING'&&visible.has(edge.source)&&visible.has(edge.target))edges.add(edge.id);
+  }
+  for(const edge of filterSupport(graph.relations,id=>claims.has(id))){
     const revelation=edge.kind==='REVEALED_AT'||edge.kind==='REVEALED_DURING'||edge.kind==='REVEALED_ABOUT';
     if(!visible.has(edge.source))continue;
-    if(edge.kind==='HAS_READING'&&visible.has(edge.target))edges.add(edge.id);
+
     const subject=(edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.target);
-    if((subject||revelation&&revealed.has(edge.target))&&
-      edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);
+    if(subject||revelation&&revealed.has(edge.target))edges.add(edge.id);
   }
   return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,()=>0.42),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
 }
@@ -111,7 +114,19 @@ function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
   const events=new Set(stories.reader.stories.map(s=>s.event));
   const placements=new Set(reader.timeline.map(t=>t.event));
   const allowed=new Set(virtues.rows.map(v=>v.ref));
-  const relations=graph.relations.filter(r=>edges.has(r.id));
+  const reports=new Set(stories.reader.stories.flatMap(s=>s.reports.map(r=>r.witness)));
+  const catalog=new Map<string,Set<string>>();
+  function attach(id:string,ref:string){
+    if(!catalog.has(id))catalog.set(id,new Set());
+    catalog.get(id)!.add(ref);
+  }
+  for(const edge of result.additional.edges)for(const ref of edge.evidence)attach(edge.id,ref);
+  for(const group of result.links.reader.outgoing.values())for(const edge of group){
+    for(const {detail,witness} of edge.proofs)attach(edge.id,'verse' in detail?witness:keyOf('canonical',detail.id));
+  }
+  const relations=filterSupport(graph.relations.filter(r=>edges.has(r.id)),(ref,edge)=>
+    edge.kind==='HAS_READING'||result.claims.has(ref)||result.events.supports.has(ref)||
+    edge.kind==='TOLD_IN'&&reports.has(ref)||!!catalog.get(edge.id)?.has(ref));
   equal(relations.length,edges.size);
   for(const r of relations){
     ok(visible.has(r.source),r.source);
@@ -122,7 +137,6 @@ function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
       moments:result.events.moments.get(event)?.map(m=>m.moment)??[],...when&&placements.has(event)&&{when}}));
   for(const row of eventRows)visible.add(row.event);
   const refs=new Set(relations.flatMap(r=>[...r.evidence,...r.qualifiers.flatMap(f=>f.evidence)]));
-  const reports=new Set(stories.reader.stories.flatMap(s=>s.reports.map(r=>r.witness)));
   for(const id of reports)refs.add(id);
   const entities=graph.entities.filter(e=>visible.has(e.id)).map(e=>{
     const facts=e.kind==='PERSON'?reader.people.get(e.id)!.facts.filter(f=>f.predicate!=='VIRTUE'||f.evidence.every(id=>allowed.has(id))):

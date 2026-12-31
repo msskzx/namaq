@@ -254,9 +254,9 @@
     "kind": "relation",
     "domain": "people",
     "label": "حليف",
-    "definition": "حليف",
+    "definition": "A source explicitly establishes a حلف between two identified people or groups. Preserve the wording and attribution. The tie is reciprocal without implying equal status or obligations.",
     "adr": "0039",
-    "revision": 1,
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 103,
@@ -270,7 +270,8 @@
     "source": [
       "PERSON",
       "GROUP"
-    ]
+    ],
+    "inverse": "ALLIED_WITH"
   },
   {
     "id": "KIN_OF",

@@ -1,3 +1,5 @@
+import { derivedName } from '../resolution/relationshipNames';
+import { filterSupport } from './relations';
 import { readingSetAside } from '../../../src/lib/model/reportJudgment';
 import {biographyEvidence} from '../../../shared/biographyEvidence';
 import { readFileSync } from 'node:fs';
@@ -53,7 +55,13 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const identities=loadIdentities();
   const passages=quizPassages(policy);
   const people=new Map(graph.entities.filter(e=>e.kind==='PERSON').flatMap(e=>{
-    const facts=e.facts.filter(f=>f.evidence.every(id=>claims.has(id)||names.has(id)));
+    const facts=e.facts.flatMap(f=>{
+      const evidence=f.evidence.filter(id=>claims.has(id)||names.has(id));
+      if(evidence.length===f.evidence.length)return [f];
+      if(!derivedName(f)||!evidence.length)return [];
+      const [first,...rest]=evidence;
+      return [{...f,evidence:[first,...rest] as const}];
+    });
     const usable=(predicate:string,role?:string)=>facts.some(f=>f.predicate===predicate&&f.role===role&&f.evidence.every(id=>
       claims.get(id)?.evidence.assertion.status!=='DISPUTED'));
     const full=usable('NAME','full');
@@ -86,8 +94,8 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   }));
   const directory=[...people].flatMap(([id,{profile}])=>profile?[{id,...profile}]:[])
     .sort((a,b)=>a.name.localeCompare(b.name,'ar')||a.unit.localeCompare(b.unit));
-  const links=graph.relations.filter(r=>ties.has(r.kind)&&people.has(r.source)&&people.has(r.target)&&
-    r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
+  const selected=filterSupport(graph.relations,id=>claims.has(id));
+  const links=selected.filter(r=>ties.has(r.kind)&&people.has(r.source)&&people.has(r.target));
   for(const r of links)for(const id of r.evidence)attached.add(id);
   const outgoing=Map.groupBy(links,r=>r.source);
   const incoming=Map.groupBy(links,r=>r.target);
@@ -98,18 +106,15 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     for(const fact of e.facts)for(const id of fact.evidence)attached.add(id);
     return [[e.id,e] as const];
   }));
-  const battlePlaces=graph.relations.flatMap(r=>{
-    if(r.kind!=='HAPPENED_AT'||r.qualifiers.length||!r.evidence.every(ref=>{
-      const claim=claims.get(ref)?.evidence;
-      return claim&&claim.assertion.status!=='DISPUTED';
-    }))return [];
+  const battlePlaces=filterSupport(selected.filter(r=>r.kind==='HAPPENED_AT'),
+    ref=>claims.get(ref)?.evidence.assertion.status!=='DISPUTED').flatMap(r=>{
+    if(r.qualifiers.length)return [];
     const facts=places.get(r.target)?.facts;
     if(!facts)return [];
     for(const ref of r.evidence)attached.add(ref);
     return [{event:r.source,place:r.target,edge:r.id,refs:r.evidence,facts}];
   });
-  const placeTies=graph.relations.filter(r=>(people.has(r.source)||places.has(r.source))&&places.has(r.target)&&
-    r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
+  const placeTies=selected.filter(r=>(people.has(r.source)||places.has(r.source))&&places.has(r.target));
   for(const r of placeTies)for(const id of r.evidence)attached.add(id);
   const yearAccounts=new Map<string,NonNullable<Graph['events']>[number]['years']>();
   const battleYears=new Map([...events.values()].flatMap(({event,years})=>{
@@ -148,9 +153,13 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
         return (people.get(id)?.facts??[]).flatMap(f=>f.evidence.map(ref=>({id:f.id,predicate:f.predicate,role:f.role,value:f.value,ref})));
       },
       links(id:string){
-        return [...outgoing.get(id)??[],...incoming.get(id)??[]].flatMap(r=>r.evidence.map(ref=>({
-          id:r.id,kind:r.kind,ref,attributedOnly:people.get(r.source)?.attributedOnly||people.get(r.target)?.attributedOnly||claims.get(ref)?.evidence.assertion.status==='DISPUTED',other:r.source===id?r.target:r.source,direction:r.source===id?'outgoing':'incoming',
-        })));
+        return [...outgoing.get(id)??[],...incoming.get(id)??[]].map(r=>{
+          const accounts=r.evidence.map(ref=>({ref,attributedOnly:!!(people.get(r.source)?.attributedOnly||
+            people.get(r.target)?.attributedOnly||claims.get(ref)?.evidence.assertion.status==='DISPUTED'),
+            qualifiers:r.qualifiers.filter(q=>q.evidence.includes(ref))}));
+          return {id:r.id,kind:r.kind,accounts,attributedOnly:accounts.some(a=>a.attributedOnly),
+            other:r.source===id?r.target:r.source,direction:r.source===id?'outgoing':'incoming'};
+        });
       },
     }};
 }

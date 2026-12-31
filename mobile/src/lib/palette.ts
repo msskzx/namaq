@@ -89,7 +89,8 @@ export const SEA_ART = {
   black: '#000',
 } as const;
 
-export const WELCOME_ART = { lit: '#e6b13e', glow: '0 0 20px 5px #e6b13e99' } as const;
+export const WELCOME_ART = { lit: '#e6b13e', glow: '0 0 20px 5px #e6b13e99', cave: '#080812', words: '#f4efe6',
+  ayah: { dark: '#916507', light: '#f6dc97' }, page: { dark: '#252726', light: '#f4ebdc' } } as const;
 
 export const BOOK_ART = { cloth: '#215a76', edge: '#6f9db3', page: '#d6c9ac', leaf: '#a8997c', leafDark: '#8f8165', gold: '#dcc5a0', goldFaint: '#dcc5a066', ink: '#fff9f0', soft: '#f0e0c4',
   shadow: { dark: '0 -2px 11px rgba(0, 0, 0, 0.67)', light: '0 -2px 11px rgba(107, 86, 52, 0.33)' } } as const;

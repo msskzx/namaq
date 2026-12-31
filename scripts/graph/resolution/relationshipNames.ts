@@ -1,3 +1,4 @@
+import { relationKey } from '../assembly/relations';
 import { nameFromMention } from '../../../src/lib/model/name';
 import { matchForm } from '../../../src/lib/model/span';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
@@ -48,7 +49,7 @@ export function relationshipNames(graph:Graph){
       const edge=links.get(ref);
       if(e.object){
         const expected={kind:e.assertion.predicate,source:e.subject.key,target:e.object.key};
-        if(!edge||edge.kind!==expected.kind||edge.source!==expected.source||edge.target!==expected.target)return [];
+        if(!edge||relationKey(edge)!==relationKey(expected))return [];
       }else{
         const supported=person.facts.filter(f=>!derivedName(f)&&f.evidence.includes(ref));
         if(!supported.length)return [];

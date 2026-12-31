@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { printedPages } from '../quranData';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
+import type { MushafPage } from '../readerPage';
+import type { RecitePosition } from '../recite';
+import { pageModel, positionAt } from '../recitePage';
 import { createFollower, FORGET_SECONDS, VOWEL_CERTAINTY, type Listen, type WordEvent } from './follower';
 import { MAX_FRAMES, SAMPLE_RATE } from './logMel';
+import { soundBook } from './place';
+import { createRecitation } from './recitation';
 
 const quran = ayahWordsOf(printedPages());
 const wordsOf = (key: string) => wordsOnly(quran[key]);
@@ -66,11 +71,13 @@ describe('a reciter heard letter by letter', () => {
   const ISTIADHA = 'ءَعُۥۥذُبِللَااهِمِنَششَيطَاانِررَجِۦۦم';
   const SAID_BASMALA = 'بِسمِللَااهِررَحمَاانِررَحِۦۦم';
   const IKHLAS = 'قُلهُوَللَااهُءَحَد';
-  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}ذَاالِكَلكِتَاابُصفع`)];
+  const HAJJ = 'يَاااءَييُهَننَااسُتتَقُۥۥرَببَكُمءِننَزَلزَلَتَسسَااعَةِشَيءُنعَظِۦۦم';
+  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}ذَاالِكَلكِتَاابُصفع`)];
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
   const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
-  const recite = async (words: string[], ...said: (string | number)[]) => {
+  const book = soundBook(Object.keys(quran).map(key => ({ key, words: wordsOf(key) })));
+  const reader = (said: (string | number)[]) => {
     const spoken = said.flatMap(part => (typeof part === 'number' ? pause(part) : [...part]));
     let from = 0;
     const listen: Listen = async (_, frames) => {
@@ -84,17 +91,42 @@ describe('a reciter heard letter by letter', () => {
       return { logprobs, frames: out };
     };
     const follower = createFollower({ listen, symbols: letters, basmala: BASMALA });
-    follower.follow(words, { fresh: true });
-    const verdicts: string[] = [];
     const chunk = FRAMES_A_LETTER * 320;
-    for (const letter of [...spoken, ...pause(2)]) {
-      from += FRAMES_A_LETTER;
-      follower.hear(letter ? hum(chunk / SAMPLE_RATE) : new Float32Array(chunk));
-      const events = await follower.step();
+    const play = async (onEvents: (events: WordEvent[]) => void) => {
+      for (const letter of [...spoken, ...pause(2)]) {
+        from += FRAMES_A_LETTER;
+        follower.hear(letter ? hum(chunk / SAMPLE_RATE) : new Float32Array(chunk));
+        onEvents(await follower.step());
+      }
+    };
+    return { follower, play };
+  };
+  const recite = async (words: string[], ...said: (string | number)[]) => {
+    const { follower, play } = reader(said);
+    const verdicts: string[] = [];
+    follower.follow(words, { fresh: true });
+    await play(events => {
       const decided = verdicts.length;
       for (const { word, heard } of events) verdicts[word < 0 ? decided + word : word] = heard;
-    }
+    });
     return verdicts;
+  };
+  const reciteWithOpen = async (page: number, ...said: (string | number)[]) => {
+    const { follower, play } = reader(said);
+    let model = pageModel(printedPages()[page - 1]);
+    let position: RecitePosition = { start: model.order[0], shown: null, words: 0 };
+    const verdicts = new Map<string, string>();
+    const recitation = createRecitation({ follower, basmala: BASMALA, book: () => book, found: place => {
+      model = pageModel(printedPages().find(({ items }) => pageModel({ items } as MushafPage).order.includes(place.key))!);
+      position = positionAt(model, place);
+    } });
+    recitation.goTo(model, position);
+    await play(events => {
+      for (const { key, place, heard } of recitation.said(events)) verdicts.set(`${key}:${place}`, heard);
+      position = recitation.advance()?.position ?? position;
+      recitation.goTo(model, position);
+    });
+    return { from: position.start, heard: (ayah: string, words: number) => Array.from({ length: words }, (_, at) => verdicts.get(`${ayah}:${at}`)) };
   };
   const allRight = (words: string[]) => words.map(() => 'right');
 
@@ -121,6 +153,20 @@ describe('a reciter heard letter by letter', () => {
     const slipped = 'ءِللَللَذِۦۦنَكَفَرُۥۥوَعَمِلُۥۥ';
     expect((await recite(words, slipped))[2]).not.toBe('right');
     expect(await recite(words, slipped, 2, 'ءَاامَنُۥۥوَعَمِلُصصَاالِحَاات')).toEqual(allRight(words));
+  });
+
+  it('is followed from the open page to another surah, from its first word', async () => {
+    const { from, heard } = await reciteWithOpen(1, ISTIADHA, 2, SAID_BASMALA, 2, IKHLAS);
+    expect(from).toBe('112:1');
+    expect(heard('112:1', 4)).toEqual(allRight(wordsOf('112:1')));
+    expect(heard('1:2', 1)).toEqual([undefined]);
+  });
+
+  it('stays on the open page once its first words were said, and is marked when he slips into a similar ayah', async () => {
+    const { from, heard } = await reciteWithOpen(77, HAJJ);
+    expect(from).toBe('4:1');
+    expect(heard('4:1', 4)).toEqual(['right', 'right', 'right', 'right']);
+    expect(heard('4:1', 12)).toContain('wrong');
   });
 });
 
