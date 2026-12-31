@@ -3,9 +3,10 @@ import { expect,it } from 'vitest';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
 import { loadModel } from '../../../src/lib/model/load';
-import { unitLookup } from '../../../src/lib/model/review';
+import { corpus } from './corpus';
+import { historyPublication } from './historyPublication';
 import { revision } from '../../../src/lib/knowledge/closure';
-import { keyOf,resolveEvidence } from '../../../src/lib/knowledge/evidence';
+import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Policy } from '../../../src/lib/knowledge/publication';
 import { catalogLayer } from '../extraction/catalogStories';
 import { savedStories } from '../extraction/savedStories';
@@ -47,7 +48,11 @@ function fixture(){
 
 it('retains every published assertion beside the catalog and invalidates a verse decision when support changes',()=>{
   const {graph,stories,visible,preview}=fixture();
-  const claim=resolveEvidence({unit:'siyar-v5-19-aisha',assertion:'a_a_ifk',predicate:'REVEALED_ABOUT'},unitLookup(loadModel('.')));
+  const folders=loadModel('.');
+  const research=corpus(folders,folders.flatMap(f=>f.units)).graph;
+  const published=preview(research.evidence.map(({evidence,hash})=>({record:evidence.id,revision:hash})));
+  const {reader}=historyPublication(research,stories,published);
+  const {evidence:claim}=research.evidence.find(r=>r.evidence.id===keyOf('assertion','siyar-v5-19-aisha','a_a_ifk'))!;
   const edge=graph.relations.find(r=>r.kind==='REVEALED_ABOUT'&&r.source===claim.subject.key&&r.target===claim.object?.key)!;
   visible.add(edge.target);
   const other=structuredClone(claim);
@@ -61,14 +66,20 @@ it('retains every published assertion beside the catalog and invalidates a verse
     const policy=preview([...rows,...pending.revisions]);
     const result=storyLinks(graph,stories,visible,policy);
     const input=result.reader.verseInputs.find(p=>p.verse.about===JSON.parse(edge.target)[1]&&p.verse.from===JSON.parse(edge.source)[1])!;
-    return {policy,ids:input.assertions.map(a=>a.id)};
+    const quiz=revelationQuiz(stories,result,reader);
+    const key='SIRA:revealed:'+JSON.parse(input.event)[1]+':'+input.verse.from;
+    return {policy,ids:input.assertions.map(a=>a.id),question:quiz.questions.find(q=>q.key===key),
+      held:quiz.held.find(h=>h.key===key)?.reason};
   };
   const both=select(graph.evidence);
   expect(both.ids.sort()).toEqual([claim.id,other.id].sort());
+  expect(both.question).toBeUndefined();
+  expect(both.held).toBe('missing or disputed report');
   edge.evidence=[claim.id,...edge.evidence.slice(1,-1),other.id];
   expect(storyLinks(graph,stories,visible,both.policy).excluded).toEqual([]);
   const withdrawn=select(graph.evidence.slice(0,1));
   expect(withdrawn.ids).toEqual([claim.id]);
+  expect(withdrawn.question?.sources?.map(s=>s.book).sort()).toEqual(['سير أعلام النبلاء','صحيح البخاري'].sort());
   expect(storyLinks(graph,stories,visible,{...both.policy,publications:both.policy.publications.filter(p=>p.record!==other.id)}).excluded.length).toBeGreaterThan(0);
 });
 

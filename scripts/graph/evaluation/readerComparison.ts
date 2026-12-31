@@ -81,14 +81,17 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
   if(kind==='transmission') return graph.evidence.flatMap(({evidence:r})=>r.subject.key===source&&r.object?.key===target&&r.assertion.predicate==='COMPANION_OF'?r.statements.flatMap(s=>s.quotes.filter(q=>q.volume===queryVolume&&q.page===queryPage&&q.witness.slug===queryWitness).map(q=>({text:q.raw,volume:q.volume,page:q.page}))):[]);
   const disagreement=(kind==='attendance'||kind==='battle')&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));
   const conflict=disagreement?{conflicting:true}:{};
-  const answers:unknown[]=selected.flatMap(e=>graph.evidence.filter(r=>e.evidence.includes(r.evidence.id)).map(({evidence:r})=>({
-    kind:e.kind,...(e.qualifiers.length&&{qualifiers:Object.fromEntries(e.qualifiers.filter(f=>f.evidence.includes(r.id)).map(f=>[f.predicate,f.value]))}),...conflict,status:r.assertion.status,quotes:r.statements.flatMap(s=>{
+  const answers:unknown[]=selected.flatMap(e=>graph.evidence.filter(r=>e.evidence.includes(r.evidence.id)).map(({evidence:r})=>{
+    const qualifiers=e.qualifiers.filter(f=>f.evidence.includes(r.id));
+    const quotes=r.statements.flatMap(s=>{
       const origin=s.report.origin;
       const by='mention' in origin?r.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
       const frame=r.citations.filter(c=>s.report.frame?.includes(c.selector.id)).map(c=>c.raw);
       return s.quotes.map(q=>({text:q.raw,volume:q.volume,page:q.page,by:by?[by]:[],frame}));
-    }),reports:r.statements.map(s=>s.report)
-  })));
+    });
+    return {kind:e.kind,...(qualifiers.length&&{qualifiers:Object.fromEntries(qualifiers.map(f=>[f.predicate,f.value]))}),
+      ...conflict,status:r.assertion.status,quotes,reports:r.statements.map(s=>s.report)};
+  }));
   for(const edge of selected)for(const {id,payload:p} of witnesses){
     if(!edge.evidence.includes(id))continue;
     if('passages' in p)answers.push({kind:edge.kind,...conflict,role:p.role,source:p.source,quotes:p.passages});

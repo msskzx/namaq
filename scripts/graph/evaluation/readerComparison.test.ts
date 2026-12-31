@@ -36,11 +36,12 @@ it('returns only the attested inclusive range from a packaged commentary',()=>{
   for(const ayah of ['2:1','2:5','3:2']) expect(graphAnswer(graph,{kind:'tafsir',ayah})).toEqual([]);
 });
 
-it('reports each account with its own wording when two accounts share a battle link',()=>{
-  const refs=['a','b'] as const;
-  const graph={entities:[],relations:[{kind:'KILLED_IN',source:'["PERSON","p"]',target:'["EVENT","e"]',
-    evidence:refs,qualifiers:refs.map(ref=>({predicate:'said',value:ref,evidence:[ref]}))}],
+it('reports each account with its own wording when accounts share a battle link',()=>{
+  const refs=['a','b','plain'] as const;
+  const graph={entities:[],relations:[{kind:'ABSENT_FROM',source:'["PERSON","p"]',target:'["EVENT","e"]',
+    evidence:refs,qualifiers:refs.filter(ref=>ref!=='plain').map(ref=>({predicate:'said',value:ref,evidence:[ref]}))}],
     evidence:refs.map(id=>({evidence:{id,assertion:{status:'PROPOSED'},statements:[]}}))} as unknown as Graph;
-  expect(graphAnswer(graph,{kind:'battle',person:'p',event:'e'})).toMatchObject(
-    refs.map(said=>({qualifiers:{said}})));
+  const answers=graphAnswer(graph,{kind:'battle',person:'p',event:'e'});
+  expect(answers).toMatchObject([{qualifiers:{said:'a'}},{qualifiers:{said:'b'}},{kind:'ABSENT_FROM'}]);
+  expect(answers[2]).not.toHaveProperty('qualifiers');
 });
