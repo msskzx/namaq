@@ -32,7 +32,7 @@ export async function buildPhone(snapshot?:string, finish?:(file:string,graph:st
   const {source:graph,selection,subset}=selectPreview(research);
   const {entities,relations,evidence,...header}=subset;
   equal(entities.map(e=>e.id),graph.entities.map(e=>e.id));
-  equal(relations.map(e=>e.id),graph.relations.map(e=>e.id));
+  equal(relations,graph.relations);
   const profiles=await presentBiographies(subset,selection);
   const fingerprint=checksum(subset);
   await publishPhone('.cache/graph/phone',async dir=>{

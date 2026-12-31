@@ -13,7 +13,7 @@ import { placeOf } from '@shared/history';
 import { contested, uniqueCitations } from '@shared/placeTies';
 import { citeSource } from '@shared/quiz/sources';
 import { revealedIn } from '@shared/stories/story';
-import { factSources } from '@shared/tarajim';
+import { ayahAccounts, factSources } from '@shared/tarajim';
 import { CompareBody } from '@/components/AyahPreviewSheet';
 import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
 import { PlaceQuotes } from '@/components/battles/BattleParts';
@@ -120,7 +120,7 @@ function PeoplePart({ ayah, sections, palette }: { ayah: string; sections: AyahS
   const told = new Map(sectionsOf(sections, 'sira').flatMap(({ story, ayat }) => (revealedIn(ayat) && ayat.about ? [[ayat.about.slug, { story, ayat }] as const] : [])));
   return <View style={{ gap: 18 }}>{peopleOfAyah(ayah, sections).map(({ slug, why }) => {
     const person = findPerson(slug)!;
-    const facts = person.ayat.filter(fact => fact.value === ayah);
+    const facts = ayahAccounts(person.ayat.filter(fact => fact.value === ayah));
     const report = told.get(slug);
     const refs = report?.ayat.refs.slice(0, 1) ?? [];
     return (

@@ -42,10 +42,10 @@ export default function ScienceScreen() {
     setAsked(next);
     appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - topSpace - 8), animated: true }), true);
   };
-  const list = useQuizList();
+  const listOf = useQuizList();
   const five = useReplaceQuiz(() => {
     if (!asked) return;
-    setRun(startSolo({ ...DEFAULT_SOLO, kinds: [asked.kind as QuizTopic], length: 5, list }));
+    setRun(startSolo({ ...DEFAULT_SOLO, kinds: [asked.kind as QuizTopic], length: 5, list: listOf(asked.kind) }));
     pushPage('/quiz/play');
   });
   const branches = shownBranches(branchesOf(section.id));

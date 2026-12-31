@@ -158,14 +158,14 @@ test('the solo setup opens with nothing picked, says what a subject and the opti
   await expect(page.getByRole('button', { name: `علوم القرآن، ${FEED_QUIZ_NAMES.RECITE}، ${FEED_QUIZ_NAMES.BRANCHES}` })).toBeVisible();
   await expect(start).toBeEnabled();
   await expect(start).toBeInViewport();
-  await page.getByRole('button', { name: 'خيارات أخرى', exact: true }).click();
+  await page.getByRole('button', { name: 'خيارات أخرى، الجزء ٣٠', exact: true }).click();
   await page.getByRole('button', { name: 'صعب', exact: true }).click();
   await page.getByRole('button', { name: 'تم', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'خيارات أخرى، صعب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خيارات أخرى، الجزء ٣٠، صعب' })).toBeVisible();
   await open(page, '/quiz/solo');
   await expect(start).toBeDisabled();
   await pickKinds(page, 'BRANCHES');
-  await expect(page.getByRole('button', { name: 'خيارات أخرى، صعب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خيارات أخرى، الجزء ٣٠، صعب' })).toBeVisible();
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered writes nothing of ours under the choices and no «الشاهد» (owner, 2026-12-12), and one «افتح» to the place', async ({ page }) => {

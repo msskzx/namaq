@@ -108,7 +108,7 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
     const order = item.kind === 'EVENT' && story ? item.people.map(p => keyOf('PERSON', p.person)) : undefined;
     const summaries = item.readings?.map(({ text, of }) => ({ text, refs: of.map(id => keyOf('assertion', ...id.split('#'))) }));
     insert.run(event, item.name, battle ? 'battle' : story ? 'story' : 'event', pin, matches[0]?.edge ?? null,
-      JSON.stringify({ grouping, heading, context, order, placeQuote, summaries }));
+      JSON.stringify({ grouping, heading, context, order, placeQuote, summaries, pinRefs: matches[0]?.refs }));
     for (const report of story?.reports ?? []) {
       const source = reports.get(report.witness);
       if (!source || source.event !== event) throw Error('Missing story mention source ' + report.witness);

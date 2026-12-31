@@ -10,7 +10,7 @@ import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, marksOfAyah, restoreMarks, subscribeAyahMarks, type AyahMarks } from '@shared/ayahMarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
-import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
+import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, questionScope, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { openAnswerPage } from '@/lib/answerPage';
 import { gradedTree } from '@shared/quiz/feedback';
@@ -540,7 +540,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home =
   const [resultTall, setResultTall] = useState(0);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
-  const asked = given ?? feedRun(kind, seed, memorized && questions ? memorized : null);
+  const asked = given ?? feedRun(kind, seed, questionScope(memorized, questions, kind));
   const [run, setRun] = useState<SoloRun | null>(asked);
   const [runOf, setRunOf] = useState(asked);
   if (runOf !== asked) { setRunOf(asked); setRun(asked); }
@@ -606,8 +606,10 @@ function OpeningPost({ seed, palette: base }: { seed: number; palette: Palette }
   const palette = usePictured(base, QUIZ_FEATURE[OPENINGS]);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
-  const surah = useMemo(() => openingSurah(seed, memorized && questions && !('all' in memorized)
-    ? Array.from({ length: 114 }, (_, i) => i + 1).filter(n => isMemorized(`${n}:1`, memorized)) : undefined), [seed, memorized, questions]);
+  const surah = useMemo(() => {
+    const scope = questionScope(memorized, questions);
+    return openingSurah(seed, scope && !('all' in scope) ? Array.from({ length: 114 }, (_, i) => i + 1).filter(n => isMemorized(`${n}:1`, scope)) : undefined);
+  }, [seed, memorized, questions]);
   return surah ? <ForgottenPost ayah={`${surah}:1`} title={FEED_QUIZ_NAMES[OPENINGS]} Icon={QUIZ_ICON[OPENINGS]} art={QUIZ_FEATURE[OPENINGS]} palette={palette} /> : null;
 }
 
@@ -1733,19 +1735,19 @@ const drawable = (interest: Interest): Interest => {
 };
 
 let warmed = false;
-function warmFeed(day: number, memorized: Memorized | null) {
+function warmFeed(day: number, scopeOf: (kind: QuizTopic) => Memorized | null) {
   if (warmed) return;
   warmed = true;
   const steps: (() => unknown)[] = [
     ...LIST_KINDS.map(kind => () => itemsOf(kind)),
     ...FEED_QUIZ_KINDS.filter(kind => kind !== OPENINGS && nowQuiz(kind)).map(kind => () => {
       const book = QUIZ_BOOKS[kind];
-      if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), memorized);
+      if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), scopeOf(kind));
     }),
     () => orderSurahList(),
     ...narrowedInterests(pickedItems.read()).map(drawable).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
       for (const slot of feedRounds([interest], FIRST_CARDS, { day, shown: readShown() })[round]) {
-        if (slot.quiz && slot.kind !== OPENINGS) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
+        if (slot.quiz && slot.kind !== OPENINGS) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), scopeOf(slot.kind as QuizTopic));
       }
     })),
   ];
@@ -2008,7 +2010,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const picked = useSettledPicked();
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
   const books = useBooks();
-  useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
+  useOnChange([], () => warmFeed(day, kind => questionScope(memorized, questions, kind)));
   const frozen = useMemo(() => ({ picked: pickedItems.read(), surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
     const chosen = narrowedInterests(frozen.picked);

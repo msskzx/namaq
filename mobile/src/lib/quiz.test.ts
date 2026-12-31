@@ -8,8 +8,9 @@ import type { BranchAyah } from '@shared/quran/branches';
 import corpus from '@shared/quran/quranText/corpus';
 import { isAsked } from '@shared/quiz/score';
 import { DEFAULT_SETTINGS } from '@shared/party/rules';
-import { QUIZ_LENGTHS } from '@shared/quiz/settings';
-import { availability, blanksOf, missedOf, resultLines, retryMissed, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type SoloRun } from './quiz';
+import { AMMA, FEW_IN_AMMA, withMemorizedScope } from '@shared/memorized';
+import { QUIZ_LENGTHS, RANGED_TOPICS } from '@shared/quiz/settings';
+import { availability, blanksOf, missedOf, resultLines, retryMissed, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, SOLO_KINDS, soloAsked, soloRanged, soloScore, startSolo, submit, typeAnswer, type SoloRun, type SoloSettings } from './quiz';
 import type { AskedBranchQuestion } from '@shared/quiz/branchQuestions';
 import { num } from '@shared/quran/arabicNumber';
 
@@ -28,6 +29,28 @@ describe('solo quiz on the phone', () => {
     expect(cleanSolo({ kinds: ['RECITE', 'nope' as never, 'SURAH'] }).kinds).toEqual(['SURAH', 'RECITE']);
     expect(cleanSolo({ difficulty: 'hard' }).difficulty).toBe('hard');
     expect(cleanSolo({ difficulty: 'nope' as never }).difficulty).toBe('medium');
+  });
+
+  it('has five questions in Juz Amma for every kind a new person is asked from it (owner, 2026-12-31)', () => {
+    const list = { ...DEFAULT_LIST, filters: withMemorizedScope(DEFAULT_LIST.filters, AMMA) };
+    const short = SOLO_KINDS.filter(kind => RANGED_TOPICS.includes(kind) && startSolo({ ...DEFAULT_SOLO, kinds: [kind], list }, seeded(4)).questions.length < DEFAULT_SOLO.length);
+    expect(short).toEqual(FEW_IN_AMMA);
+  });
+
+  it('never takes the starting range for the range a person chose', () => {
+    const juz = (settings: SoloSettings) => settings.list.filters.juz;
+    const fresh = cleanSolo({ kinds: ['RECITE'] });
+    const asked = soloAsked(fresh, null, true);
+    expect(juz(asked)).toBe('30');
+    expect(juz(soloAsked(cleanSolo({ kinds: ['TAFSIR'] }), null, true))).toBeUndefined();
+
+    const narrowed = soloRanged(fresh, asked, { ...asked.list, filters: { ...asked.list.filters, differences: 'ORDER' } });
+    expect(juz(soloAsked(cleanSolo(narrowed), null, true))).toBe('30');
+    expect(juz(soloAsked(cleanSolo(narrowed), AMMA, false))).toBeUndefined();
+    expect(narrowed.list.filters.differences).toBe('ORDER');
+
+    const whole = soloRanged(fresh, asked, DEFAULT_LIST);
+    expect(juz(soloAsked(cleanSolo(whole), null, true))).toBeUndefined();
   });
 
   it('counts the questions the filters hold, as the website does', () => {

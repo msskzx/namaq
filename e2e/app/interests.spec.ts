@@ -17,8 +17,12 @@ test.describe('the first open', () => {
     await expect(heading('تعرّف إلى أبي بكر رضي الله عنه')).toBeInViewport();
     await swipePager(page, -0.6);
     await expect(heading('افهم معناها')).toBeInViewport();
-    await page.getByRole('tab', { name: 'وشاهد قصة مرسومة' }).click();
-    await expect(heading('وشاهد قصة مرسومة')).toBeInViewport();
+    await page.getByRole('tab', { name: 'انظر أين الغار' }).click();
+    await expect(heading('انظر أين الغار')).toBeInViewport();
+    await page.getByRole('button', { name: 'في جبل ثور قرب مكة. المس مكة.' }).click();
+    await page.mouse.click(220, 500);
+    await expect(heading('وشاهد قصة الغار')).toBeInViewport();
+    await expect(page.getByText(/ثَالِثُهُمَا\.»$/).last()).toBeAttached();
     await onward.last().click();
     await expect(heading('ستجد أيضًا')).toBeInViewport();
     await page.getByRole('button', { name: 'ابدأ', exact: true }).click();

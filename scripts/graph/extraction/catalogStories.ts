@@ -1,3 +1,4 @@
+import { consolidateRelations, filterSupport } from '../assembly/relations';
 import { savedStories } from './savedStories';
 import { eventRoles,roleIndex } from './eventRoles';
 import { speechTurns } from './speech';
@@ -60,17 +61,13 @@ export function catalogLayer(stories:CatalogStory[],known:Set<string>) {
 }
 
 export function additions(base:Graph,stories:CatalogStory[]) {
-  const layer=catalogLayer(stories,new Set(base.entities.map(e=>e.id)));
-  const key=({kind,source:from,target:to}:Graph['relations'][number])=>canonical([kind,from,to]);
-  const prior=new Set(base.relations.map(key));
-  layer.relations=layer.relations.filter(e=>!prior.has(key(e)));
-  return layer;
+  return catalogLayer(stories,new Set(base.entities.map(e=>e.id)));
 }
 
 export function verifyCatalog(graph:Graph) {
   const stories=(graph.witnesses??[]).flatMap(({payload:p})=>'origin' in p&&p.origin==='catalog'?[p]:[]);
-  const catalog=(e:Graph['relations'][number])=>e.id.startsWith('["catalog",');
-  const edges=graph.relations.filter(catalog);
+  const refs=new Set(graph.witnesses?.filter(({payload:p})=>'story' in p||'origin' in p&&p.origin==='catalog').map(w=>w.id));
+  const edges=filterSupport(graph.relations,ref=>refs.has(ref));
   const support=graph.witnesses?.filter(w=>'story' in w.payload)??[];
   if(!stories.length&&!edges.length&&!support.length) return graph;
   stories.sort((a,b)=>a.id.localeCompare(b.id,'en'));
@@ -79,7 +76,7 @@ export function verifyCatalog(graph:Graph) {
   const sorted=saved.toSorted((a,b)=>a.id.localeCompare(b.id,'en'));
   if(graph.target!=='research'||graph.projection!=='integrated'||canonical(stories)!==canonical(sorted))
     throw Error('unverified catalog selections');
-  const core={...graph,relations:graph.relations.filter(e=>!catalog(e))};
+  const core={...graph,relations:filterSupport(graph.relations,ref=>!refs.has(ref))};
   const expected=additions(core,saved);
   const entities=new Map(graph.entities.map(e=>[e.id,e]));
   if(edges.some(e=>!entities.has(e.source)||!entities.has(e.target)))throw Error('catalog binding mismatch: missing endpoint');
@@ -87,7 +84,7 @@ export function verifyCatalog(graph:Graph) {
   if(canonical(support.sort(byId))!==canonical(expected.witnesses!.filter(w=>'story' in w.payload).sort(byId)))
     throw Error('story evidence mismatch');
   if(expected.entities.some(e=>e.attestations.some(ref=>!entities.get(e.id)?.attestations.includes(ref)))||
-    canonical(expected.relations.sort(byId))!==canonical(edges.sort(byId))) throw Error('catalog binding mismatch');
+    canonical(consolidateRelations(expected.relations).sort(byId))!==canonical(edges.sort(byId))) throw Error('catalog binding mismatch');
   return core;
 }
 

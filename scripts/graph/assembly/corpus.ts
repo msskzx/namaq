@@ -1,3 +1,4 @@
+import { consolidateRelations } from './relations';
 import type { UnitFile,WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
@@ -99,6 +100,6 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     evidence.push(...records);
   }
   const graph:Graph = {schema:1,target:policy?.target??'research',projection:'corpus',entities:[...entities.values()],
-    relations,evidence,...(books && {witnesses:books.witnesses})};
+    relations:consolidateRelations(relations),evidence,...(books && {witnesses:books.witnesses})};
   return {graph,excluded};
 }

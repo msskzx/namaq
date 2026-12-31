@@ -1,5 +1,6 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Image, ScrollView, View, type ImageSourcePropType } from 'react-native';
+import { memo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ScrollView, View, type LayoutRectangle } from 'react-native';
+import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { ArrowLeft, Check } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { interestsAsked } from '@shared/interests';
@@ -8,42 +9,18 @@ import { FullScreen } from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
-import Snippet, { LitRing, SnippetDoor } from '@/ui/Snippet';
+import Snippet from '@/ui/Snippet';
+import { Moved, MoveStage, useStepMove } from '@/ui/StepMove';
 import { HALF_SHAPE, HalfDoors } from '@/ui/SectionDoors';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import type { HeadArt } from '@/ui/headArt';
-import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { onPicture, type PICTURE_GROUND } from '@/lib/palette';
-import { SCENE_SOURCE } from '@/lib/welcome';
-
-const SHOT_WIDTH = 440;
-const SHOTS = {
-  mushaf: { height: 655, dark: require('../../assets/welcome/mushaf-dark.webp'), light: require('../../assets/welcome/mushaf-light.webp') },
-  ayah: { height: 365, dark: require('../../assets/welcome/ayah-dark.webp'), light: require('../../assets/welcome/ayah-light.webp') },
-  person: { height: 110, dark: require('../../assets/welcome/person-dark.webp'), light: require('../../assets/welcome/person-light.webp') },
-  ties: { height: 338, dark: require('../../assets/welcome/ties-dark.webp'), light: require('../../assets/welcome/ties-light.webp') },
-  map: { height: 956, dark: require('../../assets/welcome/map-dark.webp'), light: require('../../assets/welcome/map-light.webp') },
-  scene: { height: 670, dark: require('../../assets/welcome/scene.webp'), light: require('../../assets/welcome/scene.webp') },
-} as const satisfies Record<string, { height: number; dark: ImageSourcePropType; light: ImageSourcePropType }>;
+import { LAST_MOVE, LeaveCave, leaves, MOVES, rises, shows } from './welcome/moves';
+import { groundOf, STOPS, type Size, type Stop } from './welcome/stops';
 
 const ROOM = { head: 78, button: 50, gap: 12, bottom: 16 };
 const roomFor = (height: number) => height - ROOM.head - ROOM.button - 2 * ROOM.gap - ROOM.bottom;
-
-type Size = { width: number; height: number };
-const MUSHAF = { firstLine: 60.5, line: 58.1, lines: 10 };
-const MAP_MOST = 620;
-const DOOR = { gap: 0.012, wide: 0.23 };
-const CARDS = 2 * 0.5 * HALF_SHAPE + 3 * DOOR.gap;
-const shaped = (tall: number) => (most: number, room: number): Size => {
-  const width = Math.min(most, room / tall);
-  return { width, height: width * tall };
-};
-const wholeLines = (width: number, room: number): Size => {
-  const heights = Array.from({ length: MUSHAF.lines }, (_, line) => (SHOTS.mushaf.height - MUSHAF.firstLine - line * MUSHAF.line) * width / SHOT_WIDTH);
-  return { width, height: heights.find(height => height <= room) ?? heights[MUSHAF.lines - 1] };
-};
-const BADR = { x: 0.4557, y: 0.5447, from: '60%', width: 0.132, height: 0.068 } as const;
 
 const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'الحديث', art: 'hadith' }, { label: 'التراجم', art: 'people' },
@@ -52,72 +29,11 @@ const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'الغزوات', art: 'battles' }, { label: 'المتشابهات', art: 'trees' },
   { label: 'النسب', art: 'nasab' }, { label: 'العلاقات', art: 'ties' },
 ];
+const REST = { title: 'ستجد أيضًا', line: 'ابدأ الآن، وغيّر ما يظهر لك متى شئت.' };
 
-type Drawn = { width: number; palette: Palette };
-
-function Shot({ name, width, palette, style }: Drawn & { name: keyof typeof SHOTS; style?: { position: 'absolute'; bottom?: number; top?: number | `${number}%`; marginTop?: number } }) {
-  const shot = SHOTS[name];
-  return <Image source={shot[palette.scheme]} accessible={false} fadeDuration={0} style={[{ width, height: width * shot.height / SHOT_WIDTH }, style]} />;
-}
-
-const Mushaf = (drawn: Drawn) => <Shot name="mushaf" {...drawn} style={{ position: 'absolute', bottom: 0 }} />;
-
-const Ayah = ({ width, palette }: Drawn) => {
-  const gap = width * DOOR.gap;
-  const half = { width: (width - 3 * gap) / 2, height: width * HALF_SHAPE / 2 };
-  return (
-    <>
-      <Shot name="ayah" width={width} palette={palette} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, paddingHorizontal: gap }}>
-        <SnippetDoor art="tafsir" label="تفسيرها" line="السعدي" {...half} />
-        <SnippetDoor on art="caliphs" label="من تشير إليه" line="أبو بكر الصديق" {...half} />
-        <SnippetDoor art="words" label="كلماتها" {...half} />
-        <SnippetDoor art="irab" label="إعرابها" {...half} />
-      </View>
-    </>
-  );
-};
-
-const Person = ({ width, palette }: Drawn) => {
-  const gap = width * DOOR.gap;
-  return (
-    <>
-      <Shot name="person" width={width} palette={palette} />
-      <Shot name="ties" width={width} palette={palette} />
-      <View style={{ paddingHorizontal: gap }}><SnippetDoor on art="atlas" label="أماكنه" width={width - 2 * gap} height={width * DOOR.wide} /></View>
-    </>
-  );
-};
-
-const Badr = ({ width, palette }: Drawn) => {
-  const height = width * SHOTS.map.height / SHOT_WIDTH;
-  return (
-    <>
-      <Shot name="map" width={width} palette={palette} style={{ position: 'absolute', top: BADR.from, marginTop: -height * BADR.y }} />
-      <LitRing width={width * BADR.width} height={width * BADR.height} style={{ position: 'absolute', top: BADR.from, left: width * (BADR.x - BADR.width / 2), marginTop: -width * BADR.height / 2 }} />
-    </>
-  );
-};
-
-const SOURCE = 0.035;
-const Scene = ({ width, palette }: Drawn) => (
-  <>
-    <Shot name="scene" width={width} palette={palette} style={{ position: 'absolute', top: 0 }} />
-    <Text style={{ position: 'absolute', bottom: 6, right: 14, color: ON_PICTURE.ink, fontSize: width * SOURCE, lineHeight: width * SOURCE * 1.6 }}>{SCENE_SOURCE}</Text>
-  </>
-);
-
-type Stop = { title: string; line: string; go: string; ground?: keyof typeof PICTURE_GROUND; size: (width: number, room: number) => Size; Draw: (drawn: Drawn) => ReactNode };
-const STOPS: readonly Stop[] = [
-  { title: 'ابدأ من آية', line: 'المس الآية المضاءة.', go: 'تابع الرحلة', size: wholeLines, Draw: Mushaf },
-  { title: 'افهم معناها', line: 'واعرف من تشير إليه. المس اسمه.', go: 'تابع الرحلة', ground: 'mushaf', size: shaped(SHOTS.ayah.height / SHOT_WIDTH + CARDS), Draw: Ayah },
-  { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس أماكنه.', go: 'تابع الرحلة', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + DOOR.wide + DOOR.gap), Draw: Person },
-  { title: 'انظر أين شهد بدرًا', line: 'المس بدرًا على الخريطة.', go: 'تابع الرحلة', size: (width, room) => ({ width, height: Math.min(room, MAP_MOST) }), Draw: Badr },
-  { title: 'وشاهد قصة مرسومة', line: 'عبد الله بن عتيك رضي الله عنه في حصن أبي رافع.', go: 'تابع', size: shaped(SHOTS.scene.height / SHOT_WIDTH), Draw: Scene },
-];
 const LAST = STOPS.length;
 const STEPS = Array.from({ length: LAST + 1 }, (_, i) => i);
-const NAMES = [...STOPS.map(stop => stop.title), 'ستجد أيضًا'];
+const NAMES = [...STOPS.map(stop => stop.title), REST.title];
 
 function Heading({ title, line, palette }: { title: string; line: string; palette: Palette }) {
   return (
@@ -134,34 +50,96 @@ const Page = ({ children }: { children: ReactNode }) => (
 
 const cardsThatFit = ({ width, height }: Size) => 2 * Math.max(3, Math.floor((roomFor(height) + DOOR_GAP) / (Math.round((width - DOOR_GAP) / 2 * HALF_SHAPE) + DOOR_GAP)));
 
-function StopPage({ stop, page, onNext, palette }: { stop: Stop; page: Size; onNext: () => void; palette: Palette }) {
-  const { title, line, go, ground, size, Draw } = stop;
+type Laid = { picture?: LayoutRectangle; button?: LayoutRectangle };
+type OnLaid = (laid: Laid) => void;
+
+const Onward = ({ last, label, onPress, onLaid }: { last: boolean; label: string; onPress?: () => void; onLaid?: OnLaid }) => (
+  <View style={{ marginTop: 'auto' }} onLayout={event => onLaid?.({ button: event.nativeEvent.layout })}>
+    <Button big variant="primary" Icon={last ? Check : ArrowLeft} label={label} onPress={onPress} />
+  </View>
+);
+
+function StopPage({ stop, page, onNext, onLaid, palette }: { stop: Stop; page: Size; onNext: () => void; onLaid: OnLaid; palette: Palette }) {
+  const { title, line, go, size, Draw } = stop;
   const { width, height } = size(page.width - 2 * PAGE_GUTTER - 2, roomFor(page.height));
-  const drawn = ground ? onPicture(palette, ground) : palette;
+  const drawn = groundOf(stop, palette);
   return (
     <Page>
       <Heading title={title} line={line} palette={palette} />
-      <Snippet label={line} onPress={onNext} width={width} height={height} palette={drawn}><Draw width={width} palette={drawn} /></Snippet>
-      <View style={{ marginTop: 'auto' }}><Button big variant="primary" Icon={ArrowLeft} label={go} onPress={onNext} /></View>
+      <View style={{ alignSelf: 'center' }} onLayout={event => onLaid({ picture: event.nativeEvent.layout })}>
+        <Snippet label={line} onPress={onNext} width={width} height={height} palette={drawn}><Draw width={width} height={height} palette={drawn} /></Snippet>
+      </View>
+      <Onward last={false} label={go} onPress={onNext} onLaid={onLaid} />
     </Page>
   );
 }
 
+function RestPage({ page, onDone, onLaid, palette }: { page: Size; onDone: () => void; onLaid: OnLaid; palette: Palette }) {
+  return (
+    <Page>
+      <Heading {...REST} palette={palette} />
+      <View onLayout={event => onLaid({ picture: event.nativeEvent.layout })}><HalfDoors links={MORE.slice(0, cardsThatFit(page))} across={2} /></View>
+      <Onward last label="ابدأ" onPress={onDone} onLaid={onLaid} />
+    </Page>
+  );
+}
+
+const Between = memo(function Between({ clock, at, laid, page, palette }: { clock: SharedValue<number>; at: number; laid: readonly Laid[]; page: Size; palette: Palette }) {
+  const [from, to] = [laid[at], laid[at + 1]];
+  if (!from?.picture || !from.button || !to?.picture) return null;
+  const leaving = at + 1 === LAST;
+  const times = leaving ? LAST_MOVE : MOVES[at];
+  const head = { position: 'absolute', top: 0, left: PAGE_GUTTER, right: PAGE_GUTTER, direction: 'rtl' } as const;
+  const foot = { position: 'absolute', left: from.button.x, top: from.button.y, width: from.button.width, direction: 'rtl' } as const;
+  const { Draw } = leaving ? { Draw: null } : MOVES[at];
+  return (
+    <>
+      <Moved clock={clock} motion={leaves(60, 180)} style={head}><Heading title={STOPS[at].title} line={STOPS[at].line} palette={palette} /></Moved>
+      <Moved clock={clock} motion={shows(times.heading, 220)} style={head}><Heading {...(leaving ? REST : STOPS[at + 1])} palette={palette} /></Moved>
+      {Draw ? <Draw clock={clock} from={from.picture} to={to.picture} palette={palette} /> : <>
+        <LeaveCave clock={clock} from={from.picture} palette={palette} />
+        <View style={{ position: 'absolute', left: to.picture.x, top: to.picture.y, width: to.picture.width, direction: 'rtl', gap: DOOR_GAP }}>
+          {MORE.slice(0, cardsThatFit(page)).flatMap((_, i, all) => (i % 2 ? [] : [
+            <Moved key={i} clock={clock} motion={rises(LAST_MOVE.cards + i / 2 * LAST_MOVE.each, LAST_MOVE.comes, -12)}><HalfDoors links={all.slice(i, i + 2)} across={2} /></Moved>,
+          ]))}
+        </View>
+      </>}
+      <Moved clock={clock} motion={leaves(leaving ? 200 : Infinity, 200)} style={foot}><Onward last={false} label={STOPS[at].go} /></Moved>
+      {leaving || STOPS[at + 1].go !== STOPS[at].go
+        ? <Moved clock={clock} motion={shows(leaving ? LAST_MOVE.button : times.heading, 250)} style={foot}><Onward last={leaving} label={leaving ? 'ابدأ' : STOPS[at + 1].go} /></Moved> : null}
+    </>
+  );
+});
+
 export default function Welcome({ palette }: { palette: Palette }) {
   const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const [step, setStep] = useState(0);
-  useOnChange([asked], () => { if (!asked) setStep(0); });
+  const [laid, setLaid] = useState<readonly Laid[]>([]);
+  const [page, setPage] = useState<Size>({ width: 0, height: 0 });
+  const move = useStepMove();
+  const reduced = useReducedMotion();
+  const pick = (at: number) => { move.stop(); setStep(at); };
+  useOnChange([asked], () => { if (!asked) pick(0); });
   const done = () => { interestsAsked.write(); newVisit(); };
+  const lay = (at: number): OnLaid => part => setLaid(was => Object.assign([...was], { [at]: { ...was[at], ...part } }));
+  const from = move.from ?? step;
+  const whole = (at: number) => {
+    const spot = laid[at];
+    return !!spot?.picture && !!spot.button && spot.button.y + spot.button.height <= page.height;
+  };
+  const next = () => {
+    if (move.from !== null) return;
+    move.start(step, reduced || !whole(step) || !whole(step + 1) ? null : step + 1 === LAST ? LAST_MOVE.length : MOVES[step].length, () => setStep(step + 1));
+  };
   return (
     <FullScreen open={!asked} onClose={done} title="" end="تخطَّ" palette={palette}>
-      <StepDots names={NAMES} at={step} onPick={setStep} palette={palette} />
-      <Pager data={STEPS} index={step} onIndex={setStep} keyOf={String} renderPage={(at, page) => at < LAST
-        ? <StopPage stop={STOPS[at]} page={page} onNext={() => setStep(at + 1)} palette={palette} />
-        : <Page>
-          <Heading title="ستجد أيضًا" line="ابدأ الآن، وغيّر ما يظهر لك متى شئت." palette={palette} />
-          <HalfDoors links={MORE.slice(0, cardsThatFit(page))} across={2} />
-          <View style={{ marginTop: 'auto' }}><Button big variant="primary" Icon={Check} label="ابدأ" onPress={done} /></View>
-        </Page>} />
+      <StepDots names={NAMES} at={step} onPick={pick} palette={palette} />
+      <View style={{ flex: 1 }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setPage({ width, height }); }}>
+        <Pager data={STEPS} index={step} onIndex={setStep} still={move.from !== null} keyOf={String} renderPage={(at, size) => at < LAST
+          ? <StopPage stop={STOPS[at]} page={size} onNext={next} onLaid={lay(at)} palette={palette} />
+          : <RestPage page={size} onDone={done} onLaid={lay(at)} palette={palette} />} />
+        <MoveStage move={move} palette={palette}>{from < LAST ? <Between key={from} clock={move.clock} at={from} laid={laid} page={page} palette={palette} /> : null}</MoveStage>
+      </View>
     </FullScreen>
   );
 }

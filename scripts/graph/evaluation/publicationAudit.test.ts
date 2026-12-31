@@ -20,5 +20,12 @@ it('reports a covered relation as held until its own publication and review matc
   expect(check([publication],[])).toBe('pending');
   expect(check([publication],[review])).toBe('selected');
   expect(check([publication],[{...review,revision:'old'}])).toBe('expired');
+  const second=structuredClone(evidence);
+  second.id='unpublished';
+  graph.evidence.push({evidence:second,hash});
+  edge.evidence=[...edge.evidence,second.id];
+  const audited=auditPublication(graph,{target:'prod',publications:[publication],reviews:[review]},[row]);
+  expect(audited.links[0].status).toBe('direct evidence selected');
+  expect(audited.links[0].paths[0].support.map(s=>s.reason)).toEqual(['selected','unpublished']);
   expect(()=>auditPublication(graph,{target:'prod',publications:[],reviews:[]},[{...row,edges:['missing']}])).toThrow(/unknown dashboard relation/);
 });

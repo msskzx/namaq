@@ -34,11 +34,13 @@ export function historyReader(db: DatabaseSync) {
   }
 
   function links(id: string) {
-    return sourceDb.getAllSync<Link>(linksSql, id, id).map(({ source, target, ...link }) => ({
-      ...link,
-      direction: source === id ? 'outgoing' as const : 'incoming' as const,
-      other: source === id ? target : source,
-    }));
+    const rows=sourceDb.getAllSync<Link>(linksSql, id, id);
+    return [...Map.groupBy(rows,row=>row.id).values()].map(group=>{
+      const {id:edge,kind,source,target}=group[0];
+      return {id:edge,kind,accounts:group.map(({ref,status})=>({ref,status})),
+        direction:source===id?'outgoing' as const:'incoming' as const,
+        other:source===id?target:source};
+    });
   }
 
   function person(slug: string) {

@@ -364,10 +364,11 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       companionOf: merge(links('COMPANION_OF')),
       ...attendance(merge(links('PARTICIPATED_IN', (entry) => !withTheEnemy(entry), attendanceQuote)),
         merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: attendanceQuote(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
-      ayat: [
+      ayat: [...Map.groupBy([
         ...of('REVEALED_ABOUT').map((entry) => ({ ...quoted(entry), kind: 'REVEALED_ABOUT' as const })),
         ...of('ABOUT_AYAH').map((entry) => ({ ...quoted(entry), kind: 'ABOUT' as const })),
-      ],
+      ], row => JSON.stringify([row.kind, row.value])).values()].map(([first, ...additional]) =>
+        additional.length ? { ...first, additional } : first),
     };
   }).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   // A title is shared when the converted entries give it to more than one person: «الفاروق» is one man's, «العشرة المبشرون بالجنة» a group's.

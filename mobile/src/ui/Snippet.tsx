@@ -7,13 +7,15 @@ import { ON_PICTURE, WELCOME_ART } from '@/lib/palette';
 import type { Palette } from '@/lib/theme';
 
 const CORNER = 12;
-const FRAME = 1;
+export const FRAME = 1;
 const lit = { borderWidth: 3, borderColor: WELCOME_ART.lit, boxShadow: WELCOME_ART.glow } as const;
+
+export const snippetFrame = (palette: Palette) => ({ borderRadius: 16, borderWidth: FRAME, borderColor: palette.rule, overflow: 'hidden', backgroundColor: palette.paper }) as const;
 
 export default function Snippet({ label, onPress, width, height, palette, children }: { label: string; onPress: () => void; width: number; height: number; palette: Palette; children: ReactNode }) {
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={{ alignSelf: 'center', width: width + 2 * FRAME, height: height + 2 * FRAME, borderRadius: 16, borderWidth: FRAME, borderColor: palette.rule, overflow: 'hidden', backgroundColor: palette.paper }}>
+      style={{ alignSelf: 'center', width: width + 2 * FRAME, height: height + 2 * FRAME, ...snippetFrame(palette) }}>
       {children}
     </Tap>
   );
@@ -21,6 +23,8 @@ export default function Snippet({ label, onPress, width, height, palette, childr
 
 export const LitRing = ({ width, height, style }: { width: number; height: number; style: ViewStyle }) =>
   <View style={{ ...style, width, height, borderRadius: height / 2, ...lit }} />;
+
+export const LitBand = ({ rounded, style }: { rounded: number; style: ViewStyle }) => <View style={{ ...style, borderRadius: rounded }} />;
 
 export type SnippetDoorProps = { art: HeadArt; label: string; line?: string; width: number; height: number; on?: boolean };
 export function SnippetDoor({ art, label, line, width, height, on = false }: SnippetDoorProps) {

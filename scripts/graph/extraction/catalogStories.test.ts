@@ -35,6 +35,11 @@ it('keeps mentions separate from roles, binds verse evidence and rejects reassig
   const refs=new Set(graph.witnesses?.filter(w=>'action' in w.payload).map(w=>w.id));
   for(const role of roles) expect(role.evidence.every(ref=>refs.has(ref))).toBe(true);
   const revelation=graph.relations.find(e=>e.kind==='REVEALED_ABOUT'&&JSON.parse(e.target)[0]==='EVENT')!;
+  const other={...revelation,evidence:['independent'] as const};
+  const prior={...base,relations:[other]};
+  const mixed=combine(prior,additions(prior,stories));
+  expect(mixed.relations.filter(e=>e.id===other.id).map(e=>e.evidence)).toEqual([[...revelation.evidence,'independent'].sort()]);
+  expect(verifyCatalog(mixed).relations).toEqual([other]);
   const answers=graphAnswer(graph,{kind:'story',event:JSON.parse(revelation.target)[1],ayah:JSON.parse(revelation.source)[1]});
   expect(answers.length).toBeGreaterThan(0);
   for(const answer of answers) expect(answer).toMatchObject({verseQuote:expect.any(String),range:expect.any(Array)});

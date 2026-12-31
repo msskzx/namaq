@@ -20,6 +20,13 @@ it('replays identified mentions without a registry and retains independent citat
   const derive=()=>relationshipNames(graph).get(id)!.facts;
   const facts=derive();
   expect(facts).toEqual([expect.objectContaining({predicate:'NAME',role:'full',value:'زيد بن عمرو',evidence:['one','two']})]);
+  const reversed=structuredClone(graph);
+  const edge=reversed.relations[0];
+  [edge.source,edge.target]=[edge.target,edge.source];
+  expect(relationshipNames(reversed).get(id)!.facts).toEqual([]);
+  edge.kind='MARRIED';
+  for(const row of reversed.evidence)row.evidence.assertion.predicate='MARRIED';
+  expect(relationshipNames(reversed).get(id)!.facts).toEqual(facts);
   graph.entities[0].facts=facts;
   expect(derive()).toEqual(facts);
   evidence[0].evidence.object.mention.occurrence=2;

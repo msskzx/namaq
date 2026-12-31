@@ -5,6 +5,8 @@ records and pinned editions, validates the graph and selects Preview revisions.
 CI builds one SQLite file and tests the phone readers against it. The
 [research exports](../scripts/graph/README.md) run separately. See the
 [data plan](plans/data-pipeline/plan.md) for the publication rules.
+[Relationship identity](../scripts/graph/README.md#relationship-identity) describes how the graph
+groups accounts and how both endpoints share the same citations.
 
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**

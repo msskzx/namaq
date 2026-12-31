@@ -1,7 +1,7 @@
 import { hasFormat } from '../assembly/projection';
 import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
-import { attendanceConflict,attendanceKinds,historical } from '../extraction/historyLinks';
+import { attendanceConflict,attendanceKinds } from '../extraction/historyLinks';
 import { valueKey } from '../../glossary/values';
 import { vocabularyReview } from '../vocabularyReview';
 import { relationshipNames } from '../resolution/relationshipNames';
@@ -116,7 +116,7 @@ export function index(graph:Graph) {
       for(const {report,quotes} of record.statements){
         const frame=record.citations.filter(c=>report.frame?.includes(c.selector.id)).map(c=>c.raw);
         for(const q of quotes)append(key(kind,from,to),{
-          predicate:kind,basis:[...frame,...(ofBattle(kind)?[record.assertion.status,...qualifiers.map(q=>q.predicate+' «'+q.value+'»')]:[])].join(' '),
+          predicate:kind,basis:[...frame,...(ofBattle(kind)?[record.assertion.status,...qualifiers.filter(q=>q.evidence.includes(ref)).map(q=>q.predicate+' «'+q.value+'»')]:[])].join(' '),
           citation:(sourceOf(q.witness.slug)==='siyar'?'Siyar':q.witness.slug)+' '+q.volume+'/'+q.page,
           passage:q.raw
         });
@@ -663,13 +663,14 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
         }
         scopedRows.push(item);
       }
+      const historical=new Set(scoped.witnesses?.filter(w=>'passages' in w.payload).map(w=>w.id));
       const extra=additions(input,compared,scoped,selected).extra;
       for(const r of extra)if(r.scope==='Entities'){
         Object.assign(r,properties(r,refs));
         r.evidence=r.evidence?.filter(ref=>refs.has(ref));
         if(r.family==='person'&&!r.evidence?.length){
-          const roles=scoped.relations.filter(e=>e.source===id(r.item)&&historical(e));
-          r.evidence=roles.flatMap(e=>e.evidence);
+          const roles=scoped.relations.filter(e=>e.source===id(r.item)&&e.evidence.some(ref=>historical.has(ref)));
+          r.evidence=roles.flatMap(e=>e.evidence.filter(ref=>historical.has(ref)));
           r.readings=roles.flatMap(e=>selected.readingsFor(key(e.kind,e.source,e.target)).readings??[])
             .map(t=>({...t,reused:false}));
         }

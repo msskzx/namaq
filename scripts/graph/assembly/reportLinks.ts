@@ -1,3 +1,4 @@
+import { filterSupport } from './relations';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { storyPublication } from './storyPublication';
@@ -23,8 +24,8 @@ export function reportLinks(graph:Graph,stories:ReturnType<typeof storyPublicati
       }else if(detail.start<p.start||detail.end>p.end||detail.start>=detail.end||detail.identity&&!visible.has(detail.identity))return [];
       proof.add(role.id);
     }
-    const edges=graph.relations.filter(r=>r.evidence.some(ref=>proof.has(ref))&&
-      (r.target===p.report||r.target===p.event)&&(r.source===p.event||visible.has(r.source)));
+    const edges=filterSupport(graph.relations.filter(r=>
+      (r.target===p.report||r.target===p.event)&&(r.source===p.event||visible.has(r.source))),ref=>proof.has(ref));
     if(!edges.some(r=>r.kind==='TOLD_IN'&&r.source===p.event&&r.target===p.report))return [];
     return [{id:keyOf('report-links',id),hash:digest(canonical({hash,book:book.hash,edges,roles:roles.get(p.id)})),edges,witness:id}];
   });

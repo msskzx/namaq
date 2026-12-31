@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
+import { readHistory } from '../../../mobile/src/lib/graph/history';
 import { graphEvents, placeSources } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { sqliteWriter } from '../writers/sqlite';
@@ -34,7 +35,7 @@ it('keeps competing years and both directions of a qualified roster account', ()
     INSERT INTO relation VALUES ('r','PARTICIPATED_IN','p','e');
     INSERT INTO fact VALUES ('one','e',NULL,0,'EVENT_DATE','year','4'), ('two','e',NULL,1,'EVENT_DATE','year','5'),
       ('side',NULL,'r',0,'with',NULL,'"p"');
-    INSERT INTO citation VALUES ('e',NULL,NULL,0,'a'),(NULL,'r',NULL,0,'a'),
+    INSERT INTO citation VALUES ('e',NULL,NULL,0,'a'),(NULL,'r',NULL,0,'a'),(NULL,'r',NULL,1,'b'),
       (NULL,NULL,'one',0,'a'), (NULL,NULL,'two',0,'b'), (NULL,NULL,'side',0,'b');
   `);
   const years = [{ year: 4, ref: 'a', disputed: true, setAside: false }, { year: 5, ref: 'b', disputed: true, setAside: true }];
@@ -47,10 +48,35 @@ it('keeps competing years and both directions of a qualified roster account', ()
   expect((await reader.all()).events).toEqual([event]);
   expect(event?.years).toEqual(years);
   expect(event?.links).toEqual(await reader.links('p'));
+  expect(event?.links.map(l=>l.evidence)).toEqual([['a','b']]);
   expect(event?.links[0].qualifiers[0].evidence).toEqual(['b']);
   db.exec("DELETE FROM citation WHERE property='side'");
   await expect(reader.byId('e')).rejects.toThrow('Missing history citation');
   await expect(reader.all()).rejects.toThrow('Missing history citation');
+}));
+
+it('shows only selected pin citations while retaining the other accounts on the location edge', () => history(async db => {
+  db.exec(`
+    CREATE TABLE history_name(person,name,bukhari);
+    UPDATE entity SET id='["EVENT","raid"]' WHERE id='e';
+    UPDATE history_event SET event='["EVENT","raid"]',pin='["PLACE","town"]',pin_edge='r',presentation='{"pinRefs":["a"]}';
+    INSERT INTO entity VALUES ('["PLACE","town"]','PLACE');
+    INSERT INTO evidence VALUES
+      ('a','{"witness":{"id":"a","payload":{"source":"geonames","citation":"GeoNames 1"}}}'),
+      ('b','{"witness":{"id":"b","payload":{"source":"geonames","citation":"GeoNames 2"}}}'),
+      ('site','{"witness":{"id":"site","payload":{"source":"geonames","citation":"GeoNames 3"}}}');
+    INSERT INTO relation VALUES ('r','HAPPENED_AT','["EVENT","raid"]','["PLACE","town"]');
+    INSERT INTO fact VALUES ('name','["PLACE","town"]',NULL,0,'NAME','full','"بلدة"'),
+      ('lat','["PLACE","town"]',NULL,1,'LATITUDE',NULL,'33'),('lon','["PLACE","town"]',NULL,2,'LONGITUDE',NULL,'36');
+    INSERT INTO citation VALUES ('["EVENT","raid"]',NULL,NULL,0,'a'),('["PLACE","town"]',NULL,NULL,0,'site'),
+      (NULL,'r',NULL,0,'b'),(NULL,'r',NULL,1,'a'),(NULL,NULL,'name',0,'site'),(NULL,NULL,'lat',0,'site'),(NULL,NULL,'lon',0,'site');
+  `);
+  const source=nodeGraphDb(db);
+  expect((await graphEvents(source).links('["EVENT","raid"]'))[0].evidence).toEqual(['b','a']);
+  const {battles}=await readHistory(source);
+  expect(battles[0].place?.refs.map(r=>r.url)).toEqual(['https://www.geonames.org/1','https://www.geonames.org/3']);
+  db.exec(`UPDATE history_event SET presentation='{"pinRefs":["site"]}'`);
+  await expect(readHistory(source)).rejects.toThrow('Detached map pin');
 }));
 
 it('cites for a place the sources that place it, not the report of a man who died there', () => history(async db => {

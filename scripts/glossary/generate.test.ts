@@ -115,3 +115,14 @@ it('offers only relation facts and roles supported by the unit validator',()=>{
   expect(readingChecklist(entries,'REVEALED_ABOUT').target).toMatchObject({qualifiers:['said']});
   expect(readingChecklist(entries,'PARTICIPATED_IN').target).toMatchObject({qualifiers:['status','with','ROLE']});
 });
+
+it('preserves symmetric predicates for graph traversal and keeps directed affiliations distinct',()=>{
+  const symmetric=loadGlossary().filter(r=>r.kind==='relation'&&r.inverse===r.id).map(r=>r.id);
+  expect(symmetric).toEqual(expect.arrayContaining(['MARRIED','SIBLING_OF','MILK_SIBLING_OF','PACT_BROTHER','NEAR','DUELLED','ALLIED_WITH']));
+  expect(symmetric).not.toContain('AFFILIATED_WITH');
+  expect(symmetric).not.toContain('MAWLA_OF');
+  for(const row of loadGlossary())if(row.kind==='relation'){
+    const rule=graphGlossary.relations[row.id as keyof typeof graphGlossary.relations];
+    expect('inverse' in rule?rule.inverse:undefined).toBe(row.inverse);
+  }
+});

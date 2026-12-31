@@ -20,6 +20,11 @@ function parse(raw: string | null): Memorized | null {
   return null;
 }
 
+export const AMMA: Memorized = { unit: 'juz', picked: [30] };
+export const FEW_IN_AMMA: readonly string[] = ['TAFSIR', 'PROPHET_STORY'];
+export const questionScope = (memorized: Memorized | null, only: boolean, kind = ''): Memorized | null =>
+  (only ? memorized ?? (FEW_IN_AMMA.includes(kind) ? null : AMMA) : null);
+
 const store = keyStore('memorized', parse);
 export const readMemorized = store.read;
 export const subscribeMemorized = store.subscribe;

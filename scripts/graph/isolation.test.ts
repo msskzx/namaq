@@ -1,3 +1,4 @@
+import { consolidateRelations } from './assembly/relations';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,7 +18,8 @@ it('keeps one validated snapshot through delayed writes, failure, and mixed evid
   const root = mkdtempSync(join(tmpdir(),'selection-'));
   const project = (target:'preview'|'prod'):Graph=>{
     const {selected} = select(claims,{target,publications,reviews});
-    return {...graph,target,...peopleRecords(selected)};
+    const people=peopleRecords(selected);
+    return {...graph,target,...people,relations:consolidateRelations(people.relations)};
   };
   try {
     const preview = project('preview');
@@ -54,6 +56,7 @@ it('checks each embedded build ID and crosses the 128-record batch boundary',asy
       graph.evidence.push({evidence:claim,hash:revision(claim)});
       graph.relations.push({...graph.relations[0],id:'parallel-'+i,evidence:[claim.id]});
     }
+    graph.relations=consolidateRelations(graph.relations);
     const build = await packageGraph(root,graph,writers);
     for (const writer of writers) {
       expect(()=>writer.read(join(root,build,writer.name),'0'.repeat(64))).toThrow(/build mismatch/);

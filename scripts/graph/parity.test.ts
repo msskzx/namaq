@@ -1,3 +1,4 @@
+import { consolidateRelations } from './assembly/relations';
 import { execFileSync } from 'node:child_process';
 import { revision } from '../../src/lib/knowledge/closure';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -53,7 +54,7 @@ export function stressFixture() {
   other.assertion.id = 'second';
   other.assertion.status = 'DISPUTED';
   test.evidence.push({evidence:other,hash:revision(other)});
-  test.relations.push({...test.relations[0],id:'parallel',evidence:[other.id]});
+  test.relations=consolidateRelations([...test.relations,{...test.relations[0],id:'parallel',evidence:[other.id]}]);
   const entity = test.entities.find(e=>e.facts.length)!;
   const source = test.evidence.find(r=>r.evidence.id===entity.facts[0].evidence[0])!.evidence;
   for (const year of [60,61]) {
@@ -72,9 +73,12 @@ export function stressFixture() {
   return test;
 }
 
-it('retains competing dates and parallel edges and detects changed chain order', () => {
+it('retains competing dates and multiple accounts and detects changed chain order', () => {
   const stress = stressFixture();
   verify(stress);
+  const duplicate=structuredClone(stress);
+  duplicate.relations.push(duplicate.relations[0]);
+  expect(()=>verify(duplicate)).toThrow(/duplicate/);
   const copy = structuredClone(stress);
   copy.evidence[0].evidence.statements[0].report.chain!.elements.reverse();
   expect(()=>verify(stress,copy)).toThrow();

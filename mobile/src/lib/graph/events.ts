@@ -18,6 +18,7 @@ type AuthoredSource = { key: string; anchor: string; endPage?: number; quote: st
 type Presentation = {
   order?: string[];
   placeQuote?: string;
+  pinRefs?: string[];
   summaries?: { text: string; refs: string[] }[];
   grouping?: { value: string; sources: AuthoredSource[] };
   heading?: { id: string; hash: string; subject: string; anchor: string; value: number; sources: { quote?: string }[] };
