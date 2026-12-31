@@ -38,8 +38,9 @@ async function download() {
     await File.downloadFileAsync(VOICE_MODEL.url, part, { idempotent: true, onProgress: ({ bytesWritten }) => downloaded(bytesWritten) });
     if (part.size !== VOICE_MODEL.bytes || part.md5 !== VOICE_MODEL.md5) throw new Error('voice model: not the expected file');
     part.moveSync(modelFile(), { overwrite: true });
-  } finally {
+  } catch (error) {
     if (part.exists) part.delete();
+    throw error;
   }
 }
 
