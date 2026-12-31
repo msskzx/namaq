@@ -18,10 +18,11 @@ import { siyarQuote } from '@shared/hadith/siyarQuoteText';
 export const sourcesOf = (sources: QuizSource[]): Source[] => sourceEntries(sources);
 
 const LINE = { fontSize: 13, textAlign: 'right' as const };
-export default function SourceLine({ named, sources, palette, label, small = false }: {
+export default function SourceLine({ named, sources, palette, label, small = false, read }: {
   named?: Source[]; sources: Source[]; palette: Palette;
   label?: string;
-  small?: boolean }) {
+  small?: boolean;
+  read?: { onPress: () => void; label: string } }) {
   const [open, setOpen] = useState(false);
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -34,7 +35,7 @@ export default function SourceLine({ named, sources, palette, label, small = fal
   const shown = told.length ? told : books;
   return (
     <>
-      <Tap onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`المصدر: ${line}`}
+      <Tap onPress={read?.onPress ?? (() => setOpen(true))} accessibilityRole={read ? 'link' : 'button'} accessibilityLabel={read?.label ?? `المصدر: ${line}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: small ? 0 : 12, minHeight: small ? 44 : 32 }}>
         <BookMarked size={15} color={palette.muted} />
         <View style={{ flex: 1 }} onLayout={e => setRoom(e.nativeEvent.layout.width)}>

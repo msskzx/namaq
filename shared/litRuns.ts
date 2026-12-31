@@ -1,6 +1,19 @@
+const BETWEEN_WORDS = /[\s\p{P}]/u;
+
+function phraseAt(text: string, phrase: string): number {
+  const first = phrase ? text.indexOf(phrase) : -1;
+  let ends = -1;
+  for (let at = first; at >= 0; at = text.indexOf(phrase, at + 1)) {
+    if (!BETWEEN_WORDS.test(text[at + phrase.length] ?? ' ')) continue;
+    if (BETWEEN_WORDS.test(text[at - 1] ?? ' ')) return at;
+    if (ends < 0) ends = at;
+  }
+  return ends < 0 ? first : ends;
+}
+
 export function litRuns(text: string, phrases: readonly string[]): { text: string; lit: boolean }[] {
   const spans = phrases
-    .flatMap(phrase => { const at = phrase ? text.indexOf(phrase) : -1; return at < 0 ? [] : [[at, at + phrase.length]]; })
+    .flatMap(phrase => { const at = phraseAt(text, phrase); return at < 0 ? [] : [[at, at + phrase.length]]; })
     .sort((a, b) => a[0] - b[0]);
   const joined: number[][] = [];
   for (const [start, end] of spans) {

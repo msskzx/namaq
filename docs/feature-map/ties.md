@@ -7,7 +7,7 @@ flowchart RL
   me["الصلات"]
   style me stroke-width:3px
   me -- "افتح ترجمة ‹›" --> out0["الترجمة"]
-  me -- "…" --> out1["كل التراجم"]
+  me -- "…" --> out1["ألقابه"]
   me -- "…" --> out2["التراجم"]
   me -- "النسب" --> out3["النسب"]
   me -- "…" --> out4["الغزوة"]
@@ -36,7 +36,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:86](../../mobile/src/components/TiesBetween.tsx#L86) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:90](../../mobile/src/components/TiesChain.tsx#L90) |
-| `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
+| `NameChips` | ‹›، نصه في الكتاب | [ألقابه](person-titles.md) | [components/tarajim/NameChips.tsx:44](../../mobile/src/components/tarajim/NameChips.tsx#L44) |
 | `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:43](../../mobile/src/screens/ties.tsx#L43) |
 |  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
 |  | النسب | [النسب](nasab.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
