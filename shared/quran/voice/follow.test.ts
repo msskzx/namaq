@@ -2,7 +2,7 @@ import { printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from '../readerPage';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
-import { followRecitation } from './follow';
+import { follow, followRecitation } from './follow';
 import { expectedSounds } from './spoken';
 import recorded from './heard.fixture.json';
 
@@ -40,6 +40,22 @@ describe('following a recitation word by word', () => {
       expect(result.slice(0, shared), reciter).toEqual(expected.slice(0, shared).map(() => 'right'));
       expect(result[shared], reciter).toBe('wrong');
     }
+  });
+
+  it('knows a repeated ayah and goes on from the first new word', () => {
+    for (const reciter of reciters) {
+      const past = wordsOf('112:1', '112:2');
+      const words = [...past, ...wordsOf('112:3')];
+      const heard = ['112:1', '112:2', '112:1', '112:2', '112:3'].map(ayah => heardOf(reciter, ayah)).join('');
+      const { followed } = follow(words, heard, { finished: true, known: past.length });
+      expect(followed.map(word => word.heard), reciter).toEqual(words.map(() => 'right'));
+    }
+  });
+
+  it('holds a close letter against a word only when the model is sure of it', () => {
+    const heardWith = (doubt: number) => follow(['خَلَقَ'], 'حَلَكَ', { finished: true, doubt: () => doubt }).followed[0].heard;
+    expect(heardWith(0.5)).toBe('right');
+    expect(heardWith(Infinity)).toBe('wrong');
   });
 
   it('judges no word the reciter has not finished yet', () => {
