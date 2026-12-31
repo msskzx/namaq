@@ -1,3 +1,4 @@
+import { relationKey } from '../graph/assembly/relations';
 import {isnadOf} from '../../shared/siyarCites';
 import {isFullName} from '../../shared/biographyEvidence';
 import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
@@ -72,6 +73,10 @@ export async function presentBiographies(graph:Graph,selection:BiographySelectio
     const {value,predicate,role}=assertion;
     const revealed=predicate==='REVEALED_ABOUT';
     const owner=revealed?record.object:record.subject;
+    if(!revealed&&target&&record.object&&record.subject.key===target&&record.object.key===subject&&
+      relationKey({kind:predicate,source:subject,target})===relationKey({kind:predicate,source:target,target:subject})){
+      [subject,target]=[target,subject];
+    }
     if(owner?.key!==subject)throw Error('wrong owner '+ref);
     if(isFullName(assertion)&&!directory.get(subject)?.accounts.some(a=>a.ref===ref))return;
     const spanIds=revealed?record.subject.basis.map(b=>b.selector.id):'spans' in value?value.spans:[];

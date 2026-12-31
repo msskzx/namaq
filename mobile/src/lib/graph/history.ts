@@ -48,11 +48,13 @@ function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
 
 function battleView(event: GraphEvent, sources: Sources, places: History['places'], person: (slug: string) => AppPersonLink,
   year?: AppCited<number>): AppBattle {
-  const { grouping, pin, pinEdge } = event;
+  const { grouping, pin, pinEdge, pinRefs = [] } = event;
   const kind = stated<string>(event, 'TYPE', 'expedition', sources) ?? (grouping && { value: grouping.value, refs: grouping.sources.map(anchored) });
   const site = pin && places[slug(pin)];
-  const tie = event.links.find(r => r.id === pinEdge && r.target === pin && r.kind === 'HAPPENED_AT');
-  if (pin && !site || pinEdge && !tie) throw Error('Detached map pin ' + event.id);
+  const tie = event.links.find(r => r.id === pinEdge && r.source === event.id && r.target === pin && r.kind === 'HAPPENED_AT');
+  if (pin && !site || pinEdge && !tie || tie && !pinRefs.length || pinRefs.some(ref => !tie?.evidence.includes(ref))) {
+    throw Error('Detached map pin ' + event.id);
+  }
   const people = event.roster.map(row => ({ ...row, link: {
     ...person(slug(row.person)), ...(row.disputed && { disputed: true as const }),
   } })).sort((a, b) => a.link.name.localeCompare(b.link.name, 'ar'));
@@ -62,7 +64,7 @@ function battleView(event: GraphEvent, sources: Sources, places: History['places
   const count = (measure: 'COUNT' | 'KILLED_COUNT', side: 'muslims' | 'others') => stated<number>(event, measure, side, sources);
   return {
     slug: slug(event.id), name: event.label, year, kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
-    place: site ? { ...site, quote: placeQuote(site.refs), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
+    place: site ? { ...site, quote: placeQuote(site.refs), tied: !!tie, refs: [...sources.refs(pinRefs), ...site.refs] } : undefined,
     counts: { muslims: count('COUNT', 'muslims'), others: count('COUNT', 'others'), muslimsKilled: count('KILLED_COUNT', 'muslims'), othersKilled: count('KILLED_COUNT', 'others') },
     martyrs: people.filter(p => p.killed).map(p => p.link), present: present(null), ...(sides.length && { sides }),
     moments: event.moments.map(m => {

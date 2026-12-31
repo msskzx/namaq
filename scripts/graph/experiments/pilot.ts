@@ -1,3 +1,4 @@
+import { consolidateRelations } from '../assembly/relations';
 import assert from 'node:assert/strict';
 import type { WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
@@ -14,7 +15,8 @@ export function peopleFixture(folders: WorkFolder[]): Graph {
       source:keyOf('PERSON',fixture.source),target:keyOf('PERSON',fixture.target)},lookup),
     resolveEvidence({unit:fixture.unit,assertion:'a_ku_name',predicate:'NAME'},lookup),
   ].map(evidence=>({evidence,hash:revision(evidence)}));
-  return {schema:1,target:'research',projection:'people',...peopleRecords(records)};
+  const people=peopleRecords(records);
+  return {schema:1,target:'research',projection:'people',...people,relations:consolidateRelations(people.relations)};
 }
 
 export function checkPilot(graph: Graph) {

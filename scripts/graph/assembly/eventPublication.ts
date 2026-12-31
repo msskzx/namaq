@@ -1,3 +1,4 @@
+import { filterSupport } from './relations';
 import { reportId, keyOf } from '../../../src/lib/knowledge/evidence';
 import { selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
 import type { storyPublication } from './storyPublication';
@@ -35,9 +36,8 @@ export function eventPublication(graph:Graph,stories:ReturnType<typeof storyPubl
     return [[e.id,e.facts.filter(f=>f.evidence.every(available))]] as const;
   }));
   const endpoint=(id:string)=>people.has(id)||events.has(id)||books.has(id);
-  const links=graph.relations.filter(r=>endpoint(r.source)&&endpoint(r.target)&&(events.has(r.source)||events.has(r.target))&&
-    r.evidence.every(available)&&r.evidence.some(id=>claims.has(id)||supports.has(id))&&
-    r.qualifiers.every(q=>q.evidence.every(available)));
+  const links=filterSupport(graph.relations,available).filter(r=>endpoint(r.source)&&endpoint(r.target)&&
+    (events.has(r.source)||events.has(r.target))&&r.evidence.some(id=>claims.has(id)||supports.has(id)));
   const moments=(graph.events??[]).flatMap(({event,moments})=>moments.flatMap(moment=>{
     if(!moment.people.every(id=>people.has(id)))return [];
     return [{id:keyOf('battle-moment',event,moment.id),hash:digest(canonical({event,moment})),event,moment}];

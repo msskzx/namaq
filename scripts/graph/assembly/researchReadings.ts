@@ -1,3 +1,4 @@
+import { consolidateRelations, filterSupport } from './relations';
 import { deepStrictEqual } from 'node:assert';
 import { reviewedExcerpts } from '../discovery/excerpts';
 import { projectExcerpts } from '../extraction/sourcedReadings';
@@ -24,7 +25,7 @@ function enrich(graph: Graph, layer: Graph): Graph {
     }
   }
   return ordered({ ...graph, projection: 'research-readings', entities: [...entities.values()],
-    relations: [...graph.relations, ...layer.relations], witnesses: [...graph.witnesses ?? [], ...layer.witnesses ?? []] });
+    relations: consolidateRelations([...graph.relations, ...layer.relations]), witnesses: [...graph.witnesses ?? [], ...layer.witnesses ?? []] });
 }
 
 export function publicationInput(graph: Graph): Graph {
@@ -41,7 +42,7 @@ export function publicationInput(graph: Graph): Graph {
       facts: entity.facts.filter(f => !f.evidence.some(ref => refs.has(ref))) }];
   });
   const source: Graph = { ...graph, projection: 'integrated', entities,
-    relations: graph.relations.filter(r => !r.evidence.some(ref => refs.has(ref))),
+    relations: filterSupport(graph.relations,ref=>!refs.has(ref)),
     witnesses: graph.witnesses?.filter(w => !refs.has(w.id)) };
   deepStrictEqual(enrich(source, layer), graph);
   return source;

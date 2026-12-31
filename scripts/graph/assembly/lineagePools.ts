@@ -19,15 +19,19 @@ export function lineagePools(reader:Reader){
       if(!parent)return [];
       const slug=String(JSON.parse(link.other)[1]);
       const identity=identities.get(slug);
-      const evidence=reader.source(link.ref).evidence;
-      const quote=evidence?.statements.flatMap(s=>s.quotes.map(q=>q.raw)).join(' ')??'';
       const label=identity?.name??parent.profile?.name??parent.facts.find(f=>f.predicate==='NAME'&&f.role==='full')?.value;
       if(typeof label!=='string')return [];
       const name=strip(label);
-      const mention=evidence?.object?.mention.exact;
-      const at=mention?quote.indexOf(mention):-1;
-      const context=mention&&at>=0&&at===quote.lastIndexOf(mention)?sexAtMention(quote,mention,at):[];
-      const sex=parent.facts.find(f=>f.predicate==='SEX')?.value??(context.length===1?context[0]:undefined)??parentSex({name,text:quote},nasab).sex;
+      const hints=new Set(link.accounts.flatMap(({ref})=>{
+        const evidence=reader.source(ref).evidence;
+        const quote=evidence?.statements.flatMap(s=>s.quotes.map(q=>q.raw)).join(' ')??'';
+        const mention=evidence?.object?.mention.exact;
+        const at=mention?quote.indexOf(mention):-1;
+        const context=mention&&at>=0&&at===quote.lastIndexOf(mention)?sexAtMention(quote,mention,at):[];
+        const hint=context.length===1?context[0]:parentSex({name,text:quote},nasab).sex;
+        return hint?[hint]:[];
+      }));
+      const sex=parent.facts.find(f=>f.predicate==='SEX')?.value??(hints.size===1?[...hints][0]:undefined);
       return [{slug,name,disputed:link.attributedOnly,sex:typeof sex==='string'?sex:undefined}];
     });
     const children=reader.links(id).flatMap(link=>link.kind==='CHILD_OF'&&link.direction==='incoming'&&!link.attributedOnly?

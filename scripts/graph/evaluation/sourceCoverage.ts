@@ -1,3 +1,4 @@
+import { filterSupport } from '../assembly/relations';
 import { historicalClaims } from './historicalClaims';
 import { BUKHARI_BADR,entitiesOf } from '../../../src/lib/model/checkInputs';
 import type { Catalog } from '../../../src/lib/catalog/types';
@@ -75,10 +76,7 @@ export function sourceGraph(graph:Graph,source:Source):Graph {
     return 'hadith' in p&&source==='sahih';
   });
   for(const w of witnesses??[])matches.add(w.id);
-  const relations=graph.relations.flatMap(r=>{
-    const evidence=r.evidence.filter(k=>matches.has(k));
-    return evidence.length?[{...r,evidence:[evidence[0],...evidence.slice(1)] as const}]:[];
-  });
+  const relations=filterSupport(graph.relations,ref=>matches.has(ref));
   const endpoints=new Set(relations.flatMap(r=>[r.source,r.target]));
   const entities=graph.entities.filter(e=>endpoints.has(e.id)||e.attestations.some(ref=>matches.has(ref))).map(e=>{
     if(e.kind!=='PLACE')return e;

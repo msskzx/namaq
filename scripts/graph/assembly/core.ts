@@ -1,3 +1,4 @@
+import { consolidateRelations } from './relations';
 import { checkGenerated } from '../../glossary/generate';
 import { loadTitles } from '../../../src/lib/catalog/identity';
 import { modelReferences } from '../extraction/modelReferences';
@@ -30,7 +31,7 @@ export function combine(original:Graph,books:Graph):Graph {
     }
   }
   return ordered({...original,projection:'integrated',entities:[...entities.values()],witnesses:[...witnesses.values()],
-    relations:[...original.relations,...books.relations],evidence:[...original.evidence,...books.evidence]});
+    relations:books.relations.length?consolidateRelations([...original.relations,...books.relations]):original.relations,evidence:[...original.evidence,...books.evidence]});
 }
 
 export async function initialGraph() {

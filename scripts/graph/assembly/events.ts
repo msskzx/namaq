@@ -37,6 +37,22 @@ function placement(slug:string,years:Map<string,YearReading[]>):Placement|undefi
   return {kind:when.kind,event,year:open[0].year};
 }
 
+export function eventRosters(graph:Graph){
+  const entities=new Set(graph.entities.map(e=>e.id));
+  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.target,r.source));
+  const rosters=Map.groupBy(graphRoster(graph),r=>keyOf('EVENT',r.event));
+  return new Map([...rosters].map(([event,rows])=>{
+    const roster=rows.map(r=>{
+      const person=keyOf('PERSON',r.agent);
+      const edges=(ties.get(keyOf(event,person))??[]).map(e=>e.id).sort();
+      const side=r.side?keyOf('PERSON',r.side):null;
+      if(side&&!entities.has(side))throw Error('unresolved side '+side);
+      return {person,side,killed:!!r.killed,disputed:!!r.disputed,edges};
+    });
+    return [event,roster];
+  }));
+}
+
 export function eventIndex(graph:Graph){
   if(graph.target!=='research')throw Error('research events only');
   const entities=new Map(graph.entities.map(e=>[e.id,e]));
@@ -56,19 +72,12 @@ export function eventIndex(graph:Graph){
     }
     if(readings.length)years.set(entity.id,readings);
   }
-  const ties=Map.groupBy(graph.relations.filter(r=>ofBattle(r.kind)),r=>keyOf(r.target,r.source));
-  const rosters=Map.groupBy(graphRoster(graph),r=>keyOf('EVENT',r.event));
+  const rosters=eventRosters(graph);
   const stories=new Set(graph.stories?.map(s=>s.event));
   const moments=graph.projection==='integrated'?battleMoments(new Set(entities.keys())):undefined;
   const ids=new Set([...years.keys(),...rosters.keys(),...stories,...moments?.keys()??[]]);
   return [...ids].sort().map(event=>{
-    const roster=(rosters.get(event)??[]).map(r=>{
-      const person=keyOf('PERSON',r.agent);
-      const edges=(ties.get(keyOf(event,person))??[]).map(e=>e.id).sort();
-      const side=r.side?keyOf('PERSON',r.side):null;
-      if(side&&!entities.has(side))throw Error('unresolved side '+side);
-      return {person,side,killed:!!r.killed,disputed:!!r.disputed,edges};
-    });
+    const roster=rosters.get(event)??[];
     const when=stories.has(event)?placement(JSON.parse(event)[1],years):undefined;
     return {event,roster,moments:moments?.get(event)??[],years:years.get(event)??[],...(when&&{when})};
   });

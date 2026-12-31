@@ -84,7 +84,7 @@ export interface AppPerson {
   companionOf: PersonLink[];
   battles: PersonLink[];
   absentFrom: PersonLink[];
-  ayat: (PersonFact & { kind: 'REVEALED_ABOUT' | 'ABOUT' })[];
+  ayat: (PersonFact & { kind: 'REVEALED_ABOUT' | 'ABOUT'; additional?: PersonFact[] })[];
 }
 
 export const TITLE_SPEAKER_AUTHOR = 'الذهبي';
@@ -191,9 +191,14 @@ const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Nu
 
 type AyahQuote = { facts: AppPerson['ayat']; readings: AppPerson['ayat']; keys: string[] };
 
+export function ayahAccounts(ayat: AppPerson['ayat']) {
+  return ayat.flatMap(({ additional, ...first }) =>
+    [first, ...(additional ?? []).map(row => ({ ...row, kind: first.kind }))]);
+}
+
 export function ayatByQuote(ayat: AppPerson['ayat']): AyahQuote[] {
   const byQuote = new Map<string, AyahQuote>();
-  for (const fact of ayat) {
+  for (const fact of ayahAccounts(ayat)) {
     const quote = `${fact.kind} ${fact.text}`;
     const group = byQuote.get(quote) ?? byQuote.set(quote, { facts: [fact], readings: [], keys: [] }).get(quote)!;
     group.readings.push(fact);

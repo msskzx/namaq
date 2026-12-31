@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "55a600530312d73766c78a0ebd17e5ca3925527d8ad3a6cf8ac90bda5e629594",
+    "dependenciesHash": "0546752fae3fb567c088bf2e588f89f18413da28185677098adaf9c77a9e2065",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -39,9 +39,9 @@
     "glossary": {
       "display": "3768d8d133e60cc16348fb80675fa4060b125375c6cf259753f0bacf0779a506",
       "extraction": "5297197c7a42779402b8241b910b7128d08644062d382ddc1fc791b26f953c2a",
-      "meaning": "309893c68ec7d8a4ea65bb919024a0e5379c2d699774f1cb54d5a4ac47a9b823",
+      "meaning": "9824b60f518bf66362fad1ca0910ce9d1041a0ea38f520080c83871edcf281a4",
       "values": "ce1bd5554df49a82b7cbf25b2f0bacb5a204562f02aa28ed198a33b0784d0c85",
-      "revisions": "90d15debd357ba9626671ac12a78eccca3c3aaa25f67e7071381ed7424c90185"
+      "revisions": "dd9e14223fc4b74344385dcbdcb710f297f8fe00ab0ca35bdb8a9d4b59264f15"
     },
     "witnesses": {
       "al-itqan-abu-al-fadl": "17e1061a8029be8ae8d9c8c76464caf1c6b37535ff83d56cc5a4332d8a7c8a1e",
@@ -64,7 +64,7 @@
     "graph": {
       "decisions": "f911df816d4956830ab60393284dc4c683de500cccfd778675a0e55bd38ebb7b",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
-      "readings": "5e132c86673dfd4cd4f55cc60604ded59657f84c864faaf11395e9e7e884d2f3"
+      "readings": "08125390df5633f9ed48a48f6be00a370ea58b8623896d5a29ffd25ad684bfcd"
     },
     "data": {
       "data/catalog": "1f3aeebc90a0e25a3e9706f22f0d664ac477b9aaf3dd9a57e62f9fcb91850e6d",
@@ -74,51 +74,51 @@
       "shared/data": "0cff731382b5d34255e77f87c12d6a8968060966a84082387cb529cc5d9deb03"
     },
     "tools": {
-      "scripts/graph/assembly": "ae6a52e241fb7bca211e8877846f825913b3e9b3dbe306e3dda4839b8848e7ba",
+      "scripts/graph/assembly": "a1da76628d8621fdecf371390db740d57dc9b4989e55f768ec0587a837333258",
       "scripts/graph/discovery": "085066fb45f88fc9347aec98ee6eff48ec3cdca516781d582f3f7f02f42fafae",
-      "scripts/graph/extraction": "84121fbf48fea139f50c0e1fedfbfb2b389f15807e0475dbe1749e8f1a3b170c",
-      "scripts/graph/resolution": "238d8d2b8a30115ad9a1eb2d015aaf074bfcef835e0f07519089a3d19b882947",
+      "scripts/graph/extraction": "1265a472e756d21a12e9ac3a437046c953c9f3b25ec38e706883dc8c96fa72c5",
+      "scripts/graph/resolution": "c0e5f6382949b8173eb24c9dc326d193dde1e3f5ccdb4ae408f9d11fb71b96c5",
       "scripts/graph/writers": "92477259aa1ae15b91faec91a34973e824ce23405487796159c3c48dee4cd32b",
-      "scripts/app": "f363b70bf2d9b5b2106ce1f01ba41f5d033b82884691f993a53c96afb3925745",
-      "src/lib/model": "0884d2797906d8ef92ab3ae54e7ae841bdf5728a120589753e9cfd5b85f0a19b",
+      "scripts/app": "d7352a07f13d455b6f9fbee3b328bf6f307efd338f0ef87b01df4817610d5e4f",
+      "src/lib/model": "dbfb98e2cbda96f47e78972e3dce263606c6812b948abedd8ef047e97cedd745",
       "src/lib/knowledge": "cb3122a6cb653522ebae62aa891107b50b2a9ebd4d1cee6064dd1d0a4dba6b90"
     }
   },
-  "graph": "f4918852c81a0ceaaa745e15c6e8d280eae817fc164f9dd320b44b5549fcea12",
+  "graph": "40667bea21824134cbe7cebb7a6e133a5f77813c3e923cdf97132d4e78d94dee",
   "phone": {
     "policy": "preview",
-    "selection": "39821c739c24b4c22f711ad9b4f32f959aaf1068500cedbee446ee5516c5a857",
+    "selection": "729c157d365ec7bd7be400cd4ab49b89b6cbf3efd69fef82cb805c42ddfa930a",
     "content": {
       "schema": "9fd4ff1adb03aff692c132d247716d41d08c16799daf5b75935fff7490eeb2c9",
       "tables": {
         "app_ayah": "8287beca122bcbc9d6e7b0298dba4843bc9ca26d3d755d3fe0672cefc254cf75",
-        "app_biography": "a0f6517920f4ca87a07cd580db0c26c582e900a2ca862dbcf6bcc0f299dae84a",
-        "app_citation": "1a713255291698d4590c05d656bd64e86a0ad6df31da395deff84bca81e4f88a",
+        "app_biography": "163a9737a15d9b5a71f4b04ac5724a8162b58baaa1f7a020cdc4731f964877f3",
+        "app_citation": "6a7bc5b5a8f645e6c9e89af9086b194ca1525728770e51318cf7d218c869d4bc",
         "ayah": "76bf4c4ae2f7e6fd16304c42903ad5e022afa455a9f7a4ded7c7ec202b4382dc",
-        "citation": "0184d5d310e6a34d2e536a7af00c4debd4ff5f26c682b3eac754e262c2a9f095",
+        "citation": "9e93772e3098df0249ee46dd043574b410e156a818fab7f53fa7d17ed789df3e",
         "dictionary_entry": "d0ad11c50791d726468bb0f7cc324ffc801e318a79d5dda81682a8a595803c80",
         "dictionary_root": "555c12f65acc037e1d4c7653f0844622151991c8f0fbf3a4c9b102f030ea17b6",
         "entity": "10a1e3a87beab351244b4b6c7e46e9c53edf20a2d67bc59c4c7c2d741c9d9be3",
-        "event_reader": "602c8bc878247863217a6afa6b0f14ef9a4b35e33bbd3b5db40a21976b660036",
+        "event_reader": "2a69eddbbb6683dac59525f54c47e1d7091c58ab361e924748717c178e9eb22b",
         "evidence": "ba775a222849aa32073f4c473fd9c7a43c46a67e0e0a435614aeff4c52108e8a",
-        "fact": "140adb191538becadd719fbef4268d8aa8abf18953d91ec4c6a06fc4bda2bd32",
+        "fact": "7add1daf8f1599bb6a67a49c3ee1aaf6a5e1cc01fed68edc76d50758053ea43e",
         "forty_book": "47bc41b5baf27255974f761c048e26682ee79b9f6095f5ea94ac44d34d711a78",
         "forty_entry": "d8effb328b25c5aca4dc29b7d9446b3503252d81bdf200d5124d5e53c52a25f6",
         "forty_record": "3aa8bebff92a001a45987ac0d8b3a0dd34ccd3bab034b76b6ffbd538aa2612b6",
         "hadith_unit": "015300b2bacf1204ec045145cd9da23602d2cd82063a8e227e75490c1205cf82",
-        "history_event": "d622c4a4dbf9a1ceead8ed5314c6a781a7b4d3d04683cdd9c018f1079d1d7e52",
+        "history_event": "2a8fbe327a417e72fb8f799d829d822d356d3467851ed527824dcca0166cea6b",
         "history_mention": "33713fb77e6de03b2b014315f01d0c9869672792a7d6fb87c282916a1e709082",
         "history_name": "aecb1a37d1f41564df9c2ce02d3319235dc2f5b5feeff5ed635bb81aaa8a453d",
         "history_quiz": "350f0d9a309a1d9bf18693c1300be353952bc4491694b64f9045a9efe2c7f8fb",
         "kitab": "b02716814d669f32090f858dacd0b26d8572b5da4406b50edd28c9c3b2bdd4be",
-        "metadata": "43223115b18ffa0b0b7908bea5ab356b5d408cd1750ff10766492ee01e1ac981",
+        "metadata": "5adef34feaed5bec304829be446cdf52454971b73d174d71c66d9675a1b5b777",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "5eedba21c0582edb79a7b63f24b0f5eefb6d78dadd9ebd6bacba44949b9d751a",
         "quiz_pool": "4a72ce699a6d254b9f4a61c3bae9c223ea6f3ba4922e359cfe6aed7e6ffd1ec3",
         "quran_item": "5a116e502d3d22d8651b873fa704b2c55a4e0cc708f7df5f518d3d9b6a98b5b9",
         "rajab_chapter": "4c9c1295699e2ac23e42ba389200bd1ad226593d90d4599ff2d40848dc12ebd8",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",
-        "relation": "44a0e6b2240806d68aafbcbe4dd0e29664b5e55c4f3a89b4f7260538fff888b6",
+        "relation": "33a824e2fdd2941974925d40d055a135a99ccb6eb9f3277b318106b5756f696a",
         "report_number": "ee0e25bc219019af06a69b16c6613f0f6f882c47e4a74869030bd22d4226b2fe",
         "report_route": "a644aa59dbc44f42fe734a797f70b9479f0933a50abded4d2ea8d9f36e05a99c",
         "scene_excerpt": "fa3220e18815e4a500f97ef01ef0fdb4585e055c671ee634bbc30ac6bea19518",
