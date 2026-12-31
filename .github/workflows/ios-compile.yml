@@ -1,0 +1,37 @@
+# Compiles the iPhone app without signing it, so a broken library shows up here and not in one of Expo's monthly builds.
+# Start it by hand before a store build.
+name: ios compile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-yfnmxt]
+
+concurrency:
+  group: ios-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compile
+        env:
+          SKIP_BUNDLING: '1'
+        run: >
+          set -o pipefail;
+          xcodebuild -workspace ios/Namaq.xcworkspace -scheme Namaq -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+          | grep -E 'error:|warning: unre|BUILD (SUCCEEDED|FAILED)'
