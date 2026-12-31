@@ -5,38 +5,17 @@ on:
     paths: ['.github/workflows/sim-shot.yml']
 permissions: { contents: read, actions: read }
 jobs:
-  js:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: mobile } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: db, path: .cache/graph/phone, run-id: '52931622467', github-token: '${{ github.token }}' }
-      - uses: actions/download-artifact@v4
-        with: { name: app, path: mobile, run-id: '52943230727', github-token: '${{ github.token }}' }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
-      - run: npm ci
-      - run: python3 ../.github/sim/patch.py
-      - run: npx expo export:embed --platform ios --dev false --minify false --entry-file index.ts --bundle-output main.js --assets-dest /tmp/assets
-      - run: |
-          mkdir Namaq.app
-          node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -O -w -out Namaq.app/main.jsbundle main.js
-          zip -q app.zip Namaq.app/main.jsbundle
-      - uses: actions/upload-artifact@v4
-        with: { name: app, path: mobile/app.zip }
   shots:
-    needs: js
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        pass: ['fixed 0', 'fault 0', 'fixed overlays']
+        pass: ['fixed overlays', 'fault overlays']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: app }
+        with: { name: app, run-id: '52948933380', github-token: '${{ github.token }}' }
       - run: ditto -x -k app.zip .
       - name: Shots
         timeout-minutes: 20

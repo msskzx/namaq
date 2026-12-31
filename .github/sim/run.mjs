@@ -16,7 +16,7 @@ const launch = async () => { loose('terminate', id, APP); console.log(loose('lau
 const shot = async n => { const file = `${out}/${n}.png`; loose('io', id, 'screenshot', file); if (fs.existsSync(file)) { execFileSync('sips', ['-Z', '1100', '-s', 'format', 'jpeg', file, '--out', file.replace('png', 'jpg')], { stdio: 'ignore' }); fs.unlinkSync(file); } };
 await launch(); await shot('start');
 const rest = all.slice(bars.length), size = Math.ceil(rest.length / (+parts - 1 || 1));
-const steps = [['home', ['go', '/']], ...(part === '0' ? bars : part === 'overlays' ? overlays.slice(1) : rest.slice((part - 1) * size, part * size))];
+const steps = [['home', ['go', '/']], ...(part === '0' ? bars : part === 'overlays' ? overlays.filter(([name]) => !name.startsWith('scene') && !name.startsWith('atlas') && name !== 'read-index') : rest.slice((part - 1) * size, part * size))];
 await host({ steps, out, shot, again: launch });
 spawnSync('bash', ['-c', `xcrun simctl spawn ${id} log show --last 3m --predicate 'process == "Namaq"' --style compact | tail -150 > ${out}/log.txt`], { timeout: 60000 });
 process.exit(0);
