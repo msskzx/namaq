@@ -82,6 +82,7 @@ const isPlace = (value: unknown): value is Place =>
   isRecord(value) && isNumberIn(1, PAGES)(value.page) && (value.reading === undefined || isNumberIn(1, PAGES)(value.reading)) && (value.position == null || isPosition(value.position)) && (value.reviewing === undefined || isBoolean(value.reviewing)) && (value.reviewFrom === undefined || isKey(value.reviewFrom as string)) && (value.reviewScope === undefined || isReviewScope(value.reviewScope)) && (value.y === undefined || isNumberIn(-Infinity, Infinity)(value.y));
 const ZOOM = 'reader-zoom';
 const WRITE = 'reader-write';
+const NO_MARKS = {};
 
 const models = new Map<number, ReturnType<typeof pageModel>>();
 const modelOf = (page: number) => {
@@ -483,7 +484,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
         zoom={zoom} onHeight={onHeight} onDrawn={onDrawn} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
-        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
+        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={voice.on ? NO_MARKS : forgot} misread={voice.wrong} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
   };
