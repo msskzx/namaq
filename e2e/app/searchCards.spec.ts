@@ -51,3 +51,12 @@ test('a long ayah is cut short in the results with its marked words in clear lin
   expect(seen.some(card => card.cut && card.wraps)).toBe(true);
   expect(seen.filter(card => !card.clear)).toEqual([]);
 });
+
+test('Home and Quran open the requested verse from the first ayah card', async ({ page }) => {
+  for (const [route, field, query] of [['/search', 'ابحث في كل شيء', 'البقرة ٢٥٥'], ['/quran', 'ابحث في علوم القرآن', '٢:٢٥٥'], ['/quran', 'ابحث في علوم القرآن', 'آية الكرسي']]) {
+    await open(page, route);
+    await page.getByLabel(field).fill(query);
+    await page.getByTestId('card').filter({ has: page.getByTestId('ayah-place') }).first().click();
+    await expect(page).toHaveURL(/\/mushaf\?.*at=2(%3A|:)255/);
+  }
+});

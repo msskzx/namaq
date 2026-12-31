@@ -2,6 +2,7 @@ import surahRows from '../data/quran/surahs.json';
 import corpus from './quranText/corpus';
 import { search } from '../search/search';
 import type { SearchDb } from '../search/tables';
+import { normalizeWord } from './normalize';
 import { compactQuery } from './searchText';
 import { searchSurahs, surahRank, westernDigits } from './surahSearch';
 
@@ -24,6 +25,7 @@ function surahNamed(name: string): SurahRow | undefined {
 }
 
 export function typedAyah(query: string): string | null {
+  if (normalizeWord(query.trim()).replace(/\s+/g, ' ') === 'ايه الكرسي') return '2:255';
   const ref = westernDigits(query.trim()).match(/^(.*?)[\s:]*(\d+)$/);
   if (!ref || !ref[1].trim()) return null;
   const surah = surahNamed(ref[1].trim());
@@ -31,12 +33,14 @@ export function typedAyah(query: string): string | null {
   return surah && ayah >= 1 && ayah <= surah.numberOfAyat ? `${surah.number}:${ayah}` : null;
 }
 
+export const ayahFirst = (ref: string, keys: string[]) => [ref, ...keys.filter(key => key !== ref)];
+
 const byWords = async (db: SearchDb, query: string, surah?: number) =>
   (await search(db, 'ayah', { query, parent: surah?.toString() })).flatMap(({ hits }) => hits.map(({ ref }) => ref));
 
 export async function ayatFound(db: SearchDb, query: string) {
   const ref = typedAyah(query);
-  if (ref) return { surahs: [], ayat: [ref, ...(await byWords(db, query)).filter(key => key !== ref)] };
+  if (ref) return { surahs: [], ayat: ayahFirst(ref, await byWords(db, query)) };
   const numbered = /^سور[ةه]\s*\d+$/.test(westernDigits(query.trim())) ? surahNamed(query.trim()) : undefined;
   return { surahs: numbered ? [numbered] : searchSurahs(SURAHS, query), ayat: await byWords(db, query) };
 }

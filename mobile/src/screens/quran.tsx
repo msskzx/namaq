@@ -86,8 +86,8 @@ export default function QuranHub() {
   useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query, quranKind);
   const tools = useMemo(() => toolsNamed(found.query), [found.query]);
-  const surahs = found.groups.filter(group => group.kind === 'surah');
-  const rest = found.groups.filter(group => group.kind !== 'surah');
+  const surahs = found.groups[0]?.kind === 'surah' ? found.groups.slice(0, 1) : [];
+  const rest = found.groups.slice(surahs.length);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في علوم القرآن', label: 'ابحث في علوم القرآن' }} />

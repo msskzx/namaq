@@ -127,3 +127,11 @@ describe('the rest of the app in the search (release plan: terms, qira\'at, open
     expect((await searchApp('كتب', kind => kind !== 'lexicon')).some(found => found.kind === 'lexicon')).toBe(false);
   });
 });
+
+it.each(['البقرة ٢٥٥', '٢:٢٥٥', '2:255', 'آية الكرسي', 'آيَةُ الْكُرْسِيِّ'])('puts the requested ayah first for %s', async query => {
+  const groups = await searchApp(query);
+  expect(groups[0]?.hits[0]).toMatchObject({ kind: 'ayah', key: '2:255' });
+  const keys = groups[0].hits.flatMap(hit => hit.kind === 'ayah' ? [hit.key] : []);
+  expect(keys.filter(key => key === '2:255')).toHaveLength(1);
+  if (query === 'البقرة ٢٥٥') expect(keys).toContain('2:67');
+});

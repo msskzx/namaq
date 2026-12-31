@@ -9,6 +9,7 @@ import { fortyOpening } from '@shared/hadith/fortyText';
 import { babWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import { listedPairs } from './compare';
+import { ayahFirst, typedAyah } from '@shared/quran/ayatList';
 import { ayahKeysFound } from './ayahSearch';
 import { babsFound, fortyFound, isTypedNumber } from './hadithSearch';
 import { allStories, BATTLES } from '@shared/history';
@@ -82,8 +83,12 @@ let openings: OpeningCard[] | undefined;
 let oaths: OathView[] | undefined;
 const ayahWords = (key: string) => ayahOf(key)?.words ?? [];
 
-const MORE: { kind: AppKind; find: (query: string) => AppHit[] | Promise<AppHit[]> }[] = [
-  { kind: 'ayah', find: async typed => (await ayahKeysFound(typed, FIND)).map(key => ({ kind: 'ayah', key, typed })) },
+const MORE: { kind: AppKind; find: (query: string, ref: string | null) => AppHit[] | Promise<AppHit[]> }[] = [
+  { kind: 'ayah', find: async (typed, ref) => {
+    const keys = await ayahKeysFound(typed, FIND);
+    const ayat = ref ? ayahFirst(ref, keys).slice(0, FIND) : keys;
+    return ayat.map(key => ({ kind: 'ayah', key, typed }));
+  } },
   { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
   { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
   { kind: 'hadith', find: hadithHits },
@@ -106,6 +111,8 @@ export async function searchApp(query: string, keep: (kind: AppKind) => boolean 
   const typed = query.trim();
   if (!typed) return [];
   const groups: AppGroup[] = searchAll(appSources(notes), typed).filter(ownKind).filter(group => keep(group.kind));
-  const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed) })));
-  return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
+  const ref = keep('ayah') ? typedAyah(typed) : null;
+  const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed, ref) })));
+  const rank = (kind: AppKind) => ref && kind === 'ayah' ? -1 : APP_ORDER.indexOf(kind);
+  return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => rank(a.kind) - rank(b.kind));
 }
