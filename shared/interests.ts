@@ -50,6 +50,10 @@ export const INTERESTS: readonly Interest[] = [
     quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_TIE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_NASAB_FILL', 'TARAJIM_NASAB', 'TARAJIM_LIFE'] },
 ];
 
+export const MOST_VISUAL_FIRST = ['scenes', 'prophets', 'sira', 'tarajim', 'mutashabih', 'hadith', 'tafsir', 'tanasub', 'balagha',
+  'adhkar', 'hifz', 'gharib', 'lexicon', 'qiraat', 'irab', 'tajwid', 'mustalah'] as const;
+export const mostVisualFirst = (list: readonly Interest[]) => MOST_VISUAL_FIRST.flatMap(id => list.filter(interest => interest.id === id));
+
 export const WEBSITE_INTERESTS = INTERESTS.filter(interest => onWebsite(interest).cards.length + interest.quizzes.length);
 
 export const interestById = (id: string) => INTERESTS.find(interest => interest.id === id);
