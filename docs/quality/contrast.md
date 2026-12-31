@@ -40,7 +40,8 @@ one colour for things you can tap and not to give one colour several meanings, s
 - A picked quiz choice, before «تحقق», is filled with the selection yellow (`bands.mark`) under ink, as a selected ayah
   is (owner, 2026-12-08): yellow means what you picked now.
 - Apart from Quran quotes, the only coloured words are a right answer, `green` (the olive of a bookmark) with its ✓, and
-  a wrong one or an error, `miss`, a wrong answer with its ✗.
+  a wrong one or an error, `miss`, a wrong answer with its ✗. A word said wrong in voice recitation is `misread`, the red of `bands.forgot`
+  made light or dark enough to read as letters (owner, 2026-12-31).
 - `miss` is the rose: a wrong answer (with its ✗), a forgotten ayah's number and «نسيتها», and an error message. Before
   the green accent these used `accent`, so a wrong answer was drawn in the colour of a button.
 - A bookmarked ayah keeps its olive band (`bands.saved`, owner 2026-12-08), apart from the sundus of the buttons.
@@ -58,7 +59,8 @@ quieter and a picked word as a darker shade of the same band, so each colour sta
 
 A word is never told apart by its text colour (WCAG technique G183 asks for a second sign, and no colour can be
 4.5:1 on paper and 3:1 from the ink at once). A marked word keeps the ink and gets a band behind it
-(owner, 2026-12-01):
+(owner, 2026-12-01). One exception: a word said wrong in voice recitation is written in `misread` with no band, because the
+rose band means forgotten and saying a word wrong is not forgetting it (owner, 2026-12-31). The bands:
 
 | Band | Meaning |
 | --- | --- |
@@ -67,7 +69,7 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `marks.root` purple | a word from the same root, in all ayat or some |
 | `bands.mark` yellow | the selected ayah, highlighted or explained words, and words a page points to: the sworn word in the oaths, words two ayat share, search hits, a quiz's marked words (owner, 2026-12-05: not rose text). The `marks.*` tones stay for the mutashabih marks in the tree, the matrix and compare cards |
 | `bands.word` deeper yellow | the pressed word, the chosen word in «كلماتها» |
-| `bands.forgot` rose | a forgotten ayah, only that |
+| `bands.forgot` dark wine, pale rose in light mode | a forgotten ayah, only that; the same shade with the tajweed colours on or off (owner, 2026-12-31) |
 | `bands.saved` green | a saved ayah or saved words («احفظ» takes a word, a few words or the ayah, as «نسيت» does): a band over them in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
 | `bands.here` pale green | the row where the reader is in a list, with an accent edge (`hereRow`); never behind words |
 

@@ -59,6 +59,7 @@ type Props = {
   onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean, lines?: HeldLines) => void;
   write?: Write | null;
   checked?: Checked | null;
+  misread?: ReadonlySet<string>;
   zoom?: number;
   wide?: boolean;
   onHeight?: (page: number, height: number) => void;
@@ -120,7 +121,7 @@ function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: nu
   );
 }
 
-function MeasuredPage({ measureKey, page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props & { measureKey: string }) {
+function MeasuredPage({ measureKey, page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, misread = NO_WORDS, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props & { measureKey: string }) {
   const flowing = zoom > 1;
   const printed = mushafLook.use()[0] === 'printed' && !slice;
   const rule = printed ? 'transparent' : palette.rule;
@@ -363,9 +364,10 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
+                const slipped = !wordHidden && at !== undefined && misread.has(wordMarkKey(key, at));
                 const signBeforeHidden = group.word === '۞' && !!hidden?.(key, word + 1);
-                const band = mushafBand({ hidden: wordHidden || signBeforeHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
-                return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
+                const band = mushafBand({ hidden: wordHidden || signBeforeHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: !slipped && forgotWord(forgot, key, at), saved: !slipped && (saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at)))) });
+                return { group, key, wordHidden, rel, at, band, slipped, word: band === 'mark' && lit };
               });
               const holdsFocus = !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
               return (
@@ -373,7 +375,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
                   <QuranLine spread={!centred} width={width} scale={scale} gap={GAP * size} origin={oval ? 'center' : 'right'}>
                     {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={banded} />}
-                    {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
+                    {cells.map(({ group, key, wordHidden, rel, at: wordAt, band, slipped }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
                       const tone = (end: number) => (!band && !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.ink);
                       const writing = !!group.word && wordHidden && write?.key === key;
@@ -391,8 +393,8 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                           ? <WriteBox text={kept.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
-                        <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={band ? banded : palette} /> : group.word}
+                        <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? (slipped && !band ? palette.misread : palette.ink) }}>
+                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !graded && !slipped ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={band ? banded : palette} /> : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
