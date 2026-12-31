@@ -31,7 +31,7 @@ test('the scenes tab searches and filters together', async ({ page }) => {
   const scenes = page.getByRole('link', { name: /^افتح مشهد/ });
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
   await expect(scenes).toHaveCount(1);
-  await page.getByRole('tab', { name: 'الأعلام', exact: true }).click();
+  await page.getByRole('tab', { name: 'الحديث والسير', exact: true }).click();
   await expect(scenes).toHaveCount(0);
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('');
   await expect(scenes.first()).toBeVisible();
