@@ -50,7 +50,6 @@ const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'قصص الأنبياء', art: 'prophets' }, { label: 'السيرة', art: 'stories' },
   { label: 'الغزوات', art: 'battles' }, { label: 'المتشابهات', art: 'trees' },
   { label: 'النسب', art: 'nasab' }, { label: 'العلاقات', art: 'ties' },
-  { label: 'المعجم', art: 'lexicon' }, { label: 'الأربعون النووية', art: 'forty' },
   { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
 ];
 
