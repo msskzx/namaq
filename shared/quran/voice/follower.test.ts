@@ -66,7 +66,7 @@ describe('a reciter heard letter by letter', () => {
   const ISTIADHA = 'ءَعُۥۥذُبِللَااهِمِنَششَيطَاانِررَجِۦۦم';
   const SAID_BASMALA = 'بِسمِللَااهِررَحمَاانِررَحِۦۦم';
   const IKHLAS = 'قُلهُوَللَااهُءَحَد';
-  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}ذَاالِكَلكِتَاابُصف`)];
+  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}ذَاالِكَلكِتَاابُصفع`)];
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
   const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
@@ -114,6 +114,13 @@ describe('a reciter heard letter by letter', () => {
     const slipped = 'قُلهُوَللَااهُفَسف';
     expect((await recite(words, slipped)).slice(0, 4)).toEqual(['right', 'right', 'right', 'wrong']);
     expect(await recite(words, slipped, 2, IKHLAS, 'ءَللَااهُصصَمَد')).toEqual(allRight(words));
+  });
+
+  it('clears a slip in a word that is written with a silent letter', async () => {
+    const words = wordsOf('103:3').slice(0, 5);
+    const slipped = 'ءِللَللَذِۦۦنَكَفَرُۥۥوَعَمِلُۥۥ';
+    expect((await recite(words, slipped))[2]).not.toBe('right');
+    expect(await recite(words, slipped, 2, 'ءَاامَنُۥۥوَعَمِلُصصَاالِحَاات')).toEqual(allRight(words));
   });
 });
 
