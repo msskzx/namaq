@@ -4,8 +4,6 @@ name: ios compile
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-yfnmxt]
 
 concurrency:
   group: ios-compile-${{ github.ref }}
