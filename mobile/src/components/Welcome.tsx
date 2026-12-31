@@ -20,8 +20,9 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { LAST_MOVE, LeaveCave, leaves, MOVES, rises, shows } from './welcome/moves';
 import { groundOf, STOPS, type Size, type Stop } from './welcome/stops';
 
-const ROOM = { head: 78, button: 50, gap: 12, bottom: 16 };
-const roomFor = (height: number) => height - ROOM.head - ROOM.button - 2 * ROOM.gap - ROOM.bottom;
+// see R0087
+const ROOM = { marks: 8, head: 78, button: 50, gap: 12, bottom: 16 };
+const roomFor = (height: number) => height - ROOM.marks - ROOM.head - ROOM.button - 2 * ROOM.gap - ROOM.bottom;
 
 const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'الحديث', art: 'hadith' }, { label: 'التراجم', art: 'people' },
@@ -48,7 +49,7 @@ function Heading({ title, line, palette }: { title: string; line: string; palett
 }
 
 const Page = ({ children }: { children: ReactNode }) => (
-  <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: PAGE_GUTTER, paddingBottom: ROOM.bottom, gap: ROOM.gap }}>{children}</ScrollView>
+  <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: ROOM.marks, paddingBottom: ROOM.bottom, gap: ROOM.gap }}>{children}</ScrollView>
 );
 
 const cardsThatFit = ({ width, height }: Size) => 2 * Math.max(3, Math.floor((roomFor(height) + DOOR_GAP) / (Math.round((width - DOOR_GAP) / 2 * HALF_SHAPE) + DOOR_GAP)));
@@ -92,7 +93,7 @@ const Between = memo(function Between({ clock, at, laid, page, palette }: { cloc
   if (!from?.picture || !from.button || !to?.picture) return null;
   const leaving = at + 1 === LAST;
   const times = leaving ? LAST_MOVE : MOVES[at];
-  const head = { position: 'absolute', top: 0, left: PAGE_GUTTER, right: PAGE_GUTTER, direction: 'rtl' } as const;
+  const head = { position: 'absolute', top: ROOM.marks, left: PAGE_GUTTER, right: PAGE_GUTTER, direction: 'rtl' } as const;
   const foot = { position: 'absolute', left: from.button.x, top: from.button.y, width: from.button.width, direction: 'rtl' } as const;
   const { Draw } = leaving ? { Draw: null } : MOVES[at];
   return (
@@ -135,8 +136,8 @@ export default function Welcome({ palette }: { palette: Palette }) {
   };
   return (
     <FullScreen open={!asked} onClose={done} title="" end={step < LAST ? 'تخطَّ' : null} palette={palette}>
-      <StepDots names={NAMES} at={step} onPick={pick} palette={palette} />
-      <View style={{ flex: 1 }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setPage({ width, height }); }}>
+      <View style={{ zIndex: 1 }}><StepDots names={NAMES} at={step} onPick={pick} palette={palette} /></View>
+      <View style={{ flex: 1, marginTop: -ROOM.marks }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setPage({ width, height }); }}>
         <Pager data={STEPS} index={step} onIndex={setStep} still={move.from !== null} keyOf={String} renderPage={(at, size) => at < LAST
           ? <StopPage stop={STOPS[at]} page={size} onNext={next} onLaid={lay(at)} palette={palette} />
           : <RestPage page={size} onDone={done} onLaid={lay(at)} palette={palette} />} />
