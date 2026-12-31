@@ -21,22 +21,28 @@ export function rosterPublication(graph:Graph,people:ReadonlySet<string>,policy:
   const selected=new Map(chosen.map(e=>[e.id,e]));
   const rebuilt=refs.size===sources.size?undefined:eventRosters({...graph,relations:chosen});
   const held:{event:string;person:string;missing:string[]}[]=[];
-  const rows=graph.events.flatMap(({event,roster})=>roster.flatMap(original=>{
-    const {person}=original;
-    const links=original.edges.map(id=>{
-      const edge=edges.get(id);
-      if(!edge||edge.source!==person||edge.target!==event)throw Error('invalid roster link '+id);
-      return edge;
-    });
-    if(!links.length)throw Error('missing roster support '+person);
-    const row=rebuilt?rebuilt.get(event)?.find(r=>r.person===person):original;
-    const missing=[person,...row?.side?[row.side]:[]].filter(p=>!people.has(p));
-    if(!row||missing.length){
-      held.push({event,person,missing:[...missing,...links.flatMap(e=>e.evidence.filter(id=>!sources.has(id)))]});
-      return [];
+  const rows=graph.events.flatMap(({event,roster})=>{
+    const eligible=rebuilt?rebuilt.get(event)??[]:roster;
+    const remaining=new Set(eligible.map(row=>row.person));
+    for(const {person,edges:ids} of roster){
+      if(!ids.length)throw Error('missing roster support '+person);
+      const links=ids.map(id=>{
+        const edge=edges.get(id);
+        if(!edge||edge.source!==person||edge.target!==event)throw Error('invalid roster link '+id);
+        return edge;
+      });
+      if(!remaining.has(person))held.push({event,person,missing:links.flatMap(e=>e.evidence.filter(id=>!sources.has(id)))});
     }
-    return [{event,row,links:row.edges.map(id=>selected.get(id)!)}];
-  }));
+    return eligible.flatMap(row=>{
+      const {person,side}=row;
+      const missing=[person,...side?[side]:[]].filter(p=>!people.has(p));
+      if(missing.length){
+        held.push({event,person,missing});
+        return [];
+      }
+      return [{event,row,links:row.edges.map(id=>selected.get(id)!)}];
+    });
+  });
   const byEvent=Map.groupBy(rows,r=>r.event);
   const byPerson=Map.groupBy(rows,r=>r.row.person);
   const attached=new Set(rows.flatMap(r=>r.links.flatMap(e=>[...e.evidence,...e.qualifiers.flatMap(q=>q.evidence)])));

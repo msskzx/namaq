@@ -1,3 +1,5 @@
+import { combine } from './core';
+import { eventLinks } from '../extraction/eventLinks';
 import { isEventReading } from '../../../src/lib/knowledge/domains/history';
 import { expect,it } from 'vitest';
 import { loadModel } from '../../../src/lib/model/load';
@@ -175,4 +177,12 @@ it('retains a contrary account and excludes a rejected occurrence regardless of 
   ]);
   file.assertions.reverse();
   expect(corpus(folders,[file]).graph.relations).toEqual(graph.relations);
+});
+
+it('rejects a valid event witness copied onto a marriage while the event still has it',()=>{
+  const events=eventLinks();
+  const graph=combine(peopleFixture(loadModel('.')),events);
+  const marriage=graph.relations.find(r=>r.kind==='MARRIED')!;
+  marriage.evidence=[...marriage.evidence,events.relations[0].evidence[0]];
+  expect(()=>verify(graph)).toThrow(/event evidence mismatch/);
 });

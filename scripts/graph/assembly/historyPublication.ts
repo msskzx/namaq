@@ -1,3 +1,4 @@
+import { derivedName } from '../resolution/relationshipNames';
 import { filterSupport } from './relations';
 import { readingSetAside } from '../../../src/lib/model/reportJudgment';
 import {biographyEvidence} from '../../../shared/biographyEvidence';
@@ -54,7 +55,13 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const identities=loadIdentities();
   const passages=quizPassages(policy);
   const people=new Map(graph.entities.filter(e=>e.kind==='PERSON').flatMap(e=>{
-    const facts=e.facts.filter(f=>f.evidence.every(id=>claims.has(id)||names.has(id)));
+    const facts=e.facts.flatMap(f=>{
+      const evidence=f.evidence.filter(id=>claims.has(id)||names.has(id));
+      if(evidence.length===f.evidence.length)return [f];
+      if(!derivedName(f)||!evidence.length)return [];
+      const [first,...rest]=evidence;
+      return [{...f,evidence:[first,...rest] as const}];
+    });
     const usable=(predicate:string,role?:string)=>facts.some(f=>f.predicate===predicate&&f.role===role&&f.evidence.every(id=>
       claims.get(id)?.evidence.assertion.status!=='DISPUTED'));
     const full=usable('NAME','full');

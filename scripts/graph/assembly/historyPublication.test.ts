@@ -70,7 +70,12 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   const {reader}=historyPublication(graph,stories,policy);
   expect(reader.yearAccounts.get(conflicting.event)).toEqual(conflicting.years);
   expect(reader.battleYears.has(conflicting.event)).toBe(false);
-  const selected=historyPublication(graph,stories,{...policy,publications:policy.publications.filter(p=>p.record!==parent.evidence[0])});
+  const unnamed=structuredClone(graph);
+  unnamed.entities.find(e=>e.id===parent.target)!.facts=[{
+    id:keyOf('relationship-name',parent.target,'NAME','زيد'),predicate:'NAME',role:'full',value:'زيد',evidence:parent.evidence,
+  }];
+  const selected=historyPublication(unnamed,stories,{...policy,publications:policy.publications.filter(p=>p.record!==parent.evidence[0])});
+  expect(selected.reader.people.get(parent.target)?.facts[0].evidence).toEqual(parent.evidence.slice(1));
   for(const id of [parent.source,parent.target]){
     const links=selected.reader.links(id).filter(l=>l.id===parent.id);
     expect(links.map(l=>l.accounts.map(a=>a.ref))).toEqual([parent.evidence.slice(1)]);

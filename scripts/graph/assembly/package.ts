@@ -77,7 +77,8 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
   }
   const core=verifyCatalog(verifyHistoryLinks(actual));
   const eventRefs=new Set(core.witnesses?.filter(w=>'report' in w.payload&&'event' in w.payload&&'predicate' in w.payload).map(w=>w.id));
-  const occurrences=filterSupport(core.relations.filter(isEventLink),ref=>eventRefs.has(ref));
+  const occurrences=filterSupport(core.relations,ref=>eventRefs.has(ref));
+  if(occurrences.some(edge=>!isEventLink(edge)))throw Error('event evidence mismatch');
   verifyEvents({...core,relations:occurrences.flatMap(edge=>edge.evidence.map(ref=>({
     ...edge,id:JSON.stringify(['edge',JSON.parse(ref)[1]]),evidence:[ref],
   })))});
