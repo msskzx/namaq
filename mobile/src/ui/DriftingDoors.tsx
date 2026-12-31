@@ -37,10 +37,10 @@ function PictureOf({ door, width, height, words }: { door: Extract<DriftDoor, { 
   const palette = usePalette();
   const tall = width * door.shape;
   return (
-    <View style={{ width, height, overflow: 'hidden', justifyContent: 'flex-end', paddingRight: height * 0.14, paddingBottom: height * 0.03, backgroundColor: ON_PICTURE.ground }}>
+    <View style={{ width, height, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: ON_PICTURE.ground }}>
       <Image source={door.picture} accessible={false} fadeDuration={0} style={{ position: 'absolute', left: 0, top: Math.min(0, Math.max(height - tall, height / 2 - tall * door.focus)), width, height: tall }} />
       <FadeEdge height={height * VEIL} tone={ON_PICTURE.ground} palette={palette} />
-      <DoorName label={door.label} height={height} words={words} />
+      <View style={{ paddingRight: height * 0.14, paddingBottom: height * 0.03 }}><DoorName label={door.label} height={height} words={words} /></View>
     </View>
   );
 }
