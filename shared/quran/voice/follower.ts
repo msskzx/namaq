@@ -20,6 +20,8 @@ const ISTIADHA = ['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَ�
 const CLOSING_SECONDS = 0.3;
 const LEAD_SECONDS = 0.4;
 const LOOK_AHEAD = 25;
+const LOOK_FAR = 80;
+const FITS_WORDS = 12;
 const LOOK_BACK = 40;
 const KEPT_WORDS = 2;
 const OPENING_RIGHT = 3;
@@ -52,6 +54,7 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
   let lastVoice = LEAD_SECONDS;
   let begun = false;
   let astray: { cleared: number } | null = null;
+  let movedOn = 0;
   let waitingSince = 0;
   let heardSeconds = LEAD_SECONDS;
   const listenFrom = (time: number) => {
@@ -118,20 +121,23 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
       return [];
     }
     const endOf = (at: number) => window.start + heard.times[at] + FRAME_SECONDS;
+    const heardSince = (time: number) => {
+      const first = heard.times.findIndex(at => window.start + at >= time);
+      return first === -1 ? '' : heard.text.slice(first);
+    };
     const isLost = () => {
-      const first = heard.times.findIndex(at => window.start + at >= waitingSince);
-      const text = first === -1 ? '' : heard.text.slice(first);
+      const text = heardSince(waitingSince);
       const sounds = heardSounds(text).length;
       const early = words.slice(next, shown);
       if (sounds - expectedSounds(early).length < STRAY_SOUNDS) return false;
-      const rest = words.slice(next + early.length, next + LOOK_AHEAD);
+      const rest = words.slice(next + early.length, next + LOOK_FAR);
       const fits = (said: readonly string[]) => follow([...early, ...said], text, { finished: false }).cost <= sounds * FITS_COST;
-      const opensAgain = [ISTIADHA, basmala, [...ISTIADHA, ...basmala]].some(lead => fits([...lead, ...rest]));
-      return !opensAgain && !rest.some((_, at) => fits(rest.slice(at)));
+      const opensAgain = [ISTIADHA, basmala, [...ISTIADHA, ...basmala]].some(lead => fits([...lead, ...rest.slice(0, FITS_WORDS)]));
+      return !opensAgain && !rest.some((_, at) => fits(rest.slice(at, at + FITS_WORDS)));
     };
     const doubt = (at: number, letter: string) => likelier(output.logprobs, symbols, heard.times[at], letter, heard.text[at]);
     const known = past.length;
-    const upcoming = words.slice(next, next + LOOK_AHEAD);
+    const upcoming = words.slice(next, next + (heardSounds(heardSince(movedOn)).length < STRAY_SOUNDS ? LOOK_AHEAD : LOOK_FAR));
     const paused = quiet >= PAUSE_SECONDS;
     const isSpare = (at: number) => (at < known ? past[at].spare : !!spare[next + at - known]);
     const { followed, passed, sure, finished } = begun
@@ -200,6 +206,7 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
     }
     const fresh = astray ? [] : judgedNow;
     if (fresh.length) begun = true;
+    if (rightIn(fresh)) movedOn = now;
     past.push(...fresh.map(({ word, heard }, at) => ({ word: words[word], spare: !!spare[word], heard, until: endOf(ahead[at].latest), slipped: slipOf(ahead[at]) })));
     if (begun) {
       const heardOut = [...passed, ...(closes ? [{ word: known + firm.length, until: soon.until }] : [])].filter(({ word }) => word < known + fresh.length);
@@ -226,7 +233,10 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
       dropHeard(now);
       resume = -1;
     }
-    if (past.length > LOOK_BACK) past = past.slice(-LOOK_BACK);
+    past = past.slice(-LOOK_BACK - LOOK_FAR);
+    const leftOut = past.findIndex(({ heard }) => heard === 'skipped');
+    const latest = Math.max(0, past.length - LOOK_BACK);
+    past = past.slice(leftOut === -1 ? latest : Math.min(leftOut, latest));
     if (past.length + resume < 0) resume = -past.length;
     stream.forget(from);
     const told = [...events, ...fresh.filter(({ word, heard }) => word >= shown || heard !== 'right')];

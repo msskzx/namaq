@@ -218,11 +218,19 @@ describe('a reciter heard letter by letter', () => {
     expect(marked).toEqual([]);
   });
 
-  it('has a whole ayah left out shown as skipped, and goes on after it', async () => {
-    const [first, leftOut, ...after] = MARYAM.slice(0, 4);
-    const words = [...first, ...leftOut, ...after.flat()];
-    const verdicts = [...first.map(() => 'right'), ...leftOut.map(() => 'skipped'), ...after.flat().map(() => 'right')];
-    expect(await recite(words, spokenAs(first), 0.8, spokenAs(after.flat()))).toEqual(verdicts);
+  it('goes on after ayat that he leaves out, and shows them as skipped', async () => {
+    const [first, leftOut, after] = [MARYAM[0], MARYAM[1], MARYAM.slice(2, 4).flat()];
+    const skipped = [...allRight(first), ...leftOut.map(() => 'skipped'), ...allRight(after)];
+    expect(await recite([...first, ...leftOut, ...after], spokenAs(first), 0.8, spokenAs(after))).toEqual(skipped);
+    const fourOut = MARYAM.slice(1, 5).flat();
+    const goesOn = MARYAM.slice(5, 7).flat();
+    expect((await recite([...first, ...fourOut, ...goesOn], spokenAs(first), 0.8, spokenAs(goesOn))).slice(-goesOn.length)).toEqual(allRight(goesOn));
+  });
+
+  it('clears the ayah he left out when he goes back and says it', async () => {
+    const [first, leftOut, after, rest] = ['13:29', '13:31', '13:32', '13:33'].map(wordsOf);
+    const words = [...first, ...leftOut, ...after, ...rest];
+    expect(await recite(words, spokenAs(first), 0.8, spokenAs(after), 0.8, spokenAs([...leftOut, ...after, ...rest]))).toEqual(allRight(words));
   });
 
   it('keeps the words he said right when he goes back to the top of the page', async () => {
