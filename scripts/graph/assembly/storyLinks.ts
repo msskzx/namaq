@@ -89,29 +89,31 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
       const kind=v.kind==='RECITED'?'RECITED_IN':'REVEALED_ABOUT';
       const edges:Edge[]=[];
       const dependencies=person?[person]:[];
-      const support=bySupport.get(witness)??[];
-      const additional:{id:string}[]=[];
+      const additional=new Map<string,{id:string}>();
       const existing=(kind:string,from:string,to:string)=>{
-        const direct=support.find(e=>e.source===from&&e.kind===kind&&e.target===to);
-        if(direct)return direct;
+        let match:Edge|undefined;
         for(const {ref,edge} of byTriple.get(keyOf(kind,from,to))??[]){
-          const w=byId.get(ref);
-          const p=w?.payload;
-          if(w&&p&&'predicate' in p&&'report' in p&&p.report===source.report&&
-            p.event===source.event&&p.route===reading.route&&p.sourceHash===reading.sourceHash&&
-            digest(canonical(p))===w.hash){
-            const link={kind:p.predicate,source:p.source,target:p.target};
-            if(link.kind!==kind||link.source!==from||link.target!==to)continue;
-            additional.push(p);
-            return edge;
+          if(ref===witness){
+            match=edge;
+            continue;
           }
           const assertion=assertions.get(ref);
           if(assertion){
             const support={id:ref,revision:assertion.hash,status:assertion.evidence.assertion.status,citations:assertion.evidence.citations};
-            additional.push(support);
-            return edge;
+            additional.set(ref,support);
+            match=edge;
+            continue;
+          }
+          const w=byId.get(ref);
+          const p=w?.payload;
+          if(w&&p&&'predicate' in p&&'report' in p&&p.report===source.report&&
+            p.event===source.event&&p.route===reading.route&&p.sourceHash===reading.sourceHash&&
+            p.predicate===kind&&p.source===from&&p.target===to&&digest(canonical(p))===w.hash){
+            additional.set(ref,p);
+            match=edge;
           }
         }
+        return match;
       };
       for(let n=start;n<=end;n++){
         const verse=keyOf('AYAH',surah+':'+n);
@@ -125,7 +127,7 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
           edges.push(about);
         }
       }
-      return candidate(id,witness,edges,dependencies,{verse:v,additional});
+      return candidate(id,witness,edges,dependencies,{verse:v,additional:[...additional.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'))});
     });
   });
   const candidates=[...people,...verses];

@@ -1,6 +1,7 @@
 import { bookEntity } from './projection';
 import { beforeAll,expect,it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { revision } from '../../../src/lib/knowledge/closure';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { canonical,digest } from './records';
@@ -97,6 +98,26 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   expect(withdrawn.reader.links(parent.source)).toEqual([]);
   expect(()=>withdrawn.reader.source(parent.evidence[0])).toThrow(/unselected/);
   expect(()=>withdrawn.reader.source(disputed)).toThrow(/unselected/);
+});
+
+it('selects only undisputed accounts for a pin on a shared location edge',()=>{
+  const stories={target:'preview' as const,revisions:[],reader:{stories:[]}};
+  const graph=combine(research,placeLayer());
+  const edge=graph.relations.find(r=>r.kind==='HAPPENED_AT')!;
+  const {evidence}=graph.evidence.find(r=>r.evidence.id===edge.evidence[0])!;
+  const disputed=structuredClone(evidence);
+  disputed.id='disputed-location';
+  disputed.assertion.status='DISPUTED';
+  const hash=revision(disputed);
+  graph.evidence.push({evidence:disputed,hash});
+  edge.evidence=[disputed.id,evidence.id];
+  const publications=[...historyWitnesses(graph,stories),{id:disputed.id,hash}]
+    .map(({id,hash})=>({id,record:id,revision:hash}));
+  const pins=()=>historyPublication(graph,stories,{target:'preview',publications}).reader.battlePlaces.filter(p=>p.edge===edge.id);
+  expect(pins()).toEqual([]);
+  publications.push({id:evidence.id,record:evidence.id,revision:revision(evidence)});
+  expect(pins().map(p=>p.refs)).toEqual([[evidence.id]]);
+  expect(edge.evidence).toContain(disputed.id);
 });
 
 it('keeps every tie to a place, and withdraws one whose statement loses its decision',()=>{

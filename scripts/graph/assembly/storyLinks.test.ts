@@ -2,7 +2,10 @@ import { bookEntity } from './projection';
 import { expect,it } from 'vitest';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { loadModel } from '../../../src/lib/model/load';
+import { unitLookup } from '../../../src/lib/model/review';
+import { revision } from '../../../src/lib/knowledge/closure';
+import { keyOf,resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import type { Policy } from '../../../src/lib/knowledge/publication';
 import { catalogLayer } from '../extraction/catalogStories';
 import { savedStories } from '../extraction/savedStories';
@@ -13,7 +16,7 @@ import { reportLinks } from './reportLinks';
 import { storyLinks } from './storyLinks';
 import { storyPublication } from './storyPublication';
 
-it('keeps attribution with the selected report and withdraws incomplete ranges in both directions',()=>{
+function fixture(){
   const readings=savedStories();
   const known=new Set(readings.filter(p=>!('pages' in p)).map(p=>p.report));
   for(const p of readings)for(const v of p.verses){
@@ -39,6 +42,38 @@ it('keeps attribution with the selected report and withdraws incomplete ranges i
     publications:rows.map(({record,revision})=>({id:keyOf('test',record),record,revision}))});
   const empty=storyPublication(graph,preview([]));
   const stories=storyPublication(graph,preview([...empty.revisions,...empty.books.revisions]));
+  return {graph,stories,visible,preview,empty};
+}
+
+it('retains every published assertion beside the catalog and invalidates a verse decision when support changes',()=>{
+  const {graph,stories,visible,preview}=fixture();
+  const claim=resolveEvidence({unit:'siyar-v5-19-aisha',assertion:'a_a_ifk',predicate:'REVEALED_ABOUT'},unitLookup(loadModel('.')));
+  const edge=graph.relations.find(r=>r.kind==='REVEALED_ABOUT'&&r.source===claim.subject.key&&r.target===claim.object?.key)!;
+  visible.add(edge.target);
+  const other=structuredClone(claim);
+  other.id='disputed';
+  other.assertion.status='DISPUTED';
+  graph.evidence=[claim,other].map(evidence=>({evidence,hash:revision(evidence)}));
+  edge.evidence=[other.id,...edge.evidence,claim.id];
+  const select=(claims:typeof graph.evidence)=>{
+    const rows=claims.map(r=>({record:r.evidence.id,revision:r.hash}));
+    const pending=storyLinks(graph,stories,visible,preview(rows));
+    const policy=preview([...rows,...pending.revisions]);
+    const result=storyLinks(graph,stories,visible,policy);
+    const input=result.reader.verseInputs.find(p=>p.verse.about===JSON.parse(edge.target)[1]&&p.verse.from===JSON.parse(edge.source)[1])!;
+    return {policy,ids:input.assertions.map(a=>a.id)};
+  };
+  const both=select(graph.evidence);
+  expect(both.ids.sort()).toEqual([claim.id,other.id].sort());
+  edge.evidence=[claim.id,...edge.evidence.slice(1,-1),other.id];
+  expect(storyLinks(graph,stories,visible,both.policy).excluded).toEqual([]);
+  const withdrawn=select(graph.evidence.slice(0,1));
+  expect(withdrawn.ids).toEqual([claim.id]);
+  expect(storyLinks(graph,stories,visible,{...both.policy,publications:both.policy.publications.filter(p=>p.record!==other.id)}).excluded.length).toBeGreaterThan(0);
+});
+
+it('keeps attribution with the selected report and withdraws incomplete ranges in both directions',()=>{
+  const {graph,stories,visible,preview,empty}=fixture();
   const extra=reportLinks(graph,stories,visible,preview([]));
   expect(extra.edges).toEqual([]);
   expect(extra.revisions.length).toBeGreaterThan(0);
