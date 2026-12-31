@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forPhone } from '../mobile/src/lib/later';
-import { feedRounds, RECALL, virtuePlace, type FeedSlot } from './feedPlan';
+import { feedRounds, RECALL, turnOf, virtuePlace, type FeedSlot } from './feedPlan';
 import { DRAWN_KINDS, FIRST_ITEMS, INTERESTS, narrowedInterests, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind, type Interest } from './interests';
 
 const all = INTERESTS;
@@ -11,18 +11,27 @@ const questionKinds = (slots: readonly FeedSlot[]) => new Set(slots.filter(slot 
 const cardKinds = (slots: readonly FeedSlot[]) => new Set(slots.filter(slot => !slot.quiz).map(slot => slot.kind));
 
 describe('the feed\'s rounds', () => {
-  it('bring every interest once a round with a kind of its own, and the same rounds all day', () => {
+  it('give every turn one card a round with a kind of its interest, and the same rounds all day', () => {
     for (const list of [all, some]) {
       const rounds = feedRounds(list, 6, { day: 9 });
       expect(feedRounds(list, 6, { day: 9 })).toEqual(rounds);
       for (const round of rounds) {
-        expect(round.map(slot => slot.interest).sort()).toEqual(list.map(interest => interest.id).sort());
+        const turns = round.map(slot => turnOf(list.find(item => item.id === slot.interest)!));
+        expect(turns.sort()).toEqual([...new Set(list.map(turnOf))].sort());
         for (const slot of round) {
           const interest = list.find(item => item.id === slot.interest)!;
           expect((slot.quiz ? interest.quizzes : interest.cards) as readonly string[]).toContain(slot.kind);
         }
       }
     }
+  });
+
+  it('deal the categories split out of another no more cards than the one they came from', () => {
+    const split = all.filter(interest => interest.shares);
+    expect(split.length).toBeGreaterThan(0);
+    for (const interest of split) expect(all.find(each => each.id === interest.shares)?.section, interest.id).toBe(interest.section);
+    const whole = firstPicks.filter(interest => !interest.shares);
+    for (const day of days) expect(feedRounds(firstPicks, 4, { day }).flat()).toHaveLength(feedRounds(whole, 4, { day }).flat().length);
   });
 
   it('keep the cards already on the page when more rounds load', () => {

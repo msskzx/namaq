@@ -205,6 +205,13 @@ describe('the tree as drawn (owner, 2026-11-20)', () => {
     expect(chainOf(ali, line, 1)).toMatch(/^علي بن أبي طالب/u);
   });
 
+  it('gives a father his own page, up through each grandfather with one, and leaves the others plain', () => {
+    const pages = (slug: string) => all(tree(slug)[0]).filter((node) => node.page).map((node) => node.page);
+    expect(pages('aisha-bint-abi-bakr')).toEqual(['abu-bakr-as-siddiq']);
+    expect(pages('abdullah-ibn-al-harith-ibn-nawfal')).toEqual(['nawfal-ibn-al-harith', 'al-harith-ibn-nawfal']);
+    expect(pages('umar-ibn-al-khattab')).toEqual([]);
+  });
+
   it('folds only fathers between the meeting and each person\'s father, one person\'s tree too', () => {
     for (const slugs of [['prophet-muhammad'], ['prophet-muhammad', 'abu-bakr-as-siddiq', 'ali-ibn-abi-talib']]) {
       const roots = tree(...slugs);

@@ -19,6 +19,8 @@ export function shuffled<T>(list: readonly T[], seed: number): T[] {
   return out;
 }
 
+export const turnOf = (interest: Interest) => interest.shares ?? interest.id;
+
 export function feedRounds(interests: readonly Interest[], count: number, { day, shown = {}, due = [], others = [], recall = false }: FeedPlan): FeedSlot[][] {
   const last = new Map<string, number>(Object.entries(shown));
   let turn = Math.max(0, ...last.values());
@@ -51,8 +53,8 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
   let recallWaits = recall;
   return Array.from({ length: count }, () => {
     const round: FeedSlot[] = [];
-    let waiting = mine;
     const waitedLongestOf = (list: readonly Interest[]): Interest | undefined => waitedLongest(list, interest => lastOf([...interest.cards, ...interest.quizzes]));
+    let waiting = mine.filter(interest => waitedLongestOf(mine.filter(each => turnOf(each) === turnOf(interest))) === interest);
     let surprise = waitedLongestOf(theirs);
     const middle = Math.ceil(mine.length / 2);
     const askable = (left: readonly Interest[]) => left.filter(each => !each.cards.length).length <= left.filter(each => each.cards.length).length;
@@ -60,7 +62,7 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
     while (waiting.length || surprise) {
       const quizNow = !!before && !before.quiz;
       const apart = (interest: { id: string }) => interest.id !== before?.interest;
-      const without = (interest: Interest) => waiting.filter(each => each.id !== interest.id);
+      const without = (interest: Interest) => waiting.filter(each => turnOf(each) !== turnOf(interest));
 
       const placeable = (interest: Interest) => interest.cards.length > 0 || (!before?.quiz && askable(waiting));
       const ready = quizNow ? queue.find(question => apart(question.interest) && askable(without(question.interest))) : undefined;

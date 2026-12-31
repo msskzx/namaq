@@ -26,6 +26,7 @@ export const DRAWN_KINDS: readonly FeedCardKind[] = ['pair', 'tree', 'isnad', 'r
 export type Interest = {
   id: string; name: string; section: SectionId;
   ours?: boolean;
+  shares?: string;
   cards: readonly FeedCardKind[]; quizzes: readonly FeedQuizKind[];
 };
 
@@ -33,7 +34,7 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'hifz', name: 'الحفظ والمراجعة', section: 'quran', ours: true, cards: ['opening'], quizzes: ['RECITE', 'ENDS', 'OPENINGS', 'SURAH', 'ORDER'] },
   { id: 'scenes', name: 'المشاهد', section: 'quran', ours: true, cards: ['mashahid'], quizzes: [] },
   { id: 'tanasub', name: 'تناسب السور', section: 'quran', cards: ['surah-link', 'surah-aim'], quizzes: ['SURAH_AIM'] },
-  { id: 'mutashabih', name: 'المتشابه اللفظي', section: 'quran', ours: true, cards: ['pair', 'tree'], quizzes: ['BRANCHES', 'COMPARE'] },
+  { id: 'mutashabih', name: 'المتشابهات', section: 'quran', ours: true, cards: ['pair', 'tree'], quizzes: ['BRANCHES', 'COMPARE'] },
   { id: 'tafsir', name: 'التفسير', section: 'quran', cards: ['note-tafsir', 'oath', 'surah-topics'], quizzes: ['TAFSIR'] },
   { id: 'gharib', name: 'غريب القرآن', section: 'quran', ours: true, cards: ['gharib'], quizzes: ['MEANING'] },
   { id: 'qiraat', name: 'القراءات', section: 'quran', cards: ['note-qiraat'], quizzes: ['QIRAAT', 'QIRAAT_WHO'] },
@@ -45,12 +46,15 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'adhkar', name: 'الأذكار', section: 'hadith', cards: ['adhkar'], quizzes: ['ADHKAR_COMPLETE'] },
   { id: 'mustalah', name: 'مصطلح الحديث', section: 'hadith', cards: ['hadith-term'], quizzes: ['BAYQUNIYYA_COMPLETE'] },
   { id: 'prophets', name: 'قصص الأنبياء', section: 'history', ours: true, cards: ['prophets', 'event'], quizzes: ['PROPHET_STORY'] },
-  { id: 'sira', name: 'السيرة والمغازي', section: 'history', cards: ['sira', 'moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['SIRA', 'PROPHET_NAMES', 'ATLAS_WHERE'] },
-  { id: 'tarajim', name: 'التراجم', section: 'history', cards: ['tarajim', 'tie', 'life', 'nasab', 'ties', 'group', 'lives', 'meet', 'ring', 'laqab', 'kunya'],
-    quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_TIE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_NASAB_FILL', 'TARAJIM_NASAB', 'TARAJIM_LIFE'] },
+  { id: 'sira', name: 'السيرة', section: 'history', cards: ['sira'], quizzes: ['SIRA', 'PROPHET_NAMES'] },
+  { id: 'battles', name: 'الغزوات', section: 'history', shares: 'sira', cards: ['moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['ATLAS_WHERE'] },
+  { id: 'tarajim', name: 'التراجم', section: 'history', cards: ['tarajim', 'life', 'lives', 'laqab', 'kunya'],
+    quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_LIFE'] },
+  { id: 'nasab', name: 'النسب', section: 'history', shares: 'tarajim', cards: ['nasab', 'meet'], quizzes: ['TARAJIM_NASAB_FILL', 'TARAJIM_NASAB'] },
+  { id: 'ties', name: 'العلاقات', section: 'history', shares: 'tarajim', cards: ['tie', 'ties', 'group', 'ring'], quizzes: ['TARAJIM_TIE'] },
 ];
 
-export const MOST_VISUAL_FIRST = ['scenes', 'prophets', 'sira', 'tarajim', 'mutashabih', 'hadith', 'tafsir', 'tanasub', 'balagha',
+export const MOST_VISUAL_FIRST = ['scenes', 'prophets', 'battles', 'nasab', 'ties', 'sira', 'tarajim', 'mutashabih', 'hadith', 'tafsir', 'tanasub', 'balagha',
   'adhkar', 'hifz', 'gharib', 'lexicon', 'qiraat', 'irab', 'tajwid', 'mustalah'] as const;
 export const mostVisualFirst = (list: readonly Interest[]) => MOST_VISUAL_FIRST.flatMap(id => list.filter(interest => interest.id === id));
 
@@ -128,7 +132,7 @@ export const FIRST_PICKS: Record<ItemKind, boolean> = {
   prophets: true, event: false, PROPHET_STORY: true,
   sira: true, moment: true, battle: true, 'battle-year': true, 'battle-armies': true, SIRA: true, PROPHET_NAMES: true, ATLAS_WHERE: true,
   tarajim: true, tie: true, life: true, ties: true, group: true, ring: true, laqab: true,
-  nasab: false, lives: false, meet: false, kunya: false,
+  nasab: true, meet: true, lives: false, kunya: false,
   TARAJIM_VIRTUE: true, TARAJIM_GROUP: true, TARAJIM_TIE: true, TARAJIM_LAQAB: true, TARAJIM_KUNYA: false, TARAJIM_NASAB_FILL: false, TARAJIM_NASAB: false, TARAJIM_LIFE: false,
 };
 

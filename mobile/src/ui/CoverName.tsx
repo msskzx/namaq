@@ -10,7 +10,6 @@ import { useInsideCard } from '@/ui/cardContext';
 const TALL = 550;
 const WIDE = 440;
 const TOP = 14;
-const UNDER_HEAD = 100;
 const VEIL_FADE = 0.18;
 const VEIL = 0.8;
 const BIGGEST = 86;
@@ -44,9 +43,9 @@ function posterLines(name: string): string[] {
   return plainName(name).length > POSTER_LONG ? nameLines(name) : [name];
 }
 
-type Shown = { words: CoverWords; title: string; look: CoverLook; width: number; height: number; underHead?: boolean; children: React.ReactNode };
+type Shown = { words: CoverWords; title: string; look: CoverLook; width: number; height: number; children: React.ReactNode };
 
-function Poster({ words: { name, honorific, story, main, small }, look: { tone, darkInk = false }, width, height, underHead = false, children }: Shown) {
+function Poster({ words: { name, honorific, story, main, small }, look: { tone, darkInk = false }, width, height, children }: Shown) {
   const palette = usePalette();
   const side = useInsideCard() ? 0 : -PAGE_GUTTER;
   const k = Math.min(1, height / TALL, width / WIDE);
@@ -59,7 +58,7 @@ function Poster({ words: { name, honorific, story, main, small }, look: { tone, 
   return (
     <View>
       <View pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={[name, honorific?.said, story].filter(Boolean).join(' ')}
-        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: underHead ? UNDER_HEAD : 26 * k, alignItems: 'center' }}>
+        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: 26 * k, alignItems: 'center' }}>
         <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: VEIL }}>
           <View style={{ height: '100%', backgroundColor: tone }} />
           <View style={{ height: height * VEIL_FADE, marginTop: -2 }}><FadeEdge height={height * VEIL_FADE} side="top" tone={tone} palette={palette} /></View>
@@ -88,7 +87,7 @@ export default function CoverName(props: Shown) {
   return props.words.poster ? <Poster {...props} /> : <Named {...props} />;
 }
 
-function Named({ words: { over, name, main, small }, title, look: { tone, darkInk = false }, width, height, underHead = false, children }: Shown) {
+function Named({ words: { over, name, main, small }, title, look: { tone, darkInk = false }, width, height, children }: Shown) {
   const palette = usePalette();
   const side = useInsideCard() ? 0 : -PAGE_GUTTER;
   const k = Math.min(1, height / TALL, width / WIDE);
@@ -101,7 +100,7 @@ function Named({ words: { over, name, main, small }, title, look: { tone, darkIn
   return (
     <View>
       <View pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={title}
-        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: underHead ? UNDER_HEAD : TOP * k, paddingBottom: 6 * k, alignItems: 'center' }}>
+        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: TOP * k, paddingBottom: 6 * k, alignItems: 'center' }}>
         <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: VEIL }}>
           <View style={{ height: '100%', backgroundColor: tone }} />
           <View style={{ height: height * VEIL_FADE }}><FadeEdge height={height * VEIL_FADE} side="top" tone={tone} palette={palette} /></View>

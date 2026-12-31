@@ -21,11 +21,11 @@ import TapRow from '@/ui/TapRow';
 import PictureBand from './PictureBand';
 import { coverPicture, coverScene } from './pictures';
 
-export function StoryCover({ slug, width, underHead }: { slug: string; width: number; underHead?: boolean }) {
+export function StoryCover({ slug, width }: { slug: string; width: number }) {
   const picture = coverPicture(slug);
   const height = useSceneHeight(width);
   const { prophet } = toldPage(slug)!;
-  return <CoverName words={storyCover(prophet)} title={storyName(prophet)} look={picture} width={width} height={height} underHead={underHead}><PictureBand picture={picture} shape={width / height} /></CoverName>;
+  return <CoverName words={storyCover(prophet)} title={storyName(prophet)} look={picture} width={width} height={height}><PictureBand picture={picture} shape={width / height} /></CoverName>;
 }
 
 export default function StoryCard({ slug, palette, width }: { slug: string; palette: Palette; width: number }) {

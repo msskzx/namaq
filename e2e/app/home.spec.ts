@@ -356,17 +356,14 @@ test.describe('a new user', () => {
     test('the scenes chip shows scenes alone', async ({ page }) => {
       await open(page, '/');
       await page.getByRole('radio', { name: 'المشاهد', exact: true }).click();
-      const heads = page.getByRole('button', { name: /^افتح (المشاهد|مشهد )/ }).filter({ visible: true });
+      const heads = page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true });
       await expect(heads.first()).toBeVisible();
       await expect(page.getByRole('button', { name: /^افتح (المتشابهات|المقارنة|التفسير)/ }).filter({ visible: true })).toHaveCount(0);
     });
 
-    test('the name on a scene opens the section, the drawing under it opens the scene', async ({ page }) => {
+    test('a scene on Home opens the scene', async ({ page }) => {
       await open(page, '/');
       await page.getByRole('radio', { name: 'المشاهد', exact: true }).click();
-      await page.getByRole('button', { name: 'افتح المشاهد' }).filter({ visible: true }).first().click();
-      await expect(page).toHaveURL(/\/scenes$/);
-      await page.goBack();
       await page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true }).first().click();
       await expect(page).toHaveURL(/\/scene/);
       await expect(page).not.toHaveURL(/\/scenes$/);
@@ -375,7 +372,7 @@ test.describe('a new user', () => {
     test('a scene from «مشاهد» and a few books with their authors come up in the feed', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const scene = page.getByRole('button', { name: 'افتح المشاهد' }).first();
+      const scene = page.getByRole('link', { name: /^افتح مشهد/ }).first();
       const books = page.getByRole('button', { name: 'افتح المكتبة' }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
@@ -396,8 +393,8 @@ test.describe('a new user', () => {
 
   // Owner, 2026-12-18: every card stays within its cap. The battles card drew the whole sira map in a tall box, so the
   // cap cut it at Mecca and hid the battles under it (owner's phone, 2026-12-19).
-  test.describe('with the sira picked', () => {
-    test.use({ seed: { interests: '["sira"]', 'interests-surprise': '0' } });
+  test.describe('with the battles picked', () => {
+    test.use({ seed: { interests: '["battles"]', 'interests-surprise': '0' } });
 
     // The battle's page keeps its narrations behind doors, so the card opens the narration it shows.
     test('the card of a narration opens that narration', async ({ page }) => {
@@ -1066,7 +1063,7 @@ test.describe('the forgotten list', () => {
 });
 
 test.describe('the nasab fill card', () => {
-  test.use({ seed: { interests: '["tarajim"]', 'interests-surprise': '0' } });
+  test.use({ seed: { interests: '["nasab"]', 'interests-surprise': '0' } });
 
   // Owner, 2026-12-04 (option ب): the nasab is one line as the books write it, every father shown but the one asked.
   test('reads the nasab as one line with a single blank, and the blank takes the answer once checked', async ({ page }) => {

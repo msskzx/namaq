@@ -37,7 +37,7 @@ const LENGTH = WAIT + LONGEST + PUSH + SWELL;
 type Removing = (slug: string) => void;
 
 function namesOf(node: NasabNode) {
-  const slug = node.people[0];
+  const slug = node.people[0] ?? node.page;
   const known = slug ? knownAs(slug) : undefined;
   if (slug === PROPHET) return known ? { shown: known, own: `${node.name} ﷺ` } : { shown: `${node.name} ﷺ` };
   if (!known) return { shown: node.name };
@@ -46,7 +46,8 @@ function namesOf(node: NasabNode) {
 }
 
 function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: boolean; node: NasabNode; palette: Palette; linked: boolean; scale: number; remove?: Removing }) {
-  const slug = node.people[0];
+  const asked = node.people[0];
+  const slug = asked ?? node.page;
   const { shown, own } = namesOf(node);
   const pad = { paddingVertical: 6 * scale, paddingHorizontal: 12 * scale };
   const names = <>
@@ -56,9 +57,9 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
   const fill = { borderRadius: CARD.borderRadius, backgroundColor: nameTone(palette, slug ? 'nameTap' : 'nameRest'), alignItems: 'center' as const };
   if (!slug) return <View style={[fill, pad]}>{names}</View>;
   return (
-    <View style={[fill, { flexDirection: stacked ? 'column' : 'row', paddingEnd: remove && !stacked ? 6 : 0 }]}>
-      <TapRow role="link" label={[shown, own].filter(Boolean).join('، ')} disabled={!linked} onPress={() => openPerson(slug)} style={{ ...pad, paddingEnd: remove && !stacked ? 2 : pad.paddingHorizontal, minHeight: 0, flexDirection: 'column', alignItems: 'center' }}>{names}</TapRow>
-      {remove && <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(slug)} size="small" tone="ink" />}
+    <View style={[fill, { flexDirection: stacked ? 'column' : 'row', paddingEnd: asked && remove && !stacked ? 6 : 0 }]}>
+      <TapRow role="link" label={[shown, own].filter(Boolean).join('، ')} disabled={!linked} onPress={() => openPerson(slug)} style={{ ...pad, paddingEnd: asked && remove && !stacked ? 2 : pad.paddingHorizontal, minHeight: 0, flexDirection: 'column', alignItems: 'center' }}>{names}</TapRow>
+      {asked && remove && <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(asked)} size="small" tone="ink" />}
     </View>
   );
 }

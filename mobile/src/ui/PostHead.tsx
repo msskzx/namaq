@@ -5,7 +5,6 @@ import type { LucideProps } from 'lucide-react-native';
 import { PICTURE_JOIN } from '@shared/pictureJoin';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
-import OverPicture from '@/ui/OverPicture';
 import { InsideCard, OpenCards } from '@/ui/cardContext';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type HeadArt } from '@/ui/headArt';
@@ -62,11 +61,10 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, openSub, door = false, wide = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, openSub, door = false, wide = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
   door?: boolean;
   wide?: boolean;
-  over?: boolean;
   open?: { onPress: () => void; label: string };
   openSub?: () => void }) {
   const pictures = useContext(HeadPictures);
@@ -81,13 +79,12 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const press = (does: { onPress: () => void; label: string } | undefined, text: React.ReactElement) => (does
     ? <Tap onPress={does.onPress} accessibilityRole="button" accessibilityLabel={does.label} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>{text}</Tap> : text);
   const pressSub = (text: React.ReactElement) => press(openSub && { onPress: openSub, label: sub ?? title }, text);
-  const words = (color: string, subColor: string, large = false) => (
+  const words = (color: string, subColor: string) => (
     <>
       {press(split, <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>)}
-      {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, marginTop: SUB_GAP, textAlign: 'right', ...(door ? { ...DOOR_LINE, marginTop: 0 } : large ? { fontSize: 20, lineHeight: 30, marginTop: 0 } : {}) }}>{sub}</Text>) : null}
+      {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, marginTop: SUB_GAP, textAlign: 'right', ...(door ? { ...DOOR_LINE, marginTop: 0 } : {}) }}>{sub}</Text>) : null}
     </>
   );
-  if (pictures && over) return <OverPicture open={open}>{color => words(color, color, true)}</OverPicture>;
   const head = pictures && art ? (
     <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: door ? 0 : UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
