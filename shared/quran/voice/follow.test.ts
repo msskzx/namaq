@@ -70,6 +70,17 @@ describe('the vowels of a recitation', () => {
     }
   });
 
+  it.each([
+    ['غَفُورٞ رَّحِيمٞ', 'غَفُۥۥرُررَحِۦۦم'],
+    ['مِن مَّآءٖ', 'مِممَمَااااءِ'],
+  ])('are not judged where three equal letters meet, as in %s', (text, heard) => {
+    expect(slipsOf(text.split(' '), heard)).toEqual([]);
+  });
+
+  it('are charged to the word that wrote them when two words share a letter', () => {
+    expect(slipsOf(['مِن', 'نُّورٖ'], 'مِننَۥۥر')).toEqual([1]);
+  });
+
   it('may be either of the two that Hafs reads in ضعف', () => {
     const word = wordsOf('30:54').find(word => word.startsWith('ضَعۡف'))!;
     expect(slipsOf([word], 'ضُعف')).toEqual([]);

@@ -1,5 +1,5 @@
 export type Vowel = 'َ' | 'ُ' | 'ِ';
-export type Sound = { letter: string; word: number; soft: boolean; vowel: Vowel | null };
+export type Sound = { letter: string; word: number; soft: boolean; vowel: Vowel | null; vowelWord: number };
 
 const LETTER = /[ء-يٱ]/;
 const HAMZAS = /[أإؤئءآ]/;
@@ -26,20 +26,21 @@ const vowelIn = (marks: string): Vowel | null => VOWEL_OF[[...marks].find(mark =
 
 function merged<T extends { letter: string; vowel: Vowel | null }>(sounds: T[], join: (last: T, sound: T) => void = () => {}): T[] {
   const kept: T[] = [];
+  const unsure = new Set<T>();
   for (const sound of sounds) {
     const last = kept.at(-1);
     if (last?.letter !== sound.letter) { kept.push({ ...sound }); continue; }
-    const vowel = last.vowel && last.vowel !== sound.vowel ? null : sound.vowel;
+    if (last.vowel && last.vowel !== sound.vowel) unsure.add(last);
     join(last, sound);
-    last.vowel = vowel;
+    last.vowel = unsure.has(last) ? null : sound.vowel;
   }
   return kept;
 }
 
 function wordSounds(word: string, index: number): Sound[] {
-  if (!VOICED.test(word)) return [...word].flatMap(letter => [...(LETTER_NAMES[letter] ?? '')]).map(letter => ({ letter, word: index, soft: false, vowel: null }));
+  if (!VOICED.test(word)) return [...word].flatMap(letter => [...(LETTER_NAMES[letter] ?? '')]).map(letter => ({ letter, word: index, soft: false, vowel: null, vowelWord: index }));
   const sounds: Sound[] = [];
-  const add = (letter: string, soft = false, vowel: Vowel | null = null) => sounds.push({ letter, word: index, soft, vowel });
+  const add = (letter: string, soft = false, vowel: Vowel | null = null) => sounds.push({ letter, word: index, soft, vowel, vowelWord: index });
   for (let at = 0; at < word.length; at++) {
     const letter = word[at];
     if (letter === SMALL_NOON) add('ن');
@@ -61,7 +62,7 @@ function wordSounds(word: string, index: number): Sound[] {
 }
 
 export function expectedSounds(words: readonly string[]): Sound[] {
-  return merged(words.flatMap(wordSounds));
+  return merged(words.flatMap(wordSounds), (last, sound) => { last.vowelWord = sound.word; });
 }
 
 const HEARD_AS: Record<string, string> = { 'ں': 'ن', '۾': 'م' };

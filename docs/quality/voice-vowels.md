@@ -7,7 +7,8 @@ letters, and rates that vowel far above the written one (`VOWEL_CERTAINTY`, a di
 
 - A vowel the model doesn't hear is not a mistake. The last vowel of a word is dropped when the reciter stops there.
 - A vowel after a letter the model misheard is not judged.
-- «ضعف» passes with a fatha or a damma, because Hafs reads both in 30:54.
+- «ضعف» passes with a fatha or a damma, because Hafs reads both in 30:54. The same word in 8:66 passes with both too, since only the words are known here.
+- A vowel is not judged where equal letters meet with different vowels, as in «غَفُورٞ رَّحِيمٞ».
 
 ## Why 4
 
@@ -18,8 +19,8 @@ compared with the two it is not, to see how often a wrong one would be caught.
 | Difference | Words wrongly marked | Wrong vowels caught |
 |---|---|---|
 | 2 | 1.5% | 94.0% |
-| 4 | 1.2% | 93.6% |
+| 4 | 1.2% | 93.5% |
 | 6 | 0.7% | 92.7% |
 
-Followed live in half-second pieces, as the app does, the check added 11 wrong marks in 1,245 words. It caught 221 of
-282 vowels changed in the expected text. Of the 61 it passed, 17 were the last vowel of an ayah, which a reciter drops.
+Followed live in half-second pieces, as the app does, the check added 10 wrong marks in 1,245 words. It caught 221 of
+283 vowels changed in the expected text. Of the 62 it passed, 17 were the last vowel of an ayah, which a reciter drops.

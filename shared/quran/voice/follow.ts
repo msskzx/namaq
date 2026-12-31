@@ -93,7 +93,7 @@ function follow(words: readonly string[], heard: string, finished: boolean): { f
     return !broken && said / sounds.length >= SAID_SHARE ? 'right' : 'wrong';
   };
   const slipsIn = (word: number): VowelSlip[] => (EITHER_VOWEL.test(words[word]) ? [] : want.flatMap((sound, at) => {
-    const said = sound.word === word ? sounds[pair[at]] : undefined;
+    const said = sound.vowelWord === word ? sounds[pair[at]] : undefined;
     return said?.vowel && sound.vowel && said.vowel !== sound.vowel ? [{ at: said.vowelAt, said: said.vowel, want: sound.vowel }] : [];
   }));
   const followed = words.map((_, word) => ({
