@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import * as adhkar from '../adhkar';
 import { ADHKAR } from '../adhkar';
 import { SAHIH, sahihUrl } from '../adhkarCite';
-import { adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions } from './adhkar';
+import { ADHKAR_COMPLETE, adhkarCompleteQuiz, askedDhikr, completeDhikrQuestions } from './adhkar';
+import { HELD } from './held';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
 
@@ -46,14 +47,12 @@ describe('«أكمل الذكر»', () => {
     }
   });
 
-  it('never offers words that another dhikr says after the same shown words («اللهم إني أعوذ بك من الهم والحزن»), since they are also right there', () => {
-    const shown = (question: { promptArabic: string }) => bare(question.promptArabic.replace(/ …$/u, ''));
-    for (const question of questions) {
-      for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) {
-        const sharing = ADHKAR.filter(item => item.content.kind === 'text' && bare(item.content.text).includes(`${shown(question)} ${bare(choice.labelArabic)}`)).map(item => item.id);
-        expect(sharing, `${question.key}: ${choice.labelArabic}`).toEqual([]);
-      }
-    }
+  it('never offers words that another dhikr says after the last five shown words («وحده لا شريك له، له الملك»), since they are also right there', () => {
+    const shown = (question: { promptArabic: string }) => bare(question.promptArabic.replace(/ …$/u, '')).split(' ').slice(-5).join(' ');
+    const alsoRight = questions.filter(each => !HELD[ADHKAR_COMPLETE][each.key]).flatMap(question => question.choices
+      .filter(choice => choice.value !== question.correctAnswer && ADHKAR.some(item => item.content.kind === 'text' && bare(item.content.text).includes(`${shown(question)} ${bare(choice.labelArabic)}`)))
+      .map(choice => `${question.key}: ${choice.labelArabic}`));
+    expect(alsoRight).toEqual([]);
   });
 
   it('cites the book the asked dhikr is read from and the scholar who grades it', () => {

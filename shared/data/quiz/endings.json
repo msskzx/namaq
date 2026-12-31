@@ -2,7 +2,7 @@
   "adhkar": {
     "adhan-testimony": [4,["prayer-open-face",24,27],["prayer-ibn-zubayr",27,31],["leaving-home-trust",2,5]],
     "adhan-wasila": [5,["death-funeral",7,11],["death-funeral",37,43],["death-funeral",4,7]],
-    "after-wudu": [5,["prayer-ibn-zubayr",8,17],["prayer-ibn-zubayr",27,31],["prayer-ibn-zubayr",17,23]],
+    "after-wudu": [5,["waking-life",7,9],["graves-visit",7,12],["leaving-home-trust",2,5]],
     "death-condolence": [2,["graves-visit",7,12],["food-bless-host",6,9],["death-loss",0,5]],
     "death-loss": [4,["salam-wronged",16,21],["istikhara",70,75],["morning-evening-living",6,10]],
     "distress-throne": [3,["tahajjud-open",7,9],["prayer-giving",12,17],["prayer-giving",4,8]],
@@ -19,7 +19,7 @@
     "graves-visit": [3,["morning-evening-wellbeing",10,15],["evening-kingdom",25,30],["morning-knowledge",3,7]],
     "istikhara": [2,["salam-wronged",16,21],["waking-night-forgive",24,27],["morning-evening-living",10,16]],
     "leaving-home-trust": [6,["morning-evening-name",13,16],["prayer-giving",4,8],["prayer-ibn-zubayr",27,31]],
-    "morning-bear-witness": [4,["sleep-noble-face",31,34],["prayer-open-face",83,86],["prayer-open-face",34,38]],
+    "morning-bear-witness": [4,["sleep-noble-face",31,34],["prayer-open-face",83,86],["waking-night-forgive",24,27]],
     "morning-by-you": [2,["tahajjud-open",48,50],["tahajjud-open",50,52],["ruku-bowed",5,7]],
     "morning-evening-living": [6,["sujud-forgive",5,9],["salam-wronged",16,21],["istikhara",70,75]],
     "morning-evening-master-forgiveness": [6,["tahajjud-open",58,62],["sujud-forgive",3,7],["salam-wronged",13,17]],
@@ -27,7 +27,7 @@
     "morning-evening-oneness": [5,["prayer-ibn-zubayr",35,38],["prayer-ibn-zubayr",17,23],["prayer-ibn-zubayr",27,31]],
     "morning-evening-sleep-creator": [3,["salam-four",7,10],["salam-four",10,14],["travel-companion",17,20]],
     "morning-evening-wellbeing": [6,["mosque-way",27,30],["prayer-cowardice",6,13],["prayer-cowardice",13,18]],
-    "morning-evening-wellness": [4,["salam-four",10,14],["salam-debt",7,13],["ruku-forgive",4,7]],
+    "morning-evening-wellness": [4,["waking-night-forgive",24,27],["sleep-noble-face",31,34],["ruku-forgive",4,7]],
     "morning-fitra": [4,["prayer-open-face",24,27],["prayer-open-face",19,24],["prayer-ibn-zubayr",27,31]],
     "morning-knowledge": [2,["good-both",6,9],["waking-night-forgive",8,10],["sick-ruqya",12,16]],
     "morning-thanks": [4,["prayer-open-face",83,86],["sleep-noble-face",31,34],["prayer-open-face",81,83]],
@@ -70,7 +70,7 @@
     "sujud-prostrated": [4,["morning-evening-master-forgiveness",3,7],["ruku-bowed",11,14],["prayer-ibn-zubayr",35,38]],
     "sujud-refuge": [5,["prayer-open-face",34,38],["tahajjud-open",66,70],["prayer-open-face",83,86]],
     "tahajjud-open": [4,["prayer-open-face",83,86],["prayer-open-face",78,81],["morning-by-you",9,11]],
-    "tashahhud": [5,["prayer-open-face",24,27],["prayer-giving",12,17],["prayer-ibn-zubayr",27,31]],
+    "tashahhud": [5,["prayer-open-face",24,27],["prayer-giving",12,17],["leaving-home-trust",2,5]],
     "travel-companion": [3,["salam-four",10,14],["worry-debt",13,15],["salam-four",7,10]],
     "travel-farewell": [3,["morning-evening-name",13,16],["leaving-home-trust",5,11],["graves-visit",14,17]],
     "travel-stopping": [4,["salam-debt",24,27],["prayer-cowardice",20,23],["enter-toilet",4,7]],
@@ -79,7 +79,7 @@
     "waking-night-tens": [4,["evening-kingdom",58,61],["salam-four",10,14],["worry-debt",13,15]],
     "waking-spirit": [3,["waking-life",7,9],["food-fed-me",6,12],["sleep-fed",5,7]],
     "wind": [4,["evening-kingdom",41,44],["morning-evening-sleep-creator",22,25],["travel-companion",17,20]],
-    "worry-debt": [4,["salam-four",10,14],["evening-kingdom",49,51],["salam-four",7,10]]
+    "worry-debt": [4,["travel-companion",15,17],["travel-companion",17,20],["waking-night-tens",26,29]]
   },
   "hadith": {
     "8": [2,["muslim:8١",255,258],["bukhari:6018",27,29],["muslim:22٣٦",68,71]],
