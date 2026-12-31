@@ -86,4 +86,6 @@ Store builds, the ones on the `production` channel, leave out the three children
 
 Expo's build machine has 16 GB of memory, and one Skia file needs 2.6 GB to compile. So the Android build runs one Gradle worker (`eas.json`), and `patches/@shopify+react-native-skia` compiles Skia's files one at a time.
 
+The iPhone build takes ONNX Runtime, the voice recognition library, from Microsoft's NuGet package. Their own download server, `download.onnxruntime.ai`, has [a broken certificate](https://github.com/microsoft/onnxruntime/issues/34408), so CocoaPods refuses it. `plugins/withOnnxPod.js` points the Podfile at `plugins/onnxruntime-c.podspec.json`, which is Microsoft's podspec with only the source changed. Its version must equal `onnxruntime-react-native` in `package-lock.json`. When the server works again, delete both files and the line in `app.json`.
+
 `.easignore` in the repository root lists what the upload holds: `mobile/`, `shared/` and `.cache/graph/phone/namaq.db`. It replaces `.gitignore` for these builds. A new folder that the app imports from must be added there. `npx eas-cli@latest build:inspect --platform android --profile production --stage archive --output <folder>` shows the upload without building.

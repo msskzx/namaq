@@ -106,6 +106,7 @@
     "plugins": [
       "expo-router",
       "onnxruntime-react-native",
+      "./plugins/withOnnxPod",
       "expo-font",
       "expo-sqlite",
       "expo-sharing",
