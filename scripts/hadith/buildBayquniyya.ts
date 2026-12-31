@@ -3,6 +3,7 @@ import { pinnedJson } from '../inputs/pinned';
 import type { BayquniyyaData } from '../../shared/hadith/bayquniyya';
 
 // see docs/records/R0080-bayquniyya-edition.md
+const VOWELS_PERMITTED = false;
 const OUT = 'shared/data/hadith/bayquniyya.json';
 const PAGES = [27, 28, 29, 30, 31, 32];
 const VERSE = /^([٠-٩]+) - (.+) … (.+)$/;
@@ -24,6 +25,8 @@ function wasla(half: string, word: string, at: string): string {
   return words.join(' ');
 }
 
+const letters = (half: string) => bare(half).replaceAll('ٱ', 'ا');
+
 export function bayquniyyaOutputs(): Outputs {
   const book = pinnedJson<{ pages: { text: string; page?: number }[] }>('turath-573');
   const verses: BayquniyyaData['verses'] = [];
@@ -40,7 +43,7 @@ export function bayquniyyaOutputs(): Outputs {
     author: 'عمر بن محمد بن فتوح البيقوني',
     edition: 'متون طالب العلم، المستوى الثالث، جمع وتحقيق عبد المحسن بن محمد القاسم، ط٥، ١٤٤١هـ',
     turath: 573,
-    verses,
+    verses: VOWELS_PERMITTED ? verses : verses.map(verse => ({ ...verse, halves: [letters(verse.halves[0]), letters(verse.halves[1])] })),
   };
   return { [OUT]: `${JSON.stringify(data, null, 1)}\n` };
 }

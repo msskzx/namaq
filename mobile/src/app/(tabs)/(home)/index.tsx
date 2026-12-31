@@ -1,10 +1,12 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { RefreshControl, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
+import { interestsAsked } from '@shared/interests';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import InTurn from '@/ui/InTurn';
 import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
 import { Feed, ReadingCard, homeGate } from '@/components/HomeFeed';
@@ -30,6 +32,9 @@ export default function HomeScreen() {
   const shrink = useShrinkOnScroll();
   const [chosen, setOnly] = useState<string | null>(null);
   const picked = usePicked();
+  const welcomed = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
+  const [atHome, setAtHome] = useState(welcomed);
+  if (atHome && !welcomed) setAtHome(false);
   const only = onlyOf(chosen, picked);
   const [nearEnd, setNearEnd] = useState<Record<string, number>>({});
   const askedAt = useRef(0);
@@ -81,10 +86,10 @@ export default function HomeScreen() {
         <InterestChips lead={listed ? undefined : <SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>
-            {!view && <ReadingCard palette={palette} />}
-            {!view && <MemorizedPrompt palette={palette} />}
-            <WhenRead draw={() => <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
-              screenBottom={screenBottom} moved={moved} topSpace={topSpace} bottomSpace={bottom} />} />
+            {!view && welcomed && <ReadingCard palette={palette} />}
+            {!view && welcomed && <MemorizedPrompt palette={palette} />}
+            <WhenRead draw={() => welcomed && <InTurn now={atHome}><Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
+              screenBottom={screenBottom} moved={moved} topSpace={topSpace} bottomSpace={bottom} /></InTurn>} />
           </View>
         ))}
         </View>

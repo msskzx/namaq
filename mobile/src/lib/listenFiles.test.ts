@@ -6,7 +6,7 @@ let net: (url: string, path: string) => Promise<void>;
 let downloads = 0;
 const store = new Map<string, string>();
 let syncReply: () => unknown;
-let audioSource = 'website';
+let audioSource = 'worker';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 vi.mock('react', () => ({ useSyncExternalStore: () => 0 }));
@@ -49,7 +49,7 @@ async function load() {
 }
 
 beforeEach(() => {
-  disk.clear(); dirs.clear(); store.clear(); downloads = 0; audioSource = 'website';
+  disk.clear(); dirs.clear(); store.clear(); downloads = 0; audioSource = 'worker';
   syncReply = () => ({ token: 't1', full: KEYS.map(key => row(key)), upsert: [], remove: [] });
   net = async (url, at) => { disk.set(at, `bytes of ${url}`); };
   vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => syncReply() }));
