@@ -64,8 +64,8 @@ export const PRIVACY: PrivacySection[] = [
         en: 'Group quiz: the app sends the name you type, a random player number and your answers to Namaq’s server on Cloudflare. We use them only to run the game. The people playing with you see your name and score. You can type any name you like.',
       },
       {
-        ar: 'التلاوات: يأتي الصوت من verses.quran.com وquranicaudio.com. وإذا نزّلت تلاوة سأل التطبيق موقع نمق على Vercel عن قائمة ملفات القارئ. ولا يُرسل إلا ما يلزم لمعرفة الملف المطلوب.',
-        en: 'Recitations: the audio comes from verses.quran.com and quranicaudio.com. When you download a recitation, the app asks Namaq’s site on Vercel for that reciter’s list of files. It sends only what is needed to name the file it wants.',
+        ar: 'التلاوات: يأتي الصوت من verses.quran.com وquranicaudio.com. وإذا نزّلت تلاوة سأل التطبيق خادم نمق على Cloudflare عن قائمة ملفات القارئ. ولا يُرسل إلا ما يلزم لمعرفة الملف المطلوب.',
+        en: 'Recitations: the audio comes from verses.quran.com and quranicaudio.com. When you download a recitation, the app asks Namaq’s server on Cloudflare for that reciter’s list of files. It sends only what is needed to name the file it wants.',
       },
       {
         ar: 'الكتب: تُنزَّل من خادم نمق على Cloudflare حين تطلبها.',
