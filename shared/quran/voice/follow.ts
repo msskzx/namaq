@@ -3,7 +3,7 @@ import { expectedSounds, heardSounds, type Vowel } from './spoken';
 
 export type WordHeard = 'right' | 'wrong' | 'skipped' | 'pending' | 'ahead';
 export type VowelSlip = { at: number; said: Vowel; want: Vowel };
-export type Followed = { heard: WordHeard; until: number; slips: VowelSlip[]; full: boolean };
+export type Followed = { heard: WordHeard; until: number; slips: VowelSlip[]; vowels: number; latest: number; full: boolean };
 export type Following = { followed: Followed[]; passed: { word: number; until: number }[]; cost: number; finished: boolean };
 type Setting = { finished: boolean; doubt?: Doubt; from?: number; known?: number; spare?: (word: number) => boolean };
 
@@ -35,18 +35,20 @@ export function follow(words: readonly string[], heard: string, { finished: paus
     if (said === 0) return visit.before + visit.inside + visit.after > 0 ? 'wrong' : 'skipped';
     return visit.before + visit.inside < STRAY_SOUNDS && said / count >= SAID_SHARE ? 'right' : 'wrong';
   };
-  const followed: Followed[] = words.map(() => ({ heard: 'ahead', until: -1, slips: [], full: false }));
+  const followed: Followed[] = words.map(() => ({ heard: 'ahead', until: -1, slips: [], vowels: 0, latest: -1, full: false }));
   const reached = Math.max(-1, ...visits.map(visit => visit.word));
   followed.forEach((word, at) => { if (at < reached && !want.some(sound => sound.word === at)) word.heard = 'right'; });
   for (const visit of visits) if (followed[visit.word].heard !== 'right') Object.assign(followed[visit.word], { heard: verdict(visit), until: visit.until, full: isFull(visit) });
   if (strayed !== undefined && followed[strayed].heard === 'ahead') Object.assign(followed[strayed], { heard: 'wrong', until: heard.length - 1 });
   const latest = new Map(visits.map(visit => [visit.word, visit]));
-  for (const { sounds: spoken } of latest.values()) {
+  for (const { word, until, sounds: spoken } of latest.values()) {
+    followed[word].latest = until;
     for (const { at, heard } of spoken) {
       const { letter, vowel, vowelWord } = want[at];
       const said = sounds[heard];
-      if (said?.letter !== letter || !said.vowel || !vowel || said.vowel === vowel || EITHER_VOWEL.test(words[vowelWord])) continue;
-      followed[vowelWord].slips.push({ at: said.vowelAt, said: said.vowel, want: vowel });
+      if (said?.letter !== letter || !said.vowel || !vowel) continue;
+      if (said.vowel === vowel || EITHER_VOWEL.test(words[vowelWord])) followed[vowelWord].vowels++;
+      else followed[vowelWord].slips.push({ at: said.vowelAt, said: said.vowel, want: vowel });
     }
   }
   return { followed, passed: visits.filter(visit => visit.until >= 0 && (finished || visit !== last)).map(({ word, until }) => ({ word, until })), cost, finished };

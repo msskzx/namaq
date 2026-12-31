@@ -7,8 +7,8 @@ const after = (...said: [string, WordVerdict][]) => {
   return { wrong: [...wrong], forgotten: [...forgotten] };
 };
 
-it('keeps a word said wrong apart from one forgotten or left out', () => {
-  expect(after(['1:1:0', 'wrong'], ['1:1:1', 'forgotten'], ['1:1:2', 'skipped'], ['1:1:3', 'right'])).toEqual({ wrong: ['1:1:0'], forgotten: ['1:1:1', '1:1:2'] });
+it('keeps a word said wrong or left out apart from one forgotten in silence', () => {
+  expect(after(['1:1:0', 'wrong'], ['1:1:1', 'forgotten'], ['1:1:2', 'skipped'], ['1:1:3', 'right'])).toEqual({ wrong: ['1:1:0', '1:1:2'], forgotten: ['1:1:1'] });
 });
 
 it('lets go of a word once it is said right', () => {
