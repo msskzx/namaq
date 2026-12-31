@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { Dimensions, Platform, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, List, Settings } from 'lucide-react-native';
+import { EyeOff, List, Mic, Settings } from 'lucide-react-native';
 import Sheet from '@/ui/Sheet';
 import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
@@ -32,8 +31,10 @@ import FasilaIcon from './FasilaIcon';
 import ListenFloat from './ListenFloat';
 import ListenSheet from './ListenSheet';
 import { useOwnListenBar } from '@/lib/listenBarOwner';
-import RecitePill, { RECITE_BAR } from './recite/RecitePill';
+import ReciteBar from './recite/ReciteBar';
+import { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
+import { foldBar } from '@shared/barPlaces';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
 import { useVoiceRecite } from './recite/useVoiceRecite';
@@ -88,11 +89,6 @@ const modelOf = (page: number) => {
 };
 
 const plainSurah = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
-
-const countSize = (at: number, total: number) => {
-  const digits = String(at).length + String(total).length;
-  return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
-};
 
 export type ReaderStart = { at: string; words?: { from: number; to: number }; through?: string };
 
@@ -319,7 +315,13 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setActions(null);
     setMark(null);
   };
+  const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
+  const reciteBarStart = { x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 };
+  const foldRecite = (folded: boolean) => foldBar('recite', { x: 0.5, y: Math.min(1, Math.max(0, reciteBarStart.y / Math.max(1, size.height))) }, folded);
+  useOnChange([reciting, voice.problem], () => { if (reciting) foldRecite(false); });
+  useOnChange([voice.on], () => { if (voice.on) foldRecite(true); });
   const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching, lines?: HeldLines) => {
+    if (action === 'next-ayah' || action === 'next-word') foldRecite(true);
     if (action === 'tools') setTools(on => !on);
     else if (action === 'next-ayah') revealNextAyah();
     else if (action === 'next-word') revealNextWord();
@@ -387,7 +389,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => touchRef.current(touch, key, x, y, word, lines), [touchRef]);
 
   const pageInsets = { top: insets.top, bottom: Platform.OS === 'ios' ? Math.max(0, insets.bottom - INDICATOR) : insets.bottom };
-  const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
   const height = size.height - pageInsets.top - pageInsets.bottom;
   const printedOf = (at: number) => (spread || flowing ? height : pageHeight(pageWidth, height, isOpening(at)));
   const printedHeight = printedOf(page);
@@ -554,17 +555,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <BulbPop pop={pop} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       {position && (
-        <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
-          start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>
+        <FloatingBar id="recite" label="أدوات التسميع" Icon={voice.on ? Mic : EyeOff} live={voice.on} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
           {fold => (
-            <RecitePill recite={recite} voice={reviewing ? undefined : voice} writing={writing} onWriting={toggleWriting} onClose={stopRecite} onRestart={reviewing ? undefined : restartPage} palette={palette} onFold={fold}
-              more={reviewing ? !!reviewNext : page < PAGES} after={reviewing ? { Icon: ArrowLeft, label: 'الآية المنسية التالية', name: 'آية منسية' } : undefined}
-              lead={reviewing ? (
-                <View accessible accessibilityLabel={`مراجعة ${num(reviewAt)} من ${num(reviewTotal)}`} style={{ alignItems: 'center', paddingHorizontal: 4, flexShrink: 0 }}>
-                  <Text style={{ color: palette.muted, fontSize: 11 }}>مراجعة</Text>
-                  <Text style={{ color: palette.muted, fontSize: countSize(reviewAt, reviewTotal) }}>{num(reviewAt)} من {num(reviewTotal)}</Text>
-                </View>
-              ) : null} />
+            <ReciteBar recite={recite} voice={voice} review={reviewing ? { at: reviewAt, total: reviewTotal } : null} writing={writing} onWriting={toggleWriting} onRestart={restartPage} onClose={stopRecite} onFold={fold}
+              more={reviewing ? !!reviewNext : page < PAGES} palette={palette} />
           )}
         </FloatingBar>
       )}

@@ -12,11 +12,12 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { loadVoiceModel, useVoiceModel } from '@/lib/voice/voiceModel';
+import { loadVoiceModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Follower = ReturnType<typeof createFollower>;
 type Plan = { steps: SpokenStep[]; words: number[] };
 type Session = { follower: Follower; stop: () => void };
+export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
 type Current = { plan: Plan; decided: number; passed: number; position: RecitePosition };
 
 const plan = (model: PageModel, position: RecitePosition): Plan => {
@@ -43,7 +44,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const state = useVoiceModel();
   const [on, setOn] = useState(false);
   const [starting, setStarting] = useState(false);
-  const [denied, setDenied] = useState(false);
+  const [problem, setProblem] = useState<VoiceProblem | null>(null);
+  const downloaded = useVoiceDownload();
   const session = useRef<Session | null>(null);
   const current = useRef<Current | null>(null);
   const slips = useRef(new Set<string>());
@@ -95,6 +97,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
       if (events.length && session.current?.follower === follower) advance(events);
     } catch (error) {
       reportError('voice: follow', error);
+      if (session.current?.follower === follower) fail('unheard');
     } finally {
       busy.current = false;
     }
@@ -111,17 +114,20 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     setAudioModeAsync({ allowsRecording: false }).catch(error => reportError('voice: audio mode', error));
   };
 
+  const fail = (why: VoiceProblem) => { stop(); setProblem(why); };
+
   const start = async () => {
     const mine = ++attempt.current;
     const live = () => attempt.current === mine;
     setStarting(true);
+    setProblem(null);
     const permission = await requestRecordingPermissionsAsync();
     if (!live()) return;
-    setDenied(!permission.granted);
-    if (!permission.granted) { setStarting(false); return; }
+    if (!permission.granted) { fail('denied'); return; }
     const listen = await loadVoiceModel();
     if (!live()) return;
-    if (!listen || !latest.current.position) { setStarting(false); return; }
+    if (!listen) { fail(voiceModelState() === 'undownloaded' ? 'undownloaded' : 'unheard'); return; }
+    if (!latest.current.position) { setStarting(false); return; }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     if (!live()) return;
     const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols });
@@ -133,10 +139,11 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     });
     session.current = { follower, stop: microphone.stop };
     slips.current = new Set();
-    setOn(true);
-    setStarting(false);
     restart(true);
     await microphone.start();
+    if (!live()) return;
+    setOn(true);
+    setStarting(false);
   };
 
   useOnChange([position, model], () => {
@@ -150,11 +157,13 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     available: state !== 'unavailable',
     on,
     starting,
-    state,
-    denied,
+    problem,
+    downloading: starting && state === 'downloading' ? downloaded : null,
     toggle: () => {
       if (on || starting) { stop(); return; }
-      start().catch(error => { reportError('voice: start', error); stop(); });
+      const begun = start();
+      const mine = attempt.current;
+      begun.catch(error => { reportError('voice: start', error); if (attempt.current === mine) fail('unheard'); });
     },
   };
 }

@@ -24,6 +24,8 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
   let from = 0;
   let loudest = 0;
   let lastVoice = LEAD_SECONDS;
+  let begun = false;
+  let waitingSince = 0;
   let heardSeconds = LEAD_SECONDS;
   const hear = (chunk: Float32Array) => {
     stream.push(chunk);
@@ -39,6 +41,7 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
   const step = async (): Promise<WordEvent[]> => {
     if (next >= words.length) {
       from = stream.seconds;
+      waitingSince = from;
       stream.forget(from);
       return [];
     }
@@ -49,7 +52,7 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
     if (asked !== generation) return [];
     const heard = bestPath(output.logprobs, output.frames, symbols);
     const now = stream.seconds;
-    const quiet = now - Math.max(lastVoice, from);
+    const quiet = now - Math.max(lastVoice, waitingSince);
     const ahead = words.slice(next, next + LOOK_AHEAD);
     const finished = quiet >= PAUSE_SECONDS;
     const followed = followRecitation(ahead, heard.text, finished);
@@ -60,11 +63,16 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
     const done = (finished ? lastSaid : lastRight) + 1;
     const events: WordEvent[] = followed.slice(0, done).map((word, at) => ({ word: next + at, heard: word.heard as WordVerdict }));
     if (events.length) {
+      begun = true;
       const until = Math.max(...followed.slice(0, done).map(word => word.until));
       from = until >= 0 ? window.start + heard.times[until] + FRAME_SECONDS : now;
+      waitingSince = from;
+    } else if (!begun) {
+      if (!heard.text || window.frames >= MAX_FRAMES) from = Math.max(from, now - PAUSE_SECONDS);
     } else if (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES) {
       events.push({ word: next, heard: quiet >= FORGET_SECONDS ? 'forgotten' : 'wrong' });
       from = now;
+      waitingSince = now;
     }
     next += events.length;
     stream.forget(from);
@@ -76,6 +84,7 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
     generation++;
     if (!fresh) return;
     from = stream.seconds;
+    waitingSince = from;
     stream.forget(from);
   };
   return {

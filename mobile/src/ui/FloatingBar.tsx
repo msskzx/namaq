@@ -8,9 +8,11 @@ import { clampBox, keepBarPlace, readBarPlaces, serverBarPlaces, subscribeBarPla
 import type { Palette } from '@/lib/theme';
 import GlassBar from '@/ui/GlassBar';
 import { Tap } from '@/ui/Tap';
+import { MIN_TAP } from '@/ui/tapSize';
+import { fillStyle } from '@/ui/fillStyle';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export const BAR_CIRCLE = 56;
+export const BAR_CIRCLE = MIN_TAP + 2;
 
 const SIDE = 8;
 
@@ -18,14 +20,16 @@ type Props = {
   id: string;
   label: string;
   Icon: (props: LucideProps) => React.ReactNode;
+  live?: boolean;
   screen: { width: number; height: number };
   clear: { top: number; bottom: number };
   start: { x: number; y: number };
+  rest?: number;
   palette: Palette;
   children: (fold: () => void) => React.ReactNode;
 };
 
-export default function FloatingBar({ id, label, Icon, screen, clear, start, palette, children }: Props) {
+export default function FloatingBar({ id, label, Icon, live = false, screen, clear, start, rest, palette, children }: Props) {
   const places = useSyncExternalStore(subscribeBarPlaces, readBarPlaces, serverBarPlaces);
   const saved = places[id];
   const folded = !!saved?.folded;
@@ -62,9 +66,11 @@ export default function FloatingBar({ id, label, Icon, screen, clear, start, pal
       scheduleOnRN(keep, cx.get(), cy.get(), folded);
     })
     .onFinalize(() => { dragging.set(false); });
+  const lowest = start.y - 1;
   const placed = useAnimatedStyle(() => {
     const at = clampBox({ x: cx.get(), y: cy.get() }, { width: w.get(), height: h.get() }, { width, height }, edges);
-    return { transform: [{ translateX: at.left }, { translateY: at.top }] };
+    const resting = folded && rest !== undefined && !dragging.get() && cy.get() >= lowest;
+    return { transform: [{ translateX: at.left }, { translateY: resting ? height - rest - h.get() : at.top }] };
   });
   return (
     <GestureDetector gesture={pan}>
@@ -72,8 +78,8 @@ export default function FloatingBar({ id, label, Icon, screen, clear, start, pal
         onLayout={event => { w.set(event.nativeEvent.layout.width); h.set(event.nativeEvent.layout.height); }}>
         {folded ? (
           <GlassBar label={label} style={styles.circle} plain>
-            <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`افتح ${label}`} style={styles.fill}>
-              <View><Icon size={24} color={palette.ink} strokeWidth={2} /></View>
+            <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`افتح ${label}`} style={[styles.fill, live && [fillStyle(palette, true), styles.round]]}>
+              <View><Icon size={22} color={live ? palette.onAccent : palette.ink} strokeWidth={live ? 2.25 : 2} /></View>
             </Tap>
           </GlassBar>
         ) : children(() => fold(true))}
@@ -84,5 +90,6 @@ export default function FloatingBar({ id, label, Icon, screen, clear, start, pal
 
 const styles = StyleSheet.create({
   circle: { width: BAR_CIRCLE, height: BAR_CIRCLE, justifyContent: 'center' },
+  round: { borderRadius: BAR_CIRCLE / 2 },
   fill: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
 });

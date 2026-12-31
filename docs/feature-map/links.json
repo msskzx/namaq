@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›‹›",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 285,
+  "line": 286,
   "owner": "SahihReport",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -61,7 +61,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 317,
+  "line": 318,
   "owner": "OtherNarrations",
   "key": "onPress",
   "label": "‹›، ‹›، يفتح الحديث",
@@ -82,7 +82,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 362,
+  "line": 363,
   "owner": "DhikrCard",
   "key": "onPress",
   "label": "افتح تفاصيل الذكر",
@@ -4415,7 +4415,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 392,
+  "line": 393,
   "owner": "Month",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
@@ -4428,7 +4428,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 422,
+  "line": 423,
   "owner": "Calendar",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
