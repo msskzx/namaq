@@ -95,7 +95,7 @@ const NOT_TITLES = new Set(['kunya', 'tribe', 'name']);
 export const holdsTitle = ({ key }: Pick<Seal, 'key'>) => !NOT_TITLES.has(key);
 
 const WITH_THE_WORD_BEFORE = new Set(['الله', 'أهل', 'ولد']);
-const WITH_THE_WORD_AFTER = new Set(['أبي']);
+const WITH_THE_WORD_AFTER = new Set(['أبي', 'أحد', 'ليلة']);
 
 export function nameInRing({ name }: Pick<CardName, 'name'>): string[] {
   const lines: string[] = [];

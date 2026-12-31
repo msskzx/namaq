@@ -4,7 +4,7 @@ import { bookText } from '@shared/bookText';
 import { siyarPlace } from '@shared/readerBooks';
 import { pageSources } from '@shared/tarajim';
 import type { CardName } from '@shared/tarajimNames';
-import type { TitleEntry, TitlePassage } from '@shared/titlePage';
+import { inPrintOrder, soughtIn, type TitleEntry, type TitlePassage } from '@shared/titlePage';
 import { nameInRing } from '@shared/titleSeals';
 import { Credit } from '@/components/Credit';
 import { bandTone } from '@/lib/marks';
@@ -36,9 +36,10 @@ function SealedTitle({ name, size, palette }: { name: CardName; size: number; pa
 
 function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palette }) {
   const { said, lit, refs, fact } = passage;
+  const sought = soughtIn(passage);
   const ref = refs.find(each => !each.work);
-  const source = ref && pageSources(refs.filter(each => !each.work))[0];
-  const read = ref && (() => openBookPage('siyar', siyarPlace(ref.volume, Number(ref.page)), { words: lit[0] ?? bookText(said[0].text) }));
+  const source = ref && pageSources(inPrintOrder(refs.filter(each => !each.work)))[0];
+  const read = ref && (() => openBookPage('siyar', siyarPlace(ref.volume, Number(ref.page)), { words: sought }));
   const words = said.map((one, at) => (
     <Preserved key={at} passage={one} quran={palette.quote} lit={lit} band={bandTone(palette, 'mark')}
       style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
@@ -48,7 +49,7 @@ function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palet
       {read ? <OpenPart onPress={read} hint={`يفتح ${source!.book}`} style={{ gap: 6 }}>{words}</OpenPart> : words}
       {read ? (
         <View style={{ flexDirection: 'row' }}>
-          <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${lit[0] ?? bookText(said[0].text)}» في ${source!.book}`} onPress={read} />
+          <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${sought}» في ${source!.book}`} onPress={read} />
         </View>
       ) : <Credit facts={[{ ...fact, refs, text: bookText(said[0].text) }]} palette={palette} quotes />}
     </View>

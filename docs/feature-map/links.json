@@ -5272,7 +5272,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "BookWords",
   "key": "read",
   "label": null,
