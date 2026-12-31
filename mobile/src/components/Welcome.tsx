@@ -53,23 +53,23 @@ const cardsThatFit = ({ width, height }: Size) => 2 * Math.max(3, Math.floor((ro
 type Laid = { picture?: LayoutRectangle; button?: LayoutRectangle };
 type OnLaid = (laid: Laid) => void;
 
-const Onward = ({ last, label, onPress, onLaid }: { last: boolean; label: string; onPress?: () => void; onLaid?: OnLaid }) => (
-  <View style={{ marginTop: 'auto' }} onLayout={event => onLaid?.({ button: event.nativeEvent.layout })}>
-    <Button big variant="primary" Icon={last ? Check : ArrowLeft} label={label} onPress={onPress} />
+const Onward = ({ last, onPress, onLaid }: { last: boolean; onPress?: () => void; onLaid?: OnLaid }) => (
+  <View style={{ marginTop: 'auto', height: ROOM.button, justifyContent: 'center', alignItems: last ? 'stretch' : 'flex-end' }} onLayout={event => onLaid?.({ button: event.nativeEvent.layout })}>
+    {last ? <Button big variant="primary" Icon={Check} label="ابدأ" onPress={onPress} /> : <Button variant="plain" Icon={ArrowLeft} label="تابع" onPress={onPress} />}
   </View>
 );
 
 function StopPage({ stop, page, onNext, onLaid, palette }: { stop: Stop; page: Size; onNext: () => void; onLaid: OnLaid; palette: Palette }) {
-  const { title, line, go, size, Draw } = stop;
+  const { title, line, size, Draw } = stop;
   const { width, height } = size(page.width - 2 * PAGE_GUTTER - 2, roomFor(page.height));
   const drawn = groundOf(stop, palette);
   return (
     <Page>
       <Heading title={title} line={line} palette={palette} />
       <View style={{ alignSelf: 'center' }} onLayout={event => onLaid({ picture: event.nativeEvent.layout })}>
-        <Snippet label={line} onPress={onNext} width={width} height={height} palette={drawn}><Draw width={width} height={height} palette={drawn} /></Snippet>
+        <Snippet label={line} onPress={onNext} width={width} height={height} bare={stop.bare} palette={drawn}><Draw width={width} height={height} palette={drawn} /></Snippet>
       </View>
-      <Onward last={false} label={go} onPress={onNext} onLaid={onLaid} />
+      <Onward last={false} onPress={onNext} onLaid={onLaid} />
     </Page>
   );
 }
@@ -78,8 +78,8 @@ function RestPage({ page, onDone, onLaid, palette }: { page: Size; onDone: () =>
   return (
     <Page>
       <Heading {...REST} palette={palette} />
-      <View onLayout={event => onLaid({ picture: event.nativeEvent.layout })}><HalfDoors links={MORE.slice(0, cardsThatFit(page))} across={2} /></View>
-      <Onward last label="ابدأ" onPress={onDone} onLaid={onLaid} />
+      <View onLayout={event => onLaid({ picture: event.nativeEvent.layout })}><HalfDoors links={MORE.slice(0, cardsThatFit(page))} across={2} onAny={onDone} /></View>
+      <Onward last onPress={onDone} onLaid={onLaid} />
     </Page>
   );
 }
@@ -104,9 +104,8 @@ const Between = memo(function Between({ clock, at, laid, page, palette }: { cloc
           ]))}
         </View>
       </>}
-      <Moved clock={clock} motion={leaves(leaving ? 200 : Infinity, 200)} style={foot}><Onward last={false} label={STOPS[at].go} /></Moved>
-      {leaving || STOPS[at + 1].go !== STOPS[at].go
-        ? <Moved clock={clock} motion={shows(leaving ? LAST_MOVE.button : times.heading, 250)} style={foot}><Onward last={leaving} label={leaving ? 'ابدأ' : STOPS[at + 1].go} /></Moved> : null}
+      <Moved clock={clock} motion={leaves(leaving ? 200 : Infinity, 200)} style={foot}><Onward last={false} /></Moved>
+      {leaving ? <Moved clock={clock} motion={shows(LAST_MOVE.button, 250)} style={foot}><Onward last /></Moved> : null}
     </>
   );
 });
@@ -132,7 +131,7 @@ export default function Welcome({ palette }: { palette: Palette }) {
     move.start(step, reduced || !whole(step) || !whole(step + 1) ? null : step + 1 === LAST ? LAST_MOVE.length : MOVES[step].length, () => setStep(step + 1));
   };
   return (
-    <FullScreen open={!asked} onClose={done} title="" end="تخطَّ" palette={palette}>
+    <FullScreen open={!asked} onClose={done} title="" end={step < LAST ? 'تخطَّ' : null} palette={palette}>
       <StepDots names={NAMES} at={step} onPick={pick} palette={palette} />
       <View style={{ flex: 1 }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setPage({ width, height }); }}>
         <Pager data={STEPS} index={step} onIndex={setStep} still={move.from !== null} keyOf={String} renderPage={(at, size) => at < LAST

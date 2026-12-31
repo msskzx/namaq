@@ -10,12 +10,12 @@ const CORNER = 12;
 export const FRAME = 1;
 const lit = { borderWidth: 3, borderColor: WELCOME_ART.lit, boxShadow: WELCOME_ART.glow } as const;
 
-export const snippetFrame = (palette: Palette) => ({ borderRadius: 16, borderWidth: FRAME, borderColor: palette.rule, overflow: 'hidden', backgroundColor: palette.paper }) as const;
+export const snippetFrame = (palette: Palette, bare = false) => ({ borderRadius: 16, borderWidth: FRAME, borderColor: bare ? 'transparent' : palette.rule, overflow: 'hidden', backgroundColor: palette.paper }) as const;
 
-export default function Snippet({ label, onPress, width, height, palette, children }: { label: string; onPress: () => void; width: number; height: number; palette: Palette; children: ReactNode }) {
+export default function Snippet({ label, onPress, width, height, bare, palette, children }: { label: string; onPress: () => void; width: number; height: number; bare?: boolean; palette: Palette; children: ReactNode }) {
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={{ alignSelf: 'center', width: width + 2 * FRAME, height: height + 2 * FRAME, ...snippetFrame(palette) }}>
+      style={{ alignSelf: 'center', width: width + 2 * FRAME, height: height + 2 * FRAME, ...snippetFrame(palette, bare) }}>
       {children}
     </Tap>
   );

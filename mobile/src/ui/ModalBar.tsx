@@ -59,7 +59,7 @@ export function AskSheet({ ask, onStay, onGo }: { ask: Ask; onStay: () => void; 
 
 const PICTURED = { ...dark, ink: ON_PICTURE.ink, muted: ON_PICTURE.ink };
 
-export default function ModalBar({ title, middle, end, onEnd, over = false }: { title?: string; middle?: React.ReactNode; end: ModalEnd; onEnd: () => void; over?: boolean }) {
+export default function ModalBar({ title, middle, end, onEnd, over = false }: { title?: string; middle?: React.ReactNode; end: ModalEnd | null; onEnd: () => void; over?: boolean }) {
   const plain = usePalette();
   const onPicture = useContext(BarOnPicture);
   const palette = onPicture ? PICTURED : plain;
@@ -69,7 +69,7 @@ export default function ModalBar({ title, middle, end, onEnd, over = false }: { 
     <View style={{ ...(over ? { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 } : null), paddingTop: insets.top, height: insets.top + 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: onPicture ? 'transparent' : palette.rule, backgroundColor: onPicture ? 'transparent' : palette.paper }}>
       {title ? <Text accessibilityRole="header" numberOfLines={1} style={{ flexShrink: middle ? 0 : 1, flexGrow: middle ? 0 : 1, color: palette.ink, fontSize: 16, fontWeight: '600', textAlign: 'right' }}>{title}</Text> : null}
       {middle ? <View style={{ flex: 1, minWidth: 0 }}>{middle}</View> : null}
-      <Button variant="plain" label={end} Icon={end === 'تخطَّ' ? ChevronsLeft : undefined} onPress={onEnd} />
+      {end ? <View style={{ marginRight: 'auto' }}><Button variant="plain" label={end} {...(end === 'تخطَّ' ? { Icon: ChevronsLeft, tone: 'muted' } : null)} onPress={onEnd} /></View> : null}
     </View>
     </ForcePalette>
   );

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { HALF_SHAPE } from '@/ui/SectionDoors';
+import { FadeEdge } from '@/ui/FadeCut';
 import { LitRing, SnippetDoor, type SnippetDoorProps } from '@/ui/Snippet';
 import { onPicture, type PICTURE_GROUND } from '@/lib/palette';
 import type { Palette } from '@/lib/theme';
@@ -19,7 +20,7 @@ export type Size = { width: number; height: number };
 export type Rect = Size & { left: number; top: number };
 export type Drawn = Size & { palette: Palette; opened?: boolean };
 
-const MUSHAF = { firstLine: 60.5, line: 58.1, lines: 10 };
+const MUSHAF = { from: 2.4, fades: 66 };
 const MAP_MOST = 610;
 const DOOR = { gap: 0.012, wide: 0.23 };
 const CARDS = 2 * 0.5 * HALF_SHAPE + 3 * DOOR.gap;
@@ -28,10 +29,6 @@ export const MECCA = { x: 0.566, y: 0.6024, from: 0.56, width: 0.138, height: 0.
 const shaped = (tall: number) => (most: number, room: number): Size => {
   const width = Math.min(most, room / tall);
   return { width, height: width * tall };
-};
-const wholeLines = (width: number, room: number): Size => {
-  const heights = Array.from({ length: MUSHAF.lines }, (_, line) => (SHOTS.mushaf.height - MUSHAF.firstLine - line * MUSHAF.line) * width / SHOT_WIDTH);
-  return { width, height: heights.find(height => height <= room) ?? heights[MUSHAF.lines - 1] };
 };
 
 export const shotHeight = (name: keyof typeof SHOTS, width: number) => width * SHOTS[name].height / SHOT_WIDTH;
@@ -45,7 +42,12 @@ export function ShotBand({ name, from, to, width, palette }: { name: keyof typeo
   return <View style={{ width, height: (to - from) * each, overflow: 'hidden' }}><Shot name={name} width={width} palette={palette} style={{ position: 'absolute', top: -from * each }} /></View>;
 }
 
-const Mushaf = ({ width, height, palette }: Drawn) => <Shot name="mushaf" width={width} palette={palette} style={{ position: 'absolute', top: height - shotHeight('mushaf', width) }} />;
+const Mushaf = ({ width, height, palette }: Drawn) => (
+  <>
+    <Shot name="mushaf" width={width} palette={palette} style={{ position: 'absolute', top: height - shotHeight('mushaf', width) }} />
+    <FadeEdge side="top" height={MUSHAF.fades * width / SHOT_WIDTH} tone={palette.paper} palette={palette} />
+  </>
+);
 
 type Door = Omit<SnippetDoorProps, 'width' | 'height'>;
 export const AYAH_DOORS: readonly Door[] = [
@@ -103,13 +105,13 @@ const Mecca = ({ width, height, palette }: Drawn) => {
   );
 };
 
-export type Stop = { title: string; line: string; go: string; ground?: keyof typeof PICTURE_GROUND; size: (width: number, room: number) => Size; Draw: (drawn: Drawn) => ReactNode };
+export type Stop = { title: string; line: string; bare?: boolean; ground?: keyof typeof PICTURE_GROUND; size: (width: number, room: number) => Size; Draw: (drawn: Drawn) => ReactNode };
 export const STOPS: readonly Stop[] = [
-  { title: 'ابدأ من آية', line: 'المس الآية المضاءة.', go: 'تابع الرحلة', size: wholeLines, Draw: Mushaf },
-  { title: 'افهم معناها', line: 'واعرف من تشير إليه. المس اسمه.', go: 'تابع الرحلة', ground: 'mushaf', size: shaped(SHOTS.ayah.height / SHOT_WIDTH + CARDS), Draw: Ayah },
-  { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس أماكنه.', go: 'تابع الرحلة', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + DOOR.wide + DOOR.gap), Draw: Person },
-  { title: 'انظر أين الغار', line: 'في جبل ثور قرب مكة. المس مكة.', go: 'تابع الرحلة', size: (width, room) => ({ width, height: Math.min(room, MAP_MOST) }), Draw: Mecca },
-  { title: 'وشاهد قصة الغار', line: 'ما قاله أبو بكر رضي الله عنه، وجواب النبي ﷺ.', go: 'تابع', size: shaped(CAVE.tall), Draw: Cave },
+  { title: 'ابدأ من آية', line: 'المس الآية المضاءة.', bare: true, size: shaped((SHOTS.mushaf.height - MUSHAF.from) / SHOT_WIDTH), Draw: Mushaf },
+  { title: 'افهم معناها', line: 'واعرف من تشير إليه. المس اسمه.', ground: 'mushaf', size: shaped(SHOTS.ayah.height / SHOT_WIDTH + CARDS), Draw: Ayah },
+  { title: 'تعرّف إلى أبي بكر رضي الله عنه', line: 'أهله وصلاته. المس «أماكنه».', ground: 'ties', size: shaped((SHOTS.person.height + SHOTS.ties.height) / SHOT_WIDTH + DOOR.wide + DOOR.gap), Draw: Person },
+  { title: 'انظر أين الغار', line: 'في جبل ثور قرب مكة. المس مكة.', size: (width, room) => ({ width, height: Math.min(room, MAP_MOST) }), Draw: Mecca },
+  { title: 'وشاهد قصة الغار', line: 'رواها أبو بكر رضي الله عنه. المس الصورة.', size: shaped(CAVE.tall), Draw: Cave },
 ];
 
 export const groundOf = (stop: Stop, palette: Palette) => (stop.ground ? onPicture(palette, stop.ground) : palette);

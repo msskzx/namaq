@@ -48,7 +48,7 @@ const StopDrawing = ({ nth, box, palette, opened }: { nth: number; box: LayoutRe
 
 function Page({ nth, box, palette, opened }: { nth: number; box: LayoutRectangle; palette: Palette; opened?: boolean }) {
   const ground = groundOf(STOPS[nth], palette);
-  return <View style={{ width: box.width, height: box.height, direction: 'rtl', ...snippetFrame(ground) }}><StopDrawing nth={nth} box={box} palette={ground} opened={opened} /></View>;
+  return <View style={{ width: box.width, height: box.height, direction: 'rtl', ...snippetFrame(ground, STOPS[nth].bare) }}><StopDrawing nth={nth} box={box} palette={ground} opened={opened} /></View>;
 }
 
 const LIFTED = { left: 50 / 3, top: 880 / 3, width: 1222 / 3, height: 1045 / 3, dark: require('../../../assets/welcome/lifted-dark.webp'), light: require('../../../assets/welcome/lifted-light.webp') } as const;
