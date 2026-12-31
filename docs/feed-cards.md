@@ -14,12 +14,12 @@ order of `INTERESTS`.
 
 ## Cards in the feed now
 
-Continue reading, today's juz, prayer time, books, scenes (من المشاهد: a «مشاهد» scene's card as on the list, its still
+Continue reading, today's juz, prayer time, books, scenes (titled by the name on its own picture, with no section's name over it, as a prophet's story is (owner, 2026-12-31): a «مشاهد» scene's card as on the list, its still
 picture, its title from the ayah, the surah and ayah, under التفسير; «افتح» opens the scene full screen; `ScenePost` drawing
 `DarkSeaCard` from `components/DarkSea`, the list's own card; for «الرحمن» its first page and al-Sa'di's line, `RahmanCard`
 from `components/RahmanScene`, sharing that page; for a drawn scene its cover and the first ayah of the cover's page, `DrawnCard` from `components/DrawnScene`), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
-al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
+al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (the story's name and its year, its chapter's picture in the head's circle, its first report with
 the ayat folded under it, opening the story's page), one of the Forty (من الحديث, the text of al-Nawawi, or of Ibn Rajab in the eight he added, for an entry whole
 from the Sahihayn, opening the hadith's page; `HadithPost`), a passage of Ibn Rajab's
 commentary (من شرح ابن رجب, a paragraph where he explains a phrase of one of those hadith, opening the hadith's page;

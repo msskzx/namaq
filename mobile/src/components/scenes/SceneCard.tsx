@@ -37,12 +37,12 @@ export function sceneOf(id: string): Listed {
   return { look: { tone: SEA_ART.black }, name: darkSeaName(), title: darkSeaName(), share: (palette: Palette) => <DarkSeaShare palette={palette} />, sources: darkSeaSourceList(), card: ({ palette, bleed, onPress }: Look) => <DarkSeaCard palette={palette} bleed={bleed} onPress={onPress} /> };
 }
 
-export function ScenePicture({ id, palette, width, underHead, onPress }: { id: string; palette: Palette; width: number; underHead?: boolean; onPress: () => void }) {
+export function ScenePicture({ id, palette, width, onPress }: { id: string; palette: Palette; width: number; onPress: () => void }) {
   const { title, look, card } = sceneOf(id);
   const words = sceneCover(id);
   const height = useSceneHeight(width);
   const picture = card({ palette, width, bleed: true, onPress });
-  return words && look ? <CoverName words={words} title={title} look={look} width={width} height={height} underHead={underHead}>{picture}</CoverName> : picture;
+  return words && look ? <CoverName words={words} title={title} look={look} width={width} height={height}>{picture}</CoverName> : picture;
 }
 
 export default function SceneCard({ id, palette, width }: { id: string; palette: Palette; width: number }) {

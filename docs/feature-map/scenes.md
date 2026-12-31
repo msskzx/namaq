@@ -8,8 +8,7 @@ flowchart RL
   style me stroke-width:3px
   in0(["المشهد"]) --> me
   in1(["الرئيسية"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["لعبة الأطفال"]) --> me
+  in2(["لعبة الأطفال"]) --> me
   me -- "افتح لعبة ‹›" --> out0["لعبة الأطفال"]
   me -- "شاهد ‹›" --> out1["المشهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out2["حديث الصحيح"]
@@ -21,7 +20,6 @@ flowchart RL
 - The tab bar's «المشاهد».
 - [المشهد](scene.md)
 - [الرئيسية](home.md)
-- [مدونتي](library.md)
 - [لعبة الأطفال](play.md)
 
 ## What it opens

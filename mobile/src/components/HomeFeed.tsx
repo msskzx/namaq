@@ -235,7 +235,8 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 const HEAD_GAP = 4;
 
-function Post({ head, place, way, open, opens, press, actions, last, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, under, after, children }: { head: React.ReactNode;
+function Post({ head, name, place, way, open, opens, press, actions, last, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, under, after, children }: { head?: React.ReactNode;
+  name?: string;
   place?: string;
   way?: React.ReactNode;
   open?: React.ReactNode;
@@ -244,7 +245,7 @@ function Post({ head, place, way, open, opens, press, actions, last, share, pict
   actions?: React.ReactNode;
   last?: React.ReactNode;
   share?: React.ReactNode | false;
-  picture?: { head: React.ReactNode; body: React.ReactNode | ((inner: number) => React.ReactNode) };
+  picture?: { head?: React.ReactNode; body: React.ReactNode | ((inner: number) => React.ReactNode) };
   video?: () => void;
   source?: Source[];
   saves?: Omit<Saves, 'text'>;
@@ -254,8 +255,7 @@ function Post({ head, place, way, open, opens, press, actions, last, share, pict
   under?: React.ReactNode;
   after?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
-  const over = isValidElement<{ over?: boolean }>(head) && !!head.props.over;
-  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join('، ') : '';
+  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join('، ') : name ?? '';
   const [expanded, setExpanded] = useState(false);
   const menu = useNotMine();
   const pictures = useContext(HeadPictures);
@@ -274,7 +274,7 @@ function Post({ head, place, way, open, opens, press, actions, last, share, pict
     }}</ZoomOpen> : card(open, press?.onPress ?? (() => {}));
   return (
     <PostGround gap={HEAD_GAP} palette={palette}>
-      {pictures && over ? <View>{head}{shown}</View> : <>{pictures && bleed ? <View style={{ marginBottom: -HEAD_GAP - UNDER_PICTURE }}>{head}</View> : head}{shown}</>}
+      {pictures && bleed && head ? <View style={{ marginBottom: -HEAD_GAP - UNDER_PICTURE }}>{head}</View> : head}{shown}
       {after}
     </PostGround>
   );
@@ -990,7 +990,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
 const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `سنة ${num(page)} للهجرة`);
-const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join('، ');
+const storyYears = (story: AppStory) => (story.when?.pages ?? []).map(storyYear).join(' أو ') || undefined;
 
 function OpeningCardPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'openings');
@@ -1145,12 +1145,12 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   if (!told) return null;
   const scene = coverScene(slug, told.story.scenes);
   const open = () => openProphetStory(slug);
-  const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
+  const name = storyName(told.prophet);
   return (
-    <Post palette={palette} bleed head={head} picture={{ head, body: inner => <StoryCover slug={slug} width={inner} /> }}
-      press={{ onPress: open, label: `افتح ${storyName(told.prophet)}` }}
+    <Post palette={palette} bleed name={name} picture={{ body: inner => <StoryCover slug={slug} width={inner} /> }}
+      press={{ onPress: open, label: `افتح ${name}` }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
-      <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} underHead /></View>
+      <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} /></View>
     </Post>
   );
 });
@@ -1236,12 +1236,11 @@ const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; p
   const palette = usePictured(base, 'scenes');
   const width = usePageWidth();
   if (!SCENES_NEWEST_FIRST.includes(id)) return null;
-  const { sources, share } = listedScene(id);
+  const { title, sources, share } = listedScene(id);
   const show = () => openScene(id);
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} over title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-      share={share?.(palette) ?? false} source={sources}>
-      <View style={{ paddingBottom: 12 }}><ScenePicture id={id} palette={palette} width={width} underHead onPress={show} /></View>
+    <Post palette={palette} bleed name={title} share={share?.(palette) ?? false} source={sources}>
+      <View style={{ paddingBottom: 12 }}><ScenePicture id={id} palette={palette} width={width} onPress={show} /></View>
     </Post>
   );
 });
@@ -1253,9 +1252,10 @@ function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
   const drawn = drawnReport(report);
+  const first = () => continueAfter('sira', id);
   return (
-    <Post palette={palette} way={drawn ? way : undefined} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" picture={isPictured(story.chapter) ? <ChapterAvatar chapter={story.chapter} size={HEAD_CIRCLE} /> : undefined} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
-      opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
+    <Post palette={palette} way={drawn ? way : undefined} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" picture={isPictured(story.chapter) ? <ChapterAvatar chapter={story.chapter} size={HEAD_CIRCLE} /> : undefined} title={story.name} sub={storyYears(story)} open={opensNamed(() => { first(); openStory(story.slug); }, story.name)} palette={palette} />}
+      opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
       {openIt => (plays && drawn
@@ -1835,7 +1835,7 @@ function SavedReportPost({ item, save, palette: base }: { item: string; save: Re
   if (!found) return null;
   const { story, report } = found;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" title={story.name} sub={storyYears(story)} open={opensNamed(() => openStory(story.slug), story.name)} palette={palette} />}
       opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), hint: `يفتح ${story.name}` }} actions={save} source={reportSource(report)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><Report report={report} palette={palette} plain selectable={false} /></View>
     </Post>
