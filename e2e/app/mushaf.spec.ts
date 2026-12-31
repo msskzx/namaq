@@ -791,6 +791,7 @@ test('the recite bar opens as two buttons, and every button behind «المزي�
   await expect(bar.getByRole('button')).toHaveCount(2);
   await moreRecite(page);
   await expect(bar.getByRole('button', { name: 'إنهاء التسميع' })).toBeVisible();
+  await expect(bar).toBeInViewport({ ratio: 1 });
   const edge = (await bar.boundingBox())!;
   expect(edge.x).toBeGreaterThanOrEqual(0);
   expect(edge.x + edge.width).toBeLessThanOrEqual(360);
