@@ -24,10 +24,10 @@ import { DifficultyPicker, LeavesPicker, Section, usesDifficulty } from '@/compo
 import { FilterFields } from '@/components/FilterFields';
 import { applyDraft, draftOf, EMPTY_LIST, type FilterDraft } from '@/lib/branchList';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/memorized';
+import { memorizedQuestions, questionScope, readMemorized, withMemorizedScope } from '@shared/memorized';
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
 import { DEFAULT_LEAVES, PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
-import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
+import { hasSettings, readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import Card from '@/ui/Card';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
@@ -38,7 +38,8 @@ export default function SoloSetup() {
   const [settings, setSettings] = useState<SoloSettings>(() => {
     const saved = readSettings();
     const memorized = readMemorized();
-    return memorized && memorizedQuestions.read() && !saved.list.saved ? { ...saved, list: { ...saved.list, filters: withMemorizedScope(saved.list.filters, memorized), range: null } } : saved;
+    const scope = memorized || !hasSettings() ? questionScope(memorized, memorizedQuestions.read()) : null;
+    return scope && !saved.list.saved ? { ...saved, list: { ...saved.list, filters: withMemorizedScope(saved.list.filters, scope), range: null } } : saved;
   });
   const [more, setMore] = useState(false);
   const [building, setBuilding] = useState(false);

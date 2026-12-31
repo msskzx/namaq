@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withMemorizedScope, touchesMemorized, isMemorized, memorizedFilters, memorizedKeys, recallOfDay, memorizedScope, isMemorizedScope } from './memorized';
+import { AMMA, questionScope, withMemorizedScope, touchesMemorized, isMemorized, memorizedFilters, memorizedKeys, recallOfDay, memorizedScope, isMemorizedScope } from './memorized';
 
 describe('memorized', () => {
   const juz30 = { unit: 'juz' as const, picked: [30] };
@@ -27,6 +27,13 @@ describe('memorized', () => {
     expect(memorizedKeys(null)).toEqual([]);
     for (let day = 0; day < 30; day++) expect(isMemorized(recallOfDay(juz30, day)!, juz30)).toBe(true);
     expect(recallOfDay(null, 3)).toBeUndefined();
+  });
+
+  it('asks from Juz Amma until something is chosen, and from the whole Quran once the switch is off (owner, 2026-12-31)', () => {
+    expect(questionScope(null, true)).toEqual(AMMA);
+    expect(questionScope(ikhlas, true)).toEqual(ikhlas);
+    expect(questionScope({ all: true }, true)).toEqual({ all: true });
+    expect(questionScope(ikhlas, false)).toBeNull();
   });
 
   it('gives the quiz filters', () => {

@@ -1,7 +1,7 @@
 import { memo, useCallback, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookOpenCheck, Check } from 'lucide-react-native';
-import { memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
+import { AMMA, memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Toggle from '@/ui/Toggle';
@@ -55,7 +55,6 @@ const SurahRow = memo(function SurahRow({ n, on, onToggle, palette }: CellProps)
   );
 });
 
-const AMMA: Memorized = { unit: 'juz', picked: [30] };
 const isAmma = (memorized: Memorized | null) => !!memorized && 'unit' in memorized && memorized.unit === 'juz' && memorized.picked.join() === '30';
 
 export function MemorizedPicker({ palette }: { palette: Palette }) {
@@ -138,7 +137,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
           <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
-        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>اختر ما تحفظه، لتأتيك الأسئلة منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
+        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>الأسئلة الآن من جزء عمّ. اختر ما تحفظه لتأتيك منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
         <Tap onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="اختر ما تحفظه"
           style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, ...fillStyle(palette, true), opacity: pressed ? 0.8 : 1 })}>
           <Check size={18} color={palette.onAccent} />
