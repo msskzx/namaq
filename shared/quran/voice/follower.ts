@@ -1,5 +1,5 @@
-import { bestPath, FRAME_SECONDS } from './ctc';
-import { followOpening, followRecitation } from './follow';
+import { bestPath, FRAME_SECONDS, likelier } from './ctc';
+import { followOpening, followRecitation, type Followed } from './follow';
 import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
@@ -8,6 +8,8 @@ export type WordEvent = { word: number; heard: WordVerdict };
 
 export const PAUSE_SECONDS = 1;
 export const FORGET_SECONDS = 5;
+// see docs/quality/voice-vowels.md
+export const VOWEL_CERTAINTY = 4;
 const ISTIADHA = ['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَّيۡطَٰنِ', 'ٱلرَّجِيمِ'];
 const LEAD_SECONDS = 0.4;
 const LOOK_AHEAD = 40;
@@ -63,7 +65,8 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     const lastRight = firm.findLastIndex(word => word.heard === 'right');
     const lastSaid = firm.findLastIndex(word => word.heard !== 'skipped');
     const done = !begun && lastRight === -1 ? 0 : (finished ? lastSaid : lastRight) + 1;
-    const events: WordEvent[] = followed.slice(0, done).map((word, at) => ({ word: next + at, heard: word.heard as WordVerdict }));
+    const slipped = (word: Followed) => word.slips.some(({ at, said, want }) => likelier(output.logprobs, symbols, heard.times[at], want, said) > VOWEL_CERTAINTY);
+    const events: WordEvent[] = followed.slice(0, done).map((word, at) => ({ word: next + at, heard: word.heard === 'right' && slipped(word) ? 'wrong' : word.heard as WordVerdict }));
     if (events.length) {
       begun = true;
       const until = Math.max(...followed.slice(0, done).map(word => word.until));

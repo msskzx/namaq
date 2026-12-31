@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { printedPages } from '../quranData';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
-import { createFollower, FORGET_SECONDS, type Listen, type WordEvent } from './follower';
+import { createFollower, FORGET_SECONDS, VOWEL_CERTAINTY, type Listen, type WordEvent } from './follower';
 import { MAX_FRAMES, SAMPLE_RATE } from './logMel';
 
 const quran = ayahWordsOf(printedPages());
@@ -96,6 +96,24 @@ describe('a reciter who seeks refuge first', () => {
     const right = (count: number) => Array.from({ length: count }, (_, word) => ({ word, heard: 'right' }));
     expect(await recite(wordsOf('2:2').slice(0, 2), 'ذَاالِكَلكِتَااب', { pause })).toEqual(right(2));
     expect(await recite(BASMALA, 'بِسمِللَااهِررَحمَاانِررَحِۦۦم', { pause })).toEqual(right(BASMALA.length));
+  });
+});
+
+describe('a word said with another vowel', () => {
+  const signs = ['ب', '\u064E', '\u0650'];
+  const saysBa = (ahead: number): Listen => async (_, frames) => {
+    const out = Math.floor(frames / 2);
+    const logprobs = new Float32Array(out * (signs.length + 1)).fill(-20);
+    for (let frame = 0; frame < out; frame++) logprobs[frame * (signs.length + 1) + (frame === 0 ? 1 : frame === 5 ? 2 : 0)] = 0;
+    logprobs[5 * (signs.length + 1) + 3] = -ahead;
+    return { logprobs, frames: out };
+  };
+  it.each([[VOWEL_CERTAINTY + 1, 'wrong'], [VOWEL_CERTAINTY - 1, 'right']])('that the model rates %f above the written one is %s', async (ahead, heard) => {
+    const follower = createFollower({ listen: saysBa(ahead), symbols: signs, basmala: BASMALA });
+    follower.follow(['ب\u0650'], { fresh: true });
+    follower.hear(hum(1));
+    follower.hear(silence(1.5));
+    expect(await follower.step()).toEqual([{ word: 0, heard }]);
   });
 });
 
