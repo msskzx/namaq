@@ -8,7 +8,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { findPerson, ofName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
-import { AyahCard, personAyat, personNames, useJumpTo } from '@/components/tarajim/PersonAyat';
+import { personAyat } from '@/lib/personAyat';
+import { AyahCard, personNames, useJumpTo } from '@/components/tarajim/PersonAyat';
 
 export default function PersonAyatScreen() {
   const { palette, onScroll, atHead } = usePicturePage('person');

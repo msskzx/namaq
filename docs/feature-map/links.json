@@ -3198,7 +3198,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 169,
+  "line": 170,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3219,7 +3219,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 340,
+  "line": 341,
   "owner": "PersonBattles",
   "key": "showBattle",
   "label": null,
@@ -3241,7 +3241,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 384,
+  "line": 385,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
@@ -3262,7 +3262,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 387,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3283,7 +3283,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 388,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3304,7 +3304,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
+  "line": 389,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3325,7 +3325,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 393,
+  "line": 394,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3346,7 +3346,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 409,
+  "line": 410,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3367,7 +3367,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 420,
+  "line": 421,
   "owner": "usePersonParts",
   "key": "open",
   "label": "نسبه",
@@ -3388,7 +3388,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 422,
+  "line": 423,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح نسبه",
@@ -3409,7 +3409,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 426,
+  "line": 427,
   "owner": "usePersonParts",
   "key": "open",
   "label": "ألقابه",
@@ -3430,7 +3430,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 430,
+  "line": 431,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3451,7 +3451,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3464,7 +3464,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3477,7 +3477,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3490,7 +3490,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3503,7 +3503,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3516,7 +3516,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3529,7 +3529,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3542,7 +3542,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3555,7 +3555,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 470,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3568,7 +3568,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3588,7 +3588,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3608,7 +3608,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3628,7 +3628,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3648,7 +3648,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3668,7 +3668,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3688,7 +3688,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3708,7 +3708,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3728,7 +3728,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 476,
+  "line": 477,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -5163,7 +5163,20 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonAyat.tsx",
-  "line": 85,
+  "line": 52,
+  "owner": "Referred",
+  "key": "open",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "آيات في الشخص"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonAyat.tsx",
+  "line": 67,
   "owner": "AyahCard",
   "key": "onPress",
   "label": null,
@@ -6683,7 +6696,7 @@
  },
  {
   "file": "mobile/src/screens/personAyat.tsx",
-  "line": 20,
+  "line": 21,
   "owner": "PersonAyatScreen",
   "key": "back",
   "label": null,
