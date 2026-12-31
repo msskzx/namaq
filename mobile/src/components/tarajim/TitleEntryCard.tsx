@@ -21,11 +21,11 @@ import { labelOf } from './NameChips';
 const SEAL = 96;
 const SEAL_IN_ROW = 84;
 
-function SealedTitle({ name, size, palette }: { name: CardName; size: number; palette: Palette }) {
+function SealedTitle({ name, alone, palette }: { name: CardName; alone: boolean; palette: Palette }) {
   return (
-    <View style={{ width: SEAL, alignItems: 'center', gap: 6 }}>
+    <View style={alone ? { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' } : { width: SEAL, alignItems: 'center', gap: 6 }}>
       <View accessible accessibilityRole="header" accessibilityLabel={labelOf(name)} style={{ alignItems: 'center', gap: 4 }}>
-        <TitleSeal written={nameInRing(name)} size={size} palette={palette} />
+        <TitleSeal written={nameInRing(name)} size={alone ? SEAL : SEAL_IN_ROW} palette={palette} />
         {labelOf(name) !== name.name && <Text style={{ color: palette.muted, fontSize: 14 }}>على خلاف</Text>}
       </View>
       {name.shared && name.title && <OpenButton what="قائمتهم" label={`قائمة من وُصف بـ«${name.name}»`} onPress={() => openTitleHolders(name.title!)} />}
@@ -58,11 +58,11 @@ function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palet
 export default function TitleEntryCard({ entry: { names, passages }, palette }: { entry: TitleEntry; palette: Palette }) {
   const alone = names.length === 1;
   return (
-    <Card palette={palette} pad={[0, 16]} style={alone ? { flexDirection: 'row', gap: 14 } : { gap: 10 }}>
-      <View style={alone ? undefined : { flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 10 }}>
-        {names.map(name => <SealedTitle key={name.key} name={name} size={alone ? SEAL : SEAL_IN_ROW} palette={palette} />)}
+    <Card palette={palette} pad={[0, 16]} style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 10 }}>
+        {names.map(name => <SealedTitle key={name.key} name={name} alone={alone} palette={palette} />)}
       </View>
-      <View style={[{ gap: 18 }, alone && { flex: 1 }]}>
+      <View style={{ gap: 18 }}>
         {passages.map((passage, at) => <BookWords key={at} passage={passage} palette={palette} />)}
       </View>
     </Card>
