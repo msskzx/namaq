@@ -3,37 +3,36 @@ on:
   push:
     branches: [claude/project-thread-tsg30h]
     paths: ['.github/workflows/sim-shot.yml']
+permissions: { contents: read, actions: read }
 jobs:
-  build:
-    permissions: { contents: read, actions: read }
-    runs-on: xcode-27
-    timeout-minutes: 45
+  js:
+    runs-on: ubuntu-latest
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: db, path: .cache/graph/phone, run-id: '52931622467', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: mobile, run-id: '52943230727', github-token: '${{ github.token }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
-      - name: Add the driver
-        run: python3 ../.github/sim/patch.py
       - run: npm ci
-      - run: npx expo prebuild --platform ios
-      - name: Compile
-        run: |
-          set -o pipefail
-          xcodebuild -workspace ios/Namaq.xcworkspace -scheme Namaq -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf GCC_OPTIMIZATION_LEVEL=0 SWIFT_OPTIMIZATION_LEVEL=-Onone build | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
-      - run: ditto -c -k --keepParent dd/Build/Products/Release-iphonesimulator/Namaq.app app.zip
+      - run: python3 ../.github/sim/patch.py
+      - run: npx expo export:embed --platform ios --dev false --minify false --entry-file index.ts --bundle-output main.js --assets-dest /tmp/assets
+      - run: |
+          mkdir Namaq.app
+          node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -O -w -out Namaq.app/main.jsbundle main.js
+          zip -q app.zip Namaq.app/main.jsbundle
       - uses: actions/upload-artifact@v4
         with: { name: app, path: mobile/app.zip }
   shots:
-    needs: build
+    needs: js
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        pass: ['fault 0', 'fixed 0', 'fixed 1', 'fixed 2', 'expo 1', 'expo 2']
+        pass: ['fixed 0', 'fault 0', 'fixed overlays']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

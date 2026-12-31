@@ -1,19 +1,22 @@
+import { Component, type ReactNode } from 'react';
 import { Dimensions, Platform } from 'react-native';
 type Fiber = { tag: number; memoizedProps: any; stateNode: any; child: Fiber | null; sibling: Fiber | null; return: Fiber | null };
-const roots = new Set<{ current: Fiber }>();
 const g = globalThis as any;
-const old = g.__REACT_DEVTOOLS_GLOBAL_HOOK__;
-g.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { ...old, supportsFiber: true, isDisabled: false, renderers: new Map(), inject: () => 1, onCommitFiberRoot: (_: number, root: any) => { roots.add(root); }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {} };
+export class Spy extends Component<{ children?: ReactNode }> {
+  componentDidMount() { g.__spy = this; }
+  render() { return this.props.children; }
+}
+const root = () => { let at = g.__spy?._reactInternals; while (at?.return) at = at.return; return at?.stateNode?.current as Fiber | undefined; };
 const HOST = 'http://localhost:9000';
-const walk = (visit: (fiber: Fiber) => void) => roots.forEach(root => {
-  const stack: Fiber[] = root.current ? [root.current] : [];
+const walk = (visit: (fiber: Fiber) => void) => {
+  const top = root(), stack: Fiber[] = top ? [top] : [];
   while (stack.length) {
     const at = stack.pop()!;
     visit(at);
     if (at.sibling) stack.push(at.sibling);
     if (at.child && !(at.memoizedProps?.style?.display === 'none' || at.memoizedProps?.mode === 'hidden')) stack.push(at.child);
   }
-});
+};
 const text = (value: any): string => (typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(text).join('') : value?.props ? text(value.props.children) : '');
 const bare = (value: string) => value.replace(/[\u064b-\u0652\u0670\u06d6-\u06ed]/g, '').replace(/\s+/g, ' ').trim();
 const named = (props: any) => bare(props?.accessibilityLabel || text(props?.children) || props?.label || '');

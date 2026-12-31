@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import all, { bars } from './steps.mjs';
+import all, { bars, overlays } from './steps.mjs';
 import { host } from './host.mjs';
 const sim = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', timeout: 240000 });
-const loose = (...args) => { const done = spawnSync('xcrun', ['simctl', ...args], { encoding: 'utf8', timeout: 60000 }); if (done.status !== 0) console.log(args.join(' ').slice(0, 80), done.status, done.stderr?.slice(0, 200)); return done; };
+const loose = (...args) => { const done = spawnSync('xcrun', ['simctl', ...args], { encoding: 'utf8', timeout: 100000 }); if (done.status !== 0) console.log(args.join(' ').slice(0, 80), done.status, done.stderr?.slice(0, 200)); return done; };
 const [name, app, part = '0', parts = '1'] = process.argv.slice(2);
 const id = /([0-9A-F-]{36})/.exec(sim('list', 'devices', 'available').split('\n').find(line => line.includes('Pro Max')))[1];
-console.log('booting'); loose('boot', id); sim('bootstatus', id); loose('ui', id, 'appearance', 'dark'); loose('status_bar', id, 'override', '--time', '09:41');
+console.log('booting'); loose('boot', id); sim('bootstatus', id); await new Promise(done => setTimeout(done, 40000)); loose('ui', id, 'appearance', 'dark'); loose('status_bar', id, 'override', '--time', '09:41');
 const APP = 'com.namariq.namaq', out = `shots/${name}`; fs.mkdirSync(out, { recursive: true });
 if (name.startsWith('expo')) execFileSync('plutil', ['-replace', 'CFBundleDevelopmentRegion', '-string', 'en', `${app}/Info.plist`]);
 execFileSync('codesign', ['--force', '--deep', '--sign', '-', app]);
@@ -16,7 +16,7 @@ const launch = async () => { loose('terminate', id, APP); console.log(loose('lau
 const shot = async n => { const file = `${out}/${n}.png`; loose('io', id, 'screenshot', file); if (fs.existsSync(file)) { execFileSync('sips', ['-Z', '1100', '-s', 'format', 'jpeg', file, '--out', file.replace('png', 'jpg')], { stdio: 'ignore' }); fs.unlinkSync(file); } };
 await launch(); await shot('start');
 const rest = all.slice(bars.length), size = Math.ceil(rest.length / (+parts - 1 || 1));
-const steps = [['home', ['go', '/']], ...(part === '0' ? bars : rest.slice((part - 1) * size, part * size))];
+const steps = [['home', ['go', '/']], ...(part === '0' ? bars : part === 'overlays' ? overlays.slice(1) : rest.slice((part - 1) * size, part * size))];
 await host({ steps, out, shot, again: launch });
 spawnSync('bash', ['-c', `xcrun simctl spawn ${id} log show --last 3m --predicate 'process == "Namaq"' --style compact | tail -150 > ${out}/log.txt`], { timeout: 60000 });
 process.exit(0);
