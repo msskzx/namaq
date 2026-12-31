@@ -29,8 +29,8 @@ Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
 Owner, 2026-12-31: a person can press start without choosing a place, and the mushaf goes to what they recite.
 `shared/quran/voice/place.ts` compares the first letters heard with the whole Quran.
 
-- **When it searches.** Only at the start, and only when the recitation begins at the top of the page. A chosen ayah,
-  «تابع» and the review of forgotten words never search.
+- **When it searches.** Only at the start, and only when the recitation begins with the first ayah of the page. An ayah
+  chosen lower on the page, «تابع» and the review of forgotten words never search.
 - **When it goes.** The letters must fit one place, with at most 30% of them misheard, and fit it by two letters
   better than any other place. An ayah that occurs twice goes nowhere until more is recited.
 - **When it stops searching.** After three right words on the open page, 45 letters, or 5 seconds of silence. From then
