@@ -16,7 +16,7 @@ type Props = {
   big?: boolean;
   grow?: boolean;
   pill?: boolean;
-  tone?: 'green';
+  tone?: 'green' | 'muted';
   iconFirst?: boolean;
 };
 
@@ -27,7 +27,7 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
   const palette = usePalette();
   const green = tone === 'green';
   const filled = !disabled && (variant === 'primary' || (active && !green));
-  const color = filled ? palette.onAccent : disabled ? palette.muted : green ? palette.green : palette.ink;
+  const color = filled ? palette.onAccent : disabled || tone === 'muted' ? palette.muted : green ? palette.green : palette.ink;
   const icon = Icon && <Icon size={big ? 22 : 20} color={color} />;
   return (
     <Tap onPress={onPress} disabled={disabled || !onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={accessibilityLabel ?? label}

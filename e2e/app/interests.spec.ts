@@ -33,6 +33,7 @@ test.describe('the first open', () => {
     }), 'boxes shorter than the hadith').toEqual([]);
     await onward.last().click();
     await expect(heading('ستجد أيضًا')).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'تخطَّ' }).filter({ visible: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'ما الذي تحفظه؟' })).toBeVisible();
