@@ -41,6 +41,12 @@ test('a book opens from the shelf, its فاصلة stays on its page while the re
   await expect(page).toHaveURL(/\/book\?id=sadi&entry=\d+&at=\d+/);
 });
 
+test('a book opened at an ayah far down its page keeps the top bar in reach', async ({ page }) => {
+  await open(page, '/book?id=sadi&ayah=13:37');
+  await expect(page.getByText('ولقد أنزلنا هذا القرآن والكتاب حكما', { exact: false }).first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'ضع الفاصلة في هذه الصفحة: هنا توقفت' })).toBeInViewport();
+});
+
 test('the search finds a word in the book whatever its vowel marks, and opens its page', async ({ page }) => {
   await open(page, '/book?id=sadi');
   await page.getByRole('button', { name: 'ابحث في الكتاب' }).click();
