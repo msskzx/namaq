@@ -5819,7 +5819,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 172,
+  "line": 173,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -5832,7 +5832,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 313,
+  "line": 314,
   "owner": "BookPageView",
   "key": "onPress",
   "label": "افتح صفحة ‹›",
