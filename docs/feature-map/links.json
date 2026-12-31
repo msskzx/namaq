@@ -3216,7 +3216,7 @@
   "line": 402,
   "owner": "usePersonParts",
   "key": "openMap",
-  "label": "افتح خريطة أماكنه",
+  "label": "افتح الخريطة الكاملة",
   "how": "goTo",
   "route": "/atlas",
   "opens": "الغزوات والمعارك",

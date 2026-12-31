@@ -218,7 +218,7 @@ flowchart TB
   s44 -- "الغزوات والمعارك" --> s59
   s56 -- "‹خريطة سنة الغزوة›" --> s59
   s58 -- "‹الخريطة أعلى الصفحة›" --> s59
-  s46 -- "أماكنه ← افتح خريطة أماكنه" --> s59
+  s46 -- "أماكنه ← افتح الخريطة الكاملة" --> s59
   s44 -- "النسب" --> s60
   s46 -- "نسبه" --> s60
   s44 -- "العلاقات" --> s61
@@ -350,7 +350,7 @@ flowchart TB
 | [قسم من الغزوة](feature-map/battle-part.md) | `/battle-part?slug=badr&part=people` | shown | الغزوة ← ‹باب القسم، مثل خريطتها أو الأعداد› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-part.tsx` |
 | [رواية من الغزوة](feature-map/battle-report.md) | `/battle-report?slug=badr&n=3` | shown | الرئيسية ← ‹بطاقة من غزوة بدر› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-report.tsx` |
 | [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | قسم من الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
-| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة›<br>الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة›<br>الترجمة ← أماكنه ← افتح الخريطة الكاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب<br>الترجمة ← نسبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [العلاقات](feature-map/between.md) | `/between` | shown | التراجم ← العلاقات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
 | [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← حياته ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
