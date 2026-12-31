@@ -14,7 +14,7 @@ import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import { DoorWall } from '@/ui/SectionDoors';
 import Button from '@/ui/Button';
-import { openBookPage, goTo, openBattle, openNasab, openPersonMap } from '@/lib/ways';
+import { openBookPage, goTo, openBattle, openNasab, openPersonMap, openPersonTitles } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
@@ -57,9 +57,10 @@ import SectionHead from '@/components/SectionHead';
 import PictureTitle from '@/ui/SectionHead';
 import type { HeadArt } from '@/ui/headArt';
 import PersonPlaces, { personPlaces, personPlacesSources, pinsOf } from '@/components/tarajim/PersonPlaces';
+import { cardNames } from '@shared/tarajimNames';
 import NameChips from '@/components/tarajim/NameChips';
 
-const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', places: 'atlas', nasab: 'nasab', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
+const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', places: 'atlas', nasab: 'nasab', titles: 'titles', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
@@ -363,8 +364,8 @@ export function PersonLife({ marked, ...props }: LifeProps & { marked?: string }
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-type PartKey = 'virtues' | 'looks' | 'life' | 'places' | 'nasab' | 'ties' | 'ayat' | 'tarjama';
-type PersonPart = { key: PartKey; title: string; door?: string; art: typeof PICTURES[PartKey]; open: () => void; view: React.ReactNode };
+type PartKey = 'virtues' | 'looks' | 'life' | 'places' | 'nasab' | 'titles' | 'ties' | 'ayat' | 'tarjama';
+type PersonPart = { key: PartKey; title: string; door?: string; art: typeof PICTURES[PartKey]; open: () => void; view?: React.ReactNode };
 
 function usePersonParts({ person, palette, linked, marked, onPerson, big = false, alone = false }: { person: AppPerson; palette: Palette; linked: boolean; marked?: PersonMark; big?: boolean; alone?: boolean;
   onPerson?: (slug: string) => void }) {
@@ -422,6 +423,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
         <NasabTree slugs={[person.slug]} palette={palette} meetings={false} text={false} inCard />
       </Part>
     ) },
+    linked && cardNames(person).length > 0 && { key: 'titles', title: f ? 'ألقابها' : 'ألقابه', art: PICTURES.titles, open: () => openPersonTitles(person.slug) },
     tieList.length > 0 && { key: 'ties', title: f ? 'صلاتها' : 'صلاته', art: PICTURES.ties, open: openPart('ties'), view: (
       <Part head={head} big={big} alone={alone} picture={PICTURES.ties} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined && !alone ? undefined : 'opened'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         row={<DrawingSwap value={tiesView} onChange={setTiesView} />}
@@ -472,7 +474,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson, h
   onPerson?: (slug: string) => void }) {
   const linked = useLinked(asked);
   const { parts, sheet } = usePersonParts({ person, palette, linked, marked, onPerson: linked ? onPerson : undefined, big: headed });
-  const doors = headed && linked && parts.filter(part => part.key !== 'nasab').length >= FEWEST_DOORS;
+  const doors = headed && linked && parts.filter(part => part.key !== 'nasab' && part.key !== 'titles').length >= FEWEST_DOORS;
   return <View style={{ gap: headed ? 44 : 18 }}>
     <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
     {doors ? <PartDoors parts={parts} palette={palette} /> : parts.map(part => <Fragment key={part.key}>{part.view}</Fragment>)}

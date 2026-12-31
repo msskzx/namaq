@@ -18,11 +18,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
-- [شبكة الصلات](between.md)
-- [الترجمة](person.md)
-- [الصلات](ties.md)
-- [غرفة الاختبار الجماعي](quiz-party-code.md)
-- [الاختبار](quiz-play.md)
+- [ألقابه](person-titles.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

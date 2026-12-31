@@ -237,6 +237,7 @@ export const PICTURE_GROUND = {
   tafsir: { dark: '#1a0f0d', light: '#efe5e3' },
   the_ten: { dark: '#091415', light: '#dbeaec' },
   ties: { dark: '#160f1a', light: '#ebe5ef' },
+  titles: { dark: '#10130b', light: '#e5e9dc' },
   trees: { dark: '#09140d', light: '#dbebe0' },
   tuhfa: { dark: '#16110a', light: '#ede6dd' },
   words: { dark: '#0a1317', light: '#dfe9ee' },

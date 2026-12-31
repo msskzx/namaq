@@ -3156,7 +3156,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 168,
+  "line": 169,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3177,7 +3177,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 340,
   "owner": "PersonBattles",
   "key": "showBattle",
   "label": null,
@@ -3199,7 +3199,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 383,
+  "line": 384,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
@@ -3220,7 +3220,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 385,
+  "line": 386,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3241,7 +3241,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 387,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3262,7 +3262,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 388,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3283,7 +3283,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 392,
+  "line": 393,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3304,7 +3304,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 408,
+  "line": 409,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3325,7 +3325,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 419,
+  "line": 420,
   "owner": "usePersonParts",
   "key": "open",
   "label": "نسبه",
@@ -3346,7 +3346,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 421,
+  "line": 422,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح نسبه",
@@ -3367,7 +3367,28 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 428,
+  "line": 426,
+  "owner": "usePersonParts",
+  "key": "open",
+  "label": "ألقابه",
+  "how": "goTo",
+  "route": "/person-titles",
+  "opens": "ألقابه",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 430,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3388,7 +3409,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3401,7 +3422,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3414,7 +3435,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3427,7 +3448,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3440,7 +3461,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3453,7 +3474,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3466,7 +3487,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3479,7 +3500,20 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 467,
+  "line": 469,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-titles",
+  "opens": "ألقابه",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 469,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3492,7 +3526,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3512,7 +3546,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3532,7 +3566,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3552,7 +3586,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3572,7 +3606,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3592,7 +3626,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3612,7 +3646,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3632,7 +3666,27 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 474,
+  "line": 476,
+  "owner": "PersonPage",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-titles",
+  "opens": "ألقابه",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 476,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -5045,13 +5099,13 @@
  },
  {
   "file": "mobile/src/components/tarajim/NameChips.tsx",
-  "line": 24,
-  "owner": "NameSheet",
-  "key": "holders",
-  "label": null,
+  "line": 44,
+  "owner": "NameChips",
+  "key": "onPress",
+  "label": "‹›، نصه في الكتاب",
   "how": "goTo",
-  "route": "/people",
-  "opens": "كل التراجم",
+  "route": "/person-titles",
+  "opens": "ألقابه",
   "on": [
    "الرئيسية",
    "شبكة الصلات",
@@ -5201,6 +5255,32 @@
    "غرفة الاختبار الجماعي",
    "الاختبار",
    "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
+  "line": 32,
+  "owner": "SealedTitle",
+  "key": "onPress",
+  "label": "قائمة من وُصف بـ«‹›»",
+  "how": "goTo",
+  "route": "/people",
+  "opens": "كل التراجم",
+  "on": [
+   "ألقابه"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
+  "line": 41,
+  "owner": "BookWords",
+  "key": "read",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "ألقابه"
   ]
  },
  {
@@ -6535,6 +6615,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/personTitles.tsx",
+  "line": 23,
+  "owner": "PersonTitlesScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "ألقابه"
+  ]
+ },
+ {
   "file": "mobile/src/screens/place.tsx",
   "line": 31,
   "owner": "PlaceScreen",
@@ -7274,6 +7367,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",
+   "ألقابه",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
@@ -7360,6 +7454,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",
+   "ألقابه",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
@@ -7446,6 +7541,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",
+   "ألقابه",
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
