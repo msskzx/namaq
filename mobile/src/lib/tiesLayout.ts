@@ -23,7 +23,7 @@ export function crossings(pairs: readonly Pair[], at: ReadonlyMap<string, Point>
 
 const TICKS = 300;
 const SETTLE = 200;
-export type Room = { w: number; h: number; width: number; link: number; gapX: number; gapY: number; scale?: (at: Spots) => number; pill?: (id: string) => { w: number; h: number } };
+export type Room = { w: number; h: number; width: number; link: number; gapX: number; gapY: number; scale?: (at: Spots) => number; pill?: (id: string) => { w: number; h: number }; top?: string };
 
 type Body = SimulationNodeDatum & { id: string };
 
@@ -62,13 +62,22 @@ export function relax(nodes: readonly string[], pairs: readonly Pair[], start: R
     .force('x', forceX(size.width / 2).strength(0.03))
     .force('y', forceY(0).strength(0.03))
     .stop();
+  const highest = bodies.find(body => body.id === size.top);
+  const others = bodies.filter(body => body !== highest);
+  let lifted: Body | undefined;
   const run = (ticks: number) => {
     for (let tick = 0; tick < ticks; tick += 1) {
       simulation.tick();
       for (const body of bodies) body.x = Math.min(high, Math.max(low, body.x!));
+      if (lifted) for (const body of others) body.y = Math.max(lifted.y! + size.h, body.y!);
     }
   };
   run(TICKS);
+  if (highest && others.length) {
+    if (highest.y! > others.reduce((sum, body) => sum + body.y!, 0) / others.length) for (const body of bodies) { body.y = -body.y!; body.vy = -body.vy!; }
+    highest.y = Math.min(...others.map(body => body.y!)) - size.h;
+    lifted = highest;
+  }
   simulation.force('boxes', boxes(size)).alpha(0.5);
   run(SETTLE);
   const placed: Body[] = [];
@@ -114,26 +123,38 @@ export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: 
   let seed = 1;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const scattered = () => new Map(nodes.map(id => [id, { x: random() * size.width, y: random() * size.link * nodes.length / 2 }]));
-  const tries = nodes.length <= SMALL ? TRIES : size.scale ? CROWD_TRIES : 0;
+  const tries = nodes.length <= SMALL ? TRIES : size.scale || size.top ? CROWD_TRIES : 0;
   const slots = Array.from({ length: SLOTS }, (_, i) => size.w / 2 + (i / (SLOTS - 1)) * Math.max(0, size.width - size.w));
   const free = (id: string, spot: Point, at: ReadonlyMap<string, Point>) =>
     [...at].every(([other, p]) => other === id || Math.abs(p.x - spot.x) >= size.w + size.gapX || Math.abs(p.y - spot.y) >= size.h + size.gapY);
-  const repaired = (from: ReturnType<typeof judged>, slide = false) => {
+  const moved = nodes.filter(id => id !== size.top);
+  const repaired = (from: ReturnType<typeof judged>, slide = !!size.top) => {
     let now = from;
     for (let better = true; better && !tidy(now.faults);) {
-      const swaps = nodes.flatMap((a, i) => nodes.slice(i + 1).map(b => judged(new Map([...now.at, [a, now.at.get(b)!], [b, now.at.get(a)!]]))));
-      const slides = !slide || !now.faults[0] ? [] : nodes.flatMap(id => slots.map(x => ({ id, spot: { x, y: now.at.get(id)!.y } })).filter(({ spot }) => free(id, spot, now.at)).map(({ id, spot }) => judged(new Map([...now.at, [id, spot]]))));
+      const swaps = moved.flatMap((a, i) => moved.slice(i + 1).map(b => judged(new Map([...now.at, [a, now.at.get(b)!], [b, now.at.get(a)!]]))));
+      const slides = !slide || !(now.faults[0] || size.top) ? [] : nodes.flatMap(id => slots.map(x => ({ id, spot: { x, y: now.at.get(id)!.y } })).filter(({ spot }) => free(id, spot, now.at)).map(({ id, spot }) => judged(new Map([...now.at, [id, spot]]))));
       const next = [...swaps, ...slides].reduce((x, y) => (worse(y.faults, x.faults) < 0 ? y : x), now);
       better = next !== now;
       now = next;
     }
     return now;
   };
+  const drawnUp = (at: ReadonlyMap<string, Point>) => {
+    const start = at.get(size.top!)!;
+    const up = new Map([[size.top!, start]]);
+    for (const [id, { x }] of [...at].filter(([id]) => id !== size.top).sort(([, p], [, q]) => p.y - q.y)) {
+      const heights = [start.y + size.h, ...[...up.values()].map(p => p.y + size.h + size.gapY + 1)].sort((a, b) => a - b);
+      up.set(id, { x, y: heights.find(y => free(id, { x, y }, up))! });
+    }
+    return up;
+  };
   let best = repaired(judged(relax(nodes, pairs, rows, size)));
   for (let i = 0; i < tries || (size.scale && best.faults[0] && i < LAST_TRIES); i += 1) {
-    const next = repaired(judged(relax(nodes, pairs, scattered(), size)));
-    const by = worse(next.faults, best.faults);
-    if (by < 0 || (by === 0 && roomier(next.at, best.at) < 0)) best = next;
+    const found = repaired(judged(relax(nodes, pairs, scattered(), size)));
+    for (const next of size.top ? [found, repaired(judged(drawnUp(found.at)))] : [found]) {
+      const by = worse(next.faults, best.faults);
+      if (by < 0 || (by === 0 && roomier(next.at, best.at) < 0)) best = next;
+    }
   }
   if (best.faults[0]) best = repaired(best, true);
   return !fits || worse(best.faults, still.faults) < 0 ? { at: best.at, relaxed: true } : { at: rows, relaxed: false };

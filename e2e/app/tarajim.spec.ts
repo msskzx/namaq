@@ -216,8 +216,21 @@ test('between lights the person or the tie tapped in the drawing', async ({ page
   await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
   await sisters.click();
   await expect(page.getByRole('button', { name: /^افتح ترجمة/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'أظهر الصلات كلها' }).click();
+  await page.getByRole('button', { name: 'أظهر الصلات كلها' }).click({ position: { x: 4, y: 4 } });
   await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
+});
+
+// Abu Bakr is tied to the Prophet ﷺ only through his daughter here, so lighting his ties would dim the Prophet ﷺ too.
+test('between never dims the name of the Prophet ﷺ', async ({ page }) => {
+  await open(page, '/between?slugs=prophet-muhammad,aisha-bint-abi-bakr,hafsa-bint-umar,abu-bakr-as-siddiq,umar-ibn-al-khattab');
+  const strength = (name: RegExp | string) => page.getByRole('button', { name, exact: true }).last().evaluate(node => {
+    let seen = 1;
+    for (let at: Element | null = node; at; at = at.parentElement) seen *= Number(getComputedStyle(at).opacity);
+    return seen;
+  });
+  await page.getByRole('button', { name: named('أبو بكر الصديق') }).last().click();
+  await expect.poll(() => strength(named('عمر بن الخطاب'))).toBeLessThan(0.5);
+  expect(await strength('رسول الله ﷺ')).toBe(1);
 });
 
 // «الصلات» shows or hides kinds of tie and the tie through one other person, and never adds anyone (owner, 2026-12-04,
