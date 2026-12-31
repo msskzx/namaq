@@ -3,7 +3,7 @@ import { LayoutGrid } from 'lucide-react-native';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { ON_PICTURE } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
-import { HEAD_ART, HEAD_ART_SHAPE } from '@/ui/headArt';
+import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import { DOOR_LINE } from '@/ui/PostHead';
 import PictureLink from '@/ui/PictureLink';
@@ -23,7 +23,8 @@ export default function SectionDoors({ links, palette }: { links: readonly Secti
   );
 }
 
-const HALF = { shape: 0.42, words: 0.55, name: 21, inset: PAGE_GUTTER - 4 };
+export const HALF_SHAPE = 0.42;
+const HALF = { shape: HALF_SHAPE, words: 0.55, name: 21, inset: PAGE_GUTTER - 4 };
 const LONGEST_NAME_EM = 4;
 
 type Door = SectionLink & { open: () => void };
@@ -38,7 +39,7 @@ export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: 
   );
 }
 
-export function HalfDoors({ links, across }: { links: readonly Door[]; across: number }) {
+export function HalfDoors({ links, across }: { links: readonly { label: string; line?: string; art: HeadArt; open?: () => void }[]; across: number }) {
   const width = (usePageWidth() - DOOR_GAP * (across - 1)) / across;
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;
@@ -46,7 +47,7 @@ export function HalfDoors({ links, across }: { links: readonly Door[]; across: n
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, line, art, open }) => (
-        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={spoken(label, line)}
+        <Tap key={label} onPress={open} disabled={!open} accessibilityRole={open ? 'link' : 'text'} accessibilityLabel={spoken(label, line)}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
