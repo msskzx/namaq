@@ -51,7 +51,7 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
 test('the nasab tree shows where two lines meet', async ({ page }) => {
   await open(page, '/nasab?slug=al-abbas-ibn-abd-al-muttalib');
   // One person's line is his nasab as text, never drawn (owner, 2026-11-23); the tree comes with a second.
-  await expect(page.getByRole('button', { name: /^(النص|الرسم|إزالة .*)$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(النص|الرسم)$/ })).toHaveCount(0);
   await expect(page.getByText(loose(/^العباس بن عبد المطلب بن هاشم/))).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('button', { name: 'رسول الله ﷺ' }).click();
@@ -104,6 +104,9 @@ test('the nasab page offers a drawn person\'s ties, and a tap draws that pair in
   await expect(page.getByRole('button', { name: /^ارسم نسب الزبير بن العوام وأسماء بنت أبي بكر/ })).toBeVisible();
   // People leave the drawing by the × on their own box (owner, 2026-12-26).
   await page.getByRole('button', { name: 'إزالة رسول الله ﷺ' }).click();
+  // The last one too, and the page then asks for a person (owner, 2026-12-31).
+  await page.getByRole('button', { name: /^إزالة الزبير/ }).click();
+  await expect(page.getByText('أضف علمًا لترى نسبه.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^إزالة/ })).toHaveCount(0);
 });
 
@@ -312,13 +315,16 @@ test('a timeline event shows the account dating the event separately from the pe
 
 test('his life beside another\'s shows what they shared once, and folds the rest of a year under the one it belongs to', async ({ page }) => {
   await open(page, '/life?slugs=az-zubayr-ibn-al-awwam,abu-bakr-as-siddiq');
+  // One year at a time, on the ruler (owner, 2026-12-31).
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'السنة ٣٦', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(0);
   const camel = page.getByRole('link', { name: 'معركة الجمل' });
   await expect(camel).toHaveCount(0);
-  const hisYear = page.getByRole('button', { name: /الزُّبَيْرُ/, expanded: false }).last();
-  await hisYear.scrollIntoViewIfNeeded();
-  await hisYear.click();
+  await page.getByRole('button', { name: loose(/^من حياة الزبير/), expanded: false }).click();
   await expect(camel).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await page.getByRole('link', { name: 'غزوة بدر' }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
 });
@@ -332,9 +338,18 @@ test('a card with no rows on the shared lives page keeps its own height', async 
   await expect(lone).toHaveCSS('flex-grow', '0');
 });
 
+test('the last person can be taken off the lives page too, and it then asks for one', async ({ page }) => {
+  await open(page, '/life');
+  await page.getByRole('button', { name: /^إزالة أَبُو بَكْرٍ/ }).click();
+  await expect(page.getByRole('button', { name: 'قبل الهجرة', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^إزالة رسول الله/ }).click();
+  await expect(page.getByText('أضف علمًا لترى حياته.')).toBeVisible();
+});
+
 test('a disputed event beside another life says so, though it is the only one of its year', async ({ page }) => {
   await open(page, '/life?slugs=aban-ibn-said,abu-masud-al-badri');
-  await expect(page.getByRole('link', { name: 'غزوة بدر (على خلاف)' })).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
+  await expect(page.getByRole('link', { name: /غزوة بدر \(على خلاف\)/ })).toBeVisible();
 });
 
 // A long life stays short on its page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
@@ -402,9 +417,13 @@ test('his life holds his stories in their years and opens his own life page', as
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // It opens beside the one who shares most of his dated events (owner, 2026-12-18): for Abu Bakr, the Prophet ﷺ.
   await expect(page.getByRole('button', { name: 'إزالة رسول الله ﷺ' })).toBeVisible();
+  // He ﷺ comes first, whoever was picked first.
+  await expect(page.getByRole('button', { name: /^إزالة/ }).first()).toHaveAccessibleName('إزالة رسول الله ﷺ');
   await page.getByRole('button', { name: 'إزالة رسول الله ﷺ' }).click();
   await expect(page.getByRole('button', { name: 'أضف' })).toBeVisible();
-  await expect(page.getByText('قصص لم تُذكر سنتها').last()).toBeVisible();
+  // Alone he keeps the same cards on the same ruler, undated stories last (owner, 2026-12-31).
+  await page.getByRole('button', { name: 'لم يذكر المصدر سنتها', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
 
 // Two columns, a label over each value (owner, 2026-12-25; sketch app-card-design/person-facts-a-dark.png).

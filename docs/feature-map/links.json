@@ -2823,7 +2823,6 @@
   "on": [
    "الرئيسية",
    "مدونتي",
-   "حياتهم معًا",
    "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
@@ -2846,7 +2845,6 @@
   "on": [
    "الرئيسية",
    "مدونتي",
-   "حياتهم معًا",
    "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
@@ -2905,7 +2903,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 46,
+  "line": 58,
   "owner": "LifePeople",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -2918,7 +2916,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 70,
+  "line": 81,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2931,7 +2929,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 70,
+  "line": 81,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2944,7 +2942,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 88,
+  "line": 100,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2957,7 +2955,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 88,
+  "line": 100,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2970,7 +2968,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 88,
+  "line": 100,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2983,7 +2981,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 88,
+  "line": 100,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2996,7 +2994,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 88,
+  "line": 100,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3009,7 +3007,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 123,
+  "line": 133,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -3022,7 +3020,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 123,
+  "line": 133,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -3074,7 +3072,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 57,
+  "line": 60,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3198,8 +3196,8 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 333,
-  "owner": "PersonLife",
+  "line": 341,
+  "owner": "PersonBattles",
   "key": "showBattle",
   "label": null,
   "how": "inTab",
@@ -3220,7 +3218,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 372,
+  "line": 385,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
@@ -3241,7 +3239,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 374,
+  "line": 387,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3262,7 +3260,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 388,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3283,7 +3281,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 389,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3304,7 +3302,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 380,
+  "line": 393,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3325,7 +3323,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 396,
+  "line": 409,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3346,7 +3344,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 410,
+  "line": 423,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3367,7 +3365,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3380,7 +3378,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3393,7 +3391,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3406,7 +3404,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3419,7 +3417,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3432,7 +3430,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3445,7 +3443,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 449,
+  "line": 462,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3458,7 +3456,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3478,7 +3476,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3498,7 +3496,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3518,7 +3516,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3538,7 +3536,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3558,7 +3556,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3578,7 +3576,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 456,
+  "line": 469,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -4978,7 +4976,6 @@
   "on": [
    "الرئيسية",
    "حديث الصحيح",
-   "حياتهم معًا",
    "آيات في الشخص",
    "قسم من الترجمة",
    "الترجمة",
@@ -6288,7 +6285,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 36,
+  "line": 41,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -6301,7 +6298,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 54,
+  "line": 52,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
@@ -6314,7 +6311,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 31,
+  "line": 35,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

@@ -24,6 +24,15 @@ test('the nasab builds up from the two people to where they meet, and stays', as
   await expect.poll(async () => { const nodes = await shown(page); return nodes.length > 0 && nodes.every(node => node === 1); }).toBe(true);
 });
 
+// Owner, 2026-12-31: with three drawn, taking one off drew the two that stay all over again.
+test('taking a person off the nasab leaves the others drawn, and does not build them up again', async ({ page }) => {
+  await open(page, '/nasab?slug=prophet-muhammad,abu-bakr-as-siddiq,umar-ibn-al-khattab');
+  await expect.poll(async () => { const nodes = await shown(page); return nodes.length > 0 && nodes.every(node => node === 1); }).toBe(true);
+  await page.getByRole('button', { name: 'إزالة عمر بن الخطاب' }).click();
+  await expect(page.getByRole('link', { name: 'أبو بكر الصديق، عبد الله', exact: true })).toBeVisible();
+  await expect(page.getByTestId('grown-node')).toHaveCount(0);
+});
+
 test.describe('under Reduce Motion', () => {
   test('the nasab is whole from its first draw', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

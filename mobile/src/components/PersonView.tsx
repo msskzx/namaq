@@ -43,7 +43,7 @@ import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon
 import { traitWords } from '@shared/tarajimTraits';
 import type { DrawingOrText } from '@shared/drawingText';
 import DrawingSwap from '@/ui/DrawingSwap';
-import { lifeSources } from '@shared/events/lifeTimeline';
+import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { type QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieGroups, tieName, tieWord, type Tie } from '@shared/tarajimGraph';
@@ -327,25 +327,39 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
 
 const FEWEST_DOORS = 3;
 
-export function PersonLife({ person, palette, linked, marked, onPerson }: { person: AppPerson; palette: Palette; linked: boolean; marked?: string;
-  onPerson?: (slug: string) => void }) {
+type LifeProps = { person: AppPerson; palette: Palette; linked: boolean; onPerson?: (slug: string) => void };
+
+const battlesUndrawn = (person: AppPerson, lifeItems: LifeItem[]) => {
+  const drawn = new Set(lifeItems.map(item => item.open?.slug));
+  return uniq(person.battles).filter(b => !drawn.has(b.slug));
+};
+
+export const hasBattleLines = (person: AppPerson) => person.absentFrom.length > 0 || battlesUndrawn(person, personLifeAndStories(person).items).length > 0;
+
+export function PersonBattles({ person, palette, linked, onPerson }: LifeProps) {
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? openBattle(link.slug) : setTie({ to: link.slug, link }));
-  const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
+  const battles = useMemo(() => battlesUndrawn(person, personLifeAndStories(person).items), [person]);
   const f = person.sex === 'FEMALE';
-  const drawn = new Set(lifeItems.map(item => item.open?.slug));
-  const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
   const life = [...battles, ...person.absentFrom];
   return <>
-    {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked} />}
     {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
     {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
     {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
+    <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
+  </>;
+}
+
+export function PersonLife({ marked, ...props }: LifeProps & { marked?: string }) {
+  const { person, palette, linked } = props;
+  const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
+  return <>
+    {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked} />}
+    <PersonBattles {...props} />
     {undated.length > 0 && <View>
-      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{lifeItems.length > 0 ? 'قصص لم تُذكر سنتها' : (f ? 'قصصها' : 'قصصه')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{lifeItems.length > 0 ? 'قصص لم تُذكر سنتها' : (person.sex === 'FEMALE' ? 'قصصها' : 'قصصه')}</Text>
       {undated.map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
     </View>}
-    <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
   </>;
 }
 
@@ -363,8 +377,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   const [ayahAt, setAyahAt] = useState(0);
   const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
   const f = person.sex === 'FEMALE';
-  const drawn = new Set(lifeItems.map(item => item.open?.slug));
-  const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
+  const battles = battlesUndrawn(person, lifeItems);
   const life = [...battles, ...person.absentFrom];
   const places = personPlaces(person, lifeItems);
   const [placeKind, setPlaceKind] = useState('all');

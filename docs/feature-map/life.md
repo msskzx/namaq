@@ -34,24 +34,21 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
-|  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:46](../../mobile/src/components/LivesTogether.tsx#L46) |
-| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:70](../../mobile/src/components/LivesTogether.tsx#L70) |
-|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:70](../../mobile/src/components/LivesTogether.tsx#L70) |
-| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
-|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
-|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
-|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
-|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
-| `OwnItems` | ‹›: ‹› | [الغزوة](battle.md) | [components/LivesTogether.tsx:123](../../mobile/src/components/LivesTogether.tsx#L123) |
-|  | ‹›: ‹› | [القصة](story.md) | [components/LivesTogether.tsx:123](../../mobile/src/components/LivesTogether.tsx#L123) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:333](../../mobile/src/components/PersonView.tsx#L333) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:36](../../mobile/src/screens/life.tsx#L36) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:54](../../mobile/src/screens/life.tsx#L54) |
+| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:58](../../mobile/src/components/LivesTogether.tsx#L58) |
+| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+| `OwnItems` | ‹›: ‹› | [الغزوة](battle.md) | [components/LivesTogether.tsx:133](../../mobile/src/components/LivesTogether.tsx#L133) |
+|  | ‹›: ‹› | [القصة](story.md) | [components/LivesTogether.tsx:133](../../mobile/src/components/LivesTogether.tsx#L133) |
+| `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:341](../../mobile/src/components/PersonView.tsx#L341) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:41](../../mobile/src/screens/life.tsx#L41) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:52](../../mobile/src/screens/life.tsx#L52) |
 
 ## Sheets
 

@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { Text } from '@/ui/Text';
-import { CardWithRow } from '@/ui/Card';
+import Card from '@/ui/Card';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
@@ -11,11 +11,13 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson } from '@/lib/ways';
 import { findPerson, ofName, PROPHET } from '@/lib/tarajim';
-import { lifeOf, lifePartner, personLife, personLifeAndStories } from '@/lib/life';
+import { lifePartner, personLife, wholeLife } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
 import LivesTogether, { LifePeople } from '@/components/LivesTogether';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
-import { PersonLife } from '@/components/PersonView';
+import { hasBattleLines, PersonBattles } from '@/components/PersonView';
+
+const prophetFirst = (slugs: string[]) => [...slugs].sort((a, b) => Number(b === PROPHET) - Number(a === PROPHET));
 
 const OPENING = [PROPHET, 'abu-bakr-as-siddiq'];
 function openingPeople(slugs: string) {
@@ -30,33 +32,28 @@ export default function LifeScreen() {
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
-  const [picked, setPicked] = useState(() => openingPeople(slugs));
+  const [picked, setPicked] = useState(() => prophetFirst(openingPeople(slugs)));
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<LifeItem | undefined>();
+  const people = picked.map(slug => findPerson(slug)!);
+  const alone = people.length === 1 ? people[0] : undefined;
+  const lives = alone ? wholeLife : personLife;
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="life" title={picked.length > 1 ? 'حياتهم معًا' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
+        <PageHead art="life" title={!alone ? 'حياتهم معًا' : alone.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
         <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => setPicked(picked.filter(p => p !== slug))} palette={palette} />
-        {picked.length > 1 && (
-          <>
-            <LivesTogether slugs={picked} show={setShown} palette={palette} />
-            {picked.filter(s => lifeOf(s).length === 0).map(s => (
-              <Text key={s} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{ofName(findPerson(s)!)} في التراجم المضافة.</Text>
-            ))}
-            <SourceLine sources={sourcesOf(lifeSources(picked.flatMap(s => personLife(findPerson(s)!))))} palette={palette} />
-          </>
-        )}
-        {picked.length === 1 && (
-          <CardWithRow uncapped="home" palette={palette} gap={10} source={sourcesOf(lifeSources(personLifeAndStories(findPerson(picked[0])!).items))}>
-            <PersonLife person={findPerson(picked[0])!} palette={palette} linked onPerson={openPerson} />
-          </CardWithRow>
-        )}
-        {picked.length === 1 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>أضف علمًا آخر لتضع حياتيهما جنبًا إلى جنب.</Text>}
+        {people.length > 0 && <LivesTogether slugs={picked} show={setShown} palette={palette} />}
+        {people.filter(person => lives(person).length === 0).map(person => (
+          <Text key={person.slug} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{ofName(person)} في التراجم المضافة.</Text>
+        ))}
+        {alone && hasBattleLines(alone) && <Card palette={palette} gap={10}><PersonBattles person={alone} palette={palette} linked onPerson={openPerson} /></Card>}
+        {people.length > 0 && <SourceLine sources={sourcesOf(lifeSources(people.flatMap(lives)))} palette={palette} />}
+        {people.length < 2 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{alone ? 'أضف علمًا آخر لتضع حياتيهما جنبًا إلى جنب.' : 'أضف علمًا لترى حياته.'}</Text>}
       </ScrollView>
-      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked(prophetFirst([...picked, slug]))} palette={palette} />
       <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
     </PicturePage>
   );
