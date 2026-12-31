@@ -117,8 +117,8 @@ export const SOURCES: Source[] = [
     title: { ar: 'منظومة البيقوني', en: 'al-Manzuma al-Bayquniyya' }, author: { ar: 'عمر بن محمد بن فتوح البيقوني', en: 'Umar ibn Muhammad al-Bayquni' },
     edition: 'متون طالب العلم، المستوى الثالث، جمع وتحقيق عبد المحسن بن محمد القاسم، الطبعة الخامسة ١٤٤١هـ/٢٠١٩م؛ من نسخة turath.io، ٢٠٢٦-١٢-٠٤، قوبلت بالمطبوع', link: shamela(573),
     licence: {
-      ar: 'المنظومة في الملك العام (كان ناظمها حيًّا قبل سنة ١٠٦٥هـ). ننقل الأبيات وحدها بضبط المحقق، دون مقدمته وفروق النسخ.',
-      en: 'The poem is in the public domain (its author was alive before 1655). We carry the verses alone, as the editor vocalised them, without his introduction or manuscript notes.',
+      ar: 'المنظومة في الملك العام (كان ناظمها حيًّا قبل سنة ١٠٦٥هـ). ننقل حروف الأبيات وحدها، دون تشكيل المحقق ومقدمته وفروق النسخ.',
+      en: 'The poem is in the public domain (its author was alive before 1655). We carry the letters of the verses alone, without the editor’s vowel marks, introduction or manuscript notes.',
     },
     uses: [USE.mustalah],
   },

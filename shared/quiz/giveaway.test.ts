@@ -14,6 +14,9 @@ const READ: Record<string, string> = {
   'QIRAAT:7:43:1': 'the ayah has another «ما» before «لنهتدي»; Ibn Amir\'s «ما كنا» (no و) is not told by it',
   'QIRAAT:5:110:2': '«طيرا» later in the ayah is another word; how «الطير» is read is not told by it',
   'LEXICON_MEANING:2104:طول:من': '«من» in the prompt\'s «من معاني» is the preposition, not the answer «الْمَنُّ» (favour)',
+  'bayquniyya:complete:3': 'al-Bayquni\'s own «أو» inside his verse, not a second reading of it',
+  'bayquniyya:complete:11': 'al-Bayquni\'s own «أو» inside his verse, not a second reading of it',
+  'bayquniyya:complete:23': 'al-Bayquni\'s own «أو» inside his verse, not a second reading of it',
   'SURAH_AIM:47': 'al-Biqa\'i\'s «حتى يلزموهم الصغار، أو يبطلوا ضلالهم» is one aim\'s two outcomes of the jihad, not a second reading of it',
 };
 
