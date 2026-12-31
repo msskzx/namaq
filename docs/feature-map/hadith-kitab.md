@@ -19,13 +19,13 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [الحديث](hadith.md)
+- [كتاب الحديث](hadith-book.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [البحث](search.md)
-- [القرآن](quran.md)
-- [كتاب الحديث](hadith-book.md)
 
 ## What it opens
 

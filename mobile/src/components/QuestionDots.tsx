@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import RideRing from '@/ui/RideRing';
 import { Text } from '@/ui/Text';
-import { Check, X } from 'lucide-react-native';
+import { Check, Eye, Pencil, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import type { QuestionState } from '@/lib/quiz';
 import type { Palette } from '@/lib/theme';
@@ -10,7 +10,7 @@ import { Tap } from '@/ui/Tap';
 import RowScroll from '@/ui/RowScroll';
 import { MIN_TAP } from '@/ui/tapSize';
 
-const LABELS: Record<QuestionState, string> = { correct: 'صحيح', partial: 'صحيح جزئيًا', incorrect: 'خطأ', unanswered: 'بدون إجابة' };
+const LABELS: Record<QuestionState, string> = { pending: 'إجابة بانتظار التحقق', revealed: 'أظهرت الجواب', correct: 'صحيح', partial: 'صحيح جزئيًا', incorrect: 'خطأ', unanswered: 'بدون إجابة' };
 
 export default function QuestionDots({ states, current, onPick, palette, inBar, position }: { states: QuestionState[]; current: number; onPick: (index: number) => void; palette: Palette;
   inBar?: boolean; position?: SharedValue<number> }) {
@@ -29,6 +29,8 @@ export default function QuestionDots({ states, current, onPick, palette, inBar, 
             style={{ direction: 'rtl', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', borderWidth: active && !position ? 2 : 1, borderColor: active && !position ? palette.ink : color, overflow: 'hidden' }}>
             {state === 'partial' && <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, width: size / 2, backgroundColor: palette.amber, opacity: 0.35 }} />}
             {state === 'correct' ? <Check size={20} color={color} />
+              : state === 'pending' ? <Pencil size={16} color={palette.accent} />
+              : state === 'revealed' ? <Eye size={18} color={palette.muted} />
               : state === 'incorrect' ? <X size={20} color={color} />
               : <Text style={{ color: active || state === 'partial' ? palette.ink : palette.muted, fontWeight: active ? '700' : '400' }}>{num(i + 1)}</Text>}
           </Tap>

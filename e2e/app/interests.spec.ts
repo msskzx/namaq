@@ -1,4 +1,5 @@
 import { expect, open, swipePager, test } from './fixtures';
+import { surahName } from '../../shared/quran/surahNames';
 import { isCardBookmark } from '../../shared/bookmarkKind';
 
 const stored = (page: import('@playwright/test').Page, key: string) => page.evaluate(name => localStorage.getItem(name), key);
@@ -64,6 +65,25 @@ test.describe('the choices in settings, before anything is picked', () => {
 
 test.describe('with two juz memorized', () => {
   test.use({ seed: { memorized: { unit: 'juz', picked: [29, 30] } } });
+
+  test('the first surah needs confirmation before replacing saved juz selections', async ({ page }) => {
+    await open(page, '/settings');
+    await page.getByRole('button', { name: /^ما أحفظه:/ }).click();
+    await page.getByRole('radio', { name: 'السور', exact: true }).click();
+    const first = page.getByRole('checkbox', { name: surahName(1), exact: true });
+    await first.click();
+    await page.getByRole('button', { name: 'احتفظ باختياري', exact: true }).click();
+    await expect(first).not.toBeChecked();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toEqual({ unit: 'juz', picked: [29, 30] });
+    await first.click();
+    await page.getByRole('button', { name: 'استبدل', exact: true }).click();
+    await expect(first).toBeChecked();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toEqual({ unit: 'surah', picked: [1] });
+    await page.getByRole('radio', { name: 'الأجزاء', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'الجزء ٢٩', exact: true }).click();
+    await page.getByRole('button', { name: 'احتفظ باختياري', exact: true }).click();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toEqual({ unit: 'surah', picked: [1] });
+  });
 
   test('one\'s own list stays open whatever is ticked, and comes back after another answer', async ({ page }) => {
     const juz = (name: string) => page.getByRole('checkbox', { name, exact: true });

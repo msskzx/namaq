@@ -72,7 +72,7 @@ const tilesNamed = nameSearch<QuranTile>(({ label }) => [label]);
 
 export const toolsNamed = (query: string) => (query.trim() ? tilesNamed(QURAN_TILES, query) : []);
 
-const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
+const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'place', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
 
 export default function QuranHub() {
   const palette = usePalette();

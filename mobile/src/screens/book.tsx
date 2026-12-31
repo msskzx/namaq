@@ -31,6 +31,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
+import { bookQuoteKey } from '@/lib/ayahSearch';
 import { openMushaf, openPerson } from '@/lib/ways';
 import { personOfEntry } from '@/lib/links';
 import { sentenceName } from '@/lib/tarajim';
@@ -280,6 +281,11 @@ function HeadPill({ Icon, text, label, onPress, palette }: { Icon: React.Compone
   );
 }
 
+function quoteAction(quote: string) {
+  const key = bookQuoteKey(quote);
+  return key ? () => openMushaf(key) : undefined;
+}
+
 const BookPageView = memo(function BookPageView({ book, entries, page, index, palette, minHeight, bottom, top, lit, aim, saved, onHeight, onAim, onLong, onTap, onAyah }: {
   book: ReaderBookId; entries: BookEntry[]; page: BookPage; index: number; palette: Palette; minHeight: number; bottom: number; top: number;
   lit: Spot | null; aim: Spot | null; saved: ReadonlySet<string>;
@@ -320,7 +326,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
                 <Pressable key={at} ref={aimHere ? aimAt : undefined} onLayout={aimHere ? measureAim : undefined} onLongPress={event => onLong({ entry: slice.entry, at }, event.nativeEvent.pageY)} delayLongPress={350} onPress={onTap}
                   style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
-                  <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} onQuran={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}
+                  <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} quoteAction={quoteAction}
                     style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', ...(at === 0 && entry.text.slice(0, end) === entry.head && { fontWeight: '700' }) }} />
                 </Pressable>
               );

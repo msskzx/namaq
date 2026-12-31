@@ -25,6 +25,8 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [ألقابه](person-titles.md)
 - [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
@@ -34,8 +36,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:172](../../mobile/src/screens/book.tsx#L172) |
-| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:313](../../mobile/src/screens/book.tsx#L313) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:173](../../mobile/src/screens/book.tsx#L173) |
+| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:319](../../mobile/src/screens/book.tsx#L319) |
+|  | (quoteAction) | [المصحف عند آية](mushaf.md) | [screens/book.tsx:329](../../mobile/src/screens/book.tsx#L329) |
 
 ## Sheets
 

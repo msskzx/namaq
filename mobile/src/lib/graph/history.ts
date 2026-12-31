@@ -162,16 +162,19 @@ export async function readHistory(db: GraphDb): Promise<History> {
     if (typeof name !== 'string') continue;
     const own = placeSources(place);
     for (const ref of own) refs.add(ref);
-    mapped.push({ id, name, at: typeof lon === 'number' && typeof lat === 'number' ? [lon, lat] as [number, number] : undefined, refs: own });
+    const variants = place.facts.filter(f => f.predicate === 'NAME' && f.role === 'variant');
+    mapped.push({ id, name, variants, at: typeof lon === 'number' && typeof lat === 'number' ? [lon, lat] as [number, number] : undefined, refs: own });
   }
   const selected = await narratives.all();
   const reports = new Map(selected.flatMap(s => s.reports.map(r => [r.id, r] as const)));
   const sources = await historyCites(db, refs, reports);
   const places: History['places'] = {};
   const unpinned: History['unpinned'] = {};
-  for (const { id, name, at, refs } of mapped) {
-    if (at) places[slug(id)] = { name, at, refs: sources.refs(refs) };
-    else unpinned[slug(id)] = { name, refs: sources.refs(refs) };
+  for (const { id, name, variants, at, refs } of mapped) {
+    const aliases = variants.flatMap(({ value, evidence }) => typeof value === 'string' && evidence.some(ref => !sources.disputed(ref)) ? [value] : []);
+    const place = { name, refs: sources.refs(refs), ...(aliases.length && { aliases }) };
+    if (at) places[slug(id)] = { ...place, at };
+    else unpinned[slug(id)] = place;
   }
   const battles = records.filter(e => e.category === 'battle').map(e => battleView(e, sources, places, person, date(e, sources)))
     .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity) || a.name.localeCompare(b.name, 'ar'));

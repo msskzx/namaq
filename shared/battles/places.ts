@@ -2,7 +2,7 @@ import type { AppCite } from './battle';
 import type { LonLat } from './map';
 import { sourceById } from '../sources';
 
-export type Place = { name: string; at: LonLat; refs: AppCite[] };
+export type Place = { name: string; aliases?: string[]; at: LonLat; refs: AppCite[] };
 export type NamedPlace = Omit<Place, 'at'> & { at?: LonLat };
 
 export { GEONAMES } from './geonames';

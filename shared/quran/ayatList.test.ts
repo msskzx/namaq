@@ -27,6 +27,13 @@ describe('the ayat list', () => {
     expect((await ayatFound(db, 'البقرة ٣٦')).ayat[0]).toBe('2:36');
   });
 
+  it('only treats complete addresses as verse requests', () => {
+    for (const query of ['سُورَة ٢', 'النس ٢', 'البقرة ٢٥٥ - ٢٥٧', 'البقرة ٢٥٥:١', 'آل ٢', '2::255']) {
+      expect(typedAyah(query), query).toBeNull();
+    }
+    for (const surah of SURAHS) expect(typedAyah(surah.name + ' ١')).toBe(surah.number + ':1');
+  });
+
   it('finds ayat by their words, and only inside the surah when searching a surah', async () => {
     expect((await ayatFound(db, 'الحمد لله رب العالمين')).ayat).toContain('1:2');
     const inBaqara = await surahAyatFound(db, 2, 'الذين آمنوا');

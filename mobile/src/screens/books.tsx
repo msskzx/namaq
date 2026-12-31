@@ -1,10 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Pencil } from 'lucide-react-native';
-import { APP_BOOKS, type Book } from '@shared/books';
+import { booksNamed } from '@/lib/bookSearch';
 import { BOOK_COVERS } from '@shared/covers';
-import { nameSearch } from '@shared/search/names';
 import Empty from '@/ui/Empty';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -13,24 +12,21 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { goTo } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
-import { BookCard, Shelf, TUHFA, kindTitle } from '@/components/BookShelf';
-
-const WORD_LABELS = 'irab-words';
-
-const booksNamed = nameSearch<Book>(book => [book.title, book.by, kindTitle(book)]);
-const tuhfaNamed = nameSearch<typeof TUHFA>(({ title, by, kind }) => [title, by, kind]);
+import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 
 export default function LibraryScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const [editing, setEditing] = useState(false);
+  const { find, edit } = useLocalSearchParams<{ find?: string; edit?: string }>();
+  const [editing, setEditing] = useState(edit === '1');
   useBooks();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [query, setQuery] = useState('');
-  const shown = booksNamed(APP_BOOKS.filter(book => editing || (book.id !== WORD_LABELS && !(book.builtIn && bookState(book.id) === 'off'))), query);
-  const tuhfa = tuhfaNamed([TUHFA], query).length > 0;
+  const [query, setQuery] = useState(find ?? '');
+  const found = booksNamed(query, editing);
+  const shown = found.filter(book => book.id !== 'tuhfa').filter(book => editing || !book.builtIn || bookState(book.id) !== 'off');
+  const tuhfa = found.includes(TUHFA);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المكتبة', label: 'ابحث في المكتبة' }}>

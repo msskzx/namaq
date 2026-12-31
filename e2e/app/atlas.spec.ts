@@ -486,3 +486,44 @@ for (const year of [...MAP_YEARS, 'الغزوات', 'nothing'] as const) test(`n
   expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
   expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBe(lit + covered);
 });
+
+test('a graph alias finds both the place and its battle, and opens the canonical place', async ({ page }) => {
+  await open(page, '/atlas');
+  await page.getByLabel('ابحث في الخريطة').fill('مكة المكرمة');
+  await expect(page.getByRole('button', { name: 'فتح مكة', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'مكة (مكة المكرمة)', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^مكة، الغزوات/ })).toBeVisible();
+});
+
+test('global place results open the canonical page with map access only where coordinates exist', async ({ page }) => {
+  for (const [typed, name, label, mapped] of [['حراء', 'حراء', 'حراء، ليس على الخريطة', false], ['أم القرى', 'مكة', 'مكة، أم القرى', true]] as const) {
+    await open(page, '/search');
+    await page.getByLabel('ابحث في كل شيء').fill(typed);
+    await page.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === name);
+    await expect(page.getByRole('link', { name: `${name} على الخريطة` })).toHaveCount(mapped ? 1 : 0);
+  }
+});
+
+test('a personal pin opens the place, and choosing a year keeps the person and only their battles', async ({ page }) => {
+  await open(page, '/person-part?slug=abu-bakr-as-siddiq&part=places');
+  await page.getByRole('button', { name: 'بدر', exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'بدر');
+  await page.goBack();
+  await page.getByRole('button', { name: 'افتح خريطة أماكنه' }).first().click({ position: { x: 12, y: 150 } });
+  const person = page.getByRole('radio', { name: 'أماكن أبي بكر الصديق' });
+  const year = page.getByRole('button', { name: 'السنة ٢', exact: true });
+  const other = page.getByRole('button', { name: /حمراء الأسد/ });
+  await expect(other.first()).toBeVisible();
+  await year.click();
+  await expect(person).toBeChecked();
+  await expect(pickedStop(page, 'السنة ٢')).toBeVisible();
+  await expect(other).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^غزوة الأبواء/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'بدر', exact: true })).toBeVisible();
+  await year.click();
+  await expect(other.first()).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
+  await page.getByRole('button', { name: 'غزوة بدر', exact: true }).click();
+  await expect(page).toHaveURL(/\/battle\?slug=badr/);
+});

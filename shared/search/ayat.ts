@@ -45,6 +45,21 @@ function ayahWord(printed: string): AyahWord {
 
 const partsOf = (words: string[]) => words.flatMap((word, at) => word.split(/\s+/).map(part => ({ at, ...ayahWord(part) }))).filter(({ text }) => text.length);
 
+export function quotedAyah(quote: string, candidates: (match: string, limit: number) => string[], wordsOf: (key: string) => string[]) {
+  if (!quote.startsWith('﴿') || !quote.endsWith('﴾') || /[…*]/.test(quote)) return;
+  const wanted = partsOf([quote.slice(1, -1)]);
+  if (!wanted.length) return;
+  const phrase = quoted(wanted.map(part => part.order).join(' '), false);
+  const limit = 12;
+  const keys = candidates('text_order : ' + phrase, limit);
+  if (keys.length === limit) return;
+  const matches = keys.filter(key => {
+    const printed = partsOf(wordsOf(key));
+    return printed.some((_, start) => wanted.every((part, i) => printed[start + i]?.text.some(word => part.text.includes(word))));
+  });
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function ayahValues({ words }: AyahRow): string[] {
   const parts = partsOf(words);
   const joined = (of: (part: AyahWord) => string[]) => parts.flatMap(of).join(' ');

@@ -431,3 +431,41 @@ test('the bab\'s words open and close with a tap when some are hidden', async ({
   await page.getByRole('button', { name: 'ترجمة البخاري للباب، اطوِها' }).click();
   await expect(whole).toBeVisible();
 });
+
+test('Home opens a Sahih from a phrase outside its opening', async ({ page }) => {
+  await open(page, '/search');
+  await page.getByLabel('ابحث في كل شيء').fill('حتى ترفع الفرس حافرها');
+  const hit = page.getByRole('link', { name: /صحيح البخاري ٦٠٠٠/ }).first();
+  await expect(hit).toContainText('حَتَّى تَرْفَعَ الْفَرَسُ حَافِرَهَا');
+  await hit.click();
+  await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=6000/);
+});
+
+test('a Sahih finds a number and keeps the query when switching from headings to reports', async ({ page }) => {
+  await open(page, '/hadith-book?book=bukhari');
+  const field = page.getByLabel('ابحث في صحيح البخاري');
+  await field.fill('٦٠١٨');
+  await page.getByRole('link', { name: /صحيح البخاري ٦٠١٨/ }).click();
+  await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=6018/);
+  await page.goBack();
+  await field.fill('حتى ترفع الفرس حافرها');
+  await page.getByRole('button', { name: 'ابحث في نصوص الأحاديث' }).click();
+  await expect(field).toHaveValue('حتى ترفع الفرس حافرها');
+  await expect(page.getByRole('link', { name: /صحيح البخاري ٦٠٠٠/ })).toBeVisible();
+});
+
+test('a deep match in Muslim opens at the marked words and keeps the start reachable', async ({ page }) => {
+  await open(page, '/hadith');
+  await page.getByLabel('ابحث في الصحيحين').fill('رعاء الشاء');
+  const phrase = 'رِعَاءَ الشَّاءِ';
+  const hit = page.getByRole('link', { name: /صحيح مسلم ٨،/ }).first();
+  await expect(hit).toContainText(phrase);
+  await hit.click();
+  await expect(page).toHaveURL(/hadith-sahih\?book=muslim&n=8/);
+  const mark = page.getByText(phrase, { exact: true }).filter({ visible: true }).last();
+  await expect(mark).toBeInViewport();
+  await expect(mark).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const title = page.getByText('صحيح مسلم ٨', { exact: true }).filter({ visible: true }).first();
+  await title.scrollIntoViewIfNeeded();
+  await expect(title).toBeInViewport();
+});

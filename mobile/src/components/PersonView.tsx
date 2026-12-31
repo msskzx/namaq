@@ -18,7 +18,7 @@ import { openBookPage, goTo, openBattle, openNasab, openPersonMap, openPersonTit
 import { siyarPlace } from '@shared/readerBooks';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { allPeople, nasabSlugs, pageTitle, personName, PROPHET, sentenceName, tiesGraph, titlesHeading, unvowelled } from '@/lib/tarajim';
+import { allPeople, nasabSlugs, pageTitle, personName, PROPHET, sentenceName, tiesGraph, titlesHeading } from '@/lib/tarajim';
 import { bareName, disputedFather, lineOf, nasabNote } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -88,10 +88,11 @@ function Part({ title, picture, big = false, alone = false, palette, children, a
 
 export const namesOf = (person: AppPerson) => [personName(person), ...person.kunya.map(fact => fact.text), ...person.laqab.map(fact => fact.text)];
 
-function PageOf({ fact, palette }: { fact: PersonFact; palette: Palette }) {
-  if (!fact.refs.length) return null;
-  const books = sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }));
-  return <SourceLine named={books} sources={books} label={pageLabel(fact.refs)} palette={palette} small />;
+function PageOf({ facts, palette, by = saidBy }: { facts: PersonFact[]; palette: Palette; by?: (fact: PersonFact) => string | undefined }) {
+  const refs = facts.flatMap(fact => fact.refs);
+  if (!refs.length) return null;
+  const books = sourcesOf(facts.flatMap(fact => pageSources(fact.refs, { text: fact.text, by: by(fact) })));
+  return <SourceLine named={books} sources={books} label={pageLabel(refs)} palette={palette} small />;
 }
 
 type Opens = { onPress: () => void; hint: string };
@@ -108,7 +109,7 @@ function VirtueList({ person, palette, marked, only = false, open }: { person: A
       <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>
         {prophet.items.map(({ fact, at }) => (
           <QuoteBar key={at} open={open} quoted tone={palette.amber} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette} marked={at === marked}
-            foot={<PageOf fact={fact} palette={palette} />} />
+            foot={<PageOf facts={[fact]} palette={palette} />} />
         ))}
       </SayingBand>
     )}
@@ -119,7 +120,7 @@ function VirtueList({ person, palette, marked, only = false, open }: { person: A
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
           <QuoteBar key={at} open={open} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette}
-            marked={at === marked} foot={<PageOf fact={fact} palette={palette} />} />
+            marked={at === marked} foot={<PageOf facts={[fact]} palette={palette} />} />
         )))}
       </View>
     )}
@@ -281,12 +282,22 @@ function ties(person: AppPerson) {
   ].filter(tie => tie.links.length > 0);
 }
 
-const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
+function otherNamesOf(person: AppPerson) {
+  const readings = [...(person.otherNames ?? []), ...person.nameVariants];
+  return [...Map.groupBy(readings, fact => bareName(fact.text)).values()];
+}
 
-const otherNamesOf = (person: AppPerson) => [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
+const nameContext: Record<string, string> = {
+  'siyar-v4-89-khubayb-ibn-yasaf#a_33': 'اسم أبيه',
+  'siyar-v4-84-ammar-ibn-yasir#a_38': 'في نسبه',
+  'siyar-v5-103-abu-masud-al-badri#a_37': 'في نسبه',
+};
+
+const nameSource = (fact: PersonFact) => fact.by.length ? fact.by.join('، ') : 'نقله الذهبي';
+
 const namesUnder = (person: AppPerson) => [nameLine(person), ...otherNamesOf(person)].filter(Boolean);
 
-export function PersonNames({ person, palette, others = true, line: lined = true, headed = false }: { person: AppPerson; palette: Palette; others?: boolean; line?: boolean; headed?: boolean }) {
+export function PersonNames({ person, palette, others = true, line: lined = true, headed = false, sources = false }: { person: AppPerson; palette: Palette; others?: boolean; sources?: boolean; line?: boolean; headed?: boolean }) {
   const otherNames = otherNamesOf(person);
   const line = { color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   if (headed && !(lined && nameLine(person)) && !(others && otherNames.length)) return null;
@@ -294,9 +305,15 @@ export function PersonNames({ person, palette, others = true, line: lined = true
     <View style={{ gap: 2 }}>
       {!headed && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{pageTitle(person)}</Text>}
       {lined && nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
-      {others && otherNames.map(name => (
-        <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
-      ))}
+      {others && otherNames.map(facts => {
+        const [fact] = facts;
+        const context = fact.id && nameContext[fact.id];
+        const note = [context, ...new Set(facts.map(nameSource)), facts.some(reading => reading.disputed) && 'على خلاف'].filter(Boolean).join('، ');
+        return <View key={fact.id ?? fact.text}>
+          <Text style={line}>{fact.text}<Text style={{ color: palette.muted, fontSize: 14 }}>{` (${note})`}</Text></Text>
+          {sources && <PageOf facts={facts} by={nameSource} palette={palette} />}
+        </View>;
+      })}
     </View>
   );
 }
@@ -310,7 +327,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   const linked = useLinked(asked);
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   const about = <>
-    <PersonNames person={person} palette={palette} headed={headed} />
+    <PersonNames person={person} palette={palette} headed={headed} sources={linked && !onOpen} />
     <FactPairs facts={personFacts(person)} ruled={!headed || !!namesUnder(person).length} palette={palette} />
   </>;
   return (

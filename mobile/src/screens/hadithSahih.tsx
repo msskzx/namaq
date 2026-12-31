@@ -33,26 +33,37 @@ import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, openProphetStory, goTo, watchStory } from '@/lib/ways';
 import { sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith } from '@/lib/sahih';
-import { SahihBab, SahihHadithView, SahihShareHead } from '@/components/Sahih';
+import { type ReportAim, SahihBab, SahihHadithView, SahihShareHead } from '@/components/Sahih';
 import HadithVideo from '@/components/HadithVideo';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext, { type Step } from '@/ui/PrevNext';
 import { compilerOf, recordedIn } from '@shared/hadith';
-import { setCompact } from '@/lib/chrome';
+import { appScroll, setCompact } from '@/lib/chrome';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type PageScroll = ReturnType<typeof usePageScroll>;
 
-function SahihPage({ book, hadith, steps, onScroll, palette }: { onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; steps?: { before?: Step; after?: Step }; palette: Palette }) {
+function SahihPage({ book, hadith, steps, onScroll, palette, query, part }: { query?: string; part: number; onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const bottom = useTabBarSpace();
   const forty = fortyOf(book.slug, hadith.n);
   const all = [hadith.n, ...(hadith.also ?? [])];
   const numbers = all.map(each => num(each)).join(' - ');
   const praised = peoplePraisedIn(book.slug, all);
   const telling = drawnTelling(book.slug, hadith);
-  const [mode, setMode] = useState<DrawMode>('drawing');
+  const [mode, setMode] = useState<DrawMode>(query ? 'text' : 'drawing');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const topSpace = useTopBarSpace();
+  const positioned = useRef(false);
+  const locate: ReportAim['locate'] = target => {
+    const inner = scroll.current?.getInnerViewRef();
+    if (!inner || positioned.current) return;
+    target.measureLayout(inner, (_x, y, _w, height) => {
+      if (positioned.current) return;
+      positioned.current = true;
+      appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y + height - topSpace - 160), animated: false }), false);
+    }, () => {});
+  };
   const toMode = (to: DrawMode) => { setMode(to); scroll.current?.scrollTo({ y: 0, animated: false }); };
   const [filming, setFilming] = useState(false);
   const saves = { kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` };
@@ -73,7 +84,7 @@ function SahihPage({ book, hadith, steps, onScroll, palette }: { onScroll: PageS
         </CardWithRow>
       ) : (
         <SharedCard uncapped="home" palette={palette} row={telling ? <><HadithModes mode={mode} onMode={toMode} onWatch={() => watchStory(telling.story.slug, telling.at)} /><View style={{ flex: 1 }} /></> : undefined} shareLabel={shareLabel} saves={saves} shareHead={shareHead}>
-          <SahihHadithView book={book} hadith={hadith} palette={palette} />
+          <SahihHadithView book={book} hadith={hadith} palette={palette} aim={query ? { query, part, locate } : undefined} />
         </SharedCard>
       )}
       <StoryOfHadith book={book.slug} n={hadith.n} palette={palette} />
@@ -130,7 +141,7 @@ function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette:
 }
 
 export default function HadithSahihScreen() {
-  const { book: slug = '', n: at = '' } = useLocalSearchParams<{ book?: string; n?: string }>();
+  const { book: slug = '', n: at = '', query, part } = useLocalSearchParams<{ book?: string; n?: string; query?: string; part?: string }>();
   const book = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
   const all = book?.numbers ?? [];
   const start = all.findIndex(group => group.includes(Number(at)));
@@ -148,7 +159,7 @@ export default function HadithSahihScreen() {
       <TopBar back={back} />
       {!book ? null
         : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16, paddingTop: topSpace + 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
-        : hadith ? <SahihPage key={hadith.n} book={book} hadith={hadith} onScroll={onScroll} steps={{ before: step(shown - 1, 'السابق'), after: step(shown + 1, 'التالي') }} palette={palette} />
+        : hadith ? <SahihPage query={shown === start ? query : undefined} part={Number(part ?? 0)} key={hadith.n} book={book} hadith={hadith} onScroll={onScroll} steps={{ before: step(shown - 1, 'السابق'), after: step(shown + 1, 'التالي') }} palette={palette} />
         : <View style={{ flex: 1, paddingHorizontal: 16 }}>
           <PageHead art={book.slug} title={`${book.title} ${num(n)}`} palette={palette} />
           <LoadingDots fill />

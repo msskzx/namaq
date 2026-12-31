@@ -135,7 +135,7 @@ test('a search finds a dhikr, on the adhkar page and in the app\'s search, and o
   await open(page, '/search');
   await page.getByRole('textbox', { name: /ابحث/ }).first().fill('أنت السلام ومنك السلام');
   const peace = dhikrById('prayer-peace')!.content;
-  await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '' }).first().click();
+  await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '', exact: true }).click();
   await expect(page.getByRole('button', { name: /^المصدر: صحيح مسلم ٥٩١/ }).filter({ visible: true }).first()).toBeInViewport();
 });
 

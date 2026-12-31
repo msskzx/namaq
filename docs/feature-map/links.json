@@ -365,7 +365,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 40,
+  "line": 45,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -379,7 +379,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 41,
+  "line": 45,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -393,7 +393,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 42,
+  "line": 45,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3170,7 +3170,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 170,
+  "line": 171,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3191,7 +3191,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 341,
+  "line": 358,
   "owner": "PersonBattles",
   "key": "showBattle",
   "label": null,
@@ -3213,7 +3213,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 385,
+  "line": 402,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
@@ -3234,7 +3234,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 404,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3255,7 +3255,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
+  "line": 405,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3276,7 +3276,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 389,
+  "line": 406,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3297,7 +3297,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 394,
+  "line": 411,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3318,7 +3318,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 410,
+  "line": 427,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3339,7 +3339,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 421,
+  "line": 438,
   "owner": "usePersonParts",
   "key": "open",
   "label": "نسبه",
@@ -3360,7 +3360,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 423,
+  "line": 440,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح نسبه",
@@ -3381,7 +3381,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 427,
+  "line": 444,
   "owner": "usePersonParts",
   "key": "open",
   "label": null,
@@ -3402,7 +3402,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 431,
+  "line": 448,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3423,7 +3423,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3436,7 +3436,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3449,7 +3449,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3462,7 +3462,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3475,7 +3475,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3488,7 +3488,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3501,7 +3501,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3514,7 +3514,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3527,7 +3527,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 470,
+  "line": 487,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3540,7 +3540,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3560,7 +3560,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3580,7 +3580,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3600,7 +3600,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3620,7 +3620,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3640,7 +3640,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3660,7 +3660,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3680,7 +3680,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3700,7 +3700,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 494,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3802,8 +3802,40 @@
   ]
  },
  {
+  "file": "mobile/src/components/ReportCard.tsx",
+  "line": 26,
+  "owner": "ReportCard",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-kitab",
+  "opens": "أبواب الكتاب",
+  "on": [
+   "الحديث",
+   "كتاب الحديث",
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/ReportCard.tsx",
+  "line": 27,
+  "owner": "ReportCard",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الحديث",
+   "كتاب الحديث",
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 66,
+  "line": 78,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3824,7 +3856,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 66,
+  "line": 78,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3946,7 +3978,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 84,
+  "line": 103,
   "owner": "HitRow",
   "key": "onOpen",
   "label": null,
@@ -3960,7 +3992,91 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 87,
+  "line": 106,
+  "owner": "HitRow",
+  "key": "{ title, line, open }",
+  "label": null,
+  "how": "goTo",
+  "route": "/books",
+  "opens": "المكتبة",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 106,
+  "owner": "HitRow",
+  "key": "{ title, line, open }",
+  "label": null,
+  "how": "goTo",
+  "route": "/tuhfa",
+  "opens": "تحفة الأطفال",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 106,
+  "owner": "HitRow",
+  "key": "{ title, line, open }",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-book",
+  "opens": "كتاب الحديث",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 106,
+  "owner": "HitRow",
+  "key": "{ title, line, open }",
+  "label": null,
+  "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 106,
+  "owner": "HitRow",
+  "key": "{ title, line, open }",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 109,
+  "owner": "HitRow",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 123,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3974,7 +4090,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 93,
+  "line": 129,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3988,7 +4104,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 100,
+  "line": 136,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -4002,35 +4118,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 101,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-sahih",
-  "opens": "حديث الصحيح",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 101,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/hadith-kitab",
-  "opens": "أبواب الكتاب",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 113,
+  "line": 148,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -4044,7 +4132,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 125,
+  "line": 160,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -4058,7 +4146,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 131,
+  "line": 166,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4072,7 +4160,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 132,
+  "line": 167,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4086,7 +4174,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 133,
+  "line": 168,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4100,7 +4188,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 134,
+  "line": 169,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4114,7 +4202,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 135,
+  "line": 170,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4128,7 +4216,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 135,
+  "line": 170,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4142,7 +4230,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 136,
+  "line": 171,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -4156,7 +4244,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 146,
+  "line": 181,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -4170,7 +4258,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 155,
+  "line": 190,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -4702,7 +4790,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceKinds.tsx",
-  "line": 58,
+  "line": 59,
   "owner": "PlaceRow",
   "key": "onPress",
   "label": null,
@@ -5161,7 +5249,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 80,
+  "line": 74,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -5183,7 +5271,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 82,
+  "line": 76,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": null,
@@ -5205,28 +5293,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 99,
-  "owner": "PersonPlaces",
-  "key": "onPin",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "قسم من الترجمة",
-   "الترجمة",
-   "جواب السؤال",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 99,
+  "line": 93,
   "owner": "PersonPlaces",
   "key": "onPin",
   "label": null,
@@ -5351,7 +5418,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -5364,7 +5431,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -5377,7 +5444,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 137,
+  "line": 138,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -5819,7 +5886,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 172,
+  "line": 173,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -5832,7 +5899,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 313,
+  "line": 319,
   "owner": "BookPageView",
   "key": "onPress",
   "label": "افتح صفحة ‹›",
@@ -5844,8 +5911,21 @@
   ]
  },
  {
+  "file": "mobile/src/screens/book.tsx",
+  "line": 329,
+  "owner": "BookPageView",
+  "key": "quoteAction",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "الكتاب"
+  ]
+ },
+ {
   "file": "mobile/src/screens/books.tsx",
-  "line": 36,
+  "line": 32,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -5858,7 +5938,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 42,
+  "line": 38,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -5897,7 +5977,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 39,
+  "line": 34,
   "owner": "Books",
   "key": "onPress",
   "label": null,
@@ -5910,7 +5990,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 40,
+  "line": 35,
   "owner": "Books",
   "key": "onPress",
   "label": null,
@@ -5923,7 +6003,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 41,
+  "line": 36,
   "owner": "Books",
   "key": "onPress",
   "label": null,
@@ -5936,7 +6016,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 42,
+  "line": 37,
   "owner": "Books",
   "key": "onPress",
   "label": null,
@@ -5949,33 +6029,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 62,
-  "owner": "Hit",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-kitab",
-  "opens": "أبواب الكتاب",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 62,
-  "owner": "Hit",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-sahih",
-  "opens": "حديث الصحيح",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 108,
+  "line": 84,
   "owner": "HadithScreen",
   "key": "onOpen",
   "label": null,
@@ -5988,7 +6042,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 27,
+  "line": 31,
   "owner": "HadithBookScreen",
   "key": "back",
   "label": null,
@@ -6001,7 +6055,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 45,
+  "line": 60,
   "owner": "HadithBookScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -6014,7 +6068,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 49,
+  "line": 64,
   "owner": "HadithBookScreen",
   "key": "onOpen",
   "label": null,
@@ -6027,7 +6081,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 49,
+  "line": 64,
   "owner": "HadithBookScreen",
   "key": "onOpenBab",
   "label": null,
@@ -6040,7 +6094,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 51,
+  "line": 66,
   "owner": "HadithBookScreen",
   "key": "onOpen",
   "label": null,
@@ -6157,7 +6211,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 66,
+  "line": 77,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -6170,7 +6224,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 68,
+  "line": 79,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -6183,7 +6237,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 75,
+  "line": 86,
   "owner": "SahihPage",
   "key": "onWatch",
   "label": null,
@@ -6196,7 +6250,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 93,
+  "line": 104,
   "owner": "SahihPage",
   "key": "onOpen",
   "label": null,
@@ -6209,7 +6263,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 95,
+  "line": 106,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -6222,7 +6276,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 122,
+  "line": 133,
   "owner": "StoryOfHadith",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -6235,7 +6289,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 127,
+  "line": 138,
   "owner": "StoryOfHadith",
   "key": "onPress",
   "label": null,
@@ -6248,7 +6302,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 143,
+  "line": 154,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
@@ -6863,7 +6917,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 89,
+  "line": 92,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -6876,7 +6930,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 106,
+  "line": 109,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",

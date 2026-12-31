@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Download, Eye, EyeOff, RotateCw, Trash2, type LucideProps } from 'lucide-react-native';
-import { BOOK_KINDS, alwaysShown, type Book } from '@shared/books';
+import { alwaysShown, type Book } from '@shared/books';
 import { BOOK_COVERS } from '@shared/covers';
 import { isReaderBook } from '@shared/readerBooks';
 import { Text } from '@/ui/Text';
@@ -15,8 +15,7 @@ import Cover from '@/ui/Cover';
 import IconButton from '@/ui/IconButton';
 import LoadingDots from '@/ui/LoadingDots';
 
-export const TUHFA = { id: 'tuhfa', kind: 'التجويد', title: 'تحفة الأطفال', by: 'سليمان الجمزوري' } as const;
-export const kindTitle = (book: Book) => BOOK_KINDS.find(kind => kind.kind === book.kind)?.title ?? '';
+export { TUHFA } from '@/lib/bookSearch';
 
 type Leather = keyof typeof COVER_ART.leather;
 type Icon = (props: LucideProps) => React.ReactNode;
@@ -35,11 +34,15 @@ function footOf(book: Book, state: BookState, editing: boolean, fasila: string |
   return fasila ? { text: fasila, fasila: true } : null;
 }
 
-export function BookCard({ book, palette, editing, fasila = null }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null }) {
-  const state = bookState(book.id);
-  const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
+export function bookAction(book: Book, state: BookState) {
+  return book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
     : isReaderBook(book.id) && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
+}
+
+export function BookCard({ book, palette, editing, fasila = null }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null }) {
+  const state = bookState(book.id);
+  const open = bookAction(book, state);
   return (
     <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} leather={book.kind} cover={BOOK_COVERS[book.id]} by={book.by}
       faded={state === 'off' && book.builtIn} foot={footOf(book, state, editing, fasila)} loading={state === 'downloading'} />

@@ -116,7 +116,9 @@ export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { 
 export const chapterWay = ({ name, stories }: StoryChapter): Way => (stories.length === 1 ? storyWay(stories[0].slug) : { pathname: '/story-chapter', params: { name } });
 export const groupWay = (title: string): Way => ({ pathname: '/people', params: { title } });
 export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
-export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+export const sahihWay = (book: SahihSlug, n: number, match?: { query: string; part: number }): Way => ({
+  pathname: '/hadith-sahih', params: { book, n: String(n), ...(match ? { query: match.query, part: String(match.part) } : {}) },
+});
 export const babWay = (book: SahihSlug, kitab: number, bab: number, n?: number): Way => ({ pathname: '/hadith-kitab', params: { book, kitab: String(kitab), bab: String(bab), ...(n ? { n: String(n) } : {}) } });
 export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });
 
@@ -142,7 +144,7 @@ export const openProphetStory = (slug: string) => openInTab('/prophets/[slug]', 
 export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book', { book });
 export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });
 export const openBab = (book: SahihSlug, kitab: number, bab: number, n?: number) => openWay(babWay(book, kitab, bab, n));
-export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n));
+export const openSahih = (book: SahihSlug, n: number, match?: { query: string; part: number }) => goTo(sahihWay(book, n, match));
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const battleReportWay = (slug: string, n: number) => ({ pathname: '/battle-report', params: { slug, n: String(n) } }) as const;

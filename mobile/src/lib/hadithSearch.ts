@@ -1,27 +1,27 @@
 import type { FortyEntry } from '@shared/hadith';
-import { placeOf, type SahihSlug } from '@shared/sahih';
+import type { SahihSlug } from '@shared/sahih';
 import { westernDigits } from '@shared/quran/surahSearch';
 import { search } from '@shared/search/search';
 import { bookDirectory } from './bookDirectory';
 import { fortyEntry } from './hadith';
 import { isSahihSlug, sahihIndex, SAHIH_SLUGS } from './sahih';
 
-export type ReportHit = { book: SahihSlug; n: number };
+export type ReportHit = { book: SahihSlug; n: number; part?: number };
 export type BabHit = ReportHit & { kitab: number; bab: number };
 
 const FORTY = 'forty';
 
 export const isTypedNumber = (query: string) => /^\d+$/.test(westernDigits(query));
 
-const holdsNumber = (kind: string, n: number) => !!(isSahihSlug(kind) ? placeOf(sahihIndex(kind), n) : fortyEntry(n));
+const holdsNumber = (kind: string, n: number) => !!(isSahihSlug(kind) ? n > 0 && sahihIndex(kind).numbers.some(group => group.includes(n)) : fortyEntry(n));
 
-async function textsFound(query: string, kinds: string[]): Promise<{ kind: string; n: number }[]> {
+async function textsFound(query: string, kinds: string[], limit?: number): Promise<{ kind: string; n: number; part?: number }[]> {
   if (isTypedNumber(query)) {
     const n = Number(westernDigits(query));
     return kinds.filter(kind => holdsNumber(kind, n)).map(kind => ({ kind, n }));
   }
-  const groups = await search(bookDirectory().db, 'hadith', { query, kinds });
-  return groups.flatMap(({ kind, hits }) => hits.map(({ ref, order }) => ({ kind, n: Number(ref), order }))).sort((a, b) => a.order - b.order);
+  const groups = await search(bookDirectory().db, 'hadith', { query, kinds, limit });
+  return groups.flatMap(({ kind, hits }) => hits.map(({ ref, order, part }) => ({ kind, n: Number(ref), order, part }))).sort((a, b) => a.order - b.order);
 }
 
 async function headingsFound(query: string, kinds: string[], limit?: number) {
@@ -49,10 +49,14 @@ export async function kitabsHolding(slug: SahihSlug, query: string): Promise<Map
   return found;
 }
 
-export async function hadithFound(query: string): Promise<{ hadith: ReportHit[]; babs: BabHit[]; forty: FortyEntry[] }> {
-  const [texts, babs] = await Promise.all([textsFound(query, [...SAHIH_SLUGS, FORTY]), babsFound(query)]);
+export async function reportsInBook(book: SahihSlug, query: string): Promise<ReportHit[]> {
+  return (await textsFound(query, [book])).map(({ n, part }) => ({ book, n, ...(part ? { part } : {}) }));
+}
+
+export async function hadithFound(query: string, limit?: number): Promise<{ hadith: ReportHit[]; babs: BabHit[]; forty: FortyEntry[] }> {
+  const [texts, babs] = await Promise.all([textsFound(query, [...SAHIH_SLUGS, FORTY], limit), isTypedNumber(query) ? [] : babsFound(query, limit)]);
   return {
-    hadith: texts.flatMap(({ kind, n }) => (isSahihSlug(kind) ? [{ book: kind, n }] : [])),
+    hadith: texts.flatMap(({ kind, n, part }) => (isSahihSlug(kind) ? [{ book: kind, n, ...(part ? { part } : {}) }] : [])),
     babs,
     forty: fortyEntries(texts.filter(({ kind }) => kind === FORTY)),
   };
