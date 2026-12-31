@@ -1,6 +1,6 @@
 import { TIES_SIZES } from '../../shared/video/tiesVideo';
 import type { Locator, Page } from '@playwright/test';
-import { drag, expect, middle, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
+import { drag, expect, middle, open, openSource, shown, tab, tapOutside, test, loose, named, swipePager } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { openContent, people } from '../phoneContent';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
@@ -46,6 +46,22 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await page.getByRole('link', { name: loose(/^ابنها: الزبير/) }).click();
   await expect(page).toHaveURL(/slug=az-zubayr-ibn-al-awwam/);
   await expect(page.getByRole('link', { name: 'مناقبه', exact: true })).toBeVisible();
+});
+
+// Owner, 2026-12-31: a sideways swipe on a person's page turns to the next person in the list the page was opened from.
+test('a sideways swipe on a person page turns to the next person of the list it was opened from', async ({ page }) => {
+  await open(page, '/person?slug=prophet-muhammad');
+  await swipePager(page, 1);
+  await expect(page).toHaveURL(/slug=abu-bakr-as-siddiq/);
+
+  await open(page, '/people?title=mother-of-believers');
+  const links = page.getByRole('link').filter({ has: page.getByTestId('title-seal') });
+  await expect(links.nth(1)).toBeVisible();
+  const second = (await links.nth(1).getAttribute('aria-label'))!.split('،')[0];
+  await links.first().click();
+  await expect(page).toHaveURL(/\/person\?slug=/);
+  await swipePager(page, 1);
+  await expect(page.getByRole('heading', { name: second, exact: true }).first()).toBeVisible();
 });
 
 test('the nasab tree shows where two lines meet', async ({ page }) => {
@@ -473,7 +489,7 @@ test('his life holds his stories in their years and opens his own life page', as
 // Two columns, a label over each value (owner, 2026-12-25; sketch app-card-design/person-facts-a-dark.png).
 test('a person\'s short facts share a row, and a fact too long for half the row stands alone in it', async ({ page }) => {
   await open(page, '/person?slug=umar-ibn-al-khattab');
-  const box = async (words: string | RegExp) => (await page.getByText(words, { exact: true }).first().boundingBox())!;
+  const box = async (words: string | RegExp) => (await shown(page.getByText(words, { exact: true })).first().boundingBox())!;
   const top = async (label: string) => Math.round((await box(label)).y);
   const right = async (words: string | RegExp) => { const { x, width } = await box(words); return Math.round(x + width); };
   expect(await top('أسلم وعمره')).toBe(await top('كنيته'));

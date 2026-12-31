@@ -3086,7 +3086,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 61,
+  "line": 62,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -5135,7 +5135,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonAyat.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "Referred",
   "key": "open",
   "label": "افتح ‹›",
@@ -5148,7 +5148,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonAyat.tsx",
-  "line": 67,
+  "line": 68,
   "owner": "AyahCard",
   "key": "onPress",
   "label": null,
@@ -5161,7 +5161,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 79,
+  "line": 80,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -5183,7 +5183,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": null,
@@ -5205,7 +5205,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "PersonPlaces",
   "key": "onPin",
   "label": null,
@@ -5226,7 +5226,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "PersonPlaces",
   "key": "onPin",
   "label": null,
@@ -6629,39 +6629,26 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 22,
+  "line": 36,
+  "owner": "OnePerson",
+  "key": "onPerson",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/person.tsx",
+  "line": 50,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
   "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
-  "on": [
-   "الترجمة"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 27,
-  "owner": "PersonScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الترجمة"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 34,
-  "owner": "PersonScreen",
-  "key": "onPerson",
-  "label": null,
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
   "on": [
    "الترجمة"
   ]

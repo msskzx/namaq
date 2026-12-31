@@ -6,6 +6,7 @@ import type { SahihSlug } from '@shared/sahih';
 import type { StoryChapter } from '@shared/stories/pages';
 import type { Aim } from '@shared/bookReader';
 import type { CardWay } from './home';
+import type { Among } from './tarajim';
 import { setCompact } from './chrome';
 import { setIntent, type Intent } from './intent';
 import { askedNow, openOnce } from './openOnce';
@@ -107,7 +108,8 @@ export type Way = { pathname: string; params: Record<string, string> };
 export const ayahWay = (key: string): Way => ({ pathname: '/ayah', params: { key } });
 export const ayahPartWay = (key: string, part: AyahPart, { word, scholar }: { word?: number; scholar?: string } = {}): Way =>
   ({ pathname: '/ayah-part', params: { key, part, ...(word !== undefined ? { word: String(word) } : {}), ...(scholar ? { scholar } : {}) } });
-export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
+export const personWay = (slug: string, { title, find, people }: Among = {}): Way =>
+  ({ pathname: '/person', params: { slug, ...(title && { title }), ...(find && { find }), ...(people && { people }) } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const placeWay = (name: string): Way => ({ pathname: '/place', params: { name } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });

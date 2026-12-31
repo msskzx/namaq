@@ -7,6 +7,7 @@ import { placeOf, placeTies } from '@shared/history';
 import { HER_PLACES, PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import { factSources, type AppPerson } from '@shared/tarajim';
+import { HoldPagerWhileTouched } from '@/ui/Pager';
 import Chip from '@/ui/Chip';
 import { Text } from '@/ui/Text';
 import { battleOf } from '@/lib/battles';
@@ -63,9 +64,9 @@ const ROW = { gap: 8, paddingVertical: 10, paddingHorizontal: PAGE_GUTTER, align
 export function KindChips({ places, f, picked, onPick, palette }: { places: PlacesOfPerson; f: boolean; picked: string; onPick: (kind: string) => void; palette: Palette }) {
   if (!places.lived.length) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="ما يظهر من الأماكن" contentContainerStyle={ROW}>
+    <HoldPagerWhileTouched><ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="ما يظهر من الأماكن" contentContainerStyle={ROW}>
       {kindsOf(places, f).map(({ key, label }) => <Chip key={key} solid role="radio" label={label} on={key === picked} small palette={palette} onPress={() => onPick(key)} />)}
-    </ScrollView>
+    </ScrollView></HoldPagerWhileTouched>
   );
 }
 
@@ -83,9 +84,9 @@ function PlaceNames({ places, picked, linked, palette }: { places: PlacesOfPerso
 }
 
 export const NameRow = ({ places, picked, palette }: { places: PlacesOfPerson; picked: string; palette: Palette }) => (
-  <ScrollView key={picked} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ROW}>
+  <HoldPagerWhileTouched><ScrollView key={picked} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ROW}>
     <PlaceNames places={places} picked={picked} linked palette={palette} />
-  </ScrollView>
+  </ScrollView></HoldPagerWhileTouched>
 );
 
 export default function PersonPlaces({ places, f, linked: asked, picked, onPick, onMap, palette }: {
