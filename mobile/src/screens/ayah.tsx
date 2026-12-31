@@ -38,6 +38,7 @@ import { citeSource, mushafSource } from '@shared/quiz/sources';
 import { oathSources, openingSources, quoteSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
+import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { PREVIEW_MAX, treePiecesOfAyah } from '@/lib/ayahPreview';
 import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import TreePost from '@/components/TreePost';
@@ -92,7 +93,7 @@ export default function AyahScreen() {
       <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
         onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined, scholar: undefined })}
         renderPage={ayah => (
-          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} pages={pages} onNote={setNoting} onTopic={setTopic} />
+          <AyahPage ayah={ayah} current={ayah === key} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} pages={pages} onNote={setNoting} onTopic={setTopic} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
@@ -100,13 +101,15 @@ export default function AyahScreen() {
   );
 }
 
-const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, pages, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages'];
+const AyahPage = memo(function AyahPage({ ayah: key, current, at, word: wordParam, scholar, palette, pages, onNote, onTopic }: { ayah: string; current: boolean; at?: string; word?: string; scholar?: OathScholar; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages'];
   onNote: (ayah: string) => void; onTopic: (open: TopicOpen) => void }) {
   const onScroll = usePageScroll(pages, key);
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const [surah, number] = key.split(':').map(Number);
   const sections = useAyahSections(key);
+  const more = useMoreOnScroll(sections.length, key, { first: 1, open: current, ahead: Infinity });
+  const shown = Math.max(more.shown, sections.findIndex(({ id }) => id === at) + 1);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
@@ -121,7 +124,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
-    <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
+    <ScrollView ref={scroller} onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
       <PageHead art="mushaf" title={title} palette={palette} />
       <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip bleed source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
         lead={<IconButton tone="ink" name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
@@ -146,7 +149,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
         </Part>
       ) : null}
-      {sections.map((section, i) => (
+      {sections.slice(0, shown).map((section, i) => (
         <SidewaysSection key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} id={section.id}>
           <SectionPart section={section} ayah={key} word={word} scholar={scholar} tapped={wordParam === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={onTopic} />
         </SidewaysSection>

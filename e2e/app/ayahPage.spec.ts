@@ -147,7 +147,8 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
   await expect(chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(shown(page.getByText('مضاف إليه', { exact: true }))).toBeVisible();
-  const itqanParagraph = page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first();
+  await open(page, '/ayah?key=1:3');
+  const itqanParagraph = shown(page.getByText(drawn('«الصِّفَةُ»'), { exact: false }));
   await itqanParagraph.scrollIntoViewIfNeeded();
   await expect(itqanParagraph).toBeAttached();
   await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);

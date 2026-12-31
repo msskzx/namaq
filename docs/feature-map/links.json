@@ -5284,7 +5284,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 91,
+  "line": 92,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -5297,7 +5297,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -5310,7 +5310,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 127,
+  "line": 130,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -5323,7 +5323,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 129,
+  "line": 132,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -5336,7 +5336,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 135,
+  "line": 138,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -5349,7 +5349,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 136,
+  "line": 139,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -5362,7 +5362,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 179,
+  "line": 182,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -5375,7 +5375,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 200,
+  "line": 203,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -5388,7 +5388,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 213,
+  "line": 216,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -5401,7 +5401,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 215,
+  "line": 218,
   "owner": "SectionPart",
   "key": "onOpen",
   "label": null,
@@ -5414,7 +5414,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 226,
+  "line": 229,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -5427,7 +5427,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 234,
+  "line": 237,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -5440,7 +5440,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 246,
+  "line": 249,
   "owner": "SectionPart",
   "key": "openTold",
   "label": "افتح ‹›",
@@ -5453,7 +5453,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 256,
+  "line": 259,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -5466,7 +5466,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 279,
+  "line": 282,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -5479,7 +5479,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 295,
+  "line": 298,
   "owner": "SectionPart",
   "key": "open",
   "label": null,
@@ -5492,7 +5492,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 310,
+  "line": 313,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -5505,7 +5505,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 322,
+  "line": 325,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -5518,7 +5518,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 347,
+  "line": 350,
   "owner": "ProphetPart",
   "key": "open",
   "label": "افتح مشهد الآية في ‹›",
@@ -5531,7 +5531,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 348,
+  "line": 351,
   "owner": "ProphetPart",
   "key": "onPress",
   "label": "‹› كاملة",
@@ -5544,7 +5544,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 365,
+  "line": 368,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -5557,7 +5557,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 365,
+  "line": 368,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -5570,7 +5570,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 381,
+  "line": 384,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -5583,7 +5583,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 395,
+  "line": 398,
   "owner": "WordsPart",
   "key": "open",
   "label": null,
