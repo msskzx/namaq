@@ -110,6 +110,7 @@ const SMALL = 8;
 const TRIES = 24;
 const CROWD_TRIES = 8;
 const LAST_TRIES = 40;
+const ENOUGH_TRIES = 3;
 const SLOTS = 7;
 
 export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: ReadonlyMap<string, Point>, fits: boolean, size: Room) {
@@ -150,6 +151,7 @@ export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: 
   };
   let best = repaired(judged(relax(nodes, pairs, rows, size)));
   for (let i = 0; i < tries || (size.scale && best.faults[0] && i < LAST_TRIES); i += 1) {
+    if (size.top && !size.scale && i >= ENOUGH_TRIES && tidy(best.faults)) break;
     const found = repaired(judged(relax(nodes, pairs, scattered(), size)));
     for (const next of size.top ? [found, repaired(judged(drawnUp(found.at)))] : [found]) {
       const by = worse(next.faults, best.faults);
