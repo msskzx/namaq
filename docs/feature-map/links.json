@@ -3873,7 +3873,7 @@
  },
  {
   "file": "mobile/src/components/SahihSaying.tsx",
-  "line": 49,
+  "line": 52,
   "owner": "SahihSaying",
   "key": "openHadith",
   "label": "افتح ‹›",

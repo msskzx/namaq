@@ -59,7 +59,7 @@ flowchart RL
 |  | ({ parts, sheet }) | [النسب](nasab.md) | [components/PersonView.tsx:470](../../mobile/src/components/PersonView.tsx#L470) |
 |  | ({ parts, sheet }) | [ألقابه](person-titles.md) | [components/PersonView.tsx:470](../../mobile/src/components/PersonView.tsx#L470) |
 |  | ({ parts, sheet }) | [الصلات](ties.md) | [components/PersonView.tsx:470](../../mobile/src/components/PersonView.tsx#L470) |
-| `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:49](../../mobile/src/components/SahihSaying.tsx#L49) |
+| `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:52](../../mobile/src/components/SahihSaying.tsx#L52) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
 | `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:79](../../mobile/src/components/tarajim/PersonPlaces.tsx#L79) |
 |  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:81](../../mobile/src/components/tarajim/PersonPlaces.tsx#L81) |

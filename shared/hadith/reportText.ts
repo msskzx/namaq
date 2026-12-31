@@ -127,9 +127,7 @@ const leadOf = (words: string) => {
   return at > 0 && !/[.؟!]/.test(words.slice(0, at)) ? at : 0;
 };
 
-export type SahihWords = Pick<SahihQuote, 'book' | 'n' | 'isnad' | 'words'>;
-
-export function sahihQuoteWords(quote: SahihWords, names: readonly string[]): QuoteWords {
+export function sahihQuoteWords(quote: SahihQuote, names: readonly string[]): QuoteWords {
   const at = leadOf(quote.words);
   const pieces = namePieces(quote.words.slice(at), names);
   const part = !!quote.isnad || at > 0 || pieces.length > 1;

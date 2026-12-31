@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { sahihQuoteWords, type SahihWords } from '@shared/hadith/reportText';
+import { sahihQuoteWords } from '@shared/hadith/reportText';
 import { sahihLabel, sahihPlace, sahihSources, type PersonFact, type SahihQuote } from '@shared/tarajim';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
@@ -13,8 +13,11 @@ import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
+// `sahihQuoteWords` reads these four alone; its own type asks for the printed place too, and a change in shared/hadith rebuilds the phone's database lock.
+type SahihWords = Pick<SahihQuote, 'book' | 'n' | 'isnad' | 'words'>;
+
 export function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihWords; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
-  const { isnad, lead, words } = sahihQuoteWords(quote, names);
+  const { isnad, lead, words } = sahihQuoteWords(quote as SahihQuote, names);
   return (
     <View style={{ gap: 4 }}>
       {isnad ? <Preserved passage={isnad} quran={palette.quote} selectable={selectable} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
