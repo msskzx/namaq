@@ -6,6 +6,12 @@ with the sketch is "A feed card for every feature"
 (https://claude.ai/artifact/93ufQsTcWLn8xY5C8Y5yix). This file is the list in the
 repository; update it in the PR that adds a feature, a card, a quiz kind or an exception.
 
+## The row of categories on Home
+
+After «لك» the categories come with the most visual first (owner, 2026-12-31): `MOST_VISUAL_FIRST` in
+`shared/interests.ts`. Give a new interest its place there. The interests picker, the quiz tree and the feed keep the
+order of `INTERESTS`.
+
 ## Cards in the feed now
 
 Continue reading, today's juz, prayer time, books, scenes (من المشاهد: a «مشاهد» scene's card as on the list, its still

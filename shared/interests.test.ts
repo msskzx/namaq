@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FEED_QUIZ_KINDS } from './quiz/feedQuiz';
-import { ALL_ITEMS, activeInterests, FEED_CARD_KINDS, FIRST_ITEMS, FIRST_PICKS, INTERESTS, interestOf, narrowedInterests, pickedInterests, pickedItems, SECTIONS, restoredInterest, surpriseMe, toggledInterest, toggledItem, UNPLACED_QUIZ_KINDS, withItems, withoutItems } from './interests';
+import { ALL_ITEMS, activeInterests, FEED_CARD_KINDS, FIRST_ITEMS, FIRST_PICKS, INTERESTS, interestOf, mostVisualFirst, narrowedInterests, pickedInterests, pickedItems, SECTIONS, restoredInterest, surpriseMe, toggledInterest, toggledItem, UNPLACED_QUIZ_KINDS, withItems, withoutItems } from './interests';
 
 describe('interests', () => {
   beforeEach(() => localStorage.clear());
@@ -22,6 +22,12 @@ describe('interests', () => {
       expect(interest.cards.length + interest.quizzes.length).toBeGreaterThan(0);
     }
     expect(new Set(INTERESTS.map(interest => interest.id)).size).toBe(INTERESTS.length);
+  });
+
+  it('gives every interest a place in Home\'s row, the scenes first', () => {
+    const row = mostVisualFirst(INTERESTS).map(interest => interest.id);
+    expect([...row].sort()).toEqual(INTERESTS.map(interest => interest.id).sort());
+    expect(row[0]).toBe('scenes');
   });
 
   it('keeps the picks in the list\'s order, drops unknown ids, and none picked means all', () => {
