@@ -54,7 +54,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const current = useRef<Current | null>(null);
   const [tally, setTally] = useState<Tally>(NOTHING_NOTED);
   const latestTally = useRef<Tally>(NOTHING_NOTED);
-  const read = useRef(model);
+  const was = useRef({ model, reciting: !!position });
   const past = useRef<SpokenStep[]>([]);
   const attempt = useRef(0);
   const busy = useRef(false);
@@ -80,6 +80,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
       if (step.place === null) continue;
       const key = wordMarkKey(step.key, step.place);
       said = noted(said, key, event.heard);
+      if (said.forgotten.has(key)) markForgotten(key);
       if (event.heard === 'right' && readAyahMarks()[key]) rememberAyah(key);
     }
     if (events.length) note(said);
@@ -132,8 +133,6 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     if (!session.current) return;
     session.current.stop();
     session.current = null;
-    latestTally.current.forgotten.forEach(key => markForgotten(key));
-    note({ ...latestTally.current, forgotten: NOTHING_NOTED.forgotten });
     setAudioModeAsync({ allowsRecording: false }).catch(error => reportError('voice: audio mode', error));
   };
 
@@ -174,8 +173,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   };
 
   useOnChange([position, model], () => {
-    if (!position && read.current !== model) note(NOTHING_NOTED);
-    read.current = model;
+    const { model: before, reciting } = was.current;
+    was.current = { model, reciting: !!position };
+    if (position ? !reciting : before !== model) note(NOTHING_NOTED);
     if (!position) { stop(); return; }
     if (!session.current) return;
     restart(current.current?.position !== position);

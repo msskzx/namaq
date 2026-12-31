@@ -393,7 +393,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
                           ? <WriteBox text={kept.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
-                        <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? (slipped && !band ? palette.miss : palette.ink) }}>
+                        <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? (slipped && !band ? palette.misread : palette.ink) }}>
                           {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !graded && !slipped ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={band ? banded : palette} /> : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>

@@ -19,10 +19,9 @@ cheapest way to read those letters as the words of the page.
 
 Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
 
-- **Said wrong.** The word is written in `miss`, with no band. It turns back to ink when it is said right, and all of
+- **Said wrong.** The word is written in `misread`, with no band. It turns back to ink when it is said right, and all of
   them are cleared when the next recitation starts or the page is left. Nothing is saved.
-- **Forgotten or left out.** Nothing shows while the recitation runs. When it stops, the words are saved in «ما نسيته»
-  and get their band.
+- **Forgotten or left out.** The word is saved in «ما نسيته» at once, but its band shows only when the recitation stops.
 - **Old marks** are not drawn while the recitation runs. A word said right loses its mark.
 
 ## Measured
