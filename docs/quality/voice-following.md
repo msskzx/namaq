@@ -30,6 +30,8 @@ cheapest way to read those letters as the words of the page.
   still. A leap to a later word has one price (`LEAP`), and the nearest of two equal places wins (`LEAP_ON`). After 12
   letters with no word said right the follower looks 80 words ahead, not 25 (`LOOK_FAR`). In 25 simulated pages with one
   ayah left out, 517 of the 1,158 words after it were never shown. Now all of them are.
+- **Going back to what he left out.** The follower remembers the last 40 words (`LOOK_BACK`). When one of the last 120
+  was left out, it remembers everything from that word on, so that he can go back and say it.
 - **«ن» before «م».** An unvoiced «ن» at the end of a word is not expected when the next word begins with «م». In
   «حَبۡلٞ مِّن مَّسَدِۭ» only one «م» is heard, and «مِّن» was marked as left out.
 

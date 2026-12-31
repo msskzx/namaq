@@ -233,7 +233,10 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
       dropHeard(now);
       resume = -1;
     }
-    if (past.length > LOOK_BACK) past = past.slice(-LOOK_BACK);
+    past = past.slice(-LOOK_BACK - LOOK_FAR);
+    const leftOut = past.findIndex(({ heard }) => heard === 'skipped');
+    const latest = Math.max(0, past.length - LOOK_BACK);
+    past = past.slice(leftOut === -1 ? latest : Math.min(leftOut, latest));
     if (past.length + resume < 0) resume = -past.length;
     stream.forget(from);
     const told = [...events, ...fresh.filter(({ word, heard }) => word >= shown || heard !== 'right')];

@@ -227,6 +227,12 @@ describe('a reciter heard letter by letter', () => {
     expect((await recite([...first, ...fourOut, ...goesOn], spokenAs(first), 0.8, spokenAs(goesOn))).slice(-goesOn.length)).toEqual(allRight(goesOn));
   });
 
+  it('clears the ayah he left out when he goes back and says it', async () => {
+    const [first, leftOut, after, rest] = ['13:29', '13:31', '13:32', '13:33'].map(wordsOf);
+    const words = [...first, ...leftOut, ...after, ...rest];
+    expect(await recite(words, spokenAs(first), 0.8, spokenAs(after), 0.8, spokenAs([...leftOut, ...after, ...rest]))).toEqual(allRight(words));
+  });
+
   it('keeps the words he said right when he goes back to the top of the page', async () => {
     const said = MARYAM.slice(0, -1).flat();
     const red = await wordsTurnedRed(MARYAM.flat(), spokenAs(said), 2, spokenAs(MARYAM.flat()));
