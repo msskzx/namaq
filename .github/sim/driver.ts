@@ -4,7 +4,7 @@ const roots = new Set<{ current: Fiber }>();
 const g = globalThis as any;
 const old = g.__REACT_DEVTOOLS_GLOBAL_HOOK__;
 g.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { ...old, supportsFiber: true, isDisabled: false, renderers: new Map(), inject: () => 1, onCommitFiberRoot: (_: number, root: any) => { roots.add(root); }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {} };
-const HOST = 'http://127.0.0.1:9000';
+const HOST = 'http://localhost:9000';
 const walk = (visit: (fiber: Fiber) => void) => roots.forEach(root => {
   const stack: Fiber[] = root.current ? [root.current] : [];
   while (stack.length) {
