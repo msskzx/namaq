@@ -84,6 +84,16 @@ npx eas-cli@latest build --platform android --profile production --non-interacti
 
 Store builds, the ones on the `production` channel, leave out the three children's games (`src/lib/games.ts`). The store form gives the app's ages as 13 and up, and the games are for small children. Every other build has them.
 
+Before a store build, start the "ios compile" workflow on GitHub. It compiles the iPhone app without signing it, so a library that no longer builds doesn't use up one of Expo's 15 monthly builds.
+
+### Quick fixes without a store build
+
+Texts, screens, quizzes and data can reach installed store apps without a new build. Start the "quick fix" workflow on GitHub, once for each platform, and only when the owner says so. Everything merged to the chosen branch goes with it, so try it in Expo Go first. The workflow runs the typecheck but no tests, so start it only on a commit whose checks passed on GitHub.
+
+`app.config.js` gives store builds (`STORE_RELEASE`, set in `eas.json`) a runtime version made from the native code. A phone takes a quick fix only when its build has the same native code, and the workflow stops when no store build does. The `scripts` in `package.json` count as native code here: after a change to them, fixes need a new store build. Expo Go needs the SDK version instead, so every other build keeps it.
+
 Expo's build machine has 16 GB of memory, and one Skia file needs 2.6 GB to compile. So the Android build runs one Gradle worker (`eas.json`), and `patches/@shopify+react-native-skia` compiles Skia's files one at a time.
+
+The iPhone build takes ONNX Runtime, the voice recognition library, from Microsoft's NuGet package. Their own download server, `download.onnxruntime.ai`, has [a broken certificate](https://github.com/microsoft/onnxruntime/issues/34408), so CocoaPods refuses it. `plugins/withOnnxPod.js` points the Podfile at `plugins/onnxruntime-c.podspec.json`, which is Microsoft's podspec with only the source changed. Its version must equal `onnxruntime-react-native` in `package-lock.json`. When the server works again, delete both files and the line in `app.json`.
 
 `.easignore` in the repository root lists what the upload holds: `mobile/`, `shared/` and `.cache/graph/phone/namaq.db`. It replaces `.gitignore` for these builds. A new folder that the app imports from must be added there. `npx eas-cli@latest build:inspect --platform android --profile production --stage archive --output <folder>` shows the upload without building.

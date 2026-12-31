@@ -1,0 +1,71 @@
+# Sends the chosen branch to the phones of people who installed Namaq from a store or TestFlight, without a new build.
+# Start it by hand, only when the owner says so. It reaches builds with the same native code; a change to a library,
+# a permission or an icon needs a store build, and then the first check below stops the run.
+name: quick fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which phones
+        type: choice
+        options: [ios, android]
+        required: true
+      message:
+        description: What this fixes
+        required: true
+
+concurrency:
+  group: quick-fix-${{ inputs.platform }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      STORE_RELEASE: '1'
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PLATFORM: ${{ inputs.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+
+      - run: npm ci
+        working-directory: mobile
+      - name: Find a store build with the same native code
+        working-directory: mobile
+        shell: bash
+        run: |
+          runtime=$(npx expo-updates runtimeversion:resolve --platform "$PLATFORM" | jq -er .runtimeVersion)
+          builds=$(npx -y eas-cli@latest build:list --platform "$PLATFORM" --build-profile production --status finished \
+            --runtime-version "$runtime" --limit 1 --json --non-interactive | jq length)
+          if [ "$builds" != 1 ]; then
+            echo "::error::No finished $PLATFORM store build has this native code ($runtime). This change needs a store build."
+            exit 1
+          fi
+
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
+          restore-keys: pinned-inputs-
+      - run: npm run graph:ingest
+      - name: Build the phone database
+        run: npm run graph:build -- --target=phone --offline --frozen-lock
+      - run: npm run typecheck
+        working-directory: mobile
+
+      - name: Send to the production channel
+        working-directory: mobile
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: >
+          npx -y eas-cli@latest update --channel production --environment production
+          --platform "$PLATFORM" --non-interactive --message "$MESSAGE"
