@@ -36,8 +36,9 @@ function SealedTitle({ name, alone, palette }: { name: CardName; alone: boolean;
 function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palette }) {
   const { said, lit, sought, fact } = passage;
   const { refs } = fact;
-  const ref = refs.find(each => !each.work);
-  const source = ref && pageSources(inPrintOrder(refs.filter(each => !each.work)))[0];
+  const inBook = inPrintOrder(refs.filter(each => !each.work));
+  const ref = inBook.at(0);
+  const source = pageSources(inBook).at(0);
   const read = ref && (() => openBookPage('siyar', siyarPlace(ref.volume, Number(ref.page)), { words: sought }));
   const words = said.map((one, at) => (
     <Preserved key={at} passage={one} quran={palette.quote} lit={lit} band={bandTone(palette, 'mark')}
@@ -48,7 +49,7 @@ function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palet
       {read ? <OpenPart onPress={read} hint={`يفتح ${source!.book}`} style={{ gap: 6 }}>{words}</OpenPart> : words}
       {read ? (
         <View style={{ flexDirection: 'row' }}>
-          <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${sought}» في ${source!.book}`} onPress={read} />
+          <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${lit[0] ?? sought}» في ${source!.book}`} onPress={read} />
         </View>
       ) : <Credit facts={[fact]} palette={palette} quotes />}
     </View>

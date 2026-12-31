@@ -31,7 +31,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `SealedTitle` | قائمة من وُصف بـ«‹›» | [كل التراجم](people.md) | [components/tarajim/TitleEntryCard.tsx:31](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L31) |
-| `BookWords` | (read) | [الكتاب](book.md) | [components/tarajim/TitleEntryCard.tsx:41](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L41) |
+| `BookWords` | (read) | [الكتاب](book.md) | [components/tarajim/TitleEntryCard.tsx:42](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L42) |
 | `PersonTitlesScreen` | (back) | [التراجم](tarajim.md) | [screens/personTitles.tsx:23](../../mobile/src/screens/personTitles.tsx#L23) |
 
 ## Sheets

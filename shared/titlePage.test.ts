@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bookText } from './bookText';
+import { litRuns } from './litRuns';
 import { allPeople } from './peopleDirectory';
 import { bareName } from './tarajimLine';
 import { cardNames } from './tarajimNames';
@@ -24,6 +25,17 @@ describe('the titles page of a person', () => {
     expect(names('az-zubayr-ibn-al-awwam')).toEqual([['حواري الأمة', 'العشرة المبشرون بالجنة', 'الستة أهل الشورى'], ['العشرة المبشرون بالجنة'], ['السابقون']]);
   });
 
+  it('marks whole words only, after at most one joined letter', () => {
+    const cut = people.flatMap(each => titleEntries(each).flatMap(entry => entry.passages).flatMap(({ said, lit }) => said.flatMap(one => {
+      const runs = litRuns(bookText(one.text), lit);
+      return runs.filter(({ lit: marked }, at) => marked && (!/(^|[^\p{L}\p{M}])([وفبلك]\p{M}*)?$/u.test(runs[at - 1]?.text ?? '') || /^[\p{L}\p{M}]/u.test(runs[at + 1]?.text ?? '')))
+        .map(({ text }) => `${each.slug} ${text}`);
+    })));
+    expect(cut).toEqual([]);
+    const ali = titleEntries(person('ali-ibn-abi-talib')).flatMap(entry => entry.passages).find(({ lit }) => lit.includes('وعلي'))!;
+    expect(litRuns(bookText(ali.said[0].text), ali.lit).map(run => run.text)).toEqual(['وعليه أبو بكر، وعمر، وعثمان، ', 'وعلي', '. وذكر بقية العشرة']);
+  });
+
   const plain = (text: string) => ` ${text.split(/[^\p{L}\p{M}]+/u).filter(Boolean).map(bareName).join(' ')} `;
   const pageOf = (volume: number, page: number) => {
     const file = path.join(SOURCES, 'siyar-alam-al-nubala-risalah', `v${volume}`, `${page}.md`);
@@ -42,7 +54,7 @@ describe('the titles page of a person', () => {
 
   it('opens the book on a page that holds the words it looks for, or where they begin', () => {
     const astray = passages.filter(passage => {
-      const { volume, page } = passage.fact.refs[0];
+      const { volume, page } = inPrintOrder(passage.fact.refs)[0];
       const [here, next] = [0, 1].map(on => pageOf(volume, Number(page) + on));
       const sought = plain(passage.sought).trimStart();
       return !plain(here).includes(sought) && (plain(next).includes(sought) || !plain(`${here} ${next}`).includes(sought));

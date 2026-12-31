@@ -48,7 +48,7 @@ function toldBy(fact: PersonFact, person: AppPerson, name: CardName): TitlePassa
   const texts = [...new Set(fact.sentences ?? [])].filter(text => namePassages({ ...fact, sentences: [text] }).length > 0).map(text => text.replace(ENTRY_NUMBER, ''));
   if (texts.length === 0) return [];
   const lit = texts.flatMap(text => litIn(text, fact, person, name));
-  return [{ said: namePassages(fact), lit, sought: lit[0] ?? texts[0], fact: { ...fact, text: texts[0] } }];
+  return [{ said: namePassages(fact), lit, sought: texts[0], fact: { ...fact, text: texts[0] } }];
 }
 
 function passagesOf(fact: PersonFact, person: AppPerson, name: CardName): TitlePassage[] {
