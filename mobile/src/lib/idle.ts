@@ -1,3 +1,4 @@
+import { quietFor } from './touches';
 import { reportError } from '@shared/errors';
 
 const idle = (next: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(next, { timeout: 500 }) : setTimeout(next, 16));
@@ -11,9 +12,11 @@ export function setOpen(at: Gate, open: boolean) {
   if (open) at.waiting.splice(0).forEach(go => go());
 }
 
-export function runWhenIdle(steps: (() => unknown)[], after: number, where: string, behind?: Gate) {
+export function runWhenIdle(steps: (() => unknown)[], after: number, where: string, behind?: Gate, quietMs = 0) {
   const step = () => {
     if (behind && !behind.open) { behind.waiting.push(() => idle(step)); return; }
+    const wait = quietMs && quietMs - quietFor();
+    if (wait > 0) { setTimeout(() => idle(step), wait); return; }
     const work = steps.shift();
     if (!work) return;
     try { work(); } catch (error) { reportError(where, error); }
