@@ -97,7 +97,7 @@ function personDoor({ slug, why }: AyahPerson): AyahDoor {
 function hadithDoor(sections: AyahSection[]): AyahDoor[] {
   const [ref] = sectionsOf(sections, 'sira').flatMap(({ ayat }) => (revealedIn(ayat) ? ayat.refs.filter(reportHadith) : []));
   const hadith = ref && reportHadith(ref);
-  return hadith ? [{ label: 'حديث نزولها', line: ref.cite.replace('صحيح ', '').replace('، رقم', ''), art: 'hadith', open: () => openSahih(hadith.book, hadith.n) }] : [];
+  return hadith ? [{ label: 'حديثها', line: ref.cite.replace('صحيح ', '').replace('، رقم', ''), art: 'hadith', open: () => openSahih(hadith.book, hadith.n) }] : [];
 }
 
 function placeDoor(key: string, { ties }: Extract<AyahSection, { id: 'place' }>): AyahDoor {

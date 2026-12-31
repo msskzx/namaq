@@ -34,6 +34,11 @@ describe("an ayah's page in cards (owner, 2026-12-31)", () => {
     expect(doors('9:40').some(({ label }) => label === 'مشهدها')).toBe(false);
   });
 
+  it('says an ayah refers to someone only where a person has checked it, since a scene can also quote an ayah about others', () => {
+    const referring = AYAH_ORDER.filter(key => peopleOfAyah(key, ayahSections(key)).some(({ why }) => why === 'من تشير إليه'));
+    expect(referring).toEqual(['9:40']);
+  });
+
   it("leads from every ayah of a prophet's story to that story, drawn or not", () => {
     for (const slug of toldSlugs()) {
       for (const key of new Set(toldStory(slug)!.places.flatMap(spanKeys))) {
@@ -65,9 +70,9 @@ describe("an ayah's page in cards (owner, 2026-12-31)", () => {
   });
 
   it("leads from an ayah a Sahih hadith says why it came down to that hadith", () => {
-    expect(door('2:144', 'حديث نزولها').line).toBe('البخاري ٣٩٩');
-    expect(opens(door('2:144', 'حديث نزولها'))).toEqual(['openSahih', 'bukhari', 399]);
-    expect(doors('3:144').some(({ label }) => label === 'حديث نزولها')).toBe(false);
+    expect(door('2:144', 'حديثها').line).toBe('البخاري ٣٩٩');
+    expect(opens(door('2:144', 'حديثها'))).toEqual(['openSahih', 'bukhari', 399]);
+    expect(doors('3:144').some(({ label }) => label === 'حديثها')).toBe(false);
   });
 
   it('says of several people only what holds for all of them', () => {
