@@ -48,9 +48,9 @@ const BADR = { x: 0.4557, y: 0.5447, from: '60%', width: 0.132, height: 0.068 } 
 const MORE: readonly { label: string; art: HeadArt }[] = [
   { label: 'الحديث', art: 'hadith' }, { label: 'التراجم', art: 'people' },
   { label: 'قصص الأنبياء', art: 'prophets' }, { label: 'السيرة', art: 'stories' },
+  { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
   { label: 'الغزوات', art: 'battles' }, { label: 'المتشابهات', art: 'trees' },
   { label: 'النسب', art: 'nasab' }, { label: 'العلاقات', art: 'ties' },
-  { label: 'الأذكار', art: 'adhkar' }, { label: 'الاختبارات', art: 'quiz' },
 ];
 
 type Drawn = { width: number; palette: Palette };
