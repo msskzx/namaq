@@ -5259,10 +5259,10 @@
  },
  {
   "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
-  "line": 31,
+  "line": 23,
   "owner": "SealedTitle",
   "key": "onPress",
-  "label": "قائمة من وُصف بـ«‹›»",
+  "label": null,
   "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
@@ -5272,7 +5272,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
-  "line": 42,
+  "line": 33,
   "owner": "BookWords",
   "key": "read",
   "label": null,

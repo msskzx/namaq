@@ -6,7 +6,7 @@
 flowchart RL
   me["ألقابه"]
   style me stroke-width:3px
-  me -- "قائمة من وُصف بـ«‹›»" --> out0["كل التراجم"]
+  me -- "…" --> out0["كل التراجم"]
   me -- "…" --> out1["الكتاب"]
   me -- "…" --> out2["التراجم"]
 ```
@@ -30,8 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SealedTitle` | قائمة من وُصف بـ«‹›» | [كل التراجم](people.md) | [components/tarajim/TitleEntryCard.tsx:31](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L31) |
-| `BookWords` | (read) | [الكتاب](book.md) | [components/tarajim/TitleEntryCard.tsx:42](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L42) |
+| `SealedTitle` | (onPress) | [كل التراجم](people.md) | [components/tarajim/TitleEntryCard.tsx:23](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L23) |
+| `BookWords` | (read) | [الكتاب](book.md) | [components/tarajim/TitleEntryCard.tsx:33](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L33) |
 | `PersonTitlesScreen` | (back) | [التراجم](tarajim.md) | [screens/personTitles.tsx:23](../../mobile/src/screens/personTitles.tsx#L23) |
 
 ## Sheets

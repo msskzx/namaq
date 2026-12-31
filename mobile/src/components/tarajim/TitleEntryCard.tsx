@@ -1,4 +1,3 @@
-import { BookOpenText } from 'lucide-react-native';
 import { View } from 'react-native';
 import { siyarPlace } from '@shared/readerBooks';
 import { pageSources } from '@shared/tarajim';
@@ -10,27 +9,19 @@ import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
 import { openBookPage, openTitleHolders } from '@/lib/ways';
 import Card from '@/ui/Card';
-import IconButton from '@/ui/IconButton';
-import OpenButton from '@/ui/OpenButton';
 import OpenPart from '@/ui/OpenPart';
 import Preserved from '@/ui/Preserved';
-import { Text } from '@/ui/Text';
-import TitleSeal from '@/ui/TitleSeal';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { NamedSeal } from '@/ui/TitleSeal';
 import { labelOf } from './NameChips';
 
 const SEAL = 96;
 const SEAL_IN_ROW = 84;
 
-function SealedTitle({ name, alone, palette }: { name: CardName; alone: boolean; palette: Palette }) {
-  return (
-    <View style={alone ? { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' } : { width: SEAL, alignItems: 'center', gap: 6 }}>
-      <View accessible accessibilityRole="header" accessibilityLabel={labelOf(name)} style={{ alignItems: 'center', gap: 4 }}>
-        <TitleSeal written={nameInRing(name)} size={alone ? SEAL : SEAL_IN_ROW} palette={palette} />
-        {labelOf(name) !== name.name && <Text style={{ color: palette.muted, fontSize: 14 }}>على خلاف</Text>}
-      </View>
-      {name.shared && name.title && <OpenButton what="قائمتهم" label={`قائمة من وُصف بـ«${name.name}»`} onPress={() => openTitleHolders(name.title!)} />}
-    </View>
-  );
+function SealedTitle({ name, size, palette }: { name: CardName; size: number; palette: Palette }) {
+  const { title } = name;
+  const people = name.shared && title ? { onPress: () => openTitleHolders(title), hint: 'يفتح قائمة من وُصف به' } : undefined;
+  return <NamedSeal written={nameInRing(name)} name={labelOf(name)} note={labelOf(name) === name.name ? undefined : 'على خلاف'} open={people} size={size} width={SEAL} palette={palette} />;
 }
 
 function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palette }) {
@@ -47,21 +38,16 @@ function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palet
   return (
     <View style={{ gap: 6 }}>
       {read ? <OpenPart onPress={read} hint={`يفتح ${source!.book}`} style={{ gap: 6 }}>{words}</OpenPart> : words}
-      {read ? (
-        <View style={{ flexDirection: 'row' }}>
-          <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${lit[0] ?? sought}» في ${source!.book}`} onPress={read} />
-        </View>
-      ) : <Credit facts={[fact]} palette={palette} quotes />}
+      {read ? <SourceLine sources={sourcesOf([source!])} label={`${source!.book} ${source!.at}`} small palette={palette} read={{ onPress: read, label: `اقرأ «${lit[0] ?? sought}» في ${source!.book}` }} /> : <Credit facts={[fact]} palette={palette} quotes />}
     </View>
   );
 }
 
 export default function TitleEntryCard({ entry: { names, passages }, palette }: { entry: TitleEntry; palette: Palette }) {
-  const alone = names.length === 1;
   return (
     <Card palette={palette} pad={[0, 16]} style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 10 }}>
-        {names.map(name => <SealedTitle key={name.key} name={name} alone={alone} palette={palette} />)}
+        {names.map(name => <SealedTitle key={name.key} name={name} size={names.length === 1 ? SEAL : SEAL_IN_ROW} palette={palette} />)}
       </View>
       <View style={{ gap: 18 }}>
         {passages.map((passage, at) => <BookWords key={at} passage={passage} palette={palette} />)}
