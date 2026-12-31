@@ -4,7 +4,7 @@ import { mukhtarHead } from '@shared/lexicon/mukhtar';
 import { num, timesCount } from '@shared/quran/arabicNumber';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterCard from '@/components/stories/ChapterCard';
-import PersonCards from '@/components/tarajim/PersonCards';
+import PersonRows from '@/components/tarajim/PersonRows';
 import type { AppHit as SearchHit, AppKind as SearchKind } from '@/lib/searchAll';
 import { chaptersFound } from '@/lib/stories';
 import { findPerson } from '@/lib/tarajim';
@@ -99,7 +99,7 @@ function Stories({ hits, onPick, palette }: Found) {
 }
 
 function People({ hits, onPick, palette }: Found) {
-  return <PersonCards people={only('person', hits).flatMap(hit => findPerson(hit.slug) ?? [])} onPick={onPick} palette={palette} />;
+  return <PersonRows people={only('person', hits).flatMap(hit => findPerson(hit.slug) ?? [])} onPick={onPick} palette={palette} />;
 }
 
 const SETS = ['surah', 'word', 'lexicon', 'battle', 'sira', 'person'] as const;

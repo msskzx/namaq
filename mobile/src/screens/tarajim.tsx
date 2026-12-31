@@ -14,7 +14,8 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { searchPeople } from '@/lib/tarajim';
-import PersonCards, { ProphetCard } from '@/components/tarajim/PersonCards';
+import ProphetCard from '@/components/tarajim/ProphetCard';
+import PersonRows from '@/components/tarajim/PersonRows';
 
 type DoorLink = { label: string; picture: number; way: Way };
 
@@ -69,7 +70,7 @@ export default function TarajimScreen() {
             ? <Empty text="لا أحد بهذا الاسم في التراجم المضافة بعد" palette={palette} />
             : <>
                 <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{counted(found.length, ['ترجمة', 'ترجمتان', 'تراجم'])}</Text>
-                <PersonCards people={found} palette={palette} />
+                <PersonRows people={found} palette={palette} />
               </>
         ) : (
           <>

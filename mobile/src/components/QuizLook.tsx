@@ -21,7 +21,7 @@ import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import type { Palette } from '@/lib/theme';
 import { findPerson, searchPeople } from '@/lib/tarajim';
-import PersonCards from '@/components/tarajim/PersonCards';
+import PersonRows from '@/components/tarajim/PersonRows';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { fortyFound } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
@@ -192,7 +192,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
     case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => openPerson(slug)} /></View> : null; }
-    case 'group': return <PersonCards people={searchPeople('', look.title)} group={look.title} palette={palette} />;
+    case 'group': return <PersonRows people={searchPeople('', look.title)} group={look.title} palette={palette} />;
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }
