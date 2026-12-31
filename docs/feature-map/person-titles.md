@@ -22,7 +22,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
-- [شبكة الصلات](between.md)
+- [العلاقات](between.md)
 - [مدونتي](library.md)
 - [الصلات](ties.md)
 

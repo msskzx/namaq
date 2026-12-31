@@ -50,7 +50,7 @@ export default function TiesScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="ties" title={picked.length > 1 ? 'شبكة الصلات' : 'الصلات'} palette={palette} />
+        <PageHead art="ties" title={picked.length > 1 ? 'العلاقات' : 'الصلات'} palette={palette} />
         {!at && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />

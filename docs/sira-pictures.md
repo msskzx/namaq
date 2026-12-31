@@ -55,5 +55,5 @@ A group's card shows something from the group's own story, not a general scene.
 | «السابقون» | the lit house by al-Safa | as in the older picture |
 | «النقباء» | sleeping tents, a path, a tree under a moon almost full | «فلما استثقل الناس من النوم تسللنا من فرشنا … حتى اجتمعنا بالعقبة», «أوسط أيام التشريق» (Siyar 1/251), «عند العقبة تحت الشجرة» (Siyar 1/248). The shapes of the mountain and the tents are imagined |
 | «النسب» | an old tree whose limbs part again and again | no text |
-| «شبكة الصلات» | two ropes tied together | no text; the section's own picture |
+| «العلاقات» | two ropes tied together | no text; the section's own picture |
 | «حياتهم معًا» | two streams that come from two sides and meet in one river going away to the light | no text; the place is imagined. The owner painted it in Muse, in cut paper, from our layout (2026-12-30). It has two streams, not two trails of steps, because the page can open with رسول الله ﷺ and a trail under his name could be taken as his |

@@ -36,7 +36,7 @@ flowchart RL
 - [قسم من الآية](ayah-part.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
-- [شبكة الصلات](between.md)
+- [العلاقات](between.md)
 - [الصلات](ties.md)
 
 ## What it opens

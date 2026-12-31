@@ -43,7 +43,7 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
   });
   const film = made?.film ?? null;
   const page = useMemo(() => (film && !ordering ? tiesVideoPage({
-    film, head: { title: 'شبكة الصلات' }, speed,
+    film, head: { title: 'العلاقات' }, speed,
     look: { paper: ground.paper, pill: nameTone(ground, 'nameTap'), ink: ground.ink, muted: ground.muted, ...HEAD_LOOK, ui: `"${UI_FONT}"`, logo: logoUrl(ground.ink) },
   }) : null), [film, ordering, speed, ground]);
   const names = useMemo(() => new Map(order.map(slug => [slug, personName(tiesGraph().nodes.get(slug)!)])), [order]);

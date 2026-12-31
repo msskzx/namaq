@@ -187,7 +187,7 @@ flowchart TB
   s58["صفحة الموضع"]
   s59["الغزوات والمعارك"]
   s60["النسب"]
-  s61["شبكة الصلات"]
+  s61["العلاقات"]
   s62["حياتهم معًا"]
   bars44{{"شريط التبويب: التراجم"}} --> s44
   s44 -- "كل التراجم" --> s45
@@ -221,7 +221,7 @@ flowchart TB
   s46 -- "أماكنه ← افتح خريطة أماكنه" --> s59
   s44 -- "النسب" --> s60
   s46 -- "نسبه" --> s60
-  s44 -- "شبكة الصلات" --> s61
+  s44 -- "العلاقات" --> s61
   s44 -- "حياتهم معًا" --> s62
   s46 -- "حياته ← افتح حياته" --> s62
   classDef elsewhere stroke-dasharray: 4 3
@@ -352,7 +352,7 @@ flowchart TB
 | [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | قسم من الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة›<br>الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب<br>الترجمة ← نسبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
-| [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
+| [العلاقات](feature-map/between.md) | `/between` | shown | التراجم ← العلاقات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
 | [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← حياته ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
@@ -477,7 +477,7 @@ a sira story (`e2e/featureCrawl.mjs`), and taps it, or the control in its card t
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
 a name («ارسم نسب …»), and the drawings that pick a person on a tap and open the page from «ترجمته» (`PICKS`:
-الصلات, شبكة الصلات). Sheets and the home feed on other days are not walked by the test; `npm run feature-crawl`
+الصلات, العلاقات). Sheets and the home feed on other days are not walked by the test; `npm run feature-crawl`
 walks the same screens from `mobile/dist-phone` (built by `npm run phone -- start`), and `DAYS=14 npm run
 feature-crawl -- الرئيسية` walks the feed on fourteen days.
 
