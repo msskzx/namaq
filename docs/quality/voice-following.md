@@ -73,7 +73,24 @@ was replaced with sound from another ayah, to see if a model writes what it expe
 | `Abdou/quran-asr-small` | 36 MB | no | 20 of 120 |
 | `mohammed/fastconformer-quran-onnx` | 79 MB | yes | 29 of 120 |
 
-`quran-asr-small` hears correct words better than ours. It could confirm a wrong letter before the app marks it.
+`quran-asr-small` hears correct words better than ours, so it checks them.
+
+## The second model
+
+Owner, 2026-12-31: a quick check shows the words at once, and a thorough one corrects what the first misheard.
+
+- **When it listens.** Only when a word is about to be marked as wrong or left out. It hears the same sound again, and
+  `confirm.ts` looks for the word in what it wrote, beside at least one of its neighbours. A word of one or two letters needs
+  both. If it is there, the word passes.
+- **What it does not judge.** Vowels, because it writes none, and words forgotten in silence. It never marks a word that
+  the first model accepted.
+- **Without it.** It downloads in the background after the first model opens. Until then, or if the download fails, the
+  first model decides alone. A failed download is tried again when the next recitation starts.
+- **Why not the same model twice.** Hearing each whole recording again with the first model corrected 1 of its 43 marks
+  and marked 12 words that it had right.
+
+On the 229 recordings below it listened in 182 of 11,382 steps. Marked words went from 43 to 34, and swapped words caught
+from 161 to 160. In the 34 recordings of short surahs by ordinary people the marks went from 6 to 0.
 
 ## Measured
 

@@ -156,6 +156,11 @@ export class MelStream {
     return { ...window(this.logs, from, this.frames), start: (this.dropped + from) * HOP / SAMPLE_RATE };
   }
 
+  samplesSince(seconds: number): Float32Array {
+    const from = Math.min(this.length, Math.max(0, Math.round(seconds * SAMPLE_RATE) - this.dropped * HOP));
+    return this.samples.slice(from, this.length);
+  }
+
   forget(seconds: number) {
     const drop = Math.min(this.frames - 1, Math.round(seconds * SAMPLE_RATE / HOP) - this.dropped - Math.ceil(WINDOW / HOP));
     if (drop <= 0) return;

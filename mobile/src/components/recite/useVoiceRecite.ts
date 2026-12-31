@@ -20,7 +20,7 @@ import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { WAVES_KEPT } from '@/ui/VoiceWaves';
-import { loadVoiceModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
+import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Session = { follower: ReturnType<typeof createFollower>; recitation: ReturnType<typeof createRecitation>; stop: () => void };
 export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
@@ -135,7 +135,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     if (!live()) return;
     const basmala = ayahMushafWords('1:1');
-    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala });
+    const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala, confirm: confirmLetters });
+    void prepareSecondModel();
     const recitation = createRecitation({ follower, basmala, book: quranBook, found: key => { note(NOTHING_NOTED); latest.current.onPlace(key); } });
     const loudness = createLoudness(SAMPLE_RATE);
     let resample: ((samples: Float32Array) => Float32Array) | null = null;

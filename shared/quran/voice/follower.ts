@@ -1,9 +1,11 @@
+import { saysWord } from './confirm';
 import { bestPath, FRAME_SECONDS, likelier, type Heard } from './ctc';
 import { follow, followOpening, type Followed } from './follow';
 import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
 import { findPlace, type Search, type SoundBook } from './place';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
+export type Confirm = (samples: Float32Array) => Promise<string>;
 export type WordVerdict = 'right' | 'wrong' | 'skipped' | 'forgotten';
 export type WordEvent = { word: number; heard: WordVerdict };
 export type Seek = { book: SoundBook; here: string; found: (key: string) => void };
@@ -29,7 +31,7 @@ const SILENCE_LEVEL = 0.003;
 
 type Said = { word: string; spare: boolean; heard: WordVerdict };
 
-export function createFollower({ listen, symbols, basmala }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[] }) {
+export function createFollower({ listen, symbols, basmala, confirm }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[]; confirm?: Confirm }) {
   const opensWithBasmala = (first: readonly string[]) => basmala.every((word, at) => first[at] === word);
   const leadsTo = (first: readonly string[]) => (opensWithBasmala(first) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]);
   let words: readonly string[] = [];
@@ -131,7 +133,7 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     const done = !opens ? 0 : closes ? firm.length + 1 : finished ? lastSaid + 1 : whole ? firm.length : lastRight + 1;
     const slipped = (word: Followed) => word.slips.some(({ at, said, want }) => likelier(output.logprobs, symbols, heard.times[at], want, said) > VOWEL_CERTAINTY);
     const judged = (word: Followed): WordVerdict => (word.heard !== 'right' && word.heard !== 'pending' ? word.heard as WordVerdict : slipped(word) ? 'wrong' : 'right');
-    const events: WordEvent[] = behind.flatMap((word, at) => {
+    const cleared = (): WordEvent[] => behind.flatMap((word, at) => {
       if (past[at].heard === 'right' || word.heard !== 'right' || slipped(word)) return [];
       past[at].heard = 'right';
       return [{ word: at - known - Math.max(0, shown - next), heard: 'right' as const }];
@@ -141,19 +143,27 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
       if (moves) return [];
       if (begun && !letters) {
         if (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES) dropHeard(now);
-        return events;
+        return cleared();
       }
       const wrongAt = firm.findIndex(word => word.heard !== 'right' || slipped(word));
       const run = opens ? Math.min(done, wrongAt === -1 ? firm.length : wrongAt) : 0;
       const over = !heard.text || stays || run >= OPENING_RIGHT + (opensWithBasmala(words) ? basmala.length : 0) || letters >= SEEK_LETTERS || quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES;
       if (!over) {
         const more = Array.from({ length: Math.max(0, run - shown) }, (_, at): WordEvent => ({ word: shown + at, heard: 'right' }));
+        const events = cleared();
         shown = Math.max(shown, run);
         return [...events, ...more];
       }
       if (opens) seek = null;
     }
-    const fresh: WordEvent[] = ahead.slice(0, done).map((word, at) => ({ word: next + at, heard: judged(word) }));
+    const doubted = ({ heard }: Followed, at: number) => (heard === 'wrong' || heard === 'skipped') && !spare[next + at];
+    const heardAgain = confirm && ahead.slice(0, done).some(doubted) ? await confirm(stream.samplesSince(window.start)) : '';
+    if (asked !== generation) return [];
+    const events = cleared();
+    const fresh: WordEvent[] = ahead.slice(0, done).map((word, at) => {
+      const [before = '', said, after = ''] = [words[next + at - 1], words[next + at], words[next + at + 1]];
+      return { word: next + at, heard: doubted(word, at) && saysWord(heardAgain, before, said, after) ? 'right' : judged(word) };
+    });
     if (fresh.length) begun = true;
     past.push(...fresh.map(({ word, heard }) => ({ word: words[word], spare: !!spare[word], heard })));
     if (begun) {
