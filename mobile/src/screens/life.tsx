@@ -17,6 +17,8 @@ import LivesTogether, { LifePeople } from '@/components/LivesTogether';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { hasBattleLines, PersonBattles } from '@/components/PersonView';
 
+const prophetFirst = (slugs: string[]) => [...slugs].sort((a, b) => Number(b === PROPHET) - Number(a === PROPHET));
+
 const OPENING = [PROPHET, 'abu-bakr-as-siddiq'];
 function openingPeople(slugs: string) {
   const given = slugs.split(',').filter(s => findPerson(s));
@@ -30,7 +32,7 @@ export default function LifeScreen() {
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
-  const [picked, setPicked] = useState(() => openingPeople(slugs));
+  const [picked, setPicked] = useState(() => prophetFirst(openingPeople(slugs)));
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<LifeItem | undefined>();
   const people = picked.map(slug => findPerson(slug)!);
@@ -51,7 +53,7 @@ export default function LifeScreen() {
         {people.length > 0 && <SourceLine sources={sourcesOf(lifeSources(people.flatMap(lives)))} palette={palette} />}
         {people.length < 2 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{alone ? 'أضف علمًا آخر لتضع حياتيهما جنبًا إلى جنب.' : 'أضف علمًا لترى حياته.'}</Text>}
       </ScrollView>
-      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked(prophetFirst([...picked, slug]))} palette={palette} />
       <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
     </PicturePage>
   );

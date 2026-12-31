@@ -417,6 +417,8 @@ test('his life holds his stories in their years and opens his own life page', as
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // It opens beside the one who shares most of his dated events (owner, 2026-12-18): for Abu Bakr, the Prophet ﷺ.
   await expect(page.getByRole('button', { name: 'إزالة رسول الله ﷺ' })).toBeVisible();
+  // He ﷺ comes first, whoever was picked first.
+  await expect(page.getByRole('button', { name: /^إزالة/ }).first()).toHaveAccessibleName('إزالة رسول الله ﷺ');
   await page.getByRole('button', { name: 'إزالة رسول الله ﷺ' }).click();
   await expect(page.getByRole('button', { name: 'أضف' })).toBeVisible();
   // Alone he keeps the same cards on the same ruler, undated stories last (owner, 2026-12-31).
