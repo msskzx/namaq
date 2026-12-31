@@ -26,6 +26,7 @@ export const DRAWN_KINDS: readonly FeedCardKind[] = ['pair', 'tree', 'isnad', 'r
 export type Interest = {
   id: string; name: string; section: SectionId;
   ours?: boolean;
+  shares?: string;
   cards: readonly FeedCardKind[]; quizzes: readonly FeedQuizKind[];
 };
 
@@ -46,11 +47,11 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'mustalah', name: 'مصطلح الحديث', section: 'hadith', cards: ['hadith-term'], quizzes: ['BAYQUNIYYA_COMPLETE'] },
   { id: 'prophets', name: 'قصص الأنبياء', section: 'history', ours: true, cards: ['prophets', 'event'], quizzes: ['PROPHET_STORY'] },
   { id: 'sira', name: 'السيرة', section: 'history', cards: ['sira'], quizzes: ['SIRA', 'PROPHET_NAMES'] },
-  { id: 'battles', name: 'الغزوات', section: 'history', cards: ['moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['ATLAS_WHERE'] },
+  { id: 'battles', name: 'الغزوات', section: 'history', shares: 'sira', cards: ['moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['ATLAS_WHERE'] },
   { id: 'tarajim', name: 'التراجم', section: 'history', cards: ['tarajim', 'life', 'lives', 'laqab', 'kunya'],
     quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_LIFE'] },
-  { id: 'nasab', name: 'النسب', section: 'history', cards: ['nasab', 'meet'], quizzes: ['TARAJIM_NASAB_FILL', 'TARAJIM_NASAB'] },
-  { id: 'ties', name: 'العلاقات', section: 'history', cards: ['tie', 'ties', 'group', 'ring'], quizzes: ['TARAJIM_TIE'] },
+  { id: 'nasab', name: 'النسب', section: 'history', shares: 'tarajim', cards: ['nasab', 'meet'], quizzes: ['TARAJIM_NASAB_FILL', 'TARAJIM_NASAB'] },
+  { id: 'ties', name: 'العلاقات', section: 'history', shares: 'tarajim', cards: ['tie', 'ties', 'group', 'ring'], quizzes: ['TARAJIM_TIE'] },
 ];
 
 export const MOST_VISUAL_FIRST = ['scenes', 'prophets', 'battles', 'nasab', 'ties', 'sira', 'tarajim', 'mutashabih', 'hadith', 'tafsir', 'tanasub', 'balagha',

@@ -9,7 +9,8 @@ repository; update it in the PR that adds a feature, a card, a quiz kind or an e
 ## The row of categories on Home
 
 After «لك» the categories come with the most visual first (owner, 2026-12-31): `MOST_VISUAL_FIRST` in
-`shared/interests.ts`. Give a new interest its place there. The interests picker, the quiz tree and the feed keep the
+`shared/interests.ts`. Give a new interest its place there. An interest split out of another names it in
+`shares`, and the two take one turn a round in the mixed feed, so a new category does not crowd out the other sciences. The interests picker, the quiz tree and the feed keep the
 order of `INTERESTS`.
 
 ## Cards in the feed now

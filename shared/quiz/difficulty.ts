@@ -45,7 +45,7 @@ export function byDifficulty<T>(items: T[], difficulty: Difficulty, level: (item
 
 export const DIFFICULTY_NOTES: Partial<Record<QuizTopic, { en: string; ar: string }>> = {
   BRANCHES: {
-    ar: 'المتشابه اللفظي، سهل: آيات تفترق سريعًا. صعب: آيات تكاد تتطابق إلا كلمة أو كلمتين.',
+    ar: 'المتشابهات، سهل: آيات تفترق سريعًا. صعب: آيات تكاد تتطابق إلا كلمة أو كلمتين.',
     en: 'Trees, easy: ayat that part soon. Hard: ayat alike but for a word or two.',
   },
   SURAH: {
