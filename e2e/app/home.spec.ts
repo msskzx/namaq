@@ -393,8 +393,8 @@ test.describe('a new user', () => {
 
   // Owner, 2026-12-18: every card stays within its cap. The battles card drew the whole sira map in a tall box, so the
   // cap cut it at Mecca and hid the battles under it (owner's phone, 2026-12-19).
-  test.describe('with the sira picked', () => {
-    test.use({ seed: { interests: '["sira"]', 'interests-surprise': '0' } });
+  test.describe('with the battles picked', () => {
+    test.use({ seed: { interests: '["battles"]', 'interests-surprise': '0' } });
 
     // The battle's page keeps its narrations behind doors, so the card opens the narration it shows.
     test('the card of a narration opens that narration', async ({ page }) => {
@@ -1063,7 +1063,7 @@ test.describe('the forgotten list', () => {
 });
 
 test.describe('the nasab fill card', () => {
-  test.use({ seed: { interests: '["tarajim"]', 'interests-surprise': '0' } });
+  test.use({ seed: { interests: '["nasab"]', 'interests-surprise': '0' } });
 
   // Owner, 2026-12-04 (option ب): the nasab is one line as the books write it, every father shown but the one asked.
   test('reads the nasab as one line with a single blank, and the blank takes the answer once checked', async ({ page }) => {
