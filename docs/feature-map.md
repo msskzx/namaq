@@ -136,11 +136,11 @@ flowchart TB
   s40["مدونتي"]
   s41["المكتبة"]
   s42["الكتاب"]
-  s74["الإعدادات"]
-  s75["عن نمق"]
-  s76["سياسة الخصوصية"]
-  s77["المصادر والتراخيص"]
-  s78["زمن الفتح"]
+  s73["الإعدادات"]
+  s74["عن نمق"]
+  s75["سياسة الخصوصية"]
+  s76["المصادر والتراخيص"]
+  s77["زمن الفتح"]
   bars34{{"شريط التبويب: الرئيسية"}} --> s34
   s34 -- "البحث" --> s35
   s34 -- "الأدوات" --> s36
@@ -156,11 +156,11 @@ flowchart TB
   s36 -- "المكتبة" --> s41
   s41 -- "‹اسم الكتاب›" --> s42
   s34 -- "افتح تفسير السعدي" --> s42
-  s34 -- "الإعدادات" --> s74
-  s74 -- "عن نمق" --> s75
-  s74 -- "سياسة الخصوصية" --> s76
-  s74 -- "المصادر والتراخيص" --> s77
-  s74 -- "زمن الفتح" --> s78
+  s34 -- "الإعدادات" --> s73
+  s73 -- "عن نمق" --> s74
+  s73 -- "سياسة الخصوصية" --> s75
+  s73 -- "المصادر والتراخيص" --> s76
+  s73 -- "زمن الفتح" --> s77
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -185,8 +185,7 @@ flowchart TB
   s57["الغزوات والمعارك"]
   s58["النسب"]
   s59["شبكة الصلات"]
-  s60["خريطة أماكنه"]
-  s61["حياتهم معًا"]
+  s60["حياتهم معًا"]
   bars43{{"شريط التبويب: التراجم"}} --> s43
   s43 -- "كل التراجم" --> s44
   s43 -- "‹اسم المجموعة›" --> s44
@@ -214,11 +213,12 @@ flowchart TB
   s43 -- "الغزوات والمعارك" --> s57
   s54 -- "‹خريطة سنة الغزوة›" --> s57
   s56 -- "‹الخريطة أعلى الصفحة›" --> s57
+  s45 -- "أماكنه ← افتح خريطة أماكنه" --> s57
   s43 -- "النسب" --> s58
+  s45 -- "نسبه" --> s58
   s43 -- "شبكة الصلات" --> s59
-  s45 -- "أماكنه ← افتح خريطة أماكنه" --> s60
-  s43 -- "حياتهم معًا" --> s61
-  s45 -- "حياته ← افتح حياته" --> s61
+  s43 -- "حياتهم معًا" --> s60
+  s45 -- "حياته ← افتح حياته" --> s60
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -226,22 +226,22 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s62["المشاهد"]
-  s63["المشهد"]
-  s64["لعبة الأطفال"]
-  bars62{{"شريط التبويب: المشاهد"}} --> s62
-  s62 -- "‹غلاف المشهد›" --> s63
+  s61["المشاهد"]
+  s62["المشهد"]
+  s63["لعبة الأطفال"]
+  bars61{{"شريط التبويب: المشاهد"}} --> s61
+  s61 -- "‹غلاف المشهد›" --> s62
   s5(["صفحة الآية"])
   class s5 elsewhere
-  s5 -- "‹غلاف المشهد›" --> s63
+  s5 -- "‹غلاف المشهد›" --> s62
   s28(["حديث الصحيح"])
   class s28 elsewhere
-  s28 -- "‹غلاف المشهد›" --> s63
+  s28 -- "‹غلاف المشهد›" --> s62
   s9(["قصة النبي"])
   class s9 elsewhere
-  s9 -- "شاهد القصة" --> s63
-  s9 -- "‹مشهد من القصة›" --> s63
-  s62 -- "‹غلاف اللعبة›" --> s64
+  s9 -- "شاهد القصة" --> s62
+  s9 -- "‹مشهد من القصة›" --> s62
+  s61 -- "‹غلاف اللعبة›" --> s63
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -249,27 +249,27 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s65["الاختبارات"]
-  s66["العلم"]
-  s67["عادت إليك"]
-  s68["سؤال من البحث"]
-  s69["جواب السؤال"]
-  s70["اختبار فردي"]
-  s71["الاختبار"]
-  s72["اختبار جماعي"]
-  s73["غرفة الاختبار الجماعي"]
+  s64["الاختبارات"]
+  s65["العلم"]
+  s66["عادت إليك"]
+  s67["سؤال من البحث"]
+  s68["جواب السؤال"]
+  s69["اختبار فردي"]
+  s70["الاختبار"]
+  s71["اختبار جماعي"]
+  s72["غرفة الاختبار الجماعي"]
   s34(["الرئيسية"])
   class s34 elsewhere
-  s34 -- "الاختبارات" --> s65
-  s65 -- "‹اسم العلم›" --> s66
-  s65 -- "عادت إليك" --> s67
-  s65 -- "ابحث في الاختبارات ← ‹سؤال›" --> s68
-  s34 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s69
-  s65 -- "اختبار فردي" --> s70
-  s70 -- "ابدأ الاختبار" --> s71
-  s65 -- "اختبار جماعي" --> s72
-  s72 -- "ابدأ" --> s73
-  s72 -- "انضم" --> s73
+  s34 -- "الاختبارات" --> s64
+  s64 -- "‹اسم العلم›" --> s65
+  s64 -- "عادت إليك" --> s66
+  s64 -- "ابحث في الاختبارات ← ‹سؤال›" --> s67
+  s34 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s68
+  s64 -- "اختبار فردي" --> s69
+  s69 -- "ابدأ الاختبار" --> s70
+  s64 -- "اختبار جماعي" --> s71
+  s71 -- "ابدأ" --> s72
+  s71 -- "انضم" --> s72
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -277,8 +277,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s79["صفحة غير موجودة"]
-  s80["مقاسات الأشجار"]
+  s78["صفحة غير موجودة"]
+  s79["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -343,10 +343,9 @@ flowchart TB
 | [قسم من الغزوة](feature-map/battle-part.md) | `/battle-part?slug=badr&part=people` | shown | الغزوة ← ‹باب القسم، مثل خريطتها أو الأعداد› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-part.tsx` |
 | [رواية من الغزوة](feature-map/battle-report.md) | `/battle-report?slug=badr&n=3` | shown | الرئيسية ← ‹بطاقة من غزوة بدر› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-report.tsx` |
 | [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | قسم من الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
-| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
-| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>قسم من الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة›<br>الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
+| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب<br>الترجمة ← نسبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
-| [خريطة أماكنه](feature-map/person-map.md) | `/person-map?slug=abu-bakr-as-siddiq` | shown | الترجمة ← أماكنه ← افتح خريطة أماكنه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-map.tsx` |
 | [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← حياته ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |

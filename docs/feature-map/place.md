@@ -26,7 +26,6 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [الغزوات والمعارك](atlas.md)
-- [خريطة أماكنه](person-map.md)
 - [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
 - [صفحة الآية](ayah.md)

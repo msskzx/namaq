@@ -64,10 +64,9 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/battle-part`, name: 'قسم من الغزوة', section: 'التراجم', from: [['الغزوة', '‹باب القسم، مثل خريطتها أو الأعداد›']], sample: '?slug=badr&part=people' },
   { file: `${IN_EVERY_TAB}/battle-report`, name: 'رواية من الغزوة', section: 'التراجم', from: [['الرئيسية', '‹بطاقة من غزوة بدر›']], sample: '?slug=badr&n=3' },
   { file: `${IN_EVERY_TAB}/place`, name: 'صفحة الموضع', section: 'التراجم', from: [['قسم من الغزوة', 'صفحة الموضع']], sample: '?name=بدر' },
-  { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك'], ['قسم من الغزوة', '‹خريطة سنة الغزوة›'], ['صفحة الموضع', '‹الخريطة أعلى الصفحة›']] },
-  { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
+  { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك'], ['قسم من الغزوة', '‹خريطة سنة الغزوة›'], ['صفحة الموضع', '‹الخريطة أعلى الصفحة›'], ['الترجمة', 'أماكنه', 'افتح خريطة أماكنه']] },
+  { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب'], ['الترجمة', 'نسبه']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
-  { file: `${IN_EVERY_TAB}/person-map`, name: 'خريطة أماكنه', section: 'التراجم', from: [['الترجمة', 'أماكنه', 'افتح خريطة أماكنه']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم معًا', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'حياته', 'افتح حياته']] },
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },

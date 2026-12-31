@@ -14,19 +14,17 @@ import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import { DoorWall } from '@/ui/SectionDoors';
 import Button from '@/ui/Button';
-import { openBookPage, goTo, openBattle } from '@/lib/ways';
+import { openBookPage, goTo, openBattle, openNasab, openPersonMap } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
-import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { pageTitle, personName, PROPHET, sentenceName, tiesGraph, unvowelled } from '@/lib/tarajim';
-import { bareName, disputedFather } from '@shared/tarajimLine';
+import { allPeople, nasabSlugs, pageTitle, personName, PROPHET, sentenceName, tiesGraph, unvowelled } from '@/lib/tarajim';
+import { bareName, disputedFather, lineOf, nasabNote } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import LifeTimeline from '@/components/LifeTimeline';
-import { FEATURE_ICON } from '@/components/featureIcons';
 import type { FactCell } from '@/ui/FactCells';
 import FactPairs, { type PairedFact } from '@/ui/FactPairs';
 import TitleCells from '@/ui/TitleCells';
@@ -44,7 +42,9 @@ import { traitWords } from '@shared/tarajimTraits';
 import type { DrawingOrText } from '@shared/drawingText';
 import DrawingSwap from '@/ui/DrawingSwap';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
-import { type QuizSource } from '@shared/quiz/sources';
+import { withNote, type QuizSource } from '@shared/quiz/sources';
+import { nasabSources } from '@shared/drawingCards';
+import { NasabTree } from '@/components/NasabTree';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieGroups, tieName, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
@@ -59,13 +59,13 @@ import type { HeadArt } from '@/ui/headArt';
 import PersonPlaces, { personPlaces, personPlacesSources, pinsOf } from '@/components/tarajim/PersonPlaces';
 import NameChips from '@/components/tarajim/NameChips';
 
-const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', places: 'atlas', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
+const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', places: 'atlas', nasab: 'nasab', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ title, picture, big = false, alone = false, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, press, ...end }: CardEnd & { title: string; picture?: HeadArt; big?: boolean; alone?: boolean; palette: Palette; children: React.ReactNode;
+function Part({ title, picture, big = false, alone = false, palette, children, above, row, source, note, head, pad, gap = 10, saves, bleed = false, aside, press, ...end }: CardEnd & { title: string; picture?: HeadArt; big?: boolean; alone?: boolean; palette: Palette; children: React.ReactNode;
   aside?: string;
   sourceLine?: React.ComponentProps<typeof SharedCard>['sourceLine'];
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean;
@@ -73,12 +73,12 @@ function Part({ title, picture, big = false, alone = false, palette, children, a
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
-  source?: QuizSource[] }) {
+  source?: QuizSource[]; note?: string }) {
   return (
     <View style={{ gap: 8 }}>
       {alone ? null : big && picture ? <PictureTitle Icon={BookOpen} art={picture} title={title} sub={aside} palette={palette} /> : <SectionHead title={title} aside={aside} size={big ? 24 : 22} palette={palette} />}
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && (note ? withNote(sourcesOf(source), note) : sourcesOf(source))} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -306,8 +306,6 @@ function HeroBody({ children }: { children: React.ReactNode }) {
 
 export function PersonHero({ person, palette, linked: asked, onOpen, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; onOpen?: () => void; headed?: boolean }) {
   const linked = useLinked(asked);
-  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
-  const f = person.sex === 'FEMALE';
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   const about = <>
     <PersonNames person={person} palette={palette} headed={headed} />
@@ -315,8 +313,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   </>;
   return (
     <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
-      saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
-      row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
+      saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}>
       <HeroBody>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 12 }}>{about}</OpenPart> : about}
         <NameChips person={person} linked={linked} palette={palette} />
@@ -365,7 +362,7 @@ export function PersonLife({ marked, ...props }: LifeProps & { marked?: string }
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-type PartKey = 'virtues' | 'looks' | 'life' | 'places' | 'ties' | 'ayat' | 'tarjama';
+type PartKey = 'virtues' | 'looks' | 'life' | 'places' | 'nasab' | 'ties' | 'ayat' | 'tarjama';
 type PersonPart = { key: PartKey; title: string; door?: string; art: typeof PICTURES[PartKey]; open: () => void; view: React.ReactNode };
 
 function usePersonParts({ person, palette, linked, marked, onPerson, big = false, alone = false }: { person: AppPerson; palette: Palette; linked: boolean; marked?: PersonMark; big?: boolean; alone?: boolean;
@@ -382,7 +379,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   const places = personPlaces(person, lifeItems);
   const [placeKind, setPlaceKind] = useState('all');
   const mapped = pinsOf(places).length > 0;
-  const openMap = () => goTo({ pathname: '/person-map', params: { slug: person.slug, show: placeKind } });
+  const openMap = () => openPersonMap(person.slug, placeKind);
   const ayahItems = personAyat(person);
   const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
   const openVirtues = () => goTo({ pathname: '/virtues', params: { slug: person.slug } });
@@ -415,6 +412,12 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
         source={personPlacesSources(places, person, lifeItems)}
         lead={linked && mapped && <OpenButton label={f ? 'افتح خريطة أماكنها' : 'افتح خريطة أماكنه'} onPress={openMap} />}>
         <PersonPlaces places={places} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} onMap={openMap} />
+      </Part>
+    ) },
+    big && linked && person.fullName !== undefined && { key: 'nasab', title: f ? 'نسبها' : 'نسبه', art: PICTURES.nasab, open: () => openNasab(nasabSlugs(person)), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.nasab} title={f ? 'نسبها' : 'نسبه'} palette={palette} source={nasabSources(person, allPeople())} note={nasabNote(lineOf(person, allPeople()))}
+        lead={<OpenButton label={f ? 'افتح نسبها' : 'افتح نسبه'} onPress={() => openNasab(nasabSlugs(person))} />}>
+        <NasabTree slugs={[person.slug]} palette={palette} meetings={false} text={false} inCard />
       </Part>
     ) },
     tieList.length > 0 && { key: 'ties', title: f ? 'صلاتها' : 'صلاته', art: PICTURES.ties, open: openPart('ties'), view: (
@@ -467,7 +470,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson, h
   onPerson?: (slug: string) => void }) {
   const linked = useLinked(asked);
   const { parts, sheet } = usePersonParts({ person, palette, linked, marked, onPerson: linked ? onPerson : undefined, big: headed });
-  const doors = headed && linked && parts.length >= FEWEST_DOORS;
+  const doors = headed && linked && parts.filter(part => part.key !== 'nasab').length >= FEWEST_DOORS;
   return <View style={{ gap: headed ? 44 : 18 }}>
     <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
     {doors ? <PartDoors parts={parts} palette={palette} /> : parts.map(part => <Fragment key={part.key}>{part.view}</Fragment>)}

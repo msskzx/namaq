@@ -57,6 +57,9 @@ import { ArmyNumbers, isBigBattle } from '@/components/battles/BattleTimeline';
 import { BattleKindIcon, KindLegend } from '@/components/battles/KindIcon';
 import { choiceName, KindRow, PlaceCard, PlaceRow } from '@/components/battles/PlaceKinds';
 import PlaceSheet from '@/components/battles/PlaceSheet';
+import { KindChips, NameRow, placeNamesOf, personPlaces, pickedPlaces } from '@/components/tarajim/PersonPlaces';
+import { personLifeAndStories } from '@/lib/life';
+import { findPerson, ofName } from '@/lib/tarajim';
 import { usePlaceRise } from '@/components/battles/usePlaceRise';
 
 const PIN_ROOM = 12;
@@ -65,6 +68,7 @@ const GAP = 8;
 const CARDS = 200;
 const CARD_PEEK = 30;
 const NOTE = 84;
+const NAMES = 56;
 const YEAR_ROOM = 1.1;
 const LEAST_BAND = 140;
 const ANATOLIA: LonLat = [33.4, 39.6];
@@ -169,7 +173,10 @@ export default function AtlasScreen() {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [panelEnd, setPanelEnd] = useState(0);
   usePreventZoomTransitionDismissal();
-  const params = useLocalSearchParams<{ year?: string; place?: string; at?: string; asked?: string }>();
+  const params = useLocalSearchParams<{ year?: string; place?: string; at?: string; asked?: string; person?: string; show?: string }>();
+  const person = findPerson(params.person ?? '');
+  const ofPerson = useMemo(() => (person ? personPlaces(person, personLifeAndStories(person).items) : undefined), [person]);
+  const [mine, setMine] = useState<string>();
   const stops = useMemo(() => atlasStops(BATTLES, [lastYear(LANDS)]), []);
   const marks = useMemo(() => rulerMarks(stops.filter(each => each !== 'all')), [stops]);
   const [stop, setStop] = useState<AtlasStop>();
@@ -181,8 +188,13 @@ export default function AtlasScreen() {
   const byBattles = choice === 'battles';
   const year = byBattles && typeof stop === 'number' ? stop : undefined;
   const known = useMemo(() => knownPlaces(BATTLES, placeTies(), { bySlug: placeOf, byName: name => placeOf(placeSlugOf(name) ?? '') }), []);
-  const chosen = useMemo(() => (choice ? placesOfKind(known, choice) : known), [known, choice]);
-  const pickedPlaces = useMemo(() => picked.flatMap(name => known.find(place => place.name === name) ?? []), [known, picked]);
+  const chosen = useMemo(() => {
+    if (mine === undefined || !ofPerson) return choice ? placesOfKind(known, choice) : known;
+    const names = placeNamesOf(pickedPlaces(ofPerson, mine));
+    return known.filter(place => names.has(place.name));
+  }, [known, choice, mine, ofPerson]);
+  const lit = choice !== undefined || mine !== undefined;
+  const risenPlaces = useMemo(() => picked.flatMap(name => known.find(place => place.name === name) ?? []), [known, picked]);
   const [query, setQuery] = useState('');
   const [listing, setListing] = useState(false);
   const clearSearch = () => { setQuery(''); setListing(false); };
@@ -205,7 +217,7 @@ export default function AtlasScreen() {
   const forYear = year !== undefined;
   const yearLit = useMemo(() => (year === undefined ? undefined : stopPins(BATTLES, year).filter(pin => pin.look === 'lit').map(pin => pin.at)), [year]);
   const tight = !wide && !!yearLit?.length && cardsTop - NOTE - panelEnd - GAP * 2 < LEAST_BAND;
-  const band = wide ? { top: barsEnd, bottom: size.height - insets.bottom - PIN_ROOM } : { top: panelEnd + GAP, bottom: cardsTop - GAP - (forYear && !tight ? NOTE : PIN_ROOM) };
+  const band = wide ? { top: barsEnd, bottom: size.height - insets.bottom - PIN_ROOM } : { top: panelEnd + GAP, bottom: cardsTop - GAP - (forYear && !tight ? NOTE : PIN_ROOM) + (mine === undefined ? 0 : CARDS - NAMES) };
   const framed = useMemo(() => {
     if (!mapW || band.bottom <= band.top) return undefined;
     const screen = { width: mapW, height: size.height, top: band.top, bottom: band.bottom };
@@ -215,7 +227,7 @@ export default function AtlasScreen() {
   const pageTop = useTopBarSpace();
   const head = pageTop + Math.round(mapW * FEED_MAP_ASPECT);
   const peek = opening ? Math.min(opening, MOST_OPENING) + PAGE_GUTTER + GAP + tabBar : 0;
-  const risen = wide ? undefined : pickedPlaces[0];
+  const risen = wide ? undefined : risenPlaces[0];
   const rise = usePlaceRise({ picked: risen?.name, travel: Math.max(1, size.height - head - peek), peek, onPutAway: () => setPicked([]) });
   const sheetPlace = wide ? undefined : known.find(place => place.name === rise.name);
   const pageOpen = !!risen && rise.stage === 'open';
@@ -256,7 +268,8 @@ export default function AtlasScreen() {
     return query.trim() && stops.includes(typed) ? typed : undefined;
   }, [query, stops]);
   const clearPlaces = () => { setPicked([]); setCrowd([]); };
-  const pickChoice = (to: MapChoice) => { setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(0); setFound(undefined); goHome(); };
+  const pickMine = (to: string) => { setChoice(undefined); setStop(undefined); clearPlaces(); setFound(undefined); setMine(to); goHome(); };
+  const pickChoice = (to: MapChoice) => { setMine(undefined); setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(0); setFound(undefined); goHome(); };
   const pickPlaces = (names: string[]) => {
     const points = known.flatMap(place => (place.at && names.includes(place.name) ? [place.at] : []));
     const together = !wide && names.length > 1;
@@ -267,7 +280,7 @@ export default function AtlasScreen() {
     setSpot({ y: 0 });
     if (!wide) goNear(points);
   };
-  const pickStop = (to: AtlasStop) => { setChoice('battles'); clearPlaces(); setStop(to); setAt(0); goHome(); setFound(undefined); };
+  const pickStop = (to: AtlasStop) => { setMine(undefined); setChoice('battles'); clearPlaces(); setStop(to); setAt(0); goHome(); setFound(undefined); };
   const spots = useRef(new Map<string, number>());
   const panel = useRef<ComponentRef<typeof ScrollView>>(null);
   const [spot, setSpot] = useState<{ y: number }>();
@@ -276,6 +289,7 @@ export default function AtlasScreen() {
   useOnChange([stop], () => { passed.set(at); });
   const find = (to: AtlasStop, here: AppBattle[]) => {
     clearSearch();
+    setMine(undefined);
     setChoice('battles');
     clearPlaces();
     setStop(to);
@@ -296,14 +310,14 @@ export default function AtlasScreen() {
     closeList();
     const place = known.find(each => each.name === name)!;
     if (byBattles && place.kinds.includes('battles')) { findPlaces([name]); return; }
-    if (choice && !placesOfKind([place], choice).length) pickChoice('all');
+    if (lit && !chosen.includes(place)) pickChoice('all');
     pickPlaces([name]);
   };
   const pickFound = (battle: AppBattle) => { Keyboard.dismiss(); find(stopOf(battle), [battle]); };
   const shown = found?.stop === stop ? found : undefined;
   const ringed = (current?.place ? [current.place.name] : shown?.places ?? []).join('|');
   const battlePins = useMemo(() => (stop ? stopPins(BATTLES, stop) : []).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const, kind: current ? battleKind(current) : pin.kind } : pin)), [stop, ringed, current]);
-  const placePins = useMemo(() => chosen.flatMap(({ name, at: point }) => (point ? [{ name, at: point, look: picked.includes(name) ? 'found' as const : choice ? 'lit' as const : 'quiet' as const }] : [])), [chosen, picked, choice]);
+  const placePins = useMemo(() => chosen.flatMap(({ name, at: point }) => (point ? [{ name, at: point, look: picked.includes(name) ? 'found' as const : lit ? 'lit' as const : 'quiet' as const }] : [])), [chosen, picked, lit]);
   const pins: MapPlace[] = byBattles ? battlePins : placePins;
   const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
   const tapMap = useLatest(() => {
@@ -311,18 +325,20 @@ export default function AtlasScreen() {
     if (picked.length || crowd.length) clearPlaces(); else setBare(was => !was);
   });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
-  useAdjustOn([params.year, params.place, params.at, params.asked, stops], () => {
+  useAdjustOn([params.year, params.place, params.at, params.asked, params.person, params.show, stops], () => {
     clearSearch();
     const there = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
     const to = there ? stopOf(there) : params.year && stops.includes(Number(params.year)) ? Number(params.year) : undefined;
     if (params.at && known.some(place => place.name === params.at && place.at)) pickPlaces([params.at]);
     else if (there) findPlaces([there.place!.name]);
     else if (to !== undefined) pickStop(to);
+    else if (person) pickMine(params.show ?? 'all');
   });
   useBackButton(searching ? closeList : risen && rise.stage !== 'peek' ? rise.lower : back);
   const bordersYear = borders ? year : undefined;
   const noted = year !== undefined && (borders || !battles.length) ? year : undefined;
-  const cards = crowd.length > 0 || (byBattles && battles.length > 0) || noted !== undefined;
+  const names = ofPerson && mine !== undefined && !crowd.length ? ofPerson : undefined;
+  const cards = crowd.length > 0 || !!names || (byBattles && battles.length > 0) || noted !== undefined;
   const topSlide = useSlideAway(barsAway, 'top', panelEnd + GAP);
   const cardsAway = barsAway || !cards || keyOpen;
   const cardSlide = useSlideAway(cardsAway, 'bottom', CARDS + tabBar);
@@ -337,7 +353,7 @@ export default function AtlasScreen() {
     </View>
   );
   const placeRows = <View style={{ gap: 6 }}>{chosen.map(place => <PlaceRow key={place.name} place={place} onPick={pickPlace} palette={palette} />)}</View>;
-  const results = !query.trim() ? (!choice || byBattles ? byYear : placeRows) : matches.length || foundPlaces.length || foundYear
+  const results = !query.trim() ? (!lit || byBattles ? byYear : placeRows) : matches.length || foundPlaces.length || foundYear
     ? <View style={{ gap: 6 }}>
       {foundYear ? <TapRow role="button" label={`السنة ${num(foundYear)} للهجرة`} onPress={() => { closeList(); pickStop(foundYear); }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{`السنة ${num(foundYear)}`}<Text style={{ color: palette.muted, fontSize: 14 }}> للهجرة</Text></Text>
@@ -348,8 +364,11 @@ export default function AtlasScreen() {
       {matches.map(battle => <BattleRow key={battle.slug} battle={battle} onPress={() => pickFound(battle)} palette={palette} />)}
     </View>
     : <Empty text="لا موضع ولا غزوة ولا سنة بهذا الاسم" palette={palette} />;
-  const title = stop && stop !== 'all' ? stopTitle(stop) : choiceName(choice);
-  const kindRow = (inset: number) => <KindRow picked={choice} onPick={pickChoice} inset={inset} palette={palette} />;
+  const hisPlaces = person && `أماكن ${ofName(person)}`;
+  const title = stop && stop !== 'all' ? stopTitle(stop) : mine !== undefined && hisPlaces ? hisPlaces : choiceName(choice);
+  const kindRow = (inset: number) => <KindRow first={hisPlaces ? { label: hisPlaces, on: mine !== undefined, onPick: () => pickMine('all') } : undefined} picked={choice} onPick={pickChoice} inset={inset} palette={palette} />;
+  const kindsOfHis = (inset: number) => ofPerson && mine !== undefined && ofPerson.lived.length > 0
+    && <View style={{ marginHorizontal: -inset }}><KindChips places={ofPerson} f={person?.sex === 'FEMALE'} picked={mine} onPick={pickMine} palette={palette} /></View>;
   const layers = (
     <>
       <StatesKey on={borders} onChange={setBorders} year={year} palette={palette} />
@@ -386,11 +405,11 @@ export default function AtlasScreen() {
     </>
   );
   const near = useNearCities(pins);
-  const cities = choice ? near : NONE;
+  const cities = lit ? near : NONE;
   const labelRoom = pageOpen ? { top: pageTop, bottom: head } : bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : risen ? { top: band.top, bottom: size.height - peek } : wide ? band : cards ? { top: band.top, bottom: band.bottom + PIN_ROOM } : { top: band.top, bottom: size.height - tabBar - PIN_ROOM };
   const settled = pageOpen && pageView ? pageView : view ?? home;
-  const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom, dots: !choice }) : []),
-    [world, settled, pins, cities, choice, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom, dots: !lit }) : []),
+    [world, settled, pins, cities, lit, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
   const pinSpots = useMemo(() => mapMarks.filter(mark => mark.look !== 'city').map(mark => mark.world), [mapMarks]);
   const map = world && home && (
     <MapFrame places={pins}>
@@ -412,9 +431,10 @@ export default function AtlasScreen() {
           <ScrollView ref={panel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12, gap: 12 }}>
             {searching ? results : <>
               {kindRow(16)}
+              {kindsOfHis(16)}
               {!choice && yearHead}
               {!byBattles && <>
-                {pickedPlaces.map(place => <PlaceCard key={place.name} place={place} peeks={false} palette={palette} />)}
+                {risenPlaces.map(place => <PlaceCard key={place.name} place={place} peeks={false} palette={palette} />)}
                 {placeRows}
               </>}
               {byBattles && yearHead}
@@ -426,9 +446,11 @@ export default function AtlasScreen() {
         <Animated.View {...hiddenProps(barsAway, 'box-none')} style={[{ position: 'absolute', top: barsEnd + GAP + FLOAT_DROP, left: side + 12, right: side + 12, gap: GAP }, topSlide.content]}
           onLayout={event => { if (!keyOpen) setPanelEnd(Math.round(barsEnd + GAP + FLOAT_DROP + event.nativeEvent.layout.height)); }}>
           {kindRow(12)}
+          {kindsOfHis(12)}
           {(!choice || byBattles) && <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>}
         </Animated.View>
         <Animated.View {...hiddenProps(cardsAway, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
+          {names && <View pointerEvents="box-none" style={{ marginTop: 'auto' }}><NameRow places={names} picked={mine!} palette={palette} /></View>}
           {crowd.length > 0 && (
             <Card palette={palette} gap={0} style={{ maxHeight: CARDS - GAP, marginHorizontal: 16, marginTop: 'auto' }}>
               <ScrollView>{known.filter(place => crowd.includes(place.name)).map(place => <PlaceRow key={place.name} place={place} onPick={name => pickPlaces([name])} palette={palette} />)}</ScrollView>

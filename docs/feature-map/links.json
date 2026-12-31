@@ -3083,6 +3083,8 @@
    "الرئيسية",
    "مدونتي",
    "النسب",
+   "قسم من الترجمة",
+   "الترجمة",
    "جواب السؤال",
    "سؤال من البحث",
    "عادت إليك",
@@ -3175,28 +3177,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 309,
-  "owner": "PersonHero",
-  "key": "tree",
-  "label": "شجرة نسبه، وقارنه بغيره",
-  "how": "goTo",
-  "route": "/nasab",
-  "opens": "النسب",
-  "on": [
-   "الرئيسية",
-   "مدونتي",
-   "الترجمة",
-   "جواب السؤال",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 341,
+  "line": 338,
   "owner": "PersonBattles",
   "key": "showBattle",
   "label": null,
@@ -3218,13 +3199,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 385,
+  "line": 382,
   "owner": "usePersonParts",
   "key": "openMap",
   "label": "افتح خريطة أماكنه",
   "how": "goTo",
-  "route": "/person-map",
-  "opens": "خريطة أماكنه",
+  "route": "/atlas",
+  "opens": "الغزوات والمعارك",
   "on": [
    "الرئيسية",
    "قسم من الترجمة",
@@ -3239,7 +3220,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 384,
   "owner": "usePersonParts",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3260,7 +3241,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
+  "line": 385,
   "owner": "usePersonParts",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3281,7 +3262,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 389,
+  "line": 386,
   "owner": "usePersonParts",
   "key": "openAyat",
   "label": null,
@@ -3302,7 +3283,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 393,
+  "line": 390,
   "owner": "usePersonParts",
   "key": "openPart",
   "label": null,
@@ -3323,7 +3304,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 409,
+  "line": 406,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3344,7 +3325,49 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 423,
+  "line": 417,
+  "owner": "usePersonParts",
+  "key": "open",
+  "label": "نسبه",
+  "how": "goTo",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 419,
+  "owner": "usePersonParts",
+  "key": "onPress",
+  "label": "افتح نسبه",
+  "how": "goTo",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "الرئيسية",
+   "قسم من الترجمة",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 426,
   "owner": "usePersonParts",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3365,20 +3388,20 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
   "how": "goTo",
-  "route": "/person-map",
-  "opens": "خريطة أماكنه",
+  "route": "/atlas",
+  "opens": "الغزوات والمعارك",
   "on": [
    "قسم من الترجمة"
   ]
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3391,7 +3414,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3404,7 +3427,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3417,7 +3440,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3430,7 +3453,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3443,7 +3466,20 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 462,
+  "line": 465,
+  "owner": "PersonPartView",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "قسم من الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 465,
   "owner": "PersonPartView",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3456,13 +3492,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
   "how": "goTo",
-  "route": "/person-map",
-  "opens": "خريطة أماكنه",
+  "route": "/atlas",
+  "opens": "الغزوات والمعارك",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3476,7 +3512,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3496,7 +3532,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3516,7 +3552,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3536,7 +3572,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3556,7 +3592,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -3576,7 +3612,27 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 469,
+  "line": 472,
+  "owner": "PersonPage",
+  "key": "{ parts, sheet }",
+  "label": null,
+  "how": "goTo",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "جواب السؤال",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 472,
   "owner": "PersonPage",
   "key": "{ parts, sheet }",
   "label": null,
@@ -4566,7 +4622,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceKinds.tsx",
-  "line": 39,
+  "line": 40,
   "owner": "PlaceCard",
   "key": "onPress",
   "label": null,
@@ -4579,7 +4635,7 @@
  },
  {
   "file": "mobile/src/components/battles/PlaceKinds.tsx",
-  "line": 57,
+  "line": 58,
   "owner": "PlaceRow",
   "key": "onPress",
   "label": null,
@@ -5063,7 +5119,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 77,
+  "line": 79,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -5072,7 +5128,7 @@
   "opens": "صفحة الموضع",
   "on": [
    "الرئيسية",
-   "خريطة أماكنه",
+   "الغزوات والمعارك",
    "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
@@ -5085,7 +5141,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 79,
+  "line": 81,
   "owner": "PlaceNames",
   "key": "onPress",
   "label": null,
@@ -5094,7 +5150,7 @@
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
-   "خريطة أماكنه",
+   "الغزوات والمعارك",
    "قسم من الترجمة",
    "الترجمة",
    "جواب السؤال",
@@ -5107,7 +5163,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 96,
+  "line": 98,
   "owner": "PersonPlaces",
   "key": "onPin",
   "label": null,
@@ -5128,7 +5184,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonPlaces.tsx",
-  "line": 96,
+  "line": 98,
   "owner": "PersonPlaces",
   "key": "onPin",
   "label": null,
@@ -5189,7 +5245,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 94,
+  "line": 98,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -5202,7 +5258,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 111,
+  "line": 115,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -5215,7 +5271,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 133,
+  "line": 137,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -6453,45 +6509,6 @@
   ]
  },
  {
-  "file": "mobile/src/screens/personMap.tsx",
-  "line": 54,
-  "owner": "PersonMapScreen",
-  "key": "onPin",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "خريطة أماكنه"
-  ]
- },
- {
-  "file": "mobile/src/screens/personMap.tsx",
-  "line": 54,
-  "owner": "PersonMapScreen",
-  "key": "onPin",
-  "label": null,
-  "how": "inTab",
-  "route": "/place",
-  "opens": "صفحة الموضع",
-  "on": [
-   "خريطة أماكنه"
-  ]
- },
- {
-  "file": "mobile/src/screens/personMap.tsx",
-  "line": 63,
-  "owner": "PersonMapScreen",
-  "key": "back",
-  "label": null,
-  "how": "goTo",
-  "route": "/tarajim",
-  "opens": "التراجم",
-  "on": [
-   "خريطة أماكنه"
-  ]
- },
- {
   "file": "mobile/src/screens/personPart.tsx",
   "line": 17,
   "owner": "PersonPartScreen",
@@ -7256,7 +7273,6 @@
    "ترتيب السور",
    "كل التراجم",
    "آيات في الشخص",
-   "خريطة أماكنه",
    "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",
@@ -7343,7 +7359,6 @@
    "ترتيب السور",
    "كل التراجم",
    "آيات في الشخص",
-   "خريطة أماكنه",
    "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",
@@ -7430,7 +7445,6 @@
    "ترتيب السور",
    "كل التراجم",
    "آيات في الشخص",
-   "خريطة أماكنه",
    "قسم من الترجمة",
    "الترجمة",
    "صفحة الموضع",

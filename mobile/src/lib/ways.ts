@@ -149,4 +149,6 @@ export const watchStory = (slug: string, report = 0) => goTo({ pathname: '/watch
 export const watchUnit = (unit: string, report: string) => goTo({ pathname: '/watch', params: { unit, report } });
 export const openPlace = (name: string) => goTo(placeWay(name));
 export const openOnMap = (name: string) => goTo({ pathname: '/atlas', params: { at: name, ...askedNow() } });
+export const openPersonMap = (person: string, show: string) => goTo({ pathname: '/atlas', params: { person, show, ...askedNow() } });
+export const openNasab = (slugs: readonly string[]) => goTo({ pathname: '/nasab', params: { slug: slugs.join(',') } });
 export const openStory = (slug: string) => goTo(storyWay(slug));

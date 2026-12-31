@@ -33,7 +33,6 @@ flowchart RL
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
 - [المشهد](scene.md)
-- [خريطة أماكنه](person-map.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
 - [شبكة الصلات](between.md)
