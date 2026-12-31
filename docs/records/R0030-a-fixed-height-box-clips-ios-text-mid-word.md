@@ -28,3 +28,4 @@ with an ellipsis, and the box then sizes itself to those lines.
 
 - Checked the app's web export → three lines and a fade, no clipping; the bug only shows on the phone.
 - Fix checked in the web export and the site at phone size, light and dark; not yet confirmed on the iPhone when written.
+- It came back on 2026-12-31 in the welcome's cave stop. The box was 121.8 points high for three lines, and `ui/Text` draws text 1.12 times larger, so the three lines needed 135. The iPhone drew the rest of the hadith on top of itself in the second line. Fixed with `minHeight` in place of `height`, because a hadith may not end in an ellipsis. In the web export, compare each text's height with every box around it: a taller text is this fault, although the browser shows it whole.
