@@ -323,6 +323,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
 }
 
 const FEWEST_DOORS = 3;
+const SHORTEST_LINE = 3;
 
 type LifeProps = { person: AppPerson; palette: Palette; linked: boolean; onPerson?: (slug: string) => void };
 
@@ -386,6 +387,7 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
+  const line = useMemo(() => lineOf(person, allPeople()), [person]);
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   const openPart = (part: PagePart) => () => goTo({ pathname: '/person-part', params: { slug: person.slug, part } });
   const all: (PersonPart | false)[] = [
@@ -414,8 +416,8 @@ function usePersonParts({ person, palette, linked, marked, onPerson, big = false
         <PersonPlaces places={places} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} onMap={openMap} />
       </Part>
     ) },
-    big && linked && person.fullName !== undefined && { key: 'nasab', title: f ? 'نسبها' : 'نسبه', art: PICTURES.nasab, open: () => openNasab(nasabSlugs(person)), view: (
-      <Part head={head} big={big} alone={alone} picture={PICTURES.nasab} title={f ? 'نسبها' : 'نسبه'} palette={palette} source={nasabSources(person, allPeople())} note={nasabNote(lineOf(person, allPeople()))}
+    big && linked && line.length >= SHORTEST_LINE && { key: 'nasab', title: f ? 'نسبها' : 'نسبه', art: PICTURES.nasab, open: () => openNasab(nasabSlugs(person)), view: (
+      <Part head={head} big={big} alone={alone} picture={PICTURES.nasab} title={f ? 'نسبها' : 'نسبه'} palette={palette} source={nasabSources(person, allPeople())} note={nasabNote(line)}
         lead={<OpenButton label={f ? 'افتح نسبها' : 'افتح نسبه'} onPress={() => openNasab(nasabSlugs(person))} />}>
         <NasabTree slugs={[person.slug]} palette={palette} meetings={false} text={false} inCard />
       </Part>

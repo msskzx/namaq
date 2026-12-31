@@ -287,7 +287,7 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('dialog').getByRole('button', { name: loose(/أبو بكر/) }).first()).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from the top card alone, not again from the ties row
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from its door alone, not again from the ties row
   // (owner, 2026-12-18).
   await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'النسب', exact: true })).toHaveCount(0);
@@ -305,6 +305,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'غزوة بدر' }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
+  // A line of one or two names has nothing to draw, so it gets no door.
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await expect(page.getByRole('link', { name: 'صلاته', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نسبه', exact: true })).toHaveCount(0);
 });
 
 test('a timeline event shows the account dating the event separately from the person’s death', async ({ page }) => {

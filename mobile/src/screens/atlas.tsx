@@ -337,7 +337,7 @@ export default function AtlasScreen() {
   useBackButton(searching ? closeList : risen && rise.stage !== 'peek' ? rise.lower : back);
   const bordersYear = borders ? year : undefined;
   const noted = year !== undefined && (borders || !battles.length) ? year : undefined;
-  const names = ofPerson && mine !== undefined && !crowd.length ? ofPerson : undefined;
+  const names = ofPerson && mine !== undefined && !crowd.length && !risen ? ofPerson : undefined;
   const cards = crowd.length > 0 || !!names || (byBattles && battles.length > 0) || noted !== undefined;
   const topSlide = useSlideAway(barsAway, 'top', panelEnd + GAP);
   const cardsAway = barsAway || !cards || keyOpen;
