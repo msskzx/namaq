@@ -100,6 +100,7 @@ test.describe('a new user', () => {
       if (!await recite.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
       await recite.click({ timeout: 1500 });
     }).toPass({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'المزيد من طرق التسميع' }).click();
     await page.getByRole('button', { name: 'أزل موضع الحفظ' }).click();
     await page.getByRole('button', { name: 'أعِد موضع الحفظ كما كان' }).click();
     await expect(page.getByRole('button', { name: 'أزل موضع الحفظ' })).toBeVisible();

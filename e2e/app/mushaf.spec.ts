@@ -40,12 +40,15 @@ const pressWord = async (page: import('@playwright/test').Page, word: string) =>
     await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
 };
-/** The eye opens the one recite sheet (owner, 2026-12-20): pick where to start, then start. */
+/** The eye opens a start for this page; the other starts are behind «المزيد» (owner, 2026-12-31). */
 const reciteFrom = async (page: Page, row?: RegExp, start: string | RegExp = 'ابدأ التسميع') => {
   await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  if (row) await page.getByRole('radio', { name: row }).click();
+  if (row) {
+    await page.getByRole('button', { name: 'المزيد من طرق التسميع' }).click();
+    await page.getByRole('radio', { name: row }).click();
+  }
   await page.getByRole('button', { name: start }).click();
-  await expect(page.getByRole('radiogroup', { name: 'من أين تبدأ؟' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: start })).toHaveCount(0);
 };
 /** The recite bar shows one button and «المزيد»; the rest open above them (owner, 2026-12-31). */
 const moreRecite = (page: Page) => page.getByRole('button', { name: 'بقية أدوات التسميع', exact: true }).click();
@@ -826,8 +829,8 @@ test('the recite sheet offers the page and the selected ayah, and nothing to con
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
   await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  const starts = page.getByRole('radiogroup', { name: 'من أين تبدأ؟' }).getByRole('radio');
-  await expect(starts).toHaveCount(2);
+  await page.getByRole('button', { name: 'المزيد من طرق التسميع' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(2);
   await page.getByRole('radio', { name: /^من الآية المختارة/ }).click();
   await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
   await expect.poll(start).toBe('1:6');
@@ -858,6 +861,7 @@ test.describe('reviewing only some of what was forgotten', () => {
     await open(page, '/read');
     await page.getByText(HAMD, { exact: true }).first().click();
     await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
+    await page.getByRole('button', { name: 'المزيد من طرق التسميع' }).click();
     await page.getByRole('radio', { name: /^ما نسيت/ }).click();
     await expect(page.getByRole('button', { name: 'راجع ٥ آيات' })).toBeVisible();
     await page.getByRole('radio', { name: 'سور أختارها' }).click();

@@ -263,8 +263,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setReviewScope(scope);
     setReviewFrom(first);
   };
-  const startFrom = (start: ReciteStart) => {
+  const startFrom = (start: ReciteStart, aloud: boolean) => {
     setReciteSheet(null);
+    if (aloud) { if (writing) toggleWriting(); voice.toggle(); }
     if (start.kind === 'page') startRecite();
     else if (start.kind === 'ayah' && mark) startRecite(mark.key);
     else if (start.kind === 'continue' && last?.position) { setReviewing(false); setPosition(last.position); if (last.page !== page) setMemorizing(false); setPage(last.page); }
@@ -549,7 +550,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
-        last={last?.position?.start ?? null} forgotten={forgotten}
+        last={last?.position?.start ?? null} forgotten={forgotten} speaks={voice.available} downloads={voice.downloads}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       <AyahMenu open={menu} onClose={() => setActions(null)} palette={palette} onMarked={chose} onSwipeUp={lift} onNote={setNoting}
         onListen={key => { setStartedHere(true); listen(key); }} onRecite={reciting ? undefined : startRecite}
