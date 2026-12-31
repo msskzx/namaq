@@ -16,7 +16,12 @@ topics: ["source-extraction","text-matching"]
 
 The verse-to-page map is 1-5 on p. 27, 6-11 p. 28, 12-17 p. 29, 18-23 p. 30, 24-29 p. 31, 30-34 p. 32.
 
-To bring the vowels back after a written permission: set `VOWELS_PERMITTED` to true, run
-`npm run graph:build -- --artifact=hadith:bayquniyya`, drop the test in `shared/hadith/bayquniyya.test.ts` that forbids
-the marks, and restore the licence line in `shared/sources.ts` with the permission's date. The pinned turath file is
-downloaded by the build and never committed.
+To bring the vowels back after a written permission:
+
+1. Set `VOWELS_PERMITTED` to true in `scripts/hadith/buildBayquniyya.ts`.
+2. Run `npm run graph:ingest`, then `npm run graph:build -- --artifact=hadith:bayquniyya`. The pinned turath file is
+   downloaded and never committed.
+3. Remove the test in `shared/hadith/bayquniyya.test.ts` that forbids the marks, and the three `bayquniyya:complete`
+   exemptions in `shared/quiz/giveaway.test.ts`. The voweled «أَوْ» is not flagged there, so they would fail as unused.
+4. Restore the licence line in `shared/sources.ts` with the date of the permission.
+5. Refresh `data/graph.lock.json` with `npm run graph:build -- --target=phone --offline --update-lock`.
