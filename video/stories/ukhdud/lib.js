@@ -32,30 +32,32 @@ const pillar = (x, y, high, r) => [
 ];
 const rows = [0, 1, 2, 3].flatMap((i) => [...pillar(-3, i * 3.4, 7, 0.5), ...pillar(3, i * 3.4, 7, 0.5)]);
 const steps = [0, 1, 2, 3].map((i) => block(-2.6 + i * 0.35, 2.6 - i * 0.35, 13.2 + i * 0.45, 18, i * 0.3, i * 0.3 + 0.3, STONE));
+const BOWL = 0.4;
 const brazier = ([x, y], high) => [
   ...[0, 1, 2].map((i) => rod([x + Math.cos(i * 2.1) * 0.42, y + Math.sin(i * 2.1) * 0.42, 0], [x, y, high * 0.9], 0.035, IRON)),
-  rod([x, y, high * 0.86], [x, y, high], 0.4, IRON),
+  rod([x, y, high * 0.86], [x, y, high], BOWL, IRON),
 ];
 
 const hall = (x) => {
+  const view = {
+    eye: [0.7, -6.4, 1.25],
+    at: [-0.1, 8, 3.1],
+    fov: 58,
+    roll: 0.03,
+    light: [0, 6.5, 2.2],
+    reach: 7,
+    palette: WINE,
+    stone: [0.9, 0.5, 0.022],
+    seed: 13,
+    rim: 0.2,
+    line: 1.2,
+    shade: (p, n) => 0.27 + (n[1] < -0.5 ? 0.05 : 0),
+  };
   hatch.onto(
     x,
-    hatch.draw([ground(), ...rows, ...steps, block(-9, -5.6, -8, 20, 0, 9, STONE, 0.8), block(5.6, 9, -8, 20, 0, 9, STONE, 0.8), block(-9, 9, 18, 19, 0, 9, STONE), block(-9, 9, -8, 19, 7, 8, WOOD, 0.7), ...brazier([0, 6.6], 1.3)], {
-      eye: [0.7, -6.4, 1.25],
-      at: [-0.1, 8, 3.1],
-      fov: 58,
-      roll: 0.03,
-      light: [0, 6.5, 2.2],
-      reach: 7,
-      palette: WINE,
-      stone: [0.9, 0.5, 0.022],
-      seed: 13,
-      rim: 0.2,
-      line: 1.2,
-      shade: (p, n) => 0.27 + (n[1] < -0.5 ? 0.05 : 0),
-    }),
+    hatch.draw([ground(), ...rows, ...steps, block(-9, -5.6, -8, 20, 0, 9, STONE, 0.8), block(5.6, 9, -8, 20, 0, 9, STONE, 0.8), block(-9, 9, 18, 19, 0, 9, STONE), block(-9, 9, -8, 19, 7, 8, WOOD, 0.7), ...brazier([0, 6.6], 1.3)], view),
   );
-  hatch.flames(x, { at: [521, 782], wide: 66, high: 170, lean: 10, s: 9, colours: FLAMES });
+  hatch.burning(x, view, [0, 6.6, 1.3], BOWL, { wide: 66, high: 170, lean: 10, s: 9, colours: FLAMES });
 };
 
 const hut = (x, y) => [
@@ -175,26 +177,27 @@ const house = (x) => {
 };
 
 const throne = (x) => {
+  const view = {
+    eye: [-0.9, 4.2, 0.55],
+    at: [0.15, 15, 3.4],
+    fov: 58,
+    roll: -0.07,
+    light: [0.4, 11.2, 2.7],
+    reach: 5.4,
+    palette: WINE,
+    stone: [0.9, 0.5, 0.022],
+    seed: 29,
+    rim: 0.2,
+    line: 1.3,
+    shade: () => 0.24,
+    sky: () => hex('#0b070a'),
+  };
   hatch.onto(
     x,
-    hatch.draw([ground(), ...rows, ...steps, block(-9, -5.6, -8, 20, 0, 9, STONE, 0.8), block(5.6, 9, -8, 20, 0, 9, STONE, 0.8), block(-9, 9, 18, 19, 0, 9, STONE), ...brazier([-1.9, 12], 1.5), ...brazier([1.9, 12], 1.5), block(-0.6, 0.6, 15.6, 16.6, 1.2, 1.8, WOOD), block(-0.6, 0.6, 16.4, 16.7, 1.2, 3.6, WOOD)], {
-      eye: [-0.9, 4.2, 0.55],
-      at: [0.15, 15, 3.4],
-      fov: 58,
-      roll: -0.07,
-      light: [0.4, 11.2, 2.7],
-      reach: 5.4,
-      palette: WINE,
-      stone: [0.9, 0.5, 0.022],
-      seed: 29,
-      rim: 0.2,
-      line: 1.3,
-      shade: () => 0.24,
-      sky: () => hex('#0b070a'),
-    }),
+    hatch.draw([ground(), ...rows, ...steps, block(-9, -5.6, -8, 20, 0, 9, STONE, 0.8), block(5.6, 9, -8, 20, 0, 9, STONE, 0.8), block(-9, 9, 18, 19, 0, 9, STONE), ...brazier([-1.9, 12], 1.5), ...brazier([1.9, 12], 1.5), block(-0.6, 0.6, 15.6, 16.6, 1.2, 1.8, WOOD), block(-0.6, 0.6, 16.4, 16.7, 1.2, 3.6, WOOD)], view),
   );
-  hatch.flames(x, { at: [350, 812], wide: 62, high: 190, lean: 14, s: 10, colours: FLAMES });
-  hatch.flames(x, { at: [842, 784], wide: 62, high: 180, lean: 14, s: 15, colours: FLAMES });
+  hatch.burning(x, view, [-1.9, 12, 1.5], BOWL, { wide: 62, high: 190, lean: 14, s: 10, colours: FLAMES });
+  hatch.burning(x, view, [1.9, 12, 1.5], BOWL, { wide: 62, high: 180, lean: 14, s: 15, colours: FLAMES });
 };
 
 const cell = (x) => {

@@ -22,6 +22,9 @@
     "production": {
       "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "STORE_RELEASE": "1"
+      },
       "android": {
         "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --max-workers=1"
       }
