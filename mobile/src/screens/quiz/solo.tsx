@@ -58,7 +58,7 @@ export default function SoloSetup() {
     if (applied) change(soloRanged(chosen, settings, { filters: applied.filters, range: applied.range, saved: applied.saved }));
   };
   useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const { available } = availability(settings);
+  const { available, canWiden, canWidenSurah, surahAvailable } = availability(settings);
   const trees = settings.kinds.includes('BRANCHES');
   const onPage = settings.kinds.some(kind => PAGE_TOPICS.includes(kind));
   const [pageBefore, setPageBefore] = quizPageBefore.use();
@@ -70,9 +70,12 @@ export default function SoloSetup() {
   const hasOptions = ranged || onPage || usesDifficulty(settings.kinds) || settings.kinds.includes('ORDER');
   const { filters, range, saved: onlySaved } = settings.list;
   const narrowed = !!range || !!(filters.surahs || filters.juz || filters.surahFrom || filters.surahTo || filters.pageFrom || filters.pageTo);
+  const fromMemory = !!memorized && settings !== chosen && narrowed;
+  const oneSurah = canWidenSurah && (filters.surahs ? !filters.surahs.includes(',') : !!filters.surahFrom && filters.surahFrom === filters.surahTo);
+  const scope = scopeSummary({ juzFrom: range?.from ?? 1, juzTo: range?.to ?? 30, filters }, true, false);
   const differences = (filters.differences ?? '').split(',').map(id => SUPPORTED_TAGS[id as keyof typeof SUPPORTED_TAGS]?.ar).filter(Boolean);
   const changed = [
-    ...(ranged && narrowed ? [scopeSummary({ juzFrom: range?.from ?? 1, juzTo: range?.to ?? 30, filters }, true, false)] : []),
+    ...(ranged && narrowed ? [fromMemory ? `من محفوظك: ${scope}` : scope] : []),
     ...(trees && onlySaved ? ['المحفوظة فقط'] : []),
     ...(trees && differences.length > NAMES_SHOWN ? [`${counted(differences.length, ['نوع', 'نوعان', 'أنواع', 'نوعًا'])} من الاختلاف`] : trees ? differences : []),
     ...(usesDifficulty(settings.kinds) && settings.difficulty !== DEFAULT_DIFFICULTY ? [DIFFICULTY_NAMES[settings.difficulty]] : []),
@@ -113,12 +116,18 @@ export default function SoloSetup() {
         </Section>
         <Section uncapped="task" title="عدد الأسئلة" palette={palette}>
           <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
-          {settings.kinds.length > 0 && available < settings.length && <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{available > 0 ? `المتاح ${counted(available, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالًا'])} فقط` : hasOptions ? 'لا أسئلة لهذا الاختيار. وسّعه من «خيارات أخرى».' : 'لا أسئلة لهذا الاختيار.'}</Text>}
+          {oneSurah && <>
+            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{`${fromMemory ? 'من محفوظك' : 'نطاق الاختبار'}: ${scope}. أضف سورة أخرى لسؤال «في أي سورة؟».`}</Text>
+            <Button label="وسّع نطاق الاختبار" onPress={() => setMore(true)} />
+          </>}
+          {narrowed && surahAvailable > 0 && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>آيات «في أي سورة؟» من النطاق المحدد. إن قلّت الخيارات، نُكملها بأسماء سور قريبة.</Text>}
+          {settings.kinds.length > 0 && available < settings.length && (available > 0 || !oneSurah) && <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{available > 0 ? `المتاح ${counted(available, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالًا'])} فقط` : canWiden ? 'لا أسئلة بهذا النطاق. وسّعه من «خيارات أخرى».' : 'لا أسئلة متاحة لهذه الأنواع. اختر نوعًا آخر.'}</Text>}
         </Section>
         {hasOptions && <PickRow title="خيارات أخرى" line={changed} palette={palette} onPress={() => setMore(true)} />}
         <Sheet open={more} onClose={() => setMore(false)} title="خيارات أخرى" palette={palette}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingBottom: 24 }}>
             {ranged && <Section uncapped="task" title={trees ? 'المتشابهات' : 'النطاق'} palette={palette}>
+              {memorized && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تغيير نطاق الاختبار لا يغيّر ما تحفظه في الإعدادات.</Text>}
               <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
               {trees && <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />}
             </Section>}

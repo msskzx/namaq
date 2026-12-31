@@ -109,3 +109,40 @@ test('the library shows covers three in a row, with the download under the cover
   const download = await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).boundingBox();
   expect(download!.y).toBeGreaterThanOrEqual(boxes[1]!.y + boxes[1]!.height - 1);
 });
+
+test('a quotation in the commentary on 2:6 opens its own verse in al-Anam', async ({ page }) => {
+  await open(page, '/book?id=sadi&entry=2&at=789');
+  await page.getByRole('link', { name: /وَنُقَلِّبُ أَفْئِدَتَهُمْ/ }).first().click();
+  await expect(page).toHaveURL(/\/mushaf\?.*at=6(%3A|:)110/);
+});
+
+test('global and Quran search find a book by subject and author and open it', async ({ page }) => {
+  for (const [route, field] of [['/search', 'ابحث في كل شيء'], ['/quran', 'ابحث في علوم القرآن']]) {
+    await open(page, route);
+    await page.getByLabel(field).fill('تفسير السعدي');
+    await page.getByRole('link', { name: /تيسير الكريم الرحمن.*جاهز للقراءة/ }).click();
+    await expect(page).toHaveURL(/\/book\?id=sadi/);
+  }
+});
+
+test('Hadith books stay in global search and out of Quran studies', async ({ page }) => {
+  await open(page, '/search');
+  await page.getByLabel('ابحث في كل شيء').fill('صحيح البخاري');
+  await expect(page.getByRole('link', { name: /صحيح البخاري.*جاهز للقراءة/ })).toBeVisible();
+  await open(page, '/quran');
+  await page.getByLabel('ابحث في علوم القرآن').fill('صحيح البخاري');
+  await expect(page.getByText('لا توجد نتيجة مطابقة.')).toBeVisible();
+});
+
+test('a download result replaces the library filter even when opening the same title again', async ({ page }) => {
+  await open(page, '/books');
+  for (const filter of ['البخاري', 'مسلم']) {
+    await page.getByLabel('ابحث في المكتبة').fill(filter);
+    await page.getByRole('button', { name: 'تعديل الكتب' }).click();
+    await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
+    await page.getByRole('button', { name: 'البحث', exact: true }).click();
+    await page.getByLabel('ابحث في كل شيء').fill('الكشاف');
+    await page.getByRole('link', { name: /الكشاف.*يحتاج إلى تنزيل/ }).click();
+    await expect(page.getByRole('button', { name: /نزّل الكشاف/ })).toBeVisible();
+  }
+});

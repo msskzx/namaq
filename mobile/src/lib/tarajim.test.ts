@@ -24,6 +24,23 @@ describe('names in our own sentences', () => {
 describe('the search of the people', () => {
   const slugs = (query: string) => searchPeople(query).map(({ slug }) => slug);
 
+  it('finds a biography by each attested alternate name without combining incompatible readings', () => {
+    expect(slugs('ماهويه')).toEqual(['salman-al-farisi']);
+    expect(slugs('ماية')).toContain('salman-al-farisi');
+    expect(slugs('ماية ماهويه')).not.toContain('salman-al-farisi');
+    expect(slugs('نضلة بن عائذ')).toContain('abu-barzah-al-aslami');
+    expect(slugs('بلال بن عبد الله')).toContain('bilal-ibn-rabah');
+    expect(slugs('برير بن جنادة')).toContain('abu-dharr-al-ghifari');
+  });
+
+  it('does not treat a relative, a lineage fragment or an unnamed disputed account as a person’s alternate name', () => {
+    expect(slugs('إساف بن عدي')).not.toContain('khubayb-ibn-yasaf');
+    expect(slugs('حصين بن الوذيم')).not.toContain('ammar-ibn-yasir');
+    expect(slugs('اسم أبيه ربيعة')).not.toContain('abu-al-as-ibn-al-rabi');
+    expect(slugs('جده نسيرة')).not.toContain('abu-masud-al-badri');
+    expect(slugs('معاذ')).not.toContain('abu-zaid');
+  });
+
   it('shows the three named أم كلثوم first, also at «ام ك» (owner, 2026-12-24)', () => {
     const named = new Set(['umm-kulthum-bint-muhammad', 'umm-kulthum-bint-uqbah', 'umm-kulthum-bint-ali']);
     expect(new Set(slugs('ام كلثوم'))).toEqual(named);

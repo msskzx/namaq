@@ -7,6 +7,7 @@ import { Text } from '@/ui/Text';
 import Toggle from '@/ui/Toggle';
 import Choices from '@/ui/Choices';
 import Sheet from '@/ui/Sheet';
+import { useAskOver } from '@/ui/ModalBar';
 import { surahNames } from '@/lib/branches';
 import { type Palette } from '@/lib/theme';
 import { StandardButton } from '@/ui/IconButton';
@@ -73,6 +74,14 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
     writeMemorized(next.length ? { unit, picked: next } : null);
     setMemorizedAsked();
   }, [unit]);
+  const [replacement, setReplacement] = useState<number | null>(null);
+  const switching = memorized && 'unit' in memorized && memorized.unit !== unit;
+  const replace = useAskOver(() => { if (replacement !== null) toggle(replacement); }, {
+    title: 'هل تريد استبدال ما تحفظه؟',
+    text: unit === 'juz' ? 'سيحلّ الجزء الذي اخترته محلّ السور المحفوظة في إعداداتك.' : 'ستحلّ السورة التي اخترتها محلّ الأجزاء المحفوظة في إعداداتك.',
+    stay: 'احتفظ باختياري', go: 'استبدل',
+  });
+  const choose = switching ? (n: number) => { setReplacement(n); replace.ask(); } : toggle;
   return (
     <View style={{ gap: 10 }}>
       <Choices palette={palette} at={at} choices={[
@@ -92,13 +101,15 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
             );
           })}
         </View>
+        {switching && <Text numberOfLines={2} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`اختيارك الحالي: ${memorizedLabel(memorized)}`}</Text>}
+        {replace.prompt}
         {unit === 'juz' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {Array.from({ length: 30 }, (_, i) => i + 1).map(n => <JuzCell key={n} n={n} on={picked.includes(n)} onToggle={toggle} palette={palette} />)}
+            {Array.from({ length: 30 }, (_, i) => i + 1).map(n => <JuzCell key={n} n={n} on={picked.includes(n)} onToggle={choose} palette={palette} />)}
           </View>
         ) : (
           <ScrollView nestedScrollEnabled style={{ height: 280, borderWidth: 1, borderColor: palette.rule, borderRadius: 10 }}>
-            {Array.from({ length: 114 }, (_, i) => i + 1).map(n => <SurahRow key={n} n={n} on={picked.includes(n)} onToggle={toggle} palette={palette} />)}
+            {Array.from({ length: 114 }, (_, i) => i + 1).map(n => <SurahRow key={n} n={n} on={picked.includes(n)} onToggle={choose} palette={palette} />)}
           </ScrollView>
         )}
       </>}

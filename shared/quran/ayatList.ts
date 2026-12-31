@@ -2,7 +2,7 @@ import surahRows from '../data/quran/surahs.json';
 import corpus from './quranText/corpus';
 import { search } from '../search/search';
 import type { SearchDb } from '../search/tables';
-import { compactQuery } from './searchText';
+import { normalizeWord } from './normalize';
 import { searchSurahs, surahRank, westernDigits } from './surahSearch';
 
 export type SurahRow = { number: number; name: string; nameTransliterated?: string | null; numberOfAyat: number };
@@ -14,29 +14,29 @@ const inSurah = (surah: number) => (ayah: { key: string }) => ayah.key.startsWit
 export const surahAyat = (surah: number) => corpus.ayat.filter(inSurah(surah));
 
 function surahNamed(name: string): SurahRow | undefined {
-  const rest = westernDigits(name).replace(/^سور[ةه]\s*/, '').trim();
+  const rest = normalizeWord(westernDigits(name)).replace(/^سوره\s*/, '').trim();
   if (/^\d+$/.test(rest)) return SURAHS.find(row => row.number === Number(rest));
-  if (!compactQuery(rest).join('')) return undefined;
-  const short = compactQuery(rest).join('').replace(/^ال/, '').length < 2;
-  const ranked = SURAHS.map(surah => ({ surah, rank: surahRank(surah, rest) })).filter(found => found.rank === 0 || (found.rank === 1 && !short));
-  ranked.sort((a, b) => a.rank! - b.rank!);
-  return ranked[0]?.surah;
+  if (rest.replace(/\s/g, '').startsWith('سوره') || !/^(?:[ء-ي\s]+|[a-z]+(?:['\s-]+[a-z]+)*)$/i.test(rest)) return undefined;
+  return SURAHS.find(surah => surahRank(surah, rest) === 0);
 }
 
 export function typedAyah(query: string): string | null {
-  const ref = westernDigits(query.trim()).match(/^(.*?)[\s:]*(\d+)$/);
-  if (!ref || !ref[1].trim()) return null;
+  if (normalizeWord(query.trim()).replace(/\s+/g, ' ') === 'ايه الكرسي') return '2:255';
+  const ref = westernDigits(query.trim()).match(/^(.*?)(?:\s*:\s*|\s*)(\d+)$/);
+  if (!ref || !ref[1].trim() || ref[1].includes(':')) return null;
   const surah = surahNamed(ref[1].trim());
   const ayah = Number(ref[2]);
   return surah && ayah >= 1 && ayah <= surah.numberOfAyat ? `${surah.number}:${ayah}` : null;
 }
+
+export const ayahFirst = (ref: string, keys: string[]) => [ref, ...keys.filter(key => key !== ref)];
 
 const byWords = async (db: SearchDb, query: string, surah?: number) =>
   (await search(db, 'ayah', { query, parent: surah?.toString() })).flatMap(({ hits }) => hits.map(({ ref }) => ref));
 
 export async function ayatFound(db: SearchDb, query: string) {
   const ref = typedAyah(query);
-  if (ref) return { surahs: [], ayat: [ref, ...(await byWords(db, query)).filter(key => key !== ref)] };
+  if (ref) return { surahs: [], ayat: ayahFirst(ref, await byWords(db, query)) };
   const numbered = /^سور[ةه]\s*\d+$/.test(westernDigits(query.trim())) ? surahNamed(query.trim()) : undefined;
   return { surahs: numbered ? [numbered] : searchSurahs(SURAHS, query), ayat: await byWords(db, query) };
 }

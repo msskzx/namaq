@@ -47,12 +47,6 @@ const namesOf = ({ lived }: PlacesOfPerson) => [...new Set(lived.flatMap(({ rows
 
 export const placeNamesOf = (shown: PlacesOfPerson) => new Set([...namesOf(shown), ...shown.fought.map(battle => battle.place!.name)]);
 
-export function openPin(shown: PlacesOfPerson, pin: string[]) {
-  const pinned = leadName(pin, mapCities());
-  const battle = !namesOf(shown).includes(pinned) && shown.fought.find(each => each.place!.name === pinned);
-  if (battle) openBattle(battle.slug); else openPlace(pinned);
-}
-
 const kindsOf = ({ fought, lived }: PlacesOfPerson, f: boolean) => [
   { key: 'all', label: 'الكل' },
   ...lived.map(({ kind }) => ({ key: kind as string, label: (f ? HER_PLACES : PERSON_AT)[kind] })),
@@ -96,7 +90,7 @@ export default function PersonPlaces({ places, f, linked: asked, picked, onPick,
   const shown = pickedPlaces(places, picked);
   const all = pinsOf(places);
   const map = all.length > 0 && (
-    <BattleMap places={pinsOf(shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={linked ? pin => openPin(shown, pin) : undefined}
+    <BattleMap places={pinsOf(shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={linked ? pin => openPlace(leadName(pin, mapCities())) : undefined}
       open={linked ? { onPress: onMap, label: f ? 'افتح خريطة أماكنها' : 'افتح خريطة أماكنه' } : undefined} />
   );
   const over = (edge: { top: number } | { bottom: number }, row: ReactNode) => <View style={map ? { position: 'absolute', left: 0, right: 0, ...edge } : undefined}>{row}</View>;

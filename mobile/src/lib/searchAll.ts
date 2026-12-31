@@ -1,16 +1,17 @@
+import { booksNamed, type ShelfBook } from './bookSearch';
+import { placesFound } from './mapPlaces';
 import { once } from '@shared/once';
 import { notesByDate, readAyahNotes } from '@shared/ayahNotes';
 import { searchAll, SEARCH_ORDER, type SearchGroup, type SearchHit, type SearchSources } from '@shared/quran/searchAll';
 import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSources';
 import { battleLine, searchBattles } from '@shared/battles/battle';
-import type { SahihSlug } from '@shared/sahih';
 import { compilerOf } from '@shared/hadith';
 import { fortyOpening } from '@shared/hadith/fortyText';
-import { babWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import { listedPairs } from './compare';
+import { ayahFirst, typedAyah } from '@shared/quran/ayatList';
 import { ayahKeysFound } from './ayahSearch';
-import { babsFound, fortyFound, isTypedNumber } from './hadithSearch';
+import { hadithFound, type BabHit, type ReportHit } from './hadithSearch';
 import { allStories, BATTLES } from '@shared/history';
 import { storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
@@ -42,8 +43,11 @@ function appSources(notes: ReturnType<typeof readAyahNotes>): SearchSources {
 export type AppHit = Exclude<SearchHit, { kind: 'ayah' | 'event' }>
   | { kind: 'ayah'; key: string; typed: string }
   | { kind: 'person'; slug: string; name: string; line: string }
+  | { kind: 'book'; book: ShelfBook }
+  | { kind: 'place'; name: string; alias?: string; mapped: boolean }
   | { kind: 'battle'; slug: string; name: string; line: string }
-  | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; bab?: number; title?: Passage; place: string }
+  | ({ kind: 'hadith'; typed: string } & (ReportHit | BabHit))
+  | { kind: 'hadith'; book: 'forty'; n: number; title: Passage; place: string }
   | { kind: 'balagha'; name: string; title: string }
   | { kind: 'mustalah'; name: string }
   | { kind: 'qiraat'; key: string; words: { text: string; hafs: boolean }[] }
@@ -56,7 +60,8 @@ export type AppKind = AppHit['kind'];
 export type AppGroup = { kind: AppKind; hits: AppHit[] };
 
 const AFTER: Partial<Record<AppKind, AppKind[]>> = {
-  compare: ['opening', 'oath', 'qiraat', 'balagha', 'scene'],
+  battle: ['place'],
+  compare: ['book', 'opening', 'oath', 'qiraat', 'balagha', 'scene'],
   sira: ['hadith', 'mustalah'],
   adhkar: ['lexicon'],
 };
@@ -66,24 +71,31 @@ export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', 'prophet', ..
 const FIND = GROUP_MAX + 1;
 
 async function hadithHits(query: string): Promise<Extract<AppHit, { kind: 'hadith' }>[]> {
-  if (isTypedNumber(query)) return [];
-  const [entries, headings] = await Promise.all([fortyFound(query), babsFound(query, FIND)]);
+  const { hadith, forty: entries, babs: headings } = await hadithFound(query, FIND);
+  const reports = hadith.map(hit => ({ kind: 'hadith' as const, ...hit, typed: query }));
   const forty = entries.map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books[compilerOf(entry).book].title}، ${entry.heading}` }));
-  const babs = headings.map(hit => {
-    const book = hadithDirectory().indexes[hit.book];
-    const kitab = book.kitabs.find(each => each.n === hit.kitab);
-    const title = kitab?.babs[hit.bab]?.title;
-    return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, bab: hit.bab, ...(title ? { title: babWords(hit.book, hit.kitab, title) } : {}), place: `${book.title}، ${kitab?.title ?? ''}` };
-  });
-  return [...forty, ...babs];
+  const babs = headings.map(hit => ({ kind: 'hadith' as const, ...hit, typed: query }));
+  const hits: Extract<AppHit, { kind: 'hadith' }>[] = [];
+  for (let i = 0; i < FIND && hits.length < FIND; i++) {
+    if (reports[i]) hits.push(reports[i]);
+    if (forty[i]) hits.push(forty[i]);
+    if (babs[i]) hits.push(babs[i]);
+  }
+  return hits.slice(0, FIND);
 }
 
 let openings: OpeningCard[] | undefined;
 let oaths: OathView[] | undefined;
 const ayahWords = (key: string) => ayahOf(key)?.words ?? [];
 
-const MORE: { kind: AppKind; find: (query: string) => AppHit[] | Promise<AppHit[]> }[] = [
-  { kind: 'ayah', find: async typed => (await ayahKeysFound(typed, FIND)).map(key => ({ kind: 'ayah', key, typed })) },
+const MORE: { kind: AppKind; find: (query: string, ref: string | null) => AppHit[] | Promise<AppHit[]> }[] = [
+  { kind: 'ayah', find: async (typed, ref) => {
+    const keys = await ayahKeysFound(typed, FIND);
+    const ayat = ref ? ayahFirst(ref, keys).slice(0, FIND) : keys;
+    return ayat.map(key => ({ kind: 'ayah', key, typed }));
+  } },
+  { kind: 'book', find: typed => /\p{L}/u.test(typed) ? booksNamed(typed).map(book => ({ kind: 'book', book })) : [] },
+  { kind: 'place', find: typed => placesFound(typed).slice(0, FIND).map(place => ({ kind: 'place', name: place.name, alias: place.alias, mapped: !!place.at })) },
   { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
   { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
   { kind: 'hadith', find: hadithHits },
@@ -106,6 +118,8 @@ export async function searchApp(query: string, keep: (kind: AppKind) => boolean 
   const typed = query.trim();
   if (!typed) return [];
   const groups: AppGroup[] = searchAll(appSources(notes), typed).filter(ownKind).filter(group => keep(group.kind));
-  const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed) })));
-  return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
+  const ref = keep('ayah') ? typedAyah(typed) : null;
+  const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed, ref) })));
+  const rank = (kind: AppKind) => ref && kind === 'ayah' ? -1 : APP_ORDER.indexOf(kind);
+  return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => rank(a.kind) - rank(b.kind));
 }

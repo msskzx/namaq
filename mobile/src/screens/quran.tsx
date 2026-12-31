@@ -72,7 +72,7 @@ const tilesNamed = nameSearch<QuranTile>(({ label }) => [label]);
 
 export const toolsNamed = (query: string) => (query.trim() ? tilesNamed(QURAN_TILES, query) : []);
 
-const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
+const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'place', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
 
 export default function QuranHub() {
   const palette = usePalette();
@@ -86,15 +86,18 @@ export default function QuranHub() {
   useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query, quranKind);
   const tools = useMemo(() => toolsNamed(found.query), [found.query]);
-  const surahs = found.groups.filter(group => group.kind === 'surah');
-  const rest = found.groups.filter(group => group.kind !== 'surah');
+  const groups = found.groups.map(group => group.kind === 'book' ? {
+    ...group, hits: group.hits.filter(hit => hit.kind === 'book' && !['hadith', 'tarajim', 'lexicon'].includes(hit.book.kind)),
+  } : group).filter(group => group.hits.length);
+  const surahs = groups[0]?.kind === 'surah' ? groups.slice(0, 1) : [];
+  const rest = groups.slice(surahs.length);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في علوم القرآن', label: 'ابحث في علوم القرآن' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ padding: 16, paddingTop: query.trim() ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 10 }}>
         {query.trim() ? <>
-          {!waiting && found.query !== '' && !tools.length && !found.groups.length && <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
+          {!waiting && found.query !== '' && !tools.length && !groups.length && <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
           <SearchResults groups={surahs} open={open} onOpen={setOpen} palette={palette} />
           {tools.length > 0 && !open && (
             <View style={{ gap: 6 }}>

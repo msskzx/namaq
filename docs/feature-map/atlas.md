@@ -46,13 +46,13 @@ flowchart RL
 |  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:135](../../mobile/src/components/battles/PlaceBody.tsx#L135) |
 |  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:141](../../mobile/src/components/battles/PlaceBody.tsx#L141) |
 | `PlaceCard` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:40](../../mobile/src/components/battles/PlaceKinds.tsx#L40) |
-| `PlaceRow` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:58](../../mobile/src/components/battles/PlaceKinds.tsx#L58) |
-| `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:80](../../mobile/src/components/tarajim/PersonPlaces.tsx#L80) |
-|  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:82](../../mobile/src/components/tarajim/PersonPlaces.tsx#L82) |
+| `PlaceRow` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:59](../../mobile/src/components/battles/PlaceKinds.tsx#L59) |
+| `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:74](../../mobile/src/components/tarajim/PersonPlaces.tsx#L74) |
+|  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:76](../../mobile/src/components/tarajim/PersonPlaces.tsx#L76) |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:98](../../mobile/src/screens/atlas.tsx#L98) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:115](../../mobile/src/screens/atlas.tsx#L115) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:137](../../mobile/src/screens/atlas.tsx#L137) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:99](../../mobile/src/screens/atlas.tsx#L99) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:116](../../mobile/src/screens/atlas.tsx#L116) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:138](../../mobile/src/screens/atlas.tsx#L138) |
 
 ## Sheets
 

@@ -136,8 +136,8 @@ const fullMarks = (question: ChoiceQuestion, picked: string | undefined) => {
   return total > 0 && earned === total;
 };
 
-function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
-  question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
+function ChoiceBody({ question, picked, draft, shown, onPick, onReveal, onOpen, header, palette, scroll = true, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
+  question: ChoiceQuestion; picked?: string; draft?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
   onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
   onOpen?: (key: string) => void;
   header?: React.ReactNode; palette: Palette;
@@ -157,7 +157,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const revealed = shown || answered || !recited(question) || pageShown === question.key;
   const several = ticks(question);
   const single = !several && !recited(question) && !orders(question);
-  const [tickState, setTickState] = useState<{ key: string; values: string[] }>({ key: question.key, values: [] });
+  const [tickState, setTickState] = useState<{ key: string; values: string[] }>(() => ({ key: question.key, values: picksOf(draft) }));
   const ticked = tickState.key === question.key ? tickState.values : [];
   const joined = (values: string[]) => question.choices.map(choice => choice.value).filter(value => values.includes(value)).join(PICKS);
   const toggle = (value: string) => {
@@ -194,10 +194,10 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const frame = useAnimatedRef<Animated.View>();
   const gap = useAnimatedRef<Animated.View>();
   const rightName = useAnimatedRef<Animated.View>();
-  useAnswerFeel(answered, answered && fullMarks(question, picked));
+  useAnswerFeel(answered && picked !== '', answered && fullMarks(question, picked));
   if (orders(question)) return (
     <View style={{ flex: scroll ? 1 : undefined, paddingBottom: scroll ? 0 : 12 }}>
-      <OrderTray key={question.key} question={question} picked={picked} palette={palette} pinned={scroll}
+      <OrderTray key={question.key} question={question} picked={picked} start={draft} palette={palette} pinned={scroll}
         onPick={answered ? undefined : onPick} onDraft={onTicks}
         onLook={answered ? undefined : surah => { setCard(surah); onLook?.(); }} onBox={answered ? setCard : undefined}
         header={<View style={{ marginHorizontal: scroll ? -PAGE_GUTTER : 0 }}>{header}</View>} moves={people ? 'اسحب الاسم إلى مكانه' : undefined} taps={people ? 'اضغط أي اسم لترى بطاقته.' : undefined}

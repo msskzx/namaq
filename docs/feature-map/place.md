@@ -25,6 +25,8 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
 - [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)

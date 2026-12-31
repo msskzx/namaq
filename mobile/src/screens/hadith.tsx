@@ -4,12 +4,10 @@ import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } f
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useFocusEffect } from 'expo-router';
-import { openBab, openBook, openSahih, goTo } from '@/lib/ways';
-import { placeOf } from '@shared/sahih';
+import { openBook, goTo } from '@/lib/ways';
+import { ReportCard } from '@/components/ReportCard';
 import { num } from '@shared/quran/arabicNumber';
-import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import Card from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
@@ -18,12 +16,9 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { fortyCollection } from '@/lib/hadith';
-import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith } from '@/lib/sahih';
-import { hadithFound, type BabHit, type ReportHit } from '@/lib/hadithSearch';
+import { sahihIndex, SAHIH_SLUGS, lastRead } from '@/lib/sahih';
+import { hadithFound } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
-import { babWords, openingWords } from '@shared/hadith/reportText';
-import type { Passage } from '@shared/bookText';
-import Preserved from '@/ui/Preserved';
 import { ContinueHadithPost } from '@/components/HomeFeed';
 import { HeadPictures } from '@/ui/headArt';
 import { FortyList } from '@/components/FortyCard';
@@ -49,22 +44,6 @@ type Found = 'hadith' | 'babs' | 'forty';
 const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
 
 const SEARCH_STEP = 40;
-
-function ReportCard({ hit, palette }: { hit: ReportHit; palette: Palette }) {
-  const hadith = useLinkedHadith(hit.book, hit.n);
-  return <Hit hit={hit} words={hadith ? openingWords(hit.book, hadith) : undefined} palette={palette} />;
-}
-
-function Hit({ hit, words, palette }: { hit: ReportHit | BabHit; words?: Passage; palette: Palette }) {
-  const book = sahihIndex(hit.book);
-  const kitab = 'kitab' in hit && !hit.n ? book.kitabs.find(each => each.n === hit.kitab) : placeOf(book, hit.n)?.kitab;
-  return (
-    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" onPress={() => ('kitab' in hit && !hit.n ? openBab(hit.book, hit.kitab, hit.bab) : openSahih(hit.book, hit.n))}>
-      <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${book.title}${hit.n ? ` ${num(hit.n)}` : ''}، ${kitab?.title ?? ''}`}</Text>
-      {words ? <Preserved passage={words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
-    </Card>
-  );
-}
 
 export default function HadithScreen() {
   const palette = usePalette();
@@ -101,13 +80,10 @@ export default function HadithScreen() {
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
-            {list === 'babs' && found.babs.slice(0, count).map(hit => {
-              const title = sahihIndex(hit.book).kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab]?.title;
-              return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
-            })}
+            {list === 'babs' && found.babs.slice(0, count).map(hit => <ReportCard key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} query={typed} palette={palette} />)}
             {list === 'forty' && <FortyList entries={found.forty.slice(0, count)} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />}
             {list === 'hadith' && <>
-              {found.hadith.slice(0, count).map(hit => <ReportCard key={`h-${hit.book}-${hit.n}`} hit={hit} palette={palette} />)}
+              {found.hadith.slice(0, count).map(hit => <ReportCard key={`h-${hit.book}-${hit.n}`} hit={hit} query={typed} palette={palette} />)}
               {!found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
             </>}
           </Animated.View>
