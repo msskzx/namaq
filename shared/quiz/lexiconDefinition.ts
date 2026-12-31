@@ -16,8 +16,7 @@ const COMMON = new Set(['الذي', 'التي', 'الذين', 'وهو', 'وهي'
 const CHOICES = 4;
 const HALF = 0.5;
 
-let pairs: Pair[] | undefined;
-export const definitionPairs = () => (pairs ??= pool('lexicon').definition.map(unstore));
+const definitions = () => pool('lexicon').definition;
 
 export const contentWords = (text: string) => new Set(markless(text).bare.split(/\s+/u).map(word => word.replace(/^(?:وال|بال|كال|فال|ال|و)/u, '')).filter(word => word.length > 2 && !COMMON.has(word)));
 const headOf = (pair: Pair) => markless(pair.word).bare.slice(2);
@@ -25,8 +24,9 @@ const near = (a: Pair, b: Pair) => bareWord(a.word) === bareWord(b.word) || cont
 
 function question(pair: Pair, random: Random): ChoiceQuestion {
   const wrong: Pair[] = [];
-  for (const other of shuffle(definitionPairs(), random)) {
+  for (const stored of shuffle(definitions(), random)) {
     if (wrong.length === CHOICES - 1) break;
+    const other = unstore(stored);
     if (!near(pair, other) && !wrong.some(each => near(each, other))) wrong.push(other);
   }
   const shown = shuffle([pair, ...wrong], random);
@@ -49,6 +49,6 @@ export const lexiconDefinitionQuiz: ChoiceKind = {
   id: LEXICON_DEFINITION,
   name: LEXICON_DEFINITION_NAME,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(definitionPairs(), random).slice(0, limit).map(pair => question(pair, random)),
-  count: () => definitionPairs().length,
+  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(definitions(), random).slice(0, limit).map(stored => question(unstore(stored), random)),
+  count: () => definitions().length,
 };
