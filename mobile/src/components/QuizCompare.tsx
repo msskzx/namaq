@@ -1,4 +1,4 @@
-import { Fragment, useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -76,8 +76,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
         <Line key="asked" line={ask.asked} palette={palette}>
           {pieces.map((piece, i) => 'given' in piece
             ? wordsOf(ask.asked, piece.given, palette, String(i))
-            : <Fragment key={i}><RowItem><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>
-              {blanks[piece.blank].rest.length > 0 && <AyahWords look={{ color: palette.muted }}>{blanks[piece.blank].rest.join(' ')}</AyahWords>}</Fragment>)}
+            : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
         </Line>)}
     </QuizAyat>
   );
