@@ -11,6 +11,7 @@ import Sheet from '@/ui/Sheet';
 import Choices from '@/ui/Choices';
 import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
+import { useReadyOrOwn } from '@/lib/hooks/useReadyOrOwn';
 import { heldStore } from '@/lib/hooks/heldStore';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { forPhone } from '@/lib/later';
@@ -41,7 +42,6 @@ export const interestsLabel = (picked: readonly ItemKind[]) => {
 
 export function InterestTree({ palette }: { palette: Palette }) {
   const picked = usePicked();
-  settledPicked.useHold();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) => setOpen(now => new Set(now.has(id) ? [...now].filter(each => each !== id) : [...now, id]));
   return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked.length ? picked : ALL_ITEMS} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;
@@ -51,16 +51,16 @@ const sameItems = (a: readonly ItemKind[], b: readonly ItemKind[]) => a.length =
 
 export function InterestPicker({ palette }: { palette: Palette }) {
   const picked = usePicked();
-  const [own, setOwn] = useState(false);
-  const preset = own ? null : sameItems(picked, FIRST_ITEMS) ? 'first' : !picked.length || sameItems(picked, EVERY_ITEM) ? 'all' : null;
+  settledPicked.useHold();
+  const { at, ready, own } = useReadyOrOwn<'first' | 'all', readonly ItemKind[]>({ from: sameItems(picked, FIRST_ITEMS) ? 'first' : !picked.length || sameItems(picked, EVERY_ITEM) ? 'all' : 'own', value: picked, write: pickedItems.write });
   return (
     <View style={{ gap: 14 }}>
-      <Choices palette={palette} at={preset ?? 'own'} choices={[
-        { id: 'first', name: 'المقترح', line: 'الأنسب للبداية', pick: () => { setOwn(false); pickedItems.write(FIRST_ITEMS); } },
-        { id: 'all', name: 'كل شيء', line: 'كل العلوم وكل أنواع الأسئلة', pick: () => { setOwn(false); pickedItems.write(EVERY_ITEM); } },
-        { id: 'own', name: 'أختار بنفسي', line: 'قسمًا قسمًا', pick: () => setOwn(true) },
+      <Choices palette={palette} at={at} choices={[
+        { id: 'first', name: 'المقترح', line: 'الأنسب للبداية', pick: () => ready('first', FIRST_ITEMS) },
+        { id: 'all', name: 'كل شيء', line: 'كل العلوم وكل أنواع الأسئلة', pick: () => ready('all', EVERY_ITEM) },
+        { id: 'own', name: 'أختار بنفسي', line: 'قسمًا قسمًا', pick: () => own(picked) },
       ]} />
-      {!preset && <InterestTree palette={palette} />}
+      {at === 'own' && <InterestTree palette={palette} />}
     </View>
   );
 }

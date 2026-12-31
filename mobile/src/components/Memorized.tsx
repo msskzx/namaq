@@ -14,6 +14,7 @@ import { Tap } from '@/ui/Tap';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useReadyOrOwn } from '@/lib/hooks/useReadyOrOwn';
 import { heldStore } from '@/lib/hooks/heldStore';
 import { fillStyle } from '@/ui/fillStyle';
 
@@ -34,7 +35,7 @@ const cell = (on: boolean, palette: Palette) => ({ borderWidth: 1, borderColor: 
 
 const JuzCell = memo(function JuzCell({ n, on, onToggle, palette }: CellProps) {
   return (
-    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`الجزء ${num(n)}`}
+    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`الجزء ${num(n)}`}
       style={{ flexBasis: '14.5%', flexGrow: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', ...cell(on, palette) }}>
       <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 17 }}>{num(n)}</Text>
     </Tap>
@@ -43,7 +44,7 @@ const JuzCell = memo(function JuzCell({ n, on, onToggle, palette }: CellProps) {
 
 const SurahRow = memo(function SurahRow({ n, on, onToggle, palette }: CellProps) {
   return (
-    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={surahNames[n]}
+    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={surahNames[n]}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor: palette.paperDeep }}>
       <Text style={{ width: 30, color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(n)}</Text>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{surahNames[n]}</Text>
@@ -60,10 +61,9 @@ const isAmma = (memorized: Memorized | null) => !!memorized && 'unit' in memoriz
 export function MemorizedPicker({ palette }: { palette: Palette }) {
   const memorized = useMemorized();
   settled.useHold();
-  const [own, setOwn] = useState(false);
   const all = !!memorized && 'all' in memorized;
-  const at = own ? 'own' : all ? 'all' : isAmma(memorized) ? 'amma' : memorized ? 'own' : null;
-  const pick = (value: Memorized) => { setOwn(false); writeMemorized(value); setMemorizedAsked(); };
+  const { at, ready, own } = useReadyOrOwn<'amma' | 'all', Memorized | null>({ from: all ? 'all' : isAmma(memorized) ? 'amma' : memorized ? 'own' : null, value: memorized, write: writeMemorized });
+  const answer = (id: 'amma' | 'all', value: Memorized) => { ready(id, value); setMemorizedAsked(); };
   const [unit, setUnit] = useState<'juz' | 'surah'>(() => (memorized && 'unit' in memorized ? memorized.unit : 'juz'));
   useOnChange([memorized], () => { if (memorized && 'unit' in memorized) setUnit(memorized.unit); });
   const picked = memorized && 'unit' in memorized && memorized.unit === unit ? memorized.picked : [];
@@ -77,16 +77,16 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
   return (
     <View style={{ gap: 10 }}>
       <Choices palette={palette} at={at} choices={[
-        { id: 'amma', name: 'جزء عمّ', line: 'من النبأ إلى الناس', pick: () => pick(AMMA) },
-        { id: 'all', name: 'القرآن كله', line: 'الأجزاء الثلاثون', pick: () => pick({ all: true }) },
-        { id: 'own', name: 'أختار بنفسي', line: 'أجزاء أو سور', pick: () => { setOwn(true); if (all) writeMemorized(null); } },
+        { id: 'amma', name: 'جزء عمّ', line: 'من النبأ إلى الناس', pick: () => answer('amma', AMMA) },
+        { id: 'all', name: 'القرآن كله', line: 'الأجزاء الثلاثون', pick: () => answer('all', { all: true }) },
+        { id: 'own', name: 'أختار بنفسي', line: 'أجزاء أو سور', pick: () => own(all ? null : memorized) },
       ]} />
       {at === 'own' && <>
         <View accessibilityRole="radiogroup" accessibilityLabel="أختار" style={{ flexDirection: 'row', borderWidth: 1, borderColor: palette.rule, borderRadius: 10, padding: 2, gap: 2 }}>
           {(['juz', 'surah'] as const).map(value => {
             const on = unit === value;
             return (
-              <Tap key={value} onPress={() => setUnit(value)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+              <Tap key={value} onPress={() => setUnit(value)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on}
                 style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...fillStyle(palette, on) }}>
                 <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 15 }}>{value === 'juz' ? 'الأجزاء' : 'السور'}</Text>
               </Tap>

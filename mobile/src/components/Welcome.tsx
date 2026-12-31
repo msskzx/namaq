@@ -13,6 +13,7 @@ import { HALF_SHAPE, HalfDoors } from '@/ui/SectionDoors';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import type { HeadArt } from '@/ui/headArt';
 import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { onPicture, type PICTURE_GROUND } from '@/lib/palette';
 import { SCENE_SOURCE } from '@/lib/welcome';
 
@@ -150,7 +151,8 @@ function StopPage({ stop, page, onNext, palette }: { stop: Stop; page: Size; onN
 export default function Welcome({ palette }: { palette: Palette }) {
   const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const [step, setStep] = useState(0);
-  const done = () => { interestsAsked.write(); setStep(0); newVisit(); };
+  useOnChange([asked], () => { if (!asked) setStep(0); });
+  const done = () => { interestsAsked.write(); newVisit(); };
   return (
     <FullScreen open={!asked} onClose={done} title="" end="تخطَّ" palette={palette}>
       <StepDots names={NAMES} at={step} onPick={setStep} palette={palette} />

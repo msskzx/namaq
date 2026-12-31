@@ -58,6 +58,24 @@ test.describe('the choices in settings, before anything is picked', () => {
   });
 });
 
+test.describe('with two juz memorized', () => {
+  test.use({ seed: { memorized: { unit: 'juz', picked: [29, 30] } } });
+
+  test('one\'s own list stays open whatever is ticked, and comes back after another answer', async ({ page }) => {
+    const juz = (name: string) => page.getByRole('checkbox', { name, exact: true });
+    await open(page, '/settings');
+    await page.getByRole('button', { name: /^ما أحفظه:/ }).click();
+    await juz('الجزء ٢٩').click();
+    await expect(juz('الجزء ٣٠')).toBeChecked();
+    await juz('الجزء ٢٨').click();
+    await page.getByRole('radio', { name: /^القرآن كله،/ }).click();
+    await expect(juz('الجزء ٣٠')).toHaveCount(0);
+    await page.getByRole('radio', { name: /^أختار بنفسي،/ }).click();
+    await expect(juz('الجزء ٢٨')).toBeChecked();
+    expect(JSON.parse((await stored(page, 'memorized'))!)).toEqual({ unit: 'juz', picked: [28, 30] });
+  });
+});
+
 test.describe('with balagha and the sira picked', () => {
   test.use({ seed: { interests: '["balagha","sira"]', 'interests-surprise': '0' } });
 
