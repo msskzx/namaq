@@ -70,7 +70,7 @@ export default function TarajimScreen() {
             ? <Empty text="لا أحد بهذا الاسم في التراجم المضافة بعد" palette={palette} />
             : <>
                 <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{counted(found.length, ['ترجمة', 'ترجمتان', 'تراجم'])}</Text>
-                <PersonRows people={found} palette={palette} />
+                <PersonRows people={found} among={{ find: query.trim() }} palette={palette} />
               </>
         ) : (
           <>

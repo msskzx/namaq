@@ -56,7 +56,7 @@ export default function PeopleScreen() {
         {parts.map(part => (
           <View key={part.heading} style={{ gap: 6 }}>
             {part.heading ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text> : null}
-            <PersonRows people={part.people} group={title} palette={palette} />
+            <PersonRows people={part.people} group={title} among={{ title, find: query.trim() }} palette={palette} />
           </View>
         ))}
       </ScrollView>

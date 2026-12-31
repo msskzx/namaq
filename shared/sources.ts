@@ -518,6 +518,17 @@ export const SOURCES: Source[] = [
     uses: [USE.voice],
   },
   {
+    id: 'quran-asr-small', group: 'data',
+    title: { ar: 'نموذج quran-asr-small لمراجعة الحروف المسموعة', en: 'quran-asr-small recitation model' },
+    author: { ar: 'Abdou', en: 'Abdou' },
+    link: { url: 'https://huggingface.co/Abdou/quran-asr-small', label: 'huggingface.co' },
+    licence: {
+      ar: 'MIT. يُنزَّل مرة واحدة ويعمل على الجهاز فقط.',
+      en: 'MIT. Downloaded once; it runs on the device only.',
+    },
+    uses: [USE.voice],
+  },
+  {
     id: 'onnxruntime-react-native', group: 'code',
     title: { ar: 'ONNX Runtime React Native', en: 'ONNX Runtime React Native' }, author: { ar: 'Microsoft', en: 'Microsoft' },
     link: { url: 'https://onnxruntime.ai', label: 'onnxruntime.ai' },

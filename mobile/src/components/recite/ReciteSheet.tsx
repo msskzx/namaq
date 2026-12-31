@@ -14,7 +14,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { juzOf } from '@shared/quran/juz';
 import { juzName } from '@shared/quran/mushafMarks';
 import { ALL_FORGOTTEN, forgottenBySurah, parseKey, reviewAyatIn, type AyahKey, type ReviewScope } from '@shared/quran/recite';
-import { VOICE_MODEL } from '@shared/quran/voice/model';
+import { LETTER_MODEL, VOICE_MODEL } from '@shared/quran/voice/model';
 import type { Palette } from '@/lib/theme';
 
 export type ReciteStart =
@@ -24,7 +24,7 @@ export type ReciteStart =
   | { kind: 'forgotten'; scope: ReviewScope; fromPage: boolean };
 
 type Choice = ReciteStart['kind'];
-const DOWNLOAD_LINE = `أول مرة: تنزيل ${num(Math.round(VOICE_MODEL.bytes / 1e6))} ميغابايت`;
+const DOWNLOAD_LINE = `أول مرة: تنزيل ${num(Math.round((VOICE_MODEL.bytes + LETTER_MODEL.bytes) / 1e6))} ميغابايت`;
 const ANYWHERE_LINE = 'ابدأ من أي موضع، والمصحف ينتقل إليه';
 type Which = 'all' | 'surah' | 'juz' | 'pick';
 

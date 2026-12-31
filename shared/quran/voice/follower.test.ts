@@ -3,7 +3,7 @@ import { printedPages } from '../quranData';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
 import type { RecitePosition } from '../recite';
 import { pageModel } from '../recitePage';
-import { createFollower, FORGET_SECONDS, PAUSE_SECONDS, VOWEL_CERTAINTY, type Listen, type WordEvent } from './follower';
+import { createFollower, type Confirm, FORGET_SECONDS, PAUSE_SECONDS, VOWEL_CERTAINTY, type Listen, type WordEvent } from './follower';
 import { MAX_FRAMES, SAMPLE_RATE } from './logMel';
 import { soundBook } from './place';
 import { createRecitation } from './recitation';
@@ -81,7 +81,7 @@ describe('a reciter heard letter by letter', () => {
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
   const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
   const book = soundBook(Object.keys(quran).map(key => ({ key, words: wordsOf(key) })));
-  const reader = (said: (string | number)[]) => {
+  const reader = (said: (string | number)[], confirm?: Confirm) => {
     const spoken = said.flatMap(part => (typeof part === 'number' ? pause(part) : [...part]));
     let from = 0;
     const listen: Listen = async (_, frames) => {
@@ -94,7 +94,7 @@ describe('a reciter heard letter by letter', () => {
       }
       return { logprobs, frames: out };
     };
-    const follower = createFollower({ listen, symbols: letters, basmala: BASMALA });
+    const follower = createFollower({ listen, symbols: letters, basmala: BASMALA, confirm });
     const chunk = FRAMES_A_LETTER * 320;
     const play = async (onEvents: (events: WordEvent[], at: number) => void) => {
       for (const [at, letter] of [...spoken, ...pause(2)].entries()) {
@@ -105,8 +105,9 @@ describe('a reciter heard letter by letter', () => {
     };
     return { follower, play };
   };
-  const recite = async (words: string[], ...said: (string | number)[]) => {
-    const { follower, play } = reader(said);
+  const recite = (words: string[], ...said: (string | number)[]) => reciteChecked(words, undefined, ...said);
+  const reciteChecked = async (words: string[], confirm: Confirm | undefined, ...said: (string | number)[]) => {
+    const { follower, play } = reader(said, confirm);
     const verdicts: string[] = [];
     follower.follow(words, { fresh: true });
     await play(events => {
@@ -163,6 +164,17 @@ describe('a reciter heard letter by letter', () => {
     const slipped = 'قُلهُوَللَااهُفَسف';
     expect((await recite(words, slipped)).slice(0, 4)).toEqual(['right', 'right', 'right', 'wrong']);
     expect(await recite(words, slipped, 2, IKHLAS, 'ءَللَااهُصصَمَد')).toEqual(allRight(words));
+  });
+
+  it.each([['قل هو الله احد الله', 'right'], ['قل هو الله فسف الله', 'wrong'], ['احد', 'wrong'], ['', 'wrong']])('has a doubtful word judged by the second model, which hears «%s»', async (heardAgain, verdict) => {
+    const words = [...wordsOf('112:1'), ...wordsOf('112:2')];
+    const asked: number[] = [];
+    const confirm: Confirm = async samples => { asked.push(samples.length); return heardAgain; };
+    expect(await reciteChecked(words, confirm, 'قُلهُوَللَااهُفَسف', 'ءَللَااهُصصَمَد')).toEqual(['right', 'right', 'right', verdict, 'right', 'right']);
+    expect(asked).toHaveLength(1);
+    asked.length = 0;
+    await reciteChecked(words, confirm, IKHLAS, 'ءَللَااهُصصَمَد');
+    expect(asked).toEqual([]);
   });
 
   it('clears a slip in a word that is written with a silent letter', async () => {

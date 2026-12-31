@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chainSentence, genitive } from '@shared/tarajimGraph';
-import { tiesGraph, allPeople, personName, searchPeople, sentenceName, tiePairs, tiePair } from './tarajim';
+import { byVolume, tiesGraph, allPeople, heldGroups, peopleAmong, personName, personOrder, searchPeople, sentenceName, tiePairs, tiePair } from './tarajim';
 
 const MARKS = /[ً-ْٰ]/u;
 
@@ -35,5 +35,16 @@ describe('the search of the people', () => {
     ['خالد', 'khalid-ibn-al-walid'], ['فاطمة', 'fatimah-bint-muhammad'], ['معاذ', 'muadh-ibn-jabal'],
   ])('shows for «%s» first %s', (query, slug) => {
     expect(slugs(query)[0]).toBe(slug);
+  });
+});
+
+describe('the people a person page turns through', () => {
+  const slugs = (people: readonly { slug: string }[]) => people.map(({ slug }) => slug);
+
+  it('are the ones the list showed, in its order, and everyone when it was the whole list', () => {
+    for (const { key } of heldGroups()) expect(slugs(peopleAmong({ title: key })), key).toEqual(slugs(byVolume(searchPeople('', key)).flatMap(part => part.people)));
+    expect(slugs(peopleAmong({ people: 'umar-ibn-al-khattab,abu-bakr-as-siddiq' }))).toEqual(['umar-ibn-al-khattab', 'abu-bakr-as-siddiq']);
+    expect(peopleAmong({})).toBe(personOrder());
+    expect(slugs(personOrder()).slice(0, 2)).toEqual(['prophet-muhammad', 'abu-bakr-as-siddiq']);
   });
 });
