@@ -36,7 +36,7 @@ const PEOPLE: readonly DoorLink[] = [
 ];
 const TOGETHER: readonly DoorLink[] = [
   { label: 'النسب', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab') },
-  { label: 'شبكة الصلات', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between') },
+  { label: 'العلاقات', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between') },
   { label: 'حياتهم معًا', picture: require('../../assets/doors/life.webp'), way: pageWay('/life') },
 ];
 

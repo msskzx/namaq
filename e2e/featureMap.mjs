@@ -68,7 +68,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/place`, name: 'صفحة الموضع', section: 'التراجم', from: [['قسم من الغزوة', 'صفحة الموضع']], sample: '?name=بدر' },
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك'], ['قسم من الغزوة', '‹خريطة سنة الغزوة›'], ['صفحة الموضع', '‹الخريطة أعلى الصفحة›'], ['الترجمة', 'أماكنه', 'افتح خريطة أماكنه']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب'], ['الترجمة', 'نسبه']] },
-  { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
+  { file: `${IN_EVERY_TAB}/between`, name: 'العلاقات', section: 'التراجم', from: [['التراجم', 'العلاقات']] },
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم معًا', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'حياته', 'افتح حياته']] },
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },
@@ -202,7 +202,7 @@ a sira story (\`e2e/featureCrawl.mjs\`), and taps it, or the control in its card
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
 a name («ارسم نسب …»), and the drawings that pick a person on a tap and open the page from «ترجمته» (\`PICKS\`:
-الصلات, شبكة الصلات). Sheets and the home feed on other days are not walked by the test; \`npm run feature-crawl\`
+الصلات, العلاقات). Sheets and the home feed on other days are not walked by the test; \`npm run feature-crawl\`
 walks the same screens from \`mobile/dist-phone\` (built by \`npm run phone -- start\`), and \`DAYS=14 npm run
 feature-crawl -- الرئيسية\` walks the feed on fourteen days.
 

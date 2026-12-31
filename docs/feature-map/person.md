@@ -25,7 +25,7 @@ flowchart RL
 - [قسم من الترجمة](person-part.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [شبكة الصلات](between.md)
+- [العلاقات](between.md)
 - [الصلات](ties.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [مادة المعجم](lexicon-entry.md)
