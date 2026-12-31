@@ -7,7 +7,7 @@ import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Bookmark, BookOpenText, Copy, List, Search, Send } from 'lucide-react-native';
@@ -137,7 +137,8 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   const topRoom = insets.top + AIM_ROOM;
   const aimedAt = useRef<number | null>(null);
   const scrollToAim = () => {
-    if (aimedAt.current !== null) scroller.current?.scrollTo({ y: Math.max(0, aimedAt.current - topRoom), animated: false });
+    const aimed = aimedAt.current;
+    if (aimed !== null) appScroll(() => scroller.current?.scrollTo({ y: Math.max(0, aimed - topRoom), animated: false }), false);
   };
   const onAim = (y: number) => { aimedAt.current = y; scrollToAim(); };
   const stopAiming = () => { aimedAt.current = null; setAim(null); };
