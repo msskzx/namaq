@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookOpenCheck, BookOpenText, Check } from 'lucide-react-native';
 import { memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
@@ -14,24 +14,13 @@ import { Tap } from '@/ui/Tap';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { heldStore } from '@/lib/hooks/heldStore';
 import { fillStyle } from '@/ui/fillStyle';
 
 const useMemorized = () => useSyncExternalStore(subscribeMemorized, readMemorized);
 
-let picking = 0;
-const pickingListeners = new Set<() => void>();
-const subscribePicking = (listener: () => void) => { pickingListeners.add(listener); return () => { pickingListeners.delete(listener); }; };
-const isPicking = () => picking > 0;
-const setPicking = (change: number) => { picking += change; pickingListeners.forEach(listener => listener()); };
-
-export function useSettledMemorized() {
-  const memorized = useMemorized();
-  const open = useSyncExternalStore(subscribePicking, isPicking);
-  const [settled, setSettled] = useState(memorized);
-  if (!open && settled !== memorized) setSettled(memorized);
-  return open ? settled : memorized;
-}
+const settled = heldStore({ read: readMemorized, subscribe: subscribeMemorized });
+export const useSettledMemorized = settled.useValue;
 
 export function memorizedLabel(memorized: Memorized | null) {
   if (!memorized) return 'لم تختر بعد';
@@ -51,22 +40,47 @@ export function useWholeQuran() {
 export const WholeQuranButton = ({ whole }: { whole: ReturnType<typeof useWholeQuran> }) =>
   <Button Icon={BookOpenText} label="القرآن كله" active={whole.all} onPress={whole.toggle} />;
 
+type CellProps = { n: number; on: boolean; onToggle: (n: number) => void; palette: Palette };
+const cell = (on: boolean, palette: Palette) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
+
+const JuzCell = memo(function JuzCell({ n, on, onToggle, palette }: CellProps) {
+  return (
+    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`الجزء ${num(n)}`}
+      style={{ flexBasis: '14.5%', flexGrow: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', ...cell(on, palette) }}>
+      <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 17 }}>{num(n)}</Text>
+    </Tap>
+  );
+});
+
+const SurahRow = memo(function SurahRow({ n, on, onToggle, palette }: CellProps) {
+  return (
+    <Tap onPress={() => onToggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={surahNames[n]}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor: palette.paperDeep }}>
+      <Text style={{ width: 30, color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(n)}</Text>
+      <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{surahNames[n]}</Text>
+      <View style={{ width: 22, height: 22, borderRadius: 6, alignItems: 'center', justifyContent: 'center', ...cell(on, palette) }}>
+        {on && <Check size={16} color={palette.onAccent} />}
+      </View>
+    </Tap>
+  );
+});
+
 export function MemorizedPicker({ palette, whole: given }: { palette: Palette; whole?: ReturnType<typeof useWholeQuran> }) {
   const memorized = useMemorized();
   const own = useWholeQuran();
   const whole = given ?? own;
-  useOnChange([], () => setPicking(1));
-  useOnLeave(() => setPicking(-1));
+  settled.useHold();
   const [unit, setUnit] = useState<'juz' | 'surah'>(() => (memorized && 'unit' in memorized ? memorized.unit : 'juz'));
   useOnChange([memorized], () => { if (memorized && 'unit' in memorized) setUnit(memorized.unit); });
   const all = whole.all;
   const picked = memorized && 'unit' in memorized && memorized.unit === unit ? memorized.picked : [];
-  const toggle = (n: number) => {
-    const next = picked.includes(n) ? picked.filter(p => p !== n) : [...picked, n];
+  const toggle = useCallback((n: number) => {
+    const now = readMemorized();
+    const was = now && 'unit' in now && now.unit === unit ? now.picked : [];
+    const next = was.includes(n) ? was.filter(p => p !== n) : [...was, n];
     writeMemorized(next.length ? { unit, picked: next } : null);
     setMemorizedAsked();
-  };
-  const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
+  }, [unit]);
   return (
     <View style={{ gap: 10 }}>
       {!given && <View style={{ alignItems: 'flex-start' }}><WholeQuranButton whole={whole} /></View>}
@@ -84,31 +98,11 @@ export function MemorizedPicker({ palette, whole: given }: { palette: Palette; w
         </View>
         {unit === 'juz' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {Array.from({ length: 30 }, (_, i) => i + 1).map(n => {
-              const on = picked.includes(n);
-              return (
-                <Tap key={n} onPress={() => toggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`الجزء ${num(n)}`}
-                  style={{ flexBasis: '14.5%', flexGrow: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', ...cell(on) }}>
-                  <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 17 }}>{num(n)}</Text>
-                </Tap>
-              );
-            })}
+            {Array.from({ length: 30 }, (_, i) => i + 1).map(n => <JuzCell key={n} n={n} on={picked.includes(n)} onToggle={toggle} palette={palette} />)}
           </View>
         ) : (
           <ScrollView nestedScrollEnabled style={{ height: 280, borderWidth: 1, borderColor: palette.rule, borderRadius: 10 }}>
-            {Array.from({ length: 114 }, (_, i) => i + 1).map(n => {
-              const on = picked.includes(n);
-              return (
-                <Tap key={n} onPress={() => toggle(n)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={surahNames[n]}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor: palette.paperDeep }}>
-                  <Text style={{ width: 30, color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(n)}</Text>
-                  <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{surahNames[n]}</Text>
-                  <View style={{ width: 22, height: 22, borderRadius: 6, alignItems: 'center', justifyContent: 'center', ...cell(on) }}>
-                    {on && <Check size={16} color={palette.onAccent} />}
-                  </View>
-                </Tap>
-              );
-            })}
+            {Array.from({ length: 114 }, (_, i) => i + 1).map(n => <SurahRow key={n} n={n} on={picked.includes(n)} onToggle={toggle} palette={palette} />)}
           </ScrollView>
         )}
       </>}
