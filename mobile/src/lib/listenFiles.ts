@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
-import { AUDIO_SOURCE, WEBSITE, type AudioSource } from '@shared/downloadSources';
+import { AUDIO_SOURCE, WEBSITE, WORKER, type AudioSource } from '@shared/downloadSources';
 import { ayahAudioUrl, ayahFile, reciterOf } from '@shared/quran/recitation';
 import { applySync, syncDue, type AudioRow, type SyncResult } from '@shared/quran/recitationSync';
 import { arrayOf, isNumberIn, isRecord, isString, readJson, writeJson } from './storage';
@@ -75,11 +75,11 @@ export function bytesOf(reciter: number): number {
   try { const dir = folder(reciter); return dir.exists ? dir.size ?? 0 : 0; } catch { return 0; }
 }
 
-async function websiteSync(reciter: number, token?: string): Promise<SyncResult | { resync: true }> {
+async function serverSync(address: string, reciter: number, token?: string): Promise<SyncResult | { resync: true }> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 20_000);
   try {
-    const response = await fetch(`${WEBSITE}/api/quran/listen-sync?r=${reciter}${token ? `&t=${encodeURIComponent(token)}` : ''}`, { signal: abort.signal });
+    const response = await fetch(`${address}?r=${reciter}${token ? `&t=${encodeURIComponent(token)}` : ''}`, { signal: abort.signal });
     if (!response.ok) throw new Error(`listen-sync ${response.status}`);
     return await response.json();
   } finally {
@@ -92,7 +92,11 @@ async function directSync(reciter: number): Promise<SyncResult> {
   return { token: 'direct', full: keys.map((key, i) => ({ id: i + 1, key, url: ayahAudioUrl(reciterOf(reciter), key) })), upsert: [], remove: [] };
 }
 
-const AUDIO_SOURCES: Record<AudioSource, (reciter: number, token?: string) => Promise<SyncResult | { resync: true }>> = { website: websiteSync, direct: directSync };
+const AUDIO_SOURCES: Record<AudioSource, (reciter: number, token?: string) => Promise<SyncResult | { resync: true }>> = {
+  website: (reciter, token) => serverSync(`${WEBSITE}/api/quran/listen-sync`, reciter, token),
+  worker: (reciter, token) => serverSync(`${WORKER}/listen-sync`, reciter, token),
+  direct: directSync,
+};
 const fetchSync = (reciter: number, token?: string) => AUDIO_SOURCES[AUDIO_SOURCE](reciter, token);
 
 const deleteFile = (reciter: number, key: string) => { try { const file = fileOf(reciter, key); if (file.exists) file.delete(); } catch (error) { reportError('listen: delete file', error); } };
