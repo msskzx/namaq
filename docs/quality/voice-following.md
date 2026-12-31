@@ -14,6 +14,16 @@ cheapest way to read those letters as the words of the page.
   from the one before it.
 - **Beginning.** Until the first word is decided, the same letters are also read as the isti'adha, the basmala, or
   both. While one of them fits about as well, no word is judged.
+- **The basmala between two surahs.** Leaving it out costs almost nothing (`SKIP_SPARE`). Before, the follower waited 6
+  to 7 seconds for it and marked the first words of the surah.
+- **A word is shown when all its letters were heard**, without waiting for the next word. If what follows shows that it
+  was another word, it turns red then. The last word of the page waits for the next sound or for 0.3 seconds of silence.
+- **Reciting again.** After the last word of the page the app goes on listening, and searches only among the ayat of
+  that page. When the page turned by itself, it searches that page and the one before, and no silence counts as
+  forgetting until something is said. The red words of the first round are cleared when the second begins.
+- **Turning the page** keeps the sound heard after the last word, because it is often the start of the next page.
+- **«ن» before «م».** An unvoiced «ن» at the end of a word is not expected when the next word begins with «م». In
+  «حَبۡلٞ مِّن مَّسَدِۭ» only one «م» is heard, and «مِّن» was marked as left out.
 
 ## What the reader sees
 
@@ -27,12 +37,14 @@ Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
 ## Finding the place
 
 Owner, 2026-12-31: a person can press start without choosing a place, and the mushaf goes to what they recite.
-`shared/quran/voice/place.ts` compares the first letters heard with the whole Quran.
+`shared/quran/voice/place.ts` compares what was heard with the starts of the 6,236 ayat. Reciting begins at the start of
+an ayah, so no other word is a candidate.
 
 - **When it searches.** Only at the start, and only when the recitation begins with the first ayah of the page. An ayah
   chosen lower on the page, «تابع» and the review of forgotten words never search.
-- **When it goes.** The letters must fit one place, with at most 30% of them misheard, and fit it by two letters
-  better than any other place. An ayah that occurs twice goes nowhere until more is recited.
+- **When it goes.** As soon as one ayah fits, by two letters better than any other, with at most 30% of the letters
+  misheard. Under 8 letters all of them must match. There is no fixed number of letters to wait for: «عٓسٓقٓ» needs 5,
+  and «الٓمٓ», which opens six surahs, needs the next word. An ayah that occurs twice goes nowhere until more is recited.
 - **When it stops searching.** After three right words on the open page, 45 letters, or 5 seconds of silence. From then
   on a slip into a similar ayah is a mistake, not a new place.
 - **Before the ayah.** The isti'adha is taken off first, then the basmala. Looking for both at once took the first words
@@ -41,10 +53,14 @@ Owner, 2026-12-31: a person can press start without choosing a place, and the mu
   again would end the search at the first word it shows.
 - **While it searches** no word is marked wrong. The words said before the mushaf turned are shown and judged after it.
 
-Measured on 2026-12-31. On the text, 500 random ayat with 5%, 12% and 20% of the letters misheard: 499, 497 and 493
-found, and one wrong place in all three runs. Half of them needed 11 to 15 letters. With the app's model on 403 ordinary
-recordings: 220 found, 133 too short to tell, and 50 went to another place than the recording's label. In 49 of
-those 50 the label was wrong.
+Measured on 2026-12-31 on the text of 150 random ayat with 0%, 5%, 12% and 20% of the letters misheard: 147, 150, 150
+and 140 found, and no wrong place. Half of them needed 8 to 10 letters. Comparing with every word of the Quran needed 10
+to 13, and took three times as long.
+
+## The waves
+
+The room is never silent, so a fixed level made the waves move while nobody spoke. `loudness.ts` takes the quietest sound
+it heard as the room and draws only what is 8 dB above it. In a room that gets louder the level rises by 1 dB a second.
 
 ## Other models
 
@@ -73,3 +89,18 @@ word of the expected text was then swapped for another word of the Quran, to see
 
 Some recordings start late or stop early, so part of what is left are words nobody said. al-Husary's recordings of
 surahs 112 to 114, with an ayah, two ayat or a whole surah repeated: build 5 marked 4, 5 and 7 words, now none.
+
+### How long a word waits
+
+The time from the end of a word in the recording until the app shows it, in 0.1-second pieces, on surahs 112 to 114:
+
+| Recording | Half within, before | Half within, now | 9 in 10 within, before | 9 in 10 within, now |
+|---|---|---|---|---|
+| al-Husary at 1.6 times his speed | 0.63 s | 0.14 s | 2.17 s | 0.37 s |
+| al-Husary at 2.2 times his speed | 0.58 s | 0.21 s | 1.83 s | 0.60 s |
+| ash-Shuraym | 0.61 s | 0.18 s | 1.43 s | 0.65 s |
+| ash-Shatri | 0.69 s | 0.16 s | 1.27 s | 0.43 s |
+
+The phone adds the time the model takes. On the 229 recordings above, 43 words are marked instead of 41, and 161 swapped
+words are caught instead of 160. Turning the sound into the model's input takes about a quarter of the time it took,
+with the same numbers.

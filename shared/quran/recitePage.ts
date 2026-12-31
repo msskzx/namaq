@@ -113,11 +113,6 @@ export function spokenSteps(model: PageModel, position: RecitePosition, basmala:
   });
 }
 
-export function positionAt(model: PageModel, { key, word }: { key: string; word: number }): RecitePosition {
-  const from: RecitePosition = { start: key, shown: null, words: 0 };
-  return Array.from({ length: word }).reduce<RecitePosition>(position => reciteView(model, position).nextWord() ?? position, from);
-}
-
 export function joinModels(models: PageModel[]): PageModel {
   if (models.length === 1) return models[0];
   const words: Record<string, number> = {};

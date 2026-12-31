@@ -1,18 +1,18 @@
 import { expectedSounds, heardSounds } from './spoken';
 
 export type AyahWords = { key: string; words: readonly string[] };
-export type Place = { key: string; word: number };
-export type Found = { place: Place; from: number };
+export type Found = { key: string; from: number };
 export type Search = { found: Found | null; letters: number };
-export type SoundBook = { letters: string; at: Int32Array; ayah: Int32Array; word: Int32Array; ayat: readonly AyahWords[]; starts: ReadonlyMap<string, number> };
+export type SoundBook = { ayat: readonly AyahWords[]; letters: string; codes: Uint16Array; starts: Int32Array };
 
+const FIRST_CODE = 0x620;
+const CODES = 0x60;
 const PATTERN = 31;
-const FEWEST_LETTERS = 8;
+const FEWEST_LETTERS = 3;
+const FEW_LETTERS = 8;
 const MISHEARD_SHARE = 0.3;
 const CLEARER_BY = 2;
-const MID_AYAH = 1.5;
 const LEAD_SHARE = 0.35;
-const SAME_PLACE = 3;
 const RIVALS = 60;
 const SLACK = 6;
 const BASMALA = '1:1';
@@ -27,26 +27,25 @@ export function soundBook(ayat: readonly AyahWords[]): SoundBook {
     known.set(word, letters);
     return letters;
   };
-  const words = ayat.flatMap(({ words }, ayah) => words.map((text, word) => ({ letters: lettersOf(text), ayah, word })));
-  const at = new Int32Array(words.length);
-  words.forEach(({ letters }, index) => { if (index + 1 < words.length) at[index + 1] = at[index] + letters.length; });
-  const starts = new Map<string, number>();
-  words.forEach(({ ayah, word }, index) => { if (word === 0) starts.set(ayat[ayah].key, index); });
-  return { letters: words.map(({ letters }) => letters).join(''), at, ayah: Int32Array.from(words, ({ ayah }) => ayah), word: Int32Array.from(words, ({ word }) => word), ayat, starts };
+  const said = ayat.map(({ words }) => words.map(lettersOf).join(''));
+  const starts = new Int32Array(ayat.length);
+  said.forEach((letters, ayah) => { if (ayah + 1 < ayat.length) starts[ayah + 1] = starts[ayah] + letters.length; });
+  const letters = said.join('');
+  return { ayat, letters, codes: Uint16Array.from(letters, letter => letter.charCodeAt(0) - FIRST_CODE), starts };
 }
 
-function startDistances({ letters, at }: SoundBook, heard: string): Uint8Array {
+function startDistances({ codes, starts }: SoundBook, heard: string): Uint8Array {
   const size = heard.length;
-  const masks = new Map<string, number>();
-  for (let bit = 0; bit < size; bit++) masks.set(heard[size - 1 - bit], (masks.get(heard[size - 1 - bit]) ?? 0) | (1 << bit));
+  const masks = new Int32Array(CODES);
+  for (let bit = 0; bit < size; bit++) masks[heard.charCodeAt(size - 1 - bit) - FIRST_CODE] |= 1 << bit;
   const high = 1 << (size - 1);
-  const distances = new Uint8Array(at.length);
+  const distances = new Uint8Array(starts.length);
   let up = -1;
   let down = 0;
   let score = size;
-  let word = at.length - 1;
-  for (let i = letters.length - 1; i >= 0; i--) {
-    const match = masks.get(letters[i]) ?? 0;
+  let ayah = starts.length - 1;
+  for (let i = codes.length - 1; i >= 0; i--) {
+    const match = masks[codes[i]];
     const zero = (((match & up) + up) ^ up) | match | down;
     let plus = down | ~(zero | up);
     let minus = up & zero;
@@ -56,7 +55,7 @@ function startDistances({ letters, at }: SoundBook, heard: string): Uint8Array {
     minus <<= 1;
     up = minus | ~(zero | plus);
     down = plus & zero;
-    while (word >= 0 && at[word] === i) distances[word--] = score;
+    if (starts[ayah] === i) distances[ayah--] = score;
   }
   return distances;
 }
@@ -72,35 +71,30 @@ function prefixDistance(heard: string, text: string): { cost: number; until: num
   return { cost, until: row.indexOf(cost) };
 }
 
-export function findPlace(book: SoundBook, text: string, leads: readonly (readonly string[])[], here: string): Search {
+export function findPlace(book: SoundBook, text: string, leads: readonly (readonly string[])[]): Search {
   const sounds = heardSounds(text);
   const all = sounds.map(({ letter }) => letter).join('');
   let after = 0;
+  let led = false;
   for (const lead of leads.map(soundLetters)) {
     const { cost, until } = prefixDistance(lead, all.slice(after));
-    if (cost <= lead.length * LEAD_SHARE) after += until;
+    led = cost <= lead.length * LEAD_SHARE;
+    if (led) after += until;
   }
   const heard = all.slice(after);
   const nowhere: Search = { found: null, letters: heard.length };
   if (heard.length < FEWEST_LETTERS) return nowhere;
-  const distances = startDistances(book, heard.slice(0, PATTERN));
-  const lean = (index: number) => (book.word[index] ? MID_AYAH : 0);
-  let nearest = Infinity;
-  distances.forEach((cost, index) => { nearest = Math.min(nearest, cost + lean(index)); });
-  const rivals: { index: number; cost: number }[] = [];
-  distances.forEach((cost, index) => { if (cost + lean(index) <= nearest + 2 * CLEARER_BY) rivals.push({ index, cost: cost + lean(index) }); });
-  if (rivals.length > RIVALS) return nowhere;
-  if (heard.length > PATTERN) {
-    for (const rival of rivals) {
-      const from = book.at[rival.index];
-      rival.cost = prefixDistance(heard, book.letters.slice(from, from + heard.length + SLACK)).cost + lean(rival.index);
-    }
+  const costs = [...startDistances(book, heard.slice(0, PATTERN))];
+  const nearest = Math.min(...costs);
+  const rivals = costs.flatMap((cost, ayah) => (cost <= nearest + 2 * CLEARER_BY ? [{ ayah, cost }] : []));
+  if (heard.length > PATTERN && rivals.length <= RIVALS) {
+    for (const rival of rivals) rival.cost = prefixDistance(heard, book.letters.slice(book.starts[rival.ayah], book.starts[rival.ayah] + heard.length + SLACK)).cost;
   }
   const best = rivals.reduce((least, one) => (one.cost < least.cost ? one : least));
-  const clear = rivals.every(({ index, cost }) => Math.abs(index - best.index) <= SAME_PLACE || cost - best.cost >= CLEARER_BY);
-  if (best.cost > heard.length * MISHEARD_SHARE || !clear) return nowhere;
-  const { key } = book.ayat[book.ayah[best.index]];
-  const afterBasmala = after > 0 && best.index === (book.starts.get(BASMALA) ?? -Infinity) + book.ayat[0].words.length;
-  const place = afterBasmala ? { key: BASMALA, word: 0 } : { key, word: book.word[best.index] };
-  return { found: { place: Math.abs(best.index - (book.starts.get(here) ?? -Infinity)) <= SAME_PLACE && !afterBasmala && key === here ? { key: here, word: 0 } : place, from: afterBasmala ? 0 : sounds[after]?.at ?? 0 }, letters: heard.length };
+  const clear = rivals.every(({ ayah, cost }) => ayah === best.ayah || cost - best.cost >= CLEARER_BY);
+  if (best.cost > (heard.length < FEW_LETTERS ? 0 : heard.length * MISHEARD_SHARE) || !clear) return nowhere;
+  const opens = book.ayat[0].key === BASMALA;
+  if (opens && best.ayah === 0 && heard.length < book.starts[1] + FEW_LETTERS) return nowhere;
+  const afterBasmala = opens && led && best.ayah === 1;
+  return { found: { key: book.ayat[afterBasmala ? 0 : best.ayah].key, from: afterBasmala ? 0 : sounds[after].at }, letters: heard.length };
 }

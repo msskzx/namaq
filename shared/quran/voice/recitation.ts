@@ -1,17 +1,25 @@
 import type { RecitePosition } from '../recite';
 import { reciteView, spokenSteps, type PageModel, type SpokenStep } from '../recitePage';
 import type { createFollower, WordEvent, WordVerdict } from './follower';
-import type { Place, SoundBook } from './place';
+import { soundBook, type SoundBook } from './place';
 
 export type SaidWord = { key: string; place: number; heard: WordVerdict };
 type Current = { model: PageModel; position: RecitePosition; steps: SpokenStep[]; stepOfWord: number[]; decided: number; passed: number };
 
 export function createRecitation({ follower, basmala, book, found }: {
-  follower: Pick<ReturnType<typeof createFollower>, 'follow'>; basmala: readonly string[]; book: () => SoundBook; found: (place: Place) => void;
+  follower: Pick<ReturnType<typeof createFollower>, 'follow'>; basmala: readonly string[]; book: () => SoundBook; found: (key: string) => void;
 }) {
   let now: Current | null = null;
   let moved = false;
   const past: SpokenStep[] = [];
+
+  const near = (...models: PageModel[]) => {
+    const keys = new Set(models.flatMap(({ order }) => order));
+    return soundBook(book().ayat.filter(({ key }) => keys.has(key)));
+  };
+  const seekIn = (places: SoundBook, here: string) => ({ book: places, here, found: (key: string) => { moved = true; found(key); } });
+
+  const listenAgain = (model: PageModel) => follower.follow([], { fresh: false, seeks: seekIn(near(model), '') });
 
   const goTo = (model: PageModel, position: RecitePosition) => {
     const before = now;
@@ -19,10 +27,13 @@ export function createRecitation({ follower, basmala, book, found }: {
     const steps = spokenSteps(model, position, basmala);
     const untouched = !position.shown && !position.words;
     const again = before?.model === model && untouched;
-    const seeks = !moved && (again || !before) && untouched && position.start === model.order[0]
-      ? { book: book(), here: position.start, found: (place: Place) => { moved = true; found(place); } } : null;
+    const turned = !!before && before.model !== model;
+    const top = model.order[0];
+    const seeks = !moved && (turned || untouched) && steps[0]?.key === top
+      ? seekIn(turned ? near(before.model, model) : book(), top) : null;
     now = { model, position, steps, stepOfWord: steps.flatMap((step, at) => step.words.map(() => at)), decided: 0, passed: 0 };
-    follower.follow(steps.flatMap(step => step.words), { fresh: before?.position !== position && !moved, waits: moved || again, seeks });
+    if (!steps.length && !position.gaps) { moved = false; listenAgain(model); return; }
+    follower.follow(steps.flatMap(step => step.words), { fresh: before?.position !== position && !moved, waits: moved || again, seeks, spares: steps.flatMap(step => step.words.map(() => step.place === null)) });
     moved = false;
   };
 
@@ -30,7 +41,7 @@ export function createRecitation({ follower, basmala, book, found }: {
     if (!now) return [];
     const step = word < 0 ? past.at(word) : now.steps[now.stepOfWord[word]];
     if (!step) return [];
-    if (word >= 0) { past.push(step); now.decided++; }
+    if (word >= now.decided) { past.push(step); now.decided++; }
     return step.place === null ? [] : [{ key: step.key, place: step.place, heard }];
   });
 
@@ -48,7 +59,9 @@ export function createRecitation({ follower, basmala, book, found }: {
     }
     if (position === now.position) return null;
     now.position = position;
-    return { position, ayat, ended: !reciteView(model, position).upcoming };
+    const ended = !reciteView(model, position).upcoming;
+    if (ended) listenAgain(model);
+    return { position, ayat, ended };
   };
 
   return { goTo, said, advance };

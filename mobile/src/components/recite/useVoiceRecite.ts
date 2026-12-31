@@ -3,9 +3,9 @@ import { useSharedValue } from 'react-native-reanimated';
 import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
 import { markAyah, markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
-import { loudness } from '@shared/quran/voice/loudness';
+import { createLoudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
-import { soundBook, type Place, type SoundBook } from '@shared/quran/voice/place';
+import { soundBook, type SoundBook } from '@shared/quran/voice/place';
 import { createRecitation } from '@shared/quran/voice/recitation';
 import { noted, NOTHING_NOTED, type Tally } from '@shared/quran/voice/tally';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
@@ -42,7 +42,7 @@ function openMicrophone(onBuffer: (buffer: AudioStreamBuffer) => void) {
 }
 
 export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlace }: {
-  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void; onPlace: (place: Place) => void;
+  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void; onPlace: (key: string) => void;
 }) {
   const state = useVoiceModel();
   const [on, setOn] = useState(false);
@@ -136,7 +136,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     if (!live()) return;
     const basmala = ayahMushafWords('1:1');
     const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala });
-    const recitation = createRecitation({ follower, basmala, book: quranBook, found: place => latest.current.onPlace(place) });
+    const recitation = createRecitation({ follower, basmala, book: quranBook, found: key => { note(NOTHING_NOTED); latest.current.onPlace(key); } });
+    const loudness = createLoudness(SAMPLE_RATE);
     let resample: ((samples: Float32Array) => Float32Array) | null = null;
     const microphone = openMicrophone(buffer => {
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
