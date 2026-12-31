@@ -43,7 +43,7 @@ export const ENTRY_NUMBER = /^[٠-٩]+ - /u;
 
 export const nameParts = (fact: PersonFact): string[] => fact.text.split('؛ ').filter(Boolean);
 
-export const nameSentences = (fact: PersonFact): string[] => {
+const nameSentences = (fact: PersonFact): string[] => {
   const parts = nameParts(fact);
   return [...new Set(fact.sentences ?? [])].filter(text => parts.some(part => text.includes(part))).map(text => text.replace(ENTRY_NUMBER, ''));
 };

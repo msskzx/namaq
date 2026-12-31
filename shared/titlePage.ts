@@ -1,7 +1,7 @@
 import type { Passage } from './bookText';
 import type { AppPerson, PersonFact } from './tarajim';
 import { bareName } from './tarajimLine';
-import { cardNames, namePassages, nameParts, nameSentences, type CardName } from './tarajimNames';
+import { ENTRY_NUMBER, cardNames, namePassages, nameParts, type CardName } from './tarajimNames';
 
 type Refs = PersonFact['refs'];
 export type TitlePassage = { said: Passage[]; lit: string[]; sought: string; fact: PersonFact };
@@ -45,7 +45,7 @@ function refsBySentence(fact: PersonFact, person: AppPerson, name: CardName): Re
 }
 
 function toldBy(fact: PersonFact, person: AppPerson, name: CardName): TitlePassage[] {
-  const texts = nameSentences(fact);
+  const texts = [...new Set(fact.sentences ?? [])].filter(text => namePassages({ ...fact, sentences: [text] }).length > 0).map(text => text.replace(ENTRY_NUMBER, ''));
   if (texts.length === 0) return [];
   const lit = texts.flatMap(text => litIn(text, fact, person, name));
   return [{ said: namePassages(fact), lit, sought: lit[0] ?? texts[0], fact: { ...fact, text: texts[0] } }];
