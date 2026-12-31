@@ -1,4 +1,4 @@
-export const INK_FONTS_FINGERPRINT = '3f0304739f4a1495';
+export const INK_FONTS_FINGERPRINT = 'be842237387e5b1f';
 
 export const INK_REACH = {
   ui: { ascent: 1.124, descent: 0.634, above: 1.471, below: 1.023, right: 0.391, left: 0.266 },
