@@ -24,10 +24,10 @@ import { DifficultyPicker, LeavesPicker, Section, usesDifficulty } from '@/compo
 import { FilterFields } from '@/components/FilterFields';
 import { applyDraft, draftOf, EMPTY_LIST, type FilterDraft } from '@/lib/branchList';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { memorizedQuestions, questionScope, readMemorized, withMemorizedScope } from '@shared/memorized';
-import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
+import { memorizedQuestions, readMemorized } from '@shared/memorized';
+import { availability, cleanSolo, SOLO_KINDS, soloAsked, soloRanged, startSolo, type SoloSettings } from '@/lib/quiz';
 import { DEFAULT_LEAVES, PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
-import { hasSettings, readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
+import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import Card from '@/ui/Card';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
@@ -35,25 +35,27 @@ import { useLater } from '@/lib/hooks/useLater';
 export default function SoloSetup() {
   const { palette, onScroll, atHead } = usePicturePage('solo');
   const bottom = useTabBarSpace();
-  const [settings, setSettings] = useState<SoloSettings>(() => {
+  const [memorized] = useState(readMemorized);
+  const [only] = useState(memorizedQuestions.read);
+  const [chosen, setChosen] = useState<SoloSettings>(() => {
     const saved = readSettings();
-    const memorized = readMemorized();
-    const scope = memorized || !hasSettings() ? questionScope(memorized, memorizedQuestions.read()) : null;
-    return scope && !saved.list.saved ? { ...saved, list: { ...saved.list, filters: withMemorizedScope(saved.list.filters, scope), range: null } } : saved;
+    return memorized && only ? { ...saved, ranged: false } : saved;
   });
+  const settings = soloAsked(chosen, memorized, only);
   const [more, setMore] = useState(false);
   const [building, setBuilding] = useState(false);
   const unfinished = useRun();
   const change = (next: Partial<SoloSettings>) => {
-    const clean = cleanSolo({ ...settings, ...next });
-    setSettings(clean);
+    const clean = cleanSolo({ ...chosen, ...next });
+    setChosen(clean);
     writeSettings(clean);
   };
-  const [draft, setDraftState] = useState<FilterDraft>(() => draftOf({ ...EMPTY_LIST, ...settings.list }));
+  const [typed, setTyped] = useState<FilterDraft | null>(null);
+  const draft = typed ?? draftOf({ ...EMPTY_LIST, ...settings.list });
   const setDraft = (next: FilterDraft) => {
-    setDraftState(next);
+    setTyped(next);
     const applied = applyDraft(next);
-    if (applied) change({ list: { filters: applied.filters, range: applied.range, saved: applied.saved } });
+    if (applied) change(soloRanged(chosen, settings, { filters: applied.filters, range: applied.range, saved: applied.saved }));
   };
   useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const { available } = availability(settings);
@@ -62,6 +64,7 @@ export default function SoloSetup() {
   const [pageBefore, setPageBefore] = quizPageBefore.use();
   const ranged = settings.kinds.some(kind => RANGED_TOPICS.includes(kind));
   const toggleKind = (kind: QuizTopic) => {
+    setTyped(null);
     change({ kinds: settings.kinds.includes(kind) ? settings.kinds.filter(item => item !== kind) : [...settings.kinds, kind] });
   };
   const hasOptions = ranged || onPage || usesDifficulty(settings.kinds) || settings.kinds.includes('ORDER');

@@ -137,7 +137,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
           <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
-        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>الأسئلة الآن من جزء عمّ. اختر ما تحفظه لتأتيك منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
+        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>أسئلة القرآن الآن من جزء عمّ. اختر ما تحفظه لتأتيك منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
         <Tap onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="اختر ما تحفظه"
           style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, ...fillStyle(palette, true), opacity: pressed ? 0.8 : 1 })}>
           <Check size={18} color={palette.onAccent} />

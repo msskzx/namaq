@@ -1,6 +1,6 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ScrollView, View, type LayoutRectangle } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { ArrowLeft, Check } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { interestsAsked } from '@shared/interests';
@@ -10,7 +10,7 @@ import Button from '@/ui/Button';
 import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
 import Snippet from '@/ui/Snippet';
-import { Moved, MoveStage, useStepMove, type StepMove } from '@/ui/StepMove';
+import { Moved, MoveStage, useStepMove } from '@/ui/StepMove';
 import { HALF_SHAPE, HalfDoors } from '@/ui/SectionDoors';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import type { HeadArt } from '@/ui/headArt';
@@ -84,8 +84,7 @@ function RestPage({ page, onDone, onLaid, palette }: { page: Size; onDone: () =>
   );
 }
 
-function Between({ move, at, laid, page, palette }: { move: StepMove; at: number; laid: readonly Laid[]; page: Size; palette: Palette }) {
-  const { clock } = move;
+const Between = memo(function Between({ clock, at, laid, page, palette }: { clock: SharedValue<number>; at: number; laid: readonly Laid[]; page: Size; palette: Palette }) {
   const [from, to] = [laid[at], laid[at + 1]];
   if (!from?.picture || !from.button || !to?.picture) return null;
   const leaving = at + 1 === LAST;
@@ -110,7 +109,7 @@ function Between({ move, at, laid, page, palette }: { move: StepMove; at: number
         ? <Moved clock={clock} motion={shows(leaving ? LAST_MOVE.button : times.heading, 250)} style={foot}><Onward last={leaving} label={leaving ? 'ابدأ' : STOPS[at + 1].go} /></Moved> : null}
     </>
   );
-}
+});
 
 export default function Welcome({ palette }: { palette: Palette }) {
   const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
@@ -128,10 +127,9 @@ export default function Welcome({ palette }: { palette: Palette }) {
     const spot = laid[at];
     return !!spot?.picture && !!spot.button && spot.button.y + spot.button.height <= page.height;
   };
-  const fade = reduced || !whole(from) || (from < LAST && !whole(from + 1));
   const next = () => {
     if (move.from !== null) return;
-    move.start(step, fade ? null : step + 1 === LAST ? LAST_MOVE.length : MOVES[step].length, () => setStep(step + 1));
+    move.start(step, reduced || !whole(step) || !whole(step + 1) ? null : step + 1 === LAST ? LAST_MOVE.length : MOVES[step].length, () => setStep(step + 1));
   };
   return (
     <FullScreen open={!asked} onClose={done} title="" end="تخطَّ" palette={palette}>
@@ -140,7 +138,7 @@ export default function Welcome({ palette }: { palette: Palette }) {
         <Pager data={STEPS} index={step} onIndex={setStep} still={move.from !== null} keyOf={String} renderPage={(at, size) => at < LAST
           ? <StopPage stop={STOPS[at]} page={size} onNext={next} onLaid={lay(at)} palette={palette} />
           : <RestPage page={size} onDone={done} onLaid={lay(at)} palette={palette} />} />
-        <MoveStage move={move} fade={fade} palette={palette}>{from < LAST ? <Between key={from} move={move} at={from} laid={laid} page={page} palette={palette} /> : null}</MoveStage>
+        <MoveStage move={move} palette={palette}>{from < LAST ? <Between key={from} clock={move.clock} at={from} laid={laid} page={page} palette={palette} /> : null}</MoveStage>
       </View>
     </FullScreen>
   );

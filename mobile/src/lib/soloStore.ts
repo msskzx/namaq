@@ -47,5 +47,4 @@ const subscribe = (listener: () => void) => {
 export const useRun = () => useSyncExternalStore(subscribe, getRun);
 
 export const readSettings = (): SoloSettings => ({ ...cleanSolo(readJson(SETTINGS, isRecord) as Partial<SoloSettings> | undefined), kinds: [] });
-export const hasSettings = () => !!readJson(SETTINGS, isRecord);
 export const writeSettings = (settings: SoloSettings) => writeJson(SETTINGS, settings);

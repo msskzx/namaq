@@ -16,19 +16,21 @@ import { mixQuestions, questionAyat, type ChoiceQuestion, type ChoiceScope } fro
 import { kunyaNotFirst } from '@shared/quiz/tarajim';
 import { emptyCompareAnswers, type CompareAsk } from '@shared/quiz/compareAnswers';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
-import { CHOICE_TOPICS, currentTopics, WRITTEN_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { CHOICE_TOPICS, currentTopics, RANGED_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { quizQuery, type PartyQuestion, type PartySettings } from '@shared/party/rules';
 import { parseJuzRange } from '@shared/quran/juz';
 import { shuffle } from '@shared/quiz/random';
 import { orders, recited, ticks } from '@shared/quiz/choiceKinds';
 import { writeAsk } from '@shared/quiz/writeAsk';
 import { surahName } from '@shared/quran/surahNames';
+import { questionScope, withMemorizedScope, type Memorized } from '@shared/memorized';
+import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { nowQuiz } from './later';
 import { num } from '@shared/quran/arabicNumber';
 
 export type QuizList = { filters: GroupFilters; range: JuzRange | null; saved: boolean };
 export const SOLO_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_TOPICS.filter(nowQuiz)];
-export type SoloSettings = { kinds: QuizTopic[]; list: QuizList; difficulty: Difficulty; leaves: number; length: number; apart?: boolean };
+export type SoloSettings = { kinds: QuizTopic[]; list: QuizList; difficulty: Difficulty; leaves: number; length: number; apart?: boolean; ranged?: boolean };
 export const DEFAULT_LIST: QuizList = { filters: { categories: QUIZ_CATEGORIES }, range: null, saved: false };
 export const DEFAULT_SOLO: SoloSettings = { kinds: ['BRANCHES'], list: DEFAULT_LIST, difficulty: DEFAULT_DIFFICULTY, leaves: DEFAULT_LEAVES, length: 5 };
 
@@ -54,7 +56,22 @@ export function cleanSolo(settings: Partial<SoloSettings> & { juzFrom?: number; 
     leaves: (QUIZ_LEAVES as readonly number[]).includes(settings?.leaves as number) ? settings!.leaves! : DEFAULT_SOLO.leaves,
     length: (QUIZ_LENGTHS as readonly number[]).includes(settings?.length as number) ? settings!.length! : DEFAULT_SOLO.length,
     ...(settings?.apart === true && { apart: true }),
+    ...(settings?.ranged === true && { ranged: true }),
   };
+}
+
+const summaryOf = ({ range, filters }: QuizList) => scopeSummary({ juzFrom: range?.from ?? 1, juzTo: range?.to ?? 30, filters }, true, false);
+
+export function soloAsked(settings: SoloSettings, memorized: Memorized | null, only: boolean): SoloSettings {
+  if (settings.ranged || settings.list.saved) return settings;
+  const ranged = settings.kinds.filter(kind => RANGED_TOPICS.includes(kind));
+  const scope = ranged.length ? ranged.map(kind => questionScope(memorized, only, kind)).find(Boolean) : questionScope(memorized, only);
+  return scope ? { ...settings, list: { ...settings.list, filters: withMemorizedScope(settings.list.filters, scope), range: null } } : settings;
+}
+
+export function soloRanged(settings: SoloSettings, asked: SoloSettings, list: QuizList): SoloSettings {
+  if (settings.ranged || list.saved || summaryOf(list) !== summaryOf(asked.list)) return { ...settings, list, ranged: true };
+  return { ...settings, list: { ...list, filters: withMemorizedScope(list.filters, { all: true }), range: null } };
 }
 
 type Pool = ReturnType<typeof branchQuestionPool>;
