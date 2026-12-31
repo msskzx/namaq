@@ -20,7 +20,8 @@ type Props = {
   id: string;
   label: string;
   Icon: (props: LucideProps) => React.ReactNode;
-  live?: boolean;
+  live?: React.ReactNode;
+  says?: string;
   screen: { width: number; height: number };
   clear: { top: number; bottom: number };
   start: { x: number; y: number };
@@ -29,7 +30,7 @@ type Props = {
   children: (fold: () => void) => React.ReactNode;
 };
 
-export default function FloatingBar({ id, label, Icon, live = false, screen, clear, start, rest, palette, children }: Props) {
+export default function FloatingBar({ id, label, Icon, live, says, screen, clear, start, rest, palette, children }: Props) {
   const places = useSyncExternalStore(subscribeBarPlaces, readBarPlaces, serverBarPlaces);
   const saved = places[id];
   const folded = !!saved?.folded;
@@ -78,8 +79,8 @@ export default function FloatingBar({ id, label, Icon, live = false, screen, cle
         onLayout={event => { w.set(event.nativeEvent.layout.width); h.set(event.nativeEvent.layout.height); }}>
         {folded ? (
           <GlassBar label={label} style={styles.circle} plain>
-            <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`افتح ${label}`} style={[styles.fill, live && [fillStyle(palette, true), styles.round]]}>
-              <View><Icon size={22} color={live ? palette.onAccent : palette.ink} strokeWidth={live ? 2.25 : 2} /></View>
+            <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`${says ? `${says}، ` : ''}افتح ${label}`} style={[styles.fill, !!live && [fillStyle(palette, true), styles.round]]}>
+              {live || <View><Icon size={22} color={palette.ink} /></View>}
             </Tap>
           </GlassBar>
         ) : children(() => fold(true))}

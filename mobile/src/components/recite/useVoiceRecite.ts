@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
+import { useSharedValue } from 'react-native-reanimated';
 import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
 import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
+import { loudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
@@ -12,6 +14,7 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { WAVES_KEPT } from '@/ui/VoiceWaves';
 import { loadVoiceModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Follower = ReturnType<typeof createFollower>;
@@ -51,6 +54,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const slips = useRef(new Set<string>());
   const attempt = useRef(0);
   const busy = useRef(false);
+  const heard = useSharedValue<number[]>([]);
   const latest = useLatest({ model, position, setPosition, onPastEnd });
 
   const advance = (events: WordEvent[]) => {
@@ -109,6 +113,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     setStarting(false);
     setOn(false);
     current.current = null;
+    heard.set([]);
     if (!session.current) return;
     session.current.stop();
     session.current = null;
@@ -135,7 +140,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     let resample: ((samples: Float32Array) => Float32Array) | null = null;
     const microphone = openMicrophone(buffer => {
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
-      follower.hear(resample(new Float32Array(buffer.data)));
+      const sound = resample(new Float32Array(buffer.data));
+      follower.hear(sound);
+      heard.set([loudness(sound), ...heard.get()].slice(0, WAVES_KEPT));
       void listenOn();
     });
     session.current = { follower, stop: microphone.stop };
@@ -160,6 +167,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     starting,
     problem,
     downloading: starting && state === 'downloading' ? downloaded : null,
+    heard,
     toggle: () => {
       if (on || starting) { stop(); return; }
       const begun = start();

@@ -3,7 +3,7 @@ import { Dimensions, Platform, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { EyeOff, List, Mic, Settings } from 'lucide-react-native';
+import { EyeOff, List, Settings } from 'lucide-react-native';
 import Sheet from '@/ui/Sheet';
 import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
@@ -34,6 +34,7 @@ import { useOwnListenBar } from '@/lib/listenBarOwner';
 import ReciteBar from './recite/ReciteBar';
 import { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
+import VoiceWaves from '@/ui/VoiceWaves';
 import { foldBar } from '@shared/barPlaces';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
@@ -68,6 +69,7 @@ import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 
 const PLACE = 'reader-place';
 const INDICATOR = 20;
+const PAGE_NUMBER = 8;
 const UNDO_PLACE = 5000;
 const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
@@ -315,7 +317,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setActions(null);
     setMark(null);
   };
-  const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
+  const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) + PAGE_NUMBER };
   const reciteBarStart = { x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 };
   const foldRecite = (folded: boolean) => foldBar('recite', { x: 0.5, y: Math.min(1, Math.max(0, reciteBarStart.y / Math.max(1, size.height))) }, folded);
   useOnChange([reciting, voice.problem], () => { if (reciting) foldRecite(false); });
@@ -555,7 +557,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <BulbPop pop={pop} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       {position && (
-        <FloatingBar id="recite" label="أدوات التسميع" Icon={voice.on ? Mic : EyeOff} live={voice.on} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
+        <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} live={voice.on && <VoiceWaves heard={voice.heard} color={palette.onAccent} />} says={voice.on ? 'نمق يسمعك' : undefined} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
           {fold => (
             <ReciteBar recite={recite} voice={voice} review={reviewing ? { at: reviewAt, total: reviewTotal } : null} writing={writing} onWriting={toggleWriting} onRestart={restartPage} onClose={stopRecite} onFold={fold}
               more={reviewing ? !!reviewNext : page < PAGES} palette={palette} />

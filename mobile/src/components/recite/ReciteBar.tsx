@@ -7,6 +7,7 @@ import GlassBar from '@/ui/GlassBar';
 import IconButton from '@/ui/IconButton';
 import { MIN_TAP } from '@/ui/tapSize';
 import { Text } from '@/ui/Text';
+import VoiceWaves from '@/ui/VoiceWaves';
 import { openPhoneSettings } from '@/lib/phoneSettings';
 import type { Palette } from '@/lib/theme';
 import { AyahStep, BackStep, PenSwitch, WordStep } from './RecitePill';
@@ -19,11 +20,10 @@ const PROBLEM: Record<VoiceProblem, string> = {
   unheard: 'تعذّر الاستماع. المس «صوت» للمحاولة مرة أخرى.',
 };
 
-const voiceNote = ({ problem, downloading, starting, on }: VoiceRecite) =>
+const voiceNote = ({ problem, downloading, starting }: VoiceRecite) =>
   problem ? PROBLEM[problem]
     : downloading !== null ? `تنزيل لمرة واحدة، ${num(downloading)}٪`
-      : starting ? 'لحظة حتى يبدأ الاستماع'
-        : on ? 'نمق يسمعك' : null;
+      : starting ? 'لحظة حتى يبدأ الاستماع' : null;
 
 const countSize = (at: number, total: number) => {
   const digits = String(at).length + String(total).length;
@@ -51,6 +51,11 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
           {voice.problem === 'denied' && (
             <IconButton Icon={Settings} name="الإعدادات" label="افتح إعدادات الهاتف" size="small" tone="ink" onPress={openPhoneSettings} />
           )}
+        </View>
+      )}
+      {speaks && voice.on && (
+        <View accessible accessibilityLabel="نمق يسمعك" style={{ paddingTop: 12, paddingBottom: 4 }}>
+          <VoiceWaves heard={voice.heard} color={palette.ink} />
         </View>
       )}
       {open && (
