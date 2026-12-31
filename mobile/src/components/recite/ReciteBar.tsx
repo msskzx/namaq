@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Ellipsis, Mic, Minimize2, RotateCcw, Settings, X } from 'lucide-react-native';
+import { CircleStop, Ellipsis, Mic, Minimize2, RotateCcw, Settings, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import ActButton from '@/ui/ActButton';
 import GlassBar from '@/ui/GlassBar';
@@ -23,7 +23,7 @@ const voiceNote = ({ problem, downloading, starting, on }: VoiceRecite) =>
   problem ? PROBLEM[problem]
     : downloading !== null ? `تنزيل لمرة واحدة، ${num(downloading)}٪`
       : starting ? 'لحظة حتى يبدأ الاستماع'
-        : on ? 'نمق يسمعك، ابدأ متى شئت' : null;
+        : on ? 'نمق يسمعك' : null;
 
 const countSize = (at: number, total: number) => {
   const digits = String(at).length + String(total).length;
@@ -38,6 +38,7 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
   const [open, setOpen] = useState(false);
   const speaks = voice.available && !review;
   const note = speaks ? voiceNote(voice) : null;
+  const listening = voice.on || voice.starting;
   const look = { palette, shrink: true };
   const step = { recite, palette };
   const ayah = <AyahStep {...step} reviewing={!!review} more={more} />;
@@ -57,7 +58,7 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
           <WordStep {...step} />
           {speaks && ayah}
           <BackStep {...step} />
-          <PenSwitch {...step} writing={writing} onWriting={onWriting} disabled={voice.on || voice.starting} />
+          <PenSwitch {...step} writing={writing} onWriting={onWriting} disabled={listening} />
           {!review && <ActButton {...look} Icon={RotateCcw} label="أخفِ الصفحة وسمّع من أولها" name="أعد الصفحة" onPress={onRestart} />}
           <ActButton {...look} Icon={Minimize2} label="اطوِ الشريط في دائرة" name="اطوِ" onPress={onFold} />
           <ActButton {...look} Icon={X} label="إنهاء التسميع" name="أنهِ" onPress={onClose} />
@@ -71,7 +72,7 @@ export default function ReciteBar({ recite, voice, review, writing, onWriting, o
           </View>
         )}
         {speaks
-          ? <ActButton {...look} Icon={Mic} label={voice.on || voice.starting ? 'أوقف الاستماع' : 'سمّع بصوتك وتظهر الكلمات كلما قرأتها'} name="صوت" on={voice.on || voice.starting} onPress={listen} />
+          ? <ActButton {...look} Icon={listening ? CircleStop : Mic} label={listening ? 'أوقف الاستماع' : 'سمّع بصوتك وتظهر الكلمات كلما قرأتها'} name={listening ? 'أوقف' : 'صوت'} on={listening} onPress={listen} />
           : ayah}
         <ActButton {...look} Icon={Ellipsis} label={open ? 'أخفِ بقية أدوات التسميع' : 'بقية أدوات التسميع'} name="المزيد" expanded={open} on={open} onPress={() => setOpen(was => !was)} />
       </View>
