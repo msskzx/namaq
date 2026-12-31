@@ -19,23 +19,29 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `MushafCard` | المصحف | [المصحف](read.md) | [components/MushafCard.tsx:31](../../mobile/src/components/MushafCard.tsx#L31) |
-| `HitRow` | (onOpen) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:84](../../mobile/src/components/SearchResults.tsx#L84) |
-|  | (onPress) | [متشابهات القرآن](branches.md) | [components/SearchResults.tsx:87](../../mobile/src/components/SearchResults.tsx#L87) |
-|  | (onPress) | [مقارنة السور](compare.md) | [components/SearchResults.tsx:93](../../mobile/src/components/SearchResults.tsx#L93) |
-|  | (onPress) | [حديث الأربعين](hadith-forty.md) | [components/SearchResults.tsx:100](../../mobile/src/components/SearchResults.tsx#L100) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/SearchResults.tsx:101](../../mobile/src/components/SearchResults.tsx#L101) |
-|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/SearchResults.tsx:101](../../mobile/src/components/SearchResults.tsx#L101) |
-|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:113](../../mobile/src/components/SearchResults.tsx#L113) |
-|  | (onPress) | [الذكر](dhikr.md) | [components/SearchResults.tsx:125](../../mobile/src/components/SearchResults.tsx#L125) |
-|  | ([title, line, open]) | [المصطلح](term.md) | [components/SearchResults.tsx:131](../../mobile/src/components/SearchResults.tsx#L131) |
-|  | ([title, line, open]) | [مصطلحات الحديث](hadith-terms.md) | [components/SearchResults.tsx:132](../../mobile/src/components/SearchResults.tsx#L132) |
-|  | ([title, line, open]) | [نوع من فواتح السور](opening-kind.md) | [components/SearchResults.tsx:133](../../mobile/src/components/SearchResults.tsx#L133) |
-|  | ([title, line, open]) | [نوع من الأقسام](oath-part.md) | [components/SearchResults.tsx:134](../../mobile/src/components/SearchResults.tsx#L134) |
-|  | ([title, line, open]) | [قصة النبي](prophets-slug.md) | [components/SearchResults.tsx:135](../../mobile/src/components/SearchResults.tsx#L135) |
-|  | ([title, line, open]) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:135](../../mobile/src/components/SearchResults.tsx#L135) |
-|  | ([title, line, open]) | [المشهد](scene.md) | [components/SearchResults.tsx:136](../../mobile/src/components/SearchResults.tsx#L136) |
-|  | ‹›، ‹› | [القراءات](qiraat.md) | [components/SearchResults.tsx:146](../../mobile/src/components/SearchResults.tsx#L146) |
-|  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:155](../../mobile/src/components/SearchResults.tsx#L155) |
+| `ReportCard` | (open) | [أبواب الكتاب](hadith-kitab.md) | [components/ReportCard.tsx:26](../../mobile/src/components/ReportCard.tsx#L26) |
+|  | (open) | [حديث الصحيح](hadith-sahih.md) | [components/ReportCard.tsx:27](../../mobile/src/components/ReportCard.tsx#L27) |
+| `HitRow` | (onOpen) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:103](../../mobile/src/components/SearchResults.tsx#L103) |
+|  | ({ title, line, open }) | [المكتبة](books.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
+|  | ({ title, line, open }) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
+|  | ({ title, line, open }) | [كتاب الحديث](hadith-book.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
+|  | ({ title, line, open }) | [المعجم](lexicon.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
+|  | ({ title, line, open }) | [الكتاب](book.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
+|  | (open) | [صفحة الموضع](place.md) | [components/SearchResults.tsx:109](../../mobile/src/components/SearchResults.tsx#L109) |
+|  | (onPress) | [متشابهات القرآن](branches.md) | [components/SearchResults.tsx:123](../../mobile/src/components/SearchResults.tsx#L123) |
+|  | (onPress) | [مقارنة السور](compare.md) | [components/SearchResults.tsx:129](../../mobile/src/components/SearchResults.tsx#L129) |
+|  | (onPress) | [حديث الأربعين](hadith-forty.md) | [components/SearchResults.tsx:136](../../mobile/src/components/SearchResults.tsx#L136) |
+|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:148](../../mobile/src/components/SearchResults.tsx#L148) |
+|  | (onPress) | [الذكر](dhikr.md) | [components/SearchResults.tsx:160](../../mobile/src/components/SearchResults.tsx#L160) |
+|  | ([title, line, open]) | [المصطلح](term.md) | [components/SearchResults.tsx:166](../../mobile/src/components/SearchResults.tsx#L166) |
+|  | ([title, line, open]) | [مصطلحات الحديث](hadith-terms.md) | [components/SearchResults.tsx:167](../../mobile/src/components/SearchResults.tsx#L167) |
+|  | ([title, line, open]) | [نوع من فواتح السور](opening-kind.md) | [components/SearchResults.tsx:168](../../mobile/src/components/SearchResults.tsx#L168) |
+|  | ([title, line, open]) | [نوع من الأقسام](oath-part.md) | [components/SearchResults.tsx:169](../../mobile/src/components/SearchResults.tsx#L169) |
+|  | ([title, line, open]) | [قصة النبي](prophets-slug.md) | [components/SearchResults.tsx:170](../../mobile/src/components/SearchResults.tsx#L170) |
+|  | ([title, line, open]) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:170](../../mobile/src/components/SearchResults.tsx#L170) |
+|  | ([title, line, open]) | [المشهد](scene.md) | [components/SearchResults.tsx:171](../../mobile/src/components/SearchResults.tsx#L171) |
+|  | ‹›، ‹› | [القراءات](qiraat.md) | [components/SearchResults.tsx:181](../../mobile/src/components/SearchResults.tsx#L181) |
+|  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:190](../../mobile/src/components/SearchResults.tsx#L190) |
 | `Surahs` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/SearchSets.tsx:36](../../mobile/src/components/SearchSets.tsx#L36) |
 | `Words` | ‹›، ‹› | [الكلمة](word.md) | [components/SearchSets.tsx:45](../../mobile/src/components/SearchSets.tsx#L45) |
 | `Roots` | (onPress) | [مادة المعجم](lexicon-entry.md) | [components/SearchSets.tsx:54](../../mobile/src/components/SearchSets.tsx#L54) |

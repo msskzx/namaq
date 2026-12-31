@@ -8,7 +8,7 @@ import { BarOnPicture } from '@/ui/barOnPicture';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 
-export type ModalEnd = 'إنهاء' | 'إلغاء' | 'تخطَّ';
+export type ModalEnd = 'ترك الاختبار' | 'إنهاء' | 'إلغاء' | 'تخطَّ';
 
 export const LEAVE_QUESTION = 'هل تريد الخروج؟';
 

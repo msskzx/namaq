@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { plainText } from '@shared/sahih';
-import { babsFound, fortyFound, hadithFound, kitabsHolding } from './hadithSearch';
+import { textRuns } from '@shared/wholeWords';
+import { bookText } from '@shared/bookText';
+import { reportMatch } from '@shared/hadith/reportText';
+import { bookDirectory } from './bookDirectory';
+import { reportNow } from './graph/hadith';
+import { babsFound, fortyFound, hadithFound, kitabsHolding, reportsInBook } from './hadithSearch';
 import { sahihIndex } from './sahih';
 
 describe('the search of the hadith books', () => {
@@ -38,4 +43,34 @@ describe('the search of the hadith books', () => {
       for (const at of babs) expect(plainText(index.kitabs.find(kitab => kitab.n === n)!.babs[at].title)).toMatch(/حيض/);
     }
   });
+});
+
+it('opens a report number only in the requested collection', async () => {
+  expect(await reportsInBook('bukhari', '٦٠١٨')).toEqual([{ book: 'bukhari', n: 6018 }]);
+  expect(await reportsInBook('muslim', '6018')).toEqual([]);
+  expect(await reportsInBook('bukhari', '٠')).toEqual([]);
+});
+
+it.each(['رعاء الشاء', 'بعض زيادة ونقصان أحرف'])('previews the printed matching words from the indexed route for %s', async query => {
+  const hit = (await reportsInBook('muslim', query)).find(item => item.n === 8)!;
+  const route = reportNow(bookDirectory().db, hit.book, hit.n)!.hadith.routes[hit.part ?? 0];
+  const match = reportMatch(hit.book, hit.n, route, query)!;
+  const preview = bookText(match.preview.text);
+  const prefix = bookText(match.through.text);
+  expect(route.text.endsWith(preview)).toBe(true);
+  expect(route.text.startsWith(prefix)).toBe(true);
+  expect(plainText(preview)).toContain(plainText(query));
+  expect(match.lit.map(plainText)).toContain(plainText(query));
+  expect(plainText(prefix).endsWith(plainText(query.split(' ')[0]))).toBe(true);
+});
+
+it('keeps the Quran quotation around the first revelation in the search preview', () => {
+  const route = reportNow(bookDirectory().db, 'bukhari', 3)!.hadith.routes[0];
+  const match = reportMatch('bukhari', 3, route, 'اقرأ باسم ربك')!;
+  expect(bookText(match.preview.text).startsWith('﴿')).toBe(true);
+  const inside = reportMatch('bukhari', 3, route, 'خلق الإنسان من علق')!;
+  const [runs] = textRuns([bookText(inside.preview.text)], inside.quranOpen);
+  expect(runs[0].quran).toBe(true);
+  expect(plainText(runs[0].text)).toContain(plainText('خلق الإنسان من علق'));
+  expect(runs[1].quran).toBe(false);
 });

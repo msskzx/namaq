@@ -84,6 +84,7 @@ test('the adhkar open on their times again after leaving', async ({ page }) => {
 // The adhkar (owner, 2026-11-24): the times as a list, a time's adhkar as rows, a dhikr open full screen that swipes
 // through the rest; what was said is kept until the day ends.
 test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its details and its source', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-26T06:00:00Z'));
   await open(page, '/');
   await tools(page);
   await page.getByRole('radio', { name: 'الأذكار' }).click();
@@ -135,7 +136,7 @@ test('a search finds a dhikr, on the adhkar page and in the app\'s search, and o
   await open(page, '/search');
   await page.getByRole('textbox', { name: /ابحث/ }).first().fill('أنت السلام ومنك السلام');
   const peace = dhikrById('prayer-peace')!.content;
-  await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '' }).first().click();
+  await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '', exact: true }).click();
   await expect(page.getByRole('button', { name: /^المصدر: صحيح مسلم ٥٩١/ }).filter({ visible: true }).first()).toBeInViewport();
 });
 

@@ -10,7 +10,7 @@ import { isAsked } from '@shared/quiz/score';
 import { DEFAULT_SETTINGS } from '@shared/party/rules';
 import { AMMA, FEW_IN_AMMA, withMemorizedScope } from '@shared/memorized';
 import { QUIZ_LENGTHS, RANGED_TOPICS } from '@shared/quiz/settings';
-import { availability, blanksOf, missedOf, resultLines, retryMissed, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, SOLO_KINDS, soloAsked, soloRanged, soloScore, startSolo, submit, typeAnswer, type SoloRun, type SoloSettings } from './quiz';
+import { availability, blanksOf, missedOf, resultLines, retryMissed, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, draftPick, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, SOLO_KINDS, soloAsked, soloRanged, soloScore, startSolo, submit, typeAnswer, type SoloRun, type SoloSettings } from './quiz';
 import type { AskedBranchQuestion } from '@shared/quiz/branchQuestions';
 import { num } from '@shared/quran/arabicNumber';
 
@@ -62,6 +62,26 @@ describe('solo quiz on the phone', () => {
     }
   });
 
+  it('offers wider filters only when the same question kinds can produce questions elsewhere', () => {
+    const list = { ...DEFAULT_LIST, filters: { surahs: '1' } };
+    expect(availability({ kinds: ['SURAH'], list })).toMatchObject({ available: 0, canWiden: true, canWidenSurah: true });
+    expect(availability({ kinds: ['HADITH_CHAIN'], list })).toMatchObject({ available: 0, canWiden: false, canWidenSurah: false });
+    const expanded = availability({ kinds: ['SURAH'], list: { ...list, filters: { surahs: '1,2' } } });
+    expect(expanded.available).toBeGreaterThan(0);
+    expect(expanded.canWiden).toBe(false);
+  });
+
+  it('can widen a one-surah selection even when kunya questions can start immediately', () => {
+    const settings = cleanSolo({ kinds: ['SURAH', 'TARAJIM_KUNYA'], list: { ...DEFAULT_LIST, filters: { surahs: '1' } } });
+    const mixed = availability(settings);
+    expect(mixed.available).toBeGreaterThan(0);
+    expect(mixed.surahAvailable).toBe(0);
+    expect(mixed.canWidenSurah).toBe(true);
+    const expanded = availability({ ...settings, list: { ...DEFAULT_LIST, filters: { surahs: '1,2' } } });
+    expect(expanded.surahAvailable).toBeGreaterThan(0);
+    expect(expanded.canWidenSurah).toBe(false);
+  });
+
   it('asks only saved trees when saved only is on', () => {
     expect(availability({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, saved: true } }, []).available).toBe(0);
     const run = startSolo(cleanSolo({ kinds: ['BRANCHES'], list: { ...DEFAULT_LIST, range: { from: 30, to: 30 } }, length: 5 }), seeded(2));
@@ -102,7 +122,7 @@ describe('solo quiz on the phone', () => {
 
   it('checks a question with nothing typed, showing its answer for nothing (owner, 2026-11-21: «تحقق» is the only way on), and locks it', () => {
     let run = check(startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30 }), seeded(9)));
-    expect(questionState(run, 0)).toBe('incorrect');
+    expect(questionState(run, 0)).toBe('revealed');
     expect(soloScore(run).points[0].earned).toBe(0);
     expect(typeRight(run)).toBe(run);
   });
@@ -110,6 +130,7 @@ describe('solo quiz on the phone', () => {
   it('grades on submit what was typed but never checked, and leaves untouched questions unanswered', () => {
     let run = typeRight(startSolo(cleanSolo({ kinds: ['BRANCHES'], juzFrom: 30, juzTo: 30 }), seeded(13)));
     expect(hasTyped(run)).toBe(true);
+    expect(questionState(run, 0)).toBe('pending');
     run = submit(run);
     expect(questionState(run, 0)).toBe('correct');
     expect(questionState(run, 1)).toBe('unanswered');
@@ -136,6 +157,25 @@ describe('solo quiz on the phone', () => {
     expect(pick(run, 'other')).toBe(run);
     expect(questionState(run, run.current)).toBe('correct');
     expect(soloScore(submit(run)).points[run.current]).toEqual({ earned: 1, total: 1 });
+  });
+
+  it('keeps a draft editable until submission, with revealed, incorrect and unanswered questions separate', () => {
+    const run = startSolo(cleanSolo({ kinds: ['SURAH'] }), seeded(4));
+    const question = run.questions[0];
+    if (isTree(question)) throw Error('expected a choice');
+    const pending = draftPick(draftPick(run, 'wrong'), question.correctAnswer);
+    expect(questionState(pending, 0)).toBe('pending');
+    expect(hasAnswers(pending)).toBe(true);
+    expect(blanksOf(pending)).not.toContain(0);
+    expect(soloScore(pending).score).toBe(0);
+    expect(questionState(draftPick(pending, ''), 0)).toBe('unanswered');
+    const revealed = pick(goTo(pending, 1), '');
+    expect(questionState(revealed, 1)).toBe('revealed');
+    expect(draftPick(revealed, 'wrong')).toBe(revealed);
+    const done = submit(pick(goTo(revealed, 2), 'wrong'));
+    expect(done.questions.slice(0, 4).map((_, i) => questionState(done, i))).toEqual(['correct', 'revealed', 'incorrect', 'unanswered']);
+    expect(soloScore(done).score).toBe(1);
+    expect(retryMissed(done).questions).toEqual(run.questions.slice(1));
   });
 
   it('leads the result with questions, not parts (UX audit fix 3: a 5-question quiz read «٠ من ١٤»)', () => {

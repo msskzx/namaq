@@ -97,10 +97,28 @@ function poolFor(list: QuizList, bookmarks: Bookmark[] = readBookmarks()): Pool 
 const scopeOf = (settings: Pick<SoloSettings, 'list' | 'apart'>): ChoiceScope => ({ range: settings.list.range, filters: { ...settings.list.filters, ...(settings.apart && { apart: '1' }) } });
 const kindsOf = (settings: Pick<SoloSettings, 'kinds'>) => CHOICE_KINDS.filter(kind => nowQuiz(kind.id) && settings.kinds.includes(kind.id));
 
-export function availability(settings: Pick<SoloSettings, 'kinds' | 'list' | 'apart'>, bookmarks?: Bookmark[]) {
+type QuizSelection = Pick<SoloSettings, 'kinds' | 'list' | 'apart'>;
+
+function countQuestions(settings: QuizSelection, bookmarks?: Bookmark[]) {
   const trees = settings.kinds.includes('BRANCHES') ? poolFor(settings.list, bookmarks).candidates.length : 0;
-  const available = trees + kindsOf(settings).reduce((sum, kind) => sum + kind.count(scopeOf(settings)), 0);
-  return { available };
+  const scope = scopeOf(settings);
+  let available = trees;
+  let surahAvailable = 0;
+  for (const kind of kindsOf(settings)) {
+    const count = kind.count(scope);
+    available += count;
+    if (kind.id === 'SURAH') surahAvailable = count;
+  }
+  return { available, surahAvailable };
+}
+
+export function availability(settings: QuizSelection, bookmarks?: Bookmark[]) {
+  const { available, surahAvailable } = countQuestions(settings, bookmarks);
+  const canWidenSurah = !surahAvailable && settings.kinds.includes('SURAH')
+    && countQuestions({ kinds: ['SURAH'], list: DEFAULT_LIST }).available > 0;
+  const canWiden = !available && settings.kinds.some(kind => RANGED_TOPICS.includes(kind))
+    && (canWidenSurah || countQuestions({ kinds: settings.kinds, list: DEFAULT_LIST }, bookmarks).available > 0);
+  return { available, canWiden, canWidenSurah, surahAvailable };
 }
 
 
@@ -128,6 +146,9 @@ export function startSolo(settings: SoloSettings, random: Random = Math.random, 
   return { settings, questions, typed: questions.map(emptyOf), checked: questions.map(() => false), current: 0, submitted: false };
 }
 
+export const draftPick = (run: SoloRun, value: string): SoloRun =>
+  run.checked[run.current] ? run : { ...run, typed: at(run.typed, run.current, value ? [value] : []) };
+
 export const pick = (run: SoloRun, value: string): SoloRun =>
   run.checked[run.current] ? run : { ...run, typed: at(run.typed, run.current, [value]), checked: at(run.checked, run.current, true) };
 
@@ -146,11 +167,11 @@ export const setHints = (run: SoloRun, hints: Hints): SoloRun =>
 export const clearAnswers = (run: SoloRun): SoloRun =>
   run.checked[run.current] ? run : { ...run, typed: at(run.typed, run.current, emptyOf(run.questions[run.current])) };
 
-export const hasAnswers = (run: SoloRun) => !run.submitted && run.questions.some((_, i) => hasTyped(run, i));
+export const hasAnswers = (run: SoloRun) => !run.submitted && run.questions.some((_, i) => run.checked[i] || hasTyped(run, i));
 
 export const hasTyped = (run: SoloRun, index = run.current) =>
   isTree(run.questions[index]) ? run.typed[index].some((text, node) => isAsked(run.questions[index] as AskedBranchQuestion, node) && text.trim() !== '')
-    : isCompare(run.questions[index]) ? run.typed[index].some(text => text.trim() !== '') : run.typed[index].length > 0;
+    : isCompare(run.questions[index]) ? run.typed[index].some(text => text.trim() !== '') : !!run.typed[index][0];
 
 export const check = (run: SoloRun): SoloRun => ({ ...run, checked: at(run.checked, run.current, true) });
 
@@ -158,10 +179,11 @@ export const goTo = (run: SoloRun, index: number): SoloRun => ({ ...run, current
 
 export const submit = (run: SoloRun): SoloRun => ({ ...run, submitted: true, checked: run.checked.map((done, i) => done || hasTyped(run, i)) });
 
-export type QuestionState = 'unanswered' | 'correct' | 'partial' | 'incorrect';
+export type QuestionState = 'unanswered' | 'pending' | 'revealed' | 'correct' | 'partial' | 'incorrect';
 
 export function questionState(run: SoloRun, index: number): QuestionState {
-  if (!run.checked[index]) return 'unanswered';
+  if (!run.checked[index]) return hasTyped(run, index) ? 'pending' : 'unanswered';
+  if (!hasTyped(run, index)) return 'revealed';
   const question = run.questions[index];
   if (isCompare(question)) {
     const { earned, total } = questionPoints(question, run.typed[index]);

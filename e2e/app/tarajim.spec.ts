@@ -747,3 +747,15 @@ test('the biography map keeps the chain and the author’s verdict beside the di
   await expect(sheet.getByText(loose(/فنزل بداريا في خولان/)).first()).toBeVisible();
   await expect(sheet.getByText(loose(/إسناده لين، وهو منكر/)).first()).toBeVisible();
 });
+
+test('a reported name opens the biography with its speaker and the page that records it', async ({ page }) => {
+  await open(page, '/tarajim');
+  await page.getByRole('textbox', { name: 'ابحث في التراجم' }).fill('ماهويه');
+  await page.getByRole('link', { name: loose(/^سلمان الفارسي/) }).click();
+  await expect(page).toHaveURL(/\/person\?slug=salman-al-farisi/);
+  await expect(page.getByText(loose(/ماهويه.*أبو نعيم الأصبهاني/)).first()).toBeVisible();
+  await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء ١/٥٥٥', exact: true }).first().click();
+  const sheet = page.locator('[aria-modal]').last();
+  await expect(sheet.getByText('أبو نعيم الأصبهاني', { exact: true })).toBeVisible();
+  await expect(sheet.getByText(loose(/ماهويه/)).first()).toBeVisible();
+});

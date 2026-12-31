@@ -21,12 +21,14 @@ export type AppMoment = {
   people: AppPersonLink[];
 };
 
+export type Place = { name: string; aliases?: string[]; at: LonLat; refs: AppCite[] };
+
 export type AppBattle = {
   slug: string;
   name: string;
   kind?: AppCited<string>;
   year?: AppCited<number>;
-  place?: { name: string; at: LonLat; refs: AppCite[]; quote?: AppCite; tied: boolean };
+  place?: Place & { quote?: AppCite; tied: boolean };
   counts: { muslims?: AppCited<number>; others?: AppCited<number>; muslimsKilled?: AppCited<number>; othersKilled?: AppCited<number> };
   moments: AppMoment[];
   martyrs: AppPersonLink[];
@@ -61,10 +63,10 @@ const KIND_BEFORE_NAME = new RegExp(`^(?:${[...Object.values(KIND_NAMES), 'فت�
 const ALSO_CALLED: Record<string, string[]> = { 'بيت المقدس': ['القدس'] };
 
 export const battleNames = (name: string) => [...new Set([name.replace(KIND_BEFORE_NAME, ''), name])];
-export const placeNames = (place?: string) => (place ? [place, ...(ALSO_CALLED[place] ?? [])] : []);
+export const placeNames = (place?: Pick<Place, 'name' | 'aliases'>) => (place ? [place.name, ...(place.aliases ?? []), ...(ALSO_CALLED[place.name] ?? [])] : []);
 
-const battlesNamed = nameSearch<Named>(({ name, place }) => [battleNames(name), placeNames(place?.name)]);
-const battlesPlaced = nameSearch<Named>(({ place }) => [placeNames(place?.name)]);
+const battlesNamed = nameSearch<Named>(({ name, place }) => [battleNames(name), placeNames(place)]);
+const battlesPlaced = nameSearch<Named>(({ place }) => [placeNames(place)]);
 
 export const searchBattles = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesNamed(battles, query) : []);
 export const battlesInPlace = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesPlaced(battles, query) : []);

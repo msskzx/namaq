@@ -193,7 +193,7 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
     const box = await choices.nth(i).boundingBox();
     if (box && box.y > headAt && box.y < stop) { await choices.nth(i).click(); break; }
   }
-  await page.getByRole('button', { name: 'تحقق' }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'تحقق', exact: true }).filter({ visible: true }).first().click();
   await expect(page.getByText('الشاهد', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/من الأربعين$/)).toHaveCount(0);
   await expect(page.getByText(/^النووي، /)).toHaveCount(0);
@@ -248,7 +248,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByRole('button', { name: 'تحقق', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
-  await expect(page.getByLabel(/^السؤال ٣ - /)).toBeVisible();
+  await expect(page.getByLabel('السؤال ٣ - أظهرت الجواب')).toBeVisible();
 
   await page.getByRole('button', { name: 'التالي' }).click();
   await writeBlank(page, leaf(0), 'شيء');
@@ -257,30 +257,30 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(leaves(page).first()).toHaveAccessibleName('الطرف ١، الكلمة ١: شيء');
   await expect(page.getByLabel('السؤال ١ - صحيح')).toBeVisible();
 
-  const send = page.getByRole('button', { name: 'إرسال' });
+  const send = page.getByRole('button', { name: 'عرض النتيجة' });
   const next = page.getByRole('button', { name: 'التالي' });
   for (let i = 0; i < 15; i++) {
     await expect(send.or(next)).toBeVisible();
     if (await send.count()) break;
     await next.click();
   }
-  // A blank question makes «إرسال» ask once, «عُد إليها» first (UX audit fix 4, owner 2026-12-13).
   await expect(page.getByLabel(`السؤال ${num(run.length)} من ${num(run.length)}`)).toBeVisible();
   await send.click();
   await expect(page.getByRole('heading', { name: 'سؤال واحد بلا إجابة' })).toBeVisible();
   await page.getByRole('button', { name: 'عُد إليها' }).click();
   await expect(page.getByRole('heading', { name: 'سؤال واحد بلا إجابة' })).toHaveCount(0);
   await send.click();
-  await page.getByRole('button', { name: 'أرسِل' }).click();
+  await page.getByRole('button', { name: 'اعتمد الإجابات' }).click();
   // The result counts questions first, parts under it (fix 3), then what was missed, retried alone (end screen).
   await expect(page.getByText(`١ من ${num(run.length)} أسئلة`, { exact: true })).toBeVisible();
   await expect(page.getByText(/^\S+ من \S+ (طرفًا|أطراف)$/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ما أخطأت فيه' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'للمراجعة' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /، أظهرت الجواب$/ })).toBeVisible();
   await page.getByRole('button', { name: /، صحيح$/ }).click();
   await expect(page.getByText(/أطراف$/)).toBeVisible();
   await page.getByRole('button', { name: 'العودة للنتيجة' }).click();
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
-  await page.getByRole('button', { name: 'أعد ما أخطأت فيه' }).click();
+  await page.getByRole('button', { name: 'أعد أسئلة المراجعة' }).click();
   await expect(page.getByLabel(`السؤال ١ من ${num(run.length - 1)}`)).toBeVisible();
 });
 
@@ -337,7 +337,7 @@ test('a long ayah before a tree question wraps word by word inside the page, nev
   expect(here.filter(box => box.left < -1 || box.right > width + 1)).toEqual([]);
 });
 
-test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «إنهاء» asks once an answer is typed', async ({ page }) => {
+test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «ترك الاختبار» asks once an answer is typed', async ({ page }) => {
   await open(page, '/quiz/solo');
   await pickKinds(page, 'BRANCHES');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
@@ -349,12 +349,12 @@ test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and �
   await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'التالي' }).click();
   await writeBlank(page, leaf(0), 'شيء');
-  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
+  await page.getByRole('button', { name: 'ترك الاختبار', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'هل تريد الخروج؟' })).toBeVisible();
   await page.getByRole('button', { name: 'ابقَ', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'هل تريد الخروج؟' })).toHaveCount(0);
   await expect(page).toHaveURL(/\/quiz\/play/);
-  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
+  await page.getByRole('button', { name: 'ترك الاختبار', exact: true }).click();
   await page.getByRole('button', { name: 'اخرج', exact: true }).click();
   await expect(page).toHaveURL(/\/quiz\/solo/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).toBeNull();
@@ -390,7 +390,7 @@ test('a solo quiz of which surah and recite questions: pick, reveal, then the re
     } else await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
     await expect(page.getByRole('button', { name: 'في المصحف' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'افتح مصدر الجواب' }).filter({ visible: true })).toHaveCount(0);
-    await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'إرسال' : 'التالي' }).click();
+    await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'عرض النتيجة' : 'التالي' }).click();
   }
   await expect(page.getByText('٥ من ٥ أسئلة', { exact: true })).toBeVisible();
 });
@@ -417,7 +417,7 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByText('كتبتَ:').first()).toBeVisible();
 
-  const send = page.getByRole('button', { name: 'إرسال' });
+  const send = page.getByRole('button', { name: 'عرض النتيجة' });
   const next = page.getByRole('button', { name: 'التالي' });
   for (let i = 0; i < 15; i++) {
     await expect(send.or(next)).toBeVisible();
@@ -425,7 +425,7 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
     await next.click();
   }
   await send.click();
-  await page.getByRole('button', { name: 'أرسِل' }).click();
+  await page.getByRole('button', { name: 'اعتمد الإجابات' }).click();
   await expect(page.getByText(/^١ من \S+ أسئلة$/)).toBeVisible();
   await page.getByRole('button', { name: /، صحيح$/ }).click();
   await expect(page.getByText(/فراغات$/)).toBeVisible();
@@ -452,9 +452,59 @@ test('a solo quiz of the sira and battles: pick the right answers, each shows it
       await expect.poll(() => places.count()).toBeGreaterThan(before);
       await closeSource(page);
     }
-    await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'إرسال' : 'التالي' }).click();
+    await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'عرض النتيجة' : 'التالي' }).click();
   }
   await expect(page.getByText('٥ من ٥ أسئلة', { exact: true })).toBeVisible();
+});
+
+test('an unchecked choice survives navigation and reload, remains editable and scores on submission', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await pickKinds(page, 'SIRA');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  type DraftRun = { typed: string[][]; questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] };
+  const saved = () => stored<DraftRun>(page, 'quiz-solo-run');
+  await expect.poll(saved).not.toBeNull();
+  const { questions } = (await saved())!;
+  const { choices, correctAnswer } = questions[0];
+  const wrong = choices.find(choice => choice.value !== correctAnswer)!;
+  const right = choices.find(choice => choice.value === correctAnswer)!;
+  await page.getByRole('button', { name: wrong.labelArabic, exact: true }).click();
+  const pending = page.getByLabel('السؤال ١ - إجابة بانتظار التحقق');
+  await expect(pending).toBeVisible();
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect.poll(async () => (await saved())?.typed[0][0]).toBe(wrong.value);
+  await page.reload();
+  await pending.click();
+  await expect(page.getByRole('button', { name: wrong.labelArabic, exact: true })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: right.labelArabic, exact: true }).click();
+  await page.getByLabel(`السؤال ${num(questions.length)} - بدون إجابة`).click();
+  await page.getByRole('button', { name: 'عرض النتيجة' }).click();
+  await page.getByRole('button', { name: 'اعتمد الإجابات' }).click();
+  await expect(page.getByRole('button', { name: /، صحيح$/ })).toHaveCount(1);
+});
+
+test.describe('one surah memorized', () => {
+  test.use({ seed: { memorized: { unit: 'surah', picked: [1] } } });
+
+  test('expanding a quiz from one surah explains the scope and leaves memorization untouched', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await pickKinds(page, 'SURAH');
+    const start = page.getByRole('button', { name: 'ابدأ الاختبار' });
+    await expect(start).toBeDisabled();
+    await expect(page.getByText(/من محفوظك.*أضف سورة أخرى/)).toBeVisible();
+    await page.getByRole('button', { name: 'وسّع نطاق الاختبار' }).click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByRole('button', { name: `٢ ${S(2)}`, exact: true }).click();
+    await sheet.getByRole('button', { name: 'تم', exact: true }).click();
+    await expect(page.getByText(/نُكملها بأسماء سور قريبة/)).toBeVisible();
+    await start.click();
+    const run = () => stored<{ questions: { ayahKey: string }[] }>(page, 'quiz-solo-run');
+    await expect.poll(run).not.toBeNull();
+    const questions = (await run())!.questions;
+    expect(questions.length).toBeGreaterThan(0);
+    expect(questions.every(question => /^(1|2):/.test(question.ayahKey))).toBe(true);
+    expect(await stored(page, 'memorized')).toEqual({ unit: 'surah', picked: [1] });
+  });
 });
 
 test('a right pick fills with green, and a right answer you missed keeps only its outline', async ({ page }) => {
@@ -528,7 +578,7 @@ test('a hint shows the person without links, and so does «افتح» after the 
   await expect(page.getByRole('link')).toHaveCount(0);
   await backToQuestion(page);
   await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
-  // Answered, the source still opens over the quiz, which nothing leaves until «إنهاء» (owner, 2026-12-03).
+  // Answered, the source still opens over the quiz, which nothing leaves until «ترك الاختبار» (owner, 2026-12-03).
   await page.getByRole('button', { name: 'افتح مصدر الجواب' }).click();
   await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
   await expect(page.getByRole('link')).toHaveCount(0);
@@ -574,7 +624,7 @@ test.describe('«رتّب السور»', () => {
     // Scrolled down, the hint holds the answer itself, as every hint does (owner, 2026-12-15): the asked surahs in the mushaf's order.
     for (const value of order) await expect(card.getByLabel(new RegExp(`^سورة ${name(value)}، `))).toHaveCount(1);
     await card.getByRole('button', { name: 'رجوع' }).click();
-    await page.getByRole('button', { name: 'تحقق' }).click();
+    await page.getByRole('button', { name: 'تحقق', exact: true }).click();
     const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[at][0];
     await expect.poll(answer).toBeDefined();
     const given = (await answer())!.split('\u001f');
@@ -600,7 +650,7 @@ test.describe('«مجموعات الصحابة»', () => {
     await expect(card.getByText('كنيته', { exact: false }).first()).toBeVisible();
     await expect(card.getByText('أبو حفص').first()).toBeVisible();
     await card.getByRole('button', { name: 'رجوع' }).click();
-    await page.getByRole('button', { name: 'تحقق' }).click();
+    await page.getByRole('button', { name: 'تحقق', exact: true }).click();
     await expect(page.getByText('اضغط أي اسم لترى بطاقته.').and(shown)).toBeVisible();
   });
 
@@ -630,7 +680,7 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
     await turnTo(page, `رتّب سور الجزء ${num(30)}`);
     const row = (surah: number) => page.getByLabel(new RegExp(`^${num(surah)}، `)).and(page.locator(':not([aria-hidden="true"] *)'));
     const lifted = (await row(78).getAttribute('aria-label'))!.split('، ')[1];
-    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
+    const check = (await page.getByRole('button', { name: 'تحقق', exact: true }).boundingBox())!;
     const first = (await row(78).boundingBox())!;
     const endsAboveCheck = async (surah: number) => { const box = (await row(surah).boundingBox())!; return box.y > first.y - 1 && box.y + box.height <= check.y; };
     expect(await endsAboveCheck(114)).toBe(false);

@@ -16,9 +16,9 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, cut = false, onQuran, onOpening }: { passage: Passage | readonly Passage[]; quran: string;
+export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, cut = false, quoteAction, onOpening }: { passage: Passage | readonly Passage[]; quran: string;
   inline?: boolean; style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
-  quranOpen?: boolean; cut?: boolean; onQuran?: () => void; onOpening?: (quote: ComponentRef<typeof View>) => void }) {
+  quranOpen?: boolean; cut?: boolean; quoteAction?: (quote: string) => (() => void) | undefined; onOpening?: (quote: ComponentRef<typeof View>) => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
     if (!marks) return text;
@@ -28,12 +28,20 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
   };
   const texts = pieces.map(piece => inline ? inlineQuote(bookText(piece.text)) : bookText(piece.text));
   useCopied(() => ({ kind: 'words', text: `${texts.join(between)}${cut ? MORE : ''}` }));
+  const highlight = (text: string, i: number) => litRuns(text, lit).map((part, j) => (
+    <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>
+  ));
+  const quoteRun = (text: string, key: number) => {
+    const press = quoteAction?.(text);
+    const words = <QuranWords key={key} style={{ color: quran }}>{lit.length ? highlight(text, key) : marked(text)}</QuranWords>;
+    return press ? <Text key={key} accessibilityRole="link" onPress={press}>{words}</Text> : words;
+  };
   const body = (shown: readonly (readonly Run[])[], short: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? between : ''}
       {runs.map((run, i) => (run.quran
-        ? (onQuran ? <Text key={i} onPress={onQuran}><QuranWords style={{ color: quran }}>{marked(run.text)}</QuranWords></Text> : <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>)
-        : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
+        ? quoteRun(run.text, i)
+        : highlight(run.text, i)))}
       {short && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));

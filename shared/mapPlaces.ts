@@ -1,5 +1,6 @@
 import type { NamedPlace } from './battles/places';
 import type { PlaceTies } from './placeTies';
+import { printedWords } from './quran/normalize';
 import { nameSearch } from './search/names';
 import { placeNames, type AppBattle } from './battles/battle';
 
@@ -25,5 +26,17 @@ export function knownPlaces(battles: readonly Pick<AppBattle, 'place'>[], ties: 
 
 export const placesOfKind = (places: readonly KnownPlace[], choice: MapChoice) => places.filter(place => choice === 'all' || place.kinds.includes(choice));
 
-const named = nameSearch<KnownPlace>(({ name }) => [placeNames(name)]);
-export const searchPlaces = (places: readonly KnownPlace[], query: string): KnownPlace[] => (query.trim() ? named(places, query) : []);
+export type PlaceMatch = KnownPlace & { alias?: string };
+
+const named = nameSearch<KnownPlace>(place => [placeNames(place)]);
+const spelling = nameSearch<{ name: string }>(({ name }) => [name]);
+
+export function searchPlaces(places: readonly KnownPlace[], query: string): PlaceMatch[] {
+  if (!printedWords(query).length) return [];
+  return named(places, query).map(place => {
+    const names = placeNames(place);
+    if (names.length === 1) return place;
+    const alias = spelling(names.map(name => ({ name })), query)[0]?.name;
+    return alias && alias !== place.name ? { ...place, alias } : place;
+  });
+}

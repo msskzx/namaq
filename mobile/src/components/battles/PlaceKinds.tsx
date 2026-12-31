@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { MAP_KINDS, type KnownPlace, type MapChoice, type MapKind } from '@shared/mapPlaces';
+import { MAP_KINDS, type KnownPlace, type PlaceMatch, type MapChoice, type MapKind } from '@shared/mapPlaces';
 import { placeQuote } from '@shared/battles/places';
 import { placeWords } from '@shared/hadith/reportText';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
@@ -53,11 +53,12 @@ export function PlaceCard({ place, height, peeks, palette }: { place: KnownPlace
   );
 }
 
-export function PlaceRow({ place, onPick, palette }: { place: KnownPlace; onPick: (name: string) => void; palette: Palette }) {
+export function PlaceRow({ place, onPick, palette }: { place: PlaceMatch; onPick: (name: string) => void; palette: Palette }) {
+  const label = place.alias ? `${place.name} (${place.alias})` : place.name;
   return (
-    <TapRow role={place.at ? 'button' : 'link'} label={place.name} onPress={() => (place.at ? onPick(place.name) : openPlace(place.name))}
+    <TapRow role={place.at ? 'button' : 'link'} label={label} onPress={() => (place.at ? onPick(place.name) : openPlace(place.name))}
       style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-      <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{place.name}</Text>
+      <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{label}</Text>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{place.at ? kindsLine(place) : `${kindsLine(place)}، ليس على الخريطة`}</Text>
     </TapRow>
   );

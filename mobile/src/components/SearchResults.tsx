@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
+import type { ShelfBook } from '@/lib/bookSearch';
+import { bookAction } from '@/components/BookShelf';
+import { BookOpen, ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
+import { bookOf } from '@shared/books';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -15,13 +18,14 @@ import { HitSet, isSet } from '@/components/SearchSets';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
+import { ReportCard } from '@/components/ReportCard';
 import { litAyah } from '@/lib/ayahSearch';
 import type { WordSpan } from '@shared/quran/selection';
 import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { openIntent as go, openMushaf, openProphetStory, goTo, openSahih, openScene } from '@/lib/ways';
+import { openIntent as go, findOnShelf, openPlace, openMushaf, openProphetStory, goTo, openScene } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useSearch } from '@/lib/hooks/useSearch';
 
@@ -37,6 +41,8 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
   prophet: { title: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
   sira: { title: 'قصص السيرة', Icon: ScrollText },
   person: { title: 'التراجم', Icon: FEATURE_ICON.person },
+  book: { title: 'الكتب', Icon: BookOpen },
+  place: { title: 'المواضع', Icon: FEATURE_ICON.place },
   battle: { title: 'الغزوات والمعارك', Icon: FEATURE_ICON.battles },
   hadith: { title: 'الحديث', Icon: FEATURE_ICON.hadith },
   tuhfa: { title: 'تحفة الأطفال', Icon: ScrollText },
@@ -75,6 +81,19 @@ function AyahHit({ ayah, typed, onOpen, palette }: { ayah: string; typed: string
   );
 }
 
+function bookResult(book: ShelfBook) {
+  if (book.id === 'maqayis' && bookState('mukhtar') !== 'on') {
+    const title = bookOf('mukhtar').title;
+    return { title: book.title, line: 'أظهر ' + title + ' لتقرأ مقاييس اللغة معه', open: () => findOnShelf(title, true) };
+  }
+  const state = book.id === 'tuhfa' ? 'on' : bookState(book.id);
+  const hidden = state === 'off' && book.id !== 'tuhfa' && book.builtIn;
+  const status = { on: 'جاهز للقراءة', downloading: 'جارٍ التنزيل', failed: 'تعذّر التنزيل', off: hidden ? 'مخفيّ في المكتبة' : 'يحتاج إلى تنزيل' };
+  const open = book.id === 'tuhfa' ? () => goTo('/tuhfa') : bookAction(book, state)
+    ?? (() => findOnShelf(book.title, hidden));
+  return { title: book.title, line: book.by + ' · ' + status[state], open };
+}
+
 function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPick?: () => void }) {
   const act = (run: () => void) => () => { onPick?.(); run(); };
   const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60` } as const;
@@ -82,6 +101,23 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
   switch (hit.kind) {
     case 'ayah':
       return <AyahHit ayah={hit.key} typed={hit.typed} onOpen={word => { onPick?.(); openMushaf(hit.key, word); }} palette={palette} />;
+    case 'place':
+    case 'book': {
+      const { title, line, open } = hit.kind === 'book' ? bookResult(hit.book) : {
+        title: hit.name,
+        line: [hit.alias, !hit.mapped && 'ليس على الخريطة'].filter(Boolean).join(' · '),
+        open: () => openPlace(hit.name),
+      };
+      return (
+        <TapRow role="link" label={[title, line].filter(Boolean).join('، ')} style={row} onPress={act(open)}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
+            {line ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text> : null}
+          </View>
+          <ChevronLeft size={18} color={palette.muted} />
+        </TapRow>
+      );
+    }
     case 'tree':
       return (
         <Pressable onPress={act(() => go({ tab: 'branches', query: hit.text, open: hit.id }))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
@@ -95,10 +131,9 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
         </Pressable>
       );
     case 'hadith':
+      if ('typed' in hit) return <ReportCard hit={hit} query={hit.typed} onPick={onPick} palette={palette} />;
       return (
-        <Card palette={palette} pad={0} clip accessibilityRole="link" style={{ marginBottom: 8 }} onPress={act(() => (hit.book === 'forty'
-          ? goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } })
-          : hit.n ? openSahih(hit.book, hit.n) : goTo({ pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })))}>
+        <Card palette={palette} pad={0} clip accessibilityRole="link" style={{ marginBottom: 8 }} onPress={act(() => goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } }))}>
           <PlaceHead label={hit.place} palette={palette} />
           {hit.title ? <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
             <Preserved passage={hit.title} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }} />
@@ -165,12 +200,14 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
 const hitKey = (hit: RowHit) => {
   switch (hit.kind) {
     case 'ayah': case 'note': return `${hit.kind}${hit.key}`;
+    case 'book': return 'book:' + hit.book.id;
+    case 'place': return 'place:' + hit.name;
     case 'tree': return `t${hit.id}`;
     case 'compare': return `c${hit.a}:${hit.b}`;
     case 'prophet': return `p${hit.slug}`;
     case 'tuhfa': return `v${hit.verse}`;
     case 'adhkar': return `d${hit.id}`;
-    case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.bab ?? ''}`;
+    case 'hadith': return 'kitab' in hit ? `bab-${hit.book}-${hit.kitab}-${hit.bab}` : `report-${hit.book}-${hit.n}`;
     case 'balagha': return `g${hit.name}`;
     case 'mustalah': return `m${hit.name}`;
     case 'qiraat': return `r${hit.key}`;

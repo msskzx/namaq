@@ -28,7 +28,7 @@ test('the stories found of one chapter share its picture, and each opens', async
 test('a chapter found with no stories under it keeps its own height', async ({ page }) => {
   const { name } = stories.find(story => story.name === story.chapter && stories.filter(each => each.chapter === story.chapter).length === 1)!;
   await search(page, name);
-  const card = page.getByTestId('card').filter({ has: page.getByText(name, { exact: true }) });
+  const card = page.getByTestId('card').and(page.getByRole('link', { name: new RegExp(`^${name} `) }));
   await expect(card).toHaveRole('link');
   await expect(card).toHaveCSS('flex-grow', '0');
 });
@@ -50,4 +50,19 @@ test('a long ayah is cut short in the results with its marked words in clear lin
   }), [dark, light].map(palette => rgb(palette.bands.mark)));
   expect(seen.some(card => card.cut && card.wraps)).toBe(true);
   expect(seen.filter(card => !card.clear)).toEqual([]);
+});
+
+test('Home and Quran open the requested verse from the first ayah card', async ({ page }) => {
+  for (const [route, field, query] of [['/search', 'ابحث في كل شيء', 'البقرة ٢٥٥'], ['/quran', 'ابحث في علوم القرآن', '٢:٢٥٥'], ['/quran', 'ابحث في علوم القرآن', 'آية الكرسي']]) {
+    await open(page, route);
+    await page.getByLabel(field).fill(query);
+    await page.getByTestId('card').filter({ has: page.getByTestId('ayah-place') }).first().click();
+    await expect(page).toHaveURL(/\/mushaf\?.*at=2(%3A|:)255/);
+  }
+});
+
+test('a Bukhari chapter without a numbered report opens its own chapter from Home', async ({ page }) => {
+  await search(page, 'باب العلم قبل القول والعمل');
+  await page.getByRole('link', { name: /صحيح البخاري/ }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/hadith-kitab' && url.searchParams.get('book') === 'bukhari' && url.searchParams.get('kitab') === '3' && url.searchParams.get('bab') === '9');
 });

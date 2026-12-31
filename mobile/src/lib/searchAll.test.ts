@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { booksNamed } from './bookSearch';
 import { searchApp, type AppHit } from './searchAll';
 
 vi.mock('./storeBuild', () => ({ STORE_BUILD: false }));
@@ -6,6 +7,11 @@ vi.mock('./storeBuild', () => ({ STORE_BUILD: false }));
 const group = async (query: string, kind: string) => (await searchApp(query)).find(found => found.kind === kind)?.hits ?? [];
 
 describe('the app search on the bundled data', () => {
+  it('keeps author dates searchable on the shelf without mixing them into numbered report results', async () => {
+    expect(booksNamed('٢٥٦').map(book => book.id)).toContain('bukhari');
+    expect(await group('٢٥٦', 'book')).toEqual([]);
+  });
+
   it('lists the surah first when the query names one', async () => {
     const groups = await searchApp('البقرة');
     expect(groups[0].kind).toBe('surah');
@@ -73,12 +79,16 @@ describe('people, battles and hadith in the app search (owner, 2026-11-24: it fo
     expect(await group('سدوا الأبواب', 'hadith')).toContainEqual(expect.objectContaining({ book: 'bukhari', kitab: expect.any(Number) }));
   });
 
-  it('lists no hadith for a number, which holds no Arabic word to match', async () => {
-    expect(await group('12', 'hadith')).toEqual([]);
+  it('keeps the collection for report numbers and full-text matches', async () => {
+    for (const query of ['12', '١٢']) {
+      const hits = await group(query, 'hadith');
+      for (const book of ['bukhari', 'muslim', 'forty']) expect(hits).toContainEqual(expect.objectContaining({ book, n: 12 }));
+    }
+    expect((await group('حتى ترفع الفرس حافرها', 'hadith'))[0]).toMatchObject({ book: 'bukhari', n: 6000 });
   });
 
   it('keeps Muslim\'s babs when al-Bukhari alone could fill the list', async () => {
-    expect(await group('الصلاة', 'hadith')).toContainEqual(expect.objectContaining({ book: 'muslim' }));
+    expect(await group('الصلاة', 'hadith')).toContainEqual(expect.objectContaining({ book: 'muslim', kitab: expect.any(Number) }));
   });
 });
 
@@ -126,4 +136,12 @@ describe('the rest of the app in the search (release plan: terms, qira\'at, open
   it('leaves out the kinds a page does not keep (the Quran tab drops the dictionary)', async () => {
     expect((await searchApp('كتب', kind => kind !== 'lexicon')).some(found => found.kind === 'lexicon')).toBe(false);
   });
+});
+
+it.each(['البقرة ٢٥٥', '٢:٢٥٥', '2:255', 'آية الكرسي', 'آيَةُ الْكُرْسِيِّ'])('puts the requested ayah first for %s', async query => {
+  const groups = await searchApp(query);
+  expect(groups[0]?.hits[0]).toMatchObject({ kind: 'ayah', key: '2:255' });
+  const keys = groups[0].hits.flatMap(hit => hit.kind === 'ayah' ? [hit.key] : []);
+  expect(keys.filter(key => key === '2:255')).toHaveLength(1);
+  if (query === 'البقرة ٢٥٥') expect(keys).toContain('2:67');
 });

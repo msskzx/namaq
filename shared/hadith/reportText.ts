@@ -1,3 +1,4 @@
+import { matchedWords } from '../search/words';
 import { passage, type BookId, type Passage } from '../bookText';
 import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
 import { reportLines, type AppReport } from '../stories/story';
@@ -99,6 +100,28 @@ export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[]
 export function routeWords(book: 'bukhari' | 'muslim', n: number, route: SahihRoute): { chain: Passage; words: Passage } {
   const end = route.isnadEnd ?? 0;
   return { chain: passage(book, n, route.text.slice(0, end), true), words: passage(book, n, route.text.slice(end), end > 0) };
+}
+
+export function reportMatch(book: 'bukhari' | 'muslim', n: number, route: SahihRoute, query: string) {
+  const spans = matchedWords(route.text, query);
+  if (!spans.length) return undefined;
+  const { from, to } = spans[0];
+  const phrases: typeof spans = [];
+  const boundary = route.isnadEnd ?? 0;
+  for (const span of spans) {
+    const last = phrases.at(-1);
+    if (last && (last.from < boundary) === (span.from < boundary) && !route.text.slice(last.to, span.from).trim()) last.to = span.to;
+    else phrases.push({ ...span });
+  }
+  const context = route.text.slice(0, from).match(/(?:\S+\s+){1,2}$/u)?.index ?? from;
+  const start = route.text[context - 1] === '﴿' ? context - 1 : context;
+  const before = route.text.slice(0, start);
+  return {
+    quranOpen: before.lastIndexOf('﴿') > before.lastIndexOf('﴾'),
+    preview: passage(book, n, route.text.slice(start), start > 0),
+    through: passage(book, n, route.text.slice(0, to), to < route.text.length),
+    lit: phrases.map(span => route.text.slice(span.from, span.to).replace(/\s+/gu, ' ')),
+  };
 }
 
 export function openingWords(book: 'bukhari' | 'muslim', hadith: Pick<SahihHadith, 'n' | 'routes'>): Passage {
