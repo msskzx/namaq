@@ -144,6 +144,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
           </View>
         )}
         <Button variant="primary" big pill iconFirst Icon={aloud ? Mic : undefined} label={reviewing ? reviewLabel(chosen) : aloud ? 'سمّع بصوتك' : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={() => start(aloud)} />
+        {more && aloud && downloads && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{DOWNLOAD_LINE}</Text>}
         {more && aloud && <Button big pill iconFirst Icon={Pointer} label="اكشف الآيات بلمسة" onPress={() => start(false)} />}
         {more && <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />}
       </ScrollView>

@@ -158,8 +158,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   };
 
   useOnChange([position, model], () => {
-    if (!session.current) return;
     if (!position) { stop(); return; }
+    if (!session.current) return;
     restart(current.current?.position !== position);
   });
   useOnLeave(stop);
