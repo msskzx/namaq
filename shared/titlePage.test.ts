@@ -5,7 +5,7 @@ import { bookText } from './bookText';
 import { allPeople } from './peopleDirectory';
 import { bareName } from './tarajimLine';
 import { cardNames } from './tarajimNames';
-import { inPrintOrder, soughtIn, titleEntries } from './titlePage';
+import { inPrintOrder, titleEntries } from './titlePage';
 
 const SOURCES = 'data/history/sources';
 const people = allPeople();
@@ -29,11 +29,11 @@ describe('the titles page of a person', () => {
     const file = path.join(SOURCES, 'siyar-alam-al-nubala-risalah', `v${volume}`, `${page}.md`);
     return existsSync(file) ? readFileSync(file, 'utf8') : '';
   };
-  const passages = people.flatMap(each => titleEntries(each).flatMap(entry => entry.passages)).filter(({ refs }) => !refs[0].work);
+  const passages = people.flatMap(each => titleEntries(each).flatMap(entry => entry.passages)).filter(({ fact }) => !fact.refs[0].work);
 
   it('names the book and pages each passage is printed on', () => {
     expect(passages.length).toBeGreaterThan(0);
-    const astray = passages.flatMap(({ said, refs }) => {
+    const astray = passages.flatMap(({ said, fact: { refs } }) => {
       const pages = plain(inPrintOrder(refs).map(ref => pageOf(ref.volume, Number(ref.page))).join(' '));
       return said.map(one => bookText(one.text)).filter(text => !pages.includes(plain(text).trimStart()));
     });
@@ -42,11 +42,11 @@ describe('the titles page of a person', () => {
 
   it('opens the book on a page that holds the words it looks for, or where they begin', () => {
     const astray = passages.filter(passage => {
-      const { volume, page } = passage.refs[0];
+      const { volume, page } = passage.fact.refs[0];
       const [here, next] = [0, 1].map(on => pageOf(volume, Number(page) + on));
-      const sought = plain(soughtIn(passage)).trimStart();
+      const sought = plain(passage.sought).trimStart();
       return !plain(here).includes(sought) && (plain(next).includes(sought) || !plain(`${here} ${next}`).includes(sought));
     });
-    expect(astray.map(passage => `${passage.refs[0].volume}/${passage.refs[0].page} ${soughtIn(passage)}`)).toEqual([]);
+    expect(astray.map(passage => `${passage.fact.refs[0].volume}/${passage.fact.refs[0].page} ${passage.sought}`)).toEqual([]);
   });
 });

@@ -1,10 +1,9 @@
 import { BookOpenText } from 'lucide-react-native';
 import { View } from 'react-native';
-import { bookText } from '@shared/bookText';
 import { siyarPlace } from '@shared/readerBooks';
 import { pageSources } from '@shared/tarajim';
 import type { CardName } from '@shared/tarajimNames';
-import { inPrintOrder, soughtIn, type TitleEntry, type TitlePassage } from '@shared/titlePage';
+import { inPrintOrder, type TitleEntry, type TitlePassage } from '@shared/titlePage';
 import { nameInRing } from '@shared/titleSeals';
 import { Credit } from '@/components/Credit';
 import { bandTone } from '@/lib/marks';
@@ -35,8 +34,8 @@ function SealedTitle({ name, size, palette }: { name: CardName; size: number; pa
 }
 
 function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palette }) {
-  const { said, lit, refs, fact } = passage;
-  const sought = soughtIn(passage);
+  const { said, lit, sought, fact } = passage;
+  const { refs } = fact;
   const ref = refs.find(each => !each.work);
   const source = ref && pageSources(inPrintOrder(refs.filter(each => !each.work)))[0];
   const read = ref && (() => openBookPage('siyar', siyarPlace(ref.volume, Number(ref.page)), { words: sought }));
@@ -51,7 +50,7 @@ function BookWords({ passage, palette }: { passage: TitlePassage; palette: Palet
         <View style={{ flexDirection: 'row' }}>
           <IconButton tone="ink" role="link" Icon={BookOpenText} name={`${source!.book} ${source!.at}`} label={`اقرأ «${sought}» في ${source!.book}`} onPress={read} />
         </View>
-      ) : <Credit facts={[{ ...fact, refs, text: bookText(said[0].text) }]} palette={palette} quotes />}
+      ) : <Credit facts={[fact]} palette={palette} quotes />}
     </View>
   );
 }

@@ -1,20 +1,26 @@
-import { bookText, type Passage } from './bookText';
+import type { Passage } from './bookText';
 import type { AppPerson, PersonFact } from './tarajim';
 import { bareName } from './tarajimLine';
-import { cardNames, namePassages, nameParts, type CardName } from './tarajimNames';
+import { cardNames, namePassages, nameParts, nameSentences, type CardName } from './tarajimNames';
 
 type Refs = PersonFact['refs'];
-export type TitlePassage = { said: Passage[]; lit: string[]; refs: Refs; fact: PersonFact };
+export type TitlePassage = { said: Passage[]; lit: string[]; sought: string; fact: PersonFact };
 export type TitleEntry = { names: CardName[]; passages: TitlePassage[] };
 
 const TWO_WORD = new Set(['أبو', 'أم', 'عبد'].map(bareName));
 
+const words = (text: string) => text.split(' ');
+
 function ownClause(text: string, person: AppPerson): string[] {
-  const clauses = text.split(/، | (?=و)/u);
-  if (clauses.length < 2) return [];
-  const words = bareName(person.name).split(' ');
-  const own = words.slice(0, TWO_WORD.has(words[0]) ? 2 : 1).join(' ');
-  return clauses.filter(clause => `${bareName(clause).replace(/^و/u, '')} `.startsWith(`${own} `)).slice(0, 1);
+  const bare = words(bareName(person.name));
+  const name = bare.slice(0, TWO_WORD.has(bare[0]) ? 2 : 1);
+  for (const clause of text.split(/، |\. | (?=و)/u)) {
+    const said = words(clause);
+    const at = said.findIndex((_, i) => name.every((word, k) => bareName(said[i + k] ?? '').replace(/^و/u, '') === word));
+    const own = said.slice(at).join(' ');
+    if (at >= 0) return own === text ? [] : [own];
+  }
+  return [];
 }
 
 function litIn(text: string, fact: PersonFact, person: AppPerson, name: CardName) {
@@ -23,8 +29,8 @@ function litIn(text: string, fact: PersonFact, person: AppPerson, name: CardName
   if (parts.length > 0) return parts;
   const own = ownClause(text, person);
   if (own.length > 0 || all.length < 2) return own;
-  const title = new Set(name.name.split(' ').map(bareName));
-  return text.split(/[^\p{L}\p{M}]+/u).filter(word => word && title.has(bareName(word)));
+  const title = new Set(words(name.name).map(bareName));
+  return words(text).filter(word => title.has(bareName(word)));
 }
 
 const PRINTED_ON: Readonly<Record<string, readonly (readonly string[])[]>> = {
@@ -38,25 +44,29 @@ function refsBySentence(fact: PersonFact, person: AppPerson, name: CardName): Re
   return fact.sentences?.length === fact.refs.length ? fact.refs.map(ref => [ref]) : undefined;
 }
 
+function toldBy(fact: PersonFact, person: AppPerson, name: CardName): TitlePassage[] {
+  const texts = nameSentences(fact);
+  if (texts.length === 0) return [];
+  const lit = texts.flatMap(text => litIn(text, fact, person, name));
+  return [{ said: namePassages(fact), lit, sought: lit[0] ?? texts[0], fact: { ...fact, text: texts[0] } }];
+}
+
 function passagesOf(fact: PersonFact, person: AppPerson, name: CardName): TitlePassage[] {
-  const lit = (said: Passage) => litIn(bookText(said.text), fact, person, name);
   const refs = refsBySentence(fact, person, name);
-  if (refs) return refs.flatMap((of, at) => namePassages({ ...fact, sentences: [fact.sentences![at]] }).map(one => ({ said: [one], lit: lit(one), refs: of, fact })));
-  const said = namePassages(fact);
-  return said.length > 0 ? [{ said, lit: said.flatMap(lit), refs: fact.refs, fact }] : [];
+  if (!refs) return toldBy(fact, person, name);
+  return refs.flatMap((of, at) => toldBy({ ...fact, refs: of, sentences: [fact.sentences![at]] }, person, name));
 }
 
 export const inPrintOrder = (refs: Refs) => [...refs].sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
-export const soughtIn = ({ said, lit }: TitlePassage) => lit[0] ?? bookText(said[0].text);
 
-const sameWords = (one: TitlePassage, other: TitlePassage) => JSON.stringify([one.said, one.refs]) === JSON.stringify([other.said, other.refs]);
+const sameWords = (one: TitlePassage, other: TitlePassage) => JSON.stringify([one.said, one.fact.refs]) === JSON.stringify([other.said, other.fact.refs]);
 
 export function titleEntries(person: AppPerson): TitleEntry[] {
-  const told: { names: CardName[]; passage: TitlePassage }[] = [];
+  const printed: { names: CardName[]; passage: TitlePassage }[] = [];
   for (const name of cardNames(person).sort((a, b) => Number(a.shared) - Number(b.shared))) {
     for (const passage of name.facts.flatMap(fact => passagesOf(fact, person, name))) {
-      const seen = told.find(each => sameWords(each.passage, passage));
-      if (!seen) told.push({ names: [name], passage });
+      const seen = printed.find(each => sameWords(each.passage, passage));
+      if (!seen) printed.push({ names: [name], passage });
       else if (!seen.names.includes(name)) {
         seen.names.push(name);
         seen.passage.lit.push(...passage.lit);
@@ -64,7 +74,7 @@ export function titleEntries(person: AppPerson): TitleEntry[] {
     }
   }
   const entries: TitleEntry[] = [];
-  for (const { names, passage } of told) {
+  for (const { names, passage } of printed) {
     const last = entries.at(-1);
     if (last && last.names.length === names.length && names.every(name => last.names.includes(name))) last.passages.push(passage);
     else entries.push({ names, passages: [passage] });
