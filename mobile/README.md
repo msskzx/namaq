@@ -88,9 +88,9 @@ Before a store build, start the "ios compile" workflow on GitHub. It compiles th
 
 ### Quick fixes without a store build
 
-Texts, screens, quizzes and data can reach installed store apps without a new build. Start the "quick fix" workflow on GitHub, once for each platform, and only when the owner says so. Everything merged to the chosen branch goes with it, so try it in Expo Go first.
+Texts, screens, quizzes and data can reach installed store apps without a new build. Start the "quick fix" workflow on GitHub, once for each platform, and only when the owner says so. Everything merged to the chosen branch goes with it, so try it in Expo Go first. The workflow runs the typecheck but no tests, so start it only on a commit whose checks passed on GitHub.
 
-`app.config.js` gives store builds (`STORE_RELEASE`, set in `eas.json`) a runtime version made from the native code. A phone takes a quick fix only when its build has the same native code, and the workflow stops when no store build does. Expo Go needs the SDK version instead, so every other build keeps it.
+`app.config.js` gives store builds (`STORE_RELEASE`, set in `eas.json`) a runtime version made from the native code. A phone takes a quick fix only when its build has the same native code, and the workflow stops when no store build does. The `scripts` in `package.json` count as native code here: after a change to them, fixes need a new store build. Expo Go needs the SDK version instead, so every other build keeps it.
 
 Expo's build machine has 16 GB of memory, and one Skia file needs 2.6 GB to compile. So the Android build runs one Gradle worker (`eas.json`), and `patches/@shopify+react-native-skia` compiles Skia's files one at a time.
 
