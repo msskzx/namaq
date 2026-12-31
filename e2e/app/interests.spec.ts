@@ -22,7 +22,15 @@ test.describe('the first open', () => {
     await page.getByRole('button', { name: 'في جبل ثور قرب مكة. المس مكة.' }).click();
     await page.mouse.click(220, 500);
     await expect(heading('وشاهد قصة الغار')).toBeInViewport();
-    await expect(page.getByText(/ثَالِثُهُمَا\.»$/).last()).toBeAttached();
+    const hadith = page.getByText(/ثَالِثُهُمَا\.»$/).last();
+    await expect(hadith).toBeAttached();
+    // see R0030
+    expect(await hadith.evaluate(words => {
+      const text = words.getBoundingClientRect().height;
+      const boxes: number[] = [];
+      for (let box = words.parentElement; box && getComputedStyle(box).overflowY === 'visible'; box = box.parentElement) boxes.push(box.getBoundingClientRect().height);
+      return boxes.filter(height => height < text);
+    }), 'boxes shorter than the hadith').toEqual([]);
     await onward.last().click();
     await expect(heading('ستجد أيضًا')).toBeInViewport();
     await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
