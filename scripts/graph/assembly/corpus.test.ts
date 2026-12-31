@@ -115,7 +115,7 @@ it('rejects a dropped battle outcome or altered wording before export',()=>{
   const edge=graph.relations.find(r=>r.kind==='KILLED_IN')!;
   const [word]=edge.qualifiers;
   word.value='changed';
-  expect(()=>verify(graph)).toThrow(/invalid tie projection/);
+  expect(()=>verify(graph)).toThrow(/Invalid graph qualifier/);
   graph.relations=graph.relations.filter(r=>r!==edge);
   expect(()=>verify(graph)).toThrow(/missing tie projection/);
 });
@@ -139,7 +139,7 @@ it('leads a tie to a place back to the statement that names it, and keeps the wo
   expect(graph.evidence.find(r=>r.evidence.id===died.evidence[0])!.evidence.statements[0].report.origin).toEqual({mention:'m_bl_taymi'});
   expect(origin.qualifiers.map(q=>[q.predicate,q.value])).toEqual([['said',file.spans.find(s=>s.id===span)!.exact]]);
   origin.qualifiers[0].value='changed';
-  expect(()=>verify(graph)).toThrow(/invalid tie projection/);
+  expect(()=>verify(graph)).toThrow(/Invalid graph qualifier/);
   graph.relations=graph.relations.filter(r=>r!==origin);
   expect(()=>verify(graph)).toThrow(/place selection mismatch/);
 });
@@ -159,5 +159,20 @@ it('ties each ayah of a quoted run to its place, all resting on one view',()=>{
   expect(edges.map(r=>[r.source,r.target])).toEqual([['["AYAH","2:285"]','["PLACE","damascus"]'],['["AYAH","2:286"]','["PLACE","damascus"]']]);
   expect(new Set(edges.flatMap(r=>r.evidence)).size).toBe(1);
   expect(()=>verify({...graph,relations:graph.relations.filter(r=>r!==edges[1])})).toThrow(/missing ayah tie/);
-  expect(()=>verify({...graph,relations:graph.relations.map(r=>r===edges[1]?{...r,target:edges[1].source}:r)})).toThrow(/invalid ayah tie/);
+  expect(()=>verify({...graph,relations:graph.relations.map(r=>r===edges[1]?{...r,target:edges[1].source}:r)})).toThrow(/Invalid or duplicate relation/);
+});
+
+it('retains a contrary account and excludes a rejected occurrence regardless of input order',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(f=>f.assertions.some(a=>a.predicate==='PARTICIPATED_IN'&&a.status==='PROPOSED'))!;
+  const original=file.assertions.find(a=>a.predicate==='PARTICIPATED_IN'&&a.status==='PROPOSED')!;
+  file.assertions=[{...original,id:'one'},{...original,id:'two'},{...original,id:'three',predicate:'ABSENT_FROM'},
+    {...original,id:'four',status:'REJECTED'}];
+  const {graph,excluded}=corpus(folders,[file]);
+  expect(excluded).toContainEqual(expect.objectContaining({assertion:'four',reason:'REJECTED'}));
+  expect(graph.relations.map(r=>[r.kind,r.evidence.map(ref=>JSON.parse(ref)[2])])).toEqual([
+    ['ABSENT_FROM',['three']],['PARTICIPATED_IN',['one','two']],
+  ]);
+  file.assertions.reverse();
+  expect(corpus(folders,[file]).graph.relations).toEqual(graph.relations);
 });

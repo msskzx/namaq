@@ -35,3 +35,12 @@ it('returns only the attested inclusive range from a packaged commentary',()=>{
   for(const ayah of ['2:2','2:4']) expect(graphAnswer(graph,{kind:'tafsir',ayah})).toEqual([payload]);
   for(const ayah of ['2:1','2:5','3:2']) expect(graphAnswer(graph,{kind:'tafsir',ayah})).toEqual([]);
 });
+
+it('reports each account with its own wording when two accounts share a battle link',()=>{
+  const refs=['a','b'] as const;
+  const graph={entities:[],relations:[{kind:'KILLED_IN',source:'["PERSON","p"]',target:'["EVENT","e"]',
+    evidence:refs,qualifiers:refs.map(ref=>({predicate:'said',value:ref,evidence:[ref]}))}],
+    evidence:refs.map(id=>({evidence:{id,assertion:{status:'PROPOSED'},statements:[]}}))} as unknown as Graph;
+  expect(graphAnswer(graph,{kind:'battle',person:'p',event:'e'})).toMatchObject(
+    refs.map(said=>({qualifiers:{said}})));
+});

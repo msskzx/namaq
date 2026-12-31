@@ -34,7 +34,7 @@ it('keeps competing years and both directions of a qualified roster account', ()
     INSERT INTO relation VALUES ('r','PARTICIPATED_IN','p','e');
     INSERT INTO fact VALUES ('one','e',NULL,0,'EVENT_DATE','year','4'), ('two','e',NULL,1,'EVENT_DATE','year','5'),
       ('side',NULL,'r',0,'with',NULL,'"p"');
-    INSERT INTO citation VALUES ('e',NULL,NULL,0,'a'),(NULL,'r',NULL,0,'a'),
+    INSERT INTO citation VALUES ('e',NULL,NULL,0,'a'),(NULL,'r',NULL,0,'a'),(NULL,'r',NULL,1,'b'),
       (NULL,NULL,'one',0,'a'), (NULL,NULL,'two',0,'b'), (NULL,NULL,'side',0,'b');
   `);
   const years = [{ year: 4, ref: 'a', disputed: true, setAside: false }, { year: 5, ref: 'b', disputed: true, setAside: true }];
@@ -47,6 +47,7 @@ it('keeps competing years and both directions of a qualified roster account', ()
   expect((await reader.all()).events).toEqual([event]);
   expect(event?.years).toEqual(years);
   expect(event?.links).toEqual(await reader.links('p'));
+  expect(event?.links.map(l=>l.evidence)).toEqual([['a','b']]);
   expect(event?.links[0].qualifiers[0].evidence).toEqual(['b']);
   db.exec("DELETE FROM citation WHERE property='side'");
   await expect(reader.byId('e')).rejects.toThrow('Missing history citation');

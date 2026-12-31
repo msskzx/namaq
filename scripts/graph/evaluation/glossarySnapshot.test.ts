@@ -48,7 +48,8 @@ it('preserves competing death dates and keeps unlinked place wording separate fr
   expect(saved.relations.some(r => r.source === qutham.id && r.kind === 'DIED_AT')).toBe(false);
   const claims = new Map(saved.evidence.map(r => [r.evidence.id, r.evidence.assertion]));
   const links = saved.relations.filter(r => r.kind === 'DIED_AT' && r.target === keyOf('PLACE', 'darayya'));
-  expect(links.map(r => claims.get(r.evidence[0])!.restsOn).sort()).toEqual([['st_bl_auth_d'], ['st_bl_tat']]);
+  expect(links).toHaveLength(1);
+  expect(links[0].evidence.map(ref => claims.get(ref)!.restsOn).sort()).toEqual([['st_bl_auth_d'], ['st_bl_tat']]);
   const year = person('al-hasan-ibn-ali').facts.find(f => f.predicate === 'DEATH_DATE' && f.value === 58)!;
   expect(claims.get(year.evidence[0])!.status).toBe('DISPUTED');
   verifySources(saved);

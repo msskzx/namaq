@@ -1,3 +1,4 @@
+import { endpoints, filterSupport, relationKey } from './relations';
 import { isEventReading } from '../../../src/lib/knowledge/domains/history';
 import { bookEntity, validateProjection } from './projection';
 import { publicationInput } from './researchReadings';
@@ -47,12 +48,21 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-const formatRevision = 14;
+const formatRevision = 15;
 
 export function verify(expected: Graph, snapshot: Graph = expected): void {
   const records = canonical(ordered(snapshot));
   if (snapshot.schema !== 1 || (snapshot !== expected && records !== canonical(ordered(expected)))) throw new Error('record mismatch');
   if (snapshot.evidence.some(r => evidenceHold(r.evidence))) throw Error('Unverified graph evidence');
+  if(snapshot.projection!=='isnad'){
+    const seen=new Set<string>();
+    for(const edge of snapshot.relations){
+      if(edge.id!==relationKey(edge)||edge.source!==endpoints(edge).source||seen.has(edge.id))throw Error('Invalid or duplicate relation '+edge.id);
+      if(!edge.evidence.length||new Set(edge.evidence).size!==edge.evidence.length||
+        edge.qualifiers.some(f=>!f.evidence.length||f.evidence.some(ref=>!edge.evidence.includes(ref))))throw Error('Invalid relation support '+edge.id);
+      seen.add(edge.id);
+    }
+  }
   if (snapshot.projection === 'research-readings') return verify(publicationInput(snapshot));
   const {stories,events:timeline,chapters,mushaf,...actual}=snapshot;
   if(chapters&&(actual.target!=='research'||canonical(chapters)!==canonical(sahihChapters(actual))))throw Error('invalid Sahih chapters');
@@ -66,7 +76,11 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
     if(canonical(storyIndex(readings))!==canonical(stories))throw Error('story index mismatch');
   }
   const core=verifyCatalog(verifyHistoryLinks(actual));
-  verifyEvents(core);
+  const eventRefs=new Set(core.witnesses?.filter(w=>'report' in w.payload&&'event' in w.payload&&'predicate' in w.payload).map(w=>w.id));
+  const occurrences=filterSupport(core.relations.filter(isEventLink),ref=>eventRefs.has(ref));
+  verifyEvents({...core,relations:occurrences.flatMap(edge=>edge.evidence.map(ref=>({
+    ...edge,id:JSON.stringify(['edge',JSON.parse(ref)[1]]),evidence:[ref],
+  })))});
   verifyUtterances(actual);
   verifyEventReadings(actual);
   const ids = new Set(actual.entities.map(e=>e.id));
@@ -241,19 +255,10 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
       if (ayat.has(target)) return target;
     }
   }
-  const tied=(predicate:string)=>ofBattle(predicate)||isPlaceTie(predicate);
-  const ties=new Set(actual.evidence.filter(r=>tied(r.evidence.assertion.predicate)).map(r=>r.evidence.id));
+  const remaining=new Set(actual.evidence.flatMap(({evidence:r})=>!isAyahTie(r.assertion.predicate)&&sourceTarget(r)?[r.id]:[]));
   const revealed=new Set(actual.evidence.flatMap(({evidence:e})=>isAyahTie(e.assertion.predicate)?
     (ayatIn(e.subject.identification?.ayat??'')??[]).map(address=>canonical([e.id,e.assertion.predicate,JSON.stringify(['AYAH',address]),e.object?.key])):[]));
-  for (const edge of core.relations) {
-    if (isEventLink(edge)) continue;
-    if (isAyahTie(edge.kind)) {
-      const [ref]=edge.evidence;
-      if (edge.evidence.length!==1 || !ids.has(edge.target) || !ayat.has(edge.source) || !revealed.delete(canonical([ref,edge.kind,edge.source,edge.target])) ||
-          canonical(edge.qualifiers)!==canonical(tieQualifiers(index.get(ref)!)))
-        throw Error('invalid ayah tie '+edge.id);
-      continue;
-    }
+  for (const edge of filterSupport(core.relations,ref=>!eventRefs.has(ref))) {
     if (edge.kind==='HAS_READING') {
       const [ref] = edge.evidence;
       if (edge.evidence.length!==1 || !ids.has(edge.source) || !ids.has(edge.target) || edge.qualifiers.length ||
@@ -261,25 +266,23 @@ export function verify(expected: Graph, snapshot: Graph = expected): void {
           edge.id!==JSON.stringify(['HAS_READING',edge.source,edge.target])) throw new Error('invalid reading edge');
       continue;
     }
-    if (!ids.has(edge.source) || !ids.has(edge.target) || !edge.evidence.length ||
-      requireRefs(edge.evidence).some(r=>{
-        const to=sourceTarget(r);
-        if (!to) return true;
-        const expected={kind:r.assertion.predicate,source:r.subject.key,target:to};
-        return expected.kind!==edge.kind||expected.source!==edge.source||expected.target!==edge.target;
-      }))
-      throw new Error('invalid relation '+edge.id);
-    if (tied(edge.kind)) {
-      const [ref]=edge.evidence;
-      if (edge.evidence.length!==1 || !ties.delete(ref) || canonical(edge.qualifiers)!==canonical(tieQualifiers(index.get(ref)!)))
-        throw Error('invalid tie projection '+edge.id);
-    }
-    for (const fact of edge.qualifiers) {
-      if (fact.value == null || !fact.evidence.length) throw new Error('invalid qualifier '+fact.id);
-      requireRefs(fact.evidence);
-    }
+    const ayah=isAyahTie(edge.kind);
+    if(!ids.has(edge.source)||!ids.has(edge.target))throw Error('invalid relation '+edge.id);
+    const expectedQualifiers=requireRefs(edge.evidence).flatMap(r=>{
+      if(ayah){
+        if(!ayat.has(edge.source)||!revealed.delete(canonical([r.id,edge.kind,edge.source,edge.target])))
+          throw Error('invalid ayah tie '+edge.id);
+      }else{
+        const target=sourceTarget(r);
+        if(!target||relationKey({kind:r.assertion.predicate,source:r.subject.key,target})!==edge.id||!remaining.delete(r.id))
+          throw Error('invalid relation '+edge.id);
+      }
+      return ayah||ofBattle(edge.kind)||isPlaceTie(edge.kind)?tieQualifiers(r):[];
+    });
+    expectedQualifiers.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    if(canonical(edge.qualifiers)!==canonical(expectedQualifiers))throw Error('Invalid graph qualifier '+edge.id);
   }
-  if (ties.size) throw Error('missing tie projection '+ties.values().next().value);
+  if(remaining.size)throw Error('missing tie projection '+remaining.values().next().value);
   if (revealed.size) throw Error('missing ayah tie '+revealed.values().next().value);
   validateProjection(snapshot);
 }

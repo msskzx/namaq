@@ -82,7 +82,7 @@ export function graphAnswer(input:Graph,q:Query):unknown[] {
   const disagreement=(kind==='attendance'||kind==='battle')&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));
   const conflict=disagreement?{conflicting:true}:{};
   const answers:unknown[]=selected.flatMap(e=>graph.evidence.filter(r=>e.evidence.includes(r.evidence.id)).map(({evidence:r})=>({
-    kind:e.kind,...(e.qualifiers.length&&{qualifiers:Object.fromEntries(e.qualifiers.map(f=>[f.predicate,f.value]))}),...conflict,status:r.assertion.status,quotes:r.statements.flatMap(s=>{
+    kind:e.kind,...(e.qualifiers.length&&{qualifiers:Object.fromEntries(e.qualifiers.filter(f=>f.evidence.includes(r.id)).map(f=>[f.predicate,f.value]))}),...conflict,status:r.assertion.status,quotes:r.statements.flatMap(s=>{
       const origin=s.report.origin;
       const by='mention' in origin?r.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
       const frame=r.citations.filter(c=>s.report.frame?.includes(c.selector.id)).map(c=>c.raw);

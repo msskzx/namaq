@@ -1,7 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { battleViews } from '../../../src/lib/model/battleViews';
 import { ofBattle } from '../../../src/lib/model/types';
-import { historical } from '../extraction/historyLinks';
 import type { Graph } from './records';
 
 export function graphRoster(graph:Pick<Graph,'relations'|'evidence'|'witnesses'>) {
@@ -26,7 +25,7 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'|'witnesses'>
       const event=JSON.parse(edge.target)[1],agent=JSON.parse(edge.source)[1];
       for(const ref of edge.evidence){
         const record=evidence.get(ref);
-        if(historical(edge)){
+        if(witnesses.has(ref)){
           const link=witnesses.get(ref);
           if(!link||!('passages' in link)||link.event!==edge.target||link.person!==edge.source||link.predicate!==edge.kind)
             throw Error('invalid roster witness '+ref);

@@ -38,10 +38,10 @@ export function storyPublication(graph:Graph,policy:Policy){
     const source=book.payload;
     if(!('hadith' in source)||source.id!==p.report||source.source.hash!==p.sourceHash||
       source.hadith.routes[p.route]?.text.slice(p.start,p.end)!==p.quote)return;
-    const refs=edge.evidence.map(id=>verified(id)?.hash);
-    if(refs.includes(undefined))return;
+    const refs=edge.evidence.filter(id=>id===witness).map(id=>verified(id)?.hash);
+    if(!refs.length||refs.includes(undefined))return;
     return {report:{...report,source:{edition:source.edition,number:source.hadith.n,pages:source.hadith.routes[p.route].pages}},
-      support:[reading.hash,book.hash,edge,...refs],link:{id:edge.id,source:event,target:p.report}};
+      support:[reading.hash,book.hash,edge.id,...refs],link:{id:edge.id,source:event,target:p.report}};
   }
   const candidates=graph.stories.flatMap(story=>{
     const resolved=story.reports.flatMap(r=>{

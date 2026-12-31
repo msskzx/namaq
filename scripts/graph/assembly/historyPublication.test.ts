@@ -50,7 +50,7 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   const graph={...research};
   graph.stories=storyIndex(savedStories());
   graph.events=eventIndex(graph);
-  const parent=graph.relations.find(r=>r.kind==='CHILD_OF'&&[r.source,r.target].every(id=>
+  const parent=graph.relations.find(r=>r.kind==='CHILD_OF'&&r.evidence.length>1&&[r.source,r.target].every(id=>
     graph.entities.find(e=>e.id===id)?.facts.some(f=>f.predicate==='NAME'&&f.role==='full')))!;
   const rival=graph.events.find(e=>e.years.some(y=>y.disputed&&y.setAside)&&
     graph.events!.some(s=>s.when&&'event' in s.when&&s.when.event===e.event))!;
@@ -70,6 +70,12 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   const {reader}=historyPublication(graph,stories,policy);
   expect(reader.yearAccounts.get(conflicting.event)).toEqual(conflicting.years);
   expect(reader.battleYears.has(conflicting.event)).toBe(false);
+  const selected=historyPublication(graph,stories,{...policy,publications:policy.publications.filter(p=>p.record!==parent.evidence[0])});
+  for(const id of [parent.source,parent.target]){
+    const links=selected.reader.links(id).filter(l=>l.id===parent.id);
+    expect(links.map(l=>l.accounts.map(a=>a.ref))).toEqual([parent.evidence.slice(1)]);
+  }
+  expect(()=>selected.reader.source(parent.evidence[0])).toThrow(/unselected/);
   const omitted=conflicting.years.find(y=>y.disputed&&!y.setAside)!.ref;
   const partial=historyPublication(graph,stories,{...policy,publications:policy.publications.filter(p=>p.record!==omitted)});
   expect(partial.reader.yearAccounts.has(conflicting.event)).toBe(false);

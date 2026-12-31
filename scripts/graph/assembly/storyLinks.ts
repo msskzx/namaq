@@ -22,8 +22,9 @@ export function storyLinks(graph:Graph,stories:Stories,visible:ReadonlySet<strin
   const byTriple=new Map<string,{edge:Edge;ref:string}[]>();
   const bySupport=new Map<string,Edge[]>();
   for(const {id,kind,source:from,target:to,evidence,qualifiers} of graph.relations){
-    if(qualifiers.length||kind==='TOLD_IN')continue;
+    if(kind==='TOLD_IN')continue;
     for(const ref of evidence){
+      if(qualifiers.some(q=>q.evidence.includes(ref)))continue;
       if(!bySupport.has(ref))bySupport.set(ref,[]);
       const edge={id,kind,source:from,target:to};
       bySupport.get(ref)!.push(edge);

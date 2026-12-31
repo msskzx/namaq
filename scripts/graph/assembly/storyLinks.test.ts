@@ -46,7 +46,11 @@ it('keeps attribution with the selected report and withdraws incomplete ranges i
   const reference=citations.edges.find(r=>r.kind==='TOLD_IN')!;
   expect(reference).toBeDefined();
   expect(stories.reader.byEvent.get(reference.source)?.some(r=>r.target===reference.target)).toBeFalsy();
-  expect(citations.edges.every(e=>graph.relations.includes(e))).toBe(true);
+  for(const edge of citations.edges){
+    const original=graph.relations.find(r=>r.id===edge.id)!;
+    expect(edge.evidence.length).toBeGreaterThan(0);
+    expect(edge.evidence.every(ref=>original.evidence.includes(ref))).toBe(true);
+  }
   const withoutBook=storyPublication(graph,preview([...empty.revisions,...empty.books.revisions]
     .filter(r=>r.record!==keyOf('canonical',reference.target))));
   const missing=reportLinks(graph,withoutBook,visible,preview(extra.revisions));
