@@ -1,10 +1,10 @@
-# شبكة الصلات
+# العلاقات
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["شبكة الصلات"]
+  me["العلاقات"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
