@@ -23,7 +23,7 @@ export default function SectionDoors({ links, palette }: { links: readonly Secti
   );
 }
 
-const HALF = { shape: 0.42, words: 0.55, name: 21, inset: PAGE_GUTTER - 4 };
+const HALF = { shape: 0.42, words: 0.55, name: 21, inset: PAGE_GUTTER - 4, clear: 0.05 };
 const LONGEST_NAME_EM = 4;
 
 type Door = SectionLink & { open: () => void };
@@ -46,12 +46,12 @@ export function HalfDoors({ links, across }: { links: readonly Door[]; across: n
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, line, art, open }) => (
-        <Tap key={label} onPress={open} accessibilityRole="link" accessibilityLabel={spoken(label, line)}
+        <Tap key={spoken(label, line)} onPress={open} accessibilityRole="link" accessibilityLabel={spoken(label, line)}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
             <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
-            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, textAlign: 'right' }}>{line}</Text> : null}
+            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, textAlign: 'right', paddingLeft: width * HALF.clear }}>{line}</Text> : null}
           </View>
         </Tap>
       ))}

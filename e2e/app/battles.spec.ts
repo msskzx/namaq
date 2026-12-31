@@ -78,14 +78,15 @@ test('a battle leads to the page of its place, whose cards open every battle tha
 
 test('an ayah leads to the place it came down at, which leads back to the ayah', async ({ page }) => {
   await open(page, '/ayah?key=16:126');
-  await shown(page.getByRole('link', { name: 'افتح أحد' }).or(page.getByRole('button', { name: 'افتح أحد' }))).first().click();
+  await shown(page.getByRole('link', { name: 'أين نزلت، على خلاف' })).first().click();
+  await shown(page.getByRole('button', { name: 'أحد', exact: true })).first().click();
   await expect(page).toHaveURL(/\/place\?/);
   const uhud = shown(page.getByRole('heading', { name: 'آيات نزلت في أحد' }));
   await expect(uhud).toBeVisible();
   await expect(uhud.locator('..').getByText('على خلاف', { exact: true })).toBeVisible();
 
-  await open(page, '/ayah?key=5:6&at=place');
-  await shown(page.getByRole('link', { name: 'افتح البيداء' }).or(page.getByRole('button', { name: 'افتح البيداء' }))).first().click();
+  await open(page, '/ayah-part?key=5:6&part=place');
+  await shown(page.getByRole('button', { name: 'البيداء', exact: true })).first().click();
   const bayda = shown(page.getByRole('heading', { name: 'آيات نزلت في البيداء' }));
   await expect(bayda).toBeVisible();
   await expect(bayda.locator('..').getByText('على خلاف', { exact: true })).toHaveCount(0);

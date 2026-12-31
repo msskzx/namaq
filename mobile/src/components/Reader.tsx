@@ -548,7 +548,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
           </TopBar>
       </View>
-      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
+      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
         last={last?.position?.start ?? null} forgotten={forgotten}
         onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       <AyahMenu open={menu} onClose={() => setActions(null)} palette={palette} onMarked={chose} onSwipeUp={lift} onNote={setNoting}

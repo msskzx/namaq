@@ -495,12 +495,12 @@ test.describe('a new user', () => {
       await open(page, '/');
       await page.mouse.move(380, 500);
       const cards = [
-        ['من تفسير السعدي', 'التفسير كاملًا', 'التفسير'],
-        ['من البلاغة', 'البلاغة كاملة', 'البلاغة'],
-        ['من الإعراب', 'إعراب الآية', 'الإعراب'],
-        ['من القراءات', 'القراءات كاملة', 'القراءات'],
+        ['من تفسير السعدي', 'التفسير كاملًا', /\/book\?(?=.*id=sadi)(?=.*ayah=)/],
+        ['من البلاغة', 'البلاغة كاملة', /\/ayah-part\?(?=.*part=balagha)/],
+        ['من الإعراب', 'إعراب الآية', /\/ayah-part\?(?=.*part=irab)/],
+        ['من القراءات', 'القراءات كاملة', /\/qiraat\?(?=.*ayah=)/],
       ] as const;
-      for (const [title, button, section] of cards) {
+      for (const [title, button, url] of cards) {
         const head = page.getByRole('heading', { name: title, exact: true }).first();
         await expect(async () => {
           await page.mouse.move(380, 500);
@@ -508,8 +508,8 @@ test.describe('a new user', () => {
           await expect(head).toBeAttached({ timeout: 1000 });
         }).toPass({ timeout: 30_000 });
         // The row's open button is the card's one control for it (owner, 2026-11-20).
-        await page.getByRole('button', { name: `افتح صفحة الآية، ${button}`, exact: true }).first().click();
-        await expect(page.getByRole('heading', { name: section, exact: true }).filter({ visible: true })).toBeInViewport();
+        await page.getByRole('button', { name: `افتح ${button}`, exact: true }).first().click();
+        await expect(page).toHaveURL(url);
         await page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true }).click();
         await expect(head).toBeAttached();
       }
@@ -583,7 +583,7 @@ test.describe('a new user', () => {
           return { name: button.getAttribute('aria-label'), x, y, width };
         }));
         const named = (name: string) => buttons.find(button => button.name === name)!;
-        const opens = named('افتح صفحة الآية، التفسير كاملًا');
+        const opens = named('افتح التفسير كاملًا');
         const save = named('احفظ البطاقة');
         const more = named('خيارات البطاقة');
         // The row's buttons, right to left: the open button first, the «⋯» alone at the far left.

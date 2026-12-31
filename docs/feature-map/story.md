@@ -37,6 +37,7 @@ flowchart RL
 - [حديث الصحيح](hadith-sahih.md)
 - [آيات في الشخص](person-ayat.md)
 - [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [باب من قصص السيرة](story-chapter.md)
 
 ## What it opens

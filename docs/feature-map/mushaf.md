@@ -28,6 +28,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [قسم من قصة النبي](prophet-part.md)
 - [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [الكتاب](book.md)
 
 ## What it opens

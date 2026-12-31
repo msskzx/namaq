@@ -128,7 +128,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openNasab, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openAyahPart, openBookAt, openProphetStory, openPerson, openBattle, openScene, openStory, openNasab, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -990,7 +990,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
 const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `سنة ${num(page)} للهجرة`);
-export const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join('، ');
+const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join('، ');
 
 function OpeningCardPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'openings');
@@ -1267,7 +1267,7 @@ function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
   );
 }
 
-export function SiraBody({ story, ayat, palette, inset = 14, hero = true, onOpen }: { story: AppStory; ayat?: AppStoryAyat; palette: Palette; inset?: number; hero?: boolean; onOpen?: () => void }) {
+function SiraBody({ story, ayat, palette, inset = 14, hero = true, onOpen }: { story: AppStory; ayat?: AppStoryAyat; palette: Palette; inset?: number; hero?: boolean; onOpen?: () => void }) {
   const { reports, ranges } = storyPassage(story, ayat);
   if (!reports.length) return null;
   return (
@@ -1581,6 +1581,13 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
   qiraat: topic('/qiraat', 'افتح القراءات'),
 };
 
+const openNote: Record<AyahNote, (key: string, word?: number) => void> = {
+  tafsir: key => openBookAt('sadi', key),
+  balagha: key => openAyahPart(key, 'balagha'),
+  irab: (key, word) => openAyahPart(key, 'irab', { word }),
+  qiraat: key => goTo({ pathname: '/qiraat', params: { ayah: key } }),
+};
+
 const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
 const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette: base }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
@@ -1592,25 +1599,25 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, pal
   const number = Number(note.key.split(':')[1]);
   const head = NOTE_HEADS[kind];
   const word = 'word' in note ? (kept ?? note.word) : undefined;
-  const show = () => openAyahPage(note.key, kind, word);
+  const show = () => openNote[kind](note.key, word);
   const tafsir = kind === 'tafsir' ? tafsirSadiOf(note.key) : null;
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} art={kind} title={head.title} open={NOTE_TOPICS[kind]} palette={palette} />} place={placesOf([note.key])}
-        open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
+        open={<OpenButton label={`افتح ${head.open}`} onPress={show} palette={palette} />}
         source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}
         saves={word === undefined ? undefined : { kind: 'irab-word', item: `${note.key}:${word}` }}>
         <AyahPlace keys={[note.key]} palette={palette} />
-        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} onOpen={show} hint={`يفتح صفحة الآية، ${head.open}`} /></View>
+        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} onOpen={show} hint={`يفتح ${head.open}`} /></View>
           : kind === 'balagha' ? <View style={{ paddingHorizontal: 14 }}><BalaghaBody inline both={false} ayah={note.key} palette={palette} /></View>
           : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
           {word !== undefined ? <IrabBody inline target={{ key: note.key, word }} palette={palette} />
             : tafsir ? <>
               {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
-                <OpenPart onPress={show} hint={`يفتح صفحة الآية، ${head.open}`} style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
+                <OpenPart onPress={show} hint={`يفتح ${head.open}`} style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
                   <LitAyat ayat={[{ key: note.key, words: ayahMushafWords(note.key), lit: [], number }]} menu={note.key} palette={palette} />
                 </OpenPart>
               )}
-              <OpenPart onPress={show} hint={`يفتح صفحة الآية، ${head.open}`}><TafsirPassage inline ayah={note.key} palette={palette} selectable={false} /></OpenPart>
+              <OpenPart onPress={show} hint={`يفتح ${head.open}`}><TafsirPassage inline ayah={note.key} palette={palette} selectable={false} /></OpenPart>
             </> : null}
         </View>}
     </Post>

@@ -74,17 +74,17 @@ function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place:
 
 export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, onStart, onClose, palette }: {
   memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
-  open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
+  open: boolean; first: 'page' | 'ayah' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
   onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
 }) {
   const [choice, setChoice] = useState<Choice>(first);
   const [which, setWhich] = useState<Which>('all');
   const [surahs, setSurahs] = useState<number[]>([]);
-  const [fromPage, setFromPage] = useState(first === 'page');
+  const [fromPage, setFromPage] = useState(first !== 'forgotten');
   useOnChange([open], () => {
     if (!open) return;
-    setChoice(first === 'forgotten' && forgotten.length ? 'forgotten' : 'page');
-    setFromPage(first === 'page');
+    setChoice(first === 'forgotten' && forgotten.length ? 'forgotten' : first === 'ayah' && picked ? 'ayah' : 'page');
+    setFromPage(first !== 'forgotten');
   });
 
   const counts = useMemo(() => forgottenBySurah(forgotten), [forgotten]);

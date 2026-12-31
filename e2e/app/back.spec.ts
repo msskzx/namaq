@@ -38,7 +38,7 @@ test.describe('going back', () => {
 
   // The quizzes tab opens its quizzes as one modal at a time, and gave a scene the same: back skipped the first of two (#1906).
   test('in the quizzes tab a scene opened twice goes back one page at a time', async ({ page }) => {
-    const scene = page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true }).last();
+    const scene = page.getByRole('link', { name: 'مشهدها' }).filter({ visible: true }).last();
     await open(page, '/(tabs)/(quizzes)/ayah?key=24:40');
     await scene.click();
     await expect(page).toHaveURL(/\/scene\?/);
@@ -186,8 +186,7 @@ test('the library and the mushaf keep no page from before when left through the 
   await expect(async () => { await longPress(page, word); await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 }); }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'صفحة الآية', exact: true }).first().click();
   await expect(page).toHaveURL(/\/ayah\?/);
-  // The ayah page's own button: the title «مسار السورة» also stands on a card of the home feed, which stays drawn under the reader.
-  const ayahPage = page.getByLabel(/^موضوعات سورة/);
+  const ayahPage = page.getByRole('link', { name: 'مسار السورة' });
   await expect(ayahPage.first()).toBeAttached();
   await page.getByRole('tab', { name: 'القرآن' }).click();
   await page.getByRole('tab', { name: 'الرئيسية' }).click();

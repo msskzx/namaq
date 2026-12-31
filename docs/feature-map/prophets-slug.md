@@ -27,6 +27,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
+- [قسم من الآية](ayah-part.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [قصص الأنبياء](prophets.md)
 

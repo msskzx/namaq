@@ -1,4 +1,5 @@
 import { router, useSegments, type Href } from 'expo-router';
+import type { AyahPart } from './ayahDoors';
 import type { CompareTarget } from './compare';
 import type { GameId } from '@shared/play/games';
 import type { SahihSlug } from '@shared/sahih';
@@ -103,8 +104,9 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
 
 export type Way = { pathname: string; params: Record<string, string> };
 
-export const ayahWay = (key: string, at?: string, word?: number, scholar?: string): Way =>
-  ({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}), ...(scholar ? { scholar } : {}) } });
+export const ayahWay = (key: string): Way => ({ pathname: '/ayah', params: { key } });
+export const ayahPartWay = (key: string, part: AyahPart, { word, scholar }: { word?: number; scholar?: string } = {}): Way =>
+  ({ pathname: '/ayah-part', params: { key, part, ...(word !== undefined ? { word: String(word) } : {}), ...(scholar ? { scholar } : {}) } });
 export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const placeWay = (name: string): Way => ({ pathname: '/place', params: { name } });
@@ -124,7 +126,8 @@ export function useWayHref(way: Way): Href | null {
   return root === '(tabs)' && tab ? { pathname: `/(tabs)/${tab}${way.pathname}`, params: way.params } as Href : null;
 }
 
-export const openAyahPage = (key: string, at?: string, word?: number, scholar?: string) => openWay(ayahWay(key, at, word, scholar));
+export const openAyahPage = (key: string) => openWay(ayahWay(key));
+export const openAyahPart = (key: string, part: AyahPart, at?: { word?: number; scholar?: string }) => openWay(ayahPartWay(key, part, at));
 
 export const openMushaf = (at: string, word?: number | WordSpan, through?: string) =>
   openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
