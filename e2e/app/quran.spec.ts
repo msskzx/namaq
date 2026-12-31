@@ -75,6 +75,7 @@ test('«مشاهد» lists the sea scene with its name and its book alone; it op
   // The scene walks every stop of the ayah, as the «الرحمن» test below walks its scene, so it gets the same budget.
   test.setTimeout(90_000);
   await open(page, '/scenes');
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
   await expect(page.getByText(/^جامع البيان للطبري/).first()).toBeVisible();
   await expect(page.getByText('«وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ»')).toHaveCount(0);
   await page.getByRole('link', { name: `افتح مشهد ${darkSeaTitle(S(Number(DARK_SEA_KEY.split(':')[0])))}` }).click();
@@ -140,6 +141,7 @@ test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s
   const explained = scene.pages[at], name = pageNames(scene)[at];
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/scenes');
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill(drawnName(scene));
   await page.getByRole('link', { name: `افتح مشهد ${drawnName(scene)}` }).click();
   await expect(page).toHaveURL(/\/scene/);
   await page.getByRole('tab', { name, exact: true }).click();
@@ -159,6 +161,7 @@ test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s
 test('«الرحمن» opens from «مشاهد» on its name and counts, turns its pages, and shares them', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, '/scenes');
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('الرحمن');
   await page.getByRole('link', { name: 'افتح مشهد الرحمن' }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByText(/حديثًا من الصحيحين/).last()).toBeVisible({ timeout: 20_000 });
