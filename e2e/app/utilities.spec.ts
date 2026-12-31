@@ -84,6 +84,7 @@ test('the adhkar open on their times again after leaving', async ({ page }) => {
 // The adhkar (owner, 2026-11-24): the times as a list, a time's adhkar as rows, a dhikr open full screen that swipes
 // through the rest; what was said is kept until the day ends.
 test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its details and its source', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-26T06:00:00Z'));
   await open(page, '/');
   await tools(page);
   await page.getByRole('radio', { name: 'الأذكار' }).click();
