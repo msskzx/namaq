@@ -25,6 +25,7 @@ export type ReciteStart =
 
 type Choice = ReciteStart['kind'];
 const DOWNLOAD_LINE = `أول مرة: تنزيل ${num(Math.round(VOICE_MODEL.bytes / 1e6))} ميغابايت`;
+const ANYWHERE_LINE = 'ابدأ من أي موضع، والمصحف ينتقل إليه';
 type Which = 'all' | 'surah' | 'juz' | 'pick';
 
 const forgottenLine = (n: number) => counted(n, ['آية منسية واحدة', 'آيتان منسيتان', 'آيات منسية', 'آية منسية']);
@@ -114,7 +115,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: more ? 14 : 6 }}>
         {!more && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{fromAyah ? ayahLine(fromAyah) : aloud && downloads ? DOWNLOAD_LINE : pageLine}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{fromAyah ? ayahLine(fromAyah) : aloud && downloads ? DOWNLOAD_LINE : aloud ? ANYWHERE_LINE : pageLine}</Text>
             <Button variant="plain" label="المزيد" accessibilityLabel="المزيد من طرق التسميع" onPress={() => setMore(true)} />
           </View>
         )}

@@ -3,6 +3,7 @@ import { printedPages } from '../quranData';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
 import { createFollower, FORGET_SECONDS, VOWEL_CERTAINTY, type Listen, type WordEvent } from './follower';
 import { MAX_FRAMES, SAMPLE_RATE } from './logMel';
+import { soundBook } from './place';
 
 const quran = ayahWordsOf(printedPages());
 const wordsOf = (key: string) => wordsOnly(quran[key]);
@@ -66,11 +67,13 @@ describe('a reciter heard letter by letter', () => {
   const ISTIADHA = 'ءَعُۥۥذُبِللَااهِمِنَششَيطَاانِررَجِۦۦم';
   const SAID_BASMALA = 'بِسمِللَااهِررَحمَاانِررَحِۦۦم';
   const IKHLAS = 'قُلهُوَللَااهُءَحَد';
-  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}ذَاالِكَلكِتَاابُصفع`)];
+  const HAJJ = 'يَاااءَييُهَننَااسُتتَقُۥۥرَببَكُمءِننَزَلزَلَتَسسَااعَةِشَيءُنعَظِۦۦم';
+  const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}ذَاالِكَلكِتَاابُصفع`)];
   const FRAMES_A_LETTER = 4;
   const FRAMES_A_SECOND = SAMPLE_RATE / 320;
   const pause = (seconds: number) => Array<string>(seconds * FRAMES_A_SECOND / FRAMES_A_LETTER).fill('');
-  const recite = async (words: string[], ...said: (string | number)[]) => {
+  const book = soundBook(Object.keys(quran).map(key => ({ key, words: wordsOf(key) })));
+  const reciteAnywhere = async (words: string[], here: string | null, said: (string | number)[]) => {
     const spoken = said.flatMap(part => (typeof part === 'number' ? pause(part) : [...part]));
     let from = 0;
     const listen: Listen = async (_, frames) => {
@@ -84,8 +87,13 @@ describe('a reciter heard letter by letter', () => {
       return { logprobs, frames: out };
     };
     const follower = createFollower({ listen, symbols: letters, basmala: BASMALA });
-    follower.follow(words, { fresh: true });
     const verdicts: string[] = [];
+    let at = here;
+    follower.follow(words, { fresh: true, seeks: here === null ? null : { book, here, found: ({ key, word }) => {
+      at = `${key}:${word}`;
+      verdicts.length = 0;
+      follower.follow(wordsOf(key).slice(word), { fresh: false, waits: true });
+    } } });
     const chunk = FRAMES_A_LETTER * 320;
     for (const letter of [...spoken, ...pause(2)]) {
       from += FRAMES_A_LETTER;
@@ -94,8 +102,9 @@ describe('a reciter heard letter by letter', () => {
       const decided = verdicts.length;
       for (const { word, heard } of events) verdicts[word < 0 ? decided + word : word] = heard;
     }
-    return verdicts;
+    return { verdicts, at };
   };
+  const recite = async (words: string[], ...said: (string | number)[]) => (await reciteAnywhere(words, null, said)).verdicts;
   const allRight = (words: string[]) => words.map(() => 'right');
 
   it.each([0, 2])('has no word marked after the isti\'adha, with %i seconds between it and the ayah', async seconds => {
@@ -121,6 +130,21 @@ describe('a reciter heard letter by letter', () => {
     const slipped = 'ءِللَللَذِۦۦنَكَفَرُۥۥوَعَمِلُۥۥ';
     expect((await recite(words, slipped))[2]).not.toBe('right');
     expect(await recite(words, slipped, 2, 'ءَاامَنُۥۥوَعَمِلُصصَاالِحَاات')).toEqual(allRight(words));
+  });
+
+  it('is followed to another surah than the open one, from its first word', async () => {
+    const fatiha = [...BASMALA, ...wordsOf('1:2')];
+    const { verdicts, at } = await reciteAnywhere(fatiha, '1:1', [ISTIADHA, 2, SAID_BASMALA, 2, IKHLAS]);
+    expect(at).toBe('112:1:0');
+    expect(verdicts).toEqual(allRight(wordsOf('112:1')));
+  });
+
+  it('stays on the open page once its first words were said, and is marked when he slips into a similar ayah', async () => {
+    const nisa = wordsOf('4:1').slice(0, 12);
+    const { verdicts, at } = await reciteAnywhere(nisa, '4:1', [HAJJ]);
+    expect(at).toBe('4:1');
+    expect(verdicts.slice(0, 4)).toEqual(allRight(nisa.slice(0, 4)));
+    expect(verdicts).toContain('wrong');
   });
 });
 

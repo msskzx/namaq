@@ -5,12 +5,15 @@ import { markAyah, markForgotten, readAyahMarks, rememberAyah, wordMarkKey } fro
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { loudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
+import { soundBook, type Place, type SoundBook } from '@shared/quran/voice/place';
 import { noted, NOTHING_NOTED, type Tally } from '@shared/quran/voice/tally';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
 import { reciteView, spokenSteps, type PageModel, type SpokenStep } from '@shared/quran/recitePage';
 import type { RecitePosition } from '@shared/quran/recite';
 import { reportError } from '@shared/errors';
+import { ayahWordsOf, wordsOnly } from '@shared/quran/quranText/ayahWords';
+import { printedPages } from '@shared/quran/quranData';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -29,6 +32,9 @@ const plan = (model: PageModel, position: RecitePosition): Plan => {
   return { steps, words: steps.flatMap((step, at) => step.words.map(() => at)) };
 };
 
+let book: SoundBook | null = null;
+const quranBook = () => (book ??= soundBook(Object.entries(ayahWordsOf(printedPages())).map(([key, words]) => ({ key, words: wordsOnly(words) }))));
+
 function openMicrophone(onBuffer: (buffer: AudioStreamBuffer) => void) {
   const stream = new AudioModule.AudioStream({ sampleRate: SAMPLE_RATE, channels: 1, encoding: 'float32' });
   const listening = stream.addListener('audioStreamBuffer', onBuffer);
@@ -42,8 +48,8 @@ function openMicrophone(onBuffer: (buffer: AudioStreamBuffer) => void) {
   };
 }
 
-export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
-  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void;
+export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlace }: {
+  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void; onPlace: (place: Place) => void;
 }) {
   const state = useVoiceModel();
   const [on, setOn] = useState(false);
@@ -58,9 +64,10 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
   const past = useRef<SpokenStep[]>([]);
   const attempt = useRef(0);
   const busy = useRef(false);
+  const placed = useRef(false);
   const heard = useSharedValue<number[]>([]);
   const latestHeard = useRef<number[]>([]);
-  const latest = useLatest({ model, position, setPosition, onPastEnd });
+  const latest = useLatest({ model, position, setPosition, onPastEnd, onPlace });
 
   const note = (next: Tally) => {
     latestTally.current = next;
@@ -102,9 +109,14 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     const { model, position } = latest.current;
     if (!session.current || !model || !position) return;
     const next = plan(model, position);
-    const waits = current.current?.model === model && !position.shown && !position.words;
+    const found = placed.current;
+    placed.current = false;
+    const untouched = !position.shown && !position.words;
+    const waits = found || (current.current?.model === model && untouched);
+    const seeks = !found && (waits || !current.current) && untouched && position.start === model.order[0]
+      ? { book: quranBook(), here: position.start, found: (place: Place) => { placed.current = true; latest.current.onPlace(place); } } : null;
     current.current = { model, plan: next, decided: 0, passed: 0, position };
-    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh, waits });
+    session.current.follower.follow(next.steps.flatMap(step => step.words), { fresh: fresh && !found, waits, seeks });
     advance([]);
   };
 

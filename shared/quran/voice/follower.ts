@@ -1,10 +1,12 @@
 import { bestPath, FRAME_SECONDS, likelier } from './ctc';
 import { follow, followOpening, type Followed } from './follow';
 import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
+import { findPlace, type Place, type SoundBook } from './place';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
 export type WordVerdict = 'right' | 'wrong' | 'skipped' | 'forgotten';
 export type WordEvent = { word: number; heard: WordVerdict };
+export type Seek = { book: SoundBook; here: string; found: (place: Place) => void };
 
 export const PAUSE_SECONDS = 1;
 export const FORGET_SECONDS = 5;
@@ -16,6 +18,8 @@ const LOOK_AHEAD = 25;
 const LOOK_BACK = 40;
 const KEPT_WORDS = 2;
 const OPENING_RIGHT = 3;
+const SEEK_LETTERS = 45;
+const BEFORE_PLACE = 0.1;
 const SHORTEST_SECONDS = 0.3;
 const VOICE_STEP = SAMPLE_RATE / 50;
 const VOICE_SHARE = 0.1;
@@ -25,7 +29,8 @@ const SILENCE_LEVEL = 0.003;
 type Said = { word: string; heard: WordVerdict };
 
 export function createFollower({ listen, symbols, basmala }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[] }) {
-  const leadsTo = (first: readonly string[]) => (basmala.every((word, at) => first[at] === word) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]);
+  const opensWithBasmala = (first: readonly string[]) => basmala.every((word, at) => first[at] === word);
+  const leadsTo = (first: readonly string[]) => (opensWithBasmala(first) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]);
   let words: readonly string[] = [];
   const stream = new MelStream();
   stream.push(new Float32Array(LEAD_SECONDS * SAMPLE_RATE));
@@ -54,7 +59,11 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     }
   };
   let generation = 0;
+  let seek: Seek | null = null;
+  let shown = 0;
+  let placed = false;
   const step = async (): Promise<WordEvent[]> => {
+    if (placed) return [];
     if (next >= words.length) {
       from = Math.max(from, stream.seconds - FORGET_SECONDS);
       stream.forget(from);
@@ -92,6 +101,27 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
       past[at].heard = 'right';
       return [{ word: at - known, heard: 'right' as const }];
     });
+    if (seek) {
+      const { here, found } = seek;
+      const search = findPlace(seek.book, heard.text, [ISTIADHA, basmala, [...ISTIADHA, ...basmala]], here);
+      if (search.found && (search.found.place.key !== here || search.found.place.word > 0)) {
+        from = Math.max(from, window.start + heard.times[search.found.from] - BEFORE_PLACE);
+        seek = null;
+        placed = true;
+        stream.forget(from);
+        found(search.found.place);
+        return [];
+      }
+      const wrongAt = firm.findIndex(word => word.heard !== 'right' || slipped(word));
+      const run = opens ? Math.min(done, wrongAt === -1 ? firm.length : wrongAt) : 0;
+      const over = !heard.text || search.found || run >= OPENING_RIGHT + (opensWithBasmala(words) ? basmala.length : 0) || search.letters >= SEEK_LETTERS || quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES;
+      if (!over) {
+        const more = Array.from({ length: Math.max(0, run - shown) }, (_, at): WordEvent => ({ word: shown + at, heard: 'right' }));
+        shown += more.length;
+        return more;
+      }
+      if (opens) seek = null;
+    }
     const fresh: WordEvent[] = ahead.slice(0, done).map((word, at) => ({ word: next + at, heard: judged(word) }));
     if (fresh.length) begun = true;
     past.push(...fresh.map(({ word, heard }) => ({ word: words[word], heard })));
@@ -114,10 +144,15 @@ export function createFollower({ listen, symbols, basmala }: { listen: Listen; s
     if (past.length > LOOK_BACK) past = past.slice(-LOOK_BACK);
     if (past.length + resume < 0) resume = -past.length;
     stream.forget(from);
-    return [...events, ...fresh];
+    const told = shown;
+    if (fresh.length) shown = 0;
+    return [...events, ...fresh.filter(({ word }) => word >= told)];
   };
-  const followFrom = (upcoming: readonly string[], { fresh, waits = false }: { fresh: boolean; waits?: boolean }) => {
+  const followFrom = (upcoming: readonly string[], { fresh, waits = false, seeks = null }: { fresh: boolean; waits?: boolean; seeks?: Seek | null }) => {
     if (waits) begun = false;
+    seek = seeks;
+    shown = 0;
+    placed = false;
     words = upcoming;
     next = 0;
     generation++;
