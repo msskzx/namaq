@@ -7180,7 +7180,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 32,
+  "line": 31,
   "owner": "FIRST",
   "key": "way",
   "label": "قصص السيرة",
@@ -7193,7 +7193,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 33,
+  "line": 32,
   "owner": "FIRST",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -7206,7 +7206,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 34,
+  "line": 33,
   "owner": "FIRST",
   "key": "way",
   "label": "الخريطة",
@@ -7219,7 +7219,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 41,
+  "line": 36,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7232,7 +7232,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 42,
+  "line": 37,
   "owner": "PEOPLE",
   "key": "way",
   "label": null,
@@ -7245,7 +7245,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 45,
+  "line": 40,
   "owner": "TOGETHER",
   "key": "way",
   "label": "النسب",
@@ -7258,7 +7258,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 46,
+  "line": 41,
   "owner": "TOGETHER",
   "key": "way",
   "label": "العلاقات",
@@ -7271,7 +7271,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 47,
+  "line": 42,
   "owner": "TOGETHER",
   "key": "way",
   "label": "حياتهم معًا",

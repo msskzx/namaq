@@ -37,14 +37,14 @@ flowchart RL
 | --- | --- | --- | --- |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
 | `ProphetCard` | ‹›، ‹› | [الترجمة](person.md) | [components/tarajim/ProphetCard.tsx:17](../../mobile/src/components/tarajim/ProphetCard.tsx#L17) |
-| `FIRST` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:32](../../mobile/src/screens/tarajim.tsx#L32) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [screens/tarajim.tsx:33](../../mobile/src/screens/tarajim.tsx#L33) |
-|  | الخريطة | [الخريطة](atlas.md) | [screens/tarajim.tsx:34](../../mobile/src/screens/tarajim.tsx#L34) |
-| `PEOPLE` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:41](../../mobile/src/screens/tarajim.tsx#L41) |
-|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:42](../../mobile/src/screens/tarajim.tsx#L42) |
-| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:45](../../mobile/src/screens/tarajim.tsx#L45) |
-|  | العلاقات | [العلاقات](between.md) | [screens/tarajim.tsx:46](../../mobile/src/screens/tarajim.tsx#L46) |
-|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:47](../../mobile/src/screens/tarajim.tsx#L47) |
+| `FIRST` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:31](../../mobile/src/screens/tarajim.tsx#L31) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [screens/tarajim.tsx:32](../../mobile/src/screens/tarajim.tsx#L32) |
+|  | الخريطة | [الخريطة](atlas.md) | [screens/tarajim.tsx:33](../../mobile/src/screens/tarajim.tsx#L33) |
+| `PEOPLE` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:36](../../mobile/src/screens/tarajim.tsx#L36) |
+|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:37](../../mobile/src/screens/tarajim.tsx#L37) |
+| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:40](../../mobile/src/screens/tarajim.tsx#L40) |
+|  | العلاقات | [العلاقات](between.md) | [screens/tarajim.tsx:41](../../mobile/src/screens/tarajim.tsx#L41) |
+|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:42](../../mobile/src/screens/tarajim.tsx#L42) |
 
 ## Sheets
 
