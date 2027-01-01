@@ -26,7 +26,7 @@ import NameChips from '@/components/tarajim/NameChips';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 import { finishStep, noteSecondPress, useGuiding } from '@/lib/guides';
 
 export default function TiesScreen() {
@@ -56,9 +56,9 @@ export default function TiesScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" palette={palette} />
-        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP, ...(guided && { zIndex: 1 }) }}>
+        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
-          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideHand step="between" at="under" bubble /></View>
+          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
         </View>}
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}

@@ -19,7 +19,7 @@ import { sahihIndex, SAHIH_SLUGS, lastRead } from '@/lib/sahih';
 import { hadithFound } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { ContinueHadithPost } from '@/components/HomeFeed';
-import HubGuide, { GuideHand, GuideStop, type Scroller } from '@/components/HubGuide';
+import HubGuide, { GuideDot, GuideStop, type Scroller } from '@/components/HubGuide';
 import { useStepDone } from '@/lib/hooks/useStepDone';
 import { HeadPictures } from '@/ui/headArt';
 import { FortyList } from '@/components/FortyCard';
@@ -80,7 +80,7 @@ export default function HadithScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: topSpace - TOP_BAR, left: 0, right: 0, height: TOP_BAR, zIndex: 3 }}><GuideHand step="find" at="under" bubble /></View>
+      <View pointerEvents="none" style={{ position: 'absolute', top: topSpace - TOP_BAR, left: 0, right: 0, height: TOP_BAR, zIndex: 3 }}><GuideDot step="find" at="under" bubble /></View>
       <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}

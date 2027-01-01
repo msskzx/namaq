@@ -51,7 +51,7 @@ import { useKeyboardHeight } from '@/lib/keyboard';
 import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 import { finishStep, useGuiding } from '@/lib/guides';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafLook, mushafSpread } from '@/lib/settings';
@@ -557,7 +557,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} /><GuideHand step="recite" at="under" /></View>
+            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} /><GuideDot step="recite" at="under" /></View>
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}

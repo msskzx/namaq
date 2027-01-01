@@ -18,7 +18,7 @@ import { type Palette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
 import { sourceById } from '@shared/sources';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 import { goTo } from '@/lib/ways';
 
 export const WORDS_SHOWN = 40;
@@ -63,7 +63,7 @@ export default function WordsScreen() {
         ListEmptyComponent={<Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', marginTop: 24 }}>لا كلمة تطابق البحث.</Text>}
         renderItem={({ item, index }) => (item.kind === 'surah'
           ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 14, paddingBottom: 4, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: palette.rule }}>{`سورة ${surahNames[item.surah] ?? num(item.surah)}`}</Text>
-          : <View><WordRow lemma={item.lemma} at={item.at} palette={palette} />{index === firstWord && <GuideHand step="word" />}</View>)} />
+          : <View><WordRow lemma={item.lemma} at={item.at} palette={palette} />{index === firstWord && <GuideDot step="word" at="head" />}</View>)} />
     </PicturePage>
   );
 }

@@ -62,7 +62,7 @@ import { KindChips, NameRow, placeNamesOf, personPlaces, pickedPlaces } from '@/
 import { personLifeAndStories } from '@/lib/life';
 import { findPerson, ofName } from '@/lib/tarajim';
 import { usePlaceRise } from '@/components/battles/usePlaceRise';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 import { noteSecondPress, useGuiding } from '@/lib/guides';
 
 const PIN_ROOM = 12;
@@ -151,7 +151,7 @@ function BattleCard({ battle, first, height, least, peeks, dated, onTall, palett
         </CutWindow>
       </View>
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
-      {first && <GuideHand step="battle" />}
+      {first && <GuideDot step="battle" />}
     </Card>
   );
 }

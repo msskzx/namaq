@@ -11,7 +11,8 @@ import { dark, light, SHADE, usePalette } from '@/lib/theme';
 const AFTER_THE_PAGE = 250;
 
 export default function GuideNote({ says, done = false, below, foot = 0, closeLabel, onClose }: { says: string; done?: boolean; below?: number; foot?: number; closeLabel: string; onClose: () => void }) {
-  const over = usePalette().scheme === 'dark' ? light : dark;
+  const { scheme } = usePalette();
+  const over = done && scheme === 'light' ? dark : light;
   const space = useTabBarSpace();
   const { width } = useWindowDimensions();
   useOnChange([says], () => AccessibilityInfo.announceForAccessibility(says));

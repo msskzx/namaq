@@ -38,7 +38,7 @@ import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
 import { useStepDone } from '@/lib/hooks/useStepDone';
 import PrayerRug from './PrayerRug';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 
 export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': CircleDashed, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage, wudu: Droplets, adhan: Volume2, mosque: Mosque, 'in-prayer': PrayerRug, distress: LifeBuoy, illness: Bandage, death: Leaf, weather: CloudRain } as const;
 const GAP = 16;
@@ -171,7 +171,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
                 </View>
                 <ChevronLeft size={18} color={palette.muted} />
               </TapRow>
-              {i === 0 && <GuideHand step="adhkar" />}
+              {i === 0 && <GuideDot step="adhkar" />}
               </View>
             );
           })}

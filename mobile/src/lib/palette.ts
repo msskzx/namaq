@@ -191,6 +191,7 @@ export const COVER_ART = {
 export const SHADE = {
   scrim: 'rgba(0,0,0,0.45)',
   menuScrim: 'rgba(0,0,0,0.18)',
+  spotlight: 'rgba(0,0,0,0.6)',
   shadow: '#000',
   hintShadow: '0 6px 24px rgba(0, 0, 0, 0.25)',
   barShadow: '0 6px 24px rgba(0, 0, 0, 0.3)',

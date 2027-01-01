@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Tabs } from 'expo-router/js-tabs';
 import { useSegments } from 'expo-router';
+import Spotlight from '@/ui/Spotlight';
 import GuideBubble from '@/components/GuideBubble';
 import TabBar from '@/ui/TabBar';
 import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
@@ -45,6 +46,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="(quran)" />
       </Tabs>
     </SwipeTabs>
+    <Spotlight />
     <GuideBubble />
     </>
   );

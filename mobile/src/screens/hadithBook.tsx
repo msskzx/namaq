@@ -21,7 +21,7 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { fortyFound, isTypedNumber, kitabsHolding, reportsInBook } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { FortyList } from '@/components/FortyCard';
-import { GuideHand } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 
 export default function HadithBookScreen() {
   const bottom = useTabBarSpace();
@@ -64,7 +64,7 @@ export default function HadithBookScreen() {
           {found && !found.size && <Empty text="لا كتاب ولا باب فيه هذه الكلمات" palette={palette} />}
           {!reports && <SahihKitabList book={sahih} found={found} here onOpen={kitab => openKitab(sahih.slug, kitab)} onOpenBab={(kitab, bab) => openBab(sahih.slug, kitab, bab)} palette={palette}
             source={[{ line: sahih.title, quotes: [{ text: `${sahih.title}، ${sahih.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${sahih.shamela}` }] }]} />}
-        </> : forty.length ? <FortyList ruled point={<GuideHand step="short" />} entries={forty} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} /> : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
+        </> : forty.length ? <FortyList ruled point={<GuideDot step="short" at="head" />} entries={forty} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} /> : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
       </ScrollView>
     </PicturePage>
   );

@@ -1,4 +1,4 @@
-import { GuideHand, HAND_ROOM } from '@/components/HubGuide';
+import { GuideDot } from '@/components/HubGuide';
 import { useGuiding } from '@/lib/guides';
 import { ScrollView, View } from 'react-native';
 import { MAP_KINDS, type KnownPlace, type PlaceMatch, type MapChoice, type MapKind } from '@shared/mapPlaces';
@@ -27,13 +27,13 @@ export function KindRow({ first, picked, onPick, inset, palette }: { first?: { l
   const pointed = useGuiding('battle') && picked !== 'battles';
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" accessibilityLabel="ما يظهر على الخريطة"
-      style={{ flexGrow: 0, marginHorizontal: -inset, ...(pointed && { marginBottom: -HAND_ROOM, zIndex: 1 }) }} contentContainerStyle={{ gap: 8, paddingHorizontal: inset, alignItems: 'flex-start', paddingBottom: pointed ? HAND_ROOM : 0 }}>
+      style={{ flexGrow: 0, marginHorizontal: -inset }} contentContainerStyle={{ gap: 8, paddingHorizontal: inset }}>
       {first && <Chip solid role="radio" label={first.label} Icon={KIND_ICON.people} on={first.on} palette={palette} onPress={first.onPick} />}
       <Chip solid role="radio" label="الكل" on={picked === 'all'} palette={palette} onPress={() => onPick('all')} />
       {KINDS.map(kind => (
         <View key={kind}>
           <Chip solid role="radio" label={MAP_KINDS[kind]} Icon={KIND_ICON[kind]} on={picked === kind} palette={palette} onPress={() => onPick(kind)} />
-          {pointed && kind === 'battles' && <GuideHand step="battle" at="under" bubble />}
+          {pointed && kind === 'battles' && <GuideDot step="battle" at="under" bubble />}
         </View>
       ))}
     </ScrollView>
