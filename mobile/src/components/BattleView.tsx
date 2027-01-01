@@ -218,11 +218,11 @@ function Rosters({ battle, palette }: { battle: AppBattle; palette: Palette }) {
 }
 
 const PART_PAGES = {
-  scenes: { door: 'مشاهدها', of: 'مشاهد', art: 'scenes', has: battle => scenesOfBattle(battle).length > 0 },
-  map: { door: 'خريطتها', of: 'خريطة', art: 'atlas', has: battle => !!battle.place },
-  counts: { door: 'الأعداد', of: 'أعداد', art: 'battles', has: ({ counts }) => Object.values(counts).some(Boolean) },
-  people: { door: 'ممن شهدها', of: 'ممن شهد', art: 'person', has: ({ present, martyrs, sides }) => present.length > 0 || martyrs.length > 0 || !!sides?.length },
-} as const satisfies Record<string, { door: string; of: string; art: PostArt; has: (battle: AppBattle) => boolean }>;
+  scenes: { door: 'مشاهدها', line: 'قصصها مرسومة', of: 'مشاهد', art: 'scenes', has: battle => scenesOfBattle(battle).length > 0 },
+  map: { door: 'خريطتها', line: 'أين وقعت', of: 'خريطة', art: 'atlas', has: battle => !!battle.place },
+  counts: { door: 'الأعداد', line: 'كم كانوا', of: 'أعداد', art: 'battles', has: ({ counts }) => Object.values(counts).some(Boolean) },
+  people: { door: 'ممن شهدها', line: 'بعض من حضرها', of: 'ممن شهد', art: 'person', has: ({ present, martyrs, sides }) => present.length > 0 || martyrs.length > 0 || !!sides?.length },
+} as const satisfies Record<string, { door: string; line: string; of: string; art: PostArt; has: (battle: AppBattle) => boolean }>;
 type BattlePart = keyof typeof PART_PAGES;
 const FEWEST_DOORS = 3;
 const partsOf = (battle: AppBattle) => (Object.keys(PART_PAGES) as BattlePart[]).filter(part => PART_PAGES[part].has(battle));
@@ -280,8 +280,8 @@ function BattleDoors({ battle, palette }: { battle: AppBattle; palette: Palette 
         <BattleHero slug={battle.slug} palette={palette} />
       </View>
       <DoorWall palette={palette} doors={[
-        ...(chapter ? [{ label: 'قصصها', art: 'stories' as const, open: () => openStoryChapter(chapter) }] : []),
-        ...partsOf(battle).map(part => ({ label: PART_PAGES[part].door, art: PART_PAGES[part].art, open: openPart(part) })),
+        ...(chapter ? [{ label: 'قصصها', line: 'ما جرى فيها', art: 'stories' as const, open: () => openStoryChapter(chapter) }] : []),
+        ...partsOf(battle).map(part => ({ label: PART_PAGES[part].door, line: PART_PAGES[part].line, art: PART_PAGES[part].art, open: openPart(part) })),
       ]} />
     </View>
   );

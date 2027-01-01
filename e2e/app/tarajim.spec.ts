@@ -18,7 +18,7 @@ test('the tarajim tab names no person but the Prophet ﷺ, and a group opens on 
   const names = await page.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? link.textContent ?? ''));
   const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
   expect(people.filter(person => person.slug !== 'prophet-muhammad' && names.some(name => bare(name).includes(bare(person.name)))).map(person => person.name)).toEqual([]);
-  await page.getByRole('link', { name: named('العشرة المبشرون بالجنة') }).click();
+  await page.getByRole('link', { name: /^العشرة المبشرون،/ }).click();
   await expect(page.getByRole('heading', { name: named('العشرة المبشرون بالجنة') })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/^عمر بن الخطاب، الفاروق/) })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/من العشرة/) })).toHaveCount(0);
@@ -557,10 +557,10 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
 test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   test.use({ seed: { 'books-saved': ['siyar'] } });
 
-  test('the door «ترجمته في السير» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
+  test('the door «ترجمته» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
     await open(page, '/person?slug=abu-bakr-as-siddiq');
-    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
+    await page.getByRole('link', { name: /^ترجمته،/ }).click();
     await expect(page).toHaveURL(/\/book/);
     // The editor's bracketed heading names the contents row; the page holds al-Dhahabi's words only.
     await expect(page.getByText(/\[- أبو بكر الصديق/)).toHaveCount(0);
@@ -571,10 +571,10 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   });
 
   // Hamzah's tarjama starts low on its printed page: the reader scrolls down to it, not to the page's top.
-  test('the door «ترجمته في السير» scrolls the page down to where his tarjama starts', async ({ page }) => {
+  test('the door «ترجمته» scrolls the page down to where his tarjama starts', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
     await open(page, '/person?slug=hamzah-ibn-abd-al-muttalib');
-    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
+    await page.getByRole('link', { name: /^ترجمته،/ }).click();
     await expect(page).toHaveURL(/\/book/);
     await expect(shown(page.getByText(loose(/^حمزة بن عبد المطلب بن هاشم بن عبد مناف القرشي$/)))).toBeInViewport();
   });

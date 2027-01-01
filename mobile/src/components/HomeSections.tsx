@@ -9,12 +9,12 @@ import { isTablet } from '@/ui/column';
 import type { Palette } from '@/lib/theme';
 
 const SECTIONS: readonly (SectionLink & { open: () => void })[] = [
-  { label: 'القرآن', art: 'mushaf', open: () => goTo('/quran') },
-  { label: 'الحديث', art: 'hadith', open: () => goTo('/hadith') },
-  { label: 'التراجم', art: 'people', open: () => goTo('/tarajim') },
-  { label: 'المشاهد', art: 'scenes', open: () => goTo('/scenes') },
-  { label: 'الاختبارات', art: 'quiz', open: () => goTo('/quizzes') },
-  { label: 'الأدوات', art: 'tools', open: () => goTo('/tools') },
+  { label: 'القرآن', line: 'المصحف وعلومه', art: 'mushaf', open: () => goTo('/quran') },
+  { label: 'الحديث', line: 'الحديث وعلومه', art: 'hadith', open: () => goTo('/hadith') },
+  { label: 'التراجم', line: 'القصص والأخبار', art: 'people', open: () => goTo('/tarajim') },
+  { label: 'المشاهد', line: 'رسوم تشرح المعنى', art: 'scenes', open: () => goTo('/scenes') },
+  { label: 'الاختبارات', line: 'لك ولأصحابك', art: 'quiz', open: () => goTo('/quizzes') },
+  { label: 'الأدوات', line: 'القبلة والأذكار', art: 'tools', open: () => goTo('/tools') },
 ];
 
 export default function HomeSections() {

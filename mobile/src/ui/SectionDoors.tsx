@@ -6,16 +6,14 @@ import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import { DOOR_LINE } from '@/ui/PostHead';
-import PictureLink from '@/ui/PictureLink';
+import PictureLink, { spoken } from '@/ui/PictureLink';
 import type { SectionLink } from '@/ui/SectionCards';
 import { Tap } from '@/ui/Tap';
 import { Text, UI_SCALE } from '@/ui/Text';
 import ZoomOpen from '@/ui/ZoomOpen';
 
-const spoken = (label: string, line?: string) => (line ? `${label}، ${line}` : label);
-
 export default function SectionDoors({ links, palette }: { links: readonly SectionLink[]; palette: Palette }) {
-  const door = ({ label, line, art }: SectionLink, open: () => void) => <PictureLink key={label} door Icon={LayoutGrid} art={art} title={label} sub={line} label={spoken(label, line)} onPress={open} palette={palette} />;
+  const door = ({ label, line, art }: SectionLink, open: () => void) => <PictureLink key={label} door Icon={LayoutGrid} art={art} title={label} sub={line} onPress={open} palette={palette} />;
   return (
     <View style={{ gap: DOOR_GAP }}>
       {links.map(link => (link.way ? <ZoomOpen key={link.label} way={link.way} bleed>{open => door(link, open)}</ZoomOpen> : door(link, link.open)))}
@@ -52,7 +50,7 @@ export function HalfDoors({ links, across }: { links: readonly { label: string; 
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: '100%', minHeight: width * HEAD_ART_SHAPE }} resizeMode="cover" />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
             <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
-            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, textAlign: 'right', paddingLeft: width * HALF.clear }}>{line}</Text> : null}
+            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, marginTop: 2, textAlign: 'right', paddingLeft: width * HALF.clear }}>{line}</Text> : null}
           </View>
         </Tap>
       ))}

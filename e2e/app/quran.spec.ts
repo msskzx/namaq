@@ -527,11 +527,11 @@ test('a prophet found by an ayah of his story opens as scenes with the book\'s w
   await expect(shown(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false }))).toBeAttached();
   await page.goBack();
   await expect(shown(page.getByRole('button', { name: new RegExp(`^${S(54)} `) }))).toHaveCount(0);
-  await shown(page.getByRole('link', { name: 'القصة في الأحاديث', exact: true })).click();
+  await shown(page.getByRole('link', { name: /^في الأحاديث،/ })).click();
   await expect(shown(page.getByRole('heading', { name: 'القصة في الأحاديث' }))).toBeVisible();
   await expect(shown(page.getByRole('button', { name: /^افتح صحيح البخاري / })).first()).toBeVisible();
   await page.goBack();
-  await shown(page.getByRole('link', { name: 'القصة في القرآن', exact: true })).click();
+  await shown(page.getByRole('link', { name: /^في القرآن،/ })).click();
   await shown(page.getByRole('button', { name: new RegExp(`^${S(54)} `) })).click();
   await page.getByRole('button', { name: new RegExp(`^اقرأ ${S(54)} .* في المصحف$`) }).click();
   await mushafAt(page, '54', 529);
@@ -678,7 +678,7 @@ test("a word's tabs stay in place when Ibn Faris's entry loads after them, so a 
 test('the balagha terms list finds a term, opens its definition and examples, and an example opens the reader', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'القرآن').click();
-  await page.getByRole('link', { name: 'مصطلحات البلاغة' }).click();
+  await page.getByRole('link', { name: /^البلاغة،/ }).click();
   await page.getByRole('textbox', { name: 'ابحث عن مصطلح' }).fill('الجناس');
   await page.getByRole('link', { name: 'الجناس', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'الجناس', exact: true })).toBeVisible();

@@ -1,4 +1,3 @@
-import { NAWAWI_NAME } from '@/lib/nawawi';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -27,14 +26,16 @@ import { List, ScrollText } from 'lucide-react-native';
 import PictureLink from '@/ui/PictureLink';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
+const SAHIH_LINE: Record<typeof SAHIH_SLUGS[number], string> = { bukhari: 'أحاديث صحيحة جمعها البخاري', muslim: 'أحاديث صحيحة جمعها مسلم' };
+
 function Books({ palette }: { palette: Palette }) {
   const forty = fortyCollection().books.nawawi;
   return (
     <View style={{ gap: 8 }}>
-      {SAHIH_SLUGS.map(slug => { const { title, author } = sahihIndex(slug); return <PictureLink key={slug} door Icon={ScrollText} art={slug} title={title} sub={author} onPress={() => openBook(slug)} palette={palette} />; })}
-      <PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub={NAWAWI_NAME} onPress={() => openBook('forty')} palette={palette} />
-      <PictureLink door Icon={List} art="adhkar" title="الأذكار" sub={NAWAWI_NAME} onPress={() => openAdhkar(null)} palette={palette} />
-      <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub={BAYQUNIYYA.author} onPress={() => goTo('/bayquniyya')} palette={palette} />
+      {SAHIH_SLUGS.map(slug => <PictureLink key={slug} door Icon={ScrollText} art={slug} title={sahihIndex(slug).title} sub={SAHIH_LINE[slug]} onPress={() => openBook(slug)} palette={palette} />)}
+      <PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub="أحاديث جامعة اختارها النووي" onPress={() => openBook('forty')} palette={palette} />
+      <PictureLink door Icon={List} art="adhkar" title="الأذكار" sub="أذكار اليوم والليلة" onPress={() => openAdhkar(null)} palette={palette} />
+      <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub="أبيات في أنواع الحديث" onPress={() => goTo('/bayquniyya')} palette={palette} />
     </View>
   );
 }

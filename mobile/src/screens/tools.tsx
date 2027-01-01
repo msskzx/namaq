@@ -10,10 +10,10 @@ import { goTo, openUtility } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 
 const TOOLS: readonly SectionLink[] = [
-  { label: 'الأذكار', art: 'adhkar', open: () => openUtility('adhkar') },
-  { label: 'القبلة والصلاة', art: 'prayer', open: () => openUtility('tools', 'qibla') },
-  { label: 'المكتبة', art: 'library', open: () => goTo('/books') },
-  { label: 'مدونتي', art: 'saved', open: () => goTo('/library') },
+  { label: 'الأذكار', line: 'أذكار اليوم والليلة', art: 'adhkar', open: () => openUtility('adhkar') },
+  { label: 'القبلة والصلاة', line: 'اتجاه القبلة ومواقيت الصلاة', art: 'prayer', open: () => openUtility('tools', 'qibla') },
+  { label: 'المكتبة', line: 'كتب تقرؤها كاملة', art: 'library', open: () => goTo('/books') },
+  { label: 'مدونتي', line: 'محفوظاتك وتأملاتك', art: 'saved', open: () => goTo('/library') },
 ];
 
 export default function ToolsScreen() {

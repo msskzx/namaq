@@ -5977,19 +5977,6 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 34,
-  "owner": "Books",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-book",
-  "opens": "كتاب الحديث",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
   "line": 35,
   "owner": "Books",
   "key": "onPress",
@@ -6007,6 +5994,19 @@
   "owner": "Books",
   "key": "onPress",
   "label": null,
+  "how": "inTab",
+  "route": "/hadith-book",
+  "opens": "كتاب الحديث",
+  "on": [
+   "الحديث"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadith.tsx",
+  "line": 37,
+  "owner": "Books",
+  "key": "onPress",
+  "label": null,
   "how": "goTo",
   "route": "/utilities",
   "opens": "القبلة والأذكار",
@@ -6016,7 +6016,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 37,
+  "line": 38,
   "owner": "Books",
   "key": "onPress",
   "label": null,
@@ -6029,7 +6029,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 84,
+  "line": 85,
   "owner": "HadithScreen",
   "key": "onOpen",
   "label": null,
@@ -6969,7 +6969,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -6982,7 +6982,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 67,
+  "line": 69,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -6995,7 +6995,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 74,
+  "line": 76,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -7008,7 +7008,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 75,
+  "line": 77,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -7021,7 +7021,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 76,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",
@@ -7138,7 +7138,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 31,
+  "line": 29,
   "owner": "FIRST",
   "key": "way",
   "label": "قصص السيرة",
@@ -7151,7 +7151,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 32,
+  "line": 30,
   "owner": "FIRST",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -7164,7 +7164,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 35,
+  "line": 33,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7177,7 +7177,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 36,
+  "line": 34,
   "owner": "PEOPLE",
   "key": "way",
   "label": null,
@@ -7190,7 +7190,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 39,
+  "line": 37,
   "owner": "TOGETHER",
   "key": "way",
   "label": "النسب",
@@ -7203,7 +7203,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 40,
+  "line": 38,
   "owner": "TOGETHER",
   "key": "way",
   "label": "العلاقات",
@@ -7216,7 +7216,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 41,
+  "line": 39,
   "owner": "TOGETHER",
   "key": "way",
   "label": "حياتهم معًا",
