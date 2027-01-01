@@ -81,6 +81,15 @@ describe('fair choices', () => {
     }
   });
 
+  it('writes ﷺ after the Prophet’s name when it is one of the nasab choices, and after nobody else’s', () => {
+    const named = nasabQuestions().flatMap(q => q.choices.filter(choice => choice.labelArabic.includes('ﷺ')).map(choice => [q, choice] as const));
+    expect(named.length).toBeGreaterThan(0);
+    for (const [q, choice] of named) {
+      expect(choice.labelArabic).toBe('محمد ﷺ');
+      expect(q.look).toMatchObject({ slugs: expect.arrayContaining([expect.stringMatching(/^(fatimah|zaynab|ruqayyah|umm-kulthum)-bint-muhammad$/)]) });
+    }
+  });
+
   it('writes «بنت» after a woman’s name in the nasab note, and never asks a meeting the question already names', () => {
     for (const q of nasabQuestions()) {
       expect(q.note?.text).not.toMatch(/^(?:صفية|عائشة) بن /u);
