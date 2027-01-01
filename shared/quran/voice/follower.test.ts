@@ -227,6 +227,14 @@ describe('a reciter heard letter by letter', () => {
     expect((await recite([...first, ...fourOut, ...goesOn], spokenAs(first), 0.8, spokenAs(goesOn))).slice(-goesOn.length)).toEqual(allRight(goesOn));
   });
 
+  it('follows the ayah after one he left out, with every eighth letter misheard', async () => {
+    const [first, second, leftOut, after, rest] = MARYAM;
+    const misheard = [...spokenAs(after)].map((letter, at) => (at % 8 === 4 ? 'ف' : letter)).join('');
+    const verdicts = await recite([...first, ...second, ...leftOut, ...after, ...rest], spokenAs([...first, ...second]), 0.64, misheard, 0.64, spokenAs(rest));
+    const from = first.length + second.length + leftOut.length;
+    expect(verdicts.slice(from).filter(verdict => verdict === 'skipped' || verdict === 'forgotten')).toEqual([]);
+  });
+
   it('clears the ayah he left out when he goes back and says it', async () => {
     const [first, leftOut, after, rest] = ['13:29', '13:31', '13:32', '13:33'].map(wordsOf);
     const words = [...first, ...leftOut, ...after, ...rest];
