@@ -239,11 +239,13 @@ test.describe('a new user', () => {
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
     // Home shows its mushaf card first and draws the feed once the rest of the content is read (docs/startup.md).
     await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
+    // The feed draws three cards first and the rest once the page is idle, so wait for a head below the ones measured.
+    const drawnPast = () => page.getByRole('heading').evaluateAll((heads, bottom) => heads.some(head => head.getBoundingClientRect().top >= 2 * bottom), height);
     const settledHeads = async () => {
       let last: string[] = [];
       await expect.poll(async () => {
         const now = await onScreenHeads();
-        const same = now.length > 0 && now.join('|') === last.join('|');
+        const same = now.length > 0 && now.join('|') === last.join('|') && await drawnPast();
         last = now;
         return same;
       }, { intervals: [500] }).toBe(true);
