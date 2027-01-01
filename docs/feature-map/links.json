@@ -2957,7 +2957,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 58,
+  "line": 60,
   "owner": "LifePeople",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -2970,7 +2970,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 81,
+  "line": 83,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2983,7 +2983,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 81,
+  "line": 83,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2996,7 +2996,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 100,
+  "line": 102,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3009,7 +3009,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 100,
+  "line": 102,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3022,7 +3022,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 100,
+  "line": 102,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3035,7 +3035,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 100,
+  "line": 102,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3048,7 +3048,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 100,
+  "line": 102,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3061,7 +3061,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 133,
+  "line": 135,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -3074,7 +3074,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 133,
+  "line": 135,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -3126,7 +3126,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -6645,7 +6645,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 35,
+  "line": 44,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

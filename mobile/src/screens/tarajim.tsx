@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { groupWay, pageWay, type Way } from '@/lib/ways';
 import type { GuideStepId } from '@/lib/guideSteps';
-import HubGuide, { GuideStop, type Scroller } from '@/components/HubGuide';
+import HubGuide, { GuideStop, useNoteRoom, type Scroller } from '@/components/HubGuide';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
 import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
@@ -36,9 +36,9 @@ const PEOPLE: readonly DoorLink[] = [
   ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, ...GROUP_DOOR[key], way: groupWay(key) })),
 ];
 const TOGETHER: readonly DoorLink[] = [
-  { label: 'النسب', line: 'آباء كل شخص، وأين يلتقي مع غيره', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab') },
+  { label: 'النسب', line: 'آباء كل شخص، وأين يلتقي مع غيره', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab'), step: 'nasab' },
   { label: 'العلاقات', line: 'ما بينهم من قرابة وزواج وغيرهما', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between'), step: 'between' },
-  { label: 'حياتهم معًا', line: 'أحداث اشتركوا فيها', picture: require('../../assets/doors/life.webp'), way: pageWay('/life') },
+  { label: 'حياتهم معًا', line: 'أحداث اشتركوا فيها', picture: require('../../assets/doors/life.webp'), way: pageWay('/life'), step: 'life' },
 ];
 
 const Doors = ({ links, scroll }: { links: readonly DoorLink[]; scroll: Scroller }) => (
@@ -54,7 +54,7 @@ function HubHeading({ text, palette }: { text: string; palette: Palette }) {
 export default function TarajimScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
-  const bottom = useTabBarSpace();
+  const bottom = useTabBarSpace() + useNoteRoom('tarajim');
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('tarajim', () => scroll.current?.scrollTo({ y: 0, animated: true }));

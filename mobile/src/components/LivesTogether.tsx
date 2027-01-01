@@ -7,6 +7,7 @@ import { counted } from '@shared/quran/arabicNumber';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { personSeal } from '@shared/titleSeals';
 import { byChapter, inSiraOrder, itemChapter, personLife, wholeLife } from '@/lib/life';
+import { finishStep } from '@/lib/guides';
 import { storyChapterOf } from '@/lib/stories';
 import { findPerson, ofName, personName } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
@@ -19,6 +20,7 @@ import SizeEase from '@/ui/SizeEase';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import TitleSeal from '@/ui/TitleSeal';
+import { GuideDot } from './HubGuide';
 import YearRuler, { stopTitle } from './battles/YearRuler';
 import { openItem } from './LifeTimeline';
 import ChapterScene from './stories/ChapterScene';
@@ -168,7 +170,7 @@ export default function LivesTogether({ slugs, show, palette }: { slugs: readonl
   if (!year) return null;
   return (
     <>
-      <YearRuler marks={marks} picked={year.stop} onPick={setPick} palette={palette} />
+      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" bubble /></View>
       <View key={year.key} style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{stopTitle(year.stop)}</Text>
         {alone ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}
