@@ -203,13 +203,18 @@ flowchart RL
 |  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:17](../../mobile/src/components/HomeSections.tsx#L17) |
 | `SectionsButton` | الاختبارات | [الاختبارات](quizzes.md) | [components/HomeSections.tsx:32](../../mobile/src/components/HomeSections.tsx#L32) |
 |  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:33](../../mobile/src/components/HomeSections.tsx#L33) |
-| `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-|  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-| `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
 | `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
+| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:58](../../mobile/src/components/LivesTogether.tsx#L58) |
+| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:62](../../mobile/src/components/NasabTree.tsx#L62) |
 | `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:171](../../mobile/src/components/PersonView.tsx#L171) |
 | `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:358](../../mobile/src/components/PersonView.tsx#L358) |

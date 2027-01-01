@@ -50,7 +50,7 @@ function Rings({ slugs, palette }: { slugs: readonly string[]; palette: Palette 
   );
 }
 
-export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonly string[]; onAdd: () => void; onRemove: (slug: string) => void; palette: Palette }) {
+export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonly string[]; onAdd?: () => void; onRemove?: (slug: string) => void; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', rowGap: 12 }}>
       {slugs.map(slug => (
@@ -60,12 +60,12 @@ export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonl
             <Seal slug={slug} size={HEAD_SEAL} palette={palette} />
             <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{nameOf(slug)}</Text>
           </TapRow>
-          <View style={{ position: 'absolute', top: 0, start: '50%', marginStart: -CLOSE_OUT }}>
+          {onRemove && <View style={{ position: 'absolute', top: 0, start: '50%', marginStart: -CLOSE_OUT }}>
             <StandardButton kind="close" size="small" label={`إزالة ${nameOf(slug)}`} onPress={() => onRemove(slug)} />
-          </View>
+          </View>}
         </View>
       ))}
-      <IconButton name="أضف" Icon={Plus} onPress={onAdd} />
+      {onAdd && <IconButton name="أضف" Icon={Plus} onPress={onAdd} />}
     </View>
   );
 }
@@ -156,22 +156,45 @@ function OwnItems({ slug, items, show, palette }: { slug: string; items: LifeIte
 
 const lifeAsShared = (items: LifeItem[]): SharedItem[] => items.map(({ disputed, ...item }) => ({ item, who: [0], disputedBy: disputed ? [0] : [] }));
 
-export default function LivesTogether({ slugs, show, palette }: { slugs: readonly string[]; show: Show; palette: Palette }) {
+function useYears(slugs: readonly string[]) {
   const alone = slugs.length === 1;
-  const years = useMemo(() => yearsTogether(slugs.map(slug => (alone ? wholeLife : personLife)(findPerson(slug)!))).map(({ shared, own, ...place }) => ({
+  return useMemo(() => yearsTogether(slugs.map(slug => (alone ? wholeLife : personLife)(findPerson(slug)!))).map(({ shared, own, ...place }) => ({
     ...place, stop: lifeStop({ ...place, items: [] }),
     shared: inSiraOrder(alone ? lifeAsShared(own[0]) : shared, ({ item }) => item), own: alone ? [] : own.map(items => inSiraOrder(items, item => item)),
   })), [slugs, alone]);
+}
+
+const firstShared = (years: ReturnType<typeof useYears>) => years.find(({ shared }) => shared.length > 0) ?? years[0];
+
+const YearTitle = ({ stop, palette }: { stop: RulerStop; palette: Palette }) => (
+  <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{stopTitle(stop)}</Text>
+);
+
+export function LivesGlance({ slugs, show, palette }: { slugs: readonly string[]; show: Show; palette: Palette }) {
+  const year = firstShared(useYears(slugs));
+  return (
+    <View style={{ gap: 14 }}>
+      <LifePeople slugs={slugs} palette={palette} />
+      {year && year.shared.length > 0 && <View style={{ gap: 10 }}>
+        <YearTitle stop={year.stop} palette={palette} />
+        <Shared shared={year.shared} slugs={slugs} show={show} palette={palette} />
+      </View>}
+    </View>
+  );
+}
+
+export default function LivesTogether({ slugs, show, palette }: { slugs: readonly string[]; show: Show; palette: Palette }) {
+  const years = useYears(slugs);
   const marks = useMemo(() => rulerMarks(years.map(({ stop }) => stop)), [years]);
   const [pick, setPick] = useState<RulerStop | undefined>();
-  const year = years.find(({ stop }) => stop === pick) ?? years.find(({ shared }) => shared.length > 0) ?? years[0];
+  const year = years.find(({ stop }) => stop === pick) ?? firstShared(years);
   if (!year) return null;
   return (
     <>
       <YearRuler marks={marks} picked={year.stop} onPick={setPick} palette={palette} />
       <View key={year.key} style={{ gap: 10 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{stopTitle(year.stop)}</Text>
-        {alone ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}
+        <YearTitle stop={year.stop} palette={palette} />
+        {slugs.length === 1 ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}
         {year.shared.length > 0 && <Shared shared={year.shared} slugs={slugs} show={show} palette={palette} />}
         {year.own.map((items, who) => <OwnItems key={slugs[who]} slug={slugs[who]} items={items} show={show} palette={palette} />)}
       </View>

@@ -145,6 +145,19 @@ test.describe('«من التراجم»', () => {
   });
 });
 
+// Owner, 2027-01-01: «حياتهما» on Home follows its page: the two seals, then what they shared as cards with pictures.
+test.describe('«حياتهما»', () => {
+  test.use({ seed: saved('lives', 'iyas-ibn-al-bukayr,khubayb-ibn-yasaf') });
+  test('shows both people and what they shared, each opening its own page', async ({ page }) => {
+    await open(page, '/library');
+    await page.getByRole('link', { name: named('غزوة بدر') }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/battle\?slug=badr/);
+    await page.goBack();
+    await page.getByRole('link', { name: named('افتح ترجمة إياس بن أبي البكير') }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/person\?slug=iyas-ibn-al-bukayr/);
+  });
+});
+
 test.describe('a saved timeline pair after a role correction', () => {
   const pair = 'jabir-ibn-abdullah,anas-ibn-malik';
   test.use({ seed: saved('lives', pair) });

@@ -24,6 +24,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [رواية من الغزوة](battle-report.md)
+- [مدونتي](library.md)
 - [حياتهم معًا](life.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
