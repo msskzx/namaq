@@ -23,19 +23,28 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اختر أي آية');
     await page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first().click();
     await expect(page).toHaveURL(/\/ayah\?/);
-    await bubble(page, 'وصلت. معناها في «تفسيرها»');
+    await bubble(page, 'اضغط بطاقة «تفسيرها»');
+    await page.getByRole('link', { name: /^تفسيرها/ }).click();
+    await bubble(page, 'وصلت. هذا معنى الآية');
+    await page.goBack();
     await page.goBack();
     await page.goBack();
     await backTo(page, '/quran');
     await expect(ticked(page, 'افهم آية')).toBeInViewport();
     await expect(page.getByText('١ من ٣')).toBeVisible();
 
-    await row(page, 'اختبر حفظك').click();
-    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
-    await bubble(page, 'اضغط «سمّع»');
-    await page.getByRole('button', { name: /^تسميع: / }).click();
-    await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
-    await bubble(page, 'وصلت. اقرأ من حفظك، ثم أظهر الآية');
+    const { width, height } = page.viewportSize()!;
+    for (const visit of ['first', 'again, over the recitation left in the mushaf']) await test.step(visit, async () => {
+      await row(page, 'اختبر حفظك').click();
+      await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+      await bubble(page, 'اضغط «سمّع»');
+      await page.getByRole('button', { name: /^تسميع: / }).click();
+      await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
+      await bubble(page, 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية');
+      await page.mouse.click(width / 2, height / 2);
+      await bubble(page, 'وصلت. أكمل هكذا آية بعد آية');
+      await backTo(page, '/quran');
+    });
 
     await open(page, '/quran');
     await expect(ticked(page, 'اختبر حفظك')).toBeVisible();
@@ -55,13 +64,23 @@ test.describe('the first-visit checklist', () => {
     await card(page, 'الغزوات والمعارك').click();
     await bubble(page, 'اضغط «الغزوات»');
     await page.getByRole('radio', { name: 'الغزوات' }).click();
-    await bubble(page, 'اختر أي غزوة');
-    await page.getByText('غزوة بدر').first().click();
+    await bubble(page, 'اضغط أي موضع على الخريطة');
+    await page.getByRole('button', { name: 'تبوك', exact: true }).click();
+    await bubble(page, 'اضغط البطاقة لتقرأ عنها');
+    await page.getByRole('button', { name: /^غزوة تبوك/ }).click();
     await expect(page).toHaveURL(/\/battle\?/);
-    await bubble(page, 'وصلت. اقرأ هنا ما جرى فيها');
+    await bubble(page, 'وصلت. ما جرى فيها في «قصصها»');
     await page.goBack();
     await backTo(page, '/tarajim');
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
+
+    await row(page, 'اقرأ عن غزوة').click();
+    await card(page, 'الغزوات والمعارك').click();
+    await page.getByRole('radio', { name: 'الغزوات' }).click();
+    await bubble(page, 'اضغط أي موضع على الخريطة');
+    await page.getByRole('button', { name: /^بدر، أحد، / }).click();
+    await bubble(page, 'اضغط البطاقة لتقرأ عنها');
+    await backTo(page, '/tarajim');
 
     await row(page, 'اعرف ما يجمع بين شخصين').click();
     await card(page, 'العلاقات').click();
@@ -86,13 +105,24 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اكتب كلمة من الحديث');
     const field = page.getByLabel('ابحث في الصحيحين');
     await field.fill('النيات');
-    await bubble(page, 'وصلت. اختر الحديث لتقرأه كاملًا');
-    await expect(page.getByText(/^الأحاديث/).first()).toBeVisible();
+    await bubble(page, 'اختر أي حديث');
+    await page.getByRole('link', { name: /صحيح البخاري ١،/ }).click();
+    await bubble(page, 'وصلت. هذا الحديث كاملًا');
+    await backTo(page, '/hadith');
     await field.fill('');
     await expect(ticked(page, 'ابحث عن حديث')).toBeVisible();
     await row(page, 'اقرأ أذكار الصباح أو المساء').click();
     await page.getByRole('button', { name: 'أوقف المساعدة' }).click();
     await expect(page.getByText('اضغط بطاقة «الأذكار»')).toBeHidden();
+    await row(page, 'اقرأ أذكار الصباح أو المساء').click();
+    await card(page, 'الأذكار').click();
+    await bubble(page, 'اختر أذكار الصباح أو المساء');
+    await page.getByRole('button', { name: /^أذكار الصباح/ }).click();
+    await bubble(page, 'اختر أي ذكر');
+    await page.getByRole('button', { name: /٣ مرات$/ }).first().click();
+    await bubble(page, 'اضغط الذكر كلما قلته');
+    await page.getByRole('button', { name: /^عُدَّ مرة/ }).first().click();
+    await bubble(page, 'وصلت. هكذا تعدّ كل ذكر');
   });
 
   test('darkens only the page in front', async ({ page }) => {

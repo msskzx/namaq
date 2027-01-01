@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, useSyncExternalStore } from 'react';
+import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bookmark, Lightbulb, LightbulbOff, NotebookPen, Send } from 'lucide-react-native';
@@ -29,13 +29,15 @@ import { openMushaf, goTo } from '@/lib/ways';
 import { useStepDone } from '@/lib/hooks/useStepDone';
 import { type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
+import { GuideStop } from '@/components/HubGuide';
 import NoteSheet from '@/components/NoteSheet';
 import { shareAyah } from '@/components/AyahShare';
 
 export default function AyahScreen() {
   const params = useLocalSearchParams<{ key?: string }>();
   const key = params.key ?? '1:1';
-  useStepDone('ayah', true);
+  const tafsir = useAyahSections(key).some(section => section.id === 'tafsir');
+  useStepDone('ayah', !tafsir);
   const { palette, pages, atHead } = usePicturePage('mushaf', key);
   const [noting, setNoting] = useState<string | null>(null);
   return (
@@ -44,19 +46,21 @@ export default function AyahScreen() {
       <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
         onIndex={i => router.setParams({ key: AYAH_ORDER[i] })}
         renderPage={ayah => (
-          <AyahPage ayah={ayah} palette={palette} pages={pages} onNote={setNoting} />
+          <AyahPage ayah={ayah} here={ayah === key} palette={palette} pages={pages} onNote={setNoting} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
     </PicturePage>
   );
 }
 
-const AyahPage = memo(function AyahPage({ ayah: key, palette, pages, onNote }: { ayah: string; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages']; onNote: (ayah: string) => void }) {
+const AyahPage = memo(function AyahPage({ ayah: key, here, palette, pages, onNote }: { ayah: string; here: boolean; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages']; onNote: (ayah: string) => void }) {
   const onScroll = usePageScroll(pages, key);
   const bottom = useTabBarSpace();
   const [surah, number] = key.split(':').map(Number);
   const sections = useAyahSections(key);
-  const doors = useMemo(() => ayahDoors(key, sections), [key, sections]);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const doors = useMemo(() => ayahDoors(key, sections).map(door => (here && door.art === 'tafsir'
+    ? { ...door, within: (shown: ReactNode) => <GuideStop step="ayah" scroll={scroll} lights="this">{shown}</GuideStop> } : door)), [key, sections, here]);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
@@ -66,7 +70,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, palette, pages, onNote }: {
   const place = `الآية ${num(number)} من ${num(ayahCounts.get(surah) ?? number)}، الجزء ${num(juzOf(key))}، الصفحة ${num(pageOfAyah(key) ?? 0)}`;
   const title = `${surahName(surah)} ${num(number)}`;
   return (
-    <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
+    <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
       <PageHead art="mushaf" title={title} palette={palette} />
       <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip bleed foot={<Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 14, paddingBottom: 4 }}>{place}</Text>}
         whole={null}

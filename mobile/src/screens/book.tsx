@@ -31,6 +31,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { bookQuoteKey } from '@/lib/ayahSearch';
 import { openMushaf, openPerson } from '@/lib/ways';
 import { personOfEntry } from '@/lib/links';
@@ -61,6 +62,7 @@ export default function BookScreen() {
   const id: ReaderBookId = isReaderBook(params.id) ? params.id : 'sadi';
   const palette = usePalette();
   const book = useReaderBook(id);
+  useStepDone('ayah', id === 'sadi' && !!book && !!params.ayah);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} head={params.head} words={params.words} />

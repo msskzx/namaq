@@ -42,7 +42,8 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it), named by its own words so the quote is read out.
   await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
+  // A source line under the card opened the source when the battle was meant, so the sources are on the battle's page (owner, 2027-01-01).
+  await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان/ })).toHaveCount(0);
   // The panel writes the picked stop's name once, under the ruler, and the last stop's short (owner, 2026-12-22).
   await expect(pickedStop(page, 'السنة ١٥')).toBeVisible();
   await page.getByRole('button', { name: 'لم يذكر المصدر سنتها' }).click();

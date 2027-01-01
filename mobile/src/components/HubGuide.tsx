@@ -34,17 +34,20 @@ const NOTE_BELOW = 46;
 const PLACES = {
   row: { paddingLeft: '36%', justifyContent: 'center' },
   head: { paddingLeft: '47%', paddingTop: 18 },
+  end: { paddingLeft: '8%', justifyContent: 'flex-end', paddingBottom: 8 },
+  title: { paddingLeft: '30%', paddingTop: 34 },
+  middle: { justifyContent: 'center', alignItems: 'center' },
   under: {},
 } as const;
 
-export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false }: { step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'none'; bubble?: boolean }) {
+export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false, drop = 0 }: { drop?: number; step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'card' | 'none'; bubble?: boolean }) {
   const guiding = useGuiding(step);
   const { scheme, ink } = usePalette();
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under'} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights === 'card' ? 'this' : lights} dotBelow={at === 'under' && lights !== 'card' ? drop : undefined} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow />}</View>;
 }
 
-export const GuideLight = ({ step }: { step: GuideStepId }) => (useGuiding(step) ? <SpotlightOn lights="down" /> : null);
+export const GuideLight = ({ step, lights = 'down' }: { step: GuideStepId; lights?: Lights }) => (useGuiding(step) ? <SpotlightOn lights={lights} /> : null);
 
 const SETTLED = 500;
 
@@ -55,11 +58,11 @@ function BubbleBelow() {
   return <View ref={mark} collapsable={false} style={{ position: 'absolute', bottom: 0, height: 1, width: 1 }} />;
 }
 
-export function GuideStop({ step, scroll, children }: { step: GuideStepId | undefined; scroll: Scroller; children: ReactNode }) {
-  return step ? <Stop step={step} scroll={scroll}>{children}</Stop> : children;
+export function GuideStop({ step, scroll, lights = 'across', children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; children: ReactNode }) {
+  return step ? <Stop step={step} scroll={scroll} lights={lights}>{children}</Stop> : children;
 }
 
-function Stop({ step, scroll, children }: { step: GuideStepId; scroll: Scroller; children: ReactNode }) {
+function Stop({ step, scroll, lights, children }: { step: GuideStepId; scroll: Scroller; lights: Lights; children: ReactNode }) {
   const guiding = useGuiding(step);
   const screen = useWindowDimensions().height;
   const card = useRef<ComponentRef<typeof View>>(null);
@@ -72,7 +75,7 @@ function Stop({ step, scroll, children }: { step: GuideStepId; scroll: Scroller;
   return (
     <View ref={card} collapsable={false}>
       <AtNameEnd value={guiding ? <TapDot colour={light.card} /> : null}>{children}</AtNameEnd>
-      {guiding && <SpotlightOn lights="across" />}
+      {guiding && <SpotlightOn lights={lights} />}
     </View>
   );
 }

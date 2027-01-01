@@ -10,17 +10,17 @@ import { centreView, homeView, worldOf, zoomApart, type LonLat } from '@shared/b
 import { LANDS } from '@shared/battles/lands';
 import { lastYear } from '@shared/battles/states';
 import { placesOfKind, type MapChoice } from '@shared/mapPlaces';
-import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar, { FLOAT_DROP, TOP_BAR, useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { FLOAT_DROP } from '@/ui/TopBar';
+import { TOP_BAR, useTopBarSpace } from '@/ui/topBarSpace';
 import Empty from '@/ui/Empty';
 import TapRow from '@/ui/TapRow';
 import QuoteBar from '@/ui/QuoteBar';
 import EdgeBar from '@/ui/EdgeBar';
 import GlassBar from '@/ui/GlassBar';
 import GlassPill from '@/ui/GlassPill';
-import Card from '@/ui/Card';
+import Card, { CARD_PAD } from '@/ui/Card';
 import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
 import ZoomPan from '@/ui/ZoomPan';
@@ -33,7 +33,6 @@ import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { HERE_SAID, hereRow } from '@/ui/hereRow';
-import Reference from '@/ui/Reference';
 import { useBackButton } from '@/lib/hooks/useBackButton';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -41,8 +40,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { holdImmersive } from '@/lib/chrome';
 import { columnSide, isWide } from '@/ui/column';
-import { sourcesOf } from '@/ui/SourceLine';
-import { PAGE_GUTTER, usePalette, type Palette } from '@/lib/theme';
+import { light, PAGE_GUTTER, usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle } from '@/lib/ways';
 import { BATTLES } from '@shared/history';
@@ -62,15 +60,16 @@ import { KindChips, NameRow, placeNamesOf, personPlaces, pickedPlaces } from '@/
 import { personLifeAndStories } from '@/lib/life';
 import { findPerson, ofName } from '@/lib/tarajim';
 import { usePlaceRise } from '@/components/battles/usePlaceRise';
-import { GuideDot } from '@/components/HubGuide';
-import { noteSecondPress, useGuiding } from '@/lib/guides';
+import { GuideDot, GuideLight } from '@/components/HubGuide';
+import { TapDot } from '@/ui/GestureHint';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
 
 const PIN_ROOM = 12;
 const PANEL_PAD = 16;
 const GAP = 8;
 const CARDS = 200;
-const FIRST_TO_READ = 'badr';
 const CARD_PEEK = 30;
+const PLACE_LINES = 2;
 const NOTE = 84;
 const NAMES = 56;
 const YEAR_ROOM = 1.1;
@@ -88,6 +87,7 @@ type Target = { at: LonLat[]; from: number };
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
+const placeLine = (battle: AppBattle) => (battle.place ? `موضعها: ${battle.place.name}` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
 const NO_PLACE = 'لم يُعيَّن موضعها';
@@ -123,35 +123,36 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
           <NameNote battle={battle} palette={palette} />
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
+        {said ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{placeLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
       </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
-      <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
     </EdgeBar>
     </View>
   );
 }
 
-function BattleCard({ battle, first, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; first: boolean; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
+function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; pointed: boolean; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
   const said = battle.place?.quote;
+  const armies = battle.counts.muslims && battle.counts.others;
+  const when = [dated && yearLine(battle), said && !armies && placeLine(battle)].filter(Boolean).join('، ');
   return (
-    <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ minHeight: least, maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
+    <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ minHeight: least, maxHeight: height, marginRight: 16, marginLeft: peeks ? 6 : 16, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, flexGrow: 1, overflow: 'hidden' }}>
-        <CutWindow most={height - 92} fade={36} palette={palette} gap={6}>
+        <CutWindow most={height - 2 * CARD_PAD - 2} fade={36} palette={palette} gap={6}>
           <TapRow hint="يفتح المعركة" onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <BattleKindIcon battle={battle} palette={palette} />
               <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
               <NameNote battle={battle} palette={palette} />
             </View>
-            {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
-            {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+            {when ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{when}</Text> : null}
+            {said && !armies ? <QuoteBar pieces={[{ text: said.text, name: false }]} lines={PLACE_LINES} tone={palette.rule} size={16} palette={palette} /> : null}
           </TapRow>
           <ArmyNumbers battle={battle} palette={palette} />
         </CutWindow>
       </View>
-      <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
-      {first && <GuideDot step="battle" lights="across" />}
+      {pointed && <GuideDot step="battle" at="title" lights="none" />}
     </Card>
   );
 }
@@ -193,9 +194,7 @@ export default function AtlasScreen() {
   const [crowd, setCrowd] = useState<string[]>([]);
   const [target, setTarget] = useState<Target>();
   const [opening, setOpening] = useState(0);
-  const guided = useGuiding('battle');
   const byBattles = choice === 'battles';
-  useOnChange([byBattles], () => noteSecondPress('battle', byBattles));
   const year = typeof stop === 'number' ? stop : undefined;
   const known = mapPlaces();
   const chosen = useMemo(() => {
@@ -210,6 +209,8 @@ export default function AtlasScreen() {
   const clearSearch = () => { setQuery(''); setListing(false); };
   const closeList = () => { clearSearch(); Keyboard.dismiss(); };
   const [found, setFound] = useState<Found>();
+  const press = !byBattles ? 0 : found ? 2 : 1;
+  const guided = useGuidePress('battle', press);
   const [at, setAt] = useState(0);
   const [view, setView] = useState<Camera>();
   const [homeTurn, setHomeTurn] = useState(0);
@@ -280,7 +281,7 @@ export default function AtlasScreen() {
   }, [query, years]);
   const clearPlaces = () => { setPicked([]); setCrowd([]); };
   const pickMine = (to: string) => { setKeyOpen(false); setChoice(undefined); setStop(undefined); clearPlaces(); setFound(undefined); setMine(to); goHome(); };
-  const pickChoice = (to: MapChoice) => { setKeyOpen(false); setMine(undefined); setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(guided ? Math.max(0, stopBattles(BATTLES, 'all').findIndex(battle => battle.slug === FIRST_TO_READ)) : 0); setFound(undefined); goHome(); };
+  const pickChoice = (to: MapChoice) => { setKeyOpen(false); setMine(undefined); setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(0); setFound(undefined); goHome(); };
   const pickPlaces = (names: string[]) => {
     const points = known.flatMap(place => (place.at && names.includes(place.name) ? [place.at] : []));
     const together = !wide && names.length > 1;
@@ -428,12 +429,15 @@ export default function AtlasScreen() {
   const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom, dots: !lit }) : []),
     [world, settled, pins, cities, lit, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
   const pinSpots = useMemo(() => mapMarks.filter(mark => mark.look !== 'city').map(mark => mark.world), [mapMarks]);
+  const middle = (band.top + band.bottom) / 2;
+  const fromMiddle = ({ screen: [x, y] }: (typeof mapMarks)[number]) => Math.hypot(x - mapW / 2, y - middle);
+  const toPress = mapMarks.filter(mark => mark.look === 'lit' && mark.label && !mark.name.includes('، ')).sort((a, b) => fromMiddle(a) - fromMiddle(b))[0]?.key;
   const map = world && home && (
     <MapFrame places={pins}>
       <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots} journey={{ route, at: passed, aim }} lead={{ to: pageView, at: rise.zoom }} travels={!!target}
         over={camera => <>
           {bordersYear !== undefined && settled && <StateNames year={bordersYear} world={world} view={settled} taken={marksRoom(mapMarks)} room={[0, labelRoom.top, mapW, labelRoom.bottom]} camera={camera} palette={palette} />}
-          <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />
+          <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} point={guided && press === 1 ? { key: toPress, dot: <TapDot colour={light.card} /> } : undefined} />
         </>}>
         <Relief world={world} view={settled ?? home} size={{ width: mapW, height: size.height }} moves palette={palette} />
         {bordersYear !== undefined && <StatesLayer world={world} year={bordersYear} zoom={(settled ?? home).s} palette={palette} />}
@@ -451,7 +455,7 @@ export default function AtlasScreen() {
               {kindsOfHis(16)}
               {!choice && marks.length > 0 && yearHead}
               {!byBattles && <>
-                {risenPlaces.map(place => <PlaceCard key={place.name} place={place} peeks={false} palette={palette} />)}
+                {risenPlaces.map(place => <PlaceCard key={place.name} place={place} palette={palette} />)}
                 {placeRows}
               </>}
               {byBattles && yearHead}
@@ -467,6 +471,7 @@ export default function AtlasScreen() {
           {(!choice || byBattles) && marks.length > 0 && <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>}
         </Animated.View>
         <Animated.View {...hiddenProps(cardsAway, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
+          {guided && press === 2 && <View pointerEvents="none" style={{ position: 'absolute', right: 16, left: battles.length > 1 ? CARD_PEEK + 6 : 16, bottom: 0, height: tall[String(stop)] }}><GuideDot step="battle" at="under" lights="card" /></View>}
           {names && <View pointerEvents="box-none" style={{ marginTop: 'auto' }}><NameRow places={names} picked={mine!} palette={palette} /></View>}
           {crowd.length > 0 && (
             <Card palette={palette} gap={0} style={{ maxHeight: CARDS - GAP, marginHorizontal: 16, marginTop: 'auto' }}>
@@ -474,7 +479,7 @@ export default function AtlasScreen() {
             </Card>
           )}
           {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} progress={passed} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} first={battle.slug === FIRST_TO_READ} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
+            renderPage={battle => <BattleCard battle={battle} pointed={press === 2 && battle === current} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
           {!personal && noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[String(stop)] ?? CARDS - GAP) + GAP : 0 }}>
             <GlassBar label="العهد" plain panel><YearNote year={noted} palette={palette} /></GlassBar>
           </View>}
@@ -485,6 +490,7 @@ export default function AtlasScreen() {
         </View>}
         {bare && <GlassPill small label={`${title}، أظهر الأدوات`} text={title} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
+      {guided && press === 1 && <View pointerEvents="none" style={{ position: 'absolute', top: wide ? barsEnd : panelEnd, left: 0, right: 0, bottom: wide || cardsAway ? 0 : tabBar + (tall[String(stop)] ?? CARDS - GAP) + GAP }}><GuideLight step="battle" lights="across" /></View>}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: wide ? mapW : side, right: wide ? 0 : side }}>
         <TopBar pinned floating away={bare || (!!risen && rise.stage !== 'peek')} back={searching ? closeList : back} search={{ value: query, onChangeText: setQuery, onFocus: () => setListing(true), placeholder: 'ابحث في الخريطة', label: 'ابحث في الخريطة' }} />
       </View>

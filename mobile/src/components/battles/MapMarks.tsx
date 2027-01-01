@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, type DerivedValue } from 'react-native-reanimated';
 import Svg, { Circle, G, Rect, Text as SvgText } from 'react-native-svg';
@@ -21,6 +21,7 @@ const NAMED_FROM = 1.5;
 const LABEL_SLACK = 0.25;
 const EDGE_ROOM = 4;
 const CROWDED = 60;
+const PIN_EDGE = 15;
 
 export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
 const DOT: Record<PinLook, number> = { found: 7.5, lit: 7.5, right: 8.5, selected: 7.5, wrong: 7.5, choice: 7.5, quiet: 5 };
@@ -142,8 +143,8 @@ function Label({ at, dx, dy, text, size, palette }: { at: PlacedLabel; dx: numbe
   );
 }
 
-function OneMark({ mark, camera, palette, onPin, places }: {
-  mark: Mark; camera: DerivedValue<MapView>; palette: Palette; onPin?: (names: string[]) => void; places: readonly MapPlace[];
+function OneMark({ mark, camera, palette, onPin, places, over }: {
+  over?: ReactNode; mark: Mark; camera: DerivedValue<MapView>; palette: Palette; onPin?: (names: string[]) => void; places: readonly MapPlace[];
 }) {
   const [left, top, right, bottom] = boxOf(mark);
   const [sx, sy] = mark.screen;
@@ -167,6 +168,7 @@ function OneMark({ mark, camera, palette, onPin, places }: {
           <KindIcon kind={mark.kind} size={KIND_ICON} color={palette.paper} />
         </View>
       )}
+      {over && <View pointerEvents="none" style={{ position: 'absolute', left: sx + dx, top: sy + dy + PIN_EDGE, direction: 'ltr' }}>{over}</View>}
       {onPin && look !== 'city' && (
         <TapRow onPress={() => onPin(mark.name.split('، '))}
           label={look === 'choice' || look === 'selected' ? `موضع ${num(places.findIndex(place => place.name === mark.name.split('، ')[0]) + 1)}` : look === 'found' ? `${mark.name}، ${HERE_SAID}` : mark.name}
@@ -177,12 +179,13 @@ function OneMark({ mark, camera, palette, onPin, places }: {
   );
 }
 
-export default function MapMarks({ marks, camera, palette, onPin, places }: {
+export default function MapMarks({ marks, camera, palette, onPin, places, point }: {
+  point?: { key?: string; dot: ReactNode };
   marks: readonly Mark[]; camera: DerivedValue<MapView>; palette: Palette; onPin?: (names: string[]) => void; places: readonly MapPlace[];
 }) {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
-      {marks.map(mark => <OneMark key={mark.key} mark={mark} camera={camera} palette={palette} onPin={onPin} places={places} />)}
+      {marks.map(mark => <OneMark key={mark.key} mark={mark} camera={camera} palette={palette} onPin={onPin} places={places} over={mark.key === point?.key && point.dot} />)}
     </View>
   );
 }

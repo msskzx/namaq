@@ -52,7 +52,8 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { GuideDot } from '@/components/HubGuide';
-import { finishStep, useGuiding } from '@/lib/guides';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
+import { finishStep } from '@/lib/guides';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafLook, mushafSpread } from '@/lib/settings';
 import { gestureDone, hintDue } from '@/lib/moveHints';
@@ -77,6 +78,7 @@ const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 const BARS_IDLE = 4000;
 const TURNS_BEFORE_HINT = 3;
+const UNDER_NAME = 10;
 type Place = ReaderPlace & { position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; reviewScope?: ReviewScope; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
   isRecord(value) && isKey(value.start as string) && (value.shown === null || isKey(value.shown as string)) && isNumberIn(0, Infinity)(value.words) && (value.gaps === undefined || (Array.isArray(value.gaps) && value.gaps.every(isNumberIn(0, Infinity))));
@@ -159,7 +161,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const reviewAyat = useMemo(() => reviewAyatIn(forgotten, reviewScope), [forgotten, reviewScope]);
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const guided = useGuiding('recite') && own;
+  const guided = useGuidePress('recite', position ? 1 : 0) && own;
   const reciting = !!position;
   const mode = reciting ? 'recite' : 'read';
   const model = modelOf(page);
@@ -217,6 +219,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const voice = useVoiceRecite({ model, position: reviewing ? null : position, setPosition, onPastEnd: () => { if (page < PAGES) turnTo(page + 1); }, onPlace: goToPlace });
   const { view, boxes, checked, setChecked } = recite;
   const writeKey = recite.write?.key ?? null;
+  const before = useRef(position);
+  useOnChange([position, voice.on], () => {
+    const revealed = !!before.current && before.current !== position && !!position && (position.shown !== null || position.words > 0);
+    before.current = position;
+    if (voice.on || revealed) finishStep('recite');
+  });
   const keyboard = useKeyboardHeight(reciting && writing);
   const toggleWriting = () => { setWriting(on => { writeJson(WRITE, !on); return !on; }); setChecked(null); boxes.blur(); };
 
@@ -274,7 +282,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
   const startFrom = (start: ReciteStart, aloud: boolean) => {
     setReciteSheet(null);
-    finishStep('recite');
     if (aloud) { if (writing) toggleWriting(); voice.toggle(); }
     if (start.kind === 'page') startRecite();
     else if (start.kind === 'ayah' && mark) startRecite(mark.key);
@@ -557,7 +564,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} /><GuideDot step="recite" at="under" /></View>
+            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />{!reciting && !reciteSheet && <GuideDot step="recite" at="under" drop={UNDER_NAME} />}</View>
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
@@ -567,6 +574,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         onListen={key => { setStartedHere(true); listen(key); }} onRecite={reciting ? undefined : startRecite}
         onPhrase={text => { setPhrase(text); setSheet('index'); }} onJump={reciting ? undefined : jumpToAyah} />
       <BulbPop pop={pop} palette={palette} />
+      {reciting && <View pointerEvents="none" style={{ position: 'absolute', top: '50%', left: 0, right: 0 }}><GuideDot step="recite" at="middle" lights="none" /></View>}
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       {position && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} live={voice.on && <VoiceWaves heard={voice.heard} color={palette.onAccent} />} says={voice.on ? 'نمق يسمعك' : undefined} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
