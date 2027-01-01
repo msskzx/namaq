@@ -107,7 +107,7 @@ test.describe('the first-visit checklist', () => {
     await backTo(page, '/tarajim');
 
     await page.getByRole('button', { name: 'المزيد', exact: true }).click();
-    await row(page, 'اعرف ما يجمع بين شخصين').click();
+    await row(page, 'اعرف العلاقة بين شخصين').click();
     await card(page, 'العلاقات').click();
     await bubble(page, 'أضف شخصًا');
     for (const name of ['عمر بن الخطاب', 'عثمان بن عفان']) {
@@ -118,7 +118,7 @@ test.describe('the first-visit checklist', () => {
     }
     await bubble(page, 'وصلت. هذا ما يجمع بينهما');
     await backTo(page, '/tarajim');
-    await expect(ticked(page, 'اعرف ما يجمع بين شخصين')).toBeVisible();
+    await expect(ticked(page, 'اعرف العلاقة بين شخصين')).toBeVisible();
   });
 
   test('leads to where two lineages meet, and to what two people lived together', async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('the first-visit checklist', () => {
 
     await row(page, 'اقرأ أحداثًا اشترك فيها شخصان').click();
     await card(page, 'حياتهم معًا').click();
-    await bubble(page, 'اختر أي سنة');
+    await bubble(page, 'اختر سنة');
     await page.getByRole('button', { name: /^السنة ٢$/ }).first().click();
     await bubble(page, 'وصلت. هذا ما جرى فيها');
     await backTo(page, '/tarajim');
