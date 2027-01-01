@@ -1,39 +1,65 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 
-const NARROW = 2;
-const WIDE = 8;
-export const WAVES_KEPT = WIDE + 2;
-const REST = { middle: 11, edge: 5 };
-const TALLEST = { middle: 24, edge: 15 };
-const BAR = 3;
-const RISE = { duration: 90 };
-const FALL = { duration: 260 };
+const NARROW = { count: 5, fadeOut: 1 };
+const WIDE = { count: 29, fadeOut: 9 };
+const FADE_IN = 0.5;
+const DOT = 3;
+const PITCH = DOT + 3;
+const TALLEST = 26;
+const STEP_MS = 170;
+const RISE_MS = 40;
+const FALL_MS = 180;
 
-const between = ({ middle, edge }: { middle: number; edge: number }, share: number) => middle + (edge - middle) * share;
+type Strip = typeof NARROW;
 
-function Bar({ heard, back, reach, color }: { heard: SharedValue<number[]>; back: number; reach: number; color: string }) {
-  const reduced = useReducedMotion();
-  const rest = between(REST, back / reach);
-  const tallest = between(TALLEST, back / reach);
+function Mark({ live, past, slid, at, strip: { count, fadeOut }, still, color }: {
+  live: SharedValue<number>; past: SharedValue<number[]>; slid: SharedValue<number>; at: number; strip: Strip; still: boolean; color: string;
+}) {
+  const fromMiddle = Math.abs(at - (count - 1) / 2) / count;
   const style = useAnimatedStyle(() => {
-    const level = heard.get()[back] ?? 0;
-    const rising = level > (heard.get()[back + 1] ?? 0);
-    return { height: reduced ? rest : withTiming(rest + level * (tallest - rest), rising ? RISE : FALL) };
+    const level = still ? live.get() * (1 - fromMiddle) : at ? past.get()[at - 1] ?? 0 : live.get();
+    const place = at + slid.get();
+    return {
+      height: DOT + level * (TALLEST - DOT),
+      opacity: still ? 1 : Math.max(0, Math.min(1, place / FADE_IN, (count - place) / fadeOut)),
+    };
   });
-  return <Animated.View style={[styles.bar, { backgroundColor: color }, style]} />;
+  return <Animated.View style={[styles.mark, { backgroundColor: color }, style]} />;
 }
 
-export default function VoiceWaves({ heard, color, wide = false }: { heard: SharedValue<number[]>; color: string; wide?: boolean }) {
-  const reach = wide ? WIDE : NARROW;
+export default function VoiceWaves({ heard, color, wide = false }: { heard: SharedValue<number>; color: string; wide?: boolean }) {
+  const still = useReducedMotion();
+  const strip = wide ? WIDE : NARROW;
+  const { count } = strip;
+  const live = useSharedValue(0);
+  const past = useSharedValue<number[]>([]);
+  const slid = useSharedValue(still ? 0.5 : 0);
+  const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
+    const passed = timeSincePreviousFrame ?? 0;
+    const level = live.get();
+    const toward = heard.get();
+    const next = toward + (level - toward) * Math.exp(-passed / (toward > level ? RISE_MS : FALL_MS));
+    live.set(next);
+    if (still) return;
+    const gone = slid.get() + passed / STEP_MS;
+    if (gone >= 1) past.set([next, ...past.get()].slice(0, count));
+    slid.set(gone % 1);
+  }, false);
+  useFramesRunning(frames, true);
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: slid.get() * PITCH - DOT / 2 }] }));
   return (
-    <View pointerEvents="none" style={styles.row}>
-      {Array.from({ length: reach * 2 + 1 }, (_, at) => <Bar key={at} heard={heard} back={Math.abs(at - reach)} reach={reach} color={color} />)}
+    <View pointerEvents="none" style={[styles.strip, { width: count * PITCH }]}>
+      <Animated.View style={[styles.row, moving]}>
+        {Array.from({ length: count }, (_, at) => <Mark key={at} live={live} past={past} slid={slid} at={at} strip={strip} still={still} color={color} />)}
+      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: TALLEST.middle },
-  bar: { width: BAR, borderRadius: BAR / 2 },
+  strip: { height: TALLEST, alignSelf: 'center', direction: 'ltr' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: PITCH - DOT, height: TALLEST },
+  mark: { width: DOT, borderRadius: DOT / 2 },
 });

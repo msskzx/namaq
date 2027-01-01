@@ -20,7 +20,6 @@ import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnHidden } from '@/lib/hooks/useOnHidden';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { WAVES_KEPT } from '@/ui/VoiceWaves';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Session = { follower: ReturnType<typeof createFollower>; recitation: ReturnType<typeof createRecitation>; stop: () => void };
@@ -59,8 +58,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
   const attempt = useRef(0);
   const busy = useRef(false);
   const asking = useRef(false);
-  const heard = useSharedValue<number[]>([]);
-  const latestHeard = useRef<number[]>([]);
+  const heard = useSharedValue(0);
   const latest = useLatest({ model, position, setPosition, onPastEnd, onPlace });
 
   const note = (next: Tally) => {
@@ -115,8 +113,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     attempt.current++;
     setStarting(false);
     setOn(false);
-    latestHeard.current = [];
-    heard.set([]);
+    heard.set(0);
     if (!session.current) return;
     session.current.stop();
     session.current = null;
@@ -155,8 +152,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
       resample ??= createResampler(buffer.sampleRate, buffer.channels);
       const sound = resample(new Float32Array(buffer.data));
       follower.hear(sound);
-      latestHeard.current = [loudness(sound), ...latestHeard.current].slice(0, WAVES_KEPT);
-      heard.set(latestHeard.current);
+      heard.set(loudness(sound));
       void listenOn();
     });
     session.current = { follower, recitation, stop: microphone.stop };

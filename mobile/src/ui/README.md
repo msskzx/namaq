@@ -178,5 +178,5 @@ that leads somewhere opens from anywhere on it):
 | `SplitBar` | Two amounts on one bar, each its share, accent then rule colour | comparing two sides (a battle's numbers) |
 | `Empty` | The one "nothing here" line: muted, centred, says what is missing and how to fill it; `next` is one button that opens the page that fills it (owner 2026-12-25) | every empty list or search |
 | `LoadingDots`, `LoadingScreen`, `Hourglass` | The one loader (`fill` centres it for a page or sheet, `label` for screen readers), app start screen, quiz timer | waiting |
-| `VoiceWaves` | Bars, five or `wide` seventeen, that move with the sound the microphone hears, newest in the middle, and rest as a small still wave in silence and under Reduce Motion (owner 2026-12-31); `heard` holds the last loudness values from 0 to 1 | the recite bar while the voice listens, folded (five) and open (`wide`) |
+| `VoiceWaves` | A strip that always moves from left to right while the microphone is open: a dot for silence, a bar as tall as the voice while someone speaks (owner 2027-01-01, like the dictation in Claude). Five marks, or `wide` twenty-nine. Under Reduce Motion it stands still and only the heights change. `heard` holds the last loudness from 0 to 1 | the recite bar while the voice listens, folded (five) and open (`wide`) |
 
