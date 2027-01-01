@@ -288,7 +288,7 @@ test.describe('a new user', () => {
     expect(await shown()).toBeLessThan(await cards.count());
   });
 
-  // Owner, 2026-12-24: the six main sections as two rows of cards, which one icon beside «لك» folds away for good.
+  // Owner, 2026-12-24: the six main sections as two rows of cards, which a button beside «لك» folds away for good.
   test('the section cards and the tools open their pages', async ({ page }) => {
     await open(page, '/');
     for (const [name, url] of [['القرآن', /\/quran$/], ['الحديث', /\/hadith$/], ['التراجم', /\/tarajim$/], ['المشاهد', /\/scenes$/], ['الاختبارات', /\/quizzes$/]] as const) {
@@ -306,15 +306,21 @@ test.describe('a new user', () => {
     await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
   });
 
-  test('the section cards stay folded after a reload, and the same icon brings them back', async ({ page }) => {
+  // Owner, 2027-01-01: folded, the button still opens the two sections that the tab bar does not have.
+  test('the section cards stay folded after a reload, the quizzes and tools still open, and the button brings the cards back', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'أخفِ الأقسام' }).click();
     await page.reload();
     const show = page.getByRole('button', { name: 'أظهر الأقسام' });
     await expect(show).toBeVisible();
-    await expect(page.getByRole('link', { name: doorTo('الأدوات') })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: doorTo('القرآن') })).toHaveCount(0);
+    for (const [name, url] of [['الاختبارات', /\/quizzes$/], ['الأدوات', /\/tools$/]] as const) {
+      await page.getByRole('link', { name }).filter({ visible: true }).click();
+      await expect(page).toHaveURL(url);
+      await tab(page, 'الرئيسية').click();
+    }
     await show.click();
-    await expect(page.getByRole('link', { name: doorTo('الأدوات') })).toBeVisible();
+    await expect(page.getByRole('link', { name: doorTo('القرآن') })).toBeVisible();
   });
 
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {

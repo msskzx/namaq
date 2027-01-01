@@ -2784,6 +2784,32 @@
   ]
  },
  {
+  "file": "mobile/src/components/HomeSections.tsx",
+  "line": 32,
+  "owner": "SectionsButton",
+  "key": "onPress",
+  "label": "الاختبارات",
+  "how": "goTo",
+  "route": "/quizzes",
+  "opens": "الاختبارات",
+  "on": [
+   "الرئيسية"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeSections.tsx",
+  "line": 33,
+  "owner": "SectionsButton",
+  "key": "onPress",
+  "label": "الأدوات",
+  "how": "goTo",
+  "route": "/tools",
+  "opens": "الأدوات",
+  "on": [
+   "الرئيسية"
+  ]
+ },
+ {
   "file": "mobile/src/components/LifeColumns.tsx",
   "line": 20,
   "owner": "Cell",

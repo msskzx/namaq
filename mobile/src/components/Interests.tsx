@@ -110,7 +110,7 @@ export function InterestChips({ lead, only, onOnly, palette }: { lead: React.Rea
   const shown = mostVisualFirst(narrowedInterests(picked));
   return (
     <>
-      <RowScroll>
+      <RowScroll contentStyle={{ alignItems: 'center' }}>
         {lead}
         <Chip label="لك" role="radio" on={!only} onPress={() => onOnly(null)} palette={palette} />
         {shown.map(interest => <Chip key={interest.id} role="radio" label={interest.name} on={only === interest.id} onPress={() => onOnly(only === interest.id ? null : interest.id)} palette={palette} />)}
