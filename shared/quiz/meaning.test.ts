@@ -1,4 +1,4 @@
-import { gharibData } from '../quran/quranData';
+import { gharibData, gharibMarks } from '../quran/quranData';
 import { describe, expect, it } from 'vitest';
 import { inJuzRange } from '../quran/juz';
 import { meaningQuiz } from './meaning';
@@ -33,10 +33,19 @@ describe('«ما المعنى؟»', () => {
     }
   });
 
-  it("asks «مَآءٗ ثَجَّاجٗا», his whole quote, with his «أي سَيَّالا.»", () => {
+  it('marks the words his meaning explains wherever two readers found them', () => {
+    const marks = gharibMarks();
+    for (const question of meaningQuiz.questions(whole, 'medium', seeded(3))) {
+      const ayah = Number(question.ayahKey!.split(':')[1]);
+      const explained = (marks.words[question.correctAnswer] ?? []).filter(([of]) => of === ayah).map(([, word]) => word);
+      if (explained.length) expect(explained, question.key).toEqual(expect.arrayContaining(question.marked!));
+    }
+  });
+
+  it("marks only the word he explains: of «مَآءٗ ثَجَّاجٗا» the second, with his «أي سَيَّالا.»", () => {
     const naba = meaningQuiz.questions({ range: null, filters: { surahs: '78' } }, 'medium', seeded(2));
     const question = naba.find(item => item.ayahKey === '78:14');
-    expect(question?.marked!.map(at => question.quran![at]).join(' ').normalize('NFC')).toBe('مَآءٗ ثَجَّاجٗا'.normalize('NFC'));
+    expect(question?.marked!.map(at => question.quran![at]).join(' ').normalize('NFC')).toBe('ثَجَّاجٗا'.normalize('NFC'));
     expect(question?.choices.find(choice => choice.value === question.correctAnswer)?.labelArabic.normalize('NFC')).toBe('أي سَيَّالا.'.normalize('NFC'));
   });
 

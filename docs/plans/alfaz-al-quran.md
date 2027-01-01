@@ -42,7 +42,7 @@ Both files are pinned by sha256 in `scripts/quran/buildGharib.ts`. Both are publ
   - `ambiguous`: questions dropped outright (none now).
   - 2,467 questions remain.
 - **Signs spelled out.** His text writes honorifics as single signs (﷿ for «عز وجل», ﵇ for «عليه السلام», ﵁ for «رضي الله عنه»). Readers did not recognise them, so both books spell them out in words; only ﷺ stays as a sign. One list in `scripts/quran/signs.ts`, shared with the Sa'di build.
-- **On screen.** The question is the whole quote he explains, in its ayah, with the quote marked. After answering, each wrong choice shows the word it explains and where («معنى «فراتا»، المرسلات ٢٧»), and the note gives his pages.
+- **On screen.** The question shows the ayah and marks the words his meaning explains (`explainedBy`, the marks in `scripts/quran/gharibWords`), or his whole quote when he explains it as one phrase. After answering, each wrong choice shows the word it explains and where («معنى «فراتا»، المرسلات ٢٧»), and the note gives his pages.
 - **Where it appears.** The kind is `MEANING` (`shared/quiz/meaning.ts`), asked solo, in a party, and in the home feed's turn of question cards. Hiding the book in the library hides the reader sheet's pill, not the quiz: the quiz is chosen by its own kind.
 
 ## Words page

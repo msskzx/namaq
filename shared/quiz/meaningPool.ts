@@ -1,5 +1,5 @@
-import type { GharibData } from '../quran/gharib';
-import { GHARIB_BOOK, gharibMeaning, gharibPage, type GharibEntry } from '../quran/gharib';
+import type { GharibData, GharibWordsData } from '../quran/gharib';
+import { explainedBy, GHARIB_BOOK, gharibMeaning, gharibPage, type GharibEntry } from '../quran/gharib';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { shuffle, type Random } from './random';
@@ -16,9 +16,15 @@ export function placeOf(entry: GharibEntry, verses: Verses) {
   return { key, ayah, from, to, words, quote: words.slice(from, to + 1).join(' ') };
 }
 
-export function meaningQuestion(gharib: GharibData, verses: Verses, asked: number, others: number[], random: Random): ChoiceQuestion {
+export function markedOf(gharib: GharibData, marks: GharibWordsData, at: number, { ayah, from, to }: Pick<ReturnType<typeof placeOf>, 'ayah' | 'from' | 'to'>) {
+  const words = explainedBy(gharib, marks, at).filter(([of, word]) => of === ayah && word >= from && word <= to).map(([, word]) => word).sort((a, b) => a - b);
+  return words.length ? words : Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+export function meaningQuestion(gharib: GharibData, marks: GharibWordsData, verses: Verses, asked: number, others: number[], random: Random): ChoiceQuestion {
   const entry = gharib.entries[asked];
   const place = placeOf(entry, verses);
+  const marked = markedOf(gharib, marks, asked, place);
   const all = [asked, ...others];
   const explains = Object.fromEntries(others.map(at => {
     const other = placeOf(gharib.entries[at], verses);
@@ -30,15 +36,15 @@ export function meaningQuestion(gharib: GharibData, verses: Verses, asked: numbe
     promptArabic: 'ما معنى ما لُوِّن من الآية؟',
     quran: place.words,
     number: place.ayah,
-    marked: Array.from({ length: place.to - place.from + 1 }, (_, i) => place.from + i),
+    marked,
     choices: shuffle(all, random).map(at => ({ value: String(at), labelArabic: gharib.meanings[at] })),
     correctAnswer: String(asked),
     ayahKey: place.key,
-    look: { view: 'word', key: place.key, word: place.from },
+    look: { view: 'word', key: place.key, word: marked[0] },
     explains,
     sources: [{ book: GHARIB_BOOK, author: 'ابن قتيبة', at: `ص ${num(entry[1])}`, quote: gharib.meanings[asked], words: gharibMeaning(gharib, asked), url: gharibPage({ id: entry[2] }) }],
     evidence: { claimKeys: [] },
   };
 }
 
-export const meaningPool = (gharib:GharibData, verses:Verses) => gharib.questions.filter(row => !givesAway(meaningQuestion(gharib, verses, row[0], row.slice(1), () => 0))).map(row => row[0]);
+export const meaningPool = (gharib:GharibData, marks:GharibWordsData, verses:Verses) => gharib.questions.filter(row => !givesAway(meaningQuestion(gharib, marks, verses, row[0], row.slice(1), () => 0))).map(row => row[0]);

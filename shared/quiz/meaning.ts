@@ -1,6 +1,6 @@
 import { once } from '../once';
 // see docs/plans/alfaz-al-quran.md
-import { gharibData } from '../quran/quranData';
+import { gharibData, gharibMarks } from '../quran/quranData';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
@@ -26,6 +26,6 @@ export const meaningQuiz: ChoiceKind = {
   name: MEANING_NAME,
   party: true,
   questions: (scope, _difficulty, random, limit = Infinity) =>
-    candidates(scope, random).filter(row => askedKeys().has(row[0])).slice(0, limit).map(([asked, ...others]) => meaningQuestion(gharibData(), ayatByKey(), asked, others, random)),
+    candidates(scope, random).filter(row => askedKeys().has(row[0])).slice(0, limit).map(([asked, ...others]) => meaningQuestion(gharibData(), gharibMarks(), ayatByKey(), asked, others, random)),
   count: scope => candidates(scope, Math.random).filter(row => askedKeys().has(row[0])).length,
 };

@@ -5,6 +5,7 @@ import { buildMeanings } from '../../quran/buildGharib';
 import { skeleton } from '../../quran/irabUkbari';
 import { prophetPool,storeProphets } from '../../../shared/quiz/prophetPool';
 import { meaningPool } from '../../../shared/quiz/meaningPool';
+import { gharibMarks } from '../../quran/gharibMarks';
 import type { bookPublication } from './bookPublication';
 import type { Graph } from './records';
 
@@ -22,5 +23,5 @@ export function quranPools(graph:Graph,books:ReturnType<typeof bookPublication>)
     return words.map((text,at)=>({surah,ayah,text,at,skeleton:skeleton(text)}));
   });
   const {gharib}=buildMeanings(mushaf,ayat);
-  return {study,gharib,questions:{...comparisonPools(study),meaning:meaningPool(gharib,byKey),prophetStory:storeProphets(prophetPool(byKey))}};
+  return {study,gharib,questions:{...comparisonPools(study),meaning:meaningPool(gharib,gharibMarks(gharib).out,byKey),prophetStory:storeProphets(prophetPool(byKey))}};
 }
