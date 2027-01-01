@@ -1414,6 +1414,10 @@
   "57:11:5": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
   "58:11:25": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
   "70:15:2": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
-  "72:8:5": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل"
+  "72:8:5": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
+  "89:7:0": "the word is a بدل; the parse is wrong",
+  "18:30:11": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
+  "4:128:14": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل",
+  "48:23:0": "the word can also be a مفعول به, مفعول مطلق, تمييز, ظرف or بدل"
  }
 }

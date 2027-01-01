@@ -52,13 +52,14 @@ describe('the four ayah quizzes', () => {
   });
 
   it('«ما إعرابها؟» offers the noun or predicate of «كان», «إنّ» or «أنّ» only when the ayah has that word', () => {
-    const verb = (key: string) => irabWordsAt(key).some(line => /(?:^| · )فعل[^·]*الجذر \((?:كون|ليس|صبح|ظلل|بيت|مسي|صير|زول|برح|فتأ|دوم)\)/.test(line.morph));
-    const particle = (words: string[], letter: string) => words.some(word => new RegExp(`^[وف]?[\u064B-\u0652]*${letter}[\u064B-\u0652]*ن`).test(word));
+    const verb = (key: string) => irabWordsAt(key).some(line => line.morph.includes('من الأفعال الناقصة'));
+    const particle = (key: string, words: string[], letter: string) => words.some((word, at) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${letter}[\u064B-\u0652]*ن`).test(word)
+      && corpusWords(key, at).some(i => irabWordsAt(key)[i].morph.includes('الحروف الناسخة')));
     for (const question of irabQuiz.questions(whole, 'medium', seeded(4))) {
       const offered = question.choices.map(choice => choice.labelArabic).join();
       if (offered.includes('كان')) expect(verb(question.ayahKey!), question.key).toBe(true);
-      if (offered.includes('إن')) expect(particle(question.quran!, 'إ'), question.key).toBe(true);
-      if (offered.includes('أن')) expect(particle(question.quran!, 'أ'), question.key).toBe(true);
+      if (offered.includes('إن')) expect(particle(question.ayahKey!, question.quran!, 'إ'), question.key).toBe(true);
+      if (offered.includes('أن')) expect(particle(question.ayahKey!, question.quran!, 'أ'), question.key).toBe(true);
     }
   });
 
