@@ -131,14 +131,15 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
       const early = words.slice(next, shown);
       if (sounds - expectedSounds(early).length < STRAY_SOUNDS) return false;
       const rest = words.slice(next + early.length, next + LOOK_FAR);
-      const fits = (said: readonly string[], anywhere = false) => follow(said, text, { finished: false, anywhere }).cost <= sounds * FITS_COST;
+      const fits = (said: readonly string[], freeAfter = Infinity) => follow(said, text, { finished: false, freeAfter }).cost <= sounds * FITS_COST;
       const opensAgain = [ISTIADHA, basmala, [...ISTIADHA, ...basmala]].some(lead => fits([...early, ...lead, ...rest.slice(0, FITS_WORDS)]));
-      return !opensAgain && !fits([...early, ...rest], true);
+      return !opensAgain && !fits([...early, ...rest], early.length);
     };
     const doubt = (at: number, letter: string) => likelier(output.logprobs, symbols, heard.times[at], letter, heard.text[at]);
     const known = past.length;
-    const leaps = heardSounds(heardSince(movedOn)).length >= STRAY_SOUNDS;
-    const upcoming = words.slice(next, next + (leaps ? LOOK_FAR : LOOK_AHEAD));
+    const waited = heardSounds(heardSince(movedOn)).length >= STRAY_SOUNDS;
+    const leaps = waited || (resume < 0 && past.slice(resume).some(({ heard }) => heard === 'skipped'));
+    const upcoming = words.slice(next, next + (waited ? LOOK_FAR : LOOK_AHEAD));
     const paused = quiet >= PAUSE_SECONDS;
     const isSpare = (at: number) => (at < known ? past[at].spare : !!spare[next + at - known]);
     const { followed, passed, sure, finished } = begun
