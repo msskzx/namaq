@@ -187,8 +187,8 @@ export async function onScreen(page: Page, target: Locator): Promise<number[]> {
 
 /** From home, through the tools page. */
 export async function openTool(page: Page, name: 'مدونتي' | 'المكتبة' | 'الأذكار' | 'القبلة والصلاة') {
-  await page.getByRole('link', { name: 'الأدوات', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
+  await page.getByRole('link', { name: doorTo('الأدوات') }).filter({ visible: true }).click();
+  await page.getByRole('link', { name: doorTo(name) }).filter({ visible: true }).click();
 }
 
 /** The tab bar at the bottom (mobile/src/ui/TabBar.tsx). */
@@ -294,6 +294,8 @@ export async function closeSource(page: Page) {
 // are optional.
 const MARKS = '[\\u064B-\\u0652\\u0670]*';
 export const loose = (re: RegExp) => new RegExp(re.source.replace(/([ء-ي])(?![ً-ْٰ])/gu, `$1${MARKS}`), re.flags);
+/** A section's card: its name, then the line that says what it holds. */
+export const doorTo = (name: string) => new RegExp(`^${name}(،|$)`);
 export const named = (text: string, whole = true) => {
   const source = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return loose(new RegExp(whole ? `^${source}$` : source));

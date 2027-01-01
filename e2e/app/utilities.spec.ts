@@ -1,7 +1,7 @@
 import { adhkarFor, dhikrById } from '../../shared/adhkar';
 import { num } from '../../shared/quran/arabicNumber';
 import type { Locator, Page } from '@playwright/test';
-import { expect, open, openTool, swipePager, test } from './fixtures';
+import { doorTo, expect, open, openTool, swipePager, test } from './fixtures';
 
 // The utilities open from the tools page (owner, 2026-12-24): «القبلة والصلاة» on the qibla, «الأذكار» on the adhkar. Two
 // pages since 2026-11-23: «القبلة والصلاة» (the date, the prayer times, the qibla under them) and «الأذكار».
@@ -76,7 +76,7 @@ test('the adhkar open on their times again after leaving', async ({ page }) => {
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'أذكار المساء' }).filter({ visible: true })).toBeVisible();
   await page.goBack();
-  await page.getByRole('link', { name: 'الأذكار', exact: true }).filter({ visible: true }).click();
+  await page.getByRole('link', { name: doorTo('الأذكار') }).filter({ visible: true }).click();
   await expect(times).toBeVisible();
   await expect(page.getByRole('heading', { name: 'أذكار المساء' }).filter({ visible: true })).toHaveCount(0);
 });

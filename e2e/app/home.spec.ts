@@ -1,4 +1,4 @@
-import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, reciteBarsHidden, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
+import { doorTo, drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, reciteBarsHidden, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
 import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { num } from '../../shared/quran/arabicNumber';
@@ -290,7 +290,7 @@ test.describe('a new user', () => {
   test('the section cards and the tools open their pages', async ({ page }) => {
     await open(page, '/');
     for (const [name, url] of [['القرآن', /\/quran$/], ['الحديث', /\/hadith$/], ['التراجم', /\/tarajim$/], ['المشاهد', /\/scenes$/], ['الاختبارات', /\/quizzes$/]] as const) {
-      await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
+      await page.getByRole('link', { name: doorTo(name) }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
       await tab(page, 'الرئيسية').click();
     }
@@ -298,7 +298,7 @@ test.describe('a new user', () => {
     await expect(page).toHaveURL(/\/books$/);
     for (const [name, url] of [['الأذكار', /\/utilities$/], ['مدونتي', /\/library$/], ['القبلة والصلاة', /\/utilities$/]] as const) {
       await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
-      await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
+      await page.getByRole('link', { name: doorTo(name) }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
     }
     await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
@@ -310,9 +310,9 @@ test.describe('a new user', () => {
     await page.reload();
     const show = page.getByRole('button', { name: 'أظهر الأقسام' });
     await expect(show).toBeVisible();
-    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: doorTo('الأدوات') })).toHaveCount(0);
     await show.click();
-    await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: doorTo('الأدوات') })).toBeVisible();
   });
 
   test('the reading card names the juz of its own page, and today\'s juz is a cell that opens the mushaf', async ({ page }) => {
@@ -951,7 +951,7 @@ test.describe('a returning user', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
     const names = ['القرآن', 'الحديث', 'التراجم', 'المشاهد', 'الاختبارات', 'الأدوات'];
-    const lines = await Promise.all(names.map(name => page.getByRole('link', { name, exact: true }).getByText(name, { exact: true }).evaluate(el => {
+    const lines = await Promise.all(names.map(name => page.getByRole('link', { name: doorTo(name) }).getByText(name, { exact: true }).evaluate(el => {
       const words = document.createRange();
       words.selectNodeContents(el);
       return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;

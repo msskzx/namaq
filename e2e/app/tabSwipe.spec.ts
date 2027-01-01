@@ -1,4 +1,4 @@
-import { expect, open, test } from './fixtures';
+import { doorTo, expect, open, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Owner, 2026-12-12: a sideways swipe on a tab's first page moves to the next tab, the page following the finger; a
@@ -15,7 +15,7 @@ test('a sideways swipe on a first page moves along the bar, and stops at its end
   await open(page, '/');
   const lit = (name: string) => expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
   await lit('الرئيسية');
-  await expect(page.getByRole('link', { name: 'الأدوات', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('الأدوات') })).toBeVisible();
   await drag(page, 1);
   await expect(page).toHaveURL(/\/tarajim$/);
   await lit('التراجم');
