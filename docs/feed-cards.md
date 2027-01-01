@@ -130,7 +130,7 @@ An item whose own data names no source is left out:
   before and after it on its axis, the year lit, and the year on the atlas's map: in the Prophet's ﷺ years its places lit and the
   earlier years' quiet on the atlas's still frame, a later year its own places only (places too close to tell apart share a pin,
   and no name covers another). Its battles are listed under it, each opening its page; the head, a year or the open button opens
-  the battles and maps page («الغزوات والمعارك», `mobile/src/screens/atlas.tsx`) at that year. Items are the years with a cited battle; the line names the
+  the battles page («الغزوات والمعارك», `mobile/src/screens/battles.tsx`) at that year, and the map under them opens «الخريطة» (`mobile/src/screens/atlas.tsx`) at it. Items are the years with a cited battle; the line names the
   pages for the years drawn and the books that place every pin.
 - الجيشان في الغزوات (`ArmiesPost`, under الغزوات, phone only): the battles whose data cites both sides in the field (now
   Badr, Uhud, al-Khandaq), a row of the battle page's numbers each, tabs «في الميدان | القتلى», a dash where no number is

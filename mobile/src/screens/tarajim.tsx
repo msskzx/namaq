@@ -29,7 +29,8 @@ const GROUP_DOOR: Record<string, Omit<DoorLink, 'label' | 'way'> & { label?: str
 
 const FIRST: readonly DoorLink[] = [
   { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories'), step: 'story', skyLight: true },
-  { label: 'الغزوات والمعارك', line: 'أحداثها ومكانها وزمانها', picture: require('../../assets/doors/battles.webp'), way: pageWay('/atlas'), step: 'battle' },
+  { label: 'الغزوات والمعارك', line: 'أحداثها سنة بعد سنة', picture: require('../../assets/doors/battles.webp'), way: pageWay('/battles'), step: 'battle' },
+  { label: 'الخريطة', line: 'أين وقعت الأحداث وأين عاشوا', picture: require('../../assets/doors/map.webp'), way: pageWay('/atlas') },
 ];
 const PEOPLE: readonly DoorLink[] = [
   { label: 'كل التراجم', line: 'سير الأعلام: قصصهم وأخبارهم', picture: require('../../assets/doors/people.webp'), way: pageWay('/people'), step: 'person' },

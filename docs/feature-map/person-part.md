@@ -40,7 +40,7 @@ flowchart RL
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:63](../../mobile/src/components/NasabTree.tsx#L63) |
 | `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:171](../../mobile/src/components/PersonView.tsx#L171) |
 | `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:358](../../mobile/src/components/PersonView.tsx#L358) |
-| `usePersonParts` | افتح الخريطة الكاملة | [الغزوات والمعارك](atlas.md) | [components/PersonView.tsx:402](../../mobile/src/components/PersonView.tsx#L402) |
+| `usePersonParts` | افتح الخريطة الكاملة | [الخريطة](atlas.md) | [components/PersonView.tsx:402](../../mobile/src/components/PersonView.tsx#L402) |
 |  | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:404](../../mobile/src/components/PersonView.tsx#L404) |
 |  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:405](../../mobile/src/components/PersonView.tsx#L405) |
 |  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:406](../../mobile/src/components/PersonView.tsx#L406) |
@@ -50,7 +50,7 @@ flowchart RL
 |  | افتح نسبه | [النسب](nasab.md) | [components/PersonView.tsx:440](../../mobile/src/components/PersonView.tsx#L440) |
 |  | (open) | [ألقابه](person-titles.md) | [components/PersonView.tsx:444](../../mobile/src/components/PersonView.tsx#L444) |
 |  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:448](../../mobile/src/components/PersonView.tsx#L448) |
-| `PersonPartView` | ({ parts, sheet }) | [الغزوات والمعارك](atlas.md) | [components/PersonView.tsx:487](../../mobile/src/components/PersonView.tsx#L487) |
+| `PersonPartView` | ({ parts, sheet }) | [الخريطة](atlas.md) | [components/PersonView.tsx:487](../../mobile/src/components/PersonView.tsx#L487) |
 |  | ({ parts, sheet }) | [الكتاب](book.md) | [components/PersonView.tsx:487](../../mobile/src/components/PersonView.tsx#L487) |
 |  | ({ parts, sheet }) | [المناقب](virtues.md) | [components/PersonView.tsx:487](../../mobile/src/components/PersonView.tsx#L487) |
 |  | ({ parts, sheet }) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:487](../../mobile/src/components/PersonView.tsx#L487) |

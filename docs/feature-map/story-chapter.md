@@ -26,7 +26,7 @@ flowchart RL
 - [رواية من الغزوة](battle-report.md)
 - [مدونتي](library.md)
 - [حياتهم معًا](life.md)
-- [الغزوات والمعارك](atlas.md)
+- [الخريطة](atlas.md)
 - [صفحة الموضع](place.md)
 - [البحث](search.md)
 - [القرآن](quran.md)

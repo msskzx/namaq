@@ -11,7 +11,7 @@ const KINDS: readonly (readonly SectionLink[])[] = [
     { label: 'كل التراجم', line: 'قصصهم وأخبارهم', art: 'people', open: () => goTo('/people') },
   ],
   [
-    { label: 'الغزوات والمعارك', line: 'أحداثها ومكانها', art: 'battles', open: () => goTo('/atlas') },
+    { label: 'الغزوات والمعارك', line: 'أحداثها سنة بعد سنة', art: 'battles', open: () => goTo('/battles') },
     { label: 'قصص الأنبياء', line: 'في القرآن والحديث', art: 'prophets', open: () => goTo('/prophets') },
     { label: 'الأذكار', line: 'أذكار اليوم والليلة', art: 'adhkar', open: () => openUtility('adhkar') },
   ],

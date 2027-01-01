@@ -30,7 +30,7 @@ flowchart RL
 - [حياتهم معًا](life.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [الغزوات والمعارك](atlas.md)
+- [الخريطة](atlas.md)
 - [صفحة الموضع](place.md)
 - [المشهد](scene.md)
 - [قصص السيرة](stories.md)

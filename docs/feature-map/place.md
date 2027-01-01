@@ -11,7 +11,7 @@ flowchart RL
   me -- "كل من استشهد في ‹›" --> out2["الغزوة"]
   me -- "…" --> out3["صفحة الآية"]
   me -- "…" --> out4["الترجمة"]
-  me -- "…" --> out5["الغزوات والمعارك"]
+  me -- "…" --> out5["الخريطة"]
 ```
 
 ## Ways in
@@ -27,7 +27,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [الغزوات والمعارك](atlas.md)
+- [الخريطة](atlas.md)
 - [قسم من الترجمة](person-part.md)
 - [الترجمة](person.md)
 - [قسم من الآية](ayah-part.md)
@@ -45,7 +45,7 @@ flowchart RL
 |  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:135](../../mobile/src/components/battles/PlaceBody.tsx#L135) |
 |  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:141](../../mobile/src/components/battles/PlaceBody.tsx#L141) |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
-| `PlaceScreen` | ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [screens/place.tsx:31](../../mobile/src/screens/place.tsx#L31) |
+| `PlaceScreen` | ‹› على الخريطة | [الخريطة](atlas.md) | [screens/place.tsx:31](../../mobile/src/screens/place.tsx#L31) |
 
 ## Sheets
 

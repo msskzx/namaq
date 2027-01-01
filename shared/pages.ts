@@ -52,7 +52,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'nasab', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx'], web: ['people/[slug]/nasab', 'nasab'] },
   { id: 'ties', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ties.tsx'], web: ['people/[slug]/ties'] },
   { id: 'between', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx'], web: ['between', 'graphs'] },
-  { id: 'battles', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx'], web: ['battles'] },
+  { id: 'battles', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battles.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx'], web: ['battles'] },
   { id: 'battle', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle.tsx'], web: ['battles/[slug]'] },
   { id: 'battle-part', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-part.tsx'], only: { side: 'app', why: 'other-form', note: 'one section of a battle whole (map, numbers, people), opened from its door on the phone\'s battle page; the website\'s battle page shows them inline (frozen until release 2)' } },
   { id: 'battle-report', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle-report.tsx'], only: { side: 'app', why: 'other-form', note: 'one narration of a battle, opened from its card on Home; the website\'s battle page shows them inline (frozen until release 2)' } },

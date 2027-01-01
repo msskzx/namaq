@@ -927,17 +927,18 @@ function BattleYearPost({ id, palette: base }: { id: string; palette: Palette })
   const slice = battleYearSlice(BATTLES, year);
   if (!slice) return null;
   const layer = slice.battles[0] ? layerOf(slice.battles[0]) : 'life';
-  const toYear = (at: number) => goTo({ pathname: '/atlas', params: { year: String(at), ...askedNow() } });
+  const toYear = (at: number) => goTo({ pathname: '/battles', params: { year: String(at), ...askedNow() } });
+  const toMap = () => goTo({ pathname: '/atlas', params: { year: String(year), ...askedNow() } });
   const places = layer === 'life' ? atlasPins(BATTLES, 'life', year)
     : [...new Map(slice.battles.flatMap(battle => (battle.place ? [[battle.place.name, battle.place] as const] : []))).values()];
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.battles} art="battles" title="من الغزوات والمعارك" sub={yearTitle(year)} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.battles} art="battles" title="من الغزوات والمعارك" sub={yearTitle(year)} open={topic('/battles', 'افتح الغزوات والمعارك')} palette={palette} />}
       open={<OpenButton label={`افتح ${yearTitle(year)} في الغزوات والمعارك`} onPress={() => toYear(year)} palette={palette} />}
       source={sourcesOf(uniqueSources([...battleYearSources(BATTLES, year), ...(layer === 'life' ? atlasSources(BATTLES, 'life', year) : [])]))}>
       <View style={{ paddingTop: 14, paddingHorizontal: PAGE_GUTTER }}>
         <BattleYears columns={slice.columns} lit={year} width={width - 2 * PAGE_GUTTER} palette={palette} onYear={toYear} />
       </View>
-      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={mapAspect} palette={palette} /></OpenPart> : null}
+      {places.length ? <OpenPart onPress={toMap} hint={`يفتح ${yearTitle(year)} على الخريطة`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={mapAspect} palette={palette} /></OpenPart> : null}
       <View style={{ paddingBottom: 14, paddingHorizontal: PAGE_GUTTER, gap: 6 }}>
         {slice.battles.map(battle => (
           <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
@@ -960,8 +961,8 @@ function ArmiesPost({ id, palette: base }: { id: string; palette: Palette }) {
   const battles = armiesBattles(BATTLES, tab);
   if (battles.length < 2) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} art="battles" title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join('، ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
-      open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/atlas')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} art="battles" title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join('، ')} open={topic('/battles', 'افتح الغزوات والمعارك')} palette={palette} />}
+      open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/battles')} palette={palette} />}
       source={sourcesOf(armiesSources(BATTLES, tab))}>
       <View style={{ padding: 14, gap: 10 }}>
         <SidesHead battle={battles[0]} palette={palette} />

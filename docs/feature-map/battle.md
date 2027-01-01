@@ -8,7 +8,7 @@ flowchart RL
   style me stroke-width:3px
   me -- "قصصها" --> out0["باب من قصص السيرة"]
   me -- "صفحة الموضع" --> out1["صفحة الموضع"]
-  me -- "افتح السنة ‹› على الخريطة" --> out2["الغزوات والمعارك"]
+  me -- "افتح السنة ‹› على الخريطة" --> out2["الخريطة"]
   me -- "…" --> out3["قسم من الغزوة"]
   me -- "…" --> out4["الترجمة"]
   me -.-> sheet0{{"MoreMenu"}}
@@ -30,7 +30,8 @@ flowchart RL
 - [حياتهم معًا](life.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [الغزوات والمعارك](atlas.md)
+- [الخريطة](atlas.md)
+- [الغزوات والمعارك](battles.md)
 - [صفحة الموضع](place.md)
 - [المشهد](scene.md)
 - [قسم من الآية](ayah-part.md)
@@ -45,7 +46,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:182](../../mobile/src/components/BattleView.tsx#L182) |
 | `MapWays` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:197](../../mobile/src/components/BattleView.tsx#L197) |
-|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:198](../../mobile/src/components/BattleView.tsx#L198) |
+|  | افتح السنة ‹› على الخريطة | [الخريطة](atlas.md) | [components/BattleView.tsx:198](../../mobile/src/components/BattleView.tsx#L198) |
 | `BattleDoors` | (openPart) | [قسم من الغزوة](battle-part.md) | [components/BattleView.tsx:274](../../mobile/src/components/BattleView.tsx#L274) |
 |  | قصصها | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:283](../../mobile/src/components/BattleView.tsx#L283) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |

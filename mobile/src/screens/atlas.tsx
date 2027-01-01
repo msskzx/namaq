@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams, usePreventZoomTransitionDismissal } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, yearBox, type AtlasStop } from '@shared/battles/atlas';
-import { battleKind, kindBesideName, yearTitle } from '@shared/battles/timeline';
+import { battleKind, kindBesideName } from '@shared/battles/timeline';
 import { searchBattles, type AppBattle } from '@shared/battles/battle';
 import { centreView, homeView, worldOf, zoomApart, type LonLat } from '@shared/battles/map';
 import { LANDS } from '@shared/battles/lands';
@@ -53,6 +53,7 @@ import OrderKey from '@/components/battles/OrderKey';
 import StatesKey, { YearNote } from '@/components/battles/StatesKey';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
 import { ArmyNumbers, isBigBattle } from '@/components/battles/BattleTimeline';
+import BattleRow, { yearLine } from '@/components/battles/BattleRow';
 import { BattleKindIcon, KindLegend } from '@/components/battles/KindIcon';
 import { choiceName, KindRow, PlaceCard, PlaceRow } from '@/components/battles/PlaceKinds';
 import PlaceSheet from '@/components/battles/PlaceSheet';
@@ -86,7 +87,6 @@ const NONE: readonly { name: string; at: LonLat }[] = [];
 type Target = { at: LonLat[]; from: number };
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
-const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
 const placeLine = (battle: AppBattle) => (battle.place ? `موضعها: ${battle.place.name}` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
@@ -95,19 +95,6 @@ const NO_PLACE = 'لم يُعيَّن موضعها';
 function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join('، ');
   return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
-}
-
-function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
-  return (
-    <TapRow role={onPress ? 'button' : 'link'} label={onPress ? battle.name : `افتح ${battle.name}`} onPress={onPress ?? (() => openBattle(battle.slug))}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      {grouped && <BattleKindIcon battle={battle} palette={palette} />}
-      <View style={{ flexShrink: 1, flexGrow: 1 }}>
-        <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
-        {!grouped && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
-      </View>
-    </TapRow>
-  );
 }
 
 function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBattle; here: boolean; dated: boolean; onSpot: (y: number) => void; palette: Palette }) {
