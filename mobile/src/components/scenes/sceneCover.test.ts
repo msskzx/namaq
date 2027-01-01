@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(join(__dirname, path), 'utf8');
 
-describe('a scene card shows the scene itself', () => {
-  it('the sea card draws the scene shader, the same card on home and on the scenes page', () => {
-    expect(read('SeaCover.tsx')).toContain('<SeaArt');
-    expect(read('../DarkSea.tsx')).toContain('<SeaCover place');
+describe('a scene card', () => {
+  it('the sea card shows a still of the scene, and grows into the scene from that same picture', () => {
+    expect(read('SeaCover.tsx')).toContain('source={SEA_COVER}');
+    expect(read('../DarkSea.tsx')).toContain('picture={{ image: SEA_COVER');
     expect(existsSync(join(__dirname, 'SeaThumb.tsx'))).toBe(false);
   });
 

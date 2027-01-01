@@ -14,8 +14,8 @@ if (!SEA) reportError('sea: shader', new Error('the sea shader did not compile o
 const HALF = 0.5;
 const FRAME = 0.03;
 
-export default function SeaSkia({ look, recited, width: W, height: H, still = false, full = false }: { look: SharedValue<number>; recited?: SharedValue<number>;
-  width: number; height: number; still?: boolean; full?: boolean }) {
+export default function SeaSkia({ look, recited, width: W, height: H, full = false }: { look: SharedValue<number>; recited?: SharedValue<number>;
+  width: number; height: number; full?: boolean }) {
   const detail = full ? 1 : HALF;
   const frame = full ? 0 : FRAME;
   const reduced = useReducedMotion();
@@ -36,7 +36,7 @@ export default function SeaSkia({ look, recited, width: W, height: H, still = fa
     clock.set(clock.get() + step);
     drift.set(drift.get() + cloudSpeed(shot.wind) * step);
   }, false);
-  useFramesRunning(frames, !still && !reduced && focused && active);
+  useFramesRunning(frames, !reduced && focused && active);
   const uniforms = useDerivedValue(() => ({ res: [W, H], time: clock.get(), drift: drift.get(), detail, ...shotAt(look.get(), recited?.get() ?? 0), ...SEA_COLOURS }));
   if (!SEA) return null;
   return (
