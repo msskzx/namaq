@@ -196,7 +196,7 @@ export default function AtlasScreen() {
   const clearSearch = () => { setQuery(''); setListing(false); };
   const closeList = () => { clearSearch(); Keyboard.dismiss(); };
   const [found, setFound] = useState<Found>();
-  const press = !byBattles ? 0 : found ? 2 : 1;
+  const press = !byBattles ? 0 : found?.places.length ? 2 : 1;
   const guided = useGuidePress('map', press);
   useStepDone('map', press === 2);
   const [at, setAt] = useState(0);

@@ -95,6 +95,13 @@ test.describe('the first-visit checklist', () => {
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
 
     await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    await row(page, 'اعرف أين وقعت غزوة').click();
+    await card(page, 'الخريطة').click();
+    await page.getByLabel('ابحث في الخريطة').fill('الأبواء');
+    await page.getByRole('button', { name: /غزوة الأبواء/ }).first().click();
+    await expect(page.getByRole('button', { name: /غزوة الأبواء .*موضعها/ })).toBeVisible();
+    await bubble(page, 'اضغط أي موضع على الخريطة');
+    await backTo(page, '/tarajim');
     for (const place of [/^تبوك$/, /^بدر، أحد، /]) await test.step(`${place}`, async () => {
       await row(page, 'اعرف أين وقعت غزوة').click();
       await card(page, 'الخريطة').click();
