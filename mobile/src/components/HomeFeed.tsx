@@ -452,8 +452,8 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, open, grad
   const voice = useVoiceRecite({ model, position, setPosition, only, onPastEnd: allRight => onRecited(allRight && !helped.current) });
   const listening = voice.on || voice.starting;
   const box = useRef<ComponentRef<typeof View>>(null);
-  useOutOfSight(box, listening, voice.toggle);
-  useOnChange([shown], () => { if (shown && listening) voice.toggle(); });
+  useOutOfSight(box, listening, voice.stop);
+  useOnChange([shown], () => { if (shown && listening) voice.stop(); });
   const aloud = () => {
     if (position.gaps) setPosition({ start: ayah, shown: null, words: 0 });
     voice.toggle();

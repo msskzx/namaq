@@ -54,7 +54,7 @@ of that ayah, also when he goes on to the next one.
 
 - **Before the first hidden word** he may say the ayah before it, or the words of this ayah that already show. They are read
   as a beginning, like the isti'adha. Without this, one word was marked in 6 of 117 simulated recitations. With it, in none
-  of 117. An ayah of more than 25 words before it is left out (`RUN_UP_WORDS`), because the card shows only its end.
+  of 117. Only the last 25 words of the ayah before are read this way (`RUN_UP_WORDS`), because every word more slows each step.
 - **Nothing is saved while he recites.** Words said wrong, left out or forgotten only keep the card from marking
   «تذكّرتها» by itself.
 

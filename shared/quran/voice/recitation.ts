@@ -33,7 +33,7 @@ export function createRecitation({ follower, basmala, book, found, only }: {
     const words = steps.flatMap(step => step.words);
     const ayah = stepsFrom({ start: key, shown: null, words: 0 }).flatMap(step => step.words);
     const given = ayah.slice(0, ayah.length - words.length);
-    const runUps = [given, ...(before.length && before.length <= RUN_UP_WORDS ? [[...before, ...given]] : [])].filter(runUp => runUp.length);
+    const runUps = [given, ...(before.length ? [[...before.slice(-RUN_UP_WORDS), ...given]] : [])].filter(runUp => runUp.length);
     now = { model, position, steps, stepOfWord: steps.map((_, at) => at), decided: 0, passed: 0 };
     follower.follow(words, { fresh: true, after: runUps });
   };

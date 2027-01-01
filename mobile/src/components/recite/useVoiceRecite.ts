@@ -20,6 +20,7 @@ import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnHidden } from '@/lib/hooks/useOnHidden';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { reciting, togglePlaying } from '@/lib/listen';
 import { allowRecording, endRecording, openMicrophone, takeMicrophone } from '@/lib/voice/microphone';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
@@ -117,6 +118,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     const mine = ++attempt.current;
     const live = () => attempt.current === mine;
     takeMicrophone(latestStop);
+    if (reciting()) togglePlaying();
     setStarting(true);
     setProblem(null);
     asking.current = true;
@@ -180,6 +182,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     downloading: starting && state === 'downloading' ? downloaded : null,
     heard,
     wrong: tally.wrong,
+    stop,
     toggle: () => {
       if (on || starting) { stop(); return; }
       const begun = start();
