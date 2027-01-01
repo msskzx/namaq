@@ -20,7 +20,7 @@ import { BROAD_TERMS, termOf } from '../../shared/quran/balaghaTerms';
 // see docs/feed-cards.md
 const OUT = join(__dirname, '../../shared/data/quran/ayahQuizzes.json');
 const REVIEW = join(__dirname, 'ayahQuizReview.json');
-type Review = { tafsir: Record<string, string>; avoid: Record<string, string[]>; drop: Record<string, string>; irab: Record<string, string> };
+type Review = { tafsir: Record<string, string>; tafsirChoices: Record<string, [string, string]>; avoid: Record<string, string[]>; drop: Record<string, string>; irab: Record<string, string> };
 const review: Review = JSON.parse(readFileSync(REVIEW, 'utf8'));
 const dropped = (id: string) => id in review.drop;
 let random = seededRandom(20261118);
@@ -31,10 +31,6 @@ const ayat = studyCorpus().corpus.ayat as BranchAyah[];
 const byKey = new Map(ayat.map(ayah => [ayah.key, ayah]));
 const order = new Map(ayat.map((ayah, i) => [ayah.key, i]));
 const surahOf = (key: string) => Number(key.split(':')[0]);
-
-const seen = new Map<string, number>();
-for (const ayah of ayat) for (const word of stems(ayah.words)) seen.set(word, (seen.get(word) ?? 0) + 1);
-const telling = (words: Set<string>) => new Set([...words].filter(word => (seen.get(word) ?? 0) < ayat.length / 100));
 
 function tafsirBank() {
   const out: AyahQuizzes['tafsir'] = [];
@@ -59,17 +55,12 @@ function tafsirBank() {
   for (const { key, text, hidden } of candidates) {
     if (review.tafsir[key] !== 'keep' || dropped(`tafsir:${key}`)) continue;
     if (/:\s*$/.test(text)) continue;
-    reseed(`tafsir:${key}`);
-    const right = byKey.get(key)!;
-    const said = new Set([...stems(text), ...stems(right.words)]);
-    const fits = (other: BranchAyah) => other.key !== key && !review.avoid[key]?.includes(other.key) && other.words.length >= right.words.length * 0.6 && other.words.length <= right.words.length * 1.6
-      && ![...telling(stems(other.words))].some(word => said.has(word));
-    const near = shuffle(ayat.filter(other => Math.abs(surahOf(other.key) - surahOf(key)) <= 3 && fits(other)), random);
-    const far = near.length >= 2 ? [] : shuffle(ayat.filter(fits), random);
-    const wrong = [...near, ...far].slice(0, 2);
-    if (wrong.length < 2) continue;
-    out.push([key, wrong[0].key, wrong[1].key, hidden]);
+    const choices = review.tafsirChoices[key];
+    if (!choices) throw new Error(`ayahQuizReview.json: tafsirChoices has no wrong ayat for ${key}`);
+    out.push([key, ...choices, hidden]);
   }
+  const idle = Object.keys(review.tafsirChoices).filter(key => !out.some(row => row[0] === key));
+  if (idle.length) throw new Error(`ayahQuizReview.json: tafsirChoices for ayat that are not asked: ${idle.join(', ')}`);
   return { out, candidates };
 }
 
