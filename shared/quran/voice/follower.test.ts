@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import surahs from '../../data/quran/surahs.json';
 import { printedPages } from '../quranData';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
 import type { RecitePosition } from '../recite';
@@ -72,6 +73,7 @@ describe('a reciter heard letter by letter', () => {
   const SAID_BASMALA = 'بِسمِللَااهِررَحمَاانِررَحِۦۦم';
   const IKHLAS = 'قُلهُوَللَااهُءَحَد';
   const HAJJ = 'يَاااءَييُهَننَااسُتتَقُۥۥرَببَكُمءِننَزَلزَلَتَسسَااعَةِشَيءُنعَظِۦۦم';
+  const HAMD = 'ءَلحَمدُلِللَااهِرَببِلعَاالَمِۦۦن';
   const IKHLAS_END = 'وَلَميَكُللَهُۥۥكُفُوَنءَحَد';
   const FALAQ = 'قُلءَعُۥۥذُبِرَببِلفَلَق';
   const MASAD_END = 'فِۦۦجِۦۦدِهَااحَبلُممِممَسَد';
@@ -122,7 +124,7 @@ describe('a reciter heard letter by letter', () => {
   };
   const reciteFrom = async (start: string, ...said: (string | number)[]) => {
     const { follower, play } = reader(said);
-    const pages = printedPages().map(page => pageModel(page));
+    const pages = printedPages().map((page, at) => pageModel(page, surahs.findLast(row => row.page != null && row.page < at + 1)?.number));
     const pageOf = (key: string) => pages.find(({ order }) => order.includes(key))!;
     let model = pageOf(start);
     let position: RecitePosition = { start, shown: null, words: 0 };
@@ -301,6 +303,26 @@ describe('a reciter heard letter by letter', () => {
     follower.follow(wordsOf('112:1'), { fresh: true });
     await play((events, at) => { for (const { word } of events) shown[word] ??= at; });
     expect((shown[1] - said.length) * FRAMES_A_LETTER / FRAMES_A_SECOND).toBeLessThan(PAUSE_SECONDS / 2);
+  });
+
+  it('is followed to another surah when he chose an ayah and recites something else', async () => {
+    const { from, heard } = await reciteFrom('1:2', IKHLAS);
+    expect(from).toBe('112:1');
+    expect(heard('112:1', 4)).toEqual(allRight(wordsOf('112:1')));
+  });
+
+  it.each([['1:2', HAMD], ['111:5', MASAD_END]])('is followed to another surah after a pause, and not without one, having recited %s', async (start, said) => {
+    const paused = await reciteFrom(start, said, 4, HAJJ);
+    expect(paused.from).toBe('22:1');
+    expect(paused.heard('22:1', 9)).toEqual(allRight(wordsOf('22:1')));
+    expect((await reciteFrom(start, said, HAJJ)).from).not.toBe('22:1');
+  });
+
+  it('stays when he pauses after a turned page and says the last words of the page before again, which also open another ayah', async () => {
+    const again = spokenAs(wordsOf('17:104').slice(-7));
+    expect((await reciteFrom('1:2', again)).from).toBe('17:5');
+    const { from } = await reciteFrom('17:104', spokenAs(wordsOf('17:104')), spokenAs(wordsOf('17:105').slice(0, 4)), 4, again);
+    expect(from).toBe('17:104');
   });
 
   it('stays on the open page once its first words were said, and is marked when he slips into a similar ayah', async () => {
