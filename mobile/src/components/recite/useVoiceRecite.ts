@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
-import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { markAyah, markForgotten, marksOfAyah, readAyahMarks, rememberAyah, restoreMarks, wordMarkKey, type AyahMarks } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { createLoudness } from '@shared/quran/voice/loudness';
@@ -20,6 +20,7 @@ import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnHidden } from '@/lib/hooks/useOnHidden';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { allowRecording, endRecording, openMicrophone } from '@/lib/voice/microphone';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Session = { follower: ReturnType<typeof createFollower>; recitation: ReturnType<typeof createRecitation>; stop: () => void };
@@ -28,19 +29,6 @@ export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
 
 let book: SoundBook | null = null;
 const quranBook = () => (book ??= soundBook(Object.entries(ayahWordsOf(printedPages())).map(([key, words]) => ({ key, words: wordsOnly(words) }))));
-
-function openMicrophone(onBuffer: (buffer: AudioStreamBuffer) => void) {
-  const stream = new AudioModule.AudioStream({ sampleRate: SAMPLE_RATE, channels: 1, encoding: 'float32' });
-  const listening = stream.addListener('audioStreamBuffer', onBuffer);
-  return {
-    start: () => stream.start(),
-    stop: () => {
-      listening.remove();
-      try { stream.stop(); } catch (error) { reportError('voice: stop stream', error); }
-      stream.release();
-    },
-  };
-}
 
 export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlace }: {
   model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void; onPlace: (key: string) => void;
@@ -114,10 +102,9 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     setStarting(false);
     setOn(false);
     heard.set(0);
-    if (!session.current) return;
-    session.current.stop();
+    session.current?.stop();
     session.current = null;
-    setAudioModeAsync({ allowsRecording: false }).catch(error => reportError('voice: audio mode', error));
+    endRecording();
   };
 
   const fail = (why: VoiceProblem) => { stop(); setProblem(why); };
@@ -135,7 +122,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     if (!live()) return;
     if (!listen) { fail(voiceModelState() === 'undownloaded' ? 'undownloaded' : 'unheard'); return; }
     if (!latest.current.position) { setStarting(false); return; }
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+    await allowRecording();
     if (!live()) return;
     const basmala = ayahMushafWords('1:1');
     const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala, confirm: confirmLetters });
