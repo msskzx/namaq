@@ -58,7 +58,7 @@ export default function TiesScreen() {
         <PageHead art="ties" title="العلاقات" palette={palette} />
         {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP, ...(guided && { zIndex: 1 }) }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
-          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideHand step="between" under bubble /></View>
+          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideHand step="between" at="under" bubble /></View>
         </View>}
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}

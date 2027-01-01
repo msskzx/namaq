@@ -4,7 +4,7 @@ export const RISE = 150;
 export const SWAY = 85;
 export const DRAG = 130;
 export const BEATS: Record<Move, number> = { up: 1600, down: 1600, side: 1600, tap: 1500, across: 2400, hold: 1700, words: 2100, twice: 1700 };
-export const STILL: Record<Move, number> = { up: 0.3, down: 0.3, side: 0.3, tap: 0.3, across: 0.25, hold: 0.6, words: 0.8, twice: 0.16 };
+export const STILL: Record<Move, number> = { up: 0.3, down: 0.3, side: 0.3, tap: 0.36, across: 0.25, hold: 0.6, words: 0.8, twice: 0.16 };
 
 const smooth = (from: number, length: number, at: number) => {
   'worklet';
@@ -30,7 +30,7 @@ export const lifted = (beat: number) => {
 const ripple = (at: number, from: number, length: number) => {
   'worklet';
   const spread = Math.max(0, Math.min(1, (at - from) / length));
-  return { spread: 1 - (1 - spread) ** 2, lit: at < from ? 0 : 1 - spread };
+  return { spread: 1 - (1 - spread) ** 2, lit: at < from ? 0 : 1 - spread ** 2 };
 };
 
 const HELD = { spread: 0.6, lit: 0.9 };

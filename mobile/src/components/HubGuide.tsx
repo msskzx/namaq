@@ -30,10 +30,16 @@ export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scro
 
 export const HAND_ROOM = 54;
 
-export function GuideHand({ step, under = false, bubble = false }: { step: GuideStepId; under?: boolean; bubble?: boolean }) {
+const PLACES = {
+  row: { paddingLeft: '36%', justifyContent: 'center' },
+  card: { paddingLeft: '41%', paddingTop: 26 },
+  under: { alignItems: 'center', justifyContent: 'flex-end' },
+} as const;
+
+export function GuideHand({ step, at = 'row', bubble = false }: { step: GuideStepId; at?: keyof typeof PLACES; bubble?: boolean }) {
   const guiding = useGuiding(step);
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...(under ? { alignItems: 'center', justifyContent: 'flex-end' } : { paddingLeft: '36%', justifyContent: 'center' }) }]}><PointingHand />{bubble && <BubbleBelow />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}><PointingHand />{bubble && <BubbleBelow />}</View>;
 }
 
 const SETTLED = 500;
@@ -59,5 +65,5 @@ function Stop({ step, scroll, children }: { step: GuideStepId; scroll: Scroller;
     setCompact(false);
     card.current?.measureLayout(page, (_x, y, _width, height) => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - (screen - height) / 2), animated: true }), true));
   });
-  return <View ref={card} collapsable={false}>{children}<GuideHand step={step} /></View>;
+  return <View ref={card} collapsable={false}>{children}<GuideHand step={step} at="card" /></View>;
 }

@@ -10,10 +10,10 @@ import { BEATS, chevronAt, DRAG, handAt, RISE, STILL } from './gestureMoves';
 import { HIDE, SHOW } from './motion';
 import { Text } from './Text';
 
-const HAND = 'M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0 2 2 0 0 1 4 1 2 2 0 0 1 4 1v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z';
+const HAND = 'M6 14V2.6a2 2 0 0 1 4 0V9a2 2 0 0 1 4 0 2 2 0 0 1 4 1 2 2 0 0 1 4 1v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z';
 const KNUCKLES = 'M10 9v2.5M14 9.5V12M18 10.5v2';
 const HAND_SIZE = 52;
-const TIP = { x: 8, y: 3.5 };
+const TIP = { x: 8, y: 2.1 };
 const PALM = 80;
 const SPOT = 76;
 const RING = 25;
@@ -59,7 +59,7 @@ function Hand({ move, beat }: { move: Move; beat: SharedValue<number> }) {
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, place]}>
       <Animated.View style={[{ position: 'absolute', left: -WIDE, top: -WIDE }, ripple]}>
         <Svg width={2 * WIDE} height={2 * WIDE}>
-          <Circle cx={WIDE} cy={WIDE} r={WIDE - 3} stroke={dark.paper} strokeOpacity={0.75} strokeWidth={5} fill="none" />
+          <Circle cx={WIDE} cy={WIDE} r={WIDE - 3} stroke={dark.paper} strokeWidth={4} fill="none" />
           <Circle cx={WIDE} cy={WIDE} r={WIDE - 3} stroke={dark.ink} strokeWidth={2.5} fill="none" />
         </Svg>
       </Animated.View>

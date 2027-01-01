@@ -33,7 +33,7 @@ export function KindRow({ first, picked, onPick, inset, palette }: { first?: { l
       {KINDS.map(kind => (
         <View key={kind}>
           <Chip solid role="radio" label={MAP_KINDS[kind]} Icon={KIND_ICON[kind]} on={picked === kind} palette={palette} onPress={() => onPick(kind)} />
-          {pointed && kind === 'battles' && <GuideHand step="battle" under bubble />}
+          {pointed && kind === 'battles' && <GuideHand step="battle" at="under" bubble />}
         </View>
       ))}
     </ScrollView>
