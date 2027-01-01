@@ -10,12 +10,13 @@ import { BEATS, chevronAt, DRAG, handAt, RISE, STILL } from './gestureMoves';
 import { HIDE, SHOW } from './motion';
 import { Text } from './Text';
 
-const HAND = 'M8 13V4.5a1.5 1.5 0 0 1 3 0V10.5a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 .3 1.5 1.5 0 0 1 3 .7v3.5a6.5 6.5 0 0 1-6.5 6.5h-1.6a6 6 0 0 1-4.7-2.3l-3.9-5.2a1.6 1.6 0 0 1 2.4-2.1z';
-const HAND_SIZE = 70;
-const TIP = { x: 9.5, y: 4 };
+const HAND = 'M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0 2 2 0 0 1 4 1 2 2 0 0 1 4 1v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z';
+const KNUCKLES = 'M10 9v2.5M14 9.5V12M18 10.5v2';
+const HAND_SIZE = 52;
+const TIP = { x: 8, y: 3.5 };
 const PALM = 80;
 const SPOT = 76;
-const RING = 33;
+const RING = 25;
 const ROUND = 2 * Math.PI * RING;
 const CHEVRONS = [0, 1, 2];
 const CHEVRON_STEP = 20;
@@ -28,6 +29,8 @@ const HIGH = 0.3;
 const TURN: Partial<Record<Move, string>> = { up: '0deg', side: '90deg', down: '180deg' };
 const ABOVE_HAND = 60;
 const BESIDE_HAND = 76;
+
+const WIDE = 28;
 
 const RingPath = Animated.createAnimatedComponent(Circle);
 
@@ -45,20 +48,28 @@ function Hand({ move, beat }: { move: Move; beat: SharedValue<number> }) {
     const { x, y, shown } = handAt(move, beat.get());
     return { opacity: shown, transform: [{ translateX: x }, { translateY: y }] };
   });
-  const spot = useAnimatedStyle(() => ({ opacity: 0.22 * Math.min(1, handAt(move, beat.get()).press) }));
+  const ripple = useAnimatedStyle(() => {
+    const { spread, lit } = handAt(move, beat.get());
+    return { opacity: lit, transform: [{ scale: 0.3 + 0.7 * spread }] };
+  });
   const press = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.09 * Math.min(1, handAt(move, beat.get()).press) }] }));
   const ring = useAnimatedProps(() => ({ strokeDashoffset: ROUND * (1 - handAt(move, beat.get()).ring) }));
   const unit = HAND_SIZE / 24;
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, place]}>
-      <Animated.View style={[{ position: 'absolute', left: -30, top: -30, width: 60, height: 60, borderRadius: 30, backgroundColor: dark.ink }, spot]} />
+      <Animated.View style={[{ position: 'absolute', left: -WIDE, top: -WIDE }, ripple]}>
+        <Svg width={2 * WIDE} height={2 * WIDE}>
+          <Circle cx={WIDE} cy={WIDE} r={WIDE - 3} stroke={dark.paper} strokeOpacity={0.75} strokeWidth={5} fill="none" />
+          <Circle cx={WIDE} cy={WIDE} r={WIDE - 3} stroke={dark.ink} strokeWidth={2.5} fill="none" />
+        </Svg>
+      </Animated.View>
       {move === 'hold' && (
         <Svg width={SPOT} height={SPOT} style={{ position: 'absolute', left: -SPOT / 2, top: -SPOT / 2 }}>
           <RingPath cx={SPOT / 2} cy={SPOT / 2} r={RING} stroke={dark.ink} strokeWidth={5} fill="none" strokeDasharray={`${ROUND} ${ROUND}`} transform={`rotate(-90 ${SPOT / 2} ${SPOT / 2})`} animatedProps={ring} />
         </Svg>
       )}
       <Animated.View style={[{ position: 'absolute', left: -TIP.x * unit, top: -TIP.y * unit, transformOrigin: `${TIP.x * unit}px ${TIP.y * unit}px` }, press]}>
-        <Svg width={HAND_SIZE} height={HAND_SIZE} viewBox="0 0 24 24"><Path d={HAND} fill={dark.ink} stroke={dark.paper} strokeWidth={1} /></Svg>
+        <Svg width={HAND_SIZE} height={HAND_SIZE} viewBox="0 0 24 24"><Path d={HAND} fill={dark.ink} stroke={dark.paper} strokeWidth={0.7} strokeLinejoin="round" /><Path d={KNUCKLES} stroke={dark.paper} strokeWidth={0.7} strokeLinecap="round" /></Svg>
       </Animated.View>
     </Animated.View>
   );

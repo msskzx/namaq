@@ -28,12 +28,12 @@ export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scro
   );
 }
 
-export const HAND_ROOM = 64;
+export const HAND_ROOM = 54;
 
 export function GuideHand({ step, under = false, bubble = false }: { step: GuideStepId; under?: boolean; bubble?: boolean }) {
   const guiding = useGuiding(step);
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...(under ? { alignItems: 'center', justifyContent: 'flex-end' } : { paddingLeft: '33%', justifyContent: 'center' }) }]}><PointingHand />{bubble && <BubbleBelow />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...(under ? { alignItems: 'center', justifyContent: 'flex-end' } : { paddingLeft: '36%', justifyContent: 'center' }) }]}><PointingHand />{bubble && <BubbleBelow />}</View>;
 }
 
 const SETTLED = 500;
