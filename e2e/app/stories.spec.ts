@@ -251,7 +251,14 @@ const firstPlays = async (page: Page) => {
 };
 
 test.describe('a story told by its speakers on Home (owner, 2026-12-25)', () => {
-  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('interest-items', JSON.stringify(['sira']))));
+  test.beforeEach(({ page }) => {
+    const told = stories.filter(story => story.reports[0]);
+    const before = told.find((_, i) => told[i + 1] && drawnReport(told[i + 1].reports[0]))!;
+    return page.addInitScript(opened => {
+      localStorage.setItem('interest-items', JSON.stringify(['sira']));
+      localStorage.setItem('feed-opened', JSON.stringify({ sira: opened }));
+    }, before.slug);
+  });
 
   test('plays while its card is in view, stops when it leaves, and «حوار» brings the conversation back in the same place', async ({ page }) => {
     await open(page, '/');
