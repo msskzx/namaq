@@ -34,7 +34,7 @@ export function sceneOf(id: string): Listed {
   if (drawn && shown) return { look: { tone: veilTone(shown), darkInk: shown.darkInk }, name: drawnName(drawn), title: drawnName(drawn), share: () => <DrawnShare scene={drawn} />, sources: drawnSourceList(drawn), card: (look: Look) => <DrawnCard scene={drawn} {...look} /> };
   if (id === RAHMAN_KEY) return { name: RAHMAN_NAME, title: RAHMAN_NAME, share: () => <RahmanShare />, sources: rahmanSourceList(), card: (look: Look) => <RahmanCard {...look} /> };
   if (id === UMAR_KEY) return { name: UMAR_NAME, title: `${UMAR_NAME} ${RADI}`, sources: sourcesOf(umarSources()), card: (look: Look) => <UmarCard {...look} /> };
-  return { look: { tone: SEA_ART.black }, name: darkSeaName(), title: darkSeaName(), share: (palette: Palette) => <DarkSeaShare palette={palette} />, sources: darkSeaSourceList(), card: ({ palette, bleed, onPress }: Look) => <DarkSeaCard palette={palette} bleed={bleed} onPress={onPress} /> };
+  return { look: { tone: SEA_ART.veil }, name: darkSeaName(), title: darkSeaName(), share: (palette: Palette) => <DarkSeaShare palette={palette} />, sources: darkSeaSourceList(), card: ({ palette, bleed, onPress }: Look) => <DarkSeaCard palette={palette} bleed={bleed} onPress={onPress} /> };
 }
 
 export function ScenePicture({ id, palette, width, onPress }: { id: string; palette: Palette; width: number; onPress: () => void }) {
