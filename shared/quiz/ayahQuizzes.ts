@@ -13,7 +13,7 @@ import { irabWordsAt } from '../quran/irabData';
 import { morphLines } from '../quran/irab';
 import { corpusWords } from '../quran/words';
 import { qiraatOf } from '../quran/qiraatData';
-import { READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
+import { dropsHamza, READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
 import { irabSources, itqanSource, qiraatSources, sadiSource } from './bookSources';
 import { hideQuotes, quoteSpans } from './ayahQuizText';
 import { fixedOrder, shuffle, type Random } from './random';
@@ -138,7 +138,6 @@ const ASIM = READERS.findIndex(reader => reader.id === 'asim');
 const HAMZA = READERS.findIndex(reader => reader.id === 'hamza');
 const DURRA: readonly string[] = ['abu-jafar', 'yaqub', 'khalaf'];
 const routeOf = (reader: number) => (DURRA.includes(READERS[reader].id) ? 'الدرة' : 'الشاطبية');
-const hamzas = (text: string) => text.match(/[ءأإؤئ\u0654\u0655]/g)?.length ?? 0;
 const notAsim = (row: [string, number, number]) => row[2] !== ASIM;
 
 export const qiraatQuiz = bankKind(QIRAAT_QUIZ, () => data.qiraat.filter(notAsim), ([key, ...rest], random): ChoiceQuestion => {
@@ -167,7 +166,7 @@ const otherReaders = ([key, at, reader]: [string, number, number]) => {
   const readings = qiraatOf(key)[at].readings;
   const whole = wholeReaders(readings);
   const asked = whole.find(w => w.reader === reader)!.reading;
-  const alsoHamzaStopping = hamzas(readings[asked].text) < hamzas(readings[0].text);
+  const alsoHamzaStopping = dropsHamza(readings[asked], readings[0]);
   return whole.filter(w => w.reading !== asked && w.reader !== ASIM && !(alsoHamzaStopping && w.reader === HAMZA)).map(w => w.reader);
 };
 
