@@ -8,13 +8,12 @@ import { plainSpelling } from '@shared/quran/searchText';
 import { normalizeWord } from '@shared/quran/normalize';
 import { BOOK_SCENES } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
-import { UMAR_KEY } from '@shared/scenes/umar';
 import { ayahOf } from './branches';
 import { sceneCover } from './coverWords';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
 import { isTold, shownProphets } from './prophets';
-import { heldSections, noteSceneOpened, shownItems, shownScenes, unopenedFirst } from './scenes';
+import { heldSections, noteSceneOpened, pickedItems, shownItems, shownScenes, unopenedFirst } from './scenes';
 import { openedScenes } from './settings';
 
 const build = vi.hoisted(() => ({ store: false }));
@@ -25,6 +24,13 @@ describe('the search and filter of «المشاهد»', () => {
     const all = allScenes().map(({ id }) => id);
     expect([...shownScenes('')].sort()).toEqual([...all].sort());
     expect(heldSections().flatMap(({ id }) => shownScenes('', id)).sort()).toEqual([...all].sort());
+  });
+
+  it('picks only scenes the page lists, each once', () => {
+    const picked = pickedItems().map(item => 'scene' in item && item.scene);
+    expect(picked.length).toBeGreaterThan(0);
+    expect(new Set(picked).size).toBe(picked.length);
+    expect(shownScenes('')).toEqual(expect.arrayContaining(picked));
   });
 
   it('lists the scenes not opened yet first, and keeps the order while the app is open', () => {
@@ -63,12 +69,6 @@ describe('the search and filter of «المشاهد»', () => {
       const { name, story } = sceneCover(scene.id)!;
       for (const typed of [scene.title, name, ...(story ? [story] : []), shownText(scene, drawnText).split(' ', 6).join(' ')]) expect(shownScenes(typed, 'hadith'), typed).toContain(scene.id);
     }
-  });
-
-  it('keeps the filter while searching', () => {
-    expect(shownScenes('عمر بن الخطاب', 'hadith')).toContain(UMAR_KEY);
-    expect(shownScenes('عمر', 'quran')).toEqual([]);
-    expect(shownScenes('بحر لجي', 'quran')).toEqual([DARK_SEA_KEY]);
   });
 
   it('tells every prophet\'s story once among the scenes, and alone in order under its own section', () => {

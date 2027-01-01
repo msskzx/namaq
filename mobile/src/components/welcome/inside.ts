@@ -11,7 +11,7 @@ const SHOWS: readonly DriftDoor[] = [
   { label: 'المشاهد', art: 'scenes' },
   { label: 'أصحاب الأخدود', picture: require('../../../assets/scenes/ukhdud.jpg'), shape: TALL, focus: 0.7 },
   { label: 'سورة الشمس', picture: require('../../../assets/scenes/shams.jpg'), shape: TALL, focus: 0.6 },
-  { label: 'حصن أبي رافع', picture: require('../../../assets/scenes/castle.jpg'), shape: TALL, focus: 0.55 },
+  { label: 'عبد الله بن عتيك', picture: require('../../../assets/scenes/castle.jpg'), shape: TALL, focus: 0.55 },
   { label: 'بئر الحديبية', picture: require('../../../assets/scenes/hudaybiyah.jpg'), shape: TALL, focus: 0.76 },
   { label: 'ريح تبوك', picture: require('../../../assets/scenes/tabuk.jpg'), shape: TALL, focus: 0.62 },
   { label: 'قصص الأنبياء', art: 'prophets' },

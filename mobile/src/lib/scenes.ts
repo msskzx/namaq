@@ -7,6 +7,7 @@ import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
 import { DRAWN_SCENES, drawnName, ofBook, ofSurah, sceneKeys } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
+import { PICKED_SCENES } from '@shared/scenes/picked';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { type Game, type GameId } from '@shared/play/games';
 import { nameSearch } from '@shared/search/names';
@@ -69,6 +70,8 @@ const storiesShown = (query: string) => (query.trim() ? prophetsNamed(query) : s
 
 const gamesNamed = nameSearch<Game>(({ name, about }) => [name, about]);
 const gamesShown = (query: string) => (query.trim() ? gamesNamed(shownGames(), plainSpelling(query)) : shownGames()).map(({ id }): SceneItem => ({ game: id }));
+
+export const pickedItems = (): SceneItem[] => PICKED_SCENES.map(scene => ({ scene }));
 
 export function shownItems(query: string, section?: SceneSection): SceneItem[] {
   if (section === 'kids') return gamesShown(query);
