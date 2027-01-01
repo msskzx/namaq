@@ -171,7 +171,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
                 </View>
                 <ChevronLeft size={18} color={palette.muted} />
               </TapRow>
-              {i === 0 && <GuideDot step="adhkar" />}
+              {i === 0 && <GuideDot step="adhkar" lights="two" />}
               </View>
             );
           })}

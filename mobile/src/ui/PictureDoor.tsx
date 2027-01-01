@@ -1,6 +1,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
+import { NameEnd } from '@/ui/NameEnd';
 import ZoomOpen from '@/ui/ZoomOpen';
 import { FadeEdge } from '@/ui/FadeCut';
 import { usePageWidth } from '@/ui/column';
@@ -24,7 +25,7 @@ export default function PictureDoor({ way, picture, tone, name, line }: { way: W
   const beside = useBeside();
   const words = (ink: string, quiet: string) => (
     <>
-      <Text style={{ color: ink, fontSize: size, lineHeight: Math.round(size * 1.42), fontWeight: '700', textAlign: 'right' }}>{name}</Text>
+      <NameEnd><Text style={{ color: ink, fontSize: size, lineHeight: Math.round(size * 1.42), fontWeight: '700', textAlign: 'right' }}>{name}</Text></NameEnd>
       {line ? <Text style={{ color: quiet, fontSize: 14, lineHeight: 28, marginTop: 2, textAlign: 'right' }}>{line}</Text> : null}
     </>
   );

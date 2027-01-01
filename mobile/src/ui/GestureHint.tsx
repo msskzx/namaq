@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import type { Move } from '@/lib/moveHints';
-import { dark, SHADE } from '@/lib/theme';
+import { dark, light, SHADE } from '@/lib/theme';
 import { BEATS, chevronAt, DRAG, dotAt, RISE, rippleAt, STILL } from './gestureMoves';
 import { HIDE, SHOW } from './motion';
 import { Text } from './Text';
@@ -49,7 +49,7 @@ function Ripple({ index, move, beat, colour }: { index: number; move: Move; beat
   return <RingPath cx={SPOT / 2} cy={SPOT / 2} stroke={colour} strokeWidth={1.5} fill="none" animatedProps={ring} />;
 }
 
-function Dot({ move, beat, colour = dark.ink }: { move: Move; beat: SharedValue<number>; colour?: string }) {
+function Dot({ move, beat, colour = light.card }: { move: Move; beat: SharedValue<number>; colour?: string }) {
   const place = useAnimatedStyle(() => {
     const { x, y, shown } = dotAt(move, beat.get());
     return { opacity: shown, transform: [{ translateX: x }, { translateY: y }] };

@@ -66,8 +66,9 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'أضف شخصًا');
     for (const name of ['عمر بن الخطاب', 'عثمان بن عفان']) {
       await page.getByRole('button', { name: 'أضف', exact: true }).first().click();
-      await page.getByPlaceholder('ابحث باسم أو كنية أو لقب').last().fill(name);
+      await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill(name);
       await page.getByRole('dialog').getByRole('button', { name: /^(عُمَرُ|عُثْمَانُ)/ }).first().click();
+      await expect(page.getByRole('dialog')).toBeHidden();
     }
     await bubble(page, 'وصلت. هذا ما يجمع بينهما');
     await backTo(page, '/tarajim');

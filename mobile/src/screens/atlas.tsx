@@ -151,7 +151,7 @@ function BattleCard({ battle, first, height, least, peeks, dated, onTall, palett
         </CutWindow>
       </View>
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
-      {first && <GuideDot step="battle" />}
+      {first && <GuideDot step="battle" lights="across" />}
     </Card>
   );
 }

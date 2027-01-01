@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Circle, CircleCheck } from 'lucide-react-native';
+import Svg, { Circle as Round } from 'react-native-svg';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
@@ -22,7 +23,10 @@ export default function CheckList({ title, closeLabel, onClose, press, items, pa
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, opacity: pressed ? 0.7 : 1 })}>
           {done ? <CircleCheck size={24} color={palette.green} /> : <Circle size={24} color={palette.muted} />}
           <Text style={{ flex: 1, color: done ? palette.muted : palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{label}</Text>
-          {!done && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24 }}>{press}</Text>}
+          {!done && <>
+            <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24 }}>{press}</Text>
+            <Svg width={20} height={20} style={{ marginRight: -4 }}><Round cx={10} cy={10} r={3.5} fill={palette.muted} /><Round cx={10} cy={10} r={8} stroke={palette.muted} strokeWidth={1.2} fill="none" /></Svg>
+          </>}
         </Tap>
       ))}
     </View>
