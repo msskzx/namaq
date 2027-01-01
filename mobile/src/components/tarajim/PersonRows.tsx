@@ -45,12 +45,13 @@ function PersonRow({ person, group, among, onPick, parted, palette }: Shown & { 
 }
 
 export default function PersonRows({ people, among = { people: people.map(({ slug }) => slug).join(',') }, point, ...shown }: Omit<Shown, 'person' | 'among'> & { people: readonly AppPerson[]; among?: Among; point?: React.ReactNode }) {
+  const pointed = people.findIndex(({ slug }) => slug !== PROPHET);
   return (
     <View>
       {people.map((person, i) => (
         <View key={person.slug}>
           <PersonRow person={person} among={among} parted={i > 0 && people[i - 1].slug !== PROPHET} {...shown} />
-          {i === 1 && point}
+          {i === pointed && point}
         </View>
       ))}
     </View>

@@ -11,7 +11,7 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
-import { byVolume, heldGroups, searchPeople, titleFilters } from '@/lib/tarajim';
+import { byVolume, heldGroups, PROPHET, searchPeople, titleFilters } from '@/lib/tarajim';
 import PersonRows from '@/components/tarajim/PersonRows';
 import { GuideHand } from '@/components/HubGuide';
 import PeoplePicture from '@/components/tarajim/PeoplePicture';
@@ -40,6 +40,7 @@ export default function PeopleScreen() {
     const before = all.slice(0, i).reduce((sum, each) => sum + each.people.length, 0);
     return { ...part, people: part.people.slice(0, Math.max(0, more.shown - before)) };
   }).filter(part => part.people.length > 0);
+  const pointed = parts.findIndex(part => part.people.some(({ slug }) => slug !== PROPHET));
   return (
     <PicturePage palette={palette} atHead={headed && atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
@@ -57,7 +58,7 @@ export default function PeopleScreen() {
         {parts.map((part, i) => (
           <View key={part.heading} style={{ gap: 6 }}>
             {part.heading ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text> : null}
-            <PersonRows people={part.people} group={title} among={{ title, find: query.trim() }} point={i === 0 && <GuideHand step="person" />} palette={palette} />
+            <PersonRows people={part.people} group={title} among={{ title, find: query.trim() }} point={i === pointed && <GuideHand step="person" />} palette={palette} />
           </View>
         ))}
       </ScrollView>
