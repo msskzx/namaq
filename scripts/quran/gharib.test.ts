@@ -121,6 +121,15 @@ describe('«ما المعنى؟» meanings', () => {
     expect(picks[0].others).toEqual([4, 5, 1]);
   });
 
+  it('gives a meaning with «بـ» before it, for a word with «بـ», wrong choices of the same kind, and leaves out a «ب» that belongs to the word («بالعدل» with «بقوة», not «باعوها»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote });
+    const picks = meaningPicks([
+      entry(5, 42, 'بالقسط', 'أي بالعدل.'), entry(5, 43, 'بما شروا', 'أي باعوها.'), entry(5, 44, 'خاسئين', 'أي مبعدين.'), entry(5, 45, 'قست', 'أي صلبت.'),
+      entry(51, 47, 'بأيد', 'أي بقوة.'), entry(50, 45, 'بجبار', 'أي بمسلط.'), entry(37, 107, 'بذبح', 'أي بكبش.'),
+    ]);
+    expect([...picks[0].others].sort()).toEqual([4, 5, 6]);
+  });
+
   it('never offers a meaning of a word from the same root', () => {
     const entry = (ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah: 72, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote, roots });
     const picks = meaningPicks([

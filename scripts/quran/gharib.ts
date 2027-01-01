@@ -259,7 +259,13 @@ const shapeOf = (meaning: string) => {
   return `${plain.match(/^(?:ءي|يعني|يريد|ءراد|و?هم|و?هو|و?هي)(?=[\s:]|$)\s*:?/)?.[0].replace(/\s/g, '') ?? ''}…${plain.endsWith('.') ? '.' : ''}`;
 };
 
-const openingParticle = (meaning: string) => letters(meaning).replace(/[^ء-ي\s]/g, ' ').trim().replace(/^ءي\s+/, '').match(/^[وف]?(لا|لم|لن|ما|من|في|علي|ءلي|ءلا|غير|ذات)\s/)?.[1];
+const OWN_FIRST_LETTER = /^(?:ب(?:ادروا|ارا|اسط|اطل|اعو|الي|خيل|دءا|رد|رهان|ست|ساتين|سط|طل|عد|عض|عيد|قي|لغ|ين|يوت)|ل(?:ات|اصق|اهون|حق|حاق|ذيذ|عل|عن|كز|هم|و|يس[ ت]|يل|ينا))/;
+
+const openingParticle = ({ quote }: { quote: string }, meaning: string) => {
+  const opening = letters(meaning).replace(/[^ء-ي\s]/g, ' ').trim().replace(/^ءي\s+/, '').replace(/^[وف](?=[بل])/, '');
+  const attached = OWN_FIRST_LETTER.test(opening) ? undefined : opening.match(/^[بل]/)?.[0];
+  return opening.match(/^[وف]?(لا|لم|لن|ما|من|في|علي|ءلي|ءلا|غير|ذات)\s/)?.[1] ?? (attached && letters(quote).split(/\s+/).some(word => word.replace(/^[وف]/, '').startsWith(attached)) ? attached : undefined);
+};
 
 export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = [], beside: ReadonlyMap<number, number[]> = new Map()): MeaningPick[] {
   const bare = (text: string) => letters(text).replace(/[^ء-ي\s]/g, '');
@@ -276,8 +282,8 @@ export function meaningPicks(entries: { surah: number; text: string; places: Gha
     const lit = (entry: { surah: number; places: GharibPlace[] }) => `${entry.surah}:${entry.places[0][0]}:${entry.places[0][1]}`;
     const explained = new Set([lit(item.entry)]);
     const named = beside.get(item.at) ?? [];
-    const particle = openingParticle(item.meaning);
-    const alike = new Set(askable.filter(other => named.includes(other.at) || (particle && openingParticle(other.meaning) === particle)).map(other => other.at));
+    const particle = openingParticle(item.entry, item.meaning);
+    const alike = new Set(askable.filter(other => named.includes(other.at) || (particle && openingParticle(other.entry, other.meaning) === particle)).map(other => other.at));
     const rank = (at: number) => Number(named.includes(at)) * 2 + Number(alike.has(at));
     const pool = askable
       .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && (alike.has(other.at) || Math.abs(other.entry.surah - item.entry.surah) <= 3)
