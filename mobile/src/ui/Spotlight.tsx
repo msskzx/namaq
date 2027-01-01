@@ -21,11 +21,11 @@ const ShadePath = Animated.createAnimatedComponent(Path);
 
 export type Lights = 'this' | 'across' | 'two' | 'down';
 
-type Lit = { lights: Lights; dotBelow?: boolean };
+type Lit = { lights: Lights; dotBelow?: number };
 
 export const SpotlightOn = (lit: Lit) => (useIsFocused() ? <Held {...lit} /> : null);
 
-function Held({ lights, dotBelow = false }: Lit) {
+function Held({ lights, dotBelow }: Lit) {
   const ref = useAnimatedRef<Animated.View>();
   const { width, height } = useWindowDimensions();
   useOnChange([ref], () => {
@@ -41,10 +41,10 @@ function Held({ lights, dotBelow = false }: Lit) {
   useFrameCallback(() => {
     const at = measure(ref);
     if (!at) return;
-    const room = dotBelow ? AROUND : 0;
+    const room = dotBelow !== undefined ? AROUND : 0;
     const wide = lights !== 'this';
     const tall = lights === 'down' ? height + ROUND - at.pageY : lights === 'two' ? 2 * at.height : at.height;
-    const now = { x: wide ? -ROUND : at.pageX - room, y: at.pageY - room, width: wide ? width + 2 * ROUND : at.width + 2 * room, height: tall + 2 * room, dot: dotBelow ? at.pageY + at.height : 0 };
+    const now = { x: wide ? -ROUND : at.pageX - room, y: at.pageY - room, width: wide ? width + 2 * ROUND : at.width + 2 * room, height: tall + 2 * room, dot: dotBelow !== undefined ? at.pageY + at.height + dotBelow : 0 };
     const was = target.get();
     if (now.y > height || now.y + now.height < 0) { if (was.width) target.set(NOTHING); return; }
     if (now.x !== was.x || now.y !== was.y || now.width !== was.width || now.height !== was.height) target.set(now);

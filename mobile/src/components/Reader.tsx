@@ -78,6 +78,7 @@ const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 const BARS_IDLE = 4000;
 const TURNS_BEFORE_HINT = 3;
+const UNDER_NAME = 10;
 type Place = ReaderPlace & { position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; reviewScope?: ReviewScope; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
   isRecord(value) && isKey(value.start as string) && (value.shown === null || isKey(value.shown as string)) && isNumberIn(0, Infinity)(value.words) && (value.gaps === undefined || (Array.isArray(value.gaps) && value.gaps.every(isNumberIn(0, Infinity))));
@@ -558,7 +559,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />{!reciting && !reciteSheet && <GuideDot step="recite" at="under" />}</View>
+            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />{!reciting && !reciteSheet && <GuideDot step="recite" at="under" drop={UNDER_NAME} />}</View>
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
