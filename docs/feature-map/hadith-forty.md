@@ -36,8 +36,8 @@ flowchart RL
 |  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:67](../../mobile/src/components/FortyHadith.tsx#L67) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:52](../../mobile/src/components/scenes/SceneCard.tsx#L52) |
-| `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:25](../../mobile/src/screens/hadithForty.tsx#L25) |
-| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:50](../../mobile/src/screens/hadithForty.tsx#L50) |
+| `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:26](../../mobile/src/screens/hadithForty.tsx#L26) |
+| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:52](../../mobile/src/screens/hadithForty.tsx#L52) |
 
 ## Sheets
 

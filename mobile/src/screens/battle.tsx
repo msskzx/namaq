@@ -4,6 +4,7 @@ import TopBar from '@/ui/TopBar';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { battleOf } from '@/lib/battles';
 import { BattleView } from '@/components/BattleView';
 
@@ -12,6 +13,7 @@ export default function BattleScreen() {
   const bottom = useTabBarSpace();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const battle = battleOf(slug);
+  useStepDone('battle', !!battle);
   return (
     <PicturePage palette={palette} atHead={atHead && !!battle}>
       <TopBar back={back} />

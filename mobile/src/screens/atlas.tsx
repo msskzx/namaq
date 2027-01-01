@@ -62,11 +62,14 @@ import { KindChips, NameRow, placeNamesOf, personPlaces, pickedPlaces } from '@/
 import { personLifeAndStories } from '@/lib/life';
 import { findPerson, ofName } from '@/lib/tarajim';
 import { usePlaceRise } from '@/components/battles/usePlaceRise';
+import { GuideDot } from '@/components/HubGuide';
+import { noteSecondPress, useGuiding } from '@/lib/guides';
 
 const PIN_ROOM = 12;
 const PANEL_PAD = 16;
 const GAP = 8;
 const CARDS = 200;
+const FIRST_TO_READ = 'badr';
 const CARD_PEEK = 30;
 const NOTE = 84;
 const NAMES = 56;
@@ -129,7 +132,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
   );
 }
 
-function BattleCard({ battle, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
+function BattleCard({ battle, first, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; first: boolean; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
   const said = battle.place?.quote;
   return (
     <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ minHeight: least, maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
@@ -148,6 +151,7 @@ function BattleCard({ battle, height, least, peeks, dated, onTall, palette }: { 
         </CutWindow>
       </View>
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
+      {first && <GuideDot step="battle" lights="across" />}
     </Card>
   );
 }
@@ -189,7 +193,9 @@ export default function AtlasScreen() {
   const [crowd, setCrowd] = useState<string[]>([]);
   const [target, setTarget] = useState<Target>();
   const [opening, setOpening] = useState(0);
+  const guided = useGuiding('battle');
   const byBattles = choice === 'battles';
+  useOnChange([byBattles], () => noteSecondPress('battle', byBattles));
   const year = typeof stop === 'number' ? stop : undefined;
   const known = mapPlaces();
   const chosen = useMemo(() => {
@@ -274,7 +280,7 @@ export default function AtlasScreen() {
   }, [query, years]);
   const clearPlaces = () => { setPicked([]); setCrowd([]); };
   const pickMine = (to: string) => { setKeyOpen(false); setChoice(undefined); setStop(undefined); clearPlaces(); setFound(undefined); setMine(to); goHome(); };
-  const pickChoice = (to: MapChoice) => { setKeyOpen(false); setMine(undefined); setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(0); setFound(undefined); goHome(); };
+  const pickChoice = (to: MapChoice) => { setKeyOpen(false); setMine(undefined); setChoice(to); setStop(to === 'battles' ? 'all' : undefined); clearPlaces(); setAt(guided ? Math.max(0, stopBattles(BATTLES, 'all').findIndex(battle => battle.slug === FIRST_TO_READ)) : 0); setFound(undefined); goHome(); };
   const pickPlaces = (names: string[]) => {
     const points = known.flatMap(place => (place.at && names.includes(place.name) ? [place.at] : []));
     const together = !wide && names.length > 1;
@@ -468,7 +474,7 @@ export default function AtlasScreen() {
             </Card>
           )}
           {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} progress={passed} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
+            renderPage={battle => <BattleCard battle={battle} first={battle.slug === FIRST_TO_READ} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
           {!personal && noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[String(stop)] ?? CARDS - GAP) + GAP : 0 }}>
             <GlassBar label="العهد" plain panel><YearNote year={noted} palette={palette} /></GlassBar>
           </View>}

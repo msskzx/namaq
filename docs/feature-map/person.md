@@ -83,8 +83,8 @@ flowchart RL
 | `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:74](../../mobile/src/components/tarajim/PersonPlaces.tsx#L74) |
 |  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:76](../../mobile/src/components/tarajim/PersonPlaces.tsx#L76) |
 | `PersonPlaces` | (onPin) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:93](../../mobile/src/components/tarajim/PersonPlaces.tsx#L93) |
-| `OnePerson` | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:36](../../mobile/src/screens/person.tsx#L36) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:50](../../mobile/src/screens/person.tsx#L50) |
+| `OnePerson` | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:37](../../mobile/src/screens/person.tsx#L37) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:52](../../mobile/src/screens/person.tsx#L52) |
 
 ## Sheets
 

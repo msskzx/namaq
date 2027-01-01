@@ -12,6 +12,7 @@ import { goTo } from '@/lib/ways';
 import { ayatFound } from '@/lib/ayahSearch';
 import { useSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow, SurahListRow } from '@/components/AyahListRow';
+import { GuideDot } from '@/components/HubGuide';
 
 type Row = { kind: 'surah'; surah: SurahRow } | { kind: 'ayah'; key: string };
 
@@ -36,8 +37,8 @@ export default function AyatScreen() {
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: bottom }}
         ListHeaderComponent={<View style={{ paddingHorizontal: PAGE_GUTTER }}><PageHead art="ayat" title="الآيات" palette={palette} /></View>}
         ListEmptyComponent={onlyWaits(query) ? undefined : <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
-        renderItem={({ item }) => (item.kind === 'surah'
-          ? <SurahListRow surah={item.surah} onOpen={() => openSurah(item.surah.number)} palette={palette} />
+        renderItem={({ item, index }) => (item.kind === 'surah'
+          ? <View><SurahListRow surah={item.surah} onOpen={() => openSurah(item.surah.number)} palette={palette} />{index === 0 && <GuideDot step="ayah" />}</View>
           : <AyahListRow ayahKey={item.key} named palette={palette} />)} />
     </PicturePage>
   );

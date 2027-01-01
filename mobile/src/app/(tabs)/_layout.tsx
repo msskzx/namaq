@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { Tabs } from 'expo-router/js-tabs';
 import { useSegments } from 'expo-router';
+import Spotlight from '@/ui/Spotlight';
+import GuideBubble from '@/components/GuideBubble';
 import TabBar from '@/ui/TabBar';
 import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
 import { noteTab, noteTabs } from '@/lib/ways';
@@ -21,6 +23,7 @@ export default function TabsLayout() {
   });
   const land = (slot: number) => { if (SWIPE_ORDER[slot]) navigation.current?.navigate(SWIPE_ORDER[slot]); };
   return (
+    <>
     <SwipeTabs onSlot={land}>
       <Tabs tabBar={props => <TabBar {...props} />} backBehavior="history" detachInactiveScreens={false}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
@@ -43,5 +46,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="(quran)" />
       </Tabs>
     </SwipeTabs>
+    <Spotlight />
+    <GuideBubble />
+    </>
   );
 }

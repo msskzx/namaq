@@ -3,6 +3,7 @@ import { Image, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { LucideProps } from 'lucide-react-native';
 import { PICTURE_JOIN } from '@shared/pictureJoin';
+import { NameEnd } from '@/ui/NameEnd';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { InsideCard, OpenCards } from '@/ui/cardContext';
@@ -81,7 +82,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const pressSub = (text: React.ReactElement) => press(openSub && { onPress: openSub, label: sub ?? title }, text);
   const words = (color: string, subColor: string) => (
     <>
-      {press(split, <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>)}
+      {press(split, <NameEnd><Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text></NameEnd>)}
       {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, marginTop: SUB_GAP, textAlign: 'right', ...(door ? { ...DOOR_LINE, marginTop: 2 } : {}) }}>{sub}</Text>) : null}
     </>
   );

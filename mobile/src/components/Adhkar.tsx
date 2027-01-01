@@ -36,7 +36,9 @@ import SceneLinkCard from './scenes/SceneLinkCard';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import PrayerRug from './PrayerRug';
+import { GuideDot } from '@/components/HubGuide';
 
 export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': CircleDashed, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage, wudu: Droplets, adhan: Volume2, mosque: Mosque, 'in-prayer': PrayerRug, distress: LifeBuoy, illness: Bandage, death: Leaf, weather: CloudRain } as const;
 const GAP = 16;
@@ -159,7 +161,8 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             const said = saidOf(count, occasion);
             const sub = said ? `${adhkarCount(all)}، قلت ${num(said)}${today(occasion)}` : adhkarCount(all);
             return (
-              <TapRow key={occasion} onPress={() => showAdhkar(occasion)} label={`أذكار ${ADHKAR_TITLES[occasion]}، ${sub}`}
+              <View key={occasion}>
+              <TapRow onPress={() => showAdhkar(occasion)} label={`أذكار ${ADHKAR_TITLES[occasion]}، ${sub}`}
                 style={{ alignItems: 'center', gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>
                 <Icon size={22} color={said === all ? palette.green : palette.ink} />
                 <View style={{ flex: 1 }}>
@@ -168,6 +171,8 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
                 </View>
                 <ChevronLeft size={18} color={palette.muted} />
               </TapRow>
+              {i === 0 && <GuideDot step="adhkar" lights="two" />}
+              </View>
             );
           })}
         </Card>}
@@ -216,6 +221,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
 
 export default function Adhkar({ query = '', palette, onPlace }: { query?: string; palette: Palette; onPlace: () => void }) {
   const occasion = useAdhkarPlace();
+  useStepDone('adhkar', occasion !== null);
   return occasion && !query.trim() ? <TimeList occasion={occasion} palette={palette} onPlace={onPlace} /> : <Times query={query} palette={palette} />;
 }
 

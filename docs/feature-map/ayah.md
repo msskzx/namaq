@@ -32,21 +32,21 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:41](../../mobile/src/screens/ayah.tsx#L41) |
-| `AyahPage` | (doors) | [قسم من الآية](ayah-part.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [المشهد](scene.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [القصة](story.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [الكتاب](book.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [الترجمة](person.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [مقارنة السور](compare.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [القراءات](qiraat.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [نوع من فواتح السور](opening-kind.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [نوع من الأقسام](oath-part.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (doors) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:57](../../mobile/src/screens/ayah.tsx#L57) |
-|  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:77](../../mobile/src/screens/ayah.tsx#L77) |
+| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:43](../../mobile/src/screens/ayah.tsx#L43) |
+| `AyahPage` | (doors) | [قسم من الآية](ayah-part.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [المشهد](scene.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [القصة](story.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [الكتاب](book.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [الترجمة](person.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [مقارنة السور](compare.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [القراءات](qiraat.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [نوع من فواتح السور](opening-kind.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [نوع من الأقسام](oath-part.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (doors) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:59](../../mobile/src/screens/ayah.tsx#L59) |
+|  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:79](../../mobile/src/screens/ayah.tsx#L79) |
 
 ## Sheets
 

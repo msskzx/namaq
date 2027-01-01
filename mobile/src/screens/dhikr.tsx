@@ -16,6 +16,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
 import { useDhikrCounter } from '@/lib/adhkar';
 import { goTo } from '@/lib/ways';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import type { Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 
@@ -35,6 +36,7 @@ export default function DhikrScreen() {
   const params = useLocalSearchParams<{ occasion?: string; id?: string }>();
   const occasion: AdhkarOccasion = (ADHKAR_OCCASIONS as readonly string[]).includes(params.occasion ?? '') ? params.occasion as AdhkarOccasion : 'morning';
   const items = adhkarFor(occasion);
+  useStepDone('adhkar', true);
   const [index, setIndex] = useState(() => Math.max(0, items.findIndex(item => item.id === params.id)));
   const { palette, pages, atHead } = usePicturePage('adhkar', String(index));
   const { counts: count, tap: sayOne, reset } = useDhikrCounter();
