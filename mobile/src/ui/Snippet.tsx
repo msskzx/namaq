@@ -37,7 +37,7 @@ export function SnippetDoor({ art, label, line, width, height, words = 1, on = f
       <View style={{ flex: 1, borderRadius: on ? CORNER - edge : 0, overflow: 'hidden', justifyContent: 'center', paddingRight: height * 0.16, backgroundColor: ON_PICTURE.ground }}>
         <Image source={HEAD_ART[art]} accessible={false} fadeDuration={0} style={{ position: 'absolute', bottom: 0, left: 0, width: width - 2 * edge, height: width * HEAD_ART_SHAPE }} />
         <DoorName label={label} height={height} words={words} />
-        {line ? <Text allowFontScaling={false} style={{ color: ON_PICTURE.ink, fontSize: height * 0.17, lineHeight: height * 0.27, textAlign: 'right' }}>{line}</Text> : null}
+        {line ? <Text allowFontScaling={false} style={{ color: ON_PICTURE.ink, fontSize: height * 0.145, lineHeight: height * 0.27, textAlign: 'right' }}>{line}</Text> : null}
       </View>
     </View>
   );
