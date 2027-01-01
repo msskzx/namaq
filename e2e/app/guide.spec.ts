@@ -102,7 +102,7 @@ test.describe('the first-visit checklist', () => {
       await page.getByRole('radio', { name: 'الغزوات' }).click();
       await bubble(page, 'اضغط أي موضع على الخريطة');
       await page.getByRole('button', { name: place }).click();
-      await bubble(page, 'وصلت. هنا وقعت، وتفاصيلها في البطاقة');
+      await bubble(page, 'وصلت. هنا وقعت. اضغط البطاقة لتقرأ عنها');
       await backTo(page, '/tarajim');
     });
     await expect(ticked(page, 'اعرف أين وقعت غزوة')).toBeVisible();
