@@ -259,7 +259,7 @@ const shapeOf = (meaning: string) => {
   return `${plain.match(/^(?:ءي|يعني|يريد|ءراد|و?هم|و?هو|و?هي)(?=[\s:]|$)\s*:?/)?.[0].replace(/\s/g, '') ?? ''}…${plain.endsWith('.') ? '.' : ''}`;
 };
 
-const OWN_FIRST_LETTER = /^(?:ب(?:ادروا|ارا|اسط|اطل|اعو|الي|خيل|دءا|رد|رهان|ست|ساتين|سط|طل|عد|عض|عيد|قي|لغ|ين|يوت)|ل(?:ات|اصق|اهون|حق|حاق|ذيذ|عل|عن|كز|هم|و|يس[ ت]|يل|ينا))/;
+const OWN_FIRST_LETTER = /^(?:ب(?:ادروا|ارا|اسط|اطل|اعو|الي|خيل|دءا|رد|رهان|ست|ساتين|سط|طل|عد|عض|عيد|قي|لغ|ين|يوت)|ل(?:ات|اصق|اهون|حق|حاق|ذيذ|عل|عن|كز|هم|و|يس[ ت]|يل|ينا|ي(?:\s|$)))/;
 
 const openingParticle = ({ quote }: { quote: string }, meaning: string) => {
   const opening = letters(meaning).replace(/[^ء-ي\s]/g, ' ').trim().replace(/^ءي\s+/, '').replace(/^[وف](?=[بل])/, '');
@@ -269,7 +269,7 @@ const openingParticle = ({ quote }: { quote: string }, meaning: string) => {
 
 export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = [], beside: ReadonlyMap<number, number[]> = new Map()): MeaningPick[] {
   const bare = (text: string) => letters(text).replace(/[^ء-ي\s]/g, '');
-  const clash = (a: string, b: string) => apart.some(([x, y]) => (bare(a).includes(x) && bare(b).includes(y)) || (bare(a).includes(y) && bare(b).includes(x)));
+  const clash = (a: string, b: string) => apart.map(pair => pair.map(bare)).some(([x, y]) => (bare(a).includes(x) && bare(b).includes(y)) || (bare(a).includes(y) && bare(b).includes(x)));
   const askable = entries.map((entry, at) => ({ at, entry, meaning: meaningOf(entry) })).filter((item): item is { at: number; entry: typeof entries[number]; meaning: string } => !!item.meaning);
   const picks: MeaningPick[] = [];
   for (const item of askable) {

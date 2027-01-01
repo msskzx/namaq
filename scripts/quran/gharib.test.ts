@@ -130,6 +130,13 @@ describe('«ما المعنى؟» meanings', () => {
     expect([...picks[0].others].sort()).toEqual([4, 5, 6]);
   });
 
+  it('keeps a pair in apart out of each other\'s choices when it is written with a hamza («القرآن» and «الكذب»)', () => {
+    const entry = (surah: number, quote: string, meaning: string) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[surah, 0, 0]] as [number, number, number][], quote });
+    const entries = [entry(24, 'بالإفك', 'أي بالكذب.'), entry(25, 'به', 'أي بالقرآن.'), entry(23, 'بذكرهم', 'أي بشرفهم.'), entry(22, 'بسبب', 'أي بحبل.'), entry(27, 'بسلطان', 'أي بعذر.')];
+    expect(meaningPicks(entries)[0].others).toContain(1);
+    expect(meaningPicks(entries, [['القرآن', 'الكذب']])[0].others).toEqual([2, 3, 4]);
+  });
+
   it('never offers a meaning of a word from the same root', () => {
     const entry = (ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah: 72, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote, roots });
     const picks = meaningPicks([
