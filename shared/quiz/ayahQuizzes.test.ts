@@ -3,6 +3,8 @@ import { inJuzRange } from '../quran/juz';
 import bank from '../data/quran/ayahQuizzes.json';
 import { balaghaQuiz, irabQuiz, qiraatQuiz, qiraatWhoQuiz, tafsirQuiz, type AyahQuizzes } from './ayahQuizzes';
 import { hideQuotes, quotesOf, stem } from './ayahQuizText';
+import { irabWordsAt } from '../quran/irabData';
+import { corpusWords } from '../quran/words';
 import { num } from '../quran/arabicNumber';
 import { qiraatOf } from '../quran/qiraatData';
 import { READERS, RIWAYAT, wholeReaders } from '../quran/qiraat';
@@ -46,6 +48,27 @@ describe('the four ayah quizzes', () => {
       expect(question.choices).toHaveLength(3);
       expect(Object.keys(question.whereOf!).sort()).toEqual(question.choices.map(choice => choice.value).sort());
       for (const choice of question.choices) expect(choice.labelArabic).toMatch(new RegExp(` ${num(Number(choice.value.split(':')[1]))}$`));
+    }
+  });
+
+  it('«ما إعرابها؟» offers the noun or predicate of «كان», «إنّ» or «أنّ» only when the ayah has that word', () => {
+    const verb = (key: string) => irabWordsAt(key).some(line => line.morph.split(' · ').some(part => part.startsWith('فعل') && part.includes('من الأفعال الناقصة')));
+    const particle = (key: string, words: string[], letter: string) => words.some((word, at) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${letter}[\u064B-\u0652]*ن`).test(word)
+      && corpusWords(key, at).some(i => irabWordsAt(key)[i].morph.includes('الحروف الناسخة')));
+    for (const question of irabQuiz.questions(whole, 'medium', seeded(4))) {
+      const offered = question.choices.map(choice => choice.labelArabic).join();
+      if (offered.includes('كان')) expect(verb(question.ayahKey!), question.key).toBe(true);
+      if (offered.includes('إن')) expect(particle(question.ayahKey!, question.quran!, 'إ'), question.key).toBe(true);
+      if (offered.includes('أن')) expect(particle(question.ayahKey!, question.quran!, 'أ'), question.key).toBe(true);
+    }
+  });
+
+  it('«ما إعرابها؟» never calls a word the subject of a passive verb', () => {
+    for (const question of irabQuiz.questions(whole, 'medium', seeded(5))) {
+      const right = question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;
+      const lines = irabWordsAt(question.ayahKey!);
+      const head = lines[corpusWords(question.ayahKey!, question.marked![0])[0]].head;
+      if (right === 'فاعل' && head !== null) expect(lines[head].morph, question.key).not.toContain('لم يُسمَّ فاعلُه');
     }
   });
 

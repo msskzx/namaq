@@ -20,7 +20,7 @@ import { BROAD_TERMS, termOf } from '../../shared/quran/balaghaTerms';
 // see docs/feed-cards.md
 const OUT = join(__dirname, '../../shared/data/quran/ayahQuizzes.json');
 const REVIEW = join(__dirname, 'ayahQuizReview.json');
-type Review = { tafsir: Record<string, string>; avoid: Record<string, string[]>; drop: Record<string, string> };
+type Review = { tafsir: Record<string, string>; avoid: Record<string, string[]>; drop: Record<string, string>; irab: Record<string, string> };
 const review: Review = JSON.parse(readFileSync(REVIEW, 'utf8'));
 const dropped = (id: string) => id in review.drop;
 let random = seededRandom(20261118);
@@ -137,11 +137,20 @@ const ADVERBS = new Set(['غير', 'مكان', 'يوم', 'حين', 'قبل', 'ب
 const NUMBERS = new Set(['ألف', 'مأي', 'ثني', 'ثلث', 'ربع', 'خمس', 'سدس', 'سبع', 'ثمن', 'تسع', 'عشر', 'وحد']);
 const SET_PHRASES = new Set(['سبحان', 'سنه', 'وعد', 'صبغه']);
 const KANA = /الجذر \((?:كون|ليس|صبح|ظلل|بيت|مسي|صير|زول|برح|فتأ|دوم)\)/;
+const opensWith = (ayah: BranchAyah, at: number, particle: string) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${particle === 'إن' ? 'إ' : 'أ'}[\u064B-\u0652]*ن`).test(ayah.words[at] ?? '');
+function possible(ayah: BranchAyah, role: string, lines: ReturnType<typeof irabWordsAt>): boolean {
+  const governor = role.match(/^(?:اسم|خبر) (كان|إن|أن)$/)?.[1];
+  if (!governor) return true;
+  if (governor === 'كان') return lines.some(line => line.morph.split(' · ').some(part => part.startsWith('فعل') && part.includes('من الأفعال الناقصة')));
+  return lines.some((line, at) => /الحروف الناسخة/.test(line.morph) && opensWith(ayah, at, governor));
+}
 function settled(ayah: BranchAyah, word: number, role: string, lines: ReturnType<typeof irabWordsAt>): boolean {
   const line = lines[word];
   const head = line.head;
   if ((role === 'فاعل' || role === 'نائب فاعل') && (head === null || head > word || !lines[head]?.morph.startsWith('فعل'))) return false;
   if ((role === 'فاعل' || role === 'نائب فاعل') && head !== null && /\u0651[\u064B-\u0650]*$/.test(ayah.words[head] ?? '')) return false;
+  if (role === 'فاعل' && head !== null && /لم يُسمَّ فاعلُه/.test(lines[head]?.morph ?? '')) return false;
+  if (role === 'فاعل' && /يۡ?نِ$/.test(ayah.words[word] ?? '')) return false;
   if (/^(?:اسم|خبر) كان$/.test(role) && ayah.words.some(other => stem(other) === 'كيف')) return false;
   if ((role === 'فاعل' || role === 'مفعول به') && lines.some(other => other.morph.startsWith('فعل') && KANA.test(other.morph))) return false;
   const root = (morph: string | undefined) => morph?.match(/الجذر \((.+?)\)/)?.[1];
@@ -159,8 +168,7 @@ function settled(ayah: BranchAyah, word: number, role: string, lines: ReturnType
     let at = head;
     for (let steps = 0; at !== null && !/الحروف الناسخة/.test(lines[at]?.morph ?? ''); steps++) at = steps < 3 ? lines[at]?.head ?? null : null;
     if (at === null || at > word) return false;
-    const written = (ayah.words[at] ?? '').replace(/^[وف]/, '');
-    if (!written.startsWith(particle === 'إن' ? 'إ' : 'أ')) return false;
+    if (!opensWith(ayah, at, particle)) return false;
     for (let between = at + 1; between < word; between++) {
       const morph = lines[between]?.morph ?? '';
       if (/ضمير منفصل|ظرف|حرف جر/.test(morph)) return false;
@@ -175,6 +183,7 @@ function irabBank() {
   const out: AyahQuizzes['irab']['questions'] = [];
   for (const ayah of ayat) {
     const lines = irabWordsAt(ayah.key);
+    const byCorpus = { ...ayah, words: lines.map((_, i) => ayah.words.find((_word, at) => corpusWords(ayah.key, at).includes(i)) ?? '') };
     const fit = ayah.words.flatMap((_, at) => {
       const under = corpusWords(ayah.key, at);
       if (under.length !== 1) return [];
@@ -182,7 +191,8 @@ function irabBank() {
       if (!line?.role || !(line.role in CASES)) return [];
       const parts = line.morph.split(' · ').filter(part => part !== 'أل التعريف');
       if (parts.length !== 1 || !parts[0].startsWith('اسم') || !parts[0].includes(CASES[line.role])) return [];
-      if (!settled(ayah, under[0], line.role, lines)) return [];
+      if (`${ayah.key}:${at}` in review.irab) return [];
+      if (!settled(byCorpus, under[0], line.role, lines)) return [];
       return [{ at, role: line.role }];
     });
     if (!fit.length || dropped(`irab:${ayah.key}`)) continue;
@@ -192,7 +202,7 @@ function irabBank() {
     const { at, role } = rarest[Math.floor(random() * rarest.length)];
     asked.set(role, least + 1);
     const mates = (one: string) => SAME.find(pair => pair.includes(one)) ?? [one];
-    const others = shuffle(roles.filter(other => !mates(role).includes(other)), random);
+    const others = shuffle(roles.filter(other => !mates(role).includes(other) && possible(byCorpus, other, lines)), random);
     const partner = PARTNER[role] && !mates(role).includes(PARTNER[role]) ? PARTNER[role] : others.find(other => CASES[other] !== CASES[role])!;
     const third = others.find(other => other !== partner && CASES[other] !== CASES[partner] && !mates(partner).includes(other))!;
     const fourth = others.find(other => ![partner, third].some(taken => mates(taken).includes(other)))!;
