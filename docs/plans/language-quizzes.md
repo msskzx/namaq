@@ -11,7 +11,7 @@ samples in `/mnt/project-files/language-quiz/samples.md` and asked for all seven
    لفظه» (pick every word he says it of, among words he calls «جمع» of a singular that spells the same root).
    `shared/quiz/lexiconMeaning.ts`, `shared/quiz/lexiconSingular.ts`.
 3. «كيف يُضبط؟» (the vowel al-Razi gives a word's first letter), «ما جمعها؟» (the plurals he gives a word) and «ما معناها؟»
-   (a definition of two words or more, asked both ways). `shared/quiz/lexiconVowel.ts`, `shared/quiz/lexiconPlural.ts`,
+   (a definition of two words or more, half of them asked from the word and half from the meaning). `shared/quiz/lexiconVowel.ts`, `shared/quiz/lexiconPlural.ts`,
    `shared/quiz/lexiconDefinition.ts`.
 
 The scans run at build time (`npm run model:quiz-pools`): `shared/quiz/pools.json` holds each line as places in its entry, never a copy of its words, and `pools.test.ts` keeps it equal to the scan.
@@ -93,4 +93,8 @@ swallowed. Each choice shows its own line after the answer.
 «ما معناها؟» takes a definition of two to eight words that opens with a noun («ال…», «مَا», «ضَرْبٌ», «شَجَرٌ», «نَبْتٌ»…), so
 fragments that lean on the line before («لِلشَّاةِ وَغَيْرِهَا», «فَإِنْ قُلْتَ») are left out. Definitions starting with «ضد», «ولد»,
 «صوت», «موضع» stay with their own kinds. The word-to-meaning question says «من معاني» as «من معانيها» does. A wrong
-choice shares no content word with the answer's definition, and neither word appears in the other's definition.
+choice shares no content word with the answer's definition, and neither word appears in the other's definition. Each definition is
+asked in one direction that never changes, so a question that was read stays the one shown.
+
+A definition or a meaning held in `held.json` is not a wrong choice either, since most carry a misprint. `ALSO_MEANS` and
+`ALSO_NEAR` name the wrong choices a reader found to fit the asked word too.

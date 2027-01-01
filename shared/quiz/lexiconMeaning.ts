@@ -2,6 +2,7 @@
 
 import { fixedOrder, shuffle, type Random } from './random';
 
+import { isHeld } from './held';
 import { uniqueSources } from './sources';
 import { WRONG, bareWord, meaningOf, nameOfPair, placeOfPair, sideOf, type Pair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
@@ -37,12 +38,15 @@ export function kin(...words: string[]) {
   return new Set([...near].flatMap(side => [...tiesOf(side)]));
 }
 
+const keyOf = (pair: Pair) => `${LEXICON_MEANING}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`;
+const ALSO_MEANS: Record<string, string> = { خزعبيل: 'مزاح', خلق: 'ابتداا', رعيه: 'خلق', ركس: 'رجوع', تشبيه: 'موافقه', مشاكله: 'تمثيل', عباده: 'خشوع', نقيبه: 'خلقه', حماسه: 'قوه', منه: 'شجاعه', هبه: 'نشاط', وصب: 'عذاب', داا: 'عاهه', قرا: 'انقطاع' };
+
 function meaningWrong(asked: Pair): string[] {
   const used = kin(asked.word, ...glossPairs().filter(pair => bareWord(pair.word) === bareWord(asked.word)).map(pair => pair.other));
   const picked: string[] = [];
   for (const pair of fixedOrder(glossPairs(), nameOfPair(asked), placeOfPair)) {
     if (picked.length === WRONG) break;
-    if (used.has(sideOf(pair.other)) || picked.some(each => kin(each).has(sideOf(pair.other)))) continue;
+    if (isHeld(LEXICON_MEANING, keyOf(pair)) || ALSO_MEANS[bareWord(asked.word)] === bareWord(pair.other) || used.has(sideOf(pair.other)) || picked.some(each => kin(each).has(sideOf(pair.other)))) continue;
     picked.push(pair.other);
   }
   return picked;
@@ -51,7 +55,7 @@ function meaningWrong(asked: Pair): string[] {
 function meaningQuestion(pair: Pair, random: Random): ChoiceQuestion {
   const choices = shuffle([pair.other, ...meaningWrong(pair)], random);
   return {
-    key: `${LEXICON_MEANING}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`,
+    key: keyOf(pair),
     family: LEXICON_MEANING,
     promptArabic: `من معاني «${pair.word}» في مختار الصحاح:`,
     choices: choices.map(value => ({ value, labelArabic: value })),

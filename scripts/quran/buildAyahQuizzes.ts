@@ -138,7 +138,9 @@ const NUMBERS = new Set(['ألف', 'مأي', 'ثني', 'ثلث', 'ربع', 'خم
 const SET_PHRASES = new Set(['سبحان', 'سنه', 'وعد', 'صبغه']);
 const KANA = /الجذر \((?:كون|ليس|صبح|ظلل|بيت|مسي|صير|زول|برح|فتأ|دوم)\)/;
 const opensWith = (ayah: BranchAyah, at: number, particle: string) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${particle === 'إن' ? 'إ' : 'أ'}[\u064B-\u0652]*ن`).test(ayah.words[at] ?? '');
-function possible(ayah: BranchAyah, role: string, lines: ReturnType<typeof irabWordsAt>): boolean {
+const rootOf = (morph: string | undefined) => morph?.match(/الجذر \((.+?)\)/)?.[1];
+function possible(ayah: BranchAyah, role: string, lines: ReturnType<typeof irabWordsAt>, word: number): boolean {
+  if (role === 'تمييز' && NUMBERS.has(rootOf(lines[word - 1]?.morph) ?? '')) return false;
   const governor = role.match(/^(?:اسم|خبر) (كان|إن|أن)$/)?.[1];
   if (!governor) return true;
   if (governor === 'كان') return lines.some(line => line.morph.split(' · ').some(part => part.startsWith('فعل') && part.includes('من الأفعال الناقصة')));
@@ -153,16 +155,15 @@ function settled(ayah: BranchAyah, word: number, role: string, lines: ReturnType
   if (role === 'فاعل' && /يۡ?نِ$/.test(ayah.words[word] ?? '')) return false;
   if (/^(?:اسم|خبر) كان$/.test(role) && ayah.words.some(other => stem(other) === 'كيف')) return false;
   if ((role === 'فاعل' || role === 'مفعول به') && lines.some(other => other.morph.startsWith('فعل') && KANA.test(other.morph))) return false;
-  const root = (morph: string | undefined) => morph?.match(/الجذر \((.+?)\)/)?.[1];
   const indefinite = !line.morph.includes('أل التعريف') && !/علم/.test(line.morph) && !lines.some(other => other.head === word && /مضاف إليه/.test(other.role ?? ''));
   if (role === 'مفعول به' && (indefinite || /نكرة|مصدر/.test(line.morph))) return false;
   const bare = stem(ayah.words[word] ?? '').replace(/ا$/, '');
-  if (role !== 'مضاف إليه' && (ADVERBS.has(bare) || NUMBERS.has(root(line.morph) ?? ''))) return false;
-  if (role === 'مفعول مطلق' && !SET_PHRASES.has(bare) && !lines.some(other => other.morph.startsWith('فعل') && root(other.morph) === root(line.morph))) return false;
+  if (role !== 'مضاف إليه' && (ADVERBS.has(bare) || NUMBERS.has(rootOf(line.morph) ?? ''))) return false;
+  if (role === 'مفعول مطلق' && !SET_PHRASES.has(bare) && !lines.some(other => other.morph.startsWith('فعل') && rootOf(other.morph) === rootOf(line.morph))) return false;
   if (role === 'مفعول به' && head !== null && /الجذر \((?:دخل|سبق|سكن)\)/.test(lines[head]?.morph ?? '') && !/الوزن \(أَفْعَلَ\)/.test(lines[head]?.morph ?? '')) return false;
   if (role === 'مفعول به' && /الجذر \(ضرب\)/.test(head !== null ? lines[head]?.morph ?? '' : '')) return false;
   if (role === 'نائب فاعل' && head !== null && lines.slice(head + 1, word).some(other => /حرف جر/.test(other.morph))) return false;
-  if (role === 'مفعول به' && head !== null && root(line.morph) === root(lines[head]?.morph)) return false;
+  if (role === 'مفعول به' && head !== null && rootOf(line.morph) === rootOf(lines[head]?.morph)) return false;
   const particle = role.match(/^(?:اسم|خبر) (إن|أن)$/)?.[1];
   if (particle) {
     let at = head;
@@ -193,16 +194,16 @@ function irabBank() {
       if (parts.length !== 1 || !parts[0].startsWith('اسم') || !parts[0].includes(CASES[line.role])) return [];
       if (`${ayah.key}:${at}` in review.irab) return [];
       if (!settled(byCorpus, under[0], line.role, lines)) return [];
-      return [{ at, role: line.role }];
+      return [{ at, word: under[0], role: line.role }];
     });
     if (!fit.length || dropped(`irab:${ayah.key}`)) continue;
     reseed(`irab:${ayah.key}`);
     const least = Math.min(...fit.map(each => asked.get(each.role)!));
     const rarest = fit.filter(each => asked.get(each.role) === least);
-    const { at, role } = rarest[Math.floor(random() * rarest.length)];
+    const { at, word, role } = rarest[Math.floor(random() * rarest.length)];
     asked.set(role, least + 1);
     const mates = (one: string) => SAME.find(pair => pair.includes(one)) ?? [one];
-    const others = shuffle(roles.filter(other => !mates(role).includes(other) && possible(byCorpus, other, lines)), random);
+    const others = shuffle(roles.filter(other => !mates(role).includes(other) && possible(byCorpus, other, lines, word)), random);
     const partner = PARTNER[role] && !mates(role).includes(PARTNER[role]) ? PARTNER[role] : others.find(other => CASES[other] !== CASES[role])!;
     const third = others.find(other => other !== partner && CASES[other] !== CASES[partner] && !mates(partner).includes(other))!;
     const fourth = others.find(other => ![partner, third].some(taken => mates(taken).includes(other)))!;

@@ -63,6 +63,14 @@ describe('the four ayah quizzes', () => {
     }
   });
 
+  it('«ما إعرابها؟» never offers «تمييز» for the noun after a number («أَلۡفَ سَنَةٖ»), which is its تمييز too, nor calls an adverb of time an object («قُمِ ٱلَّيۡلَ»)', () => {
+    const questions = irabQuiz.questions(whole, 'medium', seeded(6));
+    const counted = questions.filter(question => /(?:^|[لبف]ِ?)(?:مِاْئَة|أَلۡف|سِتَّة|سَبۡع|تِسۡع|ثَلَٰث)[َُِ]?ة?[َُِ]?$/u.test(question.quran![question.marked![0] - 1] ?? ''));
+    expect(counted.length).toBeGreaterThan(5);
+    for (const question of counted) expect(question.choices.map(choice => choice.labelArabic), question.key).not.toContain('تمييز');
+    for (const key of ['21:20', '73:2']) expect(questions.some(question => question.ayahKey === key), key).toBe(false);
+  });
+
   it('«ما إعرابها؟» never calls a word the subject of a passive verb', () => {
     for (const question of irabQuiz.questions(whole, 'medium', seeded(5))) {
       const right = question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;

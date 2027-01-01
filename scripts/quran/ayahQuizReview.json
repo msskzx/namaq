@@ -1337,6 +1337,8 @@
   "qiraat:59:14:1": "The third choice تَحۡسِبَهُمُ wrongly has fatha on the ba (the verb is marfu', تَحۡسِبُهُمُ), and it differs from the second choice only by sila of the mim, which is performance."
  },
  "irab": {
+  "21:20:1": "an adverb of time, not a مفعول به",
+  "73:2:1": "an adverb of time, not a مفعول به",
   "2:38:7": "the word is a مفعول به; the parse is wrong",
   "3:152:23": "the word is a مفعول به; the parse is wrong",
   "25:53:3": "the word is a مفعول به; the parse is wrong",

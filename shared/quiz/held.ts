@@ -7,6 +7,7 @@ import { once } from '../once';
 import type { ChoiceKind, ChoiceScope } from './choiceKinds';
 
 export const HELD: Record<string, Record<string, string>> = held;
+export const isHeld = (kind: string, key: string) => key in (HELD[kind] ?? {});
 
 const ayat = once(() => new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
 const ayahOf = (key: string) => key.match(/^[A-Z_]+:(\d+:\d+)(?=:|$)/)?.[1];

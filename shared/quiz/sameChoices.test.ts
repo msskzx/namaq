@@ -6,7 +6,7 @@ import type { Difficulty } from './difficulty';
 
 const everything = { range: null, filters: {} };
 const SHORT = 400;
-const PLACE_VARIES = new Set(['COMPARE', 'LEXICON_ROOT', 'LEXICON_DEFINITION']);
+const PLACE_VARIES = new Set(['COMPARE', 'LEXICON_ROOT']);
 const FOLLOWS_LEVEL = 'SURAH';
 const choicesOf = (kind: (typeof CHOICE_KINDS)[number], seed: number, level: Difficulty) =>
   new Map(kind.questions(everything, level, seededRandom(seed), SHORT).map(question => [question.key, { choices: question.choices.map(choice => choice.labelArabic).sort(), print: printOf(question) }]));
