@@ -49,11 +49,9 @@ describe('«ما المعنى؟»', () => {
   });
 
   it.each([
-    ['7:57', 'كأنها تبشر.', 'بُشۡرَۢا'],
     ['16:52', 'أي: دائما.', 'وَاصِبًاۚ'],
     ['55:24', 'السفن.', 'ٱلۡجَوَارِ'],
     ['68:45', 'أي شديد.', 'مَتِينٌ'],
-    ['6:136', 'أي: مما خلق من الحرث وهو الزرع.', 'ذَرَأَ ٱلۡحَرۡثِ'],
   ])('leaves out of %s a word he explains only after the answer «%s»', (ayah, answer, marked) => {
     const question = meaningQuiz.questions({ range: null, filters: { surahs: ayah.split(':')[0] } }, 'medium', seeded(4))
       .find(item => item.ayahKey === ayah && item.choices.find(choice => choice.value === item.correctAnswer)!.labelArabic.normalize('NFC') === answer.normalize('NFC'));

@@ -259,7 +259,15 @@ const shapeOf = (meaning: string) => {
   return `${plain.match(/^(?:ءي|يعني|يريد|ءراد|و?هم|و?هو|و?هي)(?=[\s:]|$)\s*:?/)?.[0].replace(/\s/g, '') ?? ''}…${plain.endsWith('.') ? '.' : ''}`;
 };
 
-export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = []): MeaningPick[] {
+const OWN_FIRST_LETTER = /^(?:ب(?:ادروا|ارا|اسط|اطل|اعو|الي|خيل|دءا|رد|رهان|ست|ساتين|سط|طل|عد|عض|عيد|قي|لغ|ين|يوت)|ل(?:ات|اصق|اهون|حق|حاق|ذيذ|عل|عن|كز|هم|و|يس[ ت]|يل|ينا))/;
+
+const openingParticle = ({ quote }: { quote: string }, meaning: string) => {
+  const opening = letters(meaning).replace(/[^ء-ي\s]/g, ' ').trim().replace(/^ءي\s+/, '').replace(/^[وف](?=[بل])/, '');
+  const attached = OWN_FIRST_LETTER.test(opening) ? undefined : opening.match(/^[بل]/)?.[0];
+  return opening.match(/^[وف]?(لا|لم|لن|ما|من|في|علي|ءلي|ءلا|غير|ذات)\s/)?.[1] ?? (attached && letters(quote).split(/\s+/).some(word => word.replace(/^[وف]/, '').startsWith(attached)) ? attached : undefined);
+};
+
+export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = [], beside: ReadonlyMap<number, number[]> = new Map()): MeaningPick[] {
   const bare = (text: string) => letters(text).replace(/[^ء-ي\s]/g, '');
   const clash = (a: string, b: string) => apart.some(([x, y]) => (bare(a).includes(x) && bare(b).includes(y)) || (bare(a).includes(y) && bare(b).includes(x)));
   const askable = entries.map((entry, at) => ({ at, entry, meaning: meaningOf(entry) })).filter((item): item is { at: number; entry: typeof entries[number]; meaning: string } => !!item.meaning);
@@ -273,23 +281,28 @@ export function meaningPicks(entries: { surah: number; text: string; places: Gha
     const shape = shapeOf(item.meaning);
     const lit = (entry: { surah: number; places: GharibPlace[] }) => `${entry.surah}:${entry.places[0][0]}:${entry.places[0][1]}`;
     const explained = new Set([lit(item.entry)]);
+    const named = beside.get(item.at) ?? [];
+    const particle = openingParticle(item.entry, item.meaning);
+    const alike = new Set(askable.filter(other => named.includes(other.at) || (particle && openingParticle(other.entry, other.meaning) === particle)).map(other => other.at));
+    const rank = (at: number) => Number(named.includes(at)) * 2 + Number(alike.has(at));
     const pool = askable
-      .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && Math.abs(other.entry.surah - item.entry.surah) <= 3
+      .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && (alike.has(other.at) || Math.abs(other.entry.surah - item.entry.surah) <= 3)
         && !(other.entry.surah === item.entry.surah && other.entry.places[0][0] === ayah) && !POINTS.test(letters(other.meaning)) && shapeOf(other.meaning) === shape
-        && !(other.entry.roots ?? []).some(root => (item.entry.roots ?? []).includes(root)))
+        && (named.includes(other.at) || !(other.entry.roots ?? []).some(root => (item.entry.roots ?? []).includes(root))))
       .map(other => ({ other, distance: Math.abs(other.entry.surah - item.entry.surah) * 1000 + Math.abs(other.entry.places[0][0] - ayah) + Math.abs(other.meaning.split(/\s+/).length - length) * 5 }))
-      .sort((a, b) => a.distance - b.distance || a.other.at - b.other.at);
+      .sort((a, b) => rank(b.other.at) - rank(a.other.at) || a.distance - b.distance || a.other.at - b.other.at);
     const others: number[] = [];
     for (const { other } of pool) {
       const flat = other.meaning.replace(/[.\s]/g, '');
       const words = contentWords(other.meaning);
-      if (seen.has(flat) || explained.has(lit(other.entry)) || taken.some(set => [...words].some(word => set.has(word))) || clash(item.meaning, other.meaning)) continue;
+      if (seen.has(flat) || explained.has(lit(other.entry)) || (!named.includes(other.at) && taken.some(set => [...words].some(word => set.has(word)))) || clash(item.meaning, other.meaning)) continue;
       others.push(other.at);
       seen.add(flat);
       explained.add(lit(other.entry));
       taken.push(words);
       if (others.length === 3) break;
     }
+    if (!named.every(at => others.includes(at))) throw new Error(`a choice named in beside is not used for «${item.entry.quote}»`);
     if (others.length === 3) picks.push({ asked: item.at, others: others as [number, number, number] });
   }
   return picks;

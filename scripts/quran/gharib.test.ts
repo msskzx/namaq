@@ -101,6 +101,35 @@ describe('«ما المعنى؟» meanings', () => {
     expect(picks.some(pick => pick.asked >= 6 || pick.others.some(at => at >= 6))).toBe(false);
   });
 
+  it('offers first the wrong choices a reader set beside the right one, of its form («غير مقطوع» with «غير نقصان»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 1]] as [number, number, number][], quote, roots });
+    const entries = [
+      entry(11, 108, 'غير مجذوذ', 'أي غير مقطوع.', ['gyr', 'j**']), entry(11, 109, 'مرية', 'أي ارتياب.', ['mry']), entry(11, 110, 'زلفا', 'أي ساعات.', ['zlf']),
+      entry(11, 111, 'حنيذ', 'أي مشوي.', ['Hn*']), entry(4, 24, 'غير مسافحين', 'أي غير زناة.', ['gyr', 'sfH']),
+    ];
+    expect(meaningPicks(entries)[0].others).toEqual([1, 2, 3]);
+    expect(meaningPicks(entries, [], new Map([[0, [4]]]))[0].others).toEqual([4, 1, 2]);
+    expect(() => meaningPicks(entries, [['مقطوع', 'زناة']], new Map([[0, [4]]]))).toThrow('غير مجذوذ');
+  });
+
+  it('gives a meaning that opens with a particle wrong choices that open with it, from any surah («لا مسنة» with «لا تملوا»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote });
+    const picks = meaningPicks([
+      entry(2, 68, 'فارض', 'أي لا مسنة.'), entry(2, 69, 'فاقع', 'أي ناصع صاف.'), entry(2, 71, 'شية', 'أي لون آخر.'), entry(2, 72, 'ادارأتم', 'أي اختلفتم.'),
+      entry(47, 35, 'تهنوا', 'أي لا تضعفوا.'), entry(57, 23, 'تأسوا', 'أي لا تحزنوا.'), entry(50, 1, 'مريج', 'أي مختلط.'),
+    ]);
+    expect(picks[0].others).toEqual([4, 5, 1]);
+  });
+
+  it('gives a meaning with «بـ» before it, for a word with «بـ», wrong choices of the same kind, and leaves out a «ب» that belongs to the word («بالعدل» with «بقوة», not «باعوها»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote });
+    const picks = meaningPicks([
+      entry(5, 42, 'بالقسط', 'أي بالعدل.'), entry(5, 43, 'بما شروا', 'أي باعوها.'), entry(5, 44, 'خاسئين', 'أي مبعدين.'), entry(5, 45, 'قست', 'أي صلبت.'),
+      entry(51, 47, 'بأيد', 'أي بقوة.'), entry(50, 45, 'بجبار', 'أي بمسلط.'), entry(37, 107, 'بذبح', 'أي بكبش.'),
+    ]);
+    expect([...picks[0].others].sort()).toEqual([4, 5, 6]);
+  });
+
   it('never offers a meaning of a word from the same root', () => {
     const entry = (ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah: 72, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote, roots });
     const picks = meaningPicks([
