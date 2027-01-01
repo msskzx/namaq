@@ -44,10 +44,15 @@ function PersonRow({ person, group, among, onPick, parted, palette }: Shown & { 
   return linked ? <ZoomOpen way={personWay(person.slug, among)}>{face}</ZoomOpen> : face();
 }
 
-export default function PersonRows({ people, among = { people: people.map(({ slug }) => slug).join(',') }, ...shown }: Omit<Shown, 'person' | 'among'> & { people: readonly AppPerson[]; among?: Among }) {
+export default function PersonRows({ people, among = { people: people.map(({ slug }) => slug).join(',') }, point, ...shown }: Omit<Shown, 'person' | 'among'> & { people: readonly AppPerson[]; among?: Among; point?: React.ReactNode }) {
   return (
     <View>
-      {people.map((person, i) => <PersonRow key={person.slug} person={person} among={among} parted={i > 0 && people[i - 1].slug !== PROPHET} {...shown} />)}
+      {people.map((person, i) => (
+        <View key={person.slug}>
+          <PersonRow person={person} among={among} parted={i > 0 && people[i - 1].slug !== PROPHET} {...shown} />
+          {i === 1 && point}
+        </View>
+      ))}
     </View>
   );
 }

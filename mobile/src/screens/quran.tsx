@@ -9,6 +9,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { goTo, pageWay, switchesTab } from '@/lib/ways';
+import type { GuideStepId } from '@/lib/guideSteps';
+import HubGuide, { GuideStop, type Scroller } from '@/components/HubGuide';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconTile, { ZoomTile } from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
@@ -58,9 +60,11 @@ const ToolTile = ({ tile, palette }: { tile: QuranTile; palette: Palette }) =>
     ? <IconTile label={tile.label} Icon={tile.Icon} palette={palette} onPress={() => goTo(tile.route as Parameters<typeof goTo>[0])} />
     : <ZoomTile way={tileWay(tile)} label={tile.label} Icon={tile.Icon} palette={palette} />;
 
-const SectionDoors = ({ tiles, palette }: { tiles: QuranTile[]; palette: Palette }) => (
+const STEP_OF: Record<string, GuideStepId | undefined> = { '/ayat': 'ayah', '/words': 'word' };
+
+const SectionDoors = ({ tiles, scroll, palette }: { tiles: QuranTile[]; scroll: Scroller; palette: Palette }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.door ?? tile.label} sub={tile.line} onPress={open} palette={palette} />}</ZoomOpen>)}
+    {tiles.map(tile => <GuideStop key={tile.route} step={STEP_OF[tile.route]} scroll={scroll}><ZoomOpen way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.door ?? tile.label} sub={tile.line} onPress={open} palette={palette} />}</ZoomOpen></GuideStop>)}
   </View>
 );
 
@@ -113,11 +117,12 @@ export default function QuranHub() {
           <SearchResults groups={rest} open={open} onOpen={setOpen} palette={palette} />
         </> : (
           <View style={{ gap: 10 }}>
-            <MushafCard palette={palette} />
+            <HubGuide hub="quran" scroll={scroll} palette={palette} />
+            <GuideStop step="recite" scroll={scroll}><MushafCard palette={palette} /></GuideStop>
             {QURAN_SECTIONS.map(section => (
               <View key={section.tiles[0].route} style={{ gap: 10 }}>
                 {section.title ? <SectionHead title={section.title} palette={palette} /> : null}
-                <SectionDoors tiles={section.tiles} palette={palette} />
+                <SectionDoors tiles={section.tiles} scroll={scroll} palette={palette} />
               </View>
             ))}
           </View>

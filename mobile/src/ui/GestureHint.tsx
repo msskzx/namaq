@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, FadeIn, FadeOut, useAnimatedProps, useAnimatedStyle, useReducedMotion, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, FadeIn, FadeOut, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
@@ -72,14 +72,24 @@ function Band({ beat }: { beat: SharedValue<number> }) {
   return <Animated.View style={[{ position: 'absolute', top: -17, height: 34, borderRadius: 6, backgroundColor: dark.ink }, style]} />;
 }
 
-export default function GestureHint({ move, label, spoken, at, beat }: { move: Move; label?: string; spoken: string; at?: { x: number; y: number }; beat: SharedValue<number> }) {
-  const still = useReducedMotion();
-  const [size, setSize] = useState({ width: 0, height: 0 });
+const useBeat = (move: Move, beat: SharedValue<number>, still: boolean) => {
   useOnChange([move, still, beat], () => {
     beat.set(still ? STILL[move] : 0);
     if (!still) beat.set(withRepeat(withTiming(1, { duration: BEATS[move], easing: Easing.linear }), -1));
   });
   useOnLeave(() => cancelAnimation(beat));
+};
+
+export function PointingHand() {
+  const beat = useSharedValue(0);
+  useBeat('tap', beat, useReducedMotion());
+  return <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)}><Hand move="tap" beat={beat} /></Animated.View>;
+}
+
+export default function GestureHint({ move, label, spoken, at, beat }: { move: Move; label?: string; spoken: string; at?: { x: number; y: number }; beat: SharedValue<number> }) {
+  const still = useReducedMotion();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useBeat(move, beat, still);
   const edge = move === 'tap' ? NEAR_EDGE : EDGE;
   const x = Math.max(edge, Math.min(size.width - edge, at?.x ?? size.width / 2));
   const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * (move === 'down' ? HIGH : label ? LOW : LOW_ALONE));

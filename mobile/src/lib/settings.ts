@@ -8,6 +8,8 @@ import { isAdhanAlerts, isAdhkarAlerts, NO_ADHKAR_ALERTS, NO_ALERTS, type AdhanA
 import { isSaidToday, type SaidToday } from '@shared/adhkarCount';
 import { DEFAULT_PRAYER_SETTINGS, isPlace, isPrayerSettings, type Place, type PrayerSettings } from '@shared/prayer';
 
+import { isGuideHub, isGuideStep, type GuideHub, type GuideStepId } from './guideSteps';
+
 function setting<T>(key: string, fallback: T, valid: (value: unknown) => value is T) {
   const listeners = new Set<() => void>();
   let value: T | undefined;
@@ -30,6 +32,9 @@ function setting<T>(key: string, fallback: T, valid: (value: unknown) => value i
 export type { HintId };
 export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is HintId[] => Array.isArray(value) && value.every(item => HINT_IDS.includes(item)));
 export const hintShowings = setting<Record<string, number>>('hint-showings', {}, (value): value is Record<string, number> => isRecord(value) && Object.values(value).every(count => typeof count === 'number'));
+
+export const stepsDone = setting<readonly GuideStepId[]>('guide-steps-done', [], (value): value is GuideStepId[] => Array.isArray(value) && value.every(isGuideStep));
+export const guidesClosed = setting<readonly GuideHub[]>('guides-closed', [], (value): value is GuideHub[] => Array.isArray(value) && value.every(isGuideHub));
 
 export const restOfAyahShown = setting('rest-of-ayah-shown', false, isBoolean);
 

@@ -1,0 +1,28 @@
+import { useState } from 'react';
+import { usePathname } from 'expo-router';
+import GuideNote from '@/ui/GuideNote';
+import { useAfter } from '@/lib/hooks/useAfter';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { leaveStep, nextPress, STEPS, useGuidance } from '@/lib/guides';
+
+const PAGE_SETTLED = 600;
+const ARRIVED_FOR = 5000;
+const ABOVE_FOOT: Record<string, number> = { '/atlas': 200, '/read': 72 };
+
+export default function GuideBubble() {
+  const guiding = useGuidance();
+  const path = usePathname();
+  const { arrived, below } = guiding;
+  if (arrived) return <><GuideNote key={arrived} says={STEPS[arrived].arrived} done below={below} foot={ABOVE_FOOT[path]} closeLabel="أغلق" onClose={leaveStep} /><LeaveSoon key={`${arrived} leaves`} /></>;
+  const says = nextPress(guiding, path);
+  return says ? <GuideNote key={says} says={says} below={below} foot={path === '/atlas' ? ABOVE_FOOT[path] : 0} closeLabel="أوقف المساعدة" onClose={leaveStep} /> : null;
+}
+
+function LeaveSoon() {
+  const path = usePathname();
+  const [settledAt, setSettledAt] = useState<string>();
+  useAfter(PAGE_SETTLED, () => setSettledAt(path));
+  useAfter(ARRIVED_FOR, leaveStep);
+  useOnChange([path, settledAt], () => { if (settledAt !== undefined && path !== settledAt) leaveStep(); });
+  return null;
+}

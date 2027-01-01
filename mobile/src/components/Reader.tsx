@@ -51,6 +51,8 @@ import { useKeyboardHeight } from '@/lib/keyboard';
 import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
+import { GuideHand } from '@/components/HubGuide';
+import { finishStep, useGuiding } from '@/lib/guides';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafLook, mushafSpread } from '@/lib/settings';
 import { gestureDone, hintDue } from '@/lib/moveHints';
@@ -157,6 +159,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const reviewAyat = useMemo(() => reviewAyatIn(forgotten, reviewScope), [forgotten, reviewScope]);
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const guided = useGuiding('recite') && own;
   const reciting = !!position;
   const mode = reciting ? 'recite' : 'read';
   const model = modelOf(page);
@@ -271,6 +274,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
   const startFrom = (start: ReciteStart, aloud: boolean) => {
     setReciteSheet(null);
+    finishStep('recite');
     if (aloud) { if (writing) toggleWriting(); voice.toggle(); }
     if (start.kind === 'page') startRecite();
     else if (start.kind === 'ayah' && mark) startRecite(mark.key);
@@ -468,9 +472,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     return false;
   });
   const pointing = hint.now?.id === 'settings';
-  useOnChange([focused, tools, barsBusy, activity, pointing], () => {
+  useOnChange([focused, guided], () => { if (focused && guided) setTools(true); });
+  useOnChange([focused, tools, barsBusy, activity, pointing, guided], () => {
     barsLater.cancel();
-    if (focused && tools && !barsBusy && !pointing) barsLater.after(BARS_IDLE, () => setTools(false));
+    if (focused && tools && !barsBusy && !pointing && !guided) barsLater.after(BARS_IDLE, () => setTools(false));
   });
   const fasilaAway = !position && fasila && fasila.page !== page ? fasila : null;
   const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
@@ -552,7 +557,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
+            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} /><GuideHand step="recite" under /></View>
           </TopBar>
       </View>
       <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
@@ -586,7 +591,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
-      <MoveHint hint={hint} hidden={barsBusy || (!hint.now?.played && (!own || !!undo || !!listening))} />
+      <MoveHint hint={hint} hidden={barsBusy || guided || (!hint.now?.played && (!own || !!undo || !!listening))} />
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>

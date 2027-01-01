@@ -25,21 +25,26 @@ import { Credit } from '@/components/Credit';
 import NameChips from '@/components/tarajim/NameChips';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { TiesBetween, openingPeople } from '@/components/TiesBetween';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { GuideHand } from '@/components/HubGuide';
+import { finishStep, noteSecondPress, useGuiding } from '@/lib/guides';
 
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
   const bottom = useTabBarSpace();
   const width = useDrawingWidth();
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
-  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : openingPeople(slugs ?? '')));
+  const guided = useGuiding('between');
+  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? [] : openingPeople(slugs ?? '')));
   const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<Tie | undefined>();
+  useOnChange([picked.length], () => noteSecondPress('between', picked.length === 1));
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
   const walk = (next: string[]) => { setTrail(next); setPicked(next.slice(-1)); };
-  const pick = (next: string[]) => { setPicked(next); setTrail(next.length === 1 ? next : []); };
+  const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); setTrail(next.length === 1 ? next : []); };
   const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
   const go = (to: string) => walk([...trail, to]);
   const name = (s: string) => personName(tiesGraph().nodes.get(s)!);
@@ -51,11 +56,11 @@ export default function TiesScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" palette={palette} />
-        {!at && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
-          <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
+          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideHand step="between" under bubble /></View>
         </View>}
-        {picked.length === 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
+        {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}
         {person && trail.length > 1 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>

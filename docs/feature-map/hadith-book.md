@@ -31,11 +31,11 @@ flowchart RL
 | --- | --- | --- | --- |
 | `ReportCard` | (open) | [أبواب الكتاب](hadith-kitab.md) | [components/ReportCard.tsx:26](../../mobile/src/components/ReportCard.tsx#L26) |
 |  | (open) | [حديث الصحيح](hadith-sahih.md) | [components/ReportCard.tsx:27](../../mobile/src/components/ReportCard.tsx#L27) |
-| `HadithBookScreen` | (back) | [الحديث](hadith.md) | [screens/hadithBook.tsx:31](../../mobile/src/screens/hadithBook.tsx#L31) |
-|  | (onOpenKitab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:60](../../mobile/src/screens/hadithBook.tsx#L60) |
-|  | (onOpen) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:64](../../mobile/src/screens/hadithBook.tsx#L64) |
-|  | (onOpenBab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:64](../../mobile/src/screens/hadithBook.tsx#L64) |
-|  | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadithBook.tsx:66](../../mobile/src/screens/hadithBook.tsx#L66) |
+| `HadithBookScreen` | (back) | [الحديث](hadith.md) | [screens/hadithBook.tsx:32](../../mobile/src/screens/hadithBook.tsx#L32) |
+|  | (onOpenKitab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:61](../../mobile/src/screens/hadithBook.tsx#L61) |
+|  | (onOpen) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:65](../../mobile/src/screens/hadithBook.tsx#L65) |
+|  | (onOpenBab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:65](../../mobile/src/screens/hadithBook.tsx#L65) |
+|  | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadithBook.tsx:67](../../mobile/src/screens/hadithBook.tsx#L67) |
 
 ## Sheets
 

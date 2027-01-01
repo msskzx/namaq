@@ -7,12 +7,14 @@ flowchart RL
   me["القرآن"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
+  in1(["الإعدادات"]) --> me
 ```
 
 ## Ways in
 
 - The tab bar's «القرآن».
 - [الرئيسية](home.md)
+- [الإعدادات](settings.md)
 
 ## What it opens
 

@@ -15,6 +15,7 @@ import { personArt } from '@/lib/personArt';
 import { findPerson, pageTitle, peopleAmong, personOrder, sentenceName, type Among } from '@/lib/tarajim';
 import { ForcePalette, onPicture, usePalette, type Palette } from '@/lib/theme';
 import { goTo, openPerson } from '@/lib/ways';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { PersonPage } from '@/components/PersonView';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 
@@ -44,6 +45,7 @@ const OnePerson = memo(function OnePerson({ person, people, pages, plain }: Turn
 export default function PersonScreen() {
   const { slug = '', title, find, people: listed } = useLocalSearchParams<{ slug?: string } & Among>();
   const person = findPerson(slug);
+  useStepDone('person', !!person);
   const plain = usePalette();
   const { palette, pages, atHead } = usePicturePage(person ? personArt(person) : 'person', slug);
   const among = useMemo(() => peopleAmong({ title, find, people: listed }), [title, find, listed]);

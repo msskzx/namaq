@@ -12,6 +12,7 @@ import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { setCompact } from '@/lib/chrome';
 import { goTo } from '@/lib/ways';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { num } from '@shared/quran/arabicNumber';
 import { fortyCollection, JIBRIL } from '@/lib/hadith';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
@@ -45,6 +46,7 @@ function FortyPage({ entry, at, pages, palette, onStep }: { entry: FortyEntry; a
 export default function HadithFortyScreen() {
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
   const start = fortyCollection().entries.findIndex(entry => entry.n === Number(n));
+  useStepDone('short', start >= 0);
   const [index, setIndex] = useState(start);
   const { palette, pages, atHead } = usePicturePage('forty', String(index));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));

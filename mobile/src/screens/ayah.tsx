@@ -26,6 +26,7 @@ import { ayahDoors } from '@/lib/ayahDoors';
 import { useAyahSections } from '@/lib/ayahFeatures';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openMushaf, goTo } from '@/lib/ways';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import NoteSheet from '@/components/NoteSheet';
@@ -34,6 +35,7 @@ import { shareAyah } from '@/components/AyahShare';
 export default function AyahScreen() {
   const params = useLocalSearchParams<{ key?: string }>();
   const key = params.key ?? '1:1';
+  useStepDone('ayah', true);
   const { palette, pages, atHead } = usePicturePage('mushaf', key);
   const [noting, setNoting] = useState<string | null>(null);
   return (

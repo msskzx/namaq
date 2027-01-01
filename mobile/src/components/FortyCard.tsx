@@ -26,16 +26,17 @@ function FortyCard({ entry, palette, onPress }: { entry: FortyEntry; palette: Pa
 
 export const RAJAB_ADDED = 'ما زاده ابن رجب على الأربعين';
 
-export function FortyList({ entries, palette, onOpen, ruled = false }: { entries: FortyEntry[]; ruled?: boolean; palette: Palette; onOpen: (n: number) => void }) {
+export function FortyList({ entries, palette, onOpen, ruled = false, point }: { entries: FortyEntry[]; point?: React.ReactNode; ruled?: boolean; palette: Palette; onOpen: (n: number) => void }) {
   const card = (entry: FortyEntry, i: number) => (
     <Parted key={entry.n} line={ruled && i > 0}>
       <FortyCard entry={entry} palette={palette} onPress={() => onOpen(entry.n)} />
+      {i === 0 && point}
     </Parted>
   );
   const added = entries.filter(entry => entry.source);
   return <>
     {entries.filter(entry => !entry.source).map(card)}
     {added.length > 0 && <View style={{ marginTop: 8 }}><SectionHead Icon={ScrollText} art="rajab" title={RAJAB_ADDED} sub={fortyCollection().books.ibnrajab.title} palette={palette} /></View>}
-    {added.map(card)}
+    {added.map((entry, i) => card(entry, i + entries.length - added.length))}
   </>;
 }

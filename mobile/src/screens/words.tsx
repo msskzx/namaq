@@ -18,6 +18,7 @@ import { type Palette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
 import { sourceById } from '@shared/sources';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
+import { GuideHand } from '@/components/HubGuide';
 import { goTo } from '@/lib/ways';
 
 export const WORDS_SHOWN = 40;
@@ -45,6 +46,7 @@ export default function WordsScreen() {
     if (gharibOn) return bookRows();
     return words.lemmas.slice(0, WORDS_SHOWN).map((_, lemma) => ({ kind: 'word', lemma }));
   }, [query, gharibOn]);
+  const firstWord = rows.findIndex(row => row.kind === 'word');
   const books = [{ line: GHARIB_BOOK, quotes: [{ text: `${GHARIB_BOOK}، ${GHARIB_EDITION}.` }] }, { line: MUFRADAT_BOOK, quotes: [{ text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}.` }] }];
   const counts = source ? [{ line: source.title.ar, quotes: WORDS_COUNTING.map(text => ({ text })),
     links: [{ label: source.link.label, url: source.link.url }] }] : [];
@@ -59,9 +61,9 @@ export default function WordsScreen() {
           <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
         </>}
         ListEmptyComponent={<Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', marginTop: 24 }}>لا كلمة تطابق البحث.</Text>}
-        renderItem={({ item }) => (item.kind === 'surah'
+        renderItem={({ item, index }) => (item.kind === 'surah'
           ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 14, paddingBottom: 4, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: palette.rule }}>{`سورة ${surahNames[item.surah] ?? num(item.surah)}`}</Text>
-          : <WordRow lemma={item.lemma} at={item.at} palette={palette} />)} />
+          : <View><WordRow lemma={item.lemma} at={item.at} palette={palette} />{index === firstWord && <GuideHand step="word" />}</View>)} />
     </PicturePage>
   );
 }

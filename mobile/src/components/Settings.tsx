@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { ArrowLeftRight, BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, Paintbrush, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
+import { ArrowLeftRight, BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, Paintbrush, ListChecks, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MUSHAF_LOOK_NAMES, MarkTiles, MushafLookTiles } from './ThemeTiles';
@@ -18,6 +18,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
 import { GestureSettings } from './ReaderSheets';
 import { replayHints } from '@/lib/moveHints';
+import { replayGuides } from '@/lib/guides';
 import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
 import ColourKey from '@/ui/ColourKey';
@@ -82,7 +83,8 @@ const LINKS = [
 const SHOWN_LINKS = LINKS.filter(link => link.href !== '/startup' || !STORE_BUILD);
 
 export default function SettingsList({ palette }: { palette: Palette }) {
-  const replay = () => { goTo('/'); runWhenIdle([() => { replayHints(); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
+  const replay = () => { goTo('/'); runWhenIdle([() => { replayHints(); replayGuides(); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
+  const guide = () => { replayGuides(); goTo('/quran'); };
   return (
     <>
       <Card palette={palette} pad={[6, 14]} gap={6}>
@@ -97,11 +99,14 @@ export default function SettingsList({ palette }: { palette: Palette }) {
         <QuizSoundsSetting palette={palette} />
       </Card>
       <Card palette={palette} pad={[0, 14]}>
-        <Pressable onPress={replay} accessibilityRole="button" accessibilityLabel="اعرض الترحيب من جديد"
+        {[
+          { label: 'اعرض الترحيب من جديد', Icon: Play, run: replay },
+          { label: 'اعرض «ابدأ من هنا» من جديد', Icon: ListChecks, run: guide },
+        ].map(({ label, Icon, run }) => <Pressable key={label} onPress={run} accessibilityRole="button" accessibilityLabel={label}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
-          <Play size={20} color={palette.ink} />
-          <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>اعرض الترحيب من جديد</Text>
-        </Pressable>
+          <Icon size={20} color={palette.ink} />
+          <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>{label}</Text>
+        </Pressable>)}
         {SHOWN_LINKS.map((link, i) => (
           <Pressable key={link.href} onPress={() => goTo(link.href)} accessibilityRole="link" accessibilityLabel={link.label}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: i < SHOWN_LINKS.length - 1 ? 1 : 0, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
