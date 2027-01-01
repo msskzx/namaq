@@ -16,7 +16,7 @@ import { light, usePalette, type Palette } from '@/lib/theme';
 export type Scroller = RefObject<ComponentRef<typeof ScrollView> | null>;
 
 export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scroll: Scroller; palette: Palette }) {
-  const { done, shown } = useGuide(hub);
+  const { done, first, shown } = useGuide(hub);
   useFocusEffect(useCallback(() => {
     leaveStep();
     if (takeFreshTick()) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
@@ -25,9 +25,12 @@ export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scro
   const steps = GUIDE_STEPS[hub];
   return (
     <CheckList title="ابدأ من هنا" closeLabel="أغلق «ابدأ من هنا»" onClose={() => closeGuide(hub)} press="أرني أين" palette={palette}
-      items={steps.map(step => ({ label: STEPS[step].want, done: done.includes(step), onPress: () => startStep(step) }))} />
+      items={steps.map(step => ({ label: STEPS[step].want, done: done.includes(step), later: !first.includes(step), onPress: () => startStep(step) }))} />
   );
 }
+
+const NOTE_ROOM = 64;
+export const useNoteRoom = (hub: GuideHub) => (useGuide(hub).shown ? NOTE_ROOM : 0);
 
 const NOTE_BELOW = 46;
 

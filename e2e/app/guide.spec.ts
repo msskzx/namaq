@@ -116,7 +116,8 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اضغط البطاقة لتقرأ عنها');
     await backTo(page, '/tarajim');
 
-    await row(page, 'اعرف ما يجمع بين شخصين').click();
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    await row(page, 'اعرف العلاقة بين شخصين').click();
     await card(page, 'العلاقات').click();
     await bubble(page, 'أضف شخصًا');
     for (const name of ['عمر بن الخطاب', 'عثمان بن عفان']) {
@@ -127,7 +128,31 @@ test.describe('the first-visit checklist', () => {
     }
     await bubble(page, 'وصلت. هذا ما يجمع بينهما');
     await backTo(page, '/tarajim');
-    await expect(ticked(page, 'اعرف ما يجمع بين شخصين')).toBeVisible();
+    await expect(ticked(page, 'اعرف العلاقة بين شخصين')).toBeVisible();
+  });
+
+  test('leads to where two lineages meet, and to what two people lived together', async ({ page }) => {
+    await open(page, '/tarajim');
+    await expect(row(page, 'اقرأ عن غزوة')).toBeVisible();
+    await expect(row(page, 'اعرف أين يلتقي نسب شخصين')).toBeHidden();
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    await row(page, 'اعرف أين يلتقي نسب شخصين').click();
+    await card(page, 'النسب').click();
+    await bubble(page, 'أضف شخصًا لترى أين يلتقي نسبهما');
+    await page.getByRole('button', { name: 'أضف', exact: true }).first().click();
+    await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill('عمر بن الخطاب');
+    await page.getByRole('dialog').getByRole('button', { name: /^عُمَرُ/ }).first().click();
+    await bubble(page, 'وصلت. يلتقي نسبهما عند أعلى اسم');
+    await backTo(page, '/tarajim');
+    await expect(ticked(page, 'اعرف أين يلتقي نسب شخصين')).toBeVisible();
+
+    await row(page, 'اقرأ أحداثًا اشترك فيها شخصان').click();
+    await card(page, 'حياتهم معًا').click();
+    await bubble(page, 'اختر سنة');
+    await page.getByRole('button', { name: /^السنة ٢$/ }).first().click();
+    await bubble(page, 'وصلت. هذا ما جرى فيها');
+    await backTo(page, '/tarajim');
+    await expect(ticked(page, 'اقرأ أحداثًا اشترك فيها شخصان')).toBeVisible();
   });
 
   test('points at the search of Hadith, and doing a thing another way ticks it', async ({ page }) => {
