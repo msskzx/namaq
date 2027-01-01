@@ -28,11 +28,12 @@ export const siraHeading=(n:number)=>headings().get(n);
 export function storyChapter(slug:string,reports:string[],battle?:string){
   const named=Object.keys(CHAPTER_BATTLE).find(name=>CHAPTER_BATTLE[name]===battle);
   if(named)return named;
+  if(CHAPTER_OF_STORY[slug])return CHAPTER_OF_STORY[slug];
   for(const report of reports){
     const [kind,book,n]=JSON.parse(report);
     if(kind!=='REPORT'||book!=='bukhari')continue;
     const title=siraHeading(Number(n));
     if(title)return chapterOfBab(title);
   }
-  return CHAPTER_OF_STORY[slug]??OTHER_CHAPTER;
+  return OTHER_CHAPTER;
 }

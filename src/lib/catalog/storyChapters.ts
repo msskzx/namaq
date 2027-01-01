@@ -53,7 +53,13 @@ export const CHAPTERS: { name: string; in: string[] }[] = [
   { name: 'عدد غزواته ﷺ', in: ['كم غزا'] },
 ];
 
-/** Where a story whose reports are all outside al-Bukhari's sira books goes, when its own words name the event. */
+/** The chapter for a story no event here places. */
+export const OTHER_CHAPTER = 'قصص أخرى';
+
+/**
+ * Where a story goes when its own words name the event: one whose reports are all outside al-Bukhari's sira books, or one
+ * al-Bukhari tells under another event (az-Zubayr at al-Yarmuk stands in his chapters on Badr for the wound of Badr in it).
+ */
 export const CHAPTER_OF_STORY: Record<string, string> = {
   'the-opening-of-his-chest': 'مبعثه ﷺ',
   'first-revelation-of-the-quran': 'مبعثه ﷺ',
@@ -73,10 +79,8 @@ export const CHAPTER_OF_STORY: Record<string, string> = {
   'umm-sulayms-dagger': 'غزوة حنين',
   'salamah-and-the-spy': 'غزوة حنين',
   'abu-sufyan-before-heraclius': 'كتبه ﷺ إلى الملوك',
+  'az-zubayr-at-al-yarmuk': OTHER_CHAPTER,
 };
-
-/** The chapter for a story none of the above places. */
-export const OTHER_CHAPTER = 'قصص أخرى';
 
 /** Our chapter for one of al-Bukhari's headings. */
 export function chapterOfBab(title: string): string {
