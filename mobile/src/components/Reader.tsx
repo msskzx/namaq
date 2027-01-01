@@ -53,7 +53,7 @@ import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { GuideDot } from '@/components/HubGuide';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
-import { useStepDone } from '@/lib/hooks/useStepDone';
+import { finishStep } from '@/lib/guides';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafLook, mushafSpread } from '@/lib/settings';
 import { gestureDone, hintDue } from '@/lib/moveHints';
@@ -219,7 +219,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const voice = useVoiceRecite({ model, position: reviewing ? null : position, setPosition, onPastEnd: () => { if (page < PAGES) turnTo(page + 1); }, onPlace: goToPlace });
   const { view, boxes, checked, setChecked } = recite;
   const writeKey = recite.write?.key ?? null;
-  useStepDone('recite', voice.on || (!!position && (position.shown !== null || position.words > 0)));
+  const before = useRef(position);
+  useOnChange([position, voice.on], () => {
+    const revealed = !!before.current && before.current !== position && !!position && (position.shown !== null || position.words > 0);
+    before.current = position;
+    if (voice.on || revealed) finishStep('recite');
+  });
   const keyboard = useKeyboardHeight(reciting && writing);
   const toggleWriting = () => { setWriting(on => { writeJson(WRITE, !on); return !on; }); setChecked(null); boxes.blur(); };
 

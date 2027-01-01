@@ -33,15 +33,18 @@ test.describe('the first-visit checklist', () => {
     await expect(ticked(page, 'افهم آية')).toBeInViewport();
     await expect(page.getByText('١ من ٣')).toBeVisible();
 
-    await row(page, 'اختبر حفظك').click();
-    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
-    await bubble(page, 'اضغط «سمّع»');
-    await page.getByRole('button', { name: /^تسميع: / }).click();
-    await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
-    await bubble(page, 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية');
     const { width, height } = page.viewportSize()!;
-    await page.mouse.click(width / 2, height / 2);
-    await bubble(page, 'وصلت. أكمل هكذا آية بعد آية');
+    for (const visit of ['first', 'again, over the recitation left in the mushaf']) await test.step(visit, async () => {
+      await row(page, 'اختبر حفظك').click();
+      await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+      await bubble(page, 'اضغط «سمّع»');
+      await page.getByRole('button', { name: /^تسميع: / }).click();
+      await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
+      await bubble(page, 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية');
+      await page.mouse.click(width / 2, height / 2);
+      await bubble(page, 'وصلت. أكمل هكذا آية بعد آية');
+      await backTo(page, '/quran');
+    });
 
     await open(page, '/quran');
     await expect(ticked(page, 'اختبر حفظك')).toBeVisible();

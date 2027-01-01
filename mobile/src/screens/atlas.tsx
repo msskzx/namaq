@@ -87,6 +87,7 @@ type Target = { at: LonLat[]; from: number };
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
+const placeLine = (battle: AppBattle) => (battle.place ? `موضعها: ${battle.place.name}` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
 const NO_PLACE = 'لم يُعيَّن موضعها';
@@ -95,8 +96,6 @@ function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) 
   const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join('، ');
   return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
 }
-
-const QuotedPlace = ({ name, palette }: { name: string; palette: Palette }) => <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>موضعها: {name}</Text>;
 
 function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
   return (
@@ -124,7 +123,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
           <NameNote battle={battle} palette={palette} />
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
-        {said && battle.place ? <QuotedPlace name={battle.place.name} palette={palette} /> : null}
+        {said ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{placeLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
       </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
@@ -136,6 +135,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
 function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; pointed: boolean; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
   const said = battle.place?.quote;
   const armies = battle.counts.muslims && battle.counts.others;
+  const when = [dated && yearLine(battle), said && !armies && placeLine(battle)].filter(Boolean).join('، ');
   return (
     <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ minHeight: least, maxHeight: height, marginRight: 16, marginLeft: peeks ? 6 : 16, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, flexGrow: 1, overflow: 'hidden' }}>
@@ -146,8 +146,7 @@ function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, pale
               <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
               <NameNote battle={battle} palette={palette} />
             </View>
-            {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
-            {said && battle.place && !armies ? <QuotedPlace name={battle.place.name} palette={palette} /> : null}
+            {when ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{when}</Text> : null}
             {said && !armies ? <QuoteBar pieces={[{ text: said.text, name: false }]} lines={PLACE_LINES} tone={palette.rule} size={16} palette={palette} /> : null}
           </TapRow>
           <ArmyNumbers battle={battle} palette={palette} />

@@ -34,7 +34,7 @@ const NOTE_BELOW = 46;
 const PLACES = {
   row: { paddingLeft: '36%', justifyContent: 'center' },
   head: { paddingLeft: '47%', paddingTop: 18 },
-  end: { paddingLeft: '8%', justifyContent: 'center' },
+  end: { paddingLeft: '8%', justifyContent: 'flex-end', paddingBottom: 8 },
   title: { paddingLeft: '30%', paddingTop: 34 },
   middle: { justifyContent: 'center', alignItems: 'center' },
   under: {},
