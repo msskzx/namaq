@@ -27,7 +27,7 @@ Testers see every kind. The public release shows only the kinds in `shared/quiz/
 
 The public release is always its own build from the `public` profile. Never promote a tester build to the public in App Store Connect or the Play Console, because it carries the testers' setting. The quick fix workflow asks who gets the fix and sets the same values.
 
-Before the public release goes out, check the finished build itself. Open the quiz setup and make sure «كيف يقرؤها؟» is not in the list. If it is there, the build carries the testers' setting.
+Before the public release goes out, check the finished build itself. Open the quiz setup and make sure «ما الأسلوب؟» is not in the list. If it is there, the build carries the testers' setting.
 
 In a group quiz the host's phone makes the questions. A guest with the public release therefore sees unread kinds when a tester hosts and chooses them.
 

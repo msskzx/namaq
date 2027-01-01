@@ -1,6 +1,6 @@
 {"steps": [
   ["open","/story?slug=the-killing-of-abu-rafi"],
-  ["tap","افتح مشهد حصن أبي رافع"],
+  ["tap","افتح مشهد عبد الله بن عتيك في الحصن"],
   ["tap","افتح قصة قتل أبي رافع"],
   ["back"],
   ["open","/battle?slug=tabuk"],

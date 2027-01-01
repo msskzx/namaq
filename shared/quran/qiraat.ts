@@ -67,3 +67,6 @@ export function wholeReaders(readings: WordReading[]): { reader: number; reading
     return reading < 0 ? [] : [{ reader: i, reading }];
   });
 }
+
+const hamzas = (text: string) => text.match(/[ءأإؤئ\u0654\u0655]/g)?.length ?? 0;
+export const dropsHamza = (reading: WordReading, mushaf: WordReading) => hamzas(reading.text) < hamzas(mushaf.text);

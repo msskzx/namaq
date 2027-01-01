@@ -10,7 +10,7 @@ import { isRun } from './soloStore';
 function shown(setting: string | undefined) {
   vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', setting);
   return { kinds: FEED_QUIZ_KINDS.filter(nowQuiz), home: INTERESTS.map(forPhone).flatMap(interest => interest.quizzes),
-    saved: new Set(startSolo({ ...DEFAULT_SOLO, kinds: ['QIRAAT', 'SURAH'] }).questions.map(question => question.family)) };
+    saved: new Set(startSolo({ ...DEFAULT_SOLO, kinds: ['BALAGHA', 'SURAH'] }).questions.map(question => question.family)) };
 }
 
 afterEach(() => vi.unstubAllEnvs());
@@ -26,19 +26,19 @@ describe('the public release asks only reviewed kinds', () => {
   it('opens no unread question from a link, and drops an unfinished quiz that holds one', () => {
     vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', '1');
     const stored = (kinds: SoloSettings['kinds']): unknown => JSON.parse(JSON.stringify(startSolo({ ...DEFAULT_SOLO, kinds, length: 2 })));
-    const [unread, trees, surahs] = [stored(['QIRAAT']), stored(['BRANCHES']), stored(['SURAH'])];
+    const [unread, trees, surahs] = [stored(['BALAGHA']), stored(['BRANCHES']), stored(['SURAH'])];
     expect([unread, trees, surahs].map(isRun)).toEqual([true, true, true]);
-    expect(foundQuestion('QIRAAT', 0)).toBeDefined();
+    expect(foundQuestion('BALAGHA', 0)).toBeDefined();
     vi.stubEnv('EXPO_PUBLIC_ALL_QUESTIONS', '0');
     expect([unread, trees, surahs].map(isRun)).toEqual([false, true, true]);
-    expect(foundQuestion('QIRAAT', 0)).toBeUndefined();
+    expect(foundQuestion('BALAGHA', 0)).toBeUndefined();
     expect(foundQuestion('SURAH', 0)).toBeDefined();
   });
 
   it('testers see the unreviewed kinds too', () => {
     const { home, saved } = shown(profiles.build.production.env.EXPO_PUBLIC_ALL_QUESTIONS);
-    expect(home).toContain('QIRAAT');
-    expect(saved).toEqual(new Set(['QIRAAT', 'SURAH']));
+    expect(home).toContain('BALAGHA');
+    expect(saved).toEqual(new Set(['BALAGHA', 'SURAH']));
   });
 
   it('never share an update channel with the testers', () => {

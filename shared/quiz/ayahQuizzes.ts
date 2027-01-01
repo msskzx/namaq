@@ -13,7 +13,7 @@ import { irabWordsAt } from '../quran/irabData';
 import { morphLines } from '../quran/irab';
 import { corpusWords } from '../quran/words';
 import { qiraatOf } from '../quran/qiraatData';
-import { READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
+import { dropsHamza, READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
 import { irabSources, itqanSource, qiraatSources, sadiSource } from './bookSources';
 import { hideQuotes, quoteSpans } from './ayahQuizText';
 import { fixedOrder, shuffle, type Random } from './random';
@@ -135,6 +135,9 @@ export const irabQuiz = bankKind(IRAB_QUIZ, () => data.irab.questions, ([key, ..
 });
 
 const ASIM = READERS.findIndex(reader => reader.id === 'asim');
+const HAMZA = READERS.findIndex(reader => reader.id === 'hamza');
+const DURRA: readonly string[] = ['abu-jafar', 'yaqub', 'khalaf'];
+const routeOf = (reader: number) => (DURRA.includes(READERS[reader].id) ? 'الدرة' : 'الشاطبية');
 const notAsim = (row: [string, number, number]) => row[2] !== ASIM;
 
 export const qiraatQuiz = bankKind(QIRAAT_QUIZ, () => data.qiraat.filter(notAsim), ([key, ...rest], random): ChoiceQuestion => {
@@ -144,7 +147,7 @@ export const qiraatQuiz = bankKind(QIRAAT_QUIZ, () => data.qiraat.filter(notAsim
   return {
     key: `${QIRAAT_QUIZ}:${key}:${at}`,
     family: QIRAAT_QUIZ,
-    promptArabic: `كيف يقرأ ${READERS[reader].name} ما لُوِّن؟`,
+    promptArabic: `كيف يقرأ ${READERS[reader].name} من طريق ${routeOf(reader)} ما لُوِّن؟`,
     quran: wordsOf(key),
     number: Number(key.split(':')[1]),
     marked: span(difference.at[1] - difference.at[0] + 1, difference.at[0]),
@@ -162,8 +165,9 @@ export const qiraatQuiz = bankKind(QIRAAT_QUIZ, () => data.qiraat.filter(notAsim
 const otherReaders = ([key, at, reader]: [string, number, number]) => {
   const readings = qiraatOf(key)[at].readings;
   const whole = wholeReaders(readings);
-  const asked = whole.find(w => w.reader === reader)?.reading;
-  return whole.filter(w => w.reading !== asked && w.reader !== ASIM).map(w => w.reader);
+  const asked = whole.find(w => w.reader === reader)!.reading;
+  const alsoHamzaStopping = dropsHamza(readings[asked], readings[0]);
+  return whole.filter(w => w.reading !== asked && w.reader !== ASIM && !(alsoHamzaStopping && w.reader === HAMZA)).map(w => w.reader);
 };
 
 const COUNTED = ['', '', '', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
@@ -177,7 +181,7 @@ export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(
   return {
     key: `${QIRAAT_WHO_QUIZ}:${key}:${at}`,
     family: QIRAAT_WHO_QUIZ,
-    promptArabic: `تُقرأ ${ways(difference.readings.length)}. مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
+    promptArabic: `تُقرأ ${ways(difference.readings.length)} من طريقي الشاطبية والدرة. مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
     quran: wordsOf(key),
     number: Number(key.split(':')[1]),
     marked: span(difference.at[1] - difference.at[0] + 1, difference.at[0]),

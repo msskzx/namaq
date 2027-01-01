@@ -49,7 +49,8 @@ test.describe('the first open', () => {
     await page.getByRole('tab', { name: 'ستجد أيضًا' }).click();
     const heading = page.getByRole('heading', { name: 'ستجد أيضًا' });
     await expect(heading).toBeInViewport();
-    const card = page.getByText('حصن أبي رافع', { exact: true }).first();
+    const name = 'عبد الله بن عتيك';
+    const card = heading.locator(`xpath=ancestor::*[.//*[text()="${name}"]][1]`).getByText(name, { exact: true }).first();
     const at = () => Promise.all([card, heading].map(each => each.boundingBox())).then(([of, page]) => Math.round(page!.x - of!.x));
     const opened = await at();
     await expect.poll(at, { timeout: 1000 }).not.toBe(opened);
