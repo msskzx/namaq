@@ -1,0 +1,8 @@
+const open = ['open', ['start'], ['until', ['has', 'ابدأ من آية'], 90000], ['shot', 3000]];
+const go = (hub, want) => [['go', hub, 5000], ['press', want, 2500]];
+const to = (name, ...labels) => [name, ...labels.map(label => ['press', label, 3000])];
+export default { top: [
+  [open, ['list', ['go', '/tarajim', 5000]], to('list-open', 'المزيد'), to('nasab-1', 'اعرف أين يلتقي نسب شخصين'), to('nasab-2', 'النسب'), to('nasab-3', 'أضف'), ['nasab-4', ['press', 'عمر بن الخطاب', 6000]],
+    ['life-1', ...go('/tarajim', 'اقرأ أحداثًا اشترك فيها شخصان')], to('life-2', 'حياتهم معًا'), to('life-3', 'السنة ٢'),
+    ['sira-year', ...go('/tarajim', 'اقرأ قصة من السيرة'), ['press', 'قصص السيرة', 3000], ['press', 'السنة ٣', 3000]], to('sira-back', 'الكل'), ['sira-story', ['press', 'من أسلم بمكة', 3000], ['openWords', 'إسلام أبي بكر', 4000]]],
+] };
