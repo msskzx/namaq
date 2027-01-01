@@ -193,7 +193,7 @@ export default function LivesTogether({ slugs, show, palette }: { slugs: readonl
   if (!year) return null;
   return (
     <>
-      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); if (!alone) finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" drop={12} bubble /></View>
+      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); if (slugs.length > 1) finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" drop={12} bubble /></View>
       <View key={year.key} style={{ gap: 10 }}>
         <YearTitle stop={year.stop} palette={palette} />
         {slugs.length === 1 ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}
