@@ -98,7 +98,12 @@
     "487:وَأَقْوَمُ قِيلا",
     "531:إِنَّ الإِنْسَانَ لَيَطْغَى",
     "539:إِلا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ",
-    "544:فَصَلِّ لِرَبِّكَ"
+    "544:فَصَلِّ لِرَبِّكَ",
+    "428:أَمْ لَكُمْ بَرَاءَةٌ",
+    "532:خَيْرٌ مِنْ أَلْفِ شَهْرٍ",
+    "538:أَلْهَاكُمُ التَّكَاثُرُ",
+    "222:وَمَا تَزْدَادُ",
+    "243:ثُمَّ كُلِي مِنْ كُلِّ الثَّمَرَاتِ"
   ],
   "ambiguous": {
     "441:بِأَكْوَابٍ وَأَبَارِيقَ": "Two things are marked, and the words after them describe only the cups.",
@@ -126,7 +131,32 @@
     "522:فَلا اقْتَحَمَ الْعَقَبَةَ": "The meaning repeats the words of the ayah, so it gives itself away.",
     "525:كَذَّبَتْ ثَمُودُ بِطَغْوَاهَا": "The meaning repeats the words of the ayah, so it gives itself away.",
     "516:وَمَشْهُودٍ": "The meaning is of «شاهد» and «مشهود» together.",
-    "407:وَكَفَّ أَيْدِيَ النَّاسِ عَنْكُمْ وَلِتَكُونَ": "The words after it say whom the ayah means, not what the marked words mean."
+    "407:وَكَفَّ أَيْدِيَ النَّاسِ عَنْكُمْ وَلِتَكُونَ": "The words after it say whom the ayah means, not what the marked words mean.",
+    "404:حَتَّى تَضَعَ الْحَرْبُ أَوْزَارَهَا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "412:مِنْ كُلِّ زَوْجٍ بَهِيجٍ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "437:خَيْرَاتٌ حِسَانٌ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "448:عَرْضُهَا كَعَرْضِ السَّمَاءِ وَالأَرْضِ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "468:تَكَادُ تَمَيَّزُ مِنَ الْغَيْظِ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "479:وَلا يَسْأَلُ حَمِيمٌ حَمِيمًا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "487:إِنَّ نَاشِئَةَ اللَّيْلِ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "508:كَلا لَمَّا يَقْضِ مَا أَمَرَهُ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "517:يَوْمَ تُبْلَى السَّرَائِرُ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "532:مِنْ كُلِّ أَمْرٍ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "532:سَلامٌ هِيَ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "104:آمِنُوا بِالَّذِي أُنْزِلَ عَلَى الَّذِينَ آمَنُوا وَجْهَ النَّهَارِ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "55:ثُمَّ أَقْرَرْتُمْ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "63:هُوَ مُوَلِّيهَا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "65:إِلا الَّذِينَ تَابُوا وَأَصْلَحُوا وَبَيَّنُوا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "115:يَا أَيُّهَا الَّذِينَ آمَنُوا اصْبِرُوا وَصَابِرُوا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "188:وَيَتَرَبَّصُ بِكُمُ الدَّوَائِرَ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "207:أُولُو بَقِيَّةٍ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "224:فَسَالَتْ أَوْدِيَةٌ بِقَدَرِهَا": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "239:وَمِنْهَا جَائِرٌ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "239:أَنْ تَمِيدَ بِكُمْ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "245:تَتَّخِذُونَ أَيْمَانَكُمْ دَخَلا بَيْنَكُمْ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "260:أَمْ حَسِبْتَ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "112:فَبِمَا رَحْمَةٍ مِنَ اللَّهِ": "The meaning repeats the words of the ayah, so it gives itself away.",
+    "295:السَّمَرُ": "The meaning is of «السمر», not of «سامرا» in the ayah."
   },
   "apart": [
     [

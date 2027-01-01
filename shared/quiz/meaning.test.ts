@@ -2,6 +2,7 @@ import { gharibData, gharibMarks } from '../quran/quranData';
 import { describe, expect, it } from 'vitest';
 import { inJuzRange } from '../quran/juz';
 import { meaningQuiz } from './meaning';
+import { WORDS_OF_THE_ANSWER } from './meaningPool';
 
 const gharib = gharibData();
 
@@ -33,13 +34,38 @@ describe('«ما المعنى؟»', () => {
     }
   });
 
-  it('marks the words his meaning explains wherever two readers found them', () => {
+  it('marks every word two readers found his meaning explains, the whole phrase only where they agreed it is explained whole', () => {
     const marks = gharibMarks();
+    const phrases = new Set(marks.phrases);
     for (const question of meaningQuiz.questions(whole, 'medium', seeded(3))) {
-      const ayah = Number(question.ayahKey!.split(':')[1]);
+      const entry = gharib.entries[Number(question.correctAnswer)];
+      const [ayah, from, to] = entry[4][0];
+      const quoted = Array.from({ length: to - from + 1 }, (_, i) => from + i);
       const explained = (marks.words[question.correctAnswer] ?? []).filter(([of]) => of === ayah).map(([, word]) => word);
-      if (explained.length) expect(explained, question.key).toEqual(expect.arrayContaining(question.marked!));
+      const found = quoted.filter(word => explained.includes(word));
+      const expected = WORDS_OF_THE_ANSWER[`${entry[0]}:${ayah}:${from}`] ?? (found.length ? found : from === to || phrases.has(Number(question.correctAnswer)) ? quoted : undefined);
+      expect(question.marked, question.key).toEqual(expected);
     }
+  });
+
+  it.each([
+    ['7:57', 'كأنها تبشر.', 'بُشۡرَۢا'],
+    ['16:52', 'أي: دائما.', 'وَاصِبًاۚ'],
+    ['55:24', 'السفن.', 'ٱلۡجَوَارِ'],
+    ['68:45', 'أي شديد.', 'مَتِينٌ'],
+    ['6:136', 'أي: مما خلق من الحرث وهو الزرع.', 'ذَرَأَ ٱلۡحَرۡثِ'],
+  ])('leaves out of %s a word he explains only after the answer «%s»', (ayah, answer, marked) => {
+    const question = meaningQuiz.questions({ range: null, filters: { surahs: ayah.split(':')[0] } }, 'medium', seeded(4))
+      .find(item => item.ayahKey === ayah && item.choices.find(choice => choice.value === item.correctAnswer)!.labelArabic.normalize('NFC') === answer.normalize('NFC'));
+    expect(question?.marked!.map(at => question.quran![at]).join(' ').normalize('NFC')).toBe(marked.normalize('NFC'));
+  });
+
+  it('names under a wrong choice only the words that choice explains', () => {
+    const named = meaningQuiz.questions(whole, 'medium', seeded(5)).flatMap(question => Object.entries(question.explains ?? {}));
+    const masjur = gharib.entries.findIndex(entry => entry[0] === 52 && entry[4][0]?.[0] === 6);
+    const quotes = named.filter(([at]) => Number(at) === masjur).map(([, { quote }]) => quote.normalize('NFC'));
+    expect(quotes.length).toBeGreaterThan(0);
+    expect(new Set(quotes)).toEqual(new Set(['ٱلۡمَسۡجُورِ'.normalize('NFC')]));
   });
 
   it("marks only the word he explains: of «مَآءٗ ثَجَّاجٗا» the second, with his «أي سَيَّالا.»", () => {
