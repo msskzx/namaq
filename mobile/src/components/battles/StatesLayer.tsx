@@ -9,7 +9,6 @@ import type { Palette } from '@/lib/theme';
 const LINE = { wide: 2.4, much: 0.85 };
 const GLOW = [{ wide: 30, much: 0.1 }, { wide: 18, much: 0.12 }, { wide: 9, much: 0.16 }];
 const STRIPE = 9;
-/** On a person's close-in map the borders are thousands of points wide, more than an iPhone can hold as one picture, so they are drawn at this size at most and scaled up. */
 const LARGEST_DRAWN = 1200;
 const points = LANDS.arcs.flat();
 const [lons, lats] = [points.map(([lon]) => lon), points.map(([, lat]) => lat)];
