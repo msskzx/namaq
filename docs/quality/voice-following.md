@@ -53,18 +53,32 @@ Owner, 2026-12-31: a person can press start without choosing a place, and the mu
 `shared/quran/voice/place.ts` compares what was heard with the starts of the 6,236 ayat. Reciting begins at the start of
 an ayah, so no other word is a candidate.
 
-- **When it searches.** Only at the start, and only when the recitation begins with the first ayah of the page. An ayah
-  chosen lower on the page, «تابع» and the review of forgotten words never search.
+- **When it searches.** At the start, and again after a pause. It makes no difference whether he starts from the page or
+  from an ayah he chose. Owner, 2027-01-01: a chosen ayah never searched, and to revise another surah he had to leave the
+  recitation and enter it again.
+- **After a pause.** When 2 seconds pass with no letter heard (`RESTART_SECONDS`), what follows may be a new start. It is
+  compared with the words already said and the next 80. If it fits them, he goes on as before. If it does not, and at least
+  8 letters fit an ayah elsewhere, the mushaf goes there. Three right words or 90 letters end this. The sound since the
+  pause is kept until then. Words that the silence marked as forgotten just before the move lose that mark, because he had
+  finished and not forgotten.
+- **Without a pause** he stays on the page, and a slip into a similar ayah is a mistake.
 - **When it goes.** As soon as one ayah fits, by two letters better than any other, with at most 30% of the letters
   misheard. Under 8 letters all of them must match. There is no fixed number of letters to wait for: «عٓسٓقٓ» needs 5,
   and «الٓمٓ», which opens six surahs, needs the next word. An ayah that occurs twice goes nowhere until more is recited.
-- **When it stops searching.** After three right words on the open page, 45 letters, or 5 seconds of silence. From then
+- **When the search at the start ends.** After three right words on the open page, 45 letters, or 5 seconds of silence. From then
   on a slip into a similar ayah is a mistake, not a new place.
 - **Before the ayah.** The isti'adha is taken off first, then the basmala. Looking for both at once took the first words
   of an ayah for a misheard basmala.
 - **After each word** `recitation.ts` moves the page's position, and the follower goes on without starting again. Starting
   again would end the search at the first word it shows.
 - **While it searches** no word is marked wrong. The words said before the mushaf turned are shown and judged after it.
+
+Measured on 2027-01-01 with simulated letters, 8% of them misheard, on 76 pages. After 3 seconds of silence it went to a
+random ayah elsewhere in 75, and in 74 when the isti'adha and the basmala came first. Going on, going back a few words,
+starting the ayah again and starting the next one never moved the page. A slip into an ayah with the same first three
+words moved it in 3 of 63 after such a pause, and in none without it. With the app's model and 32 ordinary recordings
+after two ayat of an-Naba and 3 seconds of silence, 21 went to the ayah on the label and 2 to an earlier one. The other 9
+are short, or belong to the open page. Before, none went anywhere.
 
 Measured on 2026-12-31 on the text of 150 random ayat with 0%, 5%, 12% and 20% of the letters misheard: 147, 150, 150
 and 140 found, and no wrong place. Half of them needed 8 to 10 letters. Comparing with every word of the Quran needed 10

@@ -71,7 +71,7 @@ function prefixDistance(heard: string, text: string): { cost: number; until: num
   return { cost, until: row.indexOf(cost) };
 }
 
-export function findPlace(book: SoundBook, text: string, leads: readonly (readonly string[])[]): Search {
+function pastLeads(text: string, leads: readonly (readonly string[])[]) {
   const sounds = heardSounds(text);
   const all = sounds.map(({ letter }) => letter).join('');
   let after = 0;
@@ -81,7 +81,16 @@ export function findPlace(book: SoundBook, text: string, leads: readonly (readon
     led = cost <= lead.length * LEAD_SHARE;
     if (led) after += until;
   }
-  const heard = all.slice(after);
+  return { sounds, after, led, heard: all.slice(after) };
+}
+
+export function withoutLeads(text: string, leads: readonly (readonly string[])[]): string {
+  const { sounds, after } = pastLeads(text, leads);
+  return after < sounds.length ? text.slice(sounds[after].at) : '';
+}
+
+export function findPlace(book: SoundBook, text: string, leads: readonly (readonly string[])[]): Search {
+  const { sounds, after, led, heard } = pastLeads(text, leads);
   const nowhere: Search = { found: null, letters: heard.length };
   if (heard.length < FEWEST_LETTERS) return nowhere;
   const costs = [...startDistances(book, heard.slice(0, PATTERN))];
