@@ -209,7 +209,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   the mushaf. The microphone closes after the last word, when the card leaves the screen, and when another page opens.
   «تذكّرتها» is marked by itself only when every word was said right and no word was shown by a tap. Otherwise he marks it
   himself. In a browser and in Expo Go there is no voice, so only the line is there. The same card is used for
-  «سمّع بقية الآية», the openings of surahs and the list «ما نسيته».
+  «سمّع بقية الآية», the openings of surahs and the list «ما نسيته». It has no source line, because the band over the ayah
+  already names its surah and number.
 - «فضائل القرآن» (owner, 2026-12-25) is one hadith a day from the book of that name in al-Bukhari, with the chapter's name under the
   title. It comes after the first three places and never beside another hadith card (`virtuePlace`). On Fridays it is Muslim 809 on
   Surat al-Kahf with the cave picture (`KAHF_HADITH`). It follows the switches of today's juz and al-Kahf, where these hadith

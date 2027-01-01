@@ -626,8 +626,6 @@ test.describe('a new user', () => {
       await line.click();
       await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
       await expect(page.getByRole('link', { name: /^في التطبيق، ص [٠-٩]+/ }).last()).toBeVisible();
-      // The Quran's own cards have a line too: the mushaf at the ayah.
-      await expect(page.getByRole('button', { name: /^المصدر: سورة / }).first()).toBeAttached({ timeout: 20_000 });
     });
   });
 
@@ -954,6 +952,10 @@ test.describe('a returning user', () => {
     await expect(card).toContainText(num(255));
     await expect(card).not.toContainText(num(254));
     await expect(card).not.toContainText(num(256));
+    // The Quran's own cards have a source line too: the mushaf at the ayah.
+    const post = saved.first().locator('xpath=ancestor::div[.//*[starts-with(@aria-label, "المصدر: ")]][1]');
+    await post.scrollIntoViewIfNeeded();
+    await expect(post.getByRole('button', { name: /^المصدر: سورة / })).toHaveCount(1);
   });
 
   test('a remembered ayah stays on screen lit, and its mark is removed (owner 2026-12-14)', async ({ page }) => {
@@ -992,6 +994,10 @@ test.describe('a returning user', () => {
     await show.scrollIntoViewIfNeeded();
     await expect(page.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'راجع ما نسيت' })).toHaveCount(0);
+    // The band over the ayah already names its surah and number, so no source line repeats it.
+    const post = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]');
+    await expect(post.getByTestId('feed-card')).toHaveCount(1);
+    await expect(post.getByRole('button', { name: /^المصدر: / })).toHaveCount(0);
     const card = page.getByTestId('feed-card').filter({ has: show });
     const shownWords = () => card.evaluate(el => el.textContent!.length);
     const before = await shownWords();

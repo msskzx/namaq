@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { CircleStop, Mic, Settings } from 'lucide-react-native';
+import { Mic, Settings } from 'lucide-react-native';
 import Button from '@/ui/Button';
-import { Tap } from '@/ui/Tap';
+import StopPill from '@/ui/StopPill';
+import TapLine from '@/ui/TapLine';
 import { Text } from '@/ui/Text';
 import VoiceWaves from '@/ui/VoiceWaves';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
@@ -13,22 +14,14 @@ import type { VoiceRecite } from './useVoiceRecite';
 import { DOWNLOAD_LINE, problemText, startingText } from './voiceTexts';
 
 const RECITE = 'سمّع بصوتك';
-const PILL = 50;
 
-function StopPill({ voice, palette }: { voice: VoiceRecite; palette: Palette }) {
+function Listening({ voice, palette }: { voice: VoiceRecite; palette: Palette }) {
   const text = startingText(voice);
   const loading = voice.downloading !== null;
   return (
-    <Tap onPress={voice.toggle} accessibilityRole="button" accessibilityLabel={loading ? 'ألغِ التنزيل' : 'أوقف الاستماع'}
-      style={({ pressed }) => ({ minHeight: PILL, borderRadius: PILL / 2, borderWidth: 1, borderColor: palette.rule, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, opacity: pressed ? 0.7 : 1 })}>
-      <View accessibilityLiveRegion="polite" style={{ flex: 1, alignItems: 'center' }}>
-        {text ? <Text style={{ color: palette.ink, fontSize: 16 }}>{text}</Text> : <VoiceWaves heard={voice.heard} color={palette.ink} wide />}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <CircleStop size={22} color={palette.ink} />
-        <Text style={{ color: palette.ink, fontSize: 16 }}>{loading ? 'ألغِ' : 'أوقف'}</Text>
-      </View>
-    </Tap>
+    <StopPill name={loading ? 'ألغِ' : 'أوقف'} label={loading ? 'ألغِ التنزيل' : 'أوقف الاستماع'} onPress={voice.toggle}>
+      {text ? <Text style={{ color: palette.ink, fontSize: 16 }}>{text}</Text> : <VoiceWaves heard={voice.heard} color={palette.ink} wide />}
+    </StopPill>
   );
 }
 
@@ -44,11 +37,9 @@ export default function VoiceRecall({ voice, onRecite, onShow, palette }: { voic
       {voice.problem
         ? <Text accessibilityLiveRegion="polite" style={line}>{problemText(voice.problem, RECITE)}</Text>
         : (!learned || spoken || !voice.available) && (
-          <Tap onPress={onShow} disabled={listening && !spoken} accessibilityRole="button" accessibilityLabel="أظهر الآية" style={{ opacity: listening ? 0 : 1 }}>
-            <Text style={line}>المس المربعات لتظهر الآية</Text>
-          </Tap>
+          <TapLine text="المس المربعات لتظهر الآية" label="أظهر الآية" onPress={onShow} hidden={listening} disabled={listening && !spoken} />
         )}
-      {voice.available && (listening ? <StopPill voice={voice} palette={palette} />
+      {voice.available && (listening ? <Listening voice={voice} palette={palette} />
         : voice.problem === 'denied' ? <Button variant="primary" big pill iconFirst Icon={Settings} label="افتح الإعدادات" onPress={openPhoneSettings} />
           : <Button variant="primary" big pill iconFirst Icon={Mic} label={RECITE} onPress={onRecite} />)}
       {first && <Text style={{ ...line, opacity: loads ? 1 : 0 }}>{DOWNLOAD_LINE}</Text>}

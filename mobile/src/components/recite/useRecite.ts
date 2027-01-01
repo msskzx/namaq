@@ -50,6 +50,7 @@ export function useRecite({ model, position, setPosition, writing, until = null,
     if (next) setPosition(next);
     else nextAyah();
   };
+  const showAll = () => { if (position && until) setPosition(revealAyah(position, until)); };
   const first = !position || (atStart(position) || (position.shown === null && position.words <= floor));
   const back = () => {
     if (onSubmit) { boxes.clearLast(); return; }
@@ -59,7 +60,7 @@ export function useRecite({ model, position, setPosition, writing, until = null,
     setChecked(null);
   };
   return {
-    view, done, checked, setChecked, boxes, nextAyah, nextWord, back,
+    view, done, checked, setChecked, boxes, nextAyah, nextWord, showAll, back,
     atStart: onSubmit ? !Object.values(boxes.typed).some(Boolean) : first,
     party: !!onSubmit,
     write: writeKey ? { key: writeKey, targets: asked, typed: boxes.typed, current: boxes.current, onBox: boxes.pick } : null,

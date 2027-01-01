@@ -114,7 +114,7 @@ import PairPost, { openPair } from './PairPost';
 import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
 import { shownBookmarks } from '@/lib/home';
-import { revealAyah, reviewPosition, type RecitePosition } from '@shared/quran/recite';
+import { reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
 import { useVoiceRecite } from './recite/useVoiceRecite';
 import VoiceRecall from './recite/VoiceRecall';
@@ -463,7 +463,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, open, grad
     recallShown.set(true);
     show();
   };
-  const showAyah = () => reveal(() => setPosition(revealAyah(position, ayah)));
+  const showAyah = () => reveal(recite.showAll);
   const run = (action: GestureAction, key: string | null) => {
     if (action === 'next-ayah') showAyah();
     else if (action === 'next-word') reveal(recite.nextWord);
