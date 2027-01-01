@@ -259,7 +259,7 @@ const shapeOf = (meaning: string) => {
   return `${plain.match(/^(?:ءي|يعني|يريد|ءراد|و?هم|و?هو|و?هي)(?=[\s:]|$)\s*:?/)?.[0].replace(/\s/g, '') ?? ''}…${plain.endsWith('.') ? '.' : ''}`;
 };
 
-export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = []): MeaningPick[] {
+export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = [], beside: ReadonlyMap<number, number[]> = new Map()): MeaningPick[] {
   const bare = (text: string) => letters(text).replace(/[^ء-ي\s]/g, '');
   const clash = (a: string, b: string) => apart.some(([x, y]) => (bare(a).includes(x) && bare(b).includes(y)) || (bare(a).includes(y) && bare(b).includes(x)));
   const askable = entries.map((entry, at) => ({ at, entry, meaning: meaningOf(entry) })).filter((item): item is { at: number; entry: typeof entries[number]; meaning: string } => !!item.meaning);
@@ -273,17 +273,18 @@ export function meaningPicks(entries: { surah: number; text: string; places: Gha
     const shape = shapeOf(item.meaning);
     const lit = (entry: { surah: number; places: GharibPlace[] }) => `${entry.surah}:${entry.places[0][0]}:${entry.places[0][1]}`;
     const explained = new Set([lit(item.entry)]);
+    const first = beside.get(item.at) ?? [];
     const pool = askable
-      .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && Math.abs(other.entry.surah - item.entry.surah) <= 3
+      .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && (first.includes(other.at) || Math.abs(other.entry.surah - item.entry.surah) <= 3)
         && !(other.entry.surah === item.entry.surah && other.entry.places[0][0] === ayah) && !POINTS.test(letters(other.meaning)) && shapeOf(other.meaning) === shape
-        && !(other.entry.roots ?? []).some(root => (item.entry.roots ?? []).includes(root)))
+        && (first.includes(other.at) || !(other.entry.roots ?? []).some(root => (item.entry.roots ?? []).includes(root))))
       .map(other => ({ other, distance: Math.abs(other.entry.surah - item.entry.surah) * 1000 + Math.abs(other.entry.places[0][0] - ayah) + Math.abs(other.meaning.split(/\s+/).length - length) * 5 }))
-      .sort((a, b) => a.distance - b.distance || a.other.at - b.other.at);
+      .sort((a, b) => Number(first.includes(b.other.at)) - Number(first.includes(a.other.at)) || a.distance - b.distance || a.other.at - b.other.at);
     const others: number[] = [];
     for (const { other } of pool) {
       const flat = other.meaning.replace(/[.\s]/g, '');
       const words = contentWords(other.meaning);
-      if (seen.has(flat) || explained.has(lit(other.entry)) || taken.some(set => [...words].some(word => set.has(word))) || clash(item.meaning, other.meaning)) continue;
+      if (seen.has(flat) || explained.has(lit(other.entry)) || (!first.includes(other.at) && taken.some(set => [...words].some(word => set.has(word)))) || clash(item.meaning, other.meaning)) continue;
       others.push(other.at);
       seen.add(flat);
       explained.add(lit(other.entry));

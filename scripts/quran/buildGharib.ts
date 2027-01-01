@@ -43,11 +43,11 @@ export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (s
   const strange = [...surahs].filter(surah => !found.has(surah));
   if (strange.length) throw new Error(`gharib: no quote of the surahs ${strange.join(', ')} is in the mushaf there`);
 
-  const review = JSON.parse(readFileSync(join(__dirname, 'meaningReview.json'), 'utf8')) as { notMeaning: string[]; apart: [string, string][]; ambiguous: Record<string, string> };
+  const review = JSON.parse(readFileSync(join(__dirname, 'meaningReview.json'), 'utf8')) as { notMeaning: string[]; apart: [string, string][]; beside: Record<string, string[]>; ambiguous: Record<string, string> };
   const keyOf = (at: number) => `${gharib.entries[at][2]}:${quotesOf(gharib.entries[at][3])[0] ?? ''}`;
   const notMeaning = new Set(review.notMeaning);
   const keys = new Set(gharib.entries.map((_, at) => keyOf(at)));
-  for (const key of [...notMeaning, ...Object.keys(review.ambiguous)]) if (!keys.has(key)) throw new Error(`meaningReview.json: no entry ${key}`);
+  for (const key of [...notMeaning, ...Object.keys(review.ambiguous), ...Object.entries(review.beside).flat(2)]) if (!keys.has(key)) throw new Error(`meaningReview.json: no entry ${key}`);
   const byPlace = new Map(mushaf.map(word => [`${word.surah}:${word.ayah}:${word.at}`, word.skeleton]));
   const firstPlaced = (surah: number, text: string, [ayah, from, to]: GharibPlace) => {
     if (from < 0) return false;
@@ -65,7 +65,9 @@ export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (s
   };
   const candidates = gharib.entries.map(([surah, , , text, places], at) => ({ surah, roots: places.length ? rootsOf(surah, places[0]) : [], text: notMeaning.has(keyOf(at)) || !places.length || !firstPlaced(surah, text, places[0]) ? '' : text, places, quote: quotesOf(text)[0] ?? '' }));
   const asked = new Set<string>();
-  gharib.questions = meaningPicks(candidates, review.apart.map(pair => pair.map(letters) as [string, string]))
+  const entriesOf = (wanted: string[]) => gharib.entries.flatMap((_, at) => (wanted.includes(keyOf(at)) ? [at] : []));
+  const beside = new Map(Object.entries(review.beside).flatMap(([key, others]) => entriesOf([key]).map(at => [at, entriesOf(others)] as const)));
+  gharib.questions = meaningPicks(candidates, review.apart.map(pair => pair.map(letters) as [string, string]), beside)
     .filter(pick => {
       const same = `${skeleton(candidates[pick.asked].quote)}=${meaningOf(candidates[pick.asked])}`;
       if (asked.has(same)) return false;

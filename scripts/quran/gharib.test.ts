@@ -101,6 +101,16 @@ describe('«ما المعنى؟» meanings', () => {
     expect(picks.some(pick => pick.asked >= 6 || pick.others.some(at => at >= 6))).toBe(false);
   });
 
+  it('offers first the wrong choices a reader set beside the right one, of its form («غير مقطوع» with «غير نقصان»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 1]] as [number, number, number][], quote, roots });
+    const entries = [
+      entry(11, 108, 'غير مجذوذ', 'أي غير مقطوع.', ['gyr', 'j**']), entry(11, 109, 'مرية', 'أي ارتياب.', ['mry']), entry(11, 110, 'زلفا', 'أي ساعات.', ['zlf']),
+      entry(11, 111, 'حنيذ', 'أي مشوي.', ['Hn*']), entry(4, 24, 'غير مسافحين', 'أي غير زناة.', ['gyr', 'sfH']),
+    ];
+    expect(meaningPicks(entries)[0].others).toEqual([1, 2, 3]);
+    expect(meaningPicks(entries, [], new Map([[0, [4]]]))[0].others).toEqual([4, 1, 2]);
+  });
+
   it('never offers a meaning of a word from the same root', () => {
     const entry = (ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah: 72, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote, roots });
     const picks = meaningPicks([
