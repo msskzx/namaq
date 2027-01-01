@@ -98,8 +98,8 @@ export default function AyahMenu({ open, ayat, onClose, onMushaf, onListen, onRe
         <ActButton large shrink Icon={Play} label="استمع من هذه الآية" name="استمع" palette={palette} onPress={then(() => onListen(key))} />
         {onRecite && <ActButton large shrink Icon={EyeOff} label="سمّع من هذه الآية" name="سمّع" palette={palette} onPress={then(() => onRecite(key))} />}
         {markButton('forgot', 'نسيت')}
-        <ActButton large shrink Icon={NotebookPen} label={notes[key] ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} name={NOTE_NAME} palette={palette} on={!!notes[key]} onPress={afterClose(() => onNote(key))} />
         {markButton('save', 'احفظ')}
+        <ActButton large shrink Icon={NotebookPen} label={notes[key] ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} name={NOTE_NAME} palette={palette} on={!!notes[key]} onPress={afterClose(() => onNote(key))} />
         <ActButton large shrink Icon={Copy} label="انسخ الآية" name="انسخ" palette={palette} onPress={then(() => void Clipboard.setStringAsync(`«${ayahText(key)}»\n${surahName(surah)} ${num(ayah)}`))} />
         <ActButton large shrink Icon={Send} label="شارك" name="شارك" palette={palette} onPress={afterClose(() => shareAyah(key, palette, notes[key]?.text))} />
       </ActBand>
