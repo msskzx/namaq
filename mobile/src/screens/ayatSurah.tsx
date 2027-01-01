@@ -14,7 +14,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { surahAyatFound } from '@/lib/ayahSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow } from '@/components/AyahListRow';
-import { GuideDot } from '@/components/HubGuide';
+import { GuideDot, GuideLight } from '@/components/HubGuide';
 
 export default function AyatSurahScreen() {
   const palette = usePalette();
@@ -53,7 +53,7 @@ function SurahAyat({ surah }: { surah: SurahRow }) {
           <Text style={{ color: palette.muted, fontSize: 14 }}>{ayatCount(surah.numberOfAyat)}</Text>
         </View>}
         ListEmptyComponent={<Empty text="لا توجد آية مطابقة." palette={palette} />}
-        renderItem={({ item, index }) => <View><AyahListRow ayahKey={item} palette={palette} />{index === 0 && <GuideDot step="ayah" />}</View>} />
+        renderItem={({ item, index }) => <View><AyahListRow ayahKey={item} palette={palette} />{index === 0 && <GuideLight step="ayah" />}{index === Math.min(1, keys.length - 1) && <GuideDot step="ayah" lights="none" />}</View>} />
     </View>
   );
 }
