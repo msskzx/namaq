@@ -22,7 +22,7 @@ export default function SectionDoors({ links, palette }: { links: readonly Secti
 }
 
 export const HALF_SHAPE = 0.42;
-const HALF = { shape: HALF_SHAPE, words: 0.55, name: 21, inset: PAGE_GUTTER - 4, clear: 0.05 };
+const HALF = { shape: HALF_SHAPE, words: 0.6, name: 21, line: 0.065, leastLine: 13, inset: PAGE_GUTTER - 4 };
 const LONGEST_NAME_EM = 4;
 
 type Door = SectionLink & { open: () => void };
@@ -42,6 +42,7 @@ export function HalfDoors({ links, across }: { links: readonly { label: string; 
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;
   const name = Math.min(HALF.name, Math.floor(room / LONGEST_NAME_EM / fontScale) / UI_SCALE);
+  const size = Math.max(HALF.leastLine, Math.min(DOOR_LINE.fontSize, width * HALF.line));
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
       {links.map(({ label, line, art, open }) => (
@@ -50,7 +51,7 @@ export function HalfDoors({ links, across }: { links: readonly { label: string; 
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: '100%', minHeight: width * HEAD_ART_SHAPE }} resizeMode="cover" />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
             <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
-            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, marginTop: 2, textAlign: 'right', paddingLeft: width * HALF.clear }}>{line}</Text> : null}
+            {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, fontSize: size, marginTop: 2, textAlign: 'right' }}>{line}</Text> : null}
           </View>
         </Tap>
       ))}

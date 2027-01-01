@@ -52,7 +52,7 @@ const Mushaf = ({ width, height, palette }: Drawn) => (
 
 type Door = Omit<SnippetDoorProps, 'width' | 'height'>;
 export const AYAH_DOORS: readonly Door[] = [
-  { art: 'tafsir', label: 'تفسيرها', line: 'ما كتبه المفسرون' }, { on: true, art: 'caliphs', label: 'من تشير إليه', line: 'أبو بكر الصديق' },
+  { art: 'tafsir', label: 'تفسيرها', line: 'شرح معناها' }, { on: true, art: 'caliphs', label: 'من تشير إليه', line: 'أبو بكر الصديق' },
   { art: 'words', label: 'كلماتها', line: 'شرح كلماتها' }, { art: 'irab', label: 'إعرابها', line: 'إعراب كل كلمة' },
   { art: 'order', label: 'مسار السورة', line: 'موضوعات السورة' }, { art: 'mushaf', label: 'في المصحف', line: 'الصفحة ١٩٣' },
 ];

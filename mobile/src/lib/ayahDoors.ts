@@ -102,7 +102,7 @@ export function ayahDoors(key: string, sections: AyahSection[]): AyahDoor[] {
   const scenes = scenesDrawnOf(sections);
   const targets = compareTargetsOfAyah(key);
   return [
-    ...own('tafsir', () => ({ label: 'تفسيرها', line: 'ما كتبه المفسرون', art: 'tafsir', open: () => openBookAt('sadi', key) })),
+    ...own('tafsir', () => ({ label: 'تفسيرها', line: 'شرح معناها', art: 'tafsir', open: () => openBookAt('sadi', key) })),
     ...(people.length > 1 ? [{ label: people.every(({ why }) => why === 'فيمن نزلت') ? 'فيمن نزلت' : 'أهلها', line: 'أشخاص لهم صلة بها', art: 'people' as const, open: part('people') }] : people.map(personDoor)),
     ...(stories.length > 1 ? [{ label: 'قصصها', line: 'قصص ذُكرت فيها', art: 'stories' as const, open: part('stories') }] : stories.map(({ name, art, open }) => ({ label: 'قصتها', line: name, art, open }))),
     ...hadithDoor(sections),
