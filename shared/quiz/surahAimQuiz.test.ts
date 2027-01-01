@@ -35,6 +35,10 @@ describe('«ما مقصود هذه السورة؟»', () => {
     expect(askable(6)).toBe(true);
   });
 
+  it('never asks nor offers a saying the digital copy misprints («بأن الفاعل ذلك»)', () => {
+    for (const surah of [5, 20, 40]) expect(askable(surah)).toBe(false);
+  });
+
   it('drops al-Biqa\'i\'s «مقصودها» from the choices, the same opening in all three', () => {
     expect(aimChoice(1)).toBe('مراقبة العباد لربهم');
     expect(aimChoice(2).startsWith('إقامة الدليل')).toBe(true);

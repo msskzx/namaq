@@ -1,5 +1,5 @@
 import { channel } from 'expo-updates';
 
-const STORE_CHANNEL = 'production';
+const STORE_CHANNELS = ['production', 'public'];
 
-export const STORE_BUILD = channel === STORE_CHANNEL;
+export const STORE_BUILD = STORE_CHANNELS.includes(channel ?? '');

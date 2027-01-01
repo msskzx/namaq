@@ -14,7 +14,7 @@ const halves: { name: string; projects: NonNullable<PlaywrightTestConfig['projec
     projects: [{ name: 'app', testDir: './app', use: { baseURL: APP } }],
     server: {
       // A fresh web export each run, so the tests see the current code. The party URL points at a host the party test mocks.
-      command: 'cd mobile && EXPO_PUBLIC_PARTY_URL=http://127.0.0.1:8787 npx expo export --platform web --output-dir dist-e2e && cd .. && node e2e/serve.mjs mobile/dist-e2e 8082',
+      command: 'cd mobile && EXPO_PUBLIC_ALL_QUESTIONS=1 EXPO_PUBLIC_PARTY_URL=http://127.0.0.1:8787 npx expo export --platform web --output-dir dist-e2e && cd .. && node e2e/serve.mjs mobile/dist-e2e 8082',
       cwd: '..',
       url: APP,
       timeout: 240_000,

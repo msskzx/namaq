@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "89a6ba996452b4cb2cd81c168ec0ff5c98757ad4ad601e0cee352b8a4d7a46ce",
+    "dependenciesHash": "f050ae837b42d5c47b1465672c308f8883676304bc24d3cfdad8ecf72c0760f7",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -71,7 +71,7 @@
       "data/entities": "78ba6b797d50e219d83c855d87d3f888209727a593ddcc473759354292ae9f0e",
       "data/hadith": "1e29ddf99fe2abdf75610575c58f27883344dd8ac3f7b320970efaf3eb833cef",
       "data/quran": "790a419e6a5f42c7453473c52d520b34557069589f3404aecfcb39f54487a4a4",
-      "shared/data": "832f8bcef25c3b54e85715af496bce8f533a7e304d11418fd0ea205e4342680a"
+      "shared/data": "a80fb720f75720303b974c7542ea227d4a4852508199c363fa2dcbdf6bf19e6f"
     },
     "tools": {
       "scripts/graph/assembly": "a1da76628d8621fdecf371390db740d57dc9b4989e55f768ec0587a837333258",

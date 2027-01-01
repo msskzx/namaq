@@ -17,16 +17,27 @@
     },
     "preview": {
       "channel": "preview",
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_ALL_QUESTIONS": "1"
+      }
     },
     "production": {
       "channel": "production",
       "autoIncrement": true,
       "env": {
-        "STORE_RELEASE": "1"
+        "STORE_RELEASE": "1",
+        "EXPO_PUBLIC_ALL_QUESTIONS": "1"
       },
       "android": {
         "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --max-workers=1"
+      }
+    },
+    "public": {
+      "extends": "production",
+      "channel": "public",
+      "env": {
+        "EXPO_PUBLIC_ALL_QUESTIONS": "0"
       }
     }
   },
@@ -35,6 +46,9 @@
       "ios": {
         "ascAppId": "6854553666"
       }
+    },
+    "public": {
+      "extends": "production"
     }
   }
 }

@@ -6826,7 +6826,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/found.tsx",
-  "line": 25,
+  "line": 23,
   "owner": "FoundScreen",
   "key": "back",
   "label": null,
@@ -6891,7 +6891,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/science.tsx",
-  "line": 49,
+  "line": 50,
   "owner": "ScienceScreen",
   "key": "five",
   "label": null,
@@ -6904,7 +6904,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/science.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "ScienceScreen",
   "key": "back",
   "label": null,
@@ -6969,7 +6969,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 61,
+  "line": 60,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -6982,7 +6982,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 68,
+  "line": 67,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -6995,7 +6995,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 75,
+  "line": 74,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -7008,7 +7008,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 76,
+  "line": 75,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -7021,7 +7021,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 77,
+  "line": 76,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",

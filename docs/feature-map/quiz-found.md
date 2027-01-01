@@ -109,7 +109,7 @@ flowchart RL
 |  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:76](../../mobile/src/components/tarajim/PersonPlaces.tsx#L76) |
 | `PersonPlaces` | (onPin) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:93](../../mobile/src/components/tarajim/PersonPlaces.tsx#L93) |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
-| `FoundScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quiz/found.tsx:25](../../mobile/src/screens/quiz/found.tsx#L25) |
+| `FoundScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quiz/found.tsx:23](../../mobile/src/screens/quiz/found.tsx#L23) |
 
 ## Sheets
 

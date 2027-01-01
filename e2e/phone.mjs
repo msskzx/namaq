@@ -37,7 +37,7 @@ async function serve() {
   if (await up(BASE)) throw new Error(`Port ${PORT} is already serving. Run "npm run phone -- stop".`);
   if (!reuse || !fs.existsSync(path.join(DIST, 'index.html'))) {
     console.log('Building the app for the web (about a minute)...');
-    execSync(`npx expo export --platform web --output-dir ${path.basename(DIST)}`, { cwd: path.join(repo, 'mobile'), stdio: ['ignore', 'ignore', 'inherit'] });
+    execSync(`npx expo export --platform web --output-dir ${path.basename(DIST)}`, { cwd: path.join(repo, 'mobile'), stdio: ['ignore', 'ignore', 'inherit'], env: { EXPO_PUBLIC_ALL_QUESTIONS: '1', ...process.env } });
   }
   const server = spawn('node', [path.join(repo, 'e2e/serve.mjs'), DIST, String(PORT)], { stdio: 'ignore' });
   process.on('exit', () => server.kill());

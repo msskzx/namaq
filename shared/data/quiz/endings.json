@@ -41,7 +41,7 @@
     "prayer-ibn-zubayr": [3,["prayer-open-face",7,11],["morning-evening-name",13,16],["death-loss",0,5]],
     "prayer-open-distance": [3,["death-funeral",18,24],["tahajjud-open",58,62],["salam-wronged",6,11]],
     "prayer-open-face": [3,["sleep-noble-face",31,34],["salam-wronged",17,21],["tahajjud-open",66,70]],
-    "prayer-open-greatest": [4,["food-praise-much",3,6],["prayer-giving",12,17],["prayer-ibn-zubayr",27,31]],
+    "prayer-open-greatest": [4,["waking-life",7,9],["prayer-giving",12,17],["prayer-ibn-zubayr",27,31]],
     "prayer-peace": [4,["prayer-open-face",81,83],["tahajjud-open",48,52],["prayer-open-face",83,86]],
     "rain-harm": [4,["prayer-open-distance",23,26],["wind",11,18],["wind",7,11]],
     "rise-fill": [6,["salam-wronged",6,11],["sleep-surrender",13,20],["prayer-open-face",81,83]],

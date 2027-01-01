@@ -1099,7 +1099,7 @@ export function FoundQuiz({ kind, question, palette }: { kind: QuizTopic; questi
 
 export const AnsweredQuiz = ({ kind, run, palette }: { kind: QuizTopic; run: SoloRun; palette: Palette }) => <QuizPost kind={kind} seed={0} given={run} home={false} whole palette={palette} />;
 
-export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return !book || bookState(book) === 'on'; };
+export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return nowQuiz(kind) && (!book || bookState(book) === 'on'); };
 
 const TreeFeedPost = memo(function TreeFeedPost({ piece, palette: base }: { piece: BranchPiece; palette: Palette }) {
   const palette = usePictured(base, 'trees');
