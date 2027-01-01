@@ -1,6 +1,6 @@
 import { useWindowDimensions } from 'react-native';
-import { LayoutGrid } from 'lucide-react-native';
-import Chip from '@/ui/Chip';
+import { Compass, Feather, LayoutGrid } from 'lucide-react-native';
+import IconGroup, { IconPill } from '@/ui/IconGroup';
 import type { SectionLink } from '@/ui/SectionCards';
 import { HalfDoors } from '@/ui/SectionDoors';
 import { goTo } from '@/lib/ways';
@@ -23,7 +23,14 @@ export default function HomeSections() {
   return open ? <HalfDoors links={SECTIONS} across={isTablet(width, height) ? 3 : 2} /> : null;
 }
 
-export function SectionsChip({ palette }: { palette: Palette }) {
+export function SectionsButton({ palette }: { palette: Palette }) {
   const [open, setOpen] = homeSections.use();
-  return <Chip label="" Icon={LayoutGrid} lit on={open} onPress={() => setOpen(!open)} accessibilityLabel={open ? 'أخفِ الأقسام' : 'أظهر الأقسام'} palette={palette} />;
+  if (open) return <IconPill name="الأقسام" label="أخفِ الأقسام" Icon={LayoutGrid} onPress={() => setOpen(false)} palette={palette} />;
+  return (
+    <IconGroup palette={palette} actions={[
+      { name: 'الأقسام', label: 'أظهر الأقسام', Icon: LayoutGrid, onPress: () => setOpen(true), role: 'button' },
+      { name: 'الاختبارات', Icon: Feather, onPress: () => goTo('/quizzes') },
+      { name: 'الأدوات', Icon: Compass, onPress: () => goTo('/tools') },
+    ]} />
+  );
 }

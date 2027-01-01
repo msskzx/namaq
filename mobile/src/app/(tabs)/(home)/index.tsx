@@ -11,7 +11,7 @@ import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
 import { Feed, ReadingCard, homeGate } from '@/components/HomeFeed';
 import { HeadPictures } from '@/ui/headArt';
-import HomeSections, { SectionsChip } from '@/components/HomeSections';
+import HomeSections, { SectionsButton } from '@/components/HomeSections';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
@@ -85,7 +85,7 @@ export default function HomeScreen() {
         <HeadPictures.Provider value>
         <View style={{ gap: 20 }}>
         {!listed && <HomeSections />}
-        <InterestChips lead={listed ? undefined : <SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
+        <InterestChips lead={listed ? undefined : <SectionsButton palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>
             {!view && welcomed && <ReadingCard palette={palette} />}
