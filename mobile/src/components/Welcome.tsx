@@ -10,7 +10,7 @@ import { FullScreen } from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
-import DriftingDoors, { type DoorRow, type DriftDoor } from '@/ui/DriftingDoors';
+import DriftingDoors, { useDrift, type DoorRow, type Drift, type DriftDoor } from '@/ui/DriftingDoors';
 import Snippet from '@/ui/Snippet';
 import { Moved, MoveStage, useStepMove } from '@/ui/StepMove';
 import { DOOR_GAP } from '@/ui/PictureDoor';
@@ -58,11 +58,11 @@ function shelfFor({ width: wide, height: tall }: Size, still: boolean) {
   return { each, height, width: Math.round(height / CARD.shape) };
 }
 
-function Shelf({ page, still, running, onDone }: { page: Size; still: boolean; running: boolean; onDone?: () => void }) {
+function Shelf({ page, still, drift, onDone }: { page: Size; still: boolean; drift: Drift; onDone?: () => void }) {
   const { each, height, width } = shelfFor(page, still);
   const rowsOf = (rows: readonly (readonly DriftDoor[])[], first: number) => (each === 1 ? [rows.flat()] : rows).map((doors, i): DoorRow =>
     ({ doors: still ? doors.slice(0, 2) : doors, start: -SPOTS[first + i] * (page.width - width), back: each === 2 ? i === 0 : first === 0 }));
-  const doors = { width, height, words: height < CARD.least ? 1 : CARD.words, still, running, onPress: onDone };
+  const doors = { width, height, words: height < CARD.least ? 1 : CARD.words, still, drift, onPress: onDone };
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, gap: START.gap }}>
       <DriftingDoors {...doors} rows={rowsOf(INSIDE.above, 0)} />
@@ -96,16 +96,16 @@ function StopPage({ stop, page, onNext, onLaid, palette }: { stop: Stop; page: S
   );
 }
 
-function RestPage({ page, still, running, onDone, onLaid, palette }: { page: Size; still: boolean; running: boolean; onDone: () => void; onLaid: OnLaid; palette: Palette }) {
+function RestPage({ page, still, drift, onDone, onLaid, palette }: { page: Size; still: boolean; drift: Drift; onDone: () => void; onLaid: OnLaid; palette: Palette }) {
   return (
     <Page>
       <Heading {...REST} palette={palette} />
-      <View style={{ marginVertical: 'auto' }} onLayout={event => onLaid({ picture: event.nativeEvent.layout, button: event.nativeEvent.layout })}><Shelf page={page} still={still} running={running} onDone={onDone} /></View>
+      <View style={{ marginVertical: 'auto' }} onLayout={event => onLaid({ picture: event.nativeEvent.layout, button: event.nativeEvent.layout })}><Shelf page={page} still={still} drift={drift} onDone={onDone} /></View>
     </Page>
   );
 }
 
-const Between = memo(function Between({ clock, at, laid, page, palette }: { clock: SharedValue<number>; at: number; laid: readonly Laid[]; page: Size; palette: Palette }) {
+const Between = memo(function Between({ clock, at, laid, page, drift, palette }: { clock: SharedValue<number>; at: number; laid: readonly Laid[]; page: Size; drift: Drift; palette: Palette }) {
   const [from, to] = [laid[at], laid[at + 1]];
   if (!from?.picture || !from.button || !to?.picture) return null;
   const leaving = at + 1 === LAST;
@@ -120,7 +120,7 @@ const Between = memo(function Between({ clock, at, laid, page, palette }: { cloc
       {Draw ? <Draw clock={clock} from={from.picture} to={to.picture} palette={palette} /> : <>
         <LeaveCave clock={clock} from={from.picture} palette={palette} />
         <View style={{ position: 'absolute', left: to.picture.x, top: to.picture.y, width: to.picture.width, direction: 'rtl', gap: DOOR_GAP }}>
-          <Moved clock={clock} motion={rises(LAST_MOVE.cards, LAST_MOVE.comes, 24)}><Shelf page={page} still={false} running={false} /></Moved>
+          <Moved clock={clock} motion={rises(LAST_MOVE.cards, LAST_MOVE.comes, 24)}><Shelf page={page} still={false} drift={drift} /></Moved>
         </View>
       </>}
       <Moved clock={clock} motion={leaves(leaving ? 200 : Infinity, 200)} style={foot}><Onward /></Moved>
@@ -140,6 +140,7 @@ export default function Welcome({ palette }: { palette: Palette }) {
   const done = () => { interestsAsked.write(); newVisit(); };
   const lay = (at: number): OnLaid => part => setLaid(was => Object.assign([...was], { [at]: { ...was[at], ...part } }));
   const from = move.from ?? step;
+  const drift = useDrift(!asked && !reduced && from >= LAST - 1);
   const whole = (at: number) => {
     const spot = laid[at];
     return !!spot?.picture && !!spot.button && spot.button.y + spot.button.height <= page.height;
@@ -154,8 +155,8 @@ export default function Welcome({ palette }: { palette: Palette }) {
       <View style={{ flex: 1, marginTop: -ROOM.marks }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setPage({ width, height }); }}>
         <Pager data={STEPS} index={step} onIndex={setStep} still={move.from !== null} keyOf={String} renderPage={(at, size) => at < LAST
           ? <StopPage stop={STOPS[at]} page={size} onNext={next} onLaid={lay(at)} palette={palette} />
-          : <RestPage page={size} still={reduced} running={step === LAST && move.from === null} onDone={done} onLaid={lay(at)} palette={palette} />} />
-        <MoveStage move={move} palette={palette}>{from < LAST ? <Between key={from} clock={move.clock} at={from} laid={laid} page={page} palette={palette} /> : null}</MoveStage>
+          : <RestPage page={size} still={reduced} drift={drift} onDone={done} onLaid={lay(at)} palette={palette} />} />
+        <MoveStage move={move} palette={palette}>{from < LAST ? <Between key={from} clock={move.clock} at={from} laid={laid} page={page} drift={drift} palette={palette} /> : null}</MoveStage>
       </View>
     </FullScreen>
   );

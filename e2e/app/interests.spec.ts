@@ -44,11 +44,16 @@ test.describe('the first open', () => {
     await expect(heading('ابدأ من آية')).toHaveCount(0);
   });
 
-  test('a tap on the last page\'s moving cards opens Home too', async ({ page }) => {
+  test('the last page\'s cards move as soon as it opens, and a tap on them opens Home too', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('tab', { name: 'ستجد أيضًا' }).click();
-    await expect(page.getByRole('heading', { name: 'ستجد أيضًا' })).toBeInViewport();
-    await page.getByText('المشاهد', { exact: true }).first().click({ force: true });
+    const heading = page.getByRole('heading', { name: 'ستجد أيضًا' });
+    await expect(heading).toBeInViewport();
+    const card = page.getByText('حصن أبي رافع', { exact: true }).first();
+    const at = () => Promise.all([card, heading].map(each => each.boundingBox())).then(([of, page]) => Math.round(page!.x - of!.x));
+    const opened = await at();
+    await expect.poll(at, { timeout: 1000 }).not.toBe(opened);
+    await page.mouse.click(220, 640);
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
   });
 

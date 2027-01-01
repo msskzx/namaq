@@ -1,8 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
-import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
-import { useOnChange } from '@/lib/hooks/useOnChange';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import { FadeEdge } from '@/ui/FadeCut';
 import { DoorName, SnippetDoor, type SnippetDoorProps } from '@/ui/Snippet';
@@ -10,16 +9,21 @@ import { Tap } from '@/ui/Tap';
 import { ON_PICTURE, usePalette } from '@/lib/theme';
 
 const PER_SECOND = 12;
-const RESTS = 2000;
 const VEIL = 0.7;
 
-function DriftingRow({ length, height, start, back, running, held, children }: { length: number; height: number; start: number; back: boolean; running: boolean; held: boolean; children: ReactNode }) {
+export type Drift = { ran: SharedValue<number>; held: SharedValue<boolean> };
+
+export function useDrift(running: boolean): Drift {
   const ran = useSharedValue(0);
-  const frames = useFrameCallback(({ timeSincePreviousFrame }) => { ran.set(ran.get() + (timeSincePreviousFrame ?? 0)); }, false);
-  useFramesRunning(frames, running && !held);
-  useOnChange([running], () => { if (!running) ran.set(0); });
+  const held = useSharedValue(false);
+  const frames = useFrameCallback(({ timeSincePreviousFrame }) => { if (!held.get()) ran.set(ran.get() + (timeSincePreviousFrame ?? 0)); }, false);
+  useFramesRunning(frames, running);
+  return useMemo(() => ({ ran, held }), [ran, held]);
+}
+
+function DriftingRow({ length, height, start, back, ran, children }: { length: number; height: number; start: number; back: boolean; ran: SharedValue<number>; children: ReactNode }) {
   const at = useAnimatedStyle(() => {
-    const gone = Math.max(0, ran.get() - RESTS) / 1000 * PER_SECOND % length;
+    const gone = ran.get() / 1000 * PER_SECOND % length;
     return { transform: [{ translateX: -((((start + (back ? -gone : gone)) % length) + length) % length) }] };
   });
   const run = <View style={{ width: length, flexDirection: 'row', gap: DOOR_GAP, direction: 'ltr' }}>{children}</View>;
@@ -45,17 +49,16 @@ function PictureOf({ door, width, height, words }: { door: Extract<DriftDoor, { 
   );
 }
 
-export default function DriftingDoors({ rows, width, height, words, still, running, onPress }: { rows: readonly DoorRow[]; width: number; height: number; words: number; still: boolean; running: boolean; onPress?: () => void }) {
-  const [held, setHeld] = useState(false);
+export default function DriftingDoors({ rows, width, height, words, still, drift, onPress }: { rows: readonly DoorRow[]; width: number; height: number; words: number; still: boolean; drift: Drift; onPress?: () => void }) {
   return (
-    <Tap aria-hidden accessible={false} tabIndex={-1} onPress={onPress} onLongPress={() => {}} onPressIn={() => setHeld(true)} onPressOut={() => setHeld(false)} style={{ gap: DOOR_GAP }}>
+    <Tap aria-hidden accessible={false} tabIndex={-1} onPress={onPress} onLongPress={() => {}} onPressIn={() => drift.held.set(true)} onPressOut={() => drift.held.set(false)} style={{ gap: DOOR_GAP }}>
       {rows.map(({ doors, start, back }, i) => {
         const drawn = doors.map(door => ('art' in door
           ? <SnippetDoor key={door.label} {...door} width={width} height={height} words={words} />
           : <PictureOf key={door.label} door={door} width={width} height={height} words={words} />));
         return still
           ? <View key={i} style={{ flexDirection: 'row', gap: DOOR_GAP }}>{drawn}</View>
-          : <DriftingRow key={i} length={doors.length * (width + DOOR_GAP)} height={height} start={start} back={back} running={running} held={held}>{drawn}</DriftingRow>;
+          : <DriftingRow key={i} length={doors.length * (width + DOOR_GAP)} height={height} start={start} back={back} ran={drift.ran}>{drawn}</DriftingRow>;
       })}
     </Tap>
   );
