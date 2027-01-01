@@ -39,7 +39,7 @@ import SceneWay from './scenes/SceneWay';
 import { ListenButton, ToolsButton } from './scenes/SceneAyah';
 import { useSceneListen } from '@/lib/hooks/useSceneListen';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
-import SeaCover, { useSceneWords } from './scenes/SeaCover';
+import SeaCover, { SEA_COVER, useSceneWords } from './scenes/SeaCover';
 import { useKeptPage } from '@/lib/hooks/useKeptPage';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -260,7 +260,7 @@ export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Pale
   const inside = useInsideCard();
   const title = useSceneWords('sea');
   const cover = <SeaCover place={onPress ? undefined : darkSeaName()} />;
-  const shown = <SceneCover id={DARK_SEA_KEY} opens={!!onPress} picture={{ drawing: cover, ground: SEA_ART.black }}>{cover}</SceneCover>;
+  const shown = <SceneCover id={DARK_SEA_KEY} opens={!!onPress} picture={{ image: SEA_COVER, ground: SEA_ART.black }}>{cover}</SceneCover>;
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
