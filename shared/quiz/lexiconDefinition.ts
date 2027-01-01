@@ -1,7 +1,8 @@
 // see docs/plans/language-quizzes.md
 
 import { markless } from '../quran/normalize';
-import { fixedOrder, keptPlace, shuffle, type Random } from './random';
+import { fixedOrder, keptPlace, placeOf, shuffle, type Random } from './random';
+import { isHeld } from './held';
 import { uniqueSources } from './sources';
 import { bareWord, type Pair, type StoredPair } from './lexiconScan';
 import { source, unstore } from './lexiconPairs';
@@ -14,11 +15,12 @@ export const LEXICON_DEFINITION_NAME = 'ما معناها؟';
 
 const COMMON = new Set(['الذي', 'التي', 'الذين', 'وهو', 'وهي', 'كل', 'شيء', 'الشيء', 'على', 'إلى', 'الى', 'عن', 'مع', 'بين', 'كان', 'يكون', 'لها', 'له', 'فيها', 'فيه', 'وغيره', 'وغيرها', 'أيضا']);
 const CHOICES = 4;
-const HALF = 0.5;
 
 const definitions = () => pool('lexicon').definition;
 
 export const contentWords = (text: string) => new Set(markless(text).bare.split(/\s+/u).map(word => word.replace(/^(?:وال|بال|كال|فال|ال|و)/u, '')).filter(word => word.length > 2 && !COMMON.has(word)));
+const keyOf = (pair: Pair) => `${LEXICON_DEFINITION}:${pair.at}:${pair.word}:${pair.other}`;
+const ALSO_NEAR: Record<string, string[]> = { زي: ['قميص'], قراح: ['قفار'], وضح: ['وضااه'], رعاع: ['خامل'], غار: ['فوج', 'ثله', 'نمط', 'عصابه'], هروله: ['هرج'], قاع: ['ظفره'] };
 const headOf = (pair: Pair) => markless(pair.word).bare.slice(2);
 const near = (a: Pair, b: Pair) => bareWord(a.word) === bareWord(b.word) || contentWords(a.other).has(headOf(b)) || contentWords(b.other).has(headOf(a)) || [...contentWords(a.other)].some(word => contentWords(b.other).has(word));
 
@@ -29,13 +31,13 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
   for (const stored of fixedOrder(definitions(), `${pair.word}:${pair.other}`, placeOfStored)) {
     if (wrong.length === CHOICES - 1) break;
     const other = unstore(stored);
-    if (!near(pair, other) && !wrong.some(each => near(each, other))) wrong.push(other);
+    if (!isHeld(LEXICON_DEFINITION, keyOf(other)) && !ALSO_NEAR[bareWord(pair.word)]?.includes(bareWord(other.word)) && !near(pair, other) && !wrong.some(each => near(each, other))) wrong.push(other);
   }
   const shown = shuffle([pair, ...wrong], random);
-  const toWord = random() < HALF;
+  const toWord = placeOf(keyOf(pair)) % 2 === 0;
   const label = (each: Pair) => (toWord ? each.word : each.other);
   return {
-    key: `${LEXICON_DEFINITION}:${pair.at}:${pair.word}:${pair.other}:${toWord ? 'word' : 'meaning'}`,
+    key: keyOf(pair),
     family: LEXICON_DEFINITION,
     promptArabic: toWord ? `أيّ كلمة يقول الرازي في مختار الصحاح إنها «${pair.other}»؟` : `من معاني «${pair.word}» في مختار الصحاح:`,
     choices: shown.map(each => ({ value: label(each), labelArabic: label(each) })),

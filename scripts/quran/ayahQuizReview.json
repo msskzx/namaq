@@ -579,6 +579,15 @@
   "73:20": "far too long for a card"
  },
  "avoid": {
+  "irab:4:12": [
+   "مفعول به"
+  ],
+  "irab:7:141": [
+   "مفعول مطلق"
+  ],
+  "irab:24:38": [
+   "مفعول مطلق"
+  ],
   "10:106": [
    "10:107"
   ],
@@ -1337,6 +1346,13 @@
   "qiraat:59:14:1": "The third choice تَحۡسِبَهُمُ wrongly has fatha on the ba (the verb is marfu', تَحۡسِبُهُمُ), and it differs from the second choice only by sila of the mim, which is performance."
  },
  "irab": {
+  "21:20:1": "an adverb of time, not a مفعول به",
+  "73:2:1": "an adverb of time, not a مفعول به",
+  "50:1:2": "an adjective of «القرآن», not a مضاف إليه",
+  "9:16:18": "joined to «رسوله» by «ولا», not a مضاف إليه",
+  "40:48:4": "«كل» is a مبتدأ and «فيها» its خبر; the sentence is the خبر of «إن»",
+  "24:40:9": "al-Ukbari parses the word another way, or in more than one way",
+  "20:30:0": "al-Ukbari parses the word another way, or in more than one way",
   "2:38:7": "the word is a مفعول به; the parse is wrong",
   "3:152:23": "the word is a مفعول به; the parse is wrong",
   "25:53:3": "the word is a مفعول به; the parse is wrong",

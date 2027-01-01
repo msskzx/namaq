@@ -4,7 +4,8 @@ import { seededRandom } from './feedQuiz';
 import { markless } from '../quran/normalize';
 import { bareWord, meaningOf, sideOf, spelledIn } from './lexiconScan';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, sameGroups } from './lexiconMeaning';
+import { isHeld } from './held';
+import { LEXICON_MEANING, glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, sameGroups } from './lexiconMeaning';
 import { lexiconNoSingularQuiz, noSingular, pluralsOfSingular } from './lexiconSingular';
 
 const ALL = { range: null, filters: {} };
@@ -44,6 +45,13 @@ describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
         expect(own.map(bareWord), `${question.key} ${choice.value}`).not.toContain(bareWord(choice.value));
       }
     }
+  });
+
+  it('offers no misprinted meaning («الْعِيرُ») and no meaning a reader found to fit the asked word as well («المزاح» for «الخزعبيل»)', () => {
+    const offered = new Set(glossPairs().filter(pair => !isHeld(LEXICON_MEANING, `${LEXICON_MEANING}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`)).map(pair => pair.other));
+    for (const question of meaning) for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) expect(offered.has(choice.value), `${question.key} ${choice.value}`).toBe(true);
+    const fits = { 'خزعبيل:اباطيل': 'مزاح', 'خلق:تقدير': 'ابتداا', 'مشاكله:موافقه': 'تمثيل' };
+    for (const [pair, also] of Object.entries(fits)) expect(meaning.find(question => question.key.endsWith(`:${pair}`))!.choices.map(choice => bareWord(choice.value)), pair).not.toContain(also);
   });
 
   it('«بمعنى واحد» marks right exactly the words al-Razi glosses with the asked meaning, as vowelled («الْخَلْقُ» is not «الْخُلُقُ»), and shows each choice its own line', () => {

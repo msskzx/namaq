@@ -3,10 +3,11 @@ import { mukhtarDirectory } from '../lexicon/directory';
 import { mukhtarFold } from '../lexicon/mukhtar';
 import { markless } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
+import { isHeld } from './held';
 import { spellsRoot } from './lexiconScan';
 import { pool } from './poolReader';
 import { unstore } from './lexiconPairs';
-import { contentWords, lexiconDefinitionQuiz } from './lexiconDefinition';
+import { LEXICON_DEFINITION, contentWords, lexiconDefinitionQuiz } from './lexiconDefinition';
 
 const ALL = { range: null, filters: {} };
 const pairs = pool('lexicon').definition.map(unstore);
@@ -63,6 +64,18 @@ describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a conti
       const meaning = markless(pair.other).bare;
       expect(spellsRoot(meaning, mukhtarFold(mukhtarDirectory().entry(pair.at).heading)), pair.quote).toBe(false);
       expect(/(?:^|\s)(?:لغة|اسم\s+جنس|و?قال)(?:\s|$)/u.test(meaning), pair.quote).toBe(false);
+    }
+  });
+
+  it('asks a word the same way every time, and offers no held definition or near one as a wrong choice («القميص» for «الزي»)', () => {
+    const [first, second] = [4, 5].map(seed => new Map(lexiconDefinitionQuiz.questions(ALL, 'medium', seededRandom(seed)).map(question => [question.key, question])));
+    for (const [key, question] of first) expect(second.get(key)!.promptArabic).toBe(question.promptArabic);
+    const held = new Set(pairs.filter(pair => isHeld(LEXICON_DEFINITION, `${LEXICON_DEFINITION}:${pair.at}:${pair.word}:${pair.other}`)).map(pair => pair.quote));
+    expect(held.size).toBeGreaterThan(0);
+    for (const question of first.values()) {
+      const right = question.whereOf![question.correctAnswer];
+      for (const line of Object.values(question.whereOf!).filter(each => each !== right)) expect(held.has(line), line).toBe(false);
+      for (const [word, also] of [['(الزِّيُّ)', /^\(الْقَمِيصُ\)/u], ['(الْغَارُ)', /الْجَمَاعَةُ مِنَ النَّاسِ/u]] as const) if (right.startsWith(word)) expect(Object.values(question.whereOf!).some(line => also.test(line)), word).toBe(false);
     }
   });
 
