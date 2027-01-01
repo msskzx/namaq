@@ -1,4 +1,5 @@
 import type { Passage } from './bookText';
+import { markless, printedWords } from './quran/normalize';
 import type { AppPerson, PersonFact } from './tarajim';
 import { bareName } from './tarajimLine';
 import { ENTRY_NUMBER, cardNames, namePassages, nameParts, type CardName } from './tarajimNames';
@@ -23,7 +24,25 @@ function ownClause(text: string, person: AppPerson): string[] {
   return [];
 }
 
+const JOINED = /^[وفبلك]/u;
+
+function ownWords(text: string, name: CardName): string[] {
+  const said = printedWords(text);
+  const title = printedWords(name.name).map(({ word }) => word);
+  if (said.length === title.length) return [];
+  for (const joined of [false, true]) {
+    const at = said.findIndex((_, i) => title.every((word, k) => (k === 0 && joined ? said[i].word.replace(JOINED, '') : said[i + k]?.word) === word));
+    if (at < 0) continue;
+    const from = said[at].from + (joined ? markless(said[at].printed).place(1, 2)[0] : 0);
+    const { to } = said[at + title.length - 1];
+    return [text.slice(from, text[to] === '-' ? to + 1 : to)];
+  }
+  return [];
+}
+
 function litIn(text: string, fact: PersonFact, person: AppPerson, name: CardName) {
+  const named = ownWords(text, name);
+  if (named.length > 0) return named;
   const all = nameParts(fact);
   const parts = all.filter(part => part !== text && text.includes(part));
   if (parts.length > 0) return parts;

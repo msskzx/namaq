@@ -2838,48 +2838,6 @@
   ]
  },
  {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 20,
-  "owner": "Cell",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 20,
-  "owner": "Cell",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 40,
-  "owner": "LifeColumns",
-  "key": "onPress",
-  "label": "افتح ترجمة ‹›",
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
   "file": "mobile/src/components/LifeTimeline.tsx",
   "line": 90,
   "owner": "Item",
@@ -2979,6 +2937,8 @@
   "route": "/person",
   "opens": "الترجمة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -2992,6 +2952,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3005,6 +2967,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3018,6 +2982,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3031,6 +2997,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3044,6 +3012,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3057,6 +3027,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3070,6 +3042,8 @@
   "route": "/story-chapter",
   "opens": "باب من قصص السيرة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -7128,7 +7102,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -7141,7 +7115,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 42,
+  "line": 43,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -7154,7 +7128,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 33,
+  "line": 38,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -7167,7 +7141,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 33,
+  "line": 38,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -7180,7 +7154,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 49,
+  "line": 54,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -7193,7 +7167,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 56,
+  "line": 62,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -7206,7 +7180,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 31,
+  "line": 32,
   "owner": "FIRST",
   "key": "way",
   "label": "قصص السيرة",
@@ -7219,7 +7193,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "FIRST",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -7232,7 +7206,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "FIRST",
   "key": "way",
   "label": "الخريطة",
@@ -7245,7 +7219,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 36,
+  "line": 41,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7258,7 +7232,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 37,
+  "line": 42,
   "owner": "PEOPLE",
   "key": "way",
   "label": null,
@@ -7271,7 +7245,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 40,
+  "line": 45,
   "owner": "TOGETHER",
   "key": "way",
   "label": "النسب",
@@ -7284,7 +7258,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 41,
+  "line": 46,
   "owner": "TOGETHER",
   "key": "way",
   "label": "العلاقات",
@@ -7297,7 +7271,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 42,
+  "line": 47,
   "owner": "TOGETHER",
   "key": "way",
   "label": "حياتهم معًا",

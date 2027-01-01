@@ -150,13 +150,18 @@ flowchart RL
 | `SavedParagraphPost` | (onPress) | [الكتاب](book.md) | [components/HomeFeed.tsx:1924](../../mobile/src/components/HomeFeed.tsx#L1924) |
 |  | افتح المكتبة | [المكتبة](books.md) | [components/HomeFeed.tsx:1924](../../mobile/src/components/HomeFeed.tsx#L1924) |
 |  | افتح الفقرة في ‹› | [الكتاب](book.md) | [components/HomeFeed.tsx:1925](../../mobile/src/components/HomeFeed.tsx#L1925) |
-| `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-|  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-| `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
 | `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
+| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:58](../../mobile/src/components/LivesTogether.tsx#L58) |
+| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:81](../../mobile/src/components/LivesTogether.tsx#L81) |
+| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:100](../../mobile/src/components/LivesTogether.tsx#L100) |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:62](../../mobile/src/components/NasabTree.tsx#L62) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:51](../../mobile/src/components/SahihSaying.tsx#L51) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:90](../../mobile/src/components/TiesChain.tsx#L90) |

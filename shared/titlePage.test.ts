@@ -25,6 +25,11 @@ describe('the titles page of a person', () => {
     expect(names('az-zubayr-ibn-al-awwam')).toEqual([['حواري الأمة', 'العشرة المبشرون بالجنة', 'الستة أهل الشورى'], ['العشرة المبشرون بالجنة'], ['السابقون']]);
   });
 
+  it('marks the title itself, not the sentence that gives it', () => {
+    const passage = titleEntries(person('prophet-muhammad')).flatMap(entry => entry.passages).find(({ sought }) => sought.includes('الماحي'))!;
+    expect(litRuns(bookText(passage.said[0].text), passage.lit).filter(run => run.lit).map(run => run.text)).toEqual(['أحمد', 'الماحي', 'الحاشر', 'العاقب']);
+  });
+
   it('marks whole words only, after at most one joined letter', () => {
     const cut = people.flatMap(each => titleEntries(each).flatMap(entry => entry.passages).flatMap(({ said, lit }) => said.flatMap(one => {
       const runs = litRuns(bookText(one.text), lit);

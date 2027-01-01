@@ -24,6 +24,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [رواية من الغزوة](battle-report.md)
+- [مدونتي](library.md)
 - [حياتهم معًا](life.md)
 - [الخريطة](atlas.md)
 - [صفحة الموضع](place.md)
@@ -36,10 +37,10 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
-| `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
-|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:33](../../mobile/src/screens/storyChapter.tsx#L33) |
-|  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:49](../../mobile/src/screens/storyChapter.tsx#L49) |
-|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:56](../../mobile/src/screens/storyChapter.tsx#L56) |
+| `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:38](../../mobile/src/screens/storyChapter.tsx#L38) |
+|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:38](../../mobile/src/screens/storyChapter.tsx#L38) |
+|  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:54](../../mobile/src/screens/storyChapter.tsx#L54) |
+|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:62](../../mobile/src/screens/storyChapter.tsx#L62) |
 
 ## Sheets
 

@@ -86,7 +86,7 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
 - صلة بينهم (`GroupPost`): three to five people of one sira story, one battle's martyrs or those present at it, drawn with
   `TiesChain` when family ties alone join them through at most one person outside the group. «أصهاره» is the same card
   for a man, his wives and their fathers, when there are two fathers or more.
-- حياتهما (`LivesPost`): two lives side by side (`LifeColumns`, the «حياتهما» page's view), for pairs that share a battle
+- حياتهما (`LivesPost`): the two seals, then the first year they share with its picture cards (`LivesGlance`, pieces of the «حياتهم معًا» page), for pairs that share a battle
   or an event, spread so one person does not fill card after card.
 - ملتقى نسبيهما (`MeetPost`): `NasabTree` for the Prophet ﷺ and the four caliphs, then the pairs the «أين
   يلتقي النسبان؟» quiz asks that the books tie directly (marriage, cousins, companionship; owner 2026-12-06), the tie

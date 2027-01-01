@@ -22,6 +22,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle, openStory } from '@/lib/ways';
 import { allStories } from '@shared/history';
 import { storyChapterList, storyTabList } from '@/lib/stories';
+import { GuideDot } from '@/components/HubGuide';
 import ChapterTile from '@/components/stories/ChapterTile';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import { inRows, TileRow, useTileColumns } from '@/ui/PictureTile';
@@ -74,9 +75,9 @@ function FoldedChapterCard({ chapter, palette, onLeave }: { chapter: StoryChapte
   );
 }
 
-const ChapterRow = ({ chapters }: { chapters: StoryChapter[] }) => <TileRow>{chapters.map(chapter => <ChapterTile key={chapter.name} chapter={chapter} />)}</TileRow>;
+const ChapterRow = ({ chapters, first = false }: { chapters: StoryChapter[]; first?: boolean }) => <TileRow>{chapters.map((chapter, i) => <View key={chapter.name}><ChapterTile chapter={chapter} />{first && i === 0 && <GuideDot step="story" at="under" lights="down" />}</View>)}</TileRow>;
 
-function YearPage({ page, width, height, top, bottom, palette }: { page: StoriesPage; width: number; height: number; top: number; bottom: number; palette: Palette }) {
+function YearPage({ page, here, width, height, top, bottom, palette }: { page: StoriesPage; here: boolean; width: number; height: number; top: number; bottom: number; palette: Palette }) {
   const shrink = useShrinkOnScroll();
   const columns = useTileColumns();
   return (
@@ -88,7 +89,7 @@ function YearPage({ page, width, height, top, bottom, palette }: { page: Stories
           {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
         </View>
       )}
-      initialNumToRender={4} windowSize={5} renderItem={({ item }) => <ChapterRow chapters={item} />} />
+      initialNumToRender={4} windowSize={5} extraData={here} renderItem={({ item, index }) => <ChapterRow chapters={item} first={here && index === 0} />} />
   );
 }
 
@@ -169,8 +170,8 @@ export default function StoriesScreen() {
         {width > 0 && (
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            initialNumToRender={1} windowSize={3} extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} />} />
+            initialNumToRender={1} windowSize={3} extraData={{ palette, topSpace, bottom, at }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            renderItem={({ item, index }) => <YearPage page={item} here={index === at} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} />} />
         )}
       </View>
       </>}

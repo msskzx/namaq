@@ -95,7 +95,7 @@ import { IrabBody } from './IrabSheet';
 import { TafsirPassage, tafsirSources } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
-import LifeColumns from './LifeColumns';
+import { LivesGlance } from './LivesTogether';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, meetTies, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
@@ -807,11 +807,11 @@ function LivesPost({ id, palette: base }: { id: string; palette: Palette }) {
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/life', params: { slugs: id } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} art="life" title="حياتهما" sub={`${names[0]} و${names[1]}`} open={opensNamed(open, 'حياتهما', `${names[0]} و${names[1]}`)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} art="life" title="حياتهما" open={opensNamed(open, 'حياتهما', `${names[0]} و${names[1]}`)} palette={palette} />}
       open={<OpenButton label={`قارن حياة ${slugs.map(slug => ofName(findPerson(slug)!)).join(' و')}`} onPress={open} palette={palette} />}
       source={sourcesOf(lifeSources(slugs.flatMap(slug => personLife(findPerson(slug)!))))}>
-      <View style={{ paddingVertical: 14, paddingHorizontal: 8, gap: 6 }}>
-        <LifeColumns slugs={slugs} palette={palette} show={setShown} />
+      <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
+        <LivesGlance slugs={slugs} palette={palette} show={setShown} />
       </View>
       <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
     </Post>
