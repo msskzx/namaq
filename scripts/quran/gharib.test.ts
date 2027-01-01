@@ -109,6 +109,16 @@ describe('«ما المعنى؟» meanings', () => {
     ];
     expect(meaningPicks(entries)[0].others).toEqual([1, 2, 3]);
     expect(meaningPicks(entries, [], new Map([[0, [4]]]))[0].others).toEqual([4, 1, 2]);
+    expect(() => meaningPicks(entries, [['مقطوع', 'زناة']], new Map([[0, [4]]]))).toThrow('غير مجذوذ');
+  });
+
+  it('gives a meaning that opens with a particle wrong choices that open with it, from any surah («لا مسنة» with «لا تملوا»)', () => {
+    const entry = (surah: number, ayah: number, quote: string, meaning: string) => ({ surah, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote });
+    const picks = meaningPicks([
+      entry(2, 68, 'فارض', 'أي لا مسنة.'), entry(2, 69, 'فاقع', 'أي ناصع صاف.'), entry(2, 71, 'شية', 'أي لون آخر.'), entry(2, 72, 'ادارأتم', 'أي اختلفتم.'),
+      entry(47, 35, 'تهنوا', 'أي لا تضعفوا.'), entry(57, 23, 'تأسوا', 'أي لا تحزنوا.'), entry(50, 1, 'مريج', 'أي مختلط.'),
+    ]);
+    expect(picks[0].others).toEqual([4, 5, 1]);
   });
 
   it('never offers a meaning of a word from the same root', () => {
