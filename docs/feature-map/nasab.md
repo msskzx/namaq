@@ -31,8 +31,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:62](../../mobile/src/components/NasabTree.tsx#L62) |
-| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
+| `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:63](../../mobile/src/components/NasabTree.tsx#L63) |
+| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:44](../../mobile/src/screens/nasab.tsx#L44) |
 
 ## Sheets
 

@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native';
 import { plainSpelling } from '@shared/quran/searchText';
 import { FadeEdge } from '@/ui/FadeCut';
+import { GuideDot } from '@/components/HubGuide';
 import { addedFacts, chainOf, foldTop, lineOf, meetingOf, nasabNote, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import type { DrawingOrText } from '@shared/drawingText';
 import DrawingSwap from '@/ui/DrawingSwap';
@@ -224,7 +225,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
     {inside && withText && !single && <View style={{ alignItems: 'flex-start' }}><DrawingSwap value={shown} onChange={setShown} /></View>}
     {inside ? body : (
       <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={<>
-        {onAdd && <Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} />}
+        {onAdd && <View><Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} /><GuideDot step="nasab" at="under" bubble /></View>}
         {withText && !single && <DrawingSwap value={shown} onChange={setShown} />}
         <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>
       </>}>

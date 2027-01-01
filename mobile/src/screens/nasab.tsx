@@ -10,28 +10,37 @@ import { Text } from '@/ui/Text';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, tiesGraph, PROPHET } from '@/lib/tarajim';
+import { allPeople, findPerson, tiesGraph, PROPHET } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import NasabSuggestions from '@/components/NasabSuggestions';
 import TieLine from '@/components/TieLine';
+import { finishStep, useGuiding } from '@/lib/guides';
 import { meetTies, stepSources } from '@shared/peopleCards';
+import { lineOf, meetingOf } from '@shared/tarajimLine';
 
 const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
+const lineage = (slug: string) => lineOf(findPerson(slug)!, allPeople());
 
 export default function NasabScreen() {
   const { palette, onScroll, atHead } = usePicturePage('nasab');
   const bottom = useTabBarSpace();
   const { slug = '', pick } = useLocalSearchParams<{ slug?: string; pick?: string }>();
+  const guided = useGuiding('nasab');
   const [picked, setPicked] = useState(() => {
     const given = slug.split(',').filter(s => findPerson(s));
-    return given.length ? given : FIRST_SHOWN;
+    return given.length ? given : guided ? [PROPHET] : FIRST_SHOWN;
   });
   const [adding, setAdding] = useState(!!pick);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const pair = picked.length === 2;
   const ties = pair ? meetTies(tiesGraph(), picked[0], picked[1]) : [];
-  const swap = (slugs: [string, string]) => { setPicked(slugs); scroll.current?.scrollTo({ y: 0, animated: true }); };
+  const draw = (slugs: string[]) => {
+    setPicked(slugs);
+    if (slugs.length !== 2) return;
+    scroll.current?.scrollTo({ y: 0, animated: true });
+    finishStep('nasab', meetingOf(lineage(slugs[0]), lineage(slugs[1])) ? undefined : 'وصلت. لم نجد أين يلتقي نسبهما');
+  };
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
     <PicturePage palette={palette} atHead={atHead}>
@@ -47,9 +56,9 @@ export default function NasabScreen() {
             <Row><Button pill iconFirst label="أضف" Icon={Plus} onPress={() => setAdding(true)} /></Row>
           </Card>
         )}
-        <NasabSuggestions drawn={picked} palette={palette} onPick={swap} />
+        <NasabSuggestions drawn={picked} palette={palette} onPick={draw} />
       </ScrollView>
-      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => draw([...picked, slug])} palette={palette} />
     </PicturePage>
   );
 }

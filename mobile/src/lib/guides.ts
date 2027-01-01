@@ -9,13 +9,15 @@ export const STEPS: Record<GuideStepId, { want: string; says: Record<string, str
   person: { want: 'اقرأ عن شخص', says: { tarajim: 'اضغط بطاقة «كل التراجم»', people: 'اختر أي شخص' }, arrived: 'وصلت. هنا القصص والأخبار' },
   story: { want: 'اقرأ قصة من السيرة', says: { tarajim: 'اضغط بطاقة «قصص السيرة»', stories: 'اختر أي بطاقة', 'story-chapter': 'اختر أي قصة' }, arrived: 'وصلت. اسحب جانبًا لتقرأ القصة التالية' },
   battle: { want: 'اقرأ عن غزوة', says: { tarajim: 'اضغط بطاقة «الغزوات والمعارك»', atlas: ['اضغط «الغزوات»', 'اضغط أي موضع على الخريطة', 'اضغط البطاقة لتقرأ عنها'] }, arrived: 'وصلت. هذه صفحتها' },
-  between: { want: 'اعرف ما يجمع بين شخصين', says: { tarajim: 'اضغط بطاقة «العلاقات»', between: ['أضف شخصًا', 'أضف شخصًا آخر'] }, arrived: 'وصلت. هذا ما يجمع بينهما' },
+  nasab: { want: 'اعرف أين يلتقي نسب شخصين', says: { tarajim: 'اضغط بطاقة «النسب»', nasab: 'أضف شخصًا لترى أين يلتقي نسبهما' }, arrived: 'وصلت. يلتقي نسبهما عند أعلى اسم' },
+  between: { want: 'اعرف العلاقة بين شخصين', says: { tarajim: 'اضغط بطاقة «العلاقات»', between: ['أضف شخصًا', 'أضف شخصًا آخر'] }, arrived: 'وصلت. هذا ما يجمع بينهما' },
+  life: { want: 'اقرأ أحداثًا اشترك فيها شخصان', says: { tarajim: 'اضغط بطاقة «حياتهم معًا»', life: 'اختر سنة' }, arrived: 'وصلت. هذا ما جرى فيها' },
   short: { want: 'اقرأ حديثًا قصيرًا', says: { hadith: 'اضغط بطاقة «الأربعون النووية»', 'hadith-book': 'اختر أي حديث' }, arrived: 'وصلت. اسحب جانبًا لتقرأ غيره' },
   find: { want: 'ابحث عن حديث', says: { hadith: ['اكتب كلمة من الحديث', 'اختر أي حديث'] }, arrived: 'وصلت. هذا الحديث كاملًا' },
   adhkar: { want: 'اقرأ أذكار الصباح أو المساء', says: { hadith: 'اضغط بطاقة «الأذكار»', utilities: ['اختر أذكار الصباح أو المساء', 'اختر أي ذكر'], dhikr: 'اضغط الذكر كلما قلته' }, arrived: 'وصلت. هكذا تعدّ كل ذكر' },
 };
 
-const allDone = (hub: GuideHub, done: readonly GuideStepId[]) => GUIDE_STEPS[hub].every(step => done.includes(step));
+const SHOWN_FIRST = 3;
 
 let before: readonly GuideStepId[] | undefined;
 const doneBefore = () => (before ??= stepsDone.get());
@@ -58,7 +60,9 @@ export const replayGuides = () => {
 export function useGuide(hub: GuideHub) {
   const [done] = stepsDone.use();
   const [closed] = guidesClosed.use();
-  return { done, shown: !closed.includes(hub) && !allDone(hub, doneBefore()) };
+  const steps: readonly GuideStepId[] = GUIDE_STEPS[hub];
+  const left = steps.filter(step => !doneBefore().includes(step));
+  return { done, first: steps.length > SHOWN_FIRST ? left.slice(0, SHOWN_FIRST) : steps, shown: !closed.includes(hub) && left.length > 0 };
 }
 
 const read = () => guiding;

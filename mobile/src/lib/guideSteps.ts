@@ -1,6 +1,6 @@
 export const GUIDE_STEPS = {
   quran: ['ayah', 'recite', 'word'],
-  tarajim: ['person', 'story', 'battle', 'between'],
+  tarajim: ['person', 'story', 'battle', 'nasab', 'between', 'life'],
   hadith: ['short', 'find', 'adhkar'],
 } as const;
 
