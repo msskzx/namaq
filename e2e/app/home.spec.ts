@@ -537,6 +537,20 @@ test.describe('a new user', () => {
     expect(await stored('feed-seen')).not.toContain('muslim:809');
   });
 
+  // Owner, 2027-01-01: the hadith on al-Kahf had no way to the surah once it left the reading card.
+  test('the Friday hadith opens al-Kahf in the mushaf', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T12:00:00Z') });
+    await open(page, '/');
+    const read = page.getByRole('button', { name: 'اقرأ سورة الكهف', exact: true }).filter({ hasText: 'سورة الكهف' });
+    await expect(async () => {
+      await page.mouse.move(380, 500);
+      await page.mouse.wheel(0, 600);
+      await expect(read).toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 30_000 });
+    await read.click();
+    await mushafAt(page, '18:1', 293);
+  });
+
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
 

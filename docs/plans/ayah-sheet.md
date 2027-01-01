@@ -15,7 +15,7 @@ the smallest. With a screen reader on, it opens at half. From the top:
 
 - «صفحة الآية» on the right (not on the ayah's own page), the ayah's name in the middle, the close button on the left.
 - Number chips, when the card pressed holds more than one ayah.
-- A band of actions. «المصحف» is first outside the mushaf, then استمع، سمّع، نسيت، دوّن، احفظ، انسخ، شارك. The sheet closes itself after each.
+- A band of actions. «المصحف» is first outside the mushaf, then استمع، سمّع، نسيت، احفظ، دوّن، انسخ، شارك. The sheet closes itself after each.
 - The sections' tabs, open on التفسير, or on المواضع when several words are picked.
 
 Sheets, and a quiz before its answer, have no menu inside them; the book reader keeps

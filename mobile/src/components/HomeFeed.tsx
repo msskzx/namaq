@@ -1363,6 +1363,7 @@ function SahihPost({ slug, id, head, palette: base }: { slug: SahihSlug; id: str
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} art={head?.art ?? 'hadith'} title={head?.title ?? `من ${book.title}`} sub={head?.sub ?? where} open={head ? opensNamed(head.opens === 'kitab' ? () => openKitab(slug, place.kitab.n) : open, head.title, head.sub) : topic({ pathname: '/hadith-book', params: { book: slug } }, `افتح ${book.title}`)} palette={palette} />}
       open={<OpenButton label={`افتح ${book.title} ${num(Number(id))}`} onPress={open} palette={palette} />}
+      actions={head?.art === 'kahf' && <Action Icon={FEATURE_ICON.mushaf} name="سورة الكهف" label="اقرأ سورة الكهف" onPress={() => openMushaf(KAHF_START)} palette={palette} />}
       source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
         <SahihHadithView book={book} hadith={hadith} palette={palette} onOpen={open} hint={`يفتح ${book.title} ${num(Number(id))}`} />
