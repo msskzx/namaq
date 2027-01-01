@@ -27,6 +27,8 @@ const AYAH_CHAPTERS = 'كتاب تفسير القران';
 const ALIKE = 0.75;
 const littleStems = new Set(SAID_OF_MANY.map(skeleton));
 const stemsOf = (asked: string[]) => new Set(asked.filter(word => !LITTLE.has(word)).map(skeleton).filter(stem => stem.length >= 2 && !littleStems.has(stem)));
+const shortStemsOf = (asked: string[]) => new Set(asked.filter(word => !LITTLE.has(word) && !SAID_OF_MANY.includes(word))
+  .map(word => (skeleton(word).length >= 2 ? skeleton(word) : word.replace(/(?<=\S{3})(?:ها|هم|ه)$/, ''))).filter(stem => !littleStems.has(stem)));
 const sameWords = (asked: string[], title: Set<string>) => asked.filter(word => title.has(word)).length >= asked.length * ALIKE;
 const sameStems = (a: Set<string>, b: Set<string>) => {
   const [shorter, longer] = a.size <= b.size ? [a, b] : [b, a];
@@ -44,15 +46,15 @@ export function chapterAsks(books: readonly Pick<SahihIndex, 'slug' | 'kitabs'>[
       const key = words(bab.title).join(' ');
       homes.set(key, (homes.get(key) ?? new Set()).add(kitab.n));
     }
-    const titles = new Map(book.kitabs.map(kitab => [kitab, kitab.babs.map(bab => ({ words: new Set(words(bab.title)), stems: stemsOf(words(bab.title)) }))]));
+    const titles = new Map(book.kitabs.map(kitab => [kitab, kitab.babs.map(bab => ({ words: new Set(words(bab.title)), stems: stemsOf(words(bab.title)), short: shortStemsOf(words(bab.title)) }))]));
     return [book.slug, book.kitabs.filter(kitab => isKitab(kitab.title) && plain(kitab.title) !== AYAH_CHAPTERS).flatMap(kitab => kitab.babs.flatMap((bab, i): SahihAsk[] => {
       const said = words(bab.title);
       if (said.length < 3 || !bab.from || named(kitab, bab.title)) return [];
       if (/^و?(?:قول|قوله|قولوا|حدثنا)$/.test(said[0] ?? '') || /﴿/.test(bab.title)) return [];
       if (said.some(word => /^حدثن[اي]$/.test(word)) || isKitab(bab.title)) return [];
       const asked = said.filter(word => !LITTLE.has(word));
-      const stems = stemsOf(said);
-      const kept = book.kitabs.filter(other => other !== kitab && (!isKitab(other.title) || homes.get(said.join(' '))!.has(other.n) || named(other, bab.title) || titles.get(other)!.some(title => sameWords(asked, title.words) || sameStems(title.stems, stems)))).map(other => other.n);
+      const [stems, short] = [stemsOf(said), shortStemsOf(said)];
+      const kept = book.kitabs.filter(other => other !== kitab && (!isKitab(other.title) || homes.get(said.join(' '))!.has(other.n) || named(other, bab.title) || titles.get(other)!.some(title => sameWords(asked, title.words) || sameStems(title.stems, stems) || sameStems(title.short, short)))).map(other => other.n);
       return book.kitabs.length - 1 - kept.length >= CHOICES - 1 ? [[kitab.n, i, ...kept]] : [];
     }))];
   }));
