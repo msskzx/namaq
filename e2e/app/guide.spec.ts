@@ -11,7 +11,7 @@ const shaded = (page: Page, yes: boolean) => expect(page.getByTestId('spotlight'
 const backTo = async (page: Page, path: string) => { await page.goBack(); await expect(page).toHaveURL(new RegExp(`${path}$`)); };
 
 test.describe('the first-visit checklist', () => {
-  test('shows the way to an ayah step by step, ticks it on arrival, and is gone at the next opening once all are done', async ({ page }) => {
+  test('shows the way to an ayah step by step and ticks it on arrival', async ({ page }) => {
     await open(page, '/quran');
     await row(page, 'افهم آية').click();
     await expect(page).toHaveURL(/\/quran$/);
@@ -33,6 +33,30 @@ test.describe('the first-visit checklist', () => {
     await expect(ticked(page, 'افهم آية')).toBeInViewport();
     await expect(page.getByText('١ من ٣')).toBeVisible();
 
+    await row(page, 'اعرف معنى كلمة').click();
+    await card(page, 'غريب القرآن').click();
+    await bubble(page, 'اختر أي كلمة');
+  });
+
+  test('leads to a story of the sira', async ({ page }) => {
+    await open(page, '/tarajim');
+    await row(page, 'اقرأ قصة من السيرة').click();
+    await bubble(page, 'اضغط بطاقة «قصص السيرة»');
+    await card(page, 'قصص السيرة').click();
+    await bubble(page, 'اختر أي بطاقة');
+    await page.getByRole('link', { name: 'غزوة بدر' }).filter({ visible: true }).first().click();
+    await bubble(page, 'اختر أي قصة');
+    await page.getByRole('link').filter({ hasText: '١' }).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/story\?/);
+    await bubble(page, 'وصلت. اسحب جانبًا لتقرأ القصة التالية');
+    await page.goBack();
+    await page.goBack();
+    await backTo(page, '/tarajim');
+    await expect(ticked(page, 'اقرأ قصة من السيرة')).toBeVisible();
+  });
+
+  test('leads to reciting, the same on a second visit', async ({ page }) => {
+    await open(page, '/quran');
     const { width, height } = page.viewportSize()!;
     for (const visit of ['first', 'again, over the recitation left in the mushaf']) await test.step(visit, async () => {
       await row(page, 'اختبر حفظك').click();
@@ -45,16 +69,16 @@ test.describe('the first-visit checklist', () => {
       await bubble(page, 'وصلت. أكمل هكذا آية بعد آية');
       await backTo(page, '/quran');
     });
-
-    await open(page, '/quran');
     await expect(ticked(page, 'اختبر حفظك')).toBeVisible();
-    await row(page, 'اعرف معنى كلمة').click();
-    await card(page, 'غريب القرآن').click();
-    await bubble(page, 'اختر أي كلمة');
-    await open(page, '/word?ids=1');
-    await expect(page.getByRole('heading').first()).toBeVisible();
-    await open(page, '/quran');
-    await expect(card(page, 'الآيات')).toBeVisible();
+  });
+
+  test('is gone at the next opening once all are done', async ({ page }) => {
+    for (const way of ['/hadith-forty?n=1', '/hadith-sahih?book=bukhari&n=1&query=النيات&part=0', '/dhikr?occasion=distress']) {
+      await open(page, way);
+      await expect(page.getByRole('heading').first()).toBeVisible();
+    }
+    await open(page, '/hadith');
+    await expect(card(page, 'الأذكار')).toBeVisible();
     await expect(list(page)).toBeHidden();
   });
 

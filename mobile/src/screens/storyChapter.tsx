@@ -16,15 +16,20 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { storyChapterList, storyChapterOf } from '@/lib/stories';
 import { back, chapterWay, openBattle, openStory, replaceInTab } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useGuiding } from '@/lib/guides';
 import { battleOf } from '@/lib/battles';
 import { BattleReports } from '@/components/BattleView';
+import { GuideDot, GuideLight } from '@/components/HubGuide';
 import ChapterScene from '@/components/stories/ChapterScene';
+
+const DOT_ROOM = 44;
 
 export default function StoryChapterScreen() {
   const { palette, onScroll } = usePicturePage('stories');
   const bottom = useTabBarSpace();
   const top = useTopBarSpace();
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
+  const guided = useGuiding('story');
   const chapter = storyChapterOf(name);
   const battle = CHAPTER_BATTLE[name];
   const told = battle ? battleOf(battle) : undefined;
@@ -53,13 +58,17 @@ export default function StoryChapterScreen() {
           renderItem={({ item, index }) => {
             const line = storyLine(item, chapter);
             return (
+              <View>
               <TapRow onPress={() => openStory(item.slug)} role="link" style={{ alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 8 }}>
                 <Ring size={36} palette={palette}><Text style={{ color: palette.muted, fontSize: 15 }}>{num(index + 1)}</Text></Ring>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{item.name}</Text>
                   {line ? <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text> : null}
                 </View>
+                {guided && index === 0 && <View style={{ width: DOT_ROOM, height: DOT_ROOM }}><GuideDot step="story" at="middle" lights="none" /></View>}
               </TapRow>
+              {index === 0 && <GuideLight step="story" />}
+              </View>
             );
           }} />
       )}

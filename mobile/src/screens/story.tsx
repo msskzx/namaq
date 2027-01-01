@@ -9,6 +9,7 @@ import { back } from '@/lib/ways';
 import { storyOrderList } from '@/lib/stories';
 import Pager from '@/ui/Pager';
 import PrevNext from '@/ui/PrevNext';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { StoryView } from '@/components/StoryView';
 import type { AppStory } from '@shared/stories/story';
 import type { Palette } from '@/lib/theme';
@@ -29,6 +30,7 @@ export default function StoryScreen() {
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const { palette, pages, atHead } = usePicturePage('stories', slug);
   const [index, setIndex] = useState(() => storyOrderList().findIndex(story => story.slug === slug));
+  useStepDone('story', index >= 0);
   const show = (at: number) => { setCompact(false); setIndex(at); router.setParams({ slug: storyOrderList()[at].slug }); };
   const step = (to: number, name: string) => {
     const other = storyOrderList()[to];

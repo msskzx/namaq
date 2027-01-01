@@ -37,7 +37,7 @@ function Books({ scroll, palette }: { scroll: Scroller; palette: Palette }) {
     <View style={{ gap: 8 }}>
       {SAHIH_SLUGS.map(slug => <PictureLink key={slug} door Icon={ScrollText} art={slug} title={sahihIndex(slug).title} sub={SAHIH_LINE[slug]} onPress={() => openBook(slug)} palette={palette} />)}
       <GuideStop step="short" scroll={scroll}><PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub="أحاديث جامعة اختارها النووي" onPress={() => openBook('forty')} palette={palette} /></GuideStop>
-      <GuideStop step="adhkar" scroll={scroll}><PictureLink door Icon={List} art="adhkar" title="الأذكار" sub="أذكار اليوم والليلة" onPress={() => openAdhkar(null)} palette={palette} /></GuideStop>
+      <GuideStop step="adhkar" scroll={scroll} edge><PictureLink door Icon={List} art="adhkar" title="الأذكار" sub="أذكار اليوم والليلة" onPress={() => openAdhkar(null)} palette={palette} /></GuideStop>
       <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub="أبيات في أنواع الحديث" onPress={() => goTo('/bayquniyya')} palette={palette} />
     </View>
   );
