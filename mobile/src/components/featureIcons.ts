@@ -25,7 +25,7 @@ export const QUIZ_FEATURE = {
   TARAJIM_TIE: 'ties', TARAJIM_LIFE: 'life', TARAJIM_LAQAB: 'person', TARAJIM_KUNYA: 'person', TARAJIM_GROUP: 'person',
   PROPHET_NAMES: 'person', PROPHET_STORY: 'prophets', SIRA: 'battles', HADITH_NARRATOR: 'hadith', HADITH_COMPLETE: 'hadith',
   HADITH_CHAIN: 'chain', SAHIH_KITAB: 'hadith',
-  ADHKAR_COMPLETE: 'adhkar', ATLAS_WHERE: 'atlas', BAYQUNIYYA_COMPLETE: 'mustalah', LEXICON_OPPOSITE: 'lexicon', LEXICON_THING: 'lexicon', LEXICON_MEANING: 'lexicon', LEXICON_SAME: 'lexicon', LEXICON_NO_SINGULAR: 'lexicon', LEXICON_VOWEL: 'lexicon', LEXICON_PLURAL: 'lexicon', LEXICON_DEFINITION: 'lexicon',
+  ADHKAR_COMPLETE: 'adhkar', ATLAS_WHERE: 'battles', BAYQUNIYYA_COMPLETE: 'mustalah', LEXICON_OPPOSITE: 'lexicon', LEXICON_THING: 'lexicon', LEXICON_MEANING: 'lexicon', LEXICON_SAME: 'lexicon', LEXICON_NO_SINGULAR: 'lexicon', LEXICON_VOWEL: 'lexicon', LEXICON_PLURAL: 'lexicon', LEXICON_DEFINITION: 'lexicon',
 } as const satisfies Record<FeedKind, PostArt>;
 
 export const QUIZ_ICON = Object.fromEntries(Object.entries(QUIZ_FEATURE).map(([kind, feature]) => [kind, FEATURE_ICON[feature]])) as Record<FeedKind, Icon>;

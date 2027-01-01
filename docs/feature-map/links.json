@@ -2824,48 +2824,6 @@
   ]
  },
  {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 20,
-  "owner": "Cell",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 20,
-  "owner": "Cell",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 40,
-  "owner": "LifeColumns",
-  "key": "onPress",
-  "label": "افتح ترجمة ‹›",
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
   "file": "mobile/src/components/LifeTimeline.tsx",
   "line": 90,
   "owner": "Item",
@@ -2965,6 +2923,8 @@
   "route": "/person",
   "opens": "الترجمة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -2978,6 +2938,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -2991,6 +2953,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3004,6 +2968,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3017,6 +2983,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3030,6 +2998,8 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3043,6 +3013,8 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
@@ -3056,6 +3028,8 @@
   "route": "/story-chapter",
   "opens": "باب من قصص السيرة",
   "on": [
+   "الرئيسية",
+   "مدونتي",
    "حياتهم معًا"
   ]
  },
