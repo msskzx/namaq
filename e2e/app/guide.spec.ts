@@ -58,6 +58,7 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اختر أي غزوة');
     await page.getByText('غزوة بدر').first().click();
     await expect(page).toHaveURL(/\/battle\?/);
+    await bubble(page, 'وصلت. اقرأ هنا ما جرى فيها');
     await page.goBack();
     await backTo(page, '/tarajim');
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
