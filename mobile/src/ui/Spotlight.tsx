@@ -1,4 +1,5 @@
 import { StyleSheet, useWindowDimensions } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import Animated, { makeMutable, measure, useAnimatedProps, useAnimatedRef, useAnimatedStyle, useFrameCallback, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -21,7 +22,11 @@ const ShadePath = Animated.createAnimatedComponent(Path);
 
 export type Lights = 'this' | 'across' | 'two' | 'down';
 
-export function SpotlightOn({ lights, dotBelow = false }: { lights: Lights; dotBelow?: boolean }) {
+type Lit = { lights: Lights; dotBelow?: boolean };
+
+export const SpotlightOn = (lit: Lit) => (useIsFocused() ? <Held {...lit} /> : null);
+
+function Held({ lights, dotBelow = false }: Lit) {
   const ref = useAnimatedRef<Animated.View>();
   const { width, height } = useWindowDimensions();
   useOnChange([ref], () => {
@@ -62,7 +67,7 @@ export default function Spotlight() {
     return { opacity: y ? 1 : 0, transform: [{ translateX: x + w / 2 }, { translateY: y }] };
   });
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }, style]}>
+    <Animated.View testID="spotlight" style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }, style]}>
       <Svg width={width} height={height}><ShadePath animatedProps={shade} fillRule="evenodd" fill={scheme === 'dark' ? SHADE.spotlight : SHADE.scrim} /></Svg>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, dot]}><TapDot colour={light.card} /></Animated.View>
     </Animated.View>

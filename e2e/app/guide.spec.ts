@@ -7,6 +7,7 @@ const list = (page: Page) => page.getByRole('heading', { name: 'ابدأ من ه
 
 const bubble = (page: Page, says: string) => expect(page.getByText(says, { exact: true })).toBeVisible();
 const card = (page: Page, name: string) => page.getByRole('link', { name: doorTo(name) });
+const shaded = (page: Page, yes: boolean) => expect(page.getByTestId('spotlight')).toHaveCSS('opacity', yes ? '1' : '0');
 const backTo = async (page: Page, path: string) => { await page.goBack(); await expect(page).toHaveURL(new RegExp(`${path}$`)); };
 
 test.describe('the first-visit checklist', () => {
@@ -91,6 +92,23 @@ test.describe('the first-visit checklist', () => {
     await row(page, 'اقرأ أذكار الصباح أو المساء').click();
     await page.getByRole('button', { name: 'أوقف المساعدة' }).click();
     await expect(page.getByText('اضغط بطاقة «الأذكار»')).toBeHidden();
+  });
+
+  test('darkens only the page in front', async ({ page }) => {
+    await open(page, '/quran');
+    await row(page, 'افهم آية').click();
+    await shaded(page, true);
+    await card(page, 'الآيات').click();
+    await page.getByRole('link', { name: /^سورة الفَاتِحَة/ }).first().click();
+    await bubble(page, 'اختر أي آية');
+    await backTo(page, '/ayat');
+    await bubble(page, 'اختر أي سورة');
+    await shaded(page, true);
+    await backTo(page, '/quran');
+    await row(page, 'اختبر حفظك').click();
+    await shaded(page, true);
+    await page.getByRole('tab', { name: 'الرئيسية' }).click();
+    await shaded(page, false);
   });
 
   test('closing ends one list, and the settings bring it back', async ({ page }) => {
