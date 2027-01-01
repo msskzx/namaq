@@ -528,3 +528,16 @@ test('a personal pin opens the place, and choosing a year keeps the person and o
   await page.getByRole('button', { name: 'غزوة بدر', exact: true }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
 });
+
+// On an iPhone a person's close-in map showed an old place name stretched over everything instead of the borders (owner,
+// 2027-01-01): they were one drawing of 5,573 points, 16,719 pixels wide, and a phone's picture holds 16,384.
+const PHONE_PICTURE = 16384, PHONE_SCALE = 3;
+test('a year on the map of one person draws no picture larger than a phone can hold', async ({ page }) => {
+  await open(page, '/atlas?person=abu-bakr-as-siddiq');
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
+  await expect(pickedStop(page, 'السنة ٢')).toBeVisible();
+  const borders = page.locator('svg:has(clipPath[id^="land-"])');
+  await expect(borders).toHaveCount(1);
+  const sides = await page.locator('svg').evaluateAll(all => all.flatMap(one => [Number(one.getAttribute('width')), Number(one.getAttribute('height'))]));
+  expect(Math.max(...sides) * PHONE_SCALE).toBeLessThan(PHONE_PICTURE);
+});
