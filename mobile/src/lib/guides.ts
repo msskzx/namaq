@@ -3,15 +3,15 @@ import { guidesClosed, stepsDone } from './settings';
 import { GUIDE_STEPS, type GuideHub, type GuideStepId } from './guideSteps';
 
 export const STEPS: Record<GuideStepId, { want: string; says: Record<string, string | readonly string[]>; arrived: string }> = {
-  ayah: { want: 'افهم آية', says: { '/quran': 'اضغط بطاقة «الآيات»', '/ayat': 'اختر أي سورة', '/ayat-surah': 'اختر أي آية', '/ayah': 'اضغط بطاقة «تفسيرها»' }, arrived: 'وصلت. هذا معنى الآية' },
-  recite: { want: 'اختبر حفظك', says: { '/quran': 'اضغط هذه البطاقة لتفتح المصحف', '/read': ['اضغط «سمّع»', 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية'] }, arrived: 'وصلت. أكمل هكذا آية بعد آية' },
-  word: { want: 'اعرف معنى كلمة', says: { '/quran': 'اضغط بطاقة «غريب القرآن»', '/words': 'اختر أي كلمة' }, arrived: 'وصلت. هذا معناها ومواضعها' },
-  person: { want: 'اقرأ عن شخص', says: { '/tarajim': 'اضغط بطاقة «كل التراجم»', '/people': 'اختر أي شخص' }, arrived: 'وصلت. هنا القصص والأخبار' },
-  battle: { want: 'اقرأ عن غزوة', says: { '/tarajim': 'اضغط بطاقة «الغزوات والمعارك»', '/atlas': ['اضغط «الغزوات»', 'اضغط أي موضع على الخريطة', 'اضغط البطاقة لتقرأ عنها'] }, arrived: 'وصلت. هذه صفحتها' },
-  between: { want: 'اعرف ما يجمع بين شخصين', says: { '/tarajim': 'اضغط بطاقة «العلاقات»', '/between': ['أضف شخصًا', 'أضف شخصًا آخر'] }, arrived: 'وصلت. هذا ما يجمع بينهما' },
-  short: { want: 'اقرأ حديثًا قصيرًا', says: { '/hadith': 'اضغط بطاقة «الأربعون النووية»', '/hadith-book': 'اختر أي حديث' }, arrived: 'وصلت. اسحب جانبًا لتقرأ غيره' },
-  find: { want: 'ابحث عن حديث', says: { '/hadith': ['اكتب كلمة من الحديث', 'اختر أي حديث'] }, arrived: 'وصلت. هذا الحديث كاملًا' },
-  adhkar: { want: 'اقرأ أذكار الصباح أو المساء', says: { '/hadith': 'اضغط بطاقة «الأذكار»', '/utilities': ['اختر أذكار الصباح أو المساء', 'اختر أي ذكر'], '/dhikr': 'اضغط الذكر كلما قلته' }, arrived: 'وصلت. هكذا تعدّ كل ذكر' },
+  ayah: { want: 'افهم آية', says: { quran: 'اضغط بطاقة «الآيات»', ayat: 'اختر أي سورة', 'ayat-surah': 'اختر أي آية', ayah: 'اضغط بطاقة «تفسيرها»' }, arrived: 'وصلت. هذا معنى الآية' },
+  recite: { want: 'اختبر حفظك', says: { quran: 'اضغط هذه البطاقة لتفتح المصحف', read: ['اضغط «سمّع»', 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية'] }, arrived: 'وصلت. أكمل هكذا آية بعد آية' },
+  word: { want: 'اعرف معنى كلمة', says: { quran: 'اضغط بطاقة «غريب القرآن»', words: 'اختر أي كلمة' }, arrived: 'وصلت. هذا معناها ومواضعها' },
+  person: { want: 'اقرأ عن شخص', says: { tarajim: 'اضغط بطاقة «كل التراجم»', people: 'اختر أي شخص' }, arrived: 'وصلت. هنا القصص والأخبار' },
+  battle: { want: 'اقرأ عن غزوة', says: { tarajim: 'اضغط بطاقة «الغزوات والمعارك»', atlas: ['اضغط «الغزوات»', 'اضغط أي موضع على الخريطة', 'اضغط البطاقة لتقرأ عنها'] }, arrived: 'وصلت. هذه صفحتها' },
+  between: { want: 'اعرف ما يجمع بين شخصين', says: { tarajim: 'اضغط بطاقة «العلاقات»', between: ['أضف شخصًا', 'أضف شخصًا آخر'] }, arrived: 'وصلت. هذا ما يجمع بينهما' },
+  short: { want: 'اقرأ حديثًا قصيرًا', says: { hadith: 'اضغط بطاقة «الأربعون النووية»', 'hadith-book': 'اختر أي حديث' }, arrived: 'وصلت. اسحب جانبًا لتقرأ غيره' },
+  find: { want: 'ابحث عن حديث', says: { hadith: ['اكتب كلمة من الحديث', 'اختر أي حديث'] }, arrived: 'وصلت. هذا الحديث كاملًا' },
+  adhkar: { want: 'اقرأ أذكار الصباح أو المساء', says: { hadith: 'اضغط بطاقة «الأذكار»', utilities: ['اختر أذكار الصباح أو المساء', 'اختر أي ذكر'], dhikr: 'اضغط الذكر كلما قلته' }, arrived: 'وصلت. هكذا تعدّ كل ذكر' },
 };
 
 const allDone = (hub: GuideHub, done: readonly GuideStepId[]) => GUIDE_STEPS[hub].every(step => done.includes(step));
@@ -32,7 +32,7 @@ export const pointBelow = (below?: number) => { if (guiding.step) guide({ ...gui
 export const notePress = (step: GuideStepId, press: number) => { if (guiding.step === step) guide({ ...guiding, press }); };
 
 export const nextPress = ({ step, press }: Guiding, path: string) => {
-  const says = step ? STEPS[step].says[path] : undefined;
+  const says = step ? STEPS[step].says[path.slice(1)] : undefined;
   return typeof says === 'string' ? says : says?.[press];
 };
 
