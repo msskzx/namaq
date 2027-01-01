@@ -80,13 +80,13 @@ describe('the four ayah quizzes', () => {
     for (const key of ['9:16', '50:1']) expect(questions.some(question => question.ayahKey === key), key).toBe(false);
   });
 
-  it('«ما إعرابها؟» never offers «مفعول مطلق» for the object of a verb of making («خَلَقَ ٱلۡإِنسَٰنَ»), which some grammarians call one', () => {
+  it('«ما إعرابها؟» never offers «مفعول مطلق» for the object of a verb of making, doing or saying («خَلَقَ ٱلۡإِنسَٰنَ»), which some grammarians call one', () => {
     const made = irabQuiz.questions(whole, 'medium', seeded(9)).filter(question => {
       const lines = irabWordsAt(question.ayahKey!);
       const head = lines[corpusWords(question.ayahKey!, question.marked![0])[0]].head;
-      return question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic === 'مفعول به' && head !== null && /الجذر \((?:خلق|جعل|صنع|عمل|فعل)\)/.test(lines[head].morph);
+      return question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic === 'مفعول به' && head !== null && /الجذر \((?:خلق|بدأ|نشأ|صنع|جعل|عمل|فعل|أتي|قول|فري|فطر|كسب)\)/.test(lines[head].morph);
     });
-    expect(made.map(question => question.ayahKey)).toEqual(expect.arrayContaining(['55:14', '6:1', '11:38', '98:7', '22:77']));
+    expect(made.map(question => question.ayahKey)).toEqual(expect.arrayContaining(['55:14', '6:1', '11:38', '98:7', '22:77', '10:34', '13:12', '7:80', '3:78', '10:69', '30:30', '10:27']));
     for (const question of made) expect(question.choices.map(choice => choice.labelArabic), question.key).not.toContain('مفعول مطلق');
   });
 
