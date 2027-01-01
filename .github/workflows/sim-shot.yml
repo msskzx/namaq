@@ -1,0 +1,74 @@
+name: guide in the simulator
+on:
+  push:
+    branches: [claude/project-thread-vurk8c]
+    paths: ['.github/workflows/sim-shot.yml', '.github/sim/**']
+permissions: { contents: read, actions: read }
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { kind: top, ref: 2352dde90d37fc583bae9b3c605986dc28e2de5c }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}' }
+      - uses: actions/checkout@v4
+        with: { path: harness, sparse-checkout: .github/sim }
+      - uses: actions/download-artifact@v4
+        with: { name: phone-content, path: .cache/graph/phone, run-id: '53125042691', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: mobile, run-id: '52943230727', github-token: '${{ github.token }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: python3 ../harness/.github/sim/patch.py ../harness/.github/sim
+      - run: npx expo export:embed --platform ios --dev false --minify false --entry-file index.ts --bundle-output main.js --assets-dest assets-new
+      - run: |
+          mkdir Namaq.app
+          node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -O -w -out Namaq.app/main.jsbundle main.js
+          cp -R assets-new/. Namaq.app/
+          zip -qr app.zip Namaq.app
+      - uses: actions/upload-artifact@v4
+        with: { name: 'app-${{ matrix.kind }}', path: mobile/app.zip }
+  welcome:
+    needs: js
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: { kind: [top], os: [macos-26, macos-15] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app-top, path: apps }
+      - run: ditto -x -k apps/app.zip apps
+      - timeout-minutes: 12
+        run: node .github/sim/boot.mjs
+      - if: always()
+        timeout-minutes: 8
+        run: node .github/sim/run.mjs apps/Namaq.app ${{ matrix.kind }} 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-1', path: shots }
+      - if: always()
+        timeout-minutes: 8
+        run: node .github/sim/run.mjs apps/Namaq.app ${{ matrix.kind }} 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-2', path: shots }
+      - if: always()
+        timeout-minutes: 8
+        run: node .github/sim/run.mjs apps/Namaq.app ${{ matrix.kind }} 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-3', path: shots }
+      - if: always()
+        timeout-minutes: 8
+        run: node .github/sim/run.mjs apps/Namaq.app ${{ matrix.kind }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-4', path: shots }
