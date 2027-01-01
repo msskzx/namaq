@@ -106,6 +106,16 @@ describe('«في أيّ كتاب؟»', () => {
     }
   });
 
+  it('never offers a kitab with a nearly equal heading: «إثم من قتل معاهدا بغير جرم» is in «كتاب الجزية», and «كتاب الديات» has «إثم من قتل ذميا بغير جرم»', () => {
+    const asked = questions.find(question => bare(question.promptArabic).includes('اثم من قتل معاهدا'));
+    expect(asked).toBeDefined();
+    expect(asked!.choices.map(choice => bare(choice.labelArabic))).not.toContain('كتاب الديات');
+  });
+
+  it('never asks a heading of «كتاب تفسير القرآن», whose headings are ayat and give the kitab away', () => {
+    expect(questions.filter(question => bare(question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic) === 'كتاب تفسير القران')).toEqual([]);
+  });
+
   it('offers only kitabs, spelled right, and never asks an isnad («باب حدثني محمد بن بشار») or a kitab\'s own title', () => {
     for (const question of questions) {
       expect(bare(question.promptArabic)).not.toMatch(/^باب.*حدثن[يا]|^كتاب/);

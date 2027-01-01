@@ -12,7 +12,10 @@ export type RootBook = { roots: StoredHead[]; heading: (at: number) => string | 
 const WRONG = 3;
 const WEAK = new Set(['ا', 'و', 'ي', 'ء']);
 const SHORTEST_FORM = 3;
-const ALSO_ITS_ROOT: Record<string, string[]> = { ءله: ['ليه', 'ءلل'] };
+// see docs/plans/muajam.md
+const ALSO_ITS_ROOT: Record<string, string[]> = { ءله: ['ليه', 'ءلل', 'وله'], سما: ['وسم'], ذرر: ['ذرء'], كون: ['مكن'], دنا: ['دنء'], فءي: ['فيء'] };
+const ELSEWHERE_IN_THE_BOOK = ['جِيد', 'زَالَت'];
+const MISPRINTED_HEADING = 'شكء';
 
 export const lexiconWordForms = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(fold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);
 
@@ -79,7 +82,7 @@ export function rootPool(ayat: BranchAyah[], data: WordsData, book: RootBook, en
     const lemma = lemmaAt(data, key, word);
     const answer = lemma ? entryOf(lemma.root) : undefined;
     const heading = answer === undefined ? null : book.heading(answer);
-    if (!lemma || answer === undefined || !heading || spelledIn(rootLetters(heading), rootLetters(text))) return null;
+    if (!lemma || answer === undefined || !heading || ELSEWHERE_IN_THE_BOOK.includes(lemma.name) || rootLetters(heading) === MISPRINTED_HEADING || spelledIn(rootLetters(heading), rootLetters(text))) return null;
     const id = `${text}:${answer}`;
     if (!enough.has(id)) enough.set(id, wrongOf(text, lemma.name, answer).length === WRONG);
     return enough.get(id) ? answer : null;

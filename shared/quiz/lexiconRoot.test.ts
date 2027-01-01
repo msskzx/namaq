@@ -5,7 +5,9 @@ import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeadi
 import { rootLetters } from '../quran/normalize';
 import { spelledIn } from './lexiconScan';
 import { lexiconRootQuiz } from './lexiconRoot';
-import { lexiconWordForms } from './lexiconRootPool';
+import { lemmaAt, lexiconWordForms, wrongRoots } from './lexiconRootPool';
+import { pool } from './poolReader';
+import corpus from '../quran/quranText/corpus';
 
 
 const words = wordData();
@@ -71,6 +73,29 @@ describe('«في أي مادة؟»', () => {
     const offered = fath[0].choices.map(choice => rootLetters(mukhtarHeading(Number(choice.value))!));
     expect(offered).not.toContain('ليه');
     expect(offered).not.toContain('ءلل');
+  });
+
+  it('never offers a second root that scholars or the book give the word, such as «و س م» for «مُسَمًّى», «ذ ر أ» for «ذُرِّيَّاتِنَا» and «م ك ن» for «مَكَان»', () => {
+    const second: Record<string, string> = { سما: 'وسم', ذرر: 'ذرء', كون: 'مكن', دنا: 'دنء', فءي: 'فيء', ءله: 'وله' };
+    const text = new Map(corpus.ayat.map(ayah => [ayah.key as string, ayah.words]));
+    const wrongOf = wrongRoots({ roots: pool('lexicon').roots, heading: mukhtarHeading, folded: mukhtarFolded });
+    const met = new Set<string>();
+    for (const [key, places] of pool('lexiconRoot')) for (const [word, answer] of places) {
+      const root = rootLetters(mukhtarHeading(answer)!);
+      if (!second[root]) continue;
+      met.add(root);
+      const offered = wrongOf(text.get(key)![word], lemmaAt(words, key, word)!.name, answer, `${key}:${word}`).map(at => rootLetters(mukhtarHeading(at)!));
+      expect(offered, `${key}:${word}`).not.toContain(second[root]);
+    }
+    expect([...met].sort()).toEqual(Object.keys(second).sort());
+  });
+
+  it('never asks the neck «جِيدِهَا» under «ج و د», where the book has only the good «جَيِّد», nor «لَا يَزَالُ», which it puts under «ز و ل»', () => {
+    const places = new Map(pool('lexiconRoot'));
+    const askedIn = (key: string) => (places.get(key) ?? []).map(([word]) => corpus.ayat.find(ayah => ayah.key === key)!.words[word]);
+    expect(askedIn('111:5')).toEqual([]);
+    expect(askedIn('9:110')).not.toContain('يَزَالُ');
+    expect(askedIn('9:110').length).toBeGreaterThan(0);
   });
 
   it('asks «يَسۡرِ» (الفجر ٤) under «س ر ا», where the book quotes the ayah, beside headings like «ي س ر»', () => {
