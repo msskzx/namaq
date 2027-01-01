@@ -17,6 +17,9 @@ export default function Try() {
 p='src/components/QuizDrawings.tsx';s=open(p).read()
 a="return <View style={{ flexShrink: 1 }}><Chip role=\"text\" on={false}";assert a in s
 open(p,'w').write(s.replace(a,"return <View style={{ flexShrink: (globalThis as any).__v === 1 ? 0 : 1 }}><Chip role=\"text\" on={false}"))
+s=open(p).read()
+a="<View key={slug} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}><Name";assert a in s
+open(p,'w').write(s.replace(a,"<View key={slug} style={{ ...((globalThis as any).__v === 3 ? { width: '50%' } : { flex: 1 }), alignItems: 'center', paddingHorizontal: 4 }}><Name"))
 p='src/ui/Chip.tsx';s=open(p).read()
 a="gap: GAP, flexGrow: 1,";assert a in s
 open(p,'w').write(s.replace(a,"gap: GAP, flexGrow: (globalThis as any).__v === 2 ? 0 : 1,"))

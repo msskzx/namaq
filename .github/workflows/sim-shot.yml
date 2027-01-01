@@ -25,7 +25,8 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - run: npm ci
       - run: python3 ../harness/.github/sim/patch.py ../harness/.github/sim
-      - run: npx expo export:embed --platform ios --dev false --minify false --entry-file index.ts --bundle-output main.js --assets-dest assets-new
+      - env: { EXPO_PUBLIC_ALL_QUESTIONS: '1' }
+        run: npx expo export:embed --platform ios --dev false --minify false --entry-file index.ts --bundle-output main.js --assets-dest assets-new
       - run: |
           mkdir Namaq.app
           node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -O -w -out Namaq.app/main.jsbundle main.js
