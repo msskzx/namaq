@@ -96,5 +96,5 @@ fragments that lean on the line before («لِلشَّاةِ وَغَيْرِه�
 choice shares no content word with the answer's definition, and neither word appears in the other's definition. Each definition is
 asked in one direction that never changes, so a question that was read stays the one shown.
 
-A definition or a meaning held in `held.json` is not a wrong choice either, since most carry a misprint. `ALSO_MEANS` and
+A definition or a meaning held in `held.json` is not a wrong choice either, since it may carry a misprint. `ALSO_MEANS` and
 `ALSO_NEAR` name the wrong choices a reader found to fit the asked word too.

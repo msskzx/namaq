@@ -75,7 +75,7 @@ describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a conti
     for (const question of first.values()) {
       const right = question.whereOf![question.correctAnswer];
       for (const line of Object.values(question.whereOf!).filter(each => each !== right)) expect(held.has(line), line).toBe(false);
-      if (right.startsWith('(الزِّيُّ)')) expect(Object.values(question.whereOf!).some(line => line.startsWith('(الْقَمِيصُ)'))).toBe(false);
+      for (const [word, also] of [['(الزِّيُّ)', /^\(الْقَمِيصُ\)/u], ['(الْغَارُ)', /الْجَمَاعَةُ مِنَ النَّاسِ/u]] as const) if (right.startsWith(word)) expect(Object.values(question.whereOf!).some(line => also.test(line)), word).toBe(false);
     }
   });
 

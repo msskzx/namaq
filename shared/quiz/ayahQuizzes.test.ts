@@ -65,10 +65,19 @@ describe('the four ayah quizzes', () => {
 
   it('«ما إعرابها؟» never offers «تمييز» for the noun after a number («أَلۡفَ سَنَةٖ»), which is its تمييز too, nor calls an adverb of time an object («قُمِ ٱلَّيۡلَ»)', () => {
     const questions = irabQuiz.questions(whole, 'medium', seeded(6));
-    const counted = questions.filter(question => /(?:^|[لبف]ِ?)(?:مِاْئَة|أَلۡف|سِتَّة|سَبۡع|تِسۡع|ثَلَٰث)[َُِ]?ة?[َُِ]?$/u.test(question.quran![question.marked![0] - 1] ?? ''));
-    expect(counted.length).toBeGreaterThan(5);
-    for (const question of counted) expect(question.choices.map(choice => choice.labelArabic), question.key).not.toContain('تمييز');
+    const numbers = new Set(['ثلاث', 'ثلاثه', 'اربع', 'اربعه', 'خمس', 'خمسه', 'ست', 'سته', 'سبع', 'سبعه', 'ثمانيه', 'تسع', 'تسعه', 'بضع', 'مايه', 'الف', 'عشر']);
+    const counted = questions.filter(question => numbers.has(stem(question.quran![question.marked![0] - 1] ?? '').replace(/^ب(?=ثلاث|خمس)|^ك(?=الف)/u, '')));
+    expect(counted.map(question => question.ayahKey)).toEqual(expect.arrayContaining(['25:59', '12:42']));
+    for (const question of counted) expect(question.choices.filter(choice => choice.value !== question.correctAnswer).map(choice => choice.labelArabic), question.key).not.toContain('تمييز');
     for (const key of ['21:20', '73:2']) expect(questions.some(question => question.ayahKey === key), key).toBe(false);
+  });
+
+  it('«ما إعرابها؟» never offers «فاعل» for the noun of «كان», which may be read as a complete verb, nor calls an adjective or a joined noun a مضاف إليه', () => {
+    const questions = irabQuiz.questions(whole, 'medium', seeded(7));
+    const nouns = questions.filter(question => question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic === 'اسم كان');
+    expect(nouns.length).toBeGreaterThan(5);
+    for (const question of nouns) expect(question.choices.map(choice => choice.labelArabic), question.key).not.toContain('فاعل');
+    for (const key of ['9:16', '50:1']) expect(questions.some(question => question.ayahKey === key), key).toBe(false);
   });
 
   it('«ما إعرابها؟» never calls a word the subject of a passive verb', () => {

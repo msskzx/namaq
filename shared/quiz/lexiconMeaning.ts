@@ -39,7 +39,7 @@ export function kin(...words: string[]) {
 }
 
 const keyOf = (pair: Pair) => `${LEXICON_MEANING}:${pair.at}:${bareWord(pair.word)}:${bareWord(pair.other)}`;
-const ALSO_MEANS: Record<string, string> = { خزعبيل: 'مزاح', خلق: 'ابتداا', رعيه: 'خلق', ركس: 'رجوع', تشبيه: 'موافقه', مشاكله: 'تمثيل', عباده: 'خشوع', نقيبه: 'خلقه', حماسه: 'قوه', منه: 'شجاعه', هبه: 'نشاط', وصب: 'عذاب', داا: 'عاهه', قرا: 'انقطاع' };
+const ALSO_MEANS: Record<string, string> = { خزعبيل: 'مزاح', خلق: 'ابتداا', رعيه: 'خلق', ركس: 'رجوع', تشبيه: 'موافقه', مشاكله: 'تمثيل', عباده: 'خشوع', نقيبه: 'خلقه', حماسه: 'قوه', منه: 'شجاعه', هبه: 'نشاط', وصب: 'عذاب', داا: 'عاهه', قرا: 'انقطاع', ذمام: 'معاهده', وطيس: 'شده', درقه: 'ستره' };
 
 function meaningWrong(asked: Pair): string[] {
   const used = kin(asked.word, ...glossPairs().filter(pair => bareWord(pair.word) === bareWord(asked.word)).map(pair => pair.other));
