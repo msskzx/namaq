@@ -66,10 +66,18 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اضغط البطاقة لتقرأ عنها');
     await page.getByRole('button', { name: /^غزوة تبوك/ }).click();
     await expect(page).toHaveURL(/\/battle\?/);
-    await bubble(page, 'وصلت. اقرأ هنا ما جرى فيها');
+    await bubble(page, 'وصلت. ما جرى فيها في «قصصها»');
     await page.goBack();
     await backTo(page, '/tarajim');
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
+
+    await row(page, 'اقرأ عن غزوة').click();
+    await card(page, 'الغزوات والمعارك').click();
+    await page.getByRole('radio', { name: 'الغزوات' }).click();
+    await bubble(page, 'اضغط أي موضع على الخريطة');
+    await page.getByRole('button', { name: /^بدر، أحد، / }).click();
+    await bubble(page, 'اضغط البطاقة لتقرأ عنها');
+    await backTo(page, '/tarajim');
 
     await row(page, 'اعرف ما يجمع بين شخصين').click();
     await card(page, 'العلاقات').click();

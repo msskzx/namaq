@@ -5,8 +5,8 @@ const PAST = 26;
 
 export const AtNameEnd = createContext<ReactNode>(null);
 
-export function NameEnd({ children }: { children: ReactNode }) {
+export function NameEnd({ past = PAST, children }: { past?: number; children: ReactNode }) {
   const mark = useContext(AtNameEnd);
   if (!mark) return children;
-  return <View style={{ alignSelf: 'flex-start' }}>{children}<View style={{ position: 'absolute', right: '100%', marginRight: PAST, top: '50%', pointerEvents: 'none', direction: 'ltr' }}>{mark}</View></View>;
+  return <View style={{ alignSelf: 'flex-start' }}>{children}<View style={{ position: 'absolute', right: '100%', marginRight: past, top: '50%', pointerEvents: 'none', direction: 'ltr' }}>{mark}</View></View>;
 }

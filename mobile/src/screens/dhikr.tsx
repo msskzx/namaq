@@ -14,8 +14,7 @@ import StepDots from '@/ui/StepDots';
 import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
-import { GuideDot } from '@/components/HubGuide';
-import { finishStep } from '@/lib/guides';
+import { finishStep, useGuiding } from '@/lib/guides';
 import { useDhikrCounter } from '@/lib/adhkar';
 import { goTo } from '@/lib/ways';
 import { useStepDone } from '@/lib/hooks/useStepDone';
@@ -24,11 +23,13 @@ import { useLater } from '@/lib/hooks/useLater';
 
 function DhikrPage({ item, here, occasion, steps, count, onTap, onReset, height, bottom, palette, at, pages }: { here: boolean; steps: ReactNode; item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; bottom: number; at: number; pages: ReturnType<typeof usePicturePage>['pages']; palette: Palette }) {
   const onScroll = usePageScroll(pages, String(at));
+  const guiding = useGuiding('adhkar');
+  const [guided] = useState(guiding);
   return (
     <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom + 16, gap: 14 }}>
       <PageHead art="adhkar" title={`أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />
       {steps}
-      <DhikrCard item={item} occasion={occasion} detailsApart point={here && <GuideDot step="adhkar" at="foot" lights="across" />} counter={isCounted(occasion) ? { count, onTap, onReset } : undefined} palette={palette} />
+      <DhikrCard item={item} occasion={occasion} detailsApart guide={guided ? (here ? 'here' : 'near') : undefined} counter={isCounted(occasion) ? { count, onTap, onReset } : undefined} palette={palette} />
     </ScrollView>
   );
 }

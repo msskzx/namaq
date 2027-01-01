@@ -7,7 +7,7 @@ export const STEPS: Record<GuideStepId, { want: string; says: Record<string, str
   recite: { want: 'اختبر حفظك', says: { '/quran': 'اضغط هذه البطاقة لتفتح المصحف', '/read': ['اضغط «سمّع»', 'اقرأ من حفظك، ثم المس الصفحة لتظهر الآية'] }, arrived: 'وصلت. أكمل هكذا آية بعد آية' },
   word: { want: 'اعرف معنى كلمة', says: { '/quran': 'اضغط بطاقة «غريب القرآن»', '/words': 'اختر أي كلمة' }, arrived: 'وصلت. هذا معناها ومواضعها' },
   person: { want: 'اقرأ عن شخص', says: { '/tarajim': 'اضغط بطاقة «كل التراجم»', '/people': 'اختر أي شخص' }, arrived: 'وصلت. هنا القصص والأخبار' },
-  battle: { want: 'اقرأ عن غزوة', says: { '/tarajim': 'اضغط بطاقة «الغزوات والمعارك»', '/atlas': ['اضغط «الغزوات»', 'اضغط أي موضع على الخريطة', 'اضغط البطاقة لتقرأ عنها'] }, arrived: 'وصلت. اقرأ هنا ما جرى فيها' },
+  battle: { want: 'اقرأ عن غزوة', says: { '/tarajim': 'اضغط بطاقة «الغزوات والمعارك»', '/atlas': ['اضغط «الغزوات»', 'اضغط أي موضع على الخريطة', 'اضغط البطاقة لتقرأ عنها'] }, arrived: 'وصلت. هذه صفحتها' },
   between: { want: 'اعرف ما يجمع بين شخصين', says: { '/tarajim': 'اضغط بطاقة «العلاقات»', '/between': ['أضف شخصًا', 'أضف شخصًا آخر'] }, arrived: 'وصلت. هذا ما يجمع بينهما' },
   short: { want: 'اقرأ حديثًا قصيرًا', says: { '/hadith': 'اضغط بطاقة «الأربعون النووية»', '/hadith-book': 'اختر أي حديث' }, arrived: 'وصلت. اسحب جانبًا لتقرأ غيره' },
   find: { want: 'ابحث عن حديث', says: { '/hadith': ['اكتب كلمة من الحديث', 'اختر أي حديث'] }, arrived: 'وصلت. هذا الحديث كاملًا' },
@@ -19,7 +19,7 @@ const allDone = (hub: GuideHub, done: readonly GuideStepId[]) => GUIDE_STEPS[hub
 let before: readonly GuideStepId[] | undefined;
 const doneBefore = () => (before ??= stepsDone.get());
 
-type Guiding = { step: GuideStepId | null; press: number; below?: number; arrived: GuideStepId | null };
+type Guiding = { step: GuideStepId | null; press: number; below?: number; arrived: string | null };
 const NOWHERE: Guiding = { step: null, press: 0, arrived: null };
 let guiding = NOWHERE;
 const listeners = new Set<() => void>();
@@ -39,9 +39,9 @@ export const nextPress = ({ step, press }: Guiding, path: string) => {
 let fresh = false;
 export const takeFreshTick = () => { const was = fresh; fresh = false; return was; };
 
-export function finishStep(step: GuideStepId) {
+export function finishStep(step: GuideStepId, arrived = STEPS[step].arrived) {
   doneBefore();
-  if (guiding.step === step) { fresh = true; guide({ ...NOWHERE, arrived: step }); }
+  if (guiding.step === step) { fresh = true; guide({ ...NOWHERE, arrived }); }
   if (!stepsDone.get().includes(step)) stepsDone.set([...stepsDone.get(), step]);
 }
 

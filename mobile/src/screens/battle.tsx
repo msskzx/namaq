@@ -5,6 +5,7 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { useStepDone } from '@/lib/hooks/useStepDone';
+import { battleChapter } from '@shared/stories/chapterBattles';
 import { battleOf } from '@/lib/battles';
 import { BattleView } from '@/components/BattleView';
 
@@ -13,7 +14,7 @@ export default function BattleScreen() {
   const bottom = useTabBarSpace();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const battle = battleOf(slug);
-  useStepDone('battle', !!battle);
+  useStepDone('battle', !!battle, battleChapter(slug) ? 'وصلت. ما جرى فيها في «قصصها»' : undefined);
   return (
     <PicturePage palette={palette} atHead={atHead && !!battle}>
       <TopBar back={back} />

@@ -60,7 +60,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, here, palette, pages, onNot
   const sections = useAyahSections(key);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const doors = useMemo(() => ayahDoors(key, sections).map(door => (here && door.art === 'tafsir'
-    ? { ...door, within: (shown: ReactNode) => <GuideStop step="ayah" scroll={scroll}>{shown}</GuideStop> } : door)), [key, sections, here]);
+    ? { ...door, within: (shown: ReactNode) => <GuideStop step="ayah" scroll={scroll} lights="this">{shown}</GuideStop> } : door)), [key, sections, here]);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);

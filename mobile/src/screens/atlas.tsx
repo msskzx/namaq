@@ -12,7 +12,8 @@ import { lastYear } from '@shared/battles/states';
 import { placesOfKind, type MapChoice } from '@shared/mapPlaces';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar, { FLOAT_DROP, TOP_BAR, useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { FLOAT_DROP } from '@/ui/TopBar';
+import { TOP_BAR, useTopBarSpace } from '@/ui/topBarSpace';
 import Empty from '@/ui/Empty';
 import TapRow from '@/ui/TapRow';
 import QuoteBar from '@/ui/QuoteBar';
@@ -95,6 +96,8 @@ function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) 
   return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
 }
 
+const QuotedPlace = ({ name, palette }: { name: string; palette: Palette }) => <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>موضعها: {name}</Text>;
+
 function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
   return (
     <TapRow role={onPress ? 'button' : 'link'} label={onPress ? battle.name : `افتح ${battle.name}`} onPress={onPress ?? (() => openBattle(battle.slug))}
@@ -121,6 +124,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
           <NameNote battle={battle} palette={palette} />
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
+        {said && battle.place ? <QuotedPlace name={battle.place.name} palette={palette} /> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
       </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
@@ -143,6 +147,7 @@ function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, pale
               <NameNote battle={battle} palette={palette} />
             </View>
             {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
+            {said && battle.place && !armies ? <QuotedPlace name={battle.place.name} palette={palette} /> : null}
             {said && !armies ? <QuoteBar pieces={[{ text: said.text, name: false }]} lines={PLACE_LINES} tone={palette.rule} size={16} palette={palette} /> : null}
           </TapRow>
           <ArmyNumbers battle={battle} palette={palette} />
@@ -486,7 +491,7 @@ export default function AtlasScreen() {
         </View>}
         {bare && <GlassPill small label={`${title}، أظهر الأدوات`} text={title} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
-      {guided && press === 1 && <View pointerEvents="none" style={{ position: 'absolute', top: wide ? barsEnd : panelEnd, left: 0, right: 0, bottom: 0 }}><GuideLight step="battle" /></View>}
+      {guided && press === 1 && <View pointerEvents="none" style={{ position: 'absolute', top: wide ? barsEnd : panelEnd, left: 0, right: 0, bottom: wide || cardsAway ? 0 : tabBar + (tall[String(stop)] ?? CARDS - GAP) + GAP }}><GuideLight step="battle" lights="across" /></View>}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: wide ? mapW : side, right: wide ? 0 : side }}>
         <TopBar pinned floating away={bare || (!!risen && rise.stage !== 'peek')} back={searching ? closeList : back} search={{ value: query, onChangeText: setQuery, onFocus: () => setListing(true), placeholder: 'ابحث في الخريطة', label: 'ابحث في الخريطة' }} />
       </View>

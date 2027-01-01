@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp, Feather } from 'lucide-react-native';
+import { TOP_BAR } from '@/ui/topBarSpace';
 import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
 import Logo from './Logo';
@@ -17,13 +18,9 @@ import { useRun } from '@/lib/soloStore';
 import { quizToReturn, useOpenParty } from '@/lib/quizAway';
 import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
-const HEIGHT = 52;
-export const TOP_BAR = HEIGHT;
+export { TOP_BAR, useTopBarSpace } from '@/ui/topBarSpace';
 export const TOP_BAR_SEARCH_MAX = 480;
 
-export function useTopBarSpace() {
-  return useSafeAreaInsets().top + HEIGHT;
-}
 export const FLOAT_DROP = 6;
 const SIDE = 54;
 const NAMED_SIDE = 64;
@@ -52,19 +49,19 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   const insets = useSafeAreaInsets();
   const quiz = quizToReturn(usePathname(), useRun(), useOpenParty());
   const folded = useCompact() && !pinned;
-  const row = useSlideAway(folded, 'top', HEIGHT);
-  const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
+  const row = useSlideAway(folded, 'top', TOP_BAR);
+  const bar = useSlideAway(putAway, 'top', insets.top + TOP_BAR);
   const glass = <>
     <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
   </>;
   // see R0077
   return (
-    <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + HEIGHT } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + HEIGHT, zIndex: 2 }], bar.content]}>
-      <Animated.View {...hiddenProps(folded)} style={[floating ? { position: 'absolute', top: insets.top + FLOAT_DROP, left: 12, right: 12, height: HEIGHT, borderRadius: HEIGHT / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge } : { position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
+    <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + TOP_BAR } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + TOP_BAR, zIndex: 2 }], bar.content]}>
+      <Animated.View {...hiddenProps(folded)} style={[floating ? { position: 'absolute', top: insets.top + FLOAT_DROP, left: 12, right: 12, height: TOP_BAR, borderRadius: TOP_BAR / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge } : { position: 'absolute', top: insets.top, left: 0, right: 0, height: TOP_BAR }, row.content]}>
       {!onPicture && glass}
       <ForcePalette value={tones}>
-      <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
+      <View style={{ height: TOP_BAR, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}
@@ -89,7 +86,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
         {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
         {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
       </View>
-      {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: HEIGHT + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
+      {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: TOP_BAR + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
       </ForcePalette>
       </Animated.View>
       {!floating && !onPicture && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>}

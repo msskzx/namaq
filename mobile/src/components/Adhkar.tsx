@@ -1,6 +1,6 @@
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useMarkIn } from '@/ui/motion';
@@ -38,7 +38,7 @@ import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import PrayerRug from './PrayerRug';
-import { GuideDot } from '@/components/HubGuide';
+import { GuideDot, GuideLight } from '@/components/HubGuide';
 
 export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': CircleDashed, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage, wudu: Droplets, adhan: Volume2, mosque: Mosque, 'in-prayer': PrayerRug, distress: LifeBuoy, illness: Bandage, death: Leaf, weather: CloudRain } as const;
 const GAP = 16;
@@ -252,6 +252,8 @@ function countLabel(item: Dhikr, count: number, occasion: AdhkarOccasion) {
   return `عُدَّ مرة، ${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}${now ? `، ${now.step.quote}` : ''}`;
 }
 
+const DOT_ROOM = 44;
+const METER_BELOW = 62;
 const COUNTER_SIDE = 11;
 const COUNTER_PAD: [number, number] = [14, COUNTER_SIDE];
 const COUNTER_OUT = { marginHorizontal: -(COUNTER_SIDE + CARD_EDGE) };
@@ -349,11 +351,12 @@ export function DhikrCounterRow({ item, occasion, count, onTap, palette }: { ite
   );
 }
 
-export function DhikrCard({ item, occasion, counter, detailsApart = false, point, palette }: { point?: ReactNode; item: Dhikr; occasion: AdhkarOccasion; detailsApart?: boolean;
+export function DhikrCard({ item, occasion, counter, detailsApart = false, guide, palette }: { guide?: 'here' | 'near'; item: Dhikr; occasion: AdhkarOccasion; detailsApart?: boolean;
   counter?: { count: number; onTap: () => void; onReset: () => void }; palette: Palette }) {
   const count = counter?.count ?? 0;
   const done = !!counter && count >= dhikrTarget(item);
   const counting = counter && !done ? counter : undefined;
+  const pointed = counting && guide === 'here';
   const now = counting ? stepAt(item, count) : undefined;
   const meter = counter && <Meter item={item} occasion={occasion} count={count} done={done} palette={palette} />;
   const quran = item.content.kind === 'quran';
@@ -369,7 +372,8 @@ export function DhikrCard({ item, occasion, counter, detailsApart = false, point
         lead={quran ? meter : undefined}
         row={<>{detailsApart && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(occasion, item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
         <DhikrBody item={item} lit={count ? now?.step.quote : undefined} onTap={counting?.onTap} palette={palette} />
-        {counting && point}
+        {guide && <View style={{ height: DOT_ROOM }}>{pointed && <GuideDot step="adhkar" at="middle" lights="none" />}</View>}
+        {pointed && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: quran ? -METER_BELOW : 0 }}><GuideLight step="adhkar" lights="across" /></View>}
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
       {!detailsApart && <DhikrDetails item={item} palette={palette} />}
