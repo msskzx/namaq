@@ -58,11 +58,11 @@ function BubbleBelow() {
   return <View ref={mark} collapsable={false} style={{ position: 'absolute', bottom: 0, height: 1, width: 1 }} />;
 }
 
-export function GuideStop({ step, scroll, lights = 'across', children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; children: ReactNode }) {
-  return step ? <Stop step={step} scroll={scroll} lights={lights}>{children}</Stop> : children;
+export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {
+  return step ? <Stop step={step} scroll={scroll} lights={lights} edge={edge}>{children}</Stop> : children;
 }
 
-function Stop({ step, scroll, lights, children }: { step: GuideStepId; scroll: Scroller; lights: Lights; children: ReactNode }) {
+function Stop({ step, scroll, lights, edge, children }: { step: GuideStepId; scroll: Scroller; lights: Lights; edge: boolean; children: ReactNode }) {
   const guiding = useGuiding(step);
   const screen = useWindowDimensions().height;
   const card = useRef<ComponentRef<typeof View>>(null);
@@ -74,8 +74,8 @@ function Stop({ step, scroll, lights, children }: { step: GuideStepId; scroll: S
   });
   return (
     <View ref={card} collapsable={false}>
-      <AtNameEnd value={guiding ? <TapDot colour={light.card} /> : null}>{children}</AtNameEnd>
-      {guiding && <SpotlightOn lights={lights} />}
+      <AtNameEnd value={guiding && !edge ? <TapDot colour={light.card} /> : null}>{children}</AtNameEnd>
+      {guiding && <SpotlightOn lights={lights} dotBelow={edge ? 0 : undefined} />}
     </View>
   );
 }

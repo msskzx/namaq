@@ -7113,7 +7113,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -7126,7 +7126,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 42,
+  "line": 43,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -7139,7 +7139,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 33,
+  "line": 38,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -7152,7 +7152,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 33,
+  "line": 38,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -7165,7 +7165,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 49,
+  "line": 54,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -7178,7 +7178,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 56,
+  "line": 62,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
