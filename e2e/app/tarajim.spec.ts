@@ -1,6 +1,6 @@
 import { TIES_SIZES } from '../../shared/video/tiesVideo';
 import type { Locator, Page } from '@playwright/test';
-import { drag, expect, middle, open, openSource, shown, tab, tapOutside, test, loose, named, swipePager } from './fixtures';
+import { doorTo, drag, expect, middle, open, openSource, shown, tab, tapOutside, test, loose, named, swipePager } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { openContent, people } from '../phoneContent';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
@@ -18,7 +18,7 @@ test('the tarajim tab names no person but the Prophet ﷺ, and a group opens on 
   const names = await page.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? link.textContent ?? ''));
   const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
   expect(people.filter(person => person.slug !== 'prophet-muhammad' && names.some(name => bare(name).includes(bare(person.name)))).map(person => person.name)).toEqual([]);
-  await page.getByRole('link', { name: named('العشرة المبشرون بالجنة') }).click();
+  await page.getByRole('link', { name: doorTo('العشرة المبشرون') }).click();
   await expect(page.getByRole('heading', { name: named('العشرة المبشرون بالجنة') })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/^عمر بن الخطاب، الفاروق/) })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/من العشرة/) })).toHaveCount(0);
@@ -41,11 +41,11 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) }).click();
   await expect(page).toHaveURL(/\/person\?slug=safiyyah-bint-abd-al-muttalib/);
   await expect(page.getByRole('heading', { name: named('صفية بنت عبد المطلب') }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'صلاتها', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('صلاتها') }).click();
   // Her son has a page too: his node on her ties ring opens it.
   await page.getByRole('link', { name: loose(/^ابنها: الزبير/) }).click();
   await expect(page).toHaveURL(/slug=az-zubayr-ibn-al-awwam/);
-  await expect(page.getByRole('link', { name: 'مناقبه', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('مناقبه') })).toBeVisible();
 });
 
 // Owner, 2026-12-31: a sideways swipe on a person's page turns to the next person in the list the page was opened from.
@@ -144,7 +144,7 @@ test('a relative with no page opens the sentence that names him', async ({ page 
 // The people graph (owner, 2026-11-18; sketch tarajim-app/graph/sketch2-dark.png): one person in the middle with his ties.
 test('the ties view draws a person with his ties and walks to a relative', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
-  await page.getByRole('link', { name: 'صلاته', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('صلاته') }).click();
   await page.getByRole('button', { name: 'افتح صلاته' }).click();
   await expect(page).toHaveURL(/\/ties\?slug=az-zubayr-ibn-al-awwam/);
   await expect(page.getByRole('heading', { name: named('الزبير بن العوام') })).toBeVisible();
@@ -315,7 +315,7 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   // «نسبه» is a door like the others, not a button under the card, and opens beside the Prophet ﷺ where the two lines meet
   // (owner, 2026-12-31). «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
   await expect(page.getByRole('button', { name: /^شجرة نسب/ })).toHaveCount(0);
-  await page.getByRole('link', { name: 'نسبه', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('نسبه') }).click();
   await expect(page).toHaveURL(url => url.searchParams.get('slug') === 'prophet-muhammad,az-zubayr-ibn-al-awwam');
   await page.getByRole('button', { name: 'أضف' }).click();
   // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
@@ -327,10 +327,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'النسب', exact: true })).toHaveCount(0);
   // His ties round him: his mother opens her own page.
-  await page.getByRole('link', { name: 'صلاته', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('صلاته') }).click();
   await expect(page.getByRole('link', { name: loose(/^أمه: صفية/) })).toBeVisible();
   await page.goBack();
-  await page.getByRole('link', { name: 'حياته', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('حياته') }).click();
   // His life on the year ruler, one year at a time (owner, 2026-12-04, #1393): year 36 holds the battle of the Camel and not
   // Badr; year 2 holds Badr, which opens its page.
   await page.getByRole('button', { name: 'السنة ٣٦', exact: true }).click();
@@ -342,8 +342,8 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
   // A line of one or two names has nothing to draw, so it gets no door.
   await open(page, '/person?slug=bilal-ibn-rabah');
-  await expect(page.getByRole('link', { name: 'صلاته', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'نسبه', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: doorTo('صلاته') })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('نسبه') })).toHaveCount(0);
 });
 
 test('a timeline event shows the account dating the event separately from the person’s death', async ({ page }) => {
@@ -437,7 +437,7 @@ test('a title on the person page opens his titles, each with its words and its b
   await expect(page).toHaveURL(url => url.pathname === '/person-titles' && url.searchParams.get('at') === 'title:the-ten-promised-paradise');
   await expect(page.getByRole('heading', { name: 'العشرة المبشرون بالجنة' })).toBeInViewport();
   await page.goBack();
-  await page.getByRole('link', { name: 'ألقابه', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('ألقابه') }).click();
   for (const title of ['أمين الأمة', 'السابقون', 'العشرة المبشرون بالجنة']) await expect(page.getByRole('heading', { name: title })).toHaveCount(1);
   await expect(page.getByRole('link', { name: /^اقرأ/ })).toHaveCount(2);
   await page.getByRole('link', { name: /^اقرأ «أَمِيْنَ الأُمَّةِ» في سير أعلام النبلاء/ }).click();
@@ -451,13 +451,13 @@ test('a title on the person page opens his titles, each with its words and its b
 // Three sections or more make doors; fewer stay open on the page.
 test('the person page is his card and a door to each section, and a person with few sections has them open', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
-  for (const door of ['حياته', 'مناقبه', 'صفته', 'أماكنه']) await expect(page.getByRole('link', { name: door, exact: true })).toBeInViewport();
+  for (const door of ['حياته', 'مناقبه', 'صفته', 'أماكنه']) await expect(page.getByRole('link', { name: doorTo(door) })).toBeInViewport();
   await expect(page.getByText(/^وعن الزهري، قال: كان أبو بكر/)).toHaveCount(0);
-  await page.getByRole('link', { name: 'صفته', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('صفته') }).click();
   await expect(page.getByRole('heading', { name: 'صفة أبي بكر الصديق' })).toBeVisible();
   await expect(page.getByText(/^وعن الزهري، قال: كان أبو بكر/)).toBeVisible();
   await page.goBack();
-  await page.getByRole('link', { name: 'مناقبه', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('مناقبه') }).click();
   await expect(page).toHaveURL(/\/virtues\?slug=abu-bakr-as-siddiq$/);
   await expect(page.getByRole('heading', { name: 'مناقب أبي بكر الصديق' })).toBeVisible();
 
@@ -469,7 +469,7 @@ test('the person page is his card and a door to each section, and a person with 
 // with «أضف», never the people list or the keyboard by itself.
 test('his life holds his stories in their years and opens his own life page', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
-  await page.getByRole('link', { name: 'حياته', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('حياته') }).click();
   await page.getByRole('button', { name: 'السنة ٦', exact: true }).click();
   await expect(page.getByRole('link', { name: /صلح الحديبية/ })).toBeVisible();
   await page.getByRole('button', { name: 'افتح حياته' }).click();
@@ -505,7 +505,7 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await expect(page.getByText(named('أسلم وعمره'))).toBeVisible();
   await expect(page.getByText('عند عروة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/ترجمته في الكتاب/)).toHaveCount(0);
-  await page.getByRole('link', { name: 'أماكنه', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('أماكنه') }).click();
   const yarmuk = page.getByRole('button', { name: 'معركة اليرموك', exact: true }).last();
   await yarmuk.scrollIntoViewIfNeeded();
   await yarmuk.click();
@@ -557,10 +557,10 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
 test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   test.use({ seed: { 'books-saved': ['siyar'] } });
 
-  test('the door «ترجمته في السير» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
+  test('the door «ترجمته» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
     await open(page, '/person?slug=abu-bakr-as-siddiq');
-    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
+    await page.getByRole('link', { name: doorTo('ترجمته') }).click();
     await expect(page).toHaveURL(/\/book/);
     // The editor's bracketed heading names the contents row; the page holds al-Dhahabi's words only.
     await expect(page.getByText(/\[- أبو بكر الصديق/)).toHaveCount(0);
@@ -571,10 +571,10 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
   });
 
   // Hamzah's tarjama starts low on its printed page: the reader scrolls down to it, not to the page's top.
-  test('the door «ترجمته في السير» scrolls the page down to where his tarjama starts', async ({ page }) => {
+  test('the door «ترجمته» scrolls the page down to where his tarjama starts', async ({ page }) => {
     await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
     await open(page, '/person?slug=hamzah-ibn-abd-al-muttalib');
-    await page.getByRole('link', { name: 'ترجمته في السير', exact: true }).click();
+    await page.getByRole('link', { name: doorTo('ترجمته') }).click();
     await expect(page).toHaveURL(/\/book/);
     await expect(shown(page.getByText(loose(/^حمزة بن عبد المطلب بن هاشم بن عبد مناف القرشي$/)))).toBeInViewport();
   });
@@ -740,7 +740,7 @@ test('a tap on the map of a person, away from its pins, opens the big map on tha
 
 test('the biography map keeps the chain and the author’s verdict beside the disputed place account', async ({ page }) => {
   await open(page, '/person?slug=bilal-ibn-rabah');
-  await page.getByRole('link', { name: 'أماكنه', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('أماكنه') }).click();
   await page.getByRole('button', { name: /^المصدر: سير أعلام النبلاء، السيرة النبوية/ }).first().click();
   const sheet = page.locator('[aria-modal]').last();
   await expect(sheet.getByText(loose(/عن أم الدرداء، عن أبي الدرداء/)).first()).toBeVisible();

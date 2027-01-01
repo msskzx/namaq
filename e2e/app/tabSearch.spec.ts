@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { holdsTerms } from '../../shared/quran/searchAll';
 import { AYAT_SCENES, drawnName } from '../../shared/scenes/drawn';
 import { PICKED_SCENES } from '../../shared/scenes/picked';
-import { expect, loose, open, tab, test } from './fixtures';
+import { doorTo, expect, loose, open, tab, test } from './fixtures';
 
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
 // Hadith and Tarajim had the box under a big title).
@@ -78,7 +78,7 @@ test('the Quran tab finds a tool by its name', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'مصطلحات البلاغة' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'المصحف', exact: true })).toHaveCount(0);
   await page.getByRole('textbox', { name: 'ابحث في علوم القرآن' }).filter({ visible: true }).fill('الاقسام');
-  await expect(page.getByRole('link', { name: 'الأقسام', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('الأقسام') })).toBeVisible();
 });
 
 // A page reached from a tab keeps its search in the top bar too (owner, 2026-11-23: «كل التراجم» had it in the page).

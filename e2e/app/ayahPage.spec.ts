@@ -1,4 +1,4 @@
-import { expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
+import { doorTo, expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { tallCards } from '../longCards.mjs';
@@ -51,7 +51,7 @@ test('a phrase a book explains lights its words, with no heading of ours above t
 test('the tafsir card opens al-Sa\'di\'s book at the ayah, and the ayah\'s buttons are the four that act on it', async ({ page }) => {
   await open(page, '/ayah?key=2:282');
   const cards = shown(page.getByRole('link', { name: /^(تفسيرها|كلماتها|إعرابها|في المصحف)/ }));
-  await expect(cards.first()).toHaveAccessibleName('تفسيرها، السعدي');
+  await expect(cards.first()).toHaveAccessibleName(doorTo('تفسيرها'));
   await expect(cards.last()).toHaveAccessibleName(/^في المصحف، الصفحة ٤٨$/);
   for (const name of ['نسيت الآية', 'احفظ الآية', 'دوّن عن الآية', 'شارك']) await expect(shown(page.getByRole('button', { name, exact: true })).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'سمّع من هذه الآية' })).toHaveCount(0);
@@ -64,7 +64,7 @@ test('from the cave ayah to Abu Bakr\'s page, and from an ayah with several peop
   await shown(page.getByRole('link', { name: /^من تشير إليه، أبو بكر/ })).first().click();
   await expect(page).toHaveURL(/\/person\?slug=abu-bakr-as-siddiq/);
   await open(page, '/ayah?key=6:52');
-  await shown(page.getByRole('link', { name: 'فيمن نزلت', exact: true })).first().click();
+  await shown(page.getByRole('link', { name: doorTo('فيمن نزلت') })).first().click();
   await expect(page).toHaveURL(/\/ayah-part\?(?=.*part=people)/);
   await expect(page.getByRole('button', { name: /^افتح / }).filter({ visible: true })).toHaveCount(3);
 });

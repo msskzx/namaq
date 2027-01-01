@@ -6,14 +6,14 @@ import type { Palette } from '@/lib/theme';
 
 const KINDS: readonly (readonly SectionLink[])[] = [
   [
-    { label: 'السور', art: 'ayat', open: () => goTo('/ayat') },
-    { label: 'الحديث', art: 'hadith', open: () => goTo('/hadith') },
-    { label: 'كل التراجم', art: 'people', open: () => goTo('/people') },
+    { label: 'السور', line: 'كل سورة وآياتها', art: 'ayat', open: () => goTo('/ayat') },
+    { label: 'الحديث', line: 'الحديث وعلومه', art: 'hadith', open: () => goTo('/hadith') },
+    { label: 'كل التراجم', line: 'قصصهم وأخبارهم', art: 'people', open: () => goTo('/people') },
   ],
   [
-    { label: 'الغزوات والمعارك', art: 'battles', open: () => goTo('/atlas') },
-    { label: 'قصص الأنبياء', art: 'prophets', open: () => goTo('/prophets') },
-    { label: 'الأذكار', art: 'adhkar', open: () => openUtility('adhkar') },
+    { label: 'الغزوات والمعارك', line: 'أحداثها ومكانها', art: 'battles', open: () => goTo('/atlas') },
+    { label: 'قصص الأنبياء', line: 'في القرآن والحديث', art: 'prophets', open: () => goTo('/prophets') },
+    { label: 'الأذكار', line: 'أذكار اليوم والليلة', art: 'adhkar', open: () => openUtility('adhkar') },
   ],
 ];
 
