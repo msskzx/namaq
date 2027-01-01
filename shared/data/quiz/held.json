@@ -96,7 +96,8 @@
   "QIRAAT:106:1:0": "Abu Jafar reads «لِيلَٰفِ», and our data puts him with the rest (al-Budur al-Zahira)",
   "QIRAAT:27:36:0": "Ibn Kathir, Nafi, Abu Amr and Abu Jafar add a ي that the form shown for them lacks (al-Budur al-Zahira)",
   "QIRAAT:39:64:0": "the form shown for Nafi drops the hamza, which Qalun keeps",
-  "QIRAAT:43:81:1": "differs only in the length of the alif"
+  "QIRAAT:43:81:1": "differs only in the length of the alif",
+  "QIRAAT:17:31:0": "Ibn Kathir reads a third form, «خِطَآءٗ», and our data puts him with the rest (al-Budur al-Zahira)"
  },
  "QIRAAT_WHO": {
   "QIRAAT_WHO:3:151:1": "misprint in the digital copy, compare with a printed one: «يُنۡزِل»",
@@ -129,7 +130,8 @@
   "QIRAAT_WHO:106:1:0": "Abu Jafar reads «لِيلَٰفِ», and our data puts him with the rest (al-Budur al-Zahira)",
   "QIRAAT_WHO:27:36:0": "Ibn Kathir, Nafi, Abu Amr and Abu Jafar add a ي that the form shown for them lacks (al-Budur al-Zahira)",
   "QIRAAT_WHO:39:64:0": "the form shown for Nafi drops the hamza, which Qalun keeps",
-  "QIRAAT_WHO:43:81:1": "differs only in the length of the alif"
+  "QIRAAT_WHO:43:81:1": "differs only in the length of the alif",
+  "QIRAAT_WHO:17:31:0": "Ibn Kathir reads a third form, «خِطَآءٗ», and our data puts him with the rest (al-Budur al-Zahira)"
  },
  "SAHIH_KITAB": {
   "SAHIH_KITAB:bukhari:82:7": "the title runs into the explanation of a word",
