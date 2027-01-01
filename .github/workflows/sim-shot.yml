@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - { kind: before, ref: 5dda21348b58f8635318e30ba5152e5a143007a7 }
-          - { kind: after, ref: 44ecca7d132dc8a76f2c2e7766a0cdd98db81439 }
+          - { kind: after, ref: 865227796f7ebd2e068c966e8f198f81e9f77f71 }
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
@@ -41,12 +41,14 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 4
-      matrix: { kind: [before, after], os: [macos-15] }
+      matrix: { kind: [both], os: [macos-15, macos-26] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: 'app-${{ matrix.kind }}', path: apps }
-      - run: ditto -x -k apps/app.zip apps
+        with: { name: app-after, path: apps }
+      - uses: actions/download-artifact@v4
+        with: { name: app-before, path: apps/main }
+      - run: ditto -x -k apps/app.zip apps && ditto -x -k apps/main/app.zip apps/main
       - timeout-minutes: 12
         run: node .github/sim/boot.mjs
       - if: always()
@@ -55,3 +57,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-1', path: shots }
+      - if: always()
+        timeout-minutes: 8
+        run: node .github/sim/run.mjs apps/Namaq.app ${{ matrix.kind }} 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.kind }}-${{ matrix.os }}-2', path: shots }

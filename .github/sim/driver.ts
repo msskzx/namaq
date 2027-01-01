@@ -44,6 +44,7 @@ const cut = async () => {
 const run = async (op: string, arg: string): Promise<unknown> => {
   if (op === 'go') { const { router } = require('expo-router'); if (router.canDismiss()) router.dismissAll(); router.navigate(arg); return 'ok'; }
   if (op === 'press') return press(arg);
+  if (op === 'zoom') return g.__zoom ? g.__zoom(Number(arg)) : 'no map';
   if (op === 'hold') return press(arg, 'onLongPress');
   if (op === 'listen') { require('@/lib/listen').listen(arg); return 'ok'; }
   if (op === 'close') { for (const label of ['إغلاق', 'إلغاء']) if (press(label) === 'ok') return 'ok'; return 'nothing open'; }
