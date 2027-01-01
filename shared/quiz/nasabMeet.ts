@@ -7,6 +7,7 @@ import { uniqueSources } from './sources';
 import type { ChoiceQuestion } from './choiceKinds';
 
 export const TARAJIM_NASAB = 'TARAJIM_NASAB';
+const PROPHET = 'prophet-muhammad';
 
 export { plain, nameOf } from './personName';
 const words = (text: string) => text.split(/\s+/).length;
@@ -41,6 +42,7 @@ export function nasabQuestion(a: AppPerson, b: AppPerson, people: AppPerson[]): 
   const sideA = la.slice(1, at.a).map(n => plain(n.name));
   const sideB = lb.slice(1, at.b).map(n => plain(n.name));
   const turns = Array.from({ length: Math.max(sideA.length, sideB.length) }, (_, k) => [sideB[sideB.length - 1 - k], sideA[sideA.length - 1 - k]]).flat();
+  const prophet = [...la, ...lb].find(n => n.page === PROPHET)?.bare;
   const below = turns.filter((name): name is string => !!name && words(name) <= 2 && !shared.has(bareName(name)))
     .filter((name, k, all) => all.findIndex(other => bareName(other) === bareName(name)) === k);
   if (below.length < 3) return null;
@@ -48,7 +50,7 @@ export function nasabQuestion(a: AppPerson, b: AppPerson, people: AppPerson[]): 
     key: `${TARAJIM_NASAB}:${a.slug}:${b.slug}`,
     family: TARAJIM_NASAB,
     promptArabic: `${relation}\nأين يلتقي نسب ${genitive(nameOf(a))} ونسب ${genitive(nameOf(b))}؟`,
-    choices: [answer, ...below.slice(0, 3)].map(name => ({ value: name, labelArabic: name })),
+    choices: [answer, ...below.slice(0, 3)].map(name => ({ value: name, labelArabic: bareName(name) === prophet ? `${name} ﷺ` : name })),
     correctAnswer: answer,
     note: { label: 'النسبان', text: `${chainOf(a, la, at.a)}\n${chainOf(b, lb, at.b)}` },
     sources: uniqueSources([...stepSources(tie), ...[a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : [])),
