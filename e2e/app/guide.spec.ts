@@ -58,10 +58,20 @@ test.describe('the first-visit checklist', () => {
     await expect(list(page)).toBeHidden();
   });
 
-  test('leads to a battle on the map, and to what ties two people', async ({ page }) => {
+  test('leads to a battle from its list or from the map, and to what ties two people', async ({ page }) => {
     await open(page, '/tarajim');
     await row(page, 'اقرأ عن غزوة').click();
     await card(page, 'الغزوات والمعارك').click();
+    await bubble(page, 'اختر أي غزوة');
+    await page.getByRole('link', { name: /^افتح غزوة / }).first().click();
+    await expect(page).toHaveURL(/\/battle\?/);
+    await expect(page.getByText(/^وصلت/)).toBeVisible();
+    await page.goBack();
+    await backTo(page, '/tarajim');
+    await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
+
+    await row(page, 'اقرأ عن غزوة').click();
+    await card(page, 'الخريطة').click();
     await bubble(page, 'اضغط «الغزوات»');
     await page.getByRole('radio', { name: 'الغزوات' }).click();
     await bubble(page, 'اضغط أي موضع على الخريطة');
@@ -75,7 +85,7 @@ test.describe('the first-visit checklist', () => {
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
 
     await row(page, 'اقرأ عن غزوة').click();
-    await card(page, 'الغزوات والمعارك').click();
+    await card(page, 'الخريطة').click();
     await page.getByRole('radio', { name: 'الغزوات' }).click();
     await bubble(page, 'اضغط أي موضع على الخريطة');
     await page.getByRole('button', { name: /^بدر، أحد، / }).click();

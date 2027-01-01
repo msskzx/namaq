@@ -19,7 +19,7 @@ const untilMapListens = (page: Page, x: number, y: number) => page.waitForFuncti
 test('the tarajim tab opens the maps; a year on the ruler lights its places and a search finds a battle in place with its book', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
+  await page.getByRole('link', { name: 'الخريطة' }).click();
   await expect(page.getByRole('tab', { name: 'في حياته ﷺ' })).toHaveCount(0);
   await page.getByRole('button', { name: 'السنة ٩' }).click();
   await expect(pickedStop(page, 'السنة ٩')).toBeVisible();
@@ -52,7 +52,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
 
   // The map's one-finger drag leaves the back edge free (skeptic, PR 1684): the way back from the map still works.
   await page.getByRole('button', { name: 'رجوع' }).last().click();
-  await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'الخريطة' })).toBeVisible();
 });
 
 // Owner, 2026-12-25 (sketch /mnt/project-files/map-opening/opening-dark.png): the map opens on dots with nothing chosen;
@@ -368,21 +368,29 @@ test('a tap on a pin keeps the bars on a slow phone too', async ({ page }) => {
 
 test.describe('the year card', () => {
   test.use({ seed: { bookmarks: [{ id: 'view:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
-  test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
+  test('shows the year on the map, its button under the card, and opens the battles page at that year', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
     await page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' }).click();
+    await expect(page).toHaveURL(/\/battles\?year=5/);
+    await expect(page.getByRole('heading', { name: 'السنة ٥', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'السنة ٨', exact: true })).toHaveCount(0);
+  });
+
+  test('opens the map at that year from its map', async ({ page }) => {
+    await open(page, '/library');
+    await page.getByRole('img', { name: /^خريطة: .*المدينة/ }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
     await expect(page.getByRole('button', { name: /^غزوة بني المصطلق/ })).toBeVisible();
   });
 
   // Its link carries the time of the press, so two presses are two addresses (docs/plans/links-stay-in-tab.md).
-  test('opens the maps once when its button is pressed twice', async ({ page }) => {
+  test('opens the battles page once when its button is pressed twice', async ({ page }) => {
     await open(page, '/library');
     const button = page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' });
     await button.evaluate((each: HTMLElement) => { each.click(); setTimeout(() => each.click(), 80); });
-    await expect(page).toHaveURL(/\/atlas\?year=5/);
-    await expect(page.getByRole('button', { name: /^غزوة بني المصطلق/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/battles\?year=5/);
+    await expect(page.getByRole('heading', { name: 'السنة ٥', exact: true })).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/library$/);
   });

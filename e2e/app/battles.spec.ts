@@ -12,7 +12,7 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   const [muslims, others] = [num(counts.muslims!.value), num(counts.others!.value)];
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
+  await page.getByRole('link', { name: 'الخريطة' }).click();
   await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await (await onceStill(page.getByRole('button', { name: 'بدر', exact: true }))).click();
   await expect(page.getByLabel(new RegExp(`^المسلمون ${muslims}، المشركون ${others}`))).toBeAttached();
@@ -24,6 +24,26 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   // The numbers' one source line opens to the quote they stand on.
   await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).first().click();
   await expect(page.getByText(/ثلاثمائة وثلاثة عشر رجلا/)).toBeVisible();
+});
+
+// Owner, 2027-01-01: the battles have a page of their own, a list by year under the ruler; the map is «الخريطة».
+test('the battles page lists them by year, the ruler keeps one year, and a search finds a battle', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'التراجم').click();
+  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
+  await expect(page).toHaveURL(/\/battles/);
+  const year = (name: string) => page.getByRole('heading', { name, exact: true });
+  await expect(year('السنة ٢')).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ٨', exact: true }).click();
+  await expect(year('السنة ٨')).toBeVisible();
+  await expect(year('السنة ٢')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'افتح غزوة مؤتة' })).toBeVisible();
+  await page.getByRole('button', { name: 'الكل', exact: true }).click();
+  await expect(year('السنة ٢')).toBeVisible();
+  await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
+  await expect(year('السنة ٢')).toHaveCount(0);
+  await page.getByRole('link', { name: 'افتح معركة اليرموك' }).click();
+  await expect(page).toHaveURL(/\/battle\?slug=/);
 });
 
 // Owner, 2026-12-30: a battle with stories is its picture, its place and its two counts, then a door to each section.

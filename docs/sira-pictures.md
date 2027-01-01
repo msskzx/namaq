@@ -47,7 +47,8 @@ A group's card shows something from the group's own story, not a general scene.
 | Card | Picture | From |
 |---|---|---|
 | «قصص السيرة» | a pale road through palms and hills | no text; the land that was painted on the section's scroll |
-| «الغزوات والمعارك» | the map in cut paper, in dark colours | the coasts come from the app's own relief picture. The marks, without names, are Makkah and al-Madinah (large), then Badr and Khaybar |
+| «الغزوات والمعارك» | two banners, one black and one white, over lit tents at dusk | the page's own head picture (`assets/heads/battles.webp`), its right side made wider |
+| «الخريطة» | the map in cut paper, in dark colours | the coasts come from the app's own relief picture. The marks, without names, are Makkah and al-Madinah (large), then Badr and Khaybar |
 | «كل التراجم» | a night sky with a crescent and fine stars | «النجوم أمنة للسماء», Sahih Muslim 2531 |
 | «العشرة المبشرون بالجنة» | ten stars over a mountain | the same hadith |
 | «أمهات المؤمنين» | the sheets of the Quran, wrapped, on a shelf | «ثم عند حفصة بنت عمر», Sahih al-Bukhari 4986. No writing shows. The shelf, the cloth and the leather are imagined |

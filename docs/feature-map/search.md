@@ -22,7 +22,7 @@ flowchart RL
 | `KINDS` | السور | [الآيات](ayat.md) | [components/SearchKinds.tsx:9](../../mobile/src/components/SearchKinds.tsx#L9) |
 |  | الحديث | [الحديث](hadith.md) | [components/SearchKinds.tsx:10](../../mobile/src/components/SearchKinds.tsx#L10) |
 |  | كل التراجم | [كل التراجم](people.md) | [components/SearchKinds.tsx:11](../../mobile/src/components/SearchKinds.tsx#L11) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [components/SearchKinds.tsx:14](../../mobile/src/components/SearchKinds.tsx#L14) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [components/SearchKinds.tsx:14](../../mobile/src/components/SearchKinds.tsx#L14) |
 |  | قصص الأنبياء | [قصص الأنبياء](prophets.md) | [components/SearchKinds.tsx:15](../../mobile/src/components/SearchKinds.tsx#L15) |
 |  | الأذكار | [القبلة والأذكار](utilities.md) | [components/SearchKinds.tsx:16](../../mobile/src/components/SearchKinds.tsx#L16) |
 | `HitRow` | (onOpen) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:103](../../mobile/src/components/SearchResults.tsx#L103) |
