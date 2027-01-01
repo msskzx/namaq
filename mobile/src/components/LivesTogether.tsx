@@ -170,7 +170,7 @@ export default function LivesTogether({ slugs, show, palette }: { slugs: readonl
   if (!year) return null;
   return (
     <>
-      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" drop={12} bubble /></View>
+      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); if (!alone) finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" drop={12} bubble /></View>
       <View key={year.key} style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{stopTitle(year.stop)}</Text>
         {alone ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}
