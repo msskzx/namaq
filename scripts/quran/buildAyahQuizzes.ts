@@ -141,7 +141,7 @@ const opensWith = (ayah: BranchAyah, at: number, particle: string) => new RegExp
 function possible(ayah: BranchAyah, role: string, lines: ReturnType<typeof irabWordsAt>): boolean {
   const governor = role.match(/^(?:اسم|خبر) (كان|إن|أن)$/)?.[1];
   if (!governor) return true;
-  if (governor === 'كان') return lines.some(line => line.morph.includes('من الأفعال الناقصة'));
+  if (governor === 'كان') return lines.some(line => line.morph.split(' · ').some(part => part.startsWith('فعل') && part.includes('من الأفعال الناقصة')));
   return lines.some((line, at) => /الحروف الناسخة/.test(line.morph) && opensWith(ayah, at, governor));
 }
 function settled(ayah: BranchAyah, word: number, role: string, lines: ReturnType<typeof irabWordsAt>): boolean {

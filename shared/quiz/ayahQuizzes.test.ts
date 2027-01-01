@@ -52,7 +52,7 @@ describe('the four ayah quizzes', () => {
   });
 
   it('«ما إعرابها؟» offers the noun or predicate of «كان», «إنّ» or «أنّ» only when the ayah has that word', () => {
-    const verb = (key: string) => irabWordsAt(key).some(line => line.morph.includes('من الأفعال الناقصة'));
+    const verb = (key: string) => irabWordsAt(key).some(line => line.morph.split(' · ').some(part => part.startsWith('فعل') && part.includes('من الأفعال الناقصة')));
     const particle = (key: string, words: string[], letter: string) => words.some((word, at) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${letter}[\u064B-\u0652]*ن`).test(word)
       && corpusWords(key, at).some(i => irabWordsAt(key)[i].morph.includes('الحروف الناسخة')));
     for (const question of irabQuiz.questions(whole, 'medium', seeded(4))) {
