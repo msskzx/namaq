@@ -1,3 +1,4 @@
+import { LEAP } from './align';
 import { saysWord } from './confirm';
 import { bestPath, FRAME_SECONDS, likelier, type Heard } from './ctc';
 import { follow, followOpening, type Followed } from './follow';
@@ -137,8 +138,9 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
     };
     const doubt = (at: number, letter: string) => likelier(output.logprobs, symbols, heard.times[at], letter, heard.text[at]);
     const known = past.length;
-    const waited = heardSounds(heardSince(movedOn)).length >= STRAY_SOUNDS;
-    const leaps = waited || (resume < 0 && past.slice(resume).some(({ heard }) => heard === 'skipped'));
+    const soundsSince = (time: number) => heardSounds(heardSince(time)).length;
+    const waited = soundsSince(movedOn) >= STRAY_SOUNDS;
+    const leaps = waited || soundsSince(waitingSince) >= LEAP || (resume < 0 && past.slice(resume).some(({ heard }) => heard === 'skipped'));
     const upcoming = words.slice(next, next + (waited ? LOOK_FAR : LOOK_AHEAD));
     const paused = quiet >= PAUSE_SECONDS;
     const isSpare = (at: number) => (at < known ? past[at].spare : !!spare[next + at - known]);
