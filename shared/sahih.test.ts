@@ -106,10 +106,14 @@ describe('«في أيّ كتاب؟»', () => {
     }
   });
 
-  it('never offers a kitab with a nearly equal heading: «إثم من قتل معاهدا بغير جرم» is in «كتاب الجزية», and «كتاب الديات» has «إثم من قتل ذميا بغير جرم»', () => {
-    const asked = questions.find(question => bare(question.promptArabic).includes('اثم من قتل معاهدا'));
-    expect(asked).toBeDefined();
-    expect(asked!.choices.map(choice => bare(choice.labelArabic))).not.toContain('كتاب الديات');
+  it('never offers a kitab with a nearly equal heading: «إثم من قتل معاهدا بغير جرم» is in «كتاب الجزية», and «كتاب الديات» has «إثم من قتل ذميا بغير جرم»; «بيع الجمار وأكله» and «أكل الجمار» share their stems', () => {
+    const twins = [['اثم من قتل معاهدا', 'كتاب الديات'], ['باب بيع الجمار واكله', 'كتاب الاطعمة'], ['باب النهي عن الخذف', 'كتاب الذبائح والصيد'], ['افشاء السلام من الاسلام', 'كتاب الاستئذان'], ['باب ما يقول الرجل اذا اتى اهله', 'كتاب الدعوات']];
+    for (const [heading, kitab] of twins) {
+      const asked = questions.find(question => bare(question.promptArabic).includes(heading));
+      expect(asked, heading).toBeDefined();
+      expect(index.kitabs.map(each => bare(each.title))).toContain(kitab);
+      expect(asked!.choices.map(choice => bare(choice.labelArabic)), heading).not.toContain(kitab);
+    }
   });
 
   it('never asks a heading of «كتاب تفسير القرآن», whose headings are ayat and give the kitab away', () => {

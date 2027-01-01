@@ -161,6 +161,9 @@
   "SAHIH_KITAB:muslim:44:42": "the digital copy drops the closing quotation mark, compare with a printed one",
   "SAHIH_KITAB:bukhari:64:42": "misprint in the digital copy, compare with a printed one: «للنبي للنبي»",
   "SAHIH_KITAB:bukhari:25:117": "misprint in the digital copy, compare with a printed one: «[باب»",
-  "SAHIH_KITAB:bukhari:81:8": "the title runs into the explanation of a word"
+  "SAHIH_KITAB:bukhari:81:8": "the title runs into the explanation of a word",
+  "SAHIH_KITAB:bukhari:80:40": "the title runs into the explanation of a word",
+  "SAHIH_KITAB:muslim:12:17": "misprint in the digital copy, compare with a printed one: «شفعا فيه»",
+  "SAHIH_KITAB:muslim:44:36": "misprint in the digital copy, compare with a printed one: «توفيره»"
  }
 }

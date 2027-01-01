@@ -76,7 +76,7 @@ describe('«في أي مادة؟»', () => {
   });
 
   it('never offers a second root that scholars or the book give the word, such as «و س م» for «مُسَمًّى», «ذ ر أ» for «ذُرِّيَّاتِنَا» and «م ك ن» for «مَكَان»', () => {
-    const second: Record<string, string> = { سما: 'وسم', ذرر: 'ذرء', كون: 'مكن', دنا: 'دنء', فءي: 'فيء', ءله: 'وله' };
+    const second: Record<string, string> = { سما: 'وسم', ذرر: 'ذرء', كون: 'مكن', دنا: 'دنء', فءي: 'فيء', ءله: 'وله', مطا: 'مطط', ليت: 'ءلت', منا: 'مين', ءني: 'ءين', نءي: 'نوء', غيث: 'غوث', غوث: 'غيث' };
     const text = new Map(corpus.ayat.map(ayah => [ayah.key as string, ayah.words]));
     const wrongOf = wrongRoots({ roots: pool('lexicon').roots, heading: mukhtarHeading, folded: mukhtarFolded });
     const met = new Set<string>();
@@ -90,11 +90,16 @@ describe('«في أي مادة؟»', () => {
     expect([...met].sort()).toEqual(Object.keys(second).sort());
   });
 
-  it('never asks the neck «جِيدِهَا» under «ج و د», where the book has only the good «جَيِّد», nor «لَا يَزَالُ», which it puts under «ز و ل»', () => {
+  it('never asks the neck «جِيدِهَا» under «ج و د», where the book has only the good «جَيِّد», nor «لَا يَزَالُ», which it puts under «ز و ل», nor «تَارَةً» and «هَلُمَّ», which have their own entries', () => {
     const places = new Map(pool('lexiconRoot'));
     const askedIn = (key: string) => (places.get(key) ?? []).map(([word]) => corpus.ayat.find(ayah => ayah.key === key)!.words[word]);
     expect(askedIn('111:5')).toEqual([]);
     expect(askedIn('9:110')).not.toContain('يَزَالُ');
+    for (const [key, word] of [['17:69', 'تاره'], ['20:55', 'تاره'], ['6:150', 'هلم'], ['33:18', 'هلم']]) {
+      expect(corpus.ayat.find(ayah => ayah.key === key)!.words.map(mukhtarFold), key).toContain(word);
+      expect(askedIn(key).map(mukhtarFold), key).not.toContain(word);
+    }
+    expect(askedIn('89:19').map(mukhtarFold)).toContain('لما');
     expect(askedIn('9:110').length).toBeGreaterThan(0);
   });
 

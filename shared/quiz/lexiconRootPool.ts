@@ -13,8 +13,8 @@ const WRONG = 3;
 const WEAK = new Set(['ا', 'و', 'ي', 'ء']);
 const SHORTEST_FORM = 3;
 // see docs/plans/muajam.md
-const ALSO_ITS_ROOT: Record<string, string[]> = { ءله: ['ليه', 'ءلل', 'وله'], سما: ['وسم'], ذرر: ['ذرء'], كون: ['مكن'], دنا: ['دنء'], فءي: ['فيء'] };
-const ELSEWHERE_IN_THE_BOOK = ['جِيد', 'زَالَت'];
+const ALSO_ITS_ROOT: Record<string, string[]> = { ءله: ['ليه', 'ءلل', 'وله'], سما: ['وسم'], ذرر: ['ذرء'], كون: ['مكن'], دنا: ['دنء'], فءي: ['فيء'], مطا: ['مطط'], ليت: ['ءلت'], منا: ['مين'], ءني: ['ءين'], نءي: ['نوء'], غيث: ['غوث'], غوث: ['غيث'] };
+const ELSEWHERE_IN_THE_BOOK = ['جِيد', 'زَالَت', 'تَارَة', 'لُمَّ'];
 const MISPRINTED_HEADING = 'شكء';
 
 export const lexiconWordForms = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(fold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);

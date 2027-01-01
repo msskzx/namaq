@@ -22,8 +22,17 @@ const named = (kitab: SahihKitab, title: string) => {
   return kitabWords.get(kitab)!.some(word => mine.some(other => near(other, word)));
 };
 const MISPRINTED = new Set(['كتاب الحولات']);
+const SAID_OF_MANY = 'فضل فضائل فضيلة نهي تحريم بيان استحباب كراهية كراهة يكره وجوب جواز ذكر ذكرت صفة امر الامر حكم قول قوله اذا او لا لم غير كان يكون هل كيف متي باب بعض كل النبي الرسول رسول صلي عليه وسلم بعد قبل عند مع بين الرجل رجل الناس اليه له به منه فيه وان ان انه هذا ذلك التي الذي'.split(' ');
 const AYAH_CHAPTERS = 'كتاب تفسير القران';
 const ALIKE = 0.75;
+const littleStems = new Set(SAID_OF_MANY.map(skeleton));
+const stemsOf = (asked: string[]) => new Set(asked.filter(word => !LITTLE.has(word)).map(skeleton).filter(stem => stem.length >= 2 && !littleStems.has(stem)));
+const sameWords = (asked: string[], title: Set<string>) => asked.filter(word => title.has(word)).length >= asked.length * ALIKE;
+const sameStems = (a: Set<string>, b: Set<string>) => {
+  const [shorter, longer] = a.size <= b.size ? [a, b] : [b, a];
+  const shared = [...shorter].filter(stem => longer.has(stem)).length;
+  return shared >= 2 ? shared >= shorter.size * ALIKE : shared === 1 && shorter.size === 1 && longer.size <= 2;
+};
 const plain = (title: string) => title.split(/\s+/).map(word => normalizeWord(word).replace(/[^ء-ي]/g, '')).join(' ').trim();
 export const isKitab = (title: string) => /^(?:كتاب|ابواب|فضائل|بدء) /.test(plain(title)) && !MISPRINTED.has(plain(title));
 export type SahihAsk = [n: number, i: number, ...kept: number[]];
@@ -35,14 +44,15 @@ export function chapterAsks(books: readonly Pick<SahihIndex, 'slug' | 'kitabs'>[
       const key = words(bab.title).join(' ');
       homes.set(key, (homes.get(key) ?? new Set()).add(kitab.n));
     }
-    const titles = new Map(book.kitabs.map(kitab => [kitab, kitab.babs.map(bab => new Set(words(bab.title)))]));
-    const alike = (kitab: SahihKitab, asked: string[]) => titles.get(kitab)!.some(title => asked.filter(word => title.has(word)).length >= asked.length * ALIKE);
+    const titles = new Map(book.kitabs.map(kitab => [kitab, kitab.babs.map(bab => ({ words: new Set(words(bab.title)), stems: stemsOf(words(bab.title)) }))]));
     return [book.slug, book.kitabs.filter(kitab => isKitab(kitab.title) && plain(kitab.title) !== AYAH_CHAPTERS).flatMap(kitab => kitab.babs.flatMap((bab, i): SahihAsk[] => {
       const said = words(bab.title);
       if (said.length < 3 || !bab.from || named(kitab, bab.title)) return [];
       if (/^و?(?:قول|قوله|قولوا|حدثنا)$/.test(said[0] ?? '') || /﴿/.test(bab.title)) return [];
       if (said.some(word => /^حدثن[اي]$/.test(word)) || isKitab(bab.title)) return [];
-      const kept = book.kitabs.filter(other => other !== kitab && (!isKitab(other.title) || homes.get(said.join(' '))!.has(other.n) || named(other, bab.title) || alike(other, said.filter(word => !LITTLE.has(word))))).map(other => other.n);
+      const asked = said.filter(word => !LITTLE.has(word));
+      const stems = stemsOf(said);
+      const kept = book.kitabs.filter(other => other !== kitab && (!isKitab(other.title) || homes.get(said.join(' '))!.has(other.n) || named(other, bab.title) || titles.get(other)!.some(title => sameWords(asked, title.words) || sameStems(title.stems, stems)))).map(other => other.n);
       return book.kitabs.length - 1 - kept.length >= CHOICES - 1 ? [[kitab.n, i, ...kept]] : [];
     }))];
   }));
