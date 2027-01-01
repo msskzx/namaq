@@ -90,6 +90,12 @@ to 13, and took three times as long.
 The room is never silent, so a fixed level made the waves move while nobody spoke. `loudness.ts` takes the quietest sound
 it heard as the room and draws only what is 8 dB above it. In a room that gets louder the level rises by 1 dB a second.
 
+## The microphone
+
+It is on only while he sees the mushaf. Locking the phone, opening another app, or going to another tab or page turns it
+off, and he starts it again himself. Owner, 2027-01-01: it stayed on after he locked the phone. The app may play audio in
+the background, so an open stream keeps it running there, and `expo-audio` stops players and recorders but not a stream.
+
 ## Other models
 
 Owner, 2026-12-31, asked for a better model. Two were tried on the same recordings. In 120 of them 0.7 seconds of sound

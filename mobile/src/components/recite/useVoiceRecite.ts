@@ -18,6 +18,7 @@ import { printedPages } from '@shared/quran/quranData';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useOnHidden } from '@/lib/hooks/useOnHidden';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { WAVES_KEPT } from '@/ui/VoiceWaves';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
@@ -57,6 +58,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
   const was = useRef({ model, reciting: !!position });
   const attempt = useRef(0);
   const busy = useRef(false);
+  const asking = useRef(false);
   const heard = useSharedValue<number[]>([]);
   const latestHeard = useRef<number[]>([]);
   const latest = useLatest({ model, position, setPosition, onPastEnd, onPlace });
@@ -128,7 +130,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     const live = () => attempt.current === mine;
     setStarting(true);
     setProblem(null);
-    const permission = await requestRecordingPermissionsAsync();
+    asking.current = true;
+    const permission = await requestRecordingPermissionsAsync().finally(() => { asking.current = false; });
     if (!live()) return;
     if (!permission.granted) { fail('denied'); return; }
     const listen = await loadVoiceModel();
@@ -174,6 +177,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     follow();
   });
   useOnLeave(stop);
+  useOnHidden(() => { if (!asking.current) stop(); });
 
   return {
     available: state !== 'unavailable',
