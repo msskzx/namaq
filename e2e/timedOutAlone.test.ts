@@ -18,6 +18,10 @@ describe('what the app-ui job runs again after a failed run', () => {
     expect(sorted(report([spec(1, 'failed', waited, ...cutOff, 'errors on the page')])).failed).toHaveLength(1);
   });
 
+  it('fails a call nobody awaited, which also says "Test ended."', () => {
+    expect(sorted(report([spec(1, 'failed', 'Error: locator.click: Test ended.')]))).toEqual({ timedOut: [], failed: ['app/home.spec.ts:1  Error: locator.click: Test ended.'] });
+  });
+
   it('fails a test that failed any other way, a timeout beside it included', () => {
     const { timedOut, failed } = sorted(report([spec(1, 'failed', 'Timeout: 10000ms', 'errors on the page')]));
     expect(timedOut).toEqual([]);
