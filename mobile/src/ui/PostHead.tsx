@@ -82,7 +82,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const words = (color: string, subColor: string) => (
     <>
       {press(split, <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>)}
-      {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, marginTop: SUB_GAP, textAlign: 'right', ...(door ? { ...DOOR_LINE, marginTop: 0 } : {}) }}>{sub}</Text>) : null}
+      {sub ? pressSub(<Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, marginTop: SUB_GAP, textAlign: 'right', ...(door ? { ...DOOR_LINE, marginTop: 2 } : {}) }}>{sub}</Text>) : null}
     </>
   );
   const head = pictures && art ? (

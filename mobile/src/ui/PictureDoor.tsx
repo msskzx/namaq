@@ -6,6 +6,7 @@ import { FadeEdge } from '@/ui/FadeCut';
 import { usePageWidth } from '@/ui/column';
 import { DOOR, useBeside } from '@/ui/PostHead';
 import { ON_PICTURE, PAGE_GUTTER, usePalette } from '@/lib/theme';
+import { spoken } from '@/ui/PictureLink';
 import type { Way } from '@/lib/ways';
 
 export const DOOR_GAP = 8;
@@ -24,12 +25,12 @@ export default function PictureDoor({ way, picture, tone, name, line }: { way: W
   const words = (ink: string, quiet: string) => (
     <>
       <Text style={{ color: ink, fontSize: size, lineHeight: Math.round(size * 1.42), fontWeight: '700', textAlign: 'right' }}>{name}</Text>
-      {line ? <Text style={{ color: quiet, fontSize: beside ? 15 : 14, lineHeight: beside ? 22 : 21, textAlign: 'right' }}>{line}</Text> : null}
+      {line ? <Text style={{ color: quiet, fontSize: 14, lineHeight: 28, marginTop: 2, textAlign: 'right' }}>{line}</Text> : null}
     </>
   );
   return (
     <ZoomOpen way={way} bleed>{open => (
-      <Tap onPress={open} accessibilityRole="link" accessibilityLabel={name} style={({ pressed }) => ({ marginHorizontal: -PAGE_GUTTER, opacity: pressed ? 0.7 : 1 })}>
+      <Tap onPress={open} accessibilityRole="link" accessibilityLabel={spoken(name, line)} style={({ pressed }) => ({ marginHorizontal: -PAGE_GUTTER, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ minHeight: height, overflow: 'hidden', justifyContent: 'center', backgroundColor: tone && !beside ? tone : ON_PICTURE.ground }}>
           <Image source={picture} fadeDuration={0} accessible={false} style={{ position: 'absolute', top: 0, left: 0, width: tone ? whole : '100%', height: '100%' }} />
           <View style={{ maxWidth: '64%', minWidth: tone ? width - whole + 1 : 0, alignSelf: 'flex-start', paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>

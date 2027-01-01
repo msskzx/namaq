@@ -52,9 +52,9 @@ const Part = ({ title, palette, children }: { title: string; palette: Palette; c
 );
 
 const PART_PAGES = {
-  surahs: { name: 'القصة في القرآن', art: 'mushaf' },
-  hadith: { name: 'القصة في الأحاديث', art: 'hadith' },
-} as const satisfies Record<string, { name: string; art: PostArt }>;
+  surahs: { name: 'القصة في القرآن', door: 'في القرآن', line: 'السور التي ذكرتها', art: 'mushaf' },
+  hadith: { name: 'القصة في الأحاديث', door: 'في الأحاديث', line: 'ما رُوي فيها', art: 'hadith' },
+} as const satisfies Record<string, { name: string; door: string; line: string; art: PostArt }>;
 type StoryPart = keyof typeof PART_PAGES;
 const partsOf = ({ hadith }: ToldStory): StoryPart[] => (hadith.length ? ['surahs', 'hadith'] : ['surahs']);
 export const storyPart = (part: string) => (part in PART_PAGES ? part as StoryPart : undefined);
@@ -101,7 +101,7 @@ export default function ProphetPage({ prophet, story, onScroll, palette }: { pro
         </View>
         {story.scenes.some(({ drawn }) => drawn) ? <SceneCards slug={slug} scenes={story.scenes} /> : null}
         {told.length ? <Part title="مشاهد في السور" palette={palette}>{told.map(id => <SceneCard key={id} id={id} palette={palette} width={width} />)}</Part> : null}
-        <DoorWall palette={palette} doors={partsOf(story).map(part => ({ label: PART_PAGES[part].name, art: PART_PAGES[part].art, open: () => goTo({ pathname: '/prophet-part', params: { slug, part } }) }))} />
+        <DoorWall palette={palette} doors={partsOf(story).map(part => ({ label: PART_PAGES[part].door, line: PART_PAGES[part].line, art: PART_PAGES[part].art, open: () => goTo({ pathname: '/prophet-part', params: { slug, part } }) }))} />
         <PrevNext before={step(place - 1, 'القصة السابقة')} after={step(place + 1, 'القصة التالية')} />
       </View>
     </ScrollView>

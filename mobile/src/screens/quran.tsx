@@ -21,35 +21,35 @@ import { DOOR_GAP } from '@/ui/PictureDoor';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { HeadArt } from '@/ui/headArt';
 
-type QuranTile = { route: string; label: string; Icon: (props: LucideProps) => React.ReactNode; art: HeadArt; params?: Record<string, string> };
+type QuranTile = { route: string; label: string; line: string; Icon: (props: LucideProps) => React.ReactNode; art: HeadArt; door?: string; params?: Record<string, string> };
 
-const tile = (route: string, label: string, Icon: QuranTile['Icon'], art: HeadArt, params?: Record<string, string>): QuranTile => ({ route, label, Icon, art, ...(params ? { params } : {}) });
+const tile = (route: string, label: string, line: string, Icon: QuranTile['Icon'], art: HeadArt, more?: Pick<QuranTile, 'door' | 'params'>): QuranTile => ({ route, label, line, Icon, art, ...more });
 
 export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
   { tiles: [
-    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets, 'prophets'),
+    tile('/prophets', 'قصص الأنبياء', 'قصصهم في القرآن والحديث', FEATURE_ICON.prophets, 'prophets'),
   ] },
   { title: 'القراءة والحفظ', tiles: [
-    tile('/qiraat', 'القراءات', FEATURE_ICON.qiraat, 'qiraat'),
-    tile('/ayat', 'الآيات', FEATURE_ICON.ayat, 'ayat'),
-    tile('/branches', 'متشابهات القرآن', FEATURE_ICON.trees, 'trees'),
-    tile('/compare', 'مقارنة السور', FEATURE_ICON.compare, 'compare'),
-    tile('/library', 'ما نسيته', LightbulbOff, 'forgotten', { tab: 'forgotten' }),
-    tile('/tuhfa', 'تحفة الأطفال', FEATURE_ICON.tuhfa, 'tuhfa'),
+    tile('/qiraat', 'القراءات', 'قراءات قرأ بها النبي ﷺ القرآن', FEATURE_ICON.qiraat, 'qiraat'),
+    tile('/ayat', 'الآيات', 'كل ما يرتبط بالآية في صفحة', FEATURE_ICON.ayat, 'ayat'),
+    tile('/branches', 'متشابهات القرآن', 'آيات تتشابه ألفاظها', FEATURE_ICON.trees, 'trees'),
+    tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
+    tile('/library', 'ما نسيته', 'آيات نسيتها لتراجعها', LightbulbOff, 'forgotten', { params: { tab: 'forgotten' } }),
+    tile('/tuhfa', 'تحفة الأطفال', 'أبيات في أحكام التجويد', FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
   { title: 'نظم السور', tiles: [
-    tile('/order', 'ترتيب السور', FEATURE_ICON.order, 'order'),
-    tile('/openings', 'فواتح السور', FEATURE_ICON.openings, 'openings'),
-    tile('/oaths', 'الأقسام', FEATURE_ICON.oaths, 'oaths'),
+    tile('/order', 'ترتيب السور', 'صلة كل سورة بما قبلها', FEATURE_ICON.order, 'order'),
+    tile('/openings', 'فواتح السور', 'بأي كلام تبدأ كل سورة', FEATURE_ICON.openings, 'openings'),
+    tile('/oaths', 'الأقسام', 'القَسَم في القرآن', FEATURE_ICON.oaths, 'oaths'),
   ] },
   { title: 'اللغة والبيان', tiles: [
-    tile('/terms', 'مصطلحات البلاغة', FEATURE_ICON.balagha, 'balagha'),
-    tile('/words', 'غريب القرآن', FEATURE_ICON.words, 'words'),
-    tile('/lexicon', 'المعجم', FEATURE_ICON.lexicon, 'lexicon'),
+    tile('/terms', 'مصطلحات البلاغة', 'حسن التعبير وأساليبه', FEATURE_ICON.balagha, 'balagha', { door: 'البلاغة' }),
+    tile('/words', 'غريب القرآن', 'معاني كلمات القرآن', FEATURE_ICON.words, 'words'),
+    tile('/lexicon', 'المعجم', 'معاني الكلمات العربية', FEATURE_ICON.lexicon, 'lexicon'),
   ] },
 ];
 
-export const QURAN_TILES: QuranTile[] = [tile('/read', 'المصحف', FEATURE_ICON.mushaf, 'mushaf'), ...QURAN_SECTIONS.flatMap(section => section.tiles)];
+export const QURAN_TILES: QuranTile[] = [tile('/read', 'المصحف', 'القرآن مكتوبًا كاملًا', FEATURE_ICON.mushaf, 'mushaf'), ...QURAN_SECTIONS.flatMap(section => section.tiles)];
 
 const tileWay = ({ route, params }: QuranTile) => (params ? { pathname: route, params } : pageWay(route));
 
@@ -60,7 +60,7 @@ const ToolTile = ({ tile, palette }: { tile: QuranTile; palette: Palette }) =>
 
 const SectionDoors = ({ tiles, palette }: { tiles: QuranTile[]; palette: Palette }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.label} onPress={open} palette={palette} />}</ZoomOpen>)}
+    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.door ?? tile.label} sub={tile.line} onPress={open} palette={palette} />}</ZoomOpen>)}
   </View>
 );
 

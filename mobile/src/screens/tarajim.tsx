@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { groupWay, pageWay, type Way } from '@/lib/ways';
-import { groupArt } from '@/lib/personArt';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
-import type { HeadArt } from '@/ui/headArt';
 import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -17,33 +15,33 @@ import { searchPeople } from '@/lib/tarajim';
 import ProphetCard from '@/components/tarajim/ProphetCard';
 import PersonRows from '@/components/tarajim/PersonRows';
 
-type DoorLink = { label: string; picture: number; way: Way };
+type DoorLink = { label: string; line: string; picture: number; way: Way };
 
-const GROUP_PICTURE: Partial<Record<HeadArt, number>> = {
-  the_ten: require('../../assets/doors/the_ten.webp'),
-  mothers: require('../../assets/doors/mothers.webp'),
-  daughters: require('../../assets/doors/daughters.webp'),
-  sabiqun: require('../../assets/doors/sabiqun.webp'),
-  naqibs: require('../../assets/doors/naqibs.webp'),
+const GROUP_DOOR: Record<string, Omit<DoorLink, 'label' | 'way'> & { label?: string }> = {
+  'the-ten-promised-paradise': { label: 'العشرة المبشرون', line: 'بشّرهم النبي ﷺ بالجنة', picture: require('../../assets/doors/the_ten.webp') },
+  'mother-of-believers': { line: 'زوجات النبي ﷺ', picture: require('../../assets/doors/mothers.webp') },
+  'daughter-of-prophet': { line: 'زينب ورقية وأم كلثوم وفاطمة', picture: require('../../assets/doors/daughters.webp') },
+  'al-sabiqoon': { line: 'أوائل من أسلم', picture: require('../../assets/doors/sabiqun.webp') },
+  naqib: { line: 'كبار قومهم، اختارهم الأنصار', picture: require('../../assets/doors/naqibs.webp') },
 };
 
 const FIRST: readonly DoorLink[] = [
-  { label: 'قصص السيرة', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories') },
-  { label: 'الغزوات والمعارك', picture: require('../../assets/doors/battles.webp'), way: pageWay('/atlas') },
+  { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories') },
+  { label: 'الغزوات والمعارك', line: 'أحداثها ومكانها وزمانها', picture: require('../../assets/doors/battles.webp'), way: pageWay('/atlas') },
 ];
 const PEOPLE: readonly DoorLink[] = [
-  { label: 'كل التراجم', picture: require('../../assets/doors/people.webp'), way: pageWay('/people') },
-  ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, picture: GROUP_PICTURE[groupArt(key)]!, way: groupWay(key) })),
+  { label: 'كل التراجم', line: 'سير الأعلام: قصصهم وأخبارهم', picture: require('../../assets/doors/people.webp'), way: pageWay('/people') },
+  ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, ...GROUP_DOOR[key], way: groupWay(key) })),
 ];
 const TOGETHER: readonly DoorLink[] = [
-  { label: 'النسب', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab') },
-  { label: 'العلاقات', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between') },
-  { label: 'حياتهم معًا', picture: require('../../assets/doors/life.webp'), way: pageWay('/life') },
+  { label: 'النسب', line: 'الآباء والأجداد وأين يلتقون', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab') },
+  { label: 'العلاقات', line: 'ما بينهم من قرابة وزواج وغيرهما', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between') },
+  { label: 'حياتهم معًا', line: 'أحداث اشتركوا فيها', picture: require('../../assets/doors/life.webp'), way: pageWay('/life') },
 ];
 
 const Doors = ({ links }: { links: readonly DoorLink[] }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {links.map(({ label, picture, way }) => <PictureDoor key={label} way={way} picture={picture} name={label} />)}
+    {links.map(({ label, line, picture, way }) => <PictureDoor key={label} way={way} picture={picture} name={label} line={line} />)}
   </View>
 );
 

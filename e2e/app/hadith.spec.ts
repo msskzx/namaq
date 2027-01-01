@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
 import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
-import { expect, innerHeight, named, open, openTool, stored, tab, test } from './fixtures';
+import { doorTo, expect, innerHeight, named, open, openTool, stored, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -21,7 +21,7 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await tab(page, 'الحديث').click();
   await expect(page.getByRole('textbox', { name: 'ابحث في الصحيحين' }).filter({ visible: true })).toBeVisible();
   // The tab lists the books (the hadith tab redesign); the Forty is one of them.
-  await page.getByRole('link', { name: 'الأربعون النووية', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('الأربعون النووية') }).click();
   await expect(page.getByRole('link', { name: /^الحديث الأول.*عمر بن الخطاب/ })).toBeVisible();
   await page.getByRole('link', { name: /^الحديث الخامس عشر.*أبو هريرة/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
@@ -43,7 +43,7 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
 test('the eight Ibn Rajab added open from the Forty\'s page, each grade under the book it comes from', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
-  await page.getByRole('link', { name: 'الأربعون النووية', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('الأربعون النووية') }).click();
   await expect(page.getByRole('heading', { name: 'ما زاده ابن رجب على الأربعين' })).toBeAttached();
   const added = hadithDirectory().forty.entries.find(entry => entry.source && new Set(entry.grades?.map(grade => grade.quote)).size > 1)!;
   await page.getByRole('link', { name: new RegExp(`^${added.heading}`) }).click();
@@ -160,7 +160,7 @@ test('the library opens from the tools and goes back to them', async ({ page }) 
   await openTool(page, 'المكتبة');
   await expect(page).toHaveURL(/\/books/);
   await page.getByRole('button', { name: 'رجوع' }).click();
-  await expect(page.getByRole('link', { name: 'مدونتي', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('مدونتي') })).toBeVisible();
 });
 
 test('the bar is Quran, hadith, home, tarajim and scenes, and the mushaf opens from the Quran hub with the Quran button lit', async ({ page }) => {
@@ -189,7 +189,7 @@ test('the bar is Quran, hadith, home, tarajim and scenes, and the mushaf opens f
   }).toPass({ timeout: 20_000 });
   // With a tool left open under the Quran button, the button on the mushaf still goes to the hub.
   await quranButton();
-  await page.getByRole('link', { name: 'الأقسام', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('الأقسام') }).click();
   await expect(page).toHaveURL(/\/oaths/);
   await tab(page, 'الرئيسية').click();
   await page.getByRole('button', { name: /^افتح المصحف حيث توقفت/ }).first().click();
@@ -380,7 +380,7 @@ test.describe('the «تخريج الحديث» card', () => {
 test('a verse of the Bayquniyya opens the terms cards at its term, and the terms search finds one', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
-  await page.getByRole('link', { name: 'منظومة البيقوني', exact: true }).click();
+  await page.getByRole('link', { name: doorTo('منظومة البيقوني') }).click();
   await expect(page).toHaveURL(/\/bayquniyya$/);
   const muadal = verseOf(termNamed('المعضل')!.verses[0]);
   await page.getByRole('link').filter({ hasText: muadal.halves[0] }).click();
