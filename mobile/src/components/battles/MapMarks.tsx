@@ -21,7 +21,7 @@ const NAMED_FROM = 1.5;
 const LABEL_SLACK = 0.25;
 const EDGE_ROOM = 4;
 const CROWDED = 60;
-const UNDER_PIN = 24;
+const PIN_EDGE = 15;
 
 export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
 const DOT: Record<PinLook, number> = { found: 7.5, lit: 7.5, right: 8.5, selected: 7.5, wrong: 7.5, choice: 7.5, quiet: 5 };
@@ -168,7 +168,7 @@ function OneMark({ mark, camera, palette, onPin, places, over }: {
           <KindIcon kind={mark.kind} size={KIND_ICON} color={palette.paper} />
         </View>
       )}
-      {over && <View pointerEvents="none" style={{ position: 'absolute', left: sx + dx, top: sy + dy + UNDER_PIN, direction: 'ltr' }}>{over}</View>}
+      {over && <View pointerEvents="none" style={{ position: 'absolute', left: sx + dx, top: sy + dy + PIN_EDGE, direction: 'ltr' }}>{over}</View>}
       {onPin && look !== 'city' && (
         <TapRow onPress={() => onPin(mark.name.split('، '))}
           label={look === 'choice' || look === 'selected' ? `موضع ${num(places.findIndex(place => place.name === mark.name.split('، ')[0]) + 1)}` : look === 'found' ? `${mark.name}، ${HERE_SAID}` : mark.name}
