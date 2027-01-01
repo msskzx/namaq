@@ -579,6 +579,15 @@
   "73:20": "far too long for a card"
  },
  "avoid": {
+  "irab:25:16": [
+   "مفعول مطلق"
+  ],
+  "irab:33:62": [
+   "مفعول به"
+  ],
+  "irab:71:17": [
+   "مفعول به"
+  ],
   "irab:4:12": [
    "مفعول به"
   ],
@@ -1348,6 +1357,9 @@
  "irab": {
   "21:20:1": "an adverb of time, not a مفعول به",
   "73:2:1": "an adverb of time, not a مفعول به",
+  "10:98:2": "«كان» is read as a complete verb there, so the word is or may be a فاعل",
+  "11:116:6": "«كان» is read as a complete verb there, so the word is or may be a فاعل",
+  "17:95:5": "«كان» is read as a complete verb there, so the word is or may be a فاعل",
   "50:1:2": "an adjective of «القرآن», not a مضاف إليه",
   "9:16:18": "joined to «رسوله» by «ولا», not a مضاف إليه",
   "40:48:4": "«كل» is a مبتدأ and «فيها» its خبر; the sentence is the خبر of «إن»",

@@ -80,6 +80,16 @@ describe('the four ayah quizzes', () => {
     for (const key of ['9:16', '50:1']) expect(questions.some(question => question.ayahKey === key), key).toBe(false);
   });
 
+  it('«ما إعرابها؟» never offers «مفعول مطلق» for the object of a verb of making («خَلَقَ ٱلۡإِنسَٰنَ»), which some grammarians call one', () => {
+    const made = irabQuiz.questions(whole, 'medium', seeded(9)).filter(question => {
+      const lines = irabWordsAt(question.ayahKey!);
+      const head = lines[corpusWords(question.ayahKey!, question.marked![0])[0]].head;
+      return question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic === 'مفعول به' && head !== null && /الجذر \((?:خلق|جعل|صنع|عمل|فعل)\)/.test(lines[head].morph);
+    });
+    expect(made.map(question => question.ayahKey)).toEqual(expect.arrayContaining(['55:14', '6:1', '11:38', '98:7', '22:77']));
+    for (const question of made) expect(question.choices.map(choice => choice.labelArabic), question.key).not.toContain('مفعول مطلق');
+  });
+
   it('«ما إعرابها؟» never calls a word the subject of a passive verb', () => {
     for (const question of irabQuiz.questions(whole, 'medium', seeded(5))) {
       const right = question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;

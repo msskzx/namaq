@@ -135,6 +135,7 @@ const SAME = [['اسم إن', 'اسم أن'], ['خبر إن', 'خبر أن']];
 const PARTNER: Record<string, string> = { 'اسم إن': 'خبر إن', 'خبر إن': 'اسم إن', 'اسم أن': 'خبر أن', 'خبر أن': 'اسم أن', 'اسم كان': 'خبر كان', 'خبر كان': 'اسم كان', 'فاعل': 'مفعول به', 'مفعول به': 'فاعل', 'نائب فاعل': 'فاعل' };
 const ADVERBS = new Set(['غير', 'مكان', 'يوم', 'حين', 'قبل', 'بعد', 'وراء', 'دون', 'ساعه', 'ليل', 'نهار', 'غدا', 'امس', 'اخري', 'اخر']);
 const NUMBERS = new Set(['ألف', 'مأي', 'ثني', 'ثلث', 'ربع', 'خمس', 'سدس', 'ستت', 'سبع', 'ثمن', 'تسع', 'عشر', 'وحد', 'بضع']);
+const DOING = new Set(['خلق', 'بدأ', 'نشأ', 'صنع', 'جعل', 'عمل', 'فعل', 'أتي', 'قول', 'فري']);
 const SET_PHRASES = new Set(['سبحان', 'سنه', 'وعد', 'صبغه']);
 const KANA = /الجذر \((?:كون|ليس|صبح|ظلل|بيت|مسي|صير|زول|برح|فتأ|دوم)\)/;
 const opensWith = (ayah: BranchAyah, at: number, particle: string) => new RegExp(`^(?:[وفبل][\u064B-\u0652]*)?${particle === 'إن' ? 'إ' : 'أ'}[\u064B-\u0652]*ن`).test(ayah.words[at] ?? '');
@@ -203,7 +204,7 @@ function irabBank() {
     const { at, word, role } = rarest[Math.floor(random() * rarest.length)];
     asked.set(role, least + 1);
     const mates = (one: string) => SAME.find(pair => pair.includes(one)) ?? [one];
-    const avoid = [...(review.avoid[`irab:${ayah.key}`] ?? []), ...(role === 'اسم كان' ? ['فاعل'] : [])];
+    const avoid = [...(review.avoid[`irab:${ayah.key}`] ?? []), ...(role === 'اسم كان' ? ['فاعل'] : []), ...(role === 'مفعول به' && DOING.has(rootOf(lines[lines[word].head ?? -1]?.morph) ?? '') ? ['مفعول مطلق'] : [])];
     const others = shuffle(roles.filter(other => !mates(role).includes(other) && !avoid.includes(other) && possible(byCorpus, other, lines, word)), random);
     const partner = PARTNER[role] && !mates(role).includes(PARTNER[role]) ? PARTNER[role] : others.find(other => CASES[other] !== CASES[role])!;
     const third = others.find(other => other !== partner && CASES[other] !== CASES[partner] && !mates(partner).includes(other))!;
