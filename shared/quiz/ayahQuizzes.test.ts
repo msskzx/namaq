@@ -165,7 +165,7 @@ describe('hiding the quotes', () => {
       const readings = qiraatOf(key!)[at!].readings;
       expect(texts).toEqual(readings.map(way => way.text.trim()));
       const [count, ask] = question.promptArabic.split('. ');
-      expect(count).toMatch(readings.length === 2 ? /^تُقرأ بوجهين$/ : /^تُقرأ ب\S+ أوجه$/);
+      expect(count).toMatch(readings.length === 2 ? /^تُقرأ بوجهين من طريقي الشاطبية والدرة$/ : /^تُقرأ ب\S+ أوجه من طريقي الشاطبية والدرة$/);
       expect(ask).toBe(`مَن يقرأ ﴿${texts[shown]}﴾؟`);
       const whole = wholeReaders(readings);
       for (const choice of question.choices) {
@@ -177,6 +177,12 @@ describe('hiding the quotes', () => {
       expect(question.choices.length).toBeLessThanOrEqual(4);
       expect(READERS[Number(question.correctAnswer)].name).toBe(question.choices.find(c => c.value === question.correctAnswer)!.labelArabic);
     }
+  });
+
+  it('«مَن يقرأ هكذا؟» never offers Hamza as wrong for a word read without its hamza, since he drops it when he stops', () => {
+    const asked = qiraatWhoQuiz.questions(whole, 'medium', seeded(6)).filter(question => question.ways!.texts[question.ways!.asked].startsWith('فَسَل'));
+    expect(asked.length).toBeGreaterThan(0);
+    for (const question of asked) expect(question.choices.map(choice => choice.labelArabic)).not.toContain('حمزة');
   });
 
   it('never asks how \'Asim reads a word, nor offers him: the Hafs page shows his reading', () => {

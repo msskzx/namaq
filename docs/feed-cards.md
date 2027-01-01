@@ -64,7 +64,7 @@ The ayah quizzes (`shared/quiz/ayahQuizzes.ts`), whose questions are built once 
   his other chapters (ITQAN RULE: only places he surely means).
   Once answered, each choice opens its term's definition in a sheet (`TermChips`), from «مصطلحات البلاغة».
 - ما إعرابها؟: one word, coloured, and its role (Quranic Treebank), only plain roles its case ending shows.
-- كيف يقرؤها؟: a word the ten readers differ on, and how one of them reads it; half ask a reader who reads as the
+- كيف يقرؤها؟: a word the ten readers differ on, and how one of them reads it, by al-Shatibiyya or al-Durra, which the question names; half ask a reader who reads as the
   mushaf does. (The sketch asked «من يقرأ بها؟»; with two readings that question is answered by knowing the mushaf is
   Hafs's reading, so it asks the other way.)
 
