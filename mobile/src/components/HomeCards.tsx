@@ -116,5 +116,3 @@ export function useHomeCards(palette: Palette) {
   return { cards, noteCards, savedItems, noteItems, openOf, openAyah, menus };
 }
 
-export const reviewForgotten = () => openIntent({ tab: 'read', setup: 'forgotten' });
-export const REVIEW_LABEL = 'راجع ما نسيت';

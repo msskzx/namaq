@@ -1,4 +1,4 @@
-import { doorTo, drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, reciteBarsHidden, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
+import { doorTo, drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
 import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { num } from '../../shared/quran/arabicNumber';
@@ -20,6 +20,8 @@ import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
 import { openContent } from '../phoneContent';
 
 test.beforeAll(async () => { await openContent(); });
+
+const SHOW_AYAH = 'أظهر الآية';
 
 const turnPage = async (page: Page) => {
   const { width, height } = page.viewportSize()!;
@@ -959,7 +961,7 @@ test.describe('a returning user', () => {
     // The recall card, by its title: an openings card further down has the same buttons.
     const recall = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
     await expect(recall).toHaveCount(1);
-    await page.getByRole('button', { name: 'أظهر الآية التالية' }).first().click();
+    await page.getByRole('button', { name: SHOW_AYAH, exact: true }).first().click();
     await page.getByRole('button', { name: 'تذكّرتها' }).first().click();
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
@@ -981,74 +983,36 @@ test.describe('a returning user', () => {
     expect(lines).toEqual(names.map(() => 1));
   });
 
-  test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {
-    // Owner, 2026-12-04 (option ج): under the card only the row every card has, «افتح» first and «شارك» last; the card's own buttons sit at its foot.
+  // Owner, 2027-01-01: one way to recite, by voice, and a tap shows the ayah. The browser has no voice, so only the tap is left here.
+  test('the recall card has no recite buttons, a double tap shows its next word and a tap its whole ayah, which then asks whether it was remembered', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
-    const card = page.getByTestId('feed-card').filter({ has: page.getByRole('toolbar', { name: 'أدوات التسميع' }) }).first();
-    await expect(card).toBeVisible();
+    const head = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
+    const show = page.getByRole('button', { name: SHOW_AYAH, exact: true }).first();
+    await show.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'راجع ما نسيت' })).toHaveCount(0);
+    const card = page.getByTestId('feed-card').filter({ has: show });
+    const shownWords = () => card.evaluate(el => el.textContent!.length);
+    const before = await shownWords();
+    const top = (await head.boundingBox())!;
+    const bottom = (await show.boundingBox())!;
+    const at = { x: 180, y: (top.y + top.height + bottom.y) / 2 };
+    await page.mouse.dblclick(at.x, at.y);
+    await expect.poll(shownWords).toBeGreaterThan(before);
+    await expect(show).toBeVisible();
     await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
-    const post = card.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
-    const openButton = await post.getByRole('button', { name: 'افتح الآية في المصحف' }).first().elementHandle();
-    // Both places in one read: the feed is still drawing, and between two reads it can push the card down.
-    const places = await card.evaluate((el, button) => {
-      const { bottom, width } = el.getBoundingClientRect();
-      return { cardBottom: bottom, cardWidth: width, openTop: button!.getBoundingClientRect().top };
-    }, openButton);
-    expect(places.openTop).toBeGreaterThanOrEqual(places.cardBottom);
-    await card.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await page.waitForTimeout(400);
+    await page.mouse.click(at.x, at.y);
     const graded = page.getByTestId('feed-card').filter({ has: page.getByRole('button', { name: 'تذكّرتها', exact: true }) }).first();
-    await expect(graded.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
+    const width = (await graded.boundingBox())!.width;
     const grades = await graded.getByRole('button', { name: /^(تذكّرتها|نسيتها)$/ }).all();
     expect(grades.length).toBeGreaterThan(0);
     for (const grade of grades) {
       const half = (await grade.boundingBox())!;
       expect(half.height).toBeGreaterThanOrEqual(44);
-      expect(half.width).toBeGreaterThanOrEqual(places.cardWidth / 2 - 2);
+      expect(half.width).toBeGreaterThanOrEqual(width / 2 - 2);
     }
-  });
-
-  test('the recall card reveals a word at a time, and with the pen takes what the pen setting asks in write boxes and grades it', async ({ page }) => {
-    await open(page, '/');
-    await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'اكتب كل آية كاملة' }).first().click();
-    const boxes = page.getByRole('button', { name: 'اكتب هذه الكلمة' });
-    await expect(boxes.first()).toBeVisible();
-    const count = await boxes.count();
-    expect(count).toBeGreaterThan(0);
-    await boxes.first().click();
-    for (let i = 0; i < count; i++) await page.keyboard.type('خطا ');
-    await expect(page.getByLabel('كتبت: خطا').first()).toBeVisible();
-    await expect.poll(async () => (await stored<Record<string, { forgot: number }>>(page, 'ayah-forgot'))?.['18:10']?.forgot).toBe(2);
-  });
-
-  test('a tap on the recall card does what a tap does in recite mode', async ({ page }) => {
-    await open(page, '/');
-    const head = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
-    const whole = page.getByRole('button', { name: 'أظهر الآية التالية' }).first();
-    const undo = page.getByRole('button', { name: 'ارجع خطوة' }).first();
-    await expect(undo).toBeDisabled();
-    await whole.scrollIntoViewIfNeeded();
-    const top = (await head.boundingBox())!;
-    const bottom = (await whole.boundingBox())!;
-    const at = { x: 195, y: (top.y + top.height + bottom.y) / 2 };
-    // Recite mode's double tap shows the next word (its default), so the ayah is not whole yet.
-    await page.mouse.dblclick(at.x, at.y);
-    await expect(undo).toBeEnabled();
-    await expect(whole).toBeEnabled();
-    // Its tap shows the whole ayah (its default), and the card asks whether it was remembered.
-    await page.waitForTimeout(400);
-    await page.mouse.click(at.x, at.y);
-    await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
-  });
-
-  test('the forgotten review opens the recite sheet with what was forgotten picked, then the mushaf in recite mode', async ({ page }) => {
-    await open(page, '/');
-    await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
-    await expect(page.getByRole('radio', { name: /^ما نسيت/ })).toBeChecked();
-    await page.getByRole('button', { name: /^راجع / }).click();
-    await expect.poll(() => readerPage(page)).toBe(294);
-    await reciteBarsHidden(page);
   });
 
   test('the notes list in «مدونتي» lists the notes, and a note can be deleted', async ({ page }) => {
@@ -1068,8 +1032,8 @@ test.describe('the forgotten list', () => {
   // Owner, 2026-11-23: each forgotten ayah is asked as recite mode asks it, one card per ayah however many of its words were forgotten.
   test('asks each forgotten ayah once, and its tick removes every forgotten word of it until taken back', async ({ page }) => {
     await open(page, '/library?tab=forgotten');
-    await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
-    const whole = page.getByRole('button', { name: 'أظهر الآية التالية' });
+    const whole = page.getByRole('button', { name: SHOW_AYAH, exact: true });
+    await expect(whole).toHaveCount(2);
     await expect(async () => {
       if (await whole.count()) await whole.first().click();
       expect(await whole.count()).toBe(0);

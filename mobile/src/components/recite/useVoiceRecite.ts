@@ -6,7 +6,7 @@ import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { createLoudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
 import { soundBook, type SoundBook } from '@shared/quran/voice/place';
-import { createRecitation } from '@shared/quran/voice/recitation';
+import { createRecitation, type OneAyah } from '@shared/quran/voice/recitation';
 import { afterWord, noted, NOTHING_NOTED, type Silence, type Tally } from '@shared/quran/voice/tally';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
@@ -20,7 +20,7 @@ import { useLatest } from '@/lib/hooks/useLatest';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnHidden } from '@/lib/hooks/useOnHidden';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { allowRecording, endRecording, openMicrophone } from '@/lib/voice/microphone';
+import { allowRecording, endRecording, openMicrophone, takeMicrophone } from '@/lib/voice/microphone';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Session = { follower: ReturnType<typeof createFollower>; recitation: ReturnType<typeof createRecitation>; stop: () => void };
@@ -30,9 +30,9 @@ export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
 let book: SoundBook | null = null;
 const quranBook = () => (book ??= soundBook(Object.entries(ayahWordsOf(printedPages())).map(([key, words]) => ({ key, words: wordsOnly(words) }))));
 
-export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlace }: {
-  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: () => void; onPlace: (key: string) => void;
-}) {
+export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlace, only }: {
+  model: PageModel | null; position: RecitePosition | null; setPosition: (position: RecitePosition) => void; onPastEnd: (allRight: boolean) => void;
+} & ({ onPlace: (key: string) => void; only?: undefined } | { only: OneAyah; onPlace?: undefined })) {
   const state = useVoiceModel();
   const [on, setOn] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -47,7 +47,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
   const busy = useRef(false);
   const asking = useRef(false);
   const heard = useSharedValue(0);
-  const latest = useLatest({ model, position, setPosition, onPastEnd, onPlace });
+  const latest = useLatest({ model, position, setPosition, onPastEnd, onPlace, only });
 
   const note = (next: Tally) => {
     latestTally.current = next;
@@ -55,7 +55,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
   };
 
   const advance = (events: WordEvent[]) => {
-    const { setPosition, onPastEnd } = latest.current;
+    const { setPosition, onPastEnd, only } = latest.current;
     const recitation = session.current?.recitation;
     if (!recitation) return;
     let said = latestTally.current;
@@ -63,6 +63,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
       const key = wordMarkKey(ayah, place);
       said = noted(said, key, heard);
       inSilence.current = afterWord(inSilence.current, heard, () => ({ ayah, marks: marksOfAyah(ayah) }));
+      if (only) continue;
       if (said.forgotten.has(key)) markForgotten(key);
       if (heard === 'right' && readAyahMarks()[key]) rememberAyah(key);
     }
@@ -70,9 +71,11 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     const next = recitation.advance();
     if (!next) return;
     const missed = new Set([...said.wrong, ...said.forgotten].map(markAyah));
-    for (const ayah of next.ayat) if (!missed.has(ayah) && readAyahMarks()[ayah]) rememberAyah(ayah);
+    if (!only) for (const ayah of next.ayat) if (!missed.has(ayah) && readAyahMarks()[ayah]) rememberAyah(ayah);
     setPosition(next.position);
-    if (next.ended) onPastEnd();
+    if (!next.ended) return;
+    if (only) stop();
+    onPastEnd(!said.wrong.size && !said.forgotten.size);
   };
 
   const follow = () => {
@@ -104,14 +107,16 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     heard.set(0);
     session.current?.stop();
     session.current = null;
-    endRecording();
+    endRecording(latestStop);
   };
+  const latestStop = useLatest(stop);
 
   const fail = (why: VoiceProblem) => { stop(); setProblem(why); };
 
   const start = async () => {
     const mine = ++attempt.current;
     const live = () => attempt.current === mine;
+    takeMicrophone(latestStop);
     setStarting(true);
     setProblem(null);
     asking.current = true;
@@ -127,11 +132,11 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     const basmala = ayahMushafWords('1:1');
     const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala, confirm: confirmLetters });
     void prepareSecondModel();
-    const recitation = createRecitation({ follower, basmala, book: quranBook, found: key => {
+    const recitation = createRecitation({ follower, basmala, book: quranBook, only: latest.current.only, found: key => {
       for (const { ayah, marks } of [...inSilence.current.before].reverse()) restoreMarks(ayah, marks);
       inSilence.current = UNBROKEN;
       note(NOTHING_NOTED);
-      latest.current.onPlace(key);
+      latest.current.onPlace?.(key);
     } });
     const loudness = createLoudness(SAMPLE_RATE);
     let resample: ((samples: Float32Array) => Float32Array) | null = null;
@@ -144,7 +149,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     });
     session.current = { follower, recitation, stop: microphone.stop };
     inSilence.current = UNBROKEN;
-    note(NOTHING_NOTED);
+    if (!latest.current.only) note(NOTHING_NOTED);
     follow();
     await microphone.start();
     if (!live()) return;
@@ -160,7 +165,11 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     follow();
   });
   useOnLeave(stop);
-  useOnHidden(() => { if (!asking.current) stop(); });
+  useOnHidden(() => {
+    if (asking.current) return;
+    stop();
+    setProblem(null);
+  });
 
   return {
     available: state !== 'unavailable',

@@ -38,6 +38,8 @@ export const guidesClosed = setting<readonly GuideHub[]>('guides-closed', [], (v
 
 export const restOfAyahShown = setting('rest-of-ayah-shown', false, isBoolean);
 
+export const recallShown = setting('recall-shown', false, isBoolean);
+
 export const mushafSpread = setting('mushaf-spread', true, isBoolean);
 
 export type MushafLook = 'printed' | 'calm';

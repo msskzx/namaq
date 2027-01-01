@@ -23,12 +23,13 @@ export function pageWords(ayah: string): string[] {
   return model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === ayah).map(group => group.word) ?? []);
 }
 
-function AyahLines({ ayah, menu, palette, write, checked, shown, words = 0, whole = false, gaps, onTouch = noTouch }: { ayah: string; palette: Palette; write: Write | null; checked: Checked | null; shown: boolean;
+function AyahLines({ ayah, menu, palette, write, checked, shown, words = 0, whole = false, gaps, misread, onTouch = noTouch }: { ayah: string; palette: Palette; write: Write | null; checked: Checked | null; shown: boolean;
   menu: AyahMenuKeys;
   onTouch?: (touch: Touch, key: string | null, x: number, y: number, word?: number) => void;
   words?: number;
   whole?: boolean;
-  gaps?: number[] }) {
+  gaps?: number[];
+  misread?: ReadonlySet<string> }) {
   const [width, setWidth] = useState(0);
   const page = pageOfAyah(ayah);
   const parts = useMemo(() => {
@@ -53,7 +54,7 @@ function AyahLines({ ayah, menu, palette, write, checked, shown, words = 0, whol
       )}
       {width > 0 && (
         <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={height} top={surahBefore(page)}
-          names={SURAH_TITLES} recite={whole ? undefined : recite} forgot={NONE} saved={NO_SAVES} onTouch={onTouch} write={shown ? null : write} checked={shown ? checked : null} slice={parts.slice} />
+          names={SURAH_TITLES} recite={whole ? undefined : recite} forgot={NONE} saved={NO_SAVES} onTouch={onTouch} write={shown ? null : write} checked={shown ? checked : null} misread={misread} slice={parts.slice} />
       )}
     </View>
     </AyahMenuPress>

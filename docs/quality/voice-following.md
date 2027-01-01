@@ -47,6 +47,17 @@ Owner, 2026-12-31: forgetting a word is not the same as saying it wrong.
   recitation stops.
 - **Old marks** are not drawn while the recitation runs. A word said right loses its mark.
 
+## One ayah on a card
+
+The card «هل تذكرها؟» asks for one ayah (`only` in `recitation.ts`). It searches nowhere else, and it ends with the last word
+of that ayah, also when he goes on to the next one.
+
+- **Before the first hidden word** he may say the ayah before it, or the words of this ayah that already show. They are read
+  as a beginning, like the isti'adha. Without this, one word was marked in 6 of 117 simulated recitations. With it, in none
+  of 117. An ayah of more than 25 words before it is left out (`RUN_UP_WORDS`), because the card shows only its end.
+- **Nothing is saved while he recites.** Words said wrong, left out or forgotten only keep the card from marking
+  «تذكّرتها» by itself.
+
 ## Finding the place
 
 Owner, 2026-12-31: a person can press start without choosing a place, and the mushaf goes to what they recite.

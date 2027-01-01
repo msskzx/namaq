@@ -204,6 +204,12 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   today's juz with «قرأته». The last two keep their own switches.
 - «هل تذكرها؟» counts as a question. It takes the first question place in the rounds (`recall` in `shared/feedPlan.ts`), so it
   never stands beside another question. It comes even when no picked interest has questions.
+- «هل تذكرها؟» has one button, «سمّع بصوتك» (owner, 2027-01-01, issue #2327, from the picture he approved). A
+  tap on the boxes shows the ayah, and the line «المس المربعات لتظهر الآية» says so until it was done once. Writing stays in
+  the mushaf. The microphone closes after the last word, when the card leaves the screen, and when another page opens.
+  «تذكّرتها» is marked by itself only when every word was said right and no word was shown by a tap. Otherwise he marks it
+  himself. In a browser and in Expo Go there is no voice, so only the line is there. The same card is used for
+  «سمّع بقية الآية», the openings of surahs and the list «ما نسيته».
 - «فضائل القرآن» (owner, 2026-12-25) is one hadith a day from the book of that name in al-Bukhari, with the chapter's name under the
   title. It comes after the first three places and never beside another hadith card (`virtuePlace`). On Fridays it is Muslim 809 on
   Surat al-Kahf with the cave picture (`KAHF_HADITH`). It follows the switches of today's juz and al-Kahf, where these hadith

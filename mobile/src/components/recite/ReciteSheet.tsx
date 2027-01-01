@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { EyeOff, History, House, LightbulbOff, Mic, Pointer, type LucideProps } from 'lucide-react-native';
+import { Ellipsis, EyeOff, History, House, LightbulbOff, Mic, Pointer, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Chip from '@/ui/Chip';
@@ -14,8 +14,8 @@ import { surahName } from '@shared/quran/surahNames';
 import { juzOf } from '@shared/quran/juz';
 import { juzName } from '@shared/quran/mushafMarks';
 import { ALL_FORGOTTEN, forgottenBySurah, parseKey, reviewAyatIn, type AyahKey, type ReviewScope } from '@shared/quran/recite';
-import { LETTER_MODEL, VOICE_MODEL } from '@shared/quran/voice/model';
 import type { Palette } from '@/lib/theme';
+import { DOWNLOAD_LINE } from './voiceTexts';
 
 export type ReciteStart =
   | { kind: 'page' }
@@ -24,7 +24,6 @@ export type ReciteStart =
   | { kind: 'forgotten'; scope: ReviewScope; fromPage: boolean };
 
 type Choice = ReciteStart['kind'];
-const DOWNLOAD_LINE = `أول مرة: تنزيل ${num(Math.round((VOICE_MODEL.bytes + LETTER_MODEL.bytes) / 1e6))} ميغابايت`;
 const ANYWHERE_LINE = 'ابدأ من أي موضع، والمصحف ينتقل إليه';
 type Which = 'all' | 'surah' | 'juz' | 'pick';
 
@@ -77,20 +76,19 @@ function MemorizePlace({ place, here, onPlace, onUndo, onGo, palette }: { place:
 
 export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndoMemorize, onGoMemorize, open, first, page, here, picked, last, forgotten, speaks, downloads, onStart, onClose, palette }: {
   memorize: number | null; memorizeHere: boolean; onMemorize: (on: boolean) => void; onUndoMemorize: (() => void) | null; onGoMemorize: () => void;
-  open: boolean; first: 'page' | 'ayah' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[]; speaks: boolean; downloads: boolean;
+  open: boolean; first: 'page' | 'ayah'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[]; speaks: boolean; downloads: boolean;
   onStart: (start: ReciteStart, aloud: boolean) => void; onClose: () => void; palette: Palette;
 }) {
   const [choice, setChoice] = useState<Choice>(first);
   const [more, setMore] = useState(false);
   const [which, setWhich] = useState<Which>('all');
   const [surahs, setSurahs] = useState<number[]>([]);
-  const [fromPage, setFromPage] = useState(first !== 'forgotten');
+  const [fromPage, setFromPage] = useState(true);
   useOnChange([open], () => {
     if (!open) return;
-    const review = first === 'forgotten' && forgotten.length > 0;
-    setChoice(review ? 'forgotten' : first === 'ayah' && picked ? 'ayah' : 'page');
-    setMore(review);
-    setFromPage(first !== 'forgotten');
+    setChoice(first === 'ayah' && picked ? 'ayah' : 'page');
+    setMore(false);
+    setFromPage(true);
   });
 
   const counts = useMemo(() => forgottenBySurah(forgotten), [forgotten]);
@@ -116,7 +114,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
         {!more && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{fromAyah ? ayahLine(fromAyah) : aloud && downloads ? DOWNLOAD_LINE : aloud ? ANYWHERE_LINE : pageLine}</Text>
-            <Button variant="plain" label="المزيد" accessibilityLabel="المزيد من طرق التسميع" onPress={() => setMore(true)} />
+            <Button variant="plain" iconFirst Icon={Ellipsis} label="المزيد" accessibilityLabel="المزيد من طرق التسميع" onPress={() => setMore(true)} />
           </View>
         )}
         {more && <View accessibilityRole="radiogroup" accessibilityLabel="من أين تبدأ؟" style={{ gap: 2 }}>
