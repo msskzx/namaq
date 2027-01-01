@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { holdsTerms } from '../../shared/quran/searchAll';
+import { AYAT_SCENES, drawnName } from '../../shared/scenes/drawn';
+import { PICKED_SCENES } from '../../shared/scenes/picked';
 import { doorTo, expect, loose, open, tab, test } from './fixtures';
 
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
@@ -24,17 +26,23 @@ for (const [name, field, typed, found] of [
   });
 }
 
-// Owner, 2026-12-24: the scenes page keeps its design and gains only a search and a filter.
-test('the scenes tab searches and filters together', async ({ page }) => {
+// Owner, 2027-01-01: the scenes page opens on the hand-picked scenes, and a search there looks through every scene, with «الكل» lit meanwhile.
+test('the scenes tab opens on the picked scenes, and its search covers every scene', async ({ page }) => {
+  const name = drawnName(AYAT_SCENES.find(({ id }) => !PICKED_SCENES.includes(id))!);
   await open(page, '/');
   await tab(page, 'المشاهد').click();
-  const scenes = page.getByRole('link', { name: /^افتح مشهد/ });
-  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
-  await expect(scenes).toHaveCount(1);
+  const search = page.getByRole('textbox', { name: 'ابحث في المشاهد' });
+  const on = (name: string) => expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
+  await on('مختارات');
+  await search.fill(name);
+  await expect(page.getByRole('link', { name: `افتح مشهد ${name}` })).toBeVisible();
+  await on('الكل');
+  await search.fill('');
+  await on('مختارات');
+  await search.fill(name);
   await page.getByRole('tab', { name: 'الحديث والسير', exact: true }).click();
-  await expect(scenes).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('');
-  await expect(scenes.first()).toBeVisible();
+  await on('الحديث والسير');
+  await expect(search).toHaveValue('');
 });
 
 // Owner, 2026-12-26: a scene's name sits on its drawing with no words under it, every scene has the same size, and each can be saved and shared
