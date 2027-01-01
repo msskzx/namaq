@@ -14,6 +14,22 @@ concurrent work, draft PRs and dependencies.
   deferred work wait for release 2, see [docs/branches.md](docs/branches.md). For
   researched or new work the owner decides the release: say which you would suggest and why.
 
+## GitHub milestones
+
+- Group related issues by a result the team can verify. Use `R<number> · Area · Deliverable`,
+  for example `R1 · Recitation · Stabilize voice recognition on iPhone`. `R1` means release 1.
+  Start the deliverable with a verb. Do not number milestones in sequence.
+- Before creating a milestone, check the [existing milestones](https://github.com/msskzx/namaq/milestones).
+  Reuse the one that covers the work. Use the release agreed with the owner and leave the
+  due date empty unless the owner has set one.
+- Describe the objective, what is in and out of scope, how to verify completion and any
+  dependencies. Record blocking issues with GitHub’s **Blocked by** relationship.
+- When creating or claiming an issue, assign it to the milestone whose result it delivers.
+  Leave the milestone field empty for unscheduled proposals and epics spanning multiple milestones.
+  Link each PR to its issue and keep the [issue and PR title format](agents/collaboration/SKILL.md#2-issue-format).
+- Before closing a milestone, verify its completion criteria and record where any deferred
+  issues will be tracked.
+
 ## Writing
 
 - Invoke the `unslop` skill before writing prose: docs, commit messages, PR

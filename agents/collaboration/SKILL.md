@@ -25,6 +25,7 @@ The issue assignee is responsible for implementation, testing, review fixes and 
 | Title | `type(scope): action and outcome` |
 | Types | `feat`, `fix`, `refactor`, `docs`, `test`, `chore` |
 | Labels | Apply existing type and area labels where available. |
+| Milestone | Follow the [milestone rules](../../AGENTS.md#github-milestones) when creating or claiming an issue. |
 | Description | State the problem, intended outcome, affected files and verification criteria. |
 | Dependencies | Use GitHub's **Blocked by** relationship. |
 
