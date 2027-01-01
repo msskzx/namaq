@@ -2,7 +2,6 @@ import { ArrowLeft, ChevronLeft, ChevronsLeft, PenLine, Undo2, type LucideProps 
 import IconButton from '@/ui/IconButton';
 import ActButton, { ACT_HEIGHT } from '@/ui/ActButton';
 import GlassBar from '@/ui/GlassBar';
-import CardStrip from '@/ui/CardStrip';
 import type { Palette } from '@/lib/theme';
 import type { Recite } from './useRecite';
 
@@ -34,17 +33,16 @@ export const PenSwitch = ({ recite: _, writing, onWriting, disabled, ...look }: 
 export const BackStep = ({ recite, ...look }: Look) =>
   <Control {...look} Icon={Undo2} label="ارجع خطوة" name="تراجع" disabled={recite.atStart} onPress={recite.back} />;
 
-export default function RecitePill({ recite, writing, onWriting, small = false, strip = false, palette }: {
-  recite: Recite; writing: boolean; onWriting: () => void; small?: boolean; strip?: boolean; palette: Palette;
+export default function RecitePill({ recite, writing, onWriting, small = false, palette }: {
+  recite: Recite; writing: boolean; onWriting: () => void; small?: boolean; palette: Palette;
 }) {
   const look = { recite, small, palette };
-  const controls = <>
-    <WordStep {...look} />
-    {!recite.party && <AyahStep {...look} />}
-    <PenSwitch {...look} writing={writing} onWriting={onWriting} disabled={recite.party} />
-    <BackStep {...look} />
-  </>;
-  return strip
-    ? <CardStrip label="أدوات التسميع">{controls}</CardStrip>
-    : <GlassBar label="أدوات التسميع" style={small ? null : { height: RECITE_BAR, paddingHorizontal: 4 }} small={small}>{controls}</GlassBar>;
+  return (
+    <GlassBar label="أدوات التسميع" style={small ? null : { height: RECITE_BAR, paddingHorizontal: 4 }} small={small}>
+      <WordStep {...look} />
+      {!recite.party && <AyahStep {...look} />}
+      <PenSwitch {...look} writing={writing} onWriting={onWriting} disabled={recite.party} />
+      <BackStep {...look} />
+    </GlassBar>
+  );
 }

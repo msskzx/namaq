@@ -6,8 +6,12 @@ import { soundBook, type SoundBook } from './place';
 export type SaidWord = { key: string; place: number; heard: WordVerdict };
 type Current = { model: PageModel; position: RecitePosition; steps: SpokenStep[]; stepOfWord: number[]; decided: number; passed: number };
 
-export function createRecitation({ follower, basmala, book, found }: {
+const RUN_UP_WORDS = 25;
+export type OneAyah = { key: string; before: readonly string[] };
+
+export function createRecitation({ follower, basmala, book, found, only }: {
   follower: Pick<ReturnType<typeof createFollower>, 'follow'>; basmala: readonly string[]; book: () => SoundBook; found: (key: string) => void;
+  only?: OneAyah;
 }) {
   let now: Current | null = null;
   let moved = false;
@@ -23,9 +27,21 @@ export function createRecitation({ follower, basmala, book, found }: {
 
   const listenAgain = (model: PageModel) => follower.follow([], { fresh: false, seeks: seekIn(near(model), ''), anywhere: anywhere() });
 
+  const goToOnly = ({ key, before }: OneAyah, model: PageModel, position: RecitePosition) => {
+    const stepsFrom = (from: RecitePosition) => spokenSteps(model, from, basmala).filter(step => step.key === key);
+    const steps = stepsFrom(position);
+    const words = steps.flatMap(step => step.words);
+    const ayah = stepsFrom({ start: key, shown: null, words: 0 }).flatMap(step => step.words);
+    const given = ayah.slice(0, ayah.length - words.length);
+    const runUps = [given, ...(before.length ? [[...before.slice(-RUN_UP_WORDS), ...given]] : [])].filter(runUp => runUp.length);
+    now = { model, position, steps, stepOfWord: steps.map((_, at) => at), decided: 0, passed: 0 };
+    follower.follow(words, { fresh: true, after: runUps });
+  };
+
   const goTo = (model: PageModel, position: RecitePosition) => {
     const before = now;
     if (before?.model === model && before.position === position) return;
+    if (only) { goToOnly(only, model, position); return; }
     const steps = spokenSteps(model, position, basmala);
     const untouched = !position.shown && !position.words;
     const again = before?.model === model && untouched;
@@ -60,6 +76,7 @@ export function createRecitation({ follower, basmala, book, found }: {
     }
     if (position === now.position) return null;
     now.position = position;
+    if (only) return { position, ayat, ended: position.shown === only.key };
     const ended = !reciteView(model, position).upcoming;
     if (ended) listenAgain(model);
     return { position, ayat, ended };

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { allowRecording, endRecording, openMicrophone } from './microphone';
+import { allowRecording, endRecording, openMicrophone, takeMicrophone } from './microphone';
 
 const phone = vi.hoisted(() => ({ streaming: false, released: false, recording: false, waiting: [] as (() => void)[] }));
 vi.mock('@shared/errors', () => ({ reportError: vi.fn() }));
@@ -38,18 +38,44 @@ it('closes the microphone when it is stopped before the phone has opened it', as
   expect(phone).toMatchObject({ streaming: false, released: true });
 });
 
+const reciter = (stop = () => {}) => {
+  const owner = { current: () => { stop(); endRecording(owner); } };
+  return owner;
+};
+
 it('ends recording when it is stopped before the phone has allowed it, unless a newer start wants it', async () => {
+  const owner = reciter();
+  takeMicrophone(owner);
   void allowRecording();
-  endRecording();
+  endRecording(owner);
   await settle();
   expect(phone.recording).toBe(false);
 
+  takeMicrophone(owner);
   void allowRecording();
-  endRecording();
+  endRecording(owner);
+  takeMicrophone(owner);
   void allowRecording();
   await settle();
   expect(phone.recording).toBe(true);
-  endRecording();
+  endRecording(owner);
+  await settle();
+  expect(phone.recording).toBe(false);
+});
+
+it('stops one recitation when another takes the microphone, and a card that was never listening leaves it open', async () => {
+  const stopped = vi.fn();
+  const first = reciter(stopped);
+  takeMicrophone(first);
+  void allowRecording();
+  const second = reciter();
+  takeMicrophone(second);
+  void allowRecording();
+  expect(stopped).toHaveBeenCalledTimes(1);
+  endRecording(first);
+  await settle();
+  expect(phone.recording).toBe(true);
+  endRecording(second);
   await settle();
   expect(phone.recording).toBe(false);
 });

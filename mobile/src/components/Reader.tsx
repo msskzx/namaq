@@ -117,7 +117,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
   const [reviewScope, setReviewScope] = useState<ReviewScope>(place?.reviewScope ?? ALL_FORGOTTEN);
   useOnChange([reviewing], () => { if (!reviewing) { setReviewFrom(null); setReviewScope(ALL_FORGOTTEN); } });
-  const [reciteSheet, setReciteSheet] = useState<'page' | 'forgotten' | null>(null);
+  const [reciteSheet, setReciteSheet] = useState(false);
   const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.words ? { words: start.words } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [tools, setTools] = useState(!own);
   const [activity, setActivity] = useState(0);
@@ -249,7 +249,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setFollowing(false);
     setActions(null);
     setTools(false);
-    if (intent.setup) { setReciteSheet(intent.setup); return; }
     if (intent.show) { setSheet(null); setPosition(null); setMark(null); play(intent.show); return; }
     const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
     setPage(to);
@@ -281,7 +280,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setReviewFrom(first);
   };
   const startFrom = (start: ReciteStart, aloud: boolean) => {
-    setReciteSheet(null);
+    setReciteSheet(false);
     if (aloud) { if (writing) toggleWriting(); voice.toggle(); }
     if (start.kind === 'page') startRecite();
     else if (start.kind === 'ayah' && mark) startRecite(mark.key);
@@ -471,7 +470,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const barsLater = useLater();
-  const barsBusy = !!sheet || !!reciteSheet || !!actions || !!noting || listenOpen || !!keyboard || reciting;
+  const barsBusy = !!sheet || reciteSheet || !!actions || !!noting || listenOpen || !!keyboard || reciting;
   useKeys(press => {
     if (!focused || barsBusy || !plainKey(press)) return false;
     if (press.key === 'ArrowLeft') { turnByHand(turn(page, spread, 1)); return true; }
@@ -536,7 +535,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   });
   const goMemorize = () => {
     if (memorize === null) return;
-    setReciteSheet(null);
+    setReciteSheet(false);
     jump({ page: memorize, key: firstAyahOfPage(memorize), mark: false });
     setMemorizing(true);
   };
@@ -564,12 +563,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />{!reciting && !reciteSheet && <GuideDot step="recite" at="under" drop={UNDER_NAME} />}</View>
+            <View><IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet(true); }} />{!reciting && !reciteSheet && <GuideDot step="recite" at="under" drop={UNDER_NAME} />}</View>
           </TopBar>
       </View>
-      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={!!reciteSheet} first={reciteSheet === 'page' && start && mark?.key === start.at && mark.page === page ? 'ayah' : reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
+      <ReciteSheet memorize={memorize} memorizeHere={memorizeHere} onMemorize={placeMemorize} onUndoMemorize={undoMemorize} onGoMemorize={goMemorize} open={reciteSheet} first={start && mark?.key === start.at && mark.page === page ? 'ayah' : 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
         last={last?.position?.start ?? null} forgotten={forgotten} speaks={voice.available} downloads={voice.downloads}
-        onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
+        onStart={startFrom} onClose={() => setReciteSheet(false)} palette={palette} />
       <AyahMenu open={menu} onClose={() => setActions(null)} palette={palette} onMarked={chose} onSwipeUp={lift} onNote={setNoting}
         onListen={key => { setStartedHere(true); listen(key); }} onRecite={reciting ? undefined : startRecite}
         onPhrase={text => { setPhrase(text); setSheet('index'); }} onJump={reciting ? undefined : jumpToAyah} />

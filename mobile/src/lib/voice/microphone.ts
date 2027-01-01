@@ -5,14 +5,28 @@ import { reportError } from '@shared/errors';
 let wanted = false;
 let recording = false;
 
+type Owner = { readonly current: () => void };
+let owner: Owner | null = null;
+
+export function takeMicrophone(next: Owner) {
+  if (owner !== next) owner?.current();
+  owner = next;
+}
+
 export async function allowRecording() {
   wanted = true;
   await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
   recording = true;
-  if (!wanted) endRecording();
+  if (!wanted) disallowRecording();
 }
 
-export function endRecording() {
+export function endRecording(by: Owner) {
+  if (owner !== by) return;
+  owner = null;
+  disallowRecording();
+}
+
+function disallowRecording() {
   wanted = false;
   if (!recording) return;
   recording = false;

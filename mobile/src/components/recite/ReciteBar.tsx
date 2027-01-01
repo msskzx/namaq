@@ -14,18 +14,10 @@ import { openPhoneSettings } from '@/lib/phoneSettings';
 import type { Palette } from '@/lib/theme';
 import { AyahStep, BackStep, PenSwitch, WordStep } from './RecitePill';
 import type { Recite } from './useRecite';
-import type { VoiceProblem, VoiceRecite } from './useVoiceRecite';
+import type { VoiceRecite } from './useVoiceRecite';
+import { problemText, startingText } from './voiceTexts';
 
-const PROBLEM: Record<VoiceProblem, string> = {
-  denied: 'نمق لا يصل إلى الميكروفون',
-  undownloaded: 'تعذّر التنزيل. تأكد من الإنترنت ثم المس «صوت».',
-  unheard: 'تعذّر الاستماع. المس «صوت» للمحاولة مرة أخرى.',
-};
-
-const voiceNote = ({ problem, downloading, starting }: VoiceRecite) =>
-  problem ? PROBLEM[problem]
-    : downloading !== null ? `تنزيل لمرة واحدة، ${num(downloading)}٪`
-      : starting ? 'لحظة حتى يبدأ الاستماع' : null;
+const voiceNote = (voice: VoiceRecite) => (voice.problem ? problemText(voice.problem, 'صوت') : startingText(voice));
 
 const FOLD_AFTER = 4000;
 function FoldsSoon({ onFold }: { onFold: () => void }) {

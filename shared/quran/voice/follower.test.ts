@@ -152,6 +152,26 @@ describe('a reciter heard letter by letter', () => {
     });
     return { from: position.start, shownAt: (word: string) => shownAt.get(word)!, heard: (ayah: string, words: number) => Array.from({ length: words }, (_, at) => verdicts.get(`${ayah}:${at}`)) };
   };
+  const reciteOnly = async (key: string, words: number, ...said: (string | number)[]) => {
+    const { follower, play } = reader(said);
+    const model = printedPages().map((page, at) => pageModel(page, surahs.findLast(row => row.page != null && row.page < at + 1)?.number)).find(({ order }) => order.includes(key))!;
+    const [surah, ayah] = key.split(':').map(Number);
+    let position: RecitePosition = { start: key, shown: null, words };
+    let ended = false;
+    const verdicts: Record<string, string> = {};
+    const recitation = createRecitation({ follower, basmala: BASMALA, book: () => book, found: () => { throw new Error('left the ayah'); }, only: { key, before: ayah > 1 ? wordsOf(`${surah}:${ayah - 1}`) : [] } });
+    recitation.goTo(model, position);
+    await play(events => {
+      if (ended) return;
+      for (const { key, place, heard } of recitation.said(events)) verdicts[`${key}:${place}`] = heard;
+      const next = recitation.advance();
+      if (!next) return;
+      position = next.position;
+      ended = next.ended;
+      recitation.goTo(model, position);
+    });
+    return { ended, heard: wordsOf(key).map((_, place) => verdicts[`${key}:${place}`]) };
+  };
   const allRight = (words: string[]) => words.map(() => 'right');
 
   it.each([0, 2])('has no word marked after the isti\'adha, with %i seconds between it and the ayah', async seconds => {
@@ -261,6 +281,31 @@ describe('a reciter heard letter by letter', () => {
     const slipped = 'ءِللَللَذِۦۦنَكَفَرُۥۥوَعَمِلُۥۥ';
     expect((await recite(words, slipped))[2]).not.toBe('right');
     expect(await recite(words, slipped, 2, 'ءَاامَنُۥۥوَعَمِلُصصَاالِحَاات')).toEqual(allRight(words));
+  });
+
+  const [LAST_AYAH, ASKED, NEXT_AYAH] = ['72:12', '72:13', '72:14'].map(wordsOf);
+
+  it.each([
+    ['says it alone', []],
+    ['begins with the isti\'adha', [ISTIADHA]],
+    ['begins with the ayah before it', [spokenAs(LAST_AYAH)]],
+    ['begins with the last words of the ayah before it', [spokenAs(LAST_AYAH.slice(-4))]],
+    ['begins with the isti\'adha and the ayah before it', [ISTIADHA, 0.8, spokenAs(LAST_AYAH)]],
+  ])('is right in an ayah asked alone when he %s, and it ends with the last word of the ayah', async (_, before) => {
+    expect(await reciteOnly('72:13', 0, ...before, spokenAs(ASKED), spokenAs(NEXT_AYAH))).toEqual({ ended: true, heard: allRight(ASKED) });
+  });
+
+  it('is right in the rest of an ayah whether he starts from the first hidden word or from the top of the ayah', async () => {
+    const words = wordsOf('112:3');
+    const rest = { ended: true, heard: [undefined, undefined, 'right', 'right'] };
+    expect(await reciteOnly('112:3', 2, spokenAs(words.slice(2)))).toEqual(rest);
+    expect(await reciteOnly('112:3', 2, spokenAs(words))).toEqual(rest);
+  });
+
+  it('stays on an ayah asked alone when he recites something else', async () => {
+    const { ended, heard } = await reciteOnly('45:19', 0, HAJJ, 4, IKHLAS);
+    expect(ended).toBe(false);
+    expect(heard).toContain('wrong');
   });
 
   it('is followed from the open page to another surah, from its first word', async () => {

@@ -45,7 +45,8 @@ type Said = { word: string; spare: boolean; heard: WordVerdict; until: number; s
 
 export function createFollower({ listen, symbols, basmala, confirm }: { listen: Listen; symbols: readonly string[]; basmala: readonly string[]; confirm?: Confirm }) {
   const opensWithBasmala = (first: readonly string[]) => basmala.every((word, at) => first[at] === word);
-  const leadsTo = (first: readonly string[]) => (opensWithBasmala(first) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]);
+  let runUps: readonly (readonly string[])[] = [];
+  const leadsTo = (first: readonly string[]) => [...(opensWithBasmala(first) ? [ISTIADHA] : [ISTIADHA, basmala, [...ISTIADHA, ...basmala]]), ...runUps.flatMap(runUp => [runUp, [...ISTIADHA, ...runUp]])];
   let words: readonly string[] = [];
   let spare: readonly boolean[] = [];
   const stream = new MelStream();
@@ -275,7 +276,7 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
     if (whole && fresh.length === firm.length && shown === next && next + 1 < words.length) told.push({ word: shown++, heard: 'right' });
     return told;
   };
-  const followFrom = (upcoming: readonly string[], { fresh, waits = false, seeks = null, anywhere = null, spares = [] }: { fresh: boolean; waits?: boolean; seeks?: Seek | null; anywhere?: (() => Seek) | null; spares?: readonly boolean[] }) => {
+  const followFrom = (upcoming: readonly string[], { fresh, waits = false, seeks = null, anywhere = null, spares = [], after = [] }: { fresh: boolean; waits?: boolean; seeks?: Seek | null; anywhere?: (() => Seek) | null; spares?: readonly boolean[]; after?: readonly (readonly string[])[] }) => {
     if (waits) begun = false;
     if (waits || fresh) astray = null;
     seek = seeks;
@@ -285,6 +286,7 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
     placed = false;
     words = upcoming;
     spare = spares;
+    runUps = after;
     next = 0;
     generation++;
     if (!fresh) return;

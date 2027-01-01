@@ -1,10 +1,10 @@
 import { once } from '@shared/once';
-import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type ComponentRef, createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, Circle, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Plus, RotateCcw, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, Circle, CircleMinus, Clock, Compass, LibraryBig, Plus, RotateCcw, LightbulbOff, Scale, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
@@ -114,10 +114,10 @@ import PairPost, { openPair } from './PairPost';
 import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
 import { shownBookmarks } from '@/lib/home';
-import { REVIEW_LABEL, reviewForgotten } from './HomeCards';
 import { reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
-import RecitePill from './recite/RecitePill';
+import { useVoiceRecite } from './recite/useVoiceRecite';
+import VoiceRecall from './recite/VoiceRecall';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
@@ -127,7 +127,7 @@ import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
-import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
+import { isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openAyahPart, openBookAt, openProphetStory, openPerson, openBattle, openScene, openStory, openNasab, openSahih, openKitab, openMushaf, personWay, ayahWay, babWay, battleReportWay, battleWay, sahihWay, openWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
@@ -139,7 +139,7 @@ import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
 import { HeadPictures, usePictured, type PostArt } from '@/ui/headArt';
 import { juzLabel, openJuz } from '@/lib/juz';
-import { prayerPlace, prayerSettings } from '@/lib/settings';
+import { prayerPlace, prayerSettings, recallShown } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH_SLUGS, sahihIndex, useLinkedHadith } from '@/lib/sahih';
@@ -216,6 +216,8 @@ import { DhikrBody, DhikrCounterRow } from './Adhkar';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
+import { useLatest } from '@/lib/hooks/useLatest';
+import { useOutOfSight } from '@/lib/hooks/useOutOfSight';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { gate, runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
@@ -399,14 +401,13 @@ const FeedPairPost = memo(function FeedPairPost({ pair, palette: base }: { pair:
 type Recalled = { did: 'remembered' | 'forgot'; before?: AyahMarks; visit: number };
 const recalled = new Map<string, Recalled>();
 const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
-const RECALL_WRITE = 'recall-write';
+const MARK_AFTER = 700;
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, art = 'mushaf', head: ownHead, sub, shows, onMark, quiz = false, underSurah = false, palette: base }: { ayah: string; review?: () => void;
+export function ForgottenPost({ ayah: asked, due: forgotten = false, title = 'هل تذكرها؟', Icon = LightbulbOff, art = 'mushaf', head: ownHead, sub, shows, onMark, quiz = false, underSurah = false, palette: base }: { ayah: string;
   due?: boolean; underSurah?: boolean; title?: string; Icon?: IconType; art?: PostArt; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
   const palette = usePictured(base, art);
   const ayah = markAyah(asked);
   const key = quiz ? `quiz:${ayah}` : ayah;
-  const forgotten = dueOne ?? !!review;
   const [keys, gaps] = useMemo(() => {
     if (!forgotten) return [[asked], markWord(asked) === undefined ? undefined : [markWord(asked)!]] as const;
     const due = readAyahMarks();
@@ -415,9 +416,9 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   }, [asked, ayah, forgotten]);
   const [done, setDone] = useState(() => recalledNow(ayah, key));
   const [graded, setGraded] = useState(() => !!done);
-  const [writing, setWriting] = useState(() => readJson(RECALL_WRITE, isBoolean) === true);
-  const toggleWriting = () => setWriting(on => { writeJson(RECALL_WRITE, !on); return !on; });
+  const later = useLater();
   const mark = (did: Recalled['did']) => {
+    later.cancel();
     setGraded(true);
     if (done?.before) restoreMarks(ayah, done.before);
     if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
@@ -432,40 +433,58 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     <StripHalf Icon={Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
     {!forgotten && <StripHalf Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.miss} onPress={() => mark('forgot')} />}
   </CardStrip>;
-  const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
+  const latestMark = useLatest(mark);
+  const onRecited = (allRight: boolean) => { if (allRight) later.after(MARK_AFTER, () => latestMark.current('remembered')); };
   const open = <OpenButton label="افتح الآية في المصحف" onPress={() => openMushaf(ayah)} palette={palette} />;
   const head = ownHead !== undefined ? ownHead ?? undefined : (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} art={art} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} underSurah={underSurah} palette={palette} />;
+  return <Recall key={ayah} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} art={art} head={head} sub={sub} open={open} grades={grades} onRecited={onRecited} revealed={graded} underSurah={underSurah} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, writing, onWriting, open, grades, actions, revealed, underSurah, palette }: { ayah: string; gaps?: readonly number[]; underSurah?: boolean; shows?: number; title: string; Icon: IconType; art: PostArt; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, open, grades, onRecited, revealed, underSurah, palette }: { ayah: string; gaps?: readonly number[]; underSurah?: boolean; shows?: number; title: string; Icon: IconType; art: PostArt; head?: { onPress: () => void; label: string }; sub?: string; open: React.ReactNode; grades: React.ReactNode; onRecited: (allRight: boolean) => void;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
-  const recite = useRecite({ model, position, setPosition, writing, until: ayah, floor: shows });
+  const recite = useRecite({ model, position, setPosition, writing: false, until: ayah, floor: shows });
   const shown = recite.done || !!revealed;
+  const [surah, number] = ayah.split(':').map(Number);
+  const only = useMemo(() => ({ key: ayah, before: number > 1 ? ayahMushafWords(`${surah}:${number - 1}`) : [] }), [ayah, surah, number]);
+  const helped = useRef(false);
+  const voice = useVoiceRecite({ model, position, setPosition, only, onPastEnd: allRight => onRecited(allRight && !helped.current) });
+  const listening = voice.on || voice.starting;
+  const box = useRef<ComponentRef<typeof View>>(null);
+  useOutOfSight(box, listening, voice.stop);
+  useOnChange([shown], () => { if (shown && listening) voice.stop(); });
+  const aloud = () => {
+    if (position.gaps) setPosition({ start: ayah, shown: null, words: 0 });
+    voice.toggle();
+  };
+  const reveal = (show: () => void) => {
+    helped.current = true;
+    recallShown.set(true);
+    show();
+  };
+  const showAyah = () => reveal(recite.showAll);
   const run = (action: GestureAction, key: string | null) => {
-    if (action === 'next-ayah') recite.nextAyah();
-    else if (action === 'next-word') recite.nextWord();
+    if (action === 'next-ayah') showAyah();
+    else if (action === 'next-word') reveal(recite.nextWord);
     else if (action === 'back') recite.back();
     else if (key !== ayah) return;
     else if (action === 'forgot') toggleForgotten(gaps?.length ? gaps.map(word => `${ayah}:${word}`) : ayah);
     else if (action === 'save') toggleAyahBookmark(ayah, pageWords(ayah).join(' '), ayahHref(ayah), savedMarks(readBookmarks()));
   };
   const touches = usePageTouch((gesture, key) => run(readGestures().recite[gesture], key), () => readGestures().recite.double !== 'none');
-  const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
-  const [surah, number] = ayah.split(':').map(Number);
   return (
     <Post palette={palette} head={<PostHead Icon={Icon} art={art} title={title} sub={[sub, underSurah && `الآية ${num(number)}`].filter(Boolean).join('، ')} open={head} palette={palette} />} place={underSurah ? undefined : placesOf([ayah])} whole
-      open={open} actions={actions} source={underSurah ? undefined : mushafOf(ayah)}
+      open={open}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
       {!underSurah && <AyahPlace keys={[ayah]} read="none" palette={palette} />}
-      <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
-        <AyahLines ayah={ayah} menu={false} gaps={gaps ? [...gaps] : undefined} palette={palette} shown={shown} words={position.words} checked={recite.checked} onTouch={onTouch} write={recite.write} />
-        {recite.write && recite.boxes.field}
+      <View ref={box} collapsable={false}>
+        <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
+          <AyahLines ayah={ayah} menu={false} gaps={position.gaps} palette={palette} shown={shown} words={position.words} checked={null} misread={voice.wrong} onTouch={touches.touch} write={null} />
+        </View>
+        {shown ? grades : <VoiceRecall voice={voice} onRecite={aloud} onShow={showAyah} palette={palette} />}
       </View>
-      {shown ? grades : <RecitePill recite={recite} writing={writing} onWriting={onWriting} palette={palette} strip />}
     </Post>
   );
 }
@@ -2076,7 +2095,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const shownCards = new Map<string, { kind: string; id?: string }>();
   const used: Record<string, number> = {};
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
-  const askPost = recallOn && asked ? <ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={asked.review ? reviewForgotten : undefined} palette={palette} /> : null;
+  const askPost = recallOn && asked ? <ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} due={asked.review} palette={palette} /> : null;
   if (askPost && !allRounds.some(round => round.some(slot => slot.kind === RECALL))) posts.push(askPost);
   const virtueAt = virtuePlace(allRounds[0]);
   const pushVirtue = () => {
