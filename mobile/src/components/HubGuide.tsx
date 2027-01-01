@@ -34,14 +34,18 @@ const NOTE_BELOW = 46;
 const PLACES = {
   row: { paddingLeft: '36%', justifyContent: 'center' },
   head: { paddingLeft: '47%', paddingTop: 18 },
+  end: { paddingLeft: '8%', justifyContent: 'center' },
+  title: { paddingLeft: '30%', paddingTop: 34 },
+  foot: { justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 14 },
+  middle: { justifyContent: 'center', alignItems: 'center' },
   under: {},
 } as const;
 
-export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false }: { step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'none'; bubble?: boolean }) {
+export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false }: { step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'card' | 'none'; bubble?: boolean }) {
   const guiding = useGuiding(step);
   const { scheme, ink } = usePalette();
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under'} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights === 'card' ? 'this' : lights} dotBelow={at === 'under' && lights !== 'card'} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow />}</View>;
 }
 
 export const GuideLight = ({ step }: { step: GuideStepId }) => (useGuiding(step) ? <SpotlightOn lights="down" /> : null);

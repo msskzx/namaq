@@ -20,7 +20,8 @@ import { hadithFound } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { ContinueHadithPost } from '@/components/HomeFeed';
 import HubGuide, { GuideDot, GuideStop, type Scroller } from '@/components/HubGuide';
-import { useStepDone } from '@/lib/hooks/useStepDone';
+import { finishStep } from '@/lib/guides';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import { HeadPictures } from '@/ui/headArt';
 import { FortyList } from '@/components/FortyCard';
 import { openAdhkar } from '@/lib/adhkar';
@@ -47,6 +48,7 @@ type Found = 'hadith' | 'babs' | 'forty';
 const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
 
 const SEARCH_STEP = 40;
+const FIELD_DROP = 6;
 
 export default function HadithScreen() {
   const palette = usePalette();
@@ -65,7 +67,10 @@ export default function HadithScreen() {
   ] as const).filter(list => list.key === 'hadith' || list.size) : [];
   const list: Found = (picked?.typed === typed ? lists.find(each => each.key === picked.key)?.key : undefined)
     ?? lists.find(each => each.size)?.key ?? 'hadith';
-  useStepDone('find', lists.some(each => each.size > 0));
+  const [typing, setTyping] = useState(false);
+  const results = lists.some(each => each.size > 0);
+  useGuidePress('find', results ? 1 : 0);
+  const point = <GuideDot step="find" at="end" />;
   const switchIn = useSwitchIn(list, FOUND);
   const [drawn, setDrawn] = useState({ typed: '', list, count: SEARCH_STEP });
   const count = drawn.typed === typed && drawn.list === list ? drawn.count : SEARCH_STEP;
@@ -79,16 +84,16 @@ export default function HadithScreen() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: topSpace - TOP_BAR, left: 0, right: 0, height: TOP_BAR, zIndex: 3 }}><GuideDot step="find" at="under" bubble /></View>
+      <TopBar search={{ value: query, onChangeText: setQuery, onFocus: () => setTyping(true), onBlur: () => setTyping(false), placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
+      {!results && <View pointerEvents="none" style={{ position: 'absolute', top: topSpace - TOP_BAR + FIELD_DROP, left: 12, right: 12, height: TOP_BAR - 2 * FIELD_DROP, zIndex: 3 }}><GuideDot step="find" at="under" lights={typing ? 'none' : 'this'} bubble /></View>}
       <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
-            {list === 'babs' && found.babs.slice(0, count).map(hit => <ReportCard key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} query={typed} palette={palette} />)}
-            {list === 'forty' && <FortyList entries={found.forty.slice(0, count)} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />}
+            {list === 'babs' && found.babs.slice(0, count).map((hit, i) => <View key={`b-${hit.book}-${hit.kitab}-${hit.bab}`}><ReportCard hit={hit} query={typed} onPick={() => finishStep('find')} palette={palette} />{i === 0 && point}</View>)}
+            {list === 'forty' && <FortyList point={point} entries={found.forty.slice(0, count)} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />}
             {list === 'hadith' && <>
-              {found.hadith.slice(0, count).map(hit => <ReportCard key={`h-${hit.book}-${hit.n}`} hit={hit} query={typed} palette={palette} />)}
+              {found.hadith.slice(0, count).map((hit, i) => <View key={`h-${hit.book}-${hit.n}`}><ReportCard hit={hit} query={typed} palette={palette} />{i === 0 && point}</View>)}
               {!found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
             </>}
           </Animated.View>

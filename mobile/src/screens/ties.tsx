@@ -25,9 +25,9 @@ import { Credit } from '@/components/Credit';
 import NameChips from '@/components/tarajim/NameChips';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { TiesBetween, openingPeople } from '@/components/TiesBetween';
-import { useOnChange } from '@/lib/hooks/useOnChange';
 import { GuideDot } from '@/components/HubGuide';
-import { finishStep, noteSecondPress, useGuiding } from '@/lib/guides';
+import { finishStep, useGuiding } from '@/lib/guides';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
 
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
@@ -39,7 +39,7 @@ export default function TiesScreen() {
   const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<Tie | undefined>();
-  useOnChange([picked.length], () => noteSecondPress('between', picked.length === 1));
+  useGuidePress('between', picked.length);
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);

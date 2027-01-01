@@ -12,6 +12,7 @@ import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { setCompact } from '@/lib/chrome';
 import { goTo } from '@/lib/ways';
+import { useGuiding } from '@/lib/guides';
 import { useStepDone } from '@/lib/hooks/useStepDone';
 import { num } from '@shared/quran/arabicNumber';
 import { fortyCollection, JIBRIL } from '@/lib/hadith';
@@ -47,6 +48,7 @@ export default function HadithFortyScreen() {
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
   const start = fortyCollection().entries.findIndex(entry => entry.n === Number(n));
   useStepDone('short', start >= 0);
+  useStepDone('find', useGuiding('find'));
   const [index, setIndex] = useState(start);
   const { palette, pages, atHead } = usePicturePage('forty', String(index));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));

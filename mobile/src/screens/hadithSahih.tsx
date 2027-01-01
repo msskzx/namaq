@@ -40,7 +40,9 @@ import OpenButton from '@/ui/OpenButton';
 import PrevNext, { type Step } from '@/ui/PrevNext';
 import { compilerOf, recordedIn } from '@shared/hadith';
 import { appScroll, setCompact } from '@/lib/chrome';
+import { useGuiding } from '@/lib/guides';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 
 type PageScroll = ReturnType<typeof usePageScroll>;
 
@@ -143,6 +145,7 @@ function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette:
 export default function HadithSahihScreen() {
   const { book: slug = '', n: at = '', query, part } = useLocalSearchParams<{ book?: string; n?: string; query?: string; part?: string }>();
   const book = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
+  useStepDone('find', useGuiding('find') || !!query);
   const all = book?.numbers ?? [];
   const start = all.findIndex(group => group.includes(Number(at)));
   const [index, setIndex] = useState(-1);

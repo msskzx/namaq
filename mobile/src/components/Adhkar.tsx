@@ -1,6 +1,6 @@
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useMarkIn } from '@/ui/motion';
@@ -36,7 +36,7 @@ import SceneLinkCard from './scenes/SceneLinkCard';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
-import { useStepDone } from '@/lib/hooks/useStepDone';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import PrayerRug from './PrayerRug';
 import { GuideDot } from '@/components/HubGuide';
 
@@ -194,6 +194,7 @@ export function AdhkarHead({ query, palette }: { query: string; palette: Palette
 function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; palette: Palette; onPlace: () => void }) {
   const [count] = useSaidToday();
   const items = adhkarFor(occasion);
+  const toSay = Math.max(0, items.findIndex(item => !saidDone(count, saidKey(occasion, item.id))));
   const reminder = ALERTS_SUPPORTED ? REMINDER[occasion] : undefined;
   const bell = useReminder(reminder?.time, onPlace);
   return (
@@ -209,7 +210,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
           return (
             <View key={item.id} style={opens && i > 0 ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : undefined}>
               {opens && <View style={{ paddingTop: 16 }}><Moment heading item={item} palette={palette} /></View>}
-              <DhikrRow grouped item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0 || opens} palette={palette} />
+              <View><DhikrRow grouped item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0 || opens} palette={palette} />{i === toSay && <GuideDot step="adhkar" at="end" />}</View>
             </View>
           );
         })}
@@ -221,7 +222,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
 
 export default function Adhkar({ query = '', palette, onPlace }: { query?: string; palette: Palette; onPlace: () => void }) {
   const occasion = useAdhkarPlace();
-  useStepDone('adhkar', occasion !== null);
+  useGuidePress('adhkar', occasion ? 1 : 0);
   return occasion && !query.trim() ? <TimeList occasion={occasion} palette={palette} onPlace={onPlace} /> : <Times query={query} palette={palette} />;
 }
 
@@ -348,7 +349,7 @@ export function DhikrCounterRow({ item, occasion, count, onTap, palette }: { ite
   );
 }
 
-export function DhikrCard({ item, occasion, counter, detailsApart = false, palette }: { item: Dhikr; occasion: AdhkarOccasion; detailsApart?: boolean;
+export function DhikrCard({ item, occasion, counter, detailsApart = false, point, palette }: { point?: ReactNode; item: Dhikr; occasion: AdhkarOccasion; detailsApart?: boolean;
   counter?: { count: number; onTap: () => void; onReset: () => void }; palette: Palette }) {
   const count = counter?.count ?? 0;
   const done = !!counter && count >= dhikrTarget(item);
@@ -368,6 +369,7 @@ export function DhikrCard({ item, occasion, counter, detailsApart = false, palet
         lead={quran ? meter : undefined}
         row={<>{detailsApart && <OpenButton what="التفاصيل" label="افتح تفاصيل الذكر" onPress={() => openDhikrDetails(occasion, item.id)} />}{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
         <DhikrBody item={item} lit={count ? now?.step.quote : undefined} onTap={counting?.onTap} palette={palette} />
+        {counting && point}
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
       {!detailsApart && <DhikrDetails item={item} palette={palette} />}

@@ -1,9 +1,11 @@
+import { Fragment, type ReactNode } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import { LayoutGrid } from 'lucide-react-native';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { ON_PICTURE } from '@/lib/palette';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
+import { NameEnd } from '@/ui/NameEnd';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import { DOOR_LINE } from '@/ui/PostHead';
 import PictureLink, { spoken } from '@/ui/PictureLink';
@@ -12,8 +14,10 @@ import { Tap } from '@/ui/Tap';
 import { Text, UI_SCALE } from '@/ui/Text';
 import ZoomOpen from '@/ui/ZoomOpen';
 
-export default function SectionDoors({ links, palette }: { links: readonly SectionLink[]; palette: Palette }) {
-  const door = ({ label, line, art }: SectionLink, open: () => void) => <PictureLink key={label} door Icon={LayoutGrid} art={art} title={label} sub={line} onPress={open} palette={palette} />;
+const alone = (door: ReactNode) => door;
+
+export default function SectionDoors({ links, palette }: { links: readonly (SectionLink & Within)[]; palette: Palette }) {
+  const door = ({ label, line, art, within = alone }: SectionLink & Within, open: () => void) => <Fragment key={label}>{within(<PictureLink door Icon={LayoutGrid} art={art} title={label} sub={line} onPress={open} palette={palette} />)}</Fragment>;
   return (
     <View style={{ gap: DOOR_GAP }}>
       {links.map(link => (link.way ? <ZoomOpen key={link.label} way={link.way} bleed>{open => door(link, open)}</ZoomOpen> : door(link, link.open)))}
@@ -25,7 +29,8 @@ export const HALF_SHAPE = 0.42;
 const HALF = { shape: HALF_SHAPE, words: 0.6, name: 21, line: 0.065, leastLine: 13, inset: PAGE_GUTTER - 4 };
 const LONGEST_NAME_EM = 4;
 
-type Door = SectionLink & { open: () => void };
+type Within = { within?: (door: ReactNode) => ReactNode };
+type Door = SectionLink & { open: () => void } & Within;
 
 export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: Palette }) {
   const odd = doors.length % 2;
@@ -37,7 +42,7 @@ export function DoorWall({ doors, palette }: { doors: readonly Door[]; palette: 
   );
 }
 
-export function HalfDoors({ links, across }: { links: readonly { label: string; line?: string; art: HeadArt; open?: () => void }[]; across: number }) {
+export function HalfDoors({ links, across }: { links: readonly ({ label: string; line?: string; art: HeadArt; open?: () => void } & Within)[]; across: number }) {
   const width = (usePageWidth() - DOOR_GAP * (across - 1)) / across;
   const { fontScale } = useWindowDimensions();
   const room = width * HALF.words - HALF.inset;
@@ -45,16 +50,16 @@ export function HalfDoors({ links, across }: { links: readonly { label: string; 
   const size = Math.max(HALF.leastLine, Math.min(DOOR_LINE.fontSize, width * HALF.line));
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: DOOR_GAP }}>
-      {links.map(({ label, line, art, open }) => (
-        <Tap key={spoken(label, line)} onPress={open} disabled={!open} accessibilityRole={open ? 'link' : 'text'} accessibilityLabel={spoken(label, line)}
+      {links.map(({ label, line, art, open, within = alone }) => <Fragment key={spoken(label, line)}>{within(
+        <Tap onPress={open} disabled={!open} accessibilityRole={open ? 'link' : 'text'} accessibilityLabel={spoken(label, line)}
           style={({ pressed }) => ({ width, minHeight: Math.round(width * HALF.shape), justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
           <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: '100%', minHeight: width * HEAD_ART_SHAPE }} resizeMode="cover" />
           <View style={{ width: width * HALF.words, alignSelf: 'flex-start', paddingRight: HALF.inset }}>
-            <Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
+            <NameEnd><Text style={{ color: ON_PICTURE.ink, fontSize: name, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{label}</Text></NameEnd>
             {line ? <Text style={{ color: ON_PICTURE.ink, ...DOOR_LINE, fontSize: size, marginTop: 2, textAlign: 'right' }}>{line}</Text> : null}
           </View>
-        </Tap>
-      ))}
+        </Tap>,
+      )}</Fragment>)}
     </View>
   );
 }
