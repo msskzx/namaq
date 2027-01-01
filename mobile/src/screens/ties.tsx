@@ -56,7 +56,7 @@ export default function TiesScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" palette={palette} />
-        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP, ...(guided && { zIndex: 1 }) }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
           <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideHand step="between" under bubble /></View>
         </View>}

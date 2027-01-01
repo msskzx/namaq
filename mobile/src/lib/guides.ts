@@ -6,7 +6,7 @@ const SECOND = ' second';
 
 export const STEPS: Record<GuideStepId, { want: string; says: Record<string, string>; arrived: string }> = {
   ayah: { want: 'افهم آية', says: { '/quran': 'اضغط بطاقة «الآيات»', '/ayat': 'اختر أي سورة', '/ayat-surah': 'اختر أي آية' }, arrived: 'وصلت. معناها في «تفسيرها»' },
-  recite: { want: 'اختبر حفظك', says: { '/quran': 'اضغط بطاقة المصحف', '/read': 'اضغط «سمّع»' }, arrived: 'وصلت. اقرأ من حفظك، ثم أظهر الآية' },
+  recite: { want: 'اختبر حفظك', says: { '/quran': 'اضغط هذه البطاقة لتفتح المصحف', '/read': 'اضغط «سمّع»' }, arrived: 'وصلت. اقرأ من حفظك، ثم أظهر الآية' },
   word: { want: 'اعرف معنى كلمة', says: { '/quran': 'اضغط بطاقة «غريب القرآن»', '/words': 'اختر أي كلمة' }, arrived: 'وصلت. هذا معناها ومواضعها' },
   person: { want: 'اقرأ عن شخص', says: { '/tarajim': 'اضغط بطاقة «كل التراجم»', '/people': 'اختر أي شخص' }, arrived: 'وصلت. هنا القصص والأخبار' },
   battle: { want: 'اقرأ عن غزوة', says: { '/tarajim': 'اضغط بطاقة «الغزوات والمعارك»', '/atlas': 'اضغط «الغزوات»', [`/atlas${SECOND}`]: 'اختر أي غزوة' }, arrived: 'وصلت. اقرأ هنا ما جرى فيها' },
