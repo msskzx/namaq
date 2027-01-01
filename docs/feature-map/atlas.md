@@ -50,8 +50,8 @@ flowchart RL
 | `PlaceNames` | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/tarajim/PersonPlaces.tsx:74](../../mobile/src/components/tarajim/PersonPlaces.tsx#L74) |
 |  | (onPress) | [الغزوة](battle.md) | [components/tarajim/PersonPlaces.tsx:76](../../mobile/src/components/tarajim/PersonPlaces.tsx#L76) |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:106](../../mobile/src/screens/atlas.tsx#L106) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:130](../../mobile/src/screens/atlas.tsx#L130) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:107](../../mobile/src/screens/atlas.tsx#L107) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:131](../../mobile/src/screens/atlas.tsx#L131) |
 
 ## Sheets
 

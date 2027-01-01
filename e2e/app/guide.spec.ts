@@ -82,7 +82,7 @@ test.describe('the first-visit checklist', () => {
     await expect(list(page)).toBeHidden();
   });
 
-  test('leads to a battle from its list or from the map, and to what ties two people', async ({ page }) => {
+  test('leads to a battle, to its place on the map, and to what ties two people', async ({ page }) => {
     await open(page, '/tarajim');
     await row(page, 'اقرأ عن غزوة').click();
     await card(page, 'الغزوات والمعارك').click();
@@ -94,29 +94,26 @@ test.describe('the first-visit checklist', () => {
     await backTo(page, '/tarajim');
     await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
 
-    await row(page, 'اقرأ عن غزوة').click();
-    await card(page, 'الخريطة').click();
-    await bubble(page, 'اضغط «الغزوات»');
-    await page.getByRole('radio', { name: 'الغزوات' }).click();
-    await bubble(page, 'اضغط أي موضع على الخريطة');
-    await page.getByRole('button', { name: 'تبوك', exact: true }).click();
-    await bubble(page, 'اضغط البطاقة لتقرأ عنها');
-    await page.getByRole('button', { name: /^غزوة تبوك/ }).click();
-    await expect(page).toHaveURL(/\/battle\?/);
-    await bubble(page, 'وصلت. ما جرى فيها في «قصصها»');
-    await page.goBack();
-    await backTo(page, '/tarajim');
-    await expect(ticked(page, 'اقرأ عن غزوة')).toBeVisible();
-
-    await row(page, 'اقرأ عن غزوة').click();
-    await card(page, 'الخريطة').click();
-    await page.getByRole('radio', { name: 'الغزوات' }).click();
-    await bubble(page, 'اضغط أي موضع على الخريطة');
-    await page.getByRole('button', { name: /^بدر، أحد، / }).click();
-    await bubble(page, 'اضغط البطاقة لتقرأ عنها');
-    await backTo(page, '/tarajim');
-
     await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    await row(page, 'اعرف أين وقعت غزوة').click();
+    await card(page, 'الخريطة').click();
+    await page.getByLabel('ابحث في الخريطة').fill('الأبواء');
+    await page.getByRole('button', { name: /غزوة الأبواء/ }).first().click();
+    await expect(page.getByRole('button', { name: /غزوة الأبواء .*موضعها/ })).toBeVisible();
+    await bubble(page, 'اضغط أي موضع على الخريطة');
+    await backTo(page, '/tarajim');
+    for (const place of [/^تبوك$/, /^بدر، أحد، /]) await test.step(`${place}`, async () => {
+      await row(page, 'اعرف أين وقعت غزوة').click();
+      await card(page, 'الخريطة').click();
+      await bubble(page, 'اضغط «الغزوات»');
+      await page.getByRole('radio', { name: 'الغزوات' }).click();
+      await bubble(page, 'اضغط أي موضع على الخريطة');
+      await page.getByRole('button', { name: place }).click();
+      await bubble(page, 'وصلت. هنا وقعت. اضغط البطاقة لتقرأ عنها');
+      await backTo(page, '/tarajim');
+    });
+    await expect(ticked(page, 'اعرف أين وقعت غزوة')).toBeVisible();
+
     await row(page, 'اعرف العلاقة بين شخصين').click();
     await card(page, 'العلاقات').click();
     await bubble(page, 'أضف شخصًا');

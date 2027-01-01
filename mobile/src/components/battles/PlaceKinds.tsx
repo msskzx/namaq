@@ -20,7 +20,7 @@ const KINDS = Object.keys(MAP_KINDS) as MapKind[];
 export const choiceName = (choice: MapChoice | undefined) => (!choice ? 'الخريطة' : choice === 'all' ? 'كل المواضع' : MAP_KINDS[choice]);
 
 export function KindRow({ first, picked, onPick, inset, palette }: { first?: { label: string; on: boolean; onPick: () => void }; picked: MapChoice | undefined; onPick: (choice: MapChoice) => void; inset: number; palette: Palette }) {
-  const pointed = useGuiding('battle') && picked !== 'battles';
+  const pointed = useGuiding('map') && picked !== 'battles';
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" accessibilityLabel="ما يظهر على الخريطة"
       style={{ flexGrow: 0, marginHorizontal: -inset }} contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: inset }}>
@@ -29,7 +29,7 @@ export function KindRow({ first, picked, onPick, inset, palette }: { first?: { l
       {KINDS.map(kind => (
         <View key={kind}>
           <Chip solid role="radio" label={MAP_KINDS[kind]} Icon={KIND_ICON[kind]} on={picked === kind} palette={palette} onPress={() => onPick(kind)} />
-          {pointed && kind === 'battles' && <GuideDot step="battle" at="under" bubble />}
+          {pointed && kind === 'battles' && <GuideDot step="map" at="under" bubble />}
         </View>
       ))}
     </ScrollView>

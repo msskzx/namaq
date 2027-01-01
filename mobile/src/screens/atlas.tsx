@@ -61,9 +61,10 @@ import { KindChips, NameRow, placeNamesOf, personPlaces, pickedPlaces } from '@/
 import { personLifeAndStories } from '@/lib/life';
 import { findPerson, ofName } from '@/lib/tarajim';
 import { usePlaceRise } from '@/components/battles/usePlaceRise';
-import { GuideDot, GuideLight } from '@/components/HubGuide';
+import { GuideLight } from '@/components/HubGuide';
 import { TapDot } from '@/ui/GestureHint';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 
 const PIN_ROOM = 12;
 const PANEL_PAD = 16;
@@ -119,7 +120,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
   );
 }
 
-function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; pointed: boolean; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
+function BattleCard({ battle, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
   const said = battle.place?.quote;
   const armies = battle.counts.muslims && battle.counts.others;
   const when = [dated && yearLine(battle), said && !armies && placeLine(battle)].filter(Boolean).join('، ');
@@ -139,7 +140,6 @@ function BattleCard({ battle, pointed, height, least, peeks, dated, onTall, pale
           <ArmyNumbers battle={battle} palette={palette} />
         </CutWindow>
       </View>
-      {pointed && <GuideDot step="battle" at="title" lights="none" />}
     </Card>
   );
 }
@@ -196,8 +196,9 @@ export default function AtlasScreen() {
   const clearSearch = () => { setQuery(''); setListing(false); };
   const closeList = () => { clearSearch(); Keyboard.dismiss(); };
   const [found, setFound] = useState<Found>();
-  const press = !byBattles ? 0 : found ? 2 : 1;
-  const guided = useGuidePress('battle', press);
+  const press = !byBattles ? 0 : found?.places.length ? 2 : 1;
+  const guided = useGuidePress('map', press);
+  useStepDone('map', press === 2);
   const [at, setAt] = useState(0);
   const [view, setView] = useState<Camera>();
   const [homeTurn, setHomeTurn] = useState(0);
@@ -458,7 +459,6 @@ export default function AtlasScreen() {
           {(!choice || byBattles) && marks.length > 0 && <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>}
         </Animated.View>
         <Animated.View {...hiddenProps(cardsAway, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
-          {guided && press === 2 && <View pointerEvents="none" style={{ position: 'absolute', right: 16, left: battles.length > 1 ? CARD_PEEK + 6 : 16, bottom: 0, height: tall[String(stop)] }}><GuideDot step="battle" at="under" lights="card" /></View>}
           {names && <View pointerEvents="box-none" style={{ marginTop: 'auto' }}><NameRow places={names} picked={mine!} palette={palette} /></View>}
           {crowd.length > 0 && (
             <Card palette={palette} gap={0} style={{ maxHeight: CARDS - GAP, marginHorizontal: 16, marginTop: 'auto' }}>
@@ -466,7 +466,7 @@ export default function AtlasScreen() {
             </Card>
           )}
           {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} progress={passed} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} pointed={press === 2 && battle === current} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
+            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
           {!personal && noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[String(stop)] ?? CARDS - GAP) + GAP : 0 }}>
             <GlassBar label="العهد" plain panel><YearNote year={noted} palette={palette} /></GlassBar>
           </View>}
@@ -477,7 +477,7 @@ export default function AtlasScreen() {
         </View>}
         {bare && <GlassPill small label={`${title}، أظهر الأدوات`} text={title} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
-      {guided && press === 1 && <View pointerEvents="none" style={{ position: 'absolute', top: wide ? barsEnd : panelEnd, left: 0, right: 0, bottom: wide || cardsAway ? 0 : tabBar + (tall[String(stop)] ?? CARDS - GAP) + GAP }}><GuideLight step="battle" lights="across" /></View>}
+      {guided && press === 1 && <View pointerEvents="none" style={{ position: 'absolute', top: wide ? barsEnd : panelEnd, left: 0, right: 0, bottom: wide || cardsAway ? 0 : tabBar + (tall[String(stop)] ?? CARDS - GAP) + GAP }}><GuideLight step="map" lights="across" /></View>}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: wide ? mapW : side, right: wide ? 0 : side }}>
         <TopBar pinned floating away={bare || (!!risen && rise.stage !== 'peek')} back={searching ? closeList : back} search={{ value: query, onChangeText: setQuery, onFocus: () => setListing(true), placeholder: 'ابحث في الخريطة', label: 'ابحث في الخريطة' }} />
       </View>
