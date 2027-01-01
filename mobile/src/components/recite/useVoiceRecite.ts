@@ -7,7 +7,7 @@ import { createLoudness } from '@shared/quran/voice/loudness';
 import { createResampler } from '@shared/quran/voice/resample';
 import { soundBook, type SoundBook } from '@shared/quran/voice/place';
 import { createRecitation } from '@shared/quran/voice/recitation';
-import { noted, NOTHING_NOTED, type Tally } from '@shared/quran/voice/tally';
+import { afterWord, noted, NOTHING_NOTED, type Silence, type Tally } from '@shared/quran/voice/tally';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
 import { VOICE_MODEL } from '@shared/quran/voice/model';
 import type { PageModel } from '@shared/quran/recitePage';
@@ -23,6 +23,7 @@ import { WAVES_KEPT } from '@/ui/VoiceWaves';
 import { confirmLetters, loadVoiceModel, prepareSecondModel, voiceModelState, useVoiceDownload, useVoiceModel } from '@/lib/voice/voiceModel';
 
 type Session = { follower: ReturnType<typeof createFollower>; recitation: ReturnType<typeof createRecitation>; stop: () => void };
+const UNBROKEN: Silence<{ ayah: string; marks: AyahMarks }> = { before: [], rights: 0 };
 export type VoiceProblem = 'denied' | 'undownloaded' | 'unheard';
 
 let book: SoundBook | null = null;
@@ -52,7 +53,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
   const session = useRef<Session | null>(null);
   const [tally, setTally] = useState<Tally>(NOTHING_NOTED);
   const latestTally = useRef<Tally>(NOTHING_NOTED);
-  const inSilence = useRef<{ ayah: string; marks: AyahMarks }[]>([]);
+  const inSilence = useRef(UNBROKEN);
   const was = useRef({ model, reciting: !!position });
   const attempt = useRef(0);
   const busy = useRef(false);
@@ -73,10 +74,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     for (const { key: ayah, place, heard } of recitation.said(events)) {
       const key = wordMarkKey(ayah, place);
       said = noted(said, key, heard);
-      if (said.forgotten.has(key)) {
-        inSilence.current.push({ ayah, marks: marksOfAyah(ayah) });
-        markForgotten(key);
-      } else inSilence.current = [];
+      inSilence.current = afterWord(inSilence.current, heard, () => ({ ayah, marks: marksOfAyah(ayah) }));
+      if (said.forgotten.has(key)) markForgotten(key);
       if (heard === 'right' && readAyahMarks()[key]) rememberAyah(key);
     }
     if (events.length) note(said);
@@ -142,8 +141,8 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
     const follower = createFollower({ listen, symbols: VOICE_MODEL.symbols, basmala, confirm: confirmLetters });
     void prepareSecondModel();
     const recitation = createRecitation({ follower, basmala, book: quranBook, found: key => {
-      for (const { ayah, marks } of inSilence.current.reverse()) restoreMarks(ayah, marks);
-      inSilence.current = [];
+      for (const { ayah, marks } of [...inSilence.current.before].reverse()) restoreMarks(ayah, marks);
+      inSilence.current = UNBROKEN;
       note(NOTHING_NOTED);
       latest.current.onPlace(key);
     } });
@@ -158,7 +157,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd, onPlac
       void listenOn();
     });
     session.current = { follower, recitation, stop: microphone.stop };
-    inSilence.current = [];
+    inSilence.current = UNBROKEN;
     note(NOTHING_NOTED);
     follow();
     await microphone.start();

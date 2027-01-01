@@ -59,8 +59,9 @@ an ayah, so no other word is a candidate.
 - **After a pause.** When 2 seconds pass with no letter heard (`RESTART_SECONDS`), what follows may be a new start. It is
   compared with the words already said and the next 80. If it fits them, he goes on as before. If it does not, and at least
   8 letters fit an ayah elsewhere, the mushaf goes there. Three right words or 90 letters end this. The sound since the
-  pause is kept until then. Words that the silence marked as forgotten just before the move lose that mark, because he had
-  finished and not forgotten.
+  pause is kept until then. When the page turned by itself, the words of the page before count as said too.
+- **Silence before the move.** He had finished and not forgotten, so the words marked as forgotten get back what they had
+  before. Three right words after the silence mean that he went on, and then the marks stay (`afterWord` in `tally.ts`).
 - **Without a pause** he stays on the page, and a slip into a similar ayah is a mistake.
 - **When it goes.** As soon as one ayah fits, by two letters better than any other, with at most 30% of the letters
   misheard. Under 8 letters all of them must match. There is no fixed number of letters to wait for: «عٓسٓقٓ» needs 5,
