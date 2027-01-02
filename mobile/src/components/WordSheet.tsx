@@ -39,6 +39,7 @@ import WordFace, { WordCounts } from './WordFace';
 import { useLater } from '@/lib/hooks/useLater';
 import { useSheetHead } from '@/ui/SheetHead';
 import { gharibAtPlaces, mufradatAtPlaces } from '@shared/quran/wordBooks';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export const PLACES_STEP = 20;
 
@@ -146,7 +147,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
           {sectionTabs}
           {strip}
         </View>}
-        {full && <PageHead art="words" title="غريب القرآن" palette={palette} />}
+        {full && <PageHead art="words" title="غريب القرآن" line={SECTION_LINE.words} palette={palette} />}
         {full && <View style={{ gap: 18, marginBottom: 8 }} onLayout={event => { faceAt.current = event.nativeEvent.layout.y; }}>
           {lemmas.length > 1 && lemmaTabs}
           <WordFace name={name} root={root || undefined} entries={entries} article={articles[0]}

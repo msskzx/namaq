@@ -31,6 +31,7 @@ import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import Card from '@/ui/Card';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export default function SoloSetup() {
   const { palette, onScroll, atHead } = usePicturePage('solo');
@@ -99,7 +100,7 @@ export default function SoloSetup() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={() => router.back()} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
-        <PageHead art="solo" title="اختبار فردي" palette={palette} />
+        <PageHead art="solo" title="اختبار فردي" line={SECTION_LINE.solo} palette={palette} />
         {resumable && (
           <Card palette={palette} outline={palette.rule} gap={10}>
             <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>

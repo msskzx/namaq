@@ -34,6 +34,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { fillStyle } from '@/ui/fillStyle';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const DAY_VIEWS = [{ key: 'dial', label: 'دائرة' }, { key: 'line', label: 'خط' }] as const satisfies readonly { key: PrayerView; label: string }[];
 
@@ -84,7 +85,7 @@ export const UTILITY_ART = { tools: 'prayer', adhkar: 'adhkar' } as const satisf
 export const UTILITY_VIEWS = VIEWS.map(view => view.id);
 
 export function UtilityHead({ view, query, palette }: { view: UtilityView; query: string; palette: Palette }) {
-  return view === 'adhkar' ? <AdhkarHead query={query} palette={palette} /> : <PageHead art={UTILITY_ART.tools} title="القبلة والصلاة" palette={palette} />;
+  return view === 'adhkar' ? <AdhkarHead query={query} palette={palette} /> : <PageHead art={UTILITY_ART.tools} title="القبلة والصلاة" line={SECTION_LINE.qibla} palette={palette} />;
 }
 
 export function UtilityPage({ view, palette, on = true, onPlace, scrollTo, reach = Infinity, query }: { view: UtilityView; palette: Palette; on?: boolean; onPlace: () => void; scrollTo?: (y: number) => void; reach?: number; query?: string }) {

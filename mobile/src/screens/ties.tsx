@@ -27,6 +27,7 @@ import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 import { GuideDot } from '@/components/HubGuide';
 import { finishStep, useGuiding } from '@/lib/guides';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const ACTIONS_GAP = 16;
 
@@ -55,7 +56,7 @@ export default function TiesScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="ties" title="العلاقات" palette={palette} />
+        <PageHead art="ties" title="العلاقات" line={SECTION_LINE.ties} palette={palette} />
         <View style={{ flexDirection: 'row', gap: ACTIONS_GAP }}>
           <View><Button pill iconFirst Icon={Plus} label="أضف" onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
           {picked.length > 1 && <Button pill iconFirst Icon={Trash2} label="امسح الكل" onPress={() => pick([])} />}

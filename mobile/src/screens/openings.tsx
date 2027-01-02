@@ -15,6 +15,7 @@ import { DoorWall } from '@/ui/SectionDoors';
 import SectionHead from '@/ui/SectionHead';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const FIRST_CARDS = 3;
 const KNOWN: Record<OpeningKindId, number> = { praise: 1, letters: 2, call: 74, statement: 97, oath: 103, condition: 99, command: 112, question: 105, prayer: 111, reason: 106 };
@@ -31,7 +32,7 @@ export default function OpeningsScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في فواتح السور', label: 'ابحث في فواتح السور' }} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
-        <PageHead art="openings" title="فواتح السور" palette={palette} />
+        <PageHead art="openings" title="فواتح السور" line={SECTION_LINE.openings} palette={palette} />
         {typed ? null : <DoorWall doors={DOORS} palette={palette} />}
         {typed && !found.length ? <Empty text="لا سورة بهذا الاسم ولا فاتحة فيها هذه الكلمة" palette={palette} /> : null}
         {OPENING_KINDS.filter(kind => found.some(card => card.kind === kind.id)).map(kind => (

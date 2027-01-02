@@ -14,6 +14,7 @@ import SourceLine from '@/ui/SourceLine';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const openPart = (part: string) => goTo({ pathname: '/oath-part', params: { part } });
 const DOORS = OATH_SECTIONS.map(({ on, title, ours }) => ({
@@ -56,10 +57,10 @@ export default function OathsScreen() {
   const found = useMemo(() => (typed ? ALL.filter(oath => oathHolds(oath, typed, num)) : []), [typed]);
   return (
     <PicturePage palette={palette} atHead={atHead}>
-      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأقسام', label: 'ابحث في الأقسام' }} />
+      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في القَسَم', label: 'ابحث في القَسَم' }} />
       <FlatList data={found} keyExtractor={oath => oath.id} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 10 }}
-        ListHeaderComponent={<View style={{ gap: 4 }}><PageHead art="oaths" title="الأقسام" palette={palette} />{typed ? null : <Parts palette={palette} />}</View>}
+        ListHeaderComponent={<View style={{ gap: 4 }}><PageHead art="oaths" title="القَسَم في القرآن" line={SECTION_LINE.oaths} palette={palette} />{typed ? null : <Parts palette={palette} />}</View>}
         ListEmptyComponent={typed ? <Empty text="لا قسم فيه هذه الكلمات" palette={palette} /> : undefined}
         renderItem={({ item }) => <OathCard oath={item} palette={palette} />} />
     </PicturePage>

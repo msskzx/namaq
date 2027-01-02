@@ -1039,11 +1039,11 @@ function OathPost({ id, palette: base }: { id: string; palette: Palette }) {
   const place = oathPlace(oath, num);
   const open = () => goTo({ pathname: '/oath-part', params: { at: id } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} art="oaths" title="من الأقسام" sub={oath.who} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />} place={place}
-      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} art="oaths" title="من القَسَم في القرآن" sub={oath.who} open={topic('/oaths', 'افتح القَسَم في القرآن')} palette={palette} />} place={place}
+      open={<OpenButton label={`افتح ${place} في صفحة القَسَم`} onPress={open} palette={palette} />}
       source={sourcesOf(oathSources(id))}>
       <AyahPlace keys={oath.lines.map(line => `${oath.surah}:${line.ayah}`)} palette={palette} />
-      <OpenPart onPress={open} hint={`يفتح ${place} في الأقسام`} style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></OpenPart>
+      <OpenPart onPress={open} hint={`يفتح ${place} في صفحة القَسَم`} style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></OpenPart>
     </Post>
   );
 }

@@ -228,7 +228,7 @@ const FEWEST_DOORS = 3;
 const partsOf = (battle: AppBattle) => (Object.keys(PART_PAGES) as BattlePart[]).filter(part => PART_PAGES[part].has(battle));
 const hasDoors = (battle: AppBattle) => partsOf(battle).length + (battleChapter(battle.slug) ? 1 : 0) >= FEWEST_DOORS;
 export const battlePart = (part: string) => (part in PART_PAGES ? part as BattlePart : undefined);
-export const battlePartHead = (battle: AppBattle, part: BattlePart) => ({ art: PART_PAGES[part].art, title: `${PART_PAGES[part].of} ${battle.name}` });
+export const battlePartHead = (battle: AppBattle, part: BattlePart) => ({ art: PART_PAGES[part].art, line: PART_PAGES[part].line, title: `${PART_PAGES[part].of} ${battle.name}` });
 
 export function BattlePartView({ battle, part, palette }: { battle: AppBattle; part: BattlePart; palette: Palette }) {
   const aspect = useStripAspect();

@@ -93,7 +93,7 @@ export const activeInterests = (list: readonly string[], kinds: (interest: Inter
 };
 
 export const CARD_NAMES: Record<FeedCardKind, string> = {
-  opening: 'من فواتح السور', pair: 'آيتان متشابهتان', tree: 'من متشابهات القرآن', 'note-tafsir': 'من تفسير السعدي', oath: 'من الأقسام', mashahid: 'من المشاهد',
+  opening: 'من فواتح السور', pair: 'آيتان متشابهتان', tree: 'من متشابهات القرآن', 'note-tafsir': 'من تفسير السعدي', oath: 'من القَسَم في القرآن', mashahid: 'من المشاهد',
   'surah-topics': 'مسار السورة', gharib: 'من غريب القرآن', 'surah-aim': 'مقصود السورة', 'surah-link': 'بين سورتين', 'note-qiraat': 'من القراءات', tuhfa: 'من تحفة الأطفال',
   lexicon: 'من المعجم', 'note-irab': 'من الإعراب', 'note-balagha': 'من البلاغة', term: 'من مصطلحات البلاغة', scene: 'من أمثلة البلاغة',
   adhkar: 'من الأذكار', hadith: 'من الحديث', rajab: 'من شرح ابن رجب', recorded: 'تخريج الحديث', isnad: 'من الإسناد', bukhari: 'من صحيح البخاري', muslim: 'من صحيح مسلم',

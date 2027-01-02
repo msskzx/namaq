@@ -3,6 +3,7 @@ import { Text } from '@/ui/Text';
 import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 import { goTo, openUtility } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const KINDS: readonly (readonly SectionLink[])[] = [
   [
@@ -11,9 +12,9 @@ const KINDS: readonly (readonly SectionLink[])[] = [
     { label: 'كل التراجم', line: 'قصصهم وأخبارهم', art: 'people', open: () => goTo('/people') },
   ],
   [
-    { label: 'الغزوات والمعارك', line: 'أحداثها سنة بعد سنة', art: 'battles', open: () => goTo('/battles') },
+    { label: 'الغزوات والمعارك', line: SECTION_LINE.battles, art: 'battles', open: () => goTo('/battles') },
     { label: 'قصص الأنبياء', line: 'في القرآن والحديث', art: 'prophets', open: () => goTo('/prophets') },
-    { label: 'الأذكار', line: 'أذكار اليوم والليلة', art: 'adhkar', open: () => openUtility('adhkar') },
+    { label: 'الأذكار', line: SECTION_LINE.adhkar, art: 'adhkar', open: () => openUtility('adhkar') },
   ],
 ];
 

@@ -10,6 +10,7 @@ import { findPerson, ofName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { personAyat } from '@/lib/personAyat';
 import { AyahCard, personNames, useJumpTo } from '@/components/tarajim/PersonAyat';
+import { personLine } from '@/lib/sectionLines';
 
 export default function PersonAyatScreen() {
   const { palette, onScroll, atHead } = usePicturePage('person');
@@ -26,7 +27,7 @@ export default function PersonAyatScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} onScrollBeginDrag={jump.leave} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 28 }}>
-        {person && shown && <PageHead art="person" title={`${shown.title.replace(/ فيه$| فيها$/, ' في')} ${ofName(person)}`} palette={palette} />}
+        {person && shown && <PageHead art="person" title={`${shown.title.replace(/ فيه$| فيها$/, ' في')} ${ofName(person)}`} line={personLine('ayat', person)} palette={palette} />}
         {shown?.items.map(item => (
           <View key={[item.told?.story.slug, ...item.keys].join(' ')} onLayout={event => jump.placed(item.keys[0])(event.nativeEvent.layout.y)}>
             <AyahCard item={item} names={names} palette={palette} linked={linked} mark={shown.revealedMark(item)} />
