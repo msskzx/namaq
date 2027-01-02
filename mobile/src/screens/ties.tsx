@@ -30,6 +30,7 @@ import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import { SECTION_LINE } from '@/lib/sectionLines';
 
 const ACTIONS_GAP = 16;
+const GUIDED = ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr'];
 
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
@@ -37,18 +38,19 @@ export default function TiesScreen() {
   const width = useDrawingWidth();
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
   const guided = useGuiding('between');
-  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? [] : openingPeople(slugs ?? '')));
+  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? GUIDED : openingPeople(slugs ?? '')));
   const [added, setAdded] = useState<string | undefined>();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<Tie | undefined>();
-  useGuidePress('between', picked.length);
+  const [removed, setRemoved] = useState(false);
+  useGuidePress('between', removed ? 1 : 0);
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
   const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); };
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
-  const remove = (slug: string) => { setAdded(undefined); pick(picked.filter(each => each !== slug)); };
+  const remove = (slug: string) => { setAdded(undefined); setRemoved(true); pick(picked.filter(each => each !== slug)); };
   const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
@@ -58,11 +60,11 @@ export default function TiesScreen() {
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" line={SECTION_LINE.ties} palette={palette} />
         <View style={{ flexDirection: 'row', gap: ACTIONS_GAP }}>
-          <View><Button pill iconFirst Icon={Plus} label="أضف" onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
-          {picked.length > 1 && <Button pill iconFirst Icon={Trash2} label="امسح الكل" onPress={() => pick([])} />}
+          <View><Button pill iconFirst Icon={Plus} label="أضف" onPress={() => setAdding(true)} />{removed && <GuideDot step="between" at="under" bubble />}</View>
+          {picked.length > 1 && <Button pill iconFirst Icon={Trash2} label="امسح الكل" onPress={() => { setRemoved(true); pick([]); }} />}
         </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
-        {picked.length > 1 && <TiesBetween picked={picked} added={added} onFilter={() => setAdded(undefined)} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
+        {picked.length > 1 && <TiesBetween picked={picked} point={guided && !removed ? picked.at(-1) : undefined} added={added} onFilter={() => setAdded(undefined)} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
         {person && <CardWithRow uncapped="home" palette={palette} gap={12} bleed row={<>
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />

@@ -52,7 +52,9 @@ function Rings({ slugs, palette }: { slugs: readonly string[]; palette: Palette 
   );
 }
 
-export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonly string[]; onAdd?: () => void; onRemove?: (slug: string) => void; palette: Palette }) {
+const UNDER_NAME = 48;
+
+export function LifePeople({ slugs, point, onAdd, onRemove, palette }: { slugs: readonly string[]; point?: string; onAdd?: () => void; onRemove?: (slug: string) => void; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', rowGap: 12 }}>
       {slugs.map(slug => (
@@ -64,10 +66,11 @@ export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonl
           </TapRow>
           {onRemove && <View style={{ position: 'absolute', top: 0, start: '50%', marginStart: -CLOSE_OUT }}>
             <StandardButton kind="close" size="small" label={`إزالة ${nameOf(slug)}`} onPress={() => onRemove(slug)} />
+            {point === slug && <GuideDot step="life" at="under" drop={10} clear={UNDER_NAME} bubble />}
           </View>}
         </View>
       ))}
-      {onAdd && <IconButton name="أضف" Icon={Plus} onPress={onAdd} />}
+      {onAdd && <View><IconButton name="أضف" Icon={Plus} onPress={onAdd} />{point === 'add' && <GuideDot step="life" at="under" bubble />}</View>}
     </View>
   );
 }
@@ -185,7 +188,7 @@ export function LivesGlance({ slugs, show, palette }: { slugs: readonly string[]
   );
 }
 
-export default function LivesTogether({ slugs, show, palette }: { slugs: readonly string[]; show: Show; palette: Palette }) {
+export default function LivesTogether({ slugs, point = false, show, palette }: { slugs: readonly string[]; point?: boolean; show: Show; palette: Palette }) {
   const years = useYears(slugs);
   const marks = useMemo(() => rulerMarks(years.map(({ stop }) => stop)), [years]);
   const [pick, setPick] = useState<RulerStop | undefined>();
@@ -193,7 +196,7 @@ export default function LivesTogether({ slugs, show, palette }: { slugs: readonl
   if (!year) return null;
   return (
     <>
-      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); if (slugs.length > 1) finishStep('life'); }} palette={palette} /><GuideDot step="life" at="under" drop={12} bubble /></View>
+      <View><YearRuler marks={marks} picked={year.stop} onPick={stop => { setPick(stop); if (slugs.length > 1) finishStep('life'); }} palette={palette} />{point && <GuideDot step="life" at="under" drop={12} bubble />}</View>
       <View key={year.key} style={{ gap: 10 }}>
         <YearTitle stop={year.stop} palette={palette} />
         {slugs.length === 1 ? null : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{RINGS_NOTE}</Text>}

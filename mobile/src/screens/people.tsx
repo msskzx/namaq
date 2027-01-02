@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { groupName, insideGroup, PICTURED_GROUPS } from '@shared/tarajimGroups';
@@ -39,6 +39,7 @@ export default function PeopleScreen() {
   const params = useLocalSearchParams<{ title?: string; asked?: string }>();
   const [title, setTitle] = useState<string | undefined>(params.title);
   useAdjustOn([params.title, params.asked], () => { if (params.title) setTitle(params.title); });
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState('');
   const found = useMemo(() => searchPeople(query, title), [query, title]);
   const more = useMoreOnScroll(found.length, `${title}|${query}`);
@@ -53,7 +54,7 @@ export default function PeopleScreen() {
   return (
     <PicturePage palette={palette} atHead={headed && atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? `ابحث في ${insideGroup(groupName(title) ?? '')}` : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
-      <ScrollView onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: headed ? 0 : topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
+      <ScrollView ref={scroll} onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: headed ? 0 : topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
         {headed ? <PageHead art="people" title="كل التراجم" line={SECTION_LINE.people} palette={palette} /> : null}
         {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><PeoplePicture of={title!} /></View> : null}
         {group ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{group}</Text> : null}
@@ -63,7 +64,7 @@ export default function PeopleScreen() {
         {parts.map((part, i) => (
           <View key={part.heading} style={{ gap: 6 }}>
             {part.heading ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text> : null}
-            <PersonRows people={part.people} group={title} among={{ title, find: query.trim() }} point={i === pointed && <GuideDot step="person" />} palette={palette} />
+            <PersonRows people={part.people} group={title} among={{ title, find: query.trim() }} point={i === pointed && <GuideDot step="person" scroll={scroll} />} palette={palette} />
           </View>
         ))}
       </ScrollView>

@@ -16,7 +16,7 @@ import { light, usePalette, type Palette } from '@/lib/theme';
 export type Scroller = RefObject<ComponentRef<typeof ScrollView> | null>;
 
 export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scroll: Scroller; palette: Palette }) {
-  const { done, first, shown } = useGuide(hub);
+  const { done, near, shown } = useGuide(hub);
   useFocusEffect(useCallback(() => {
     leaveStep();
     if (takeFreshTick()) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
@@ -24,8 +24,8 @@ export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scro
   if (!shown) return null;
   const steps = GUIDE_STEPS[hub];
   return (
-    <CheckList title="ابدأ من هنا" closeLabel="أغلق «ابدأ من هنا»" onClose={() => closeGuide(hub)} press="أرني أين" palette={palette}
-      items={steps.map(step => ({ label: STEPS[step].want, done: done.includes(step), later: !first.includes(step), onPress: () => startStep(step) }))} />
+    <CheckList title="ابدأ من هنا" closeLabel="أغلق «ابدأ من هنا»" onClose={() => closeGuide(hub)} press="أرني أين" finished={{ title: 'أنهيتها كلها', line: 'تجد هذه الخطوات في الإعدادات متى شئت' }} palette={palette}
+      items={steps.map(step => ({ label: STEPS[step].want, picture: STEPS[step].picture, done: done.includes(step), later: !near.includes(step), onPress: () => startStep(step) }))} />
   );
 }
 
@@ -42,22 +42,38 @@ const PLACES = {
   under: {},
 } as const;
 
-export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false, drop = 0 }: { drop?: number; step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'none'; bubble?: boolean }) {
+export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 'down', bubble = false, drop = 0, clear = 0, scroll }: { scroll?: Scroller; drop?: number; clear?: number; step: GuideStepId; at?: keyof typeof PLACES; lights?: Lights | 'none'; bubble?: boolean }) {
   const guiding = useGuiding(step);
   const { scheme, ink } = usePalette();
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow clear={clear} />}{scroll && <BringUp scroll={scroll} />}</View>;
 }
 
 export const GuideLight = ({ step, lights = 'down' }: { step: GuideStepId; lights?: Lights }) => (useGuiding(step) ? <SpotlightOn lights={lights} /> : null);
 
 const SETTLED = 500;
+const GROWN = 1500;
 
-function BubbleBelow() {
+function BubbleBelow({ clear }: { clear: number }) {
   const mark = useRef<ComponentRef<typeof View>>(null);
-  useAfter(SETTLED, () => mark.current?.measureInWindow((_x, y) => pointBelow(y + NOTE_BELOW)));
+  const place = () => mark.current?.measureInWindow((_x, y) => pointBelow(y + NOTE_BELOW + clear));
+  useAfter(SETTLED, place);
+  useAfter(GROWN, place);
   useOnLeave(() => pointBelow());
   return <View ref={mark} collapsable={false} style={{ position: 'absolute', bottom: 0, height: 1, width: 1 }} />;
+}
+
+const ROOM_FOR_NOTE = 220;
+
+function BringUp({ scroll }: { scroll: Scroller }) {
+  const screen = useWindowDimensions().height;
+  const row = useRef<ComponentRef<typeof View>>(null);
+  useAfter(SETTLED, () => row.current?.measureInWindow((_x, top, _width, height) => {
+    const page = scroll.current?.getInnerViewRef();
+    if (!page || top + height < screen - ROOM_FOR_NOTE) return;
+    row.current?.measureLayout(page, (_left, y) => appScroll(() => scroll.current?.scrollTo({ y: y - (screen - height) / 2, animated: true }), true));
+  }));
+  return <View ref={row} collapsable={false} style={StyleSheet.absoluteFill} />;
 }
 
 export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {

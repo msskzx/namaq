@@ -6,7 +6,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, nameMiddle, onPage, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, raised, ROLE, SEA_ART, tajweedBands, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, nameMiddle, onPage, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, raised, ROLE, SEA_ART, stepNext, tajweedBands, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -61,6 +61,7 @@ function pairsOf({ palette }: Named) {
   const opaque = surfacesOf(palette).filter(surface => surface.name !== 'glass');
   const ink = { name: 'ink', colour: palette.ink };
   const onMiddle = { front: ink, back: { name: 'nameMiddle', colour: nameMiddle(palette) } };
+  const onNext = { front: ink, back: { name: 'stepNext', colour: stepNext(palette) } };
   const onBands = tokensWith('band').flatMap(token => tonesOf(palette, token)).flatMap(band => (parseHex(band.colour).a === 1 ? [band]
     : opaque.map(surface => ({ name: `${band.name} on ${surface.name}`, colour: over(band.colour, surface.colour) }))))
     .map(back => ({ front: ink, back }));
@@ -69,7 +70,7 @@ function pairsOf({ palette }: Named) {
   const onFills = (Object.entries(ON_FILL) as [keyof Palette, keyof Palette][])
     .flatMap(([fill, on]) => tonesOf(palette, on).flatMap(front => tonesOf(palette, fill).map(back => ({ front, back }))));
   const onWashes = onWashesOf(palette);
-  return [onMiddle, ...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
+  return [onMiddle, onNext, ...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
 }
 
 const failing = (named: Named) => pairsOf(named)
@@ -97,6 +98,11 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
     const faint = PALETTES.flatMap(({ name, palette }) => surfacesOf(palette).filter(surface => surface.name !== 'glass')
       .filter(surface => contrastRatio(palette.markEdge, surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
       .map(surface => `${name}: markEdge on ${surface.name}`));
+    expect(faint).toEqual([]);
+  });
+
+  it(`shows what is done at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from its card (owner 2027-01-02, WCAG 1.4.11)`, () => {
+    const faint = PALETTES.filter(({ palette }) => contrastRatio(palette.doneFill, palette.card) < WCAG_1_4_11_NON_TEXT_MINIMUM).map(({ name }) => name);
     expect(faint).toEqual([]);
   });
 

@@ -7,6 +7,7 @@ import { Text } from '@/ui/Text';
 import Pickable from '@/ui/Pickable';
 import NameBox from './NameBox';
 import NameWithClose from '@/ui/NameWithClose';
+import { GuideDot } from './HubGuide';
 import TieSheet from './TieSheet';
 import JustAdded from '@/ui/JustAdded';
 import { CARD, type Palette } from '@/lib/theme';
@@ -31,10 +32,11 @@ const firstName = (node: GraphNode) => sentenceName(node).split(/\s+بنت?\s+/u
 
 const middle = (label: Label) => ({ x: label.left + label.width / 2, y: label.top + label.height / 2 });
 
-export default function TiesChain({ nodes, steps, first, picked, width, palette, inCard = false, focus = [], onFocus, onRemove, added, still }: {
+export default function TiesChain({ nodes, steps, first, picked, width, palette, inCard = false, focus = [], onFocus, onRemove, point, added, still }: {
   nodes: readonly string[]; steps: readonly Step[]; first: string; picked: readonly string[]; width: number; palette: Palette;
   inCard?: boolean; focus?: readonly string[]; onFocus?: (focus: string[]) => void;
   onRemove?: (slug: string) => void;
+  point?: string;
   added?: string;
   still?: boolean;
 }) {
@@ -101,7 +103,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
           <MovedPart key={slug} {...motion} to={spot} was={was} joins={!!before && !was} strength={dim ? DIM : 1}
             onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== spot.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: spot.x - spot.w / 2, top: spot.y - spot.h / 2, width: spot.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
-            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} least={Math.min(spot.w, LOOSE_W)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
+            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} mark={point === slug && <GuideDot step="between" at="under" bubble />} least={Math.min(spot.w, LOOSE_W)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
               style={{ minHeight: 44, minWidth: Math.min(spot.w, LOOSE_W), justifyContent: 'center' }}>
               {nameOf(node)}
             </NameBox>}

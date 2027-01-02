@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { pageWay, type Way } from '@/lib/ways';
 import type { GuideStepId } from '@/lib/guideSteps';
 import HubGuide, { GuideStop, useNoteRoom, type Scroller } from '@/components/HubGuide';
+import { DOOR_ART } from '@/ui/sectionPicture';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -20,15 +21,15 @@ import { SECTION_LINE } from '@/lib/sectionLines';
 type DoorLink = { label: string; line: string; picture: number; way: Way; step?: GuideStepId; skyLight?: boolean };
 
 const EVENTS: readonly DoorLink[] = [
-  { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories'), step: 'story', skyLight: true },
-  { label: 'الغزوات والمعارك', line: SECTION_LINE.battles, picture: require('../../assets/doors/battles.webp'), way: pageWay('/battles'), step: 'battle', skyLight: true },
-  { label: 'الخريطة', line: 'أين وقعت الأحداث وأين عاشوا', picture: require('../../assets/doors/map.webp'), way: pageWay('/atlas'), step: 'map' },
+  { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: DOOR_ART.stories, way: pageWay('/stories'), step: 'story', skyLight: true },
+  { label: 'الغزوات والمعارك', line: SECTION_LINE.battles, picture: DOOR_ART.battles, way: pageWay('/battles'), step: 'battle', skyLight: true },
+  { label: 'الخريطة', line: 'أين وقعت الأحداث وأين عاشوا', picture: DOOR_ART.map, way: pageWay('/atlas'), step: 'map' },
 ];
 const PEOPLE: readonly DoorLink[] = [
-  { label: 'كل التراجم', line: SECTION_LINE.people, picture: require('../../assets/doors/people.webp'), way: pageWay('/people'), step: 'person' },
-  { label: 'النسب', line: SECTION_LINE.nasab, picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab'), step: 'nasab' },
-  { label: 'العلاقات', line: SECTION_LINE.ties, picture: require('../../assets/doors/ties.webp'), way: pageWay('/between'), step: 'between' },
-  { label: 'حياتهم معًا', line: SECTION_LINE.life, picture: require('../../assets/doors/life.webp'), way: pageWay('/life'), step: 'life' },
+  { label: 'كل التراجم', line: SECTION_LINE.people, picture: DOOR_ART.people, way: pageWay('/people'), step: 'person' },
+  { label: 'النسب', line: SECTION_LINE.nasab, picture: DOOR_ART.nasab, way: pageWay('/nasab'), step: 'nasab' },
+  { label: 'العلاقات', line: SECTION_LINE.ties, picture: DOOR_ART.ties, way: pageWay('/between'), step: 'between' },
+  { label: 'حياتهم معًا', line: SECTION_LINE.life, picture: DOOR_ART.life, way: pageWay('/life'), step: 'life' },
 ];
 
 const Doors = ({ links, scroll }: { links: readonly DoorLink[]; scroll: Scroller }) => (
