@@ -18,8 +18,8 @@ test('the tarajim tab names no person but the Prophet ﷺ, and a group opens on 
   const names = await page.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? link.textContent ?? ''));
   const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
   expect(people.filter(person => person.slug !== 'prophet-muhammad' && names.some(name => bare(name).includes(bare(person.name)))).map(person => person.name)).toEqual([]);
-  await page.getByRole('link', { name: doorTo('العشرة المبشرون') }).click();
-  await expect(page.getByRole('heading', { name: named('العشرة المبشرون بالجنة') })).toBeVisible();
+  await page.getByRole('link', { name: doorTo('كل التراجم') }).click();
+  await page.getByRole('button', { name: 'العشرة المبشرون', exact: true }).click();
   await expect(page.getByRole('link', { name: loose(/^عمر بن الخطاب، الفاروق/) })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/من العشرة/) })).toHaveCount(0);
   await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
@@ -30,7 +30,7 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: /^كل التراجم/ }).click();
   await expect(page.getByRole('link', { name: loose(/^الزبير بن العوام/) })).toBeVisible();
-  await page.getByRole('button', { name: named('العشرة المبشرون بالجنة') }).click();
+  await page.getByRole('button', { name: 'العشرة المبشرون', exact: true }).click();
   await expect(page.getByRole('link', { name: loose(/^طلحة بن عبيد الله/) })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
   await page.getByRole('button', { name: 'الكل' }).click();

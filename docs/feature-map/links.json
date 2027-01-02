@@ -5398,10 +5398,10 @@
  },
  {
   "file": "mobile/src/components/tarajim/ProphetCard.tsx",
-  "line": 17,
+  "line": 22,
   "owner": "ProphetCard",
   "key": "way",
-  "label": "‹›، ‹›",
+  "label": null,
   "how": "inTab",
   "route": "/person",
   "opens": "الترجمة",
@@ -7184,8 +7184,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 32,
-  "owner": "FIRST",
+  "line": 23,
+  "owner": "EVENTS",
   "key": "way",
   "label": "قصص السيرة",
   "how": "inTab",
@@ -7197,8 +7197,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 33,
-  "owner": "FIRST",
+  "line": 24,
+  "owner": "EVENTS",
   "key": "way",
   "label": "الغزوات والمعارك",
   "how": "inTab",
@@ -7210,8 +7210,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 34,
-  "owner": "FIRST",
+  "line": 25,
+  "owner": "EVENTS",
   "key": "way",
   "label": "الخريطة",
   "how": "inTab",
@@ -7223,7 +7223,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 37,
+  "line": 28,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7236,21 +7236,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 38,
+  "line": 29,
   "owner": "PEOPLE",
-  "key": "way",
-  "label": null,
-  "how": "inTab",
-  "route": "/people",
-  "opens": "كل التراجم",
-  "on": [
-   "التراجم"
-  ]
- },
- {
-  "file": "mobile/src/screens/tarajim.tsx",
-  "line": 41,
-  "owner": "TOGETHER",
   "key": "way",
   "label": "النسب",
   "how": "inTab",
@@ -7262,8 +7249,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 42,
-  "owner": "TOGETHER",
+  "line": 30,
+  "owner": "PEOPLE",
   "key": "way",
   "label": "العلاقات",
   "how": "inTab",
@@ -7275,8 +7262,8 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 43,
-  "owner": "TOGETHER",
+  "line": 31,
+  "owner": "PEOPLE",
   "key": "way",
   "label": "حياتهم معًا",
   "how": "inTab",
