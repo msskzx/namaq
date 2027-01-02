@@ -6,7 +6,7 @@ import { useFocusEffect } from 'expo-router';
 import { openBook, goTo } from '@/lib/ways';
 import { ReportCard } from '@/components/ReportCard';
 import { num } from '@shared/quran/arabicNumber';
-import TopBar, { TOP_BAR, useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
@@ -47,7 +47,6 @@ type Found = 'hadith' | 'babs' | 'forty';
 const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
 
 const SEARCH_STEP = 40;
-const FIELD_DROP = 6;
 
 export default function HadithScreen() {
   const palette = usePalette();
@@ -83,8 +82,8 @@ export default function HadithScreen() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar search={{ value: query, onChangeText: setQuery, onFocus: () => setTyping(true), onBlur: () => setTyping(false), placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      {!results && <View pointerEvents="none" style={{ position: 'absolute', top: topSpace - TOP_BAR + FIELD_DROP, left: 12, right: 12, height: TOP_BAR - 2 * FIELD_DROP, zIndex: 3 }}><GuideDot step="find" at="under" lights={typing ? 'none' : 'this'} bubble /></View>}
+      <TopBar search={{ value: query, onChangeText: setQuery, onFocus: () => setTyping(true), onBlur: () => setTyping(false), placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }}
+        searchMark={!results && <GuideDot step="find" at="under" lights={typing ? 'none' : 'this'} bubble />} />
       <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}

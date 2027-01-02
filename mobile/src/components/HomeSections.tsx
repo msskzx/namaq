@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Compass, Feather, LayoutGrid } from 'lucide-react-native';
 import IconGroup, { IconPill } from '@/ui/IconGroup';
 import type { SectionLink } from '@/ui/SectionCards';
 import { HalfDoors } from '@/ui/SectionDoors';
+import { GuideStop, type Scroller } from '@/components/HubGuide';
+import { finishStep, useGuiding } from '@/lib/guides';
 import { goTo } from '@/lib/ways';
 import { homeSections } from '@/lib/settings';
 import { isTablet } from '@/ui/column';
@@ -17,10 +20,15 @@ const SECTIONS: readonly (SectionLink & { open: () => void })[] = [
   { label: 'الأدوات', line: 'القبلة والأذكار', art: 'tools', open: () => goTo('/tools') },
 ];
 
-export default function HomeSections() {
+export default function HomeSections({ scroll }: { scroll: Scroller }) {
   const [open] = homeSections.use();
   const { width, height } = useWindowDimensions();
-  return open ? <HalfDoors links={SECTIONS} across={isTablet(width, height) ? 3 : 2} /> : null;
+  const guided = useGuiding('mushaf', 'section');
+  const links = SECTIONS.map(link => ({
+    ...link, open: () => { finishStep('section'); link.open(); },
+    within: link.art === 'mushaf' ? (door: ReactNode) => <GuideStop step="mushaf" scroll={scroll} lights="this">{door}</GuideStop> : undefined,
+  }));
+  return open || guided ? <GuideStop step="section" scroll={scroll} edge><HalfDoors links={links} across={isTablet(width, height) ? 3 : 2} /></GuideStop> : null;
 }
 
 export function SectionsButton({ palette }: { palette: Palette }) {

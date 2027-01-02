@@ -61,11 +61,12 @@ const ToolTile = ({ tile, palette }: { tile: QuranTile; palette: Palette }) =>
     ? <IconTile label={tile.label} Icon={tile.Icon} palette={palette} onPress={() => goTo(tile.route as Parameters<typeof goTo>[0])} />
     : <ZoomTile way={tileWay(tile)} label={tile.label} Icon={tile.Icon} palette={palette} />;
 
-const STEP_OF: Record<string, GuideStepId | undefined> = { '/ayat': 'ayah', '/words': 'word' };
+const MUSHAF_STEPS = ['mushaf', 'recite'] as const;
+const STEP_OF: Record<string, GuideStepId | undefined> = { '/prophets': 'prophet', '/qiraat': 'qiraat', '/ayat': 'ayah', '/branches': 'similar', '/compare': 'compare', '/words': 'word' };
 
 const SectionDoors = ({ tiles, scroll, palette }: { tiles: QuranTile[]; scroll: Scroller; palette: Palette }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {tiles.map(tile => <GuideStop key={tile.route} step={STEP_OF[tile.route]} scroll={scroll}><ZoomOpen way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.door ?? tile.label} sub={tile.line} onPress={open} palette={palette} />}</ZoomOpen></GuideStop>)}
+    {tiles.map(tile => <GuideStop key={tile.route} step={STEP_OF[tile.route]} scroll={scroll} edge={tile.art === 'prophets'}><ZoomOpen way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.door ?? tile.label} sub={tile.line} onPress={open} palette={palette} />}</ZoomOpen></GuideStop>)}
   </View>
 );
 
@@ -119,7 +120,7 @@ export default function QuranHub() {
         </> : (
           <View style={{ gap: 10 }}>
             <HubGuide hub="quran" scroll={scroll} palette={palette} />
-            <GuideStop step="recite" scroll={scroll}><MushafCard palette={palette} /></GuideStop>
+            <GuideStop step={MUSHAF_STEPS} scroll={scroll}><MushafCard palette={palette} /></GuideStop>
             {QURAN_SECTIONS.map(section => (
               <View key={section.tiles[0].route} style={{ gap: 10 }}>
                 {section.title ? <SectionHead title={section.title} palette={palette} /> : null}

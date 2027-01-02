@@ -7,6 +7,7 @@ import { Pointer, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { TAB_BAR, useTabBarSpace } from '@/ui/tabBarSpace';
 import { useCompact } from '@/lib/chrome';
+import { useGuidance } from '@/lib/guides';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
@@ -21,7 +22,8 @@ export default function TabHint({ id, palette, hidden }: { id: TextHintId; palet
   const [seen, setSeen] = hintsSeen.use();
   const welcomed = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const focused = useIsFocused();
-  if (hidden || !welcomed || !focused || seen.includes(id)) return null;
+  const { step, arrived } = useGuidance();
+  if (hidden || step || arrived || !welcomed || !focused || seen.includes(id)) return null;
   return <Hint key={id} id={id} palette={palette} close={() => setSeen([...hintsSeen.get().filter(item => item !== id), id])} />;
 }
 

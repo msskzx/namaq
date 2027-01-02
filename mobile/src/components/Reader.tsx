@@ -51,6 +51,7 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { GuideDot } from '@/components/HubGuide';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import { finishStep } from '@/lib/guides';
 import { usePalette } from '@/lib/theme';
@@ -161,6 +162,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guided = useGuidePress('recite', position ? 1 : 0) && own;
+  useStepDone('mushaf', focused && own);
   const reciting = !!position;
   const mode = reciting ? 'recite' : 'read';
   const model = modelOf(page);

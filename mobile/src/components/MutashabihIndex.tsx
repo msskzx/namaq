@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
@@ -42,8 +42,8 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
   );
 }
 
-function SurahPage({ pieces, surah, palette, top, bottom, onOpen }: {
-  pieces: BranchPiece[]; surah: number; palette: Palette; top: number; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
+function SurahPage({ pieces, surah, palette, top, bottom, onOpen, point }: {
+  pieces: BranchPiece[]; surah: number; point?: ReactNode; palette: Palette; top: number; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
 }) {
   const rows = useMemo(() => indexRows(pieces, surah), [pieces, surah]);
   const onScroll = useShrinkOnScroll();
@@ -54,12 +54,12 @@ function SurahPage({ pieces, surah, palette, top, bottom, onOpen }: {
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(surah)}</Text>
         <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
       </View>}
-      renderItem={({ item }) => <Row row={item} palette={palette} onOpen={() => onOpen(item.piece, surah)} />} />
+      renderItem={({ item, index }) => <View><Row row={item} palette={palette} onOpen={() => onOpen(item.piece, surah)} />{index === 0 && point}</View>} />
   );
 }
 
-export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palette, top, bottom }: {
-  pieces: BranchPiece[]; surah: number; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; top: number; bottom: number;
+export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, point, palette, top, bottom }: {
+  pieces: BranchPiece[]; surah: number; point?: ReactNode; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; top: number; bottom: number;
 }) {
   const counts = useMemo(() => surahCounts(pieces), [pieces]);
   const surahs = useMemo(() => counts.flatMap((count, at) => (count ? [at + 1] : [])), [counts]);
@@ -67,7 +67,7 @@ export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palett
   return (
     <View style={{ flex: 1 }}>
       <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}
-        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top} bottom={bottom} onOpen={onOpen} />} />
+        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top} bottom={bottom} onOpen={onOpen} point={each === surahs[page] && point} />} />
     </View>
   );
 }

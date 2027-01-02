@@ -7,7 +7,7 @@ import { AtNameEnd } from '@/ui/NameEnd';
 import { SpotlightOn, type Lights } from '@/ui/Spotlight';
 import { GUIDE_STEPS, type GuideHub, type GuideStepId } from '@/lib/guideSteps';
 import { useAfter } from '@/lib/hooks/useAfter';
-import { closeGuide, leaveStep, startStep, STEPS, pointBelow, takeFreshTick, useGuide, useGuiding } from '@/lib/guides';
+import { closeGuide, leaveStepAt, startStep, STEPS, pointBelow, takeFreshTick, useGuide, useGuiding } from '@/lib/guides';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { appScroll, setCompact } from '@/lib/chrome';
@@ -18,9 +18,9 @@ export type Scroller = RefObject<ComponentRef<typeof ScrollView> | null>;
 export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scroll: Scroller; palette: Palette }) {
   const { done, near, shown } = useGuide(hub);
   useFocusEffect(useCallback(() => {
-    leaveStep();
-    if (takeFreshTick()) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
-  }, [scroll]));
+    leaveStepAt(hub);
+    if (takeFreshTick(hub)) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
+  }, [hub, scroll]));
   if (!shown) return null;
   const steps = GUIDE_STEPS[hub];
   return (
@@ -76,12 +76,12 @@ function BringUp({ scroll }: { scroll: Scroller }) {
   return <View ref={row} collapsable={false} style={StyleSheet.absoluteFill} />;
 }
 
-export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {
-  return step ? <Stop step={step} scroll={scroll} lights={lights} edge={edge}>{children}</Stop> : children;
+export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | readonly GuideStepId[] | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {
+  return step ? <Stop steps={typeof step === 'string' ? [step] : step} scroll={scroll} lights={lights} edge={edge}>{children}</Stop> : children;
 }
 
-function Stop({ step, scroll, lights, edge, children }: { step: GuideStepId; scroll: Scroller; lights: Lights; edge: boolean; children: ReactNode }) {
-  const guiding = useGuiding(step);
+function Stop({ steps, scroll, lights, edge, children }: { steps: readonly GuideStepId[]; scroll: Scroller; lights: Lights; edge: boolean; children: ReactNode }) {
+  const guiding = useGuiding(...steps);
   const screen = useWindowDimensions().height;
   const card = useRef<ComponentRef<typeof View>>(null);
   useOnChange([guiding], () => {

@@ -25,7 +25,7 @@ export const FLOAT_DROP = 6;
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below, end, floating = false }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, onSettings, searchMark, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below, end, floating = false }: { children?: React.ReactNode;
   floating?: boolean;
   below?: React.ReactNode;
   end?: React.ReactNode;
@@ -35,6 +35,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   hub?: boolean;
   shelf?: boolean;
   search?: (() => void) | Omit<React.ComponentProps<typeof SearchField>, 'palette' | 'style'>;
+  searchMark?: React.ReactNode;
   back?: () => void;
   help?: () => void;
 }) {
@@ -78,6 +79,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
               : <SearchField {...search} palette={palette} style={floating ? { height: 40, borderWidth: 0, backgroundColor: 'transparent' } : { height: 40 }} />}
+            {searchMark}
           </View></ForcePalette>}
           {center ? null : children}
         </View>

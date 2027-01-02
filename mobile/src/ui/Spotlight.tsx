@@ -68,7 +68,7 @@ export default function Spotlight() {
   return (
     <Animated.View testID="spotlight" style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }, style]}>
       <Svg width={width} height={height}><ShadePath animatedProps={shade} fillRule="evenodd" fill={scheme === 'dark' ? SHADE.spotlight : SHADE.scrim} /></Svg>
-      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, dot]}><TapDot colour={light.card} /></Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, dot]}><TapDot colour={light.card} rim={scheme === 'light' ? light.ink : undefined} /></Animated.View>
     </Animated.View>
   );
 }

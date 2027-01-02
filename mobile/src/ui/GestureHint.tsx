@@ -11,6 +11,7 @@ import { HIDE, SHOW } from './motion';
 import { Text } from './Text';
 
 const DOT = 7;
+const RIM = 2;
 const RIPPLES = [0, 1];
 const PALM = 80;
 const SPOT = 64;
@@ -49,7 +50,7 @@ function Ripple({ index, move, beat, colour }: { index: number; move: Move; beat
   return <RingPath cx={SPOT / 2} cy={SPOT / 2} stroke={colour} strokeWidth={1.5} fill="none" animatedProps={ring} />;
 }
 
-function Dot({ move, beat, colour = light.card }: { move: Move; beat: SharedValue<number>; colour?: string }) {
+function Dot({ move, beat, colour = light.card, rim }: { move: Move; beat: SharedValue<number>; colour?: string; rim?: string }) {
   const place = useAnimatedStyle(() => {
     const { x, y, shown } = dotAt(move, beat.get());
     return { opacity: shown, transform: [{ translateX: x }, { translateY: y }] };
@@ -60,7 +61,7 @@ function Dot({ move, beat, colour = light.card }: { move: Move; beat: SharedValu
       <Svg width={SPOT} height={SPOT}>
         {RIPPLES.map(index => <Ripple key={index} index={index} move={move} beat={beat} colour={colour} />)}
         {move === 'hold' && <RingPath cx={SPOT / 2} cy={SPOT / 2} r={RING} stroke={colour} strokeWidth={3} fill="none" strokeDasharray={`${ROUND} ${ROUND}`} transform={`rotate(-90 ${SPOT / 2} ${SPOT / 2})`} animatedProps={hold} />}
-        <Circle cx={SPOT / 2} cy={SPOT / 2} r={DOT} fill={colour} />
+        <Circle cx={SPOT / 2} cy={SPOT / 2} r={DOT} fill={colour} stroke={rim} strokeWidth={rim ? RIM : 0} />
       </Svg>
     </Animated.View>
   );
@@ -82,10 +83,10 @@ const useBeat = (move: Move, beat: SharedValue<number>, still: boolean) => {
   useOnLeave(() => cancelAnimation(beat));
 };
 
-export function TapDot({ colour }: { colour: string }) {
+export function TapDot({ colour, rim }: { colour: string; rim?: string }) {
   const beat = useSharedValue(0);
   useBeat('tap', beat, useReducedMotion());
-  return <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)}><Dot move="tap" beat={beat} colour={colour} /></Animated.View>;
+  return <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)}><Dot move="tap" beat={beat} colour={colour} rim={rim} /></Animated.View>;
 }
 
 export default function GestureHint({ move, label, spoken, at, beat }: { move: Move; label?: string; spoken: string; at?: { x: number; y: number }; beat: SharedValue<number> }) {

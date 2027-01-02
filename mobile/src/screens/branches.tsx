@@ -25,9 +25,11 @@ import { loadPrefs, closeStudio, type Prefs } from '@/lib/growPlayer';
 import { around as aroundSetting, listState } from '@/lib/settings';
 import { isRecord, readJson, writeJson } from '@/lib/storage';
 import { onPicture, usePalette, type Palette } from '@/lib/theme';
+import { GuideDot } from '@/components/HubGuide';
 import IconButton from '@/ui/IconButton';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { setCompact } from '@/lib/chrome';
@@ -77,6 +79,7 @@ export default function BranchesScreen() {
   const startMode = start?.view && start.id && pieces?.[startIndex ?? -1] && [pieces[startIndex!].id, ...aliasesOf(pieces[startIndex!])].includes(start.id) ? start.view : undefined;
   const [jumps, setJumps] = useState(0);
   const openPart = useCallback((piece: BranchPiece) => change({ ...list, query: piece.text }, { id: piece.id, query: piece.text }), [change, list]);
+  useStepDone('similar', !browsing && !!pieces?.length);
   const focused = useIsFocused();
   useIntent('branches', focused, intent => {
     setJumps(value => value + 1);
@@ -131,7 +134,7 @@ export default function BranchesScreen() {
             onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
         </View>
       </UnderBar>
-      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} palette={palette} top={topSpace} bottom={bottom} />
+      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} point={<GuideDot step="similar" />} palette={palette} top={topSpace} bottom={bottom} />
         : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onPull={openSearch} onOpen={openPart} top={topSpace} bottom={bottom} />
         : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingTop: topSpace + 24, paddingBottom: bottom }}>
           {pieces ? <Empty palette={palette} text={list.query ? `لا شجرة تطابق «${list.query}».` : list.saved && !isFiltered({ ...list, saved: false }) ? 'لا شجرة محفوظة بعد. احفظ شجرة بزر الحفظ تحتها أولًا.' : isFiltered(list) ? 'لا مواضع متشابهة تطابق التصفية.' : 'لا شجرة في هذا النطاق.'} /> : <LoadingDots />}

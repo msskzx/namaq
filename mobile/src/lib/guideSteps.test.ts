@@ -18,6 +18,6 @@ describe('the steps a folded list shows', () => {
   });
 
   it('shows a short list whole', () => {
-    expect(stepsNear(GUIDE_STEPS.quran, ['ayah', 'word'])).toEqual(GUIDE_STEPS.quran);
+    expect(stepsNear(GUIDE_STEPS.hadith, ['ayah', 'word'])).toEqual(GUIDE_STEPS.hadith);
   });
 });

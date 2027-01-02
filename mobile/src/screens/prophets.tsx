@@ -6,6 +6,7 @@ import { coverPicture } from '@/components/prophets/pictures';
 import Empty from '@/ui/Empty';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
 import PictureTile, { inRows, TILE_SHAPE, TileRow, useTileColumns } from '@/ui/PictureTile';
+import { GuideDot } from '@/components/HubGuide';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -35,11 +36,11 @@ export default function ProphetsScreen() {
         contentContainerStyle={{ paddingHorizontal: PAGE_GUTTER, paddingTop: top, paddingBottom: bottom, gap: DOOR_GAP }}
         ListEmptyComponent={last ? undefined : <Empty text="لا قصة فيها هذه الكلمات" palette={palette} />}
         ListFooterComponent={last ? <PictureDoor way={pageWay('/stories')} tone={CHAPTER_VEIL[REVELATION]} picture={CHAPTER_PICTURE_FILES[REVELATION]} name={storyLabel(last)} line="قصص السيرة" /> : undefined}
-        renderItem={({ item }) => (
-          <TileRow>{item.map(prophet => {
+        renderItem={({ item, index }) => (
+          <TileRow>{item.map((prophet, i) => {
             const { over, name, main } = storyCover(prophet);
             const picture = coverPicture(prophet.slug);
-            return <PictureTile key={prophet.slug} way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />;
+            return <View key={prophet.slug}><PictureTile way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />{index === 0 && i === 0 && <GuideDot step="prophet" at="middle" lights="down" />}</View>;
           })}</TileRow>
         )} />
     </View>

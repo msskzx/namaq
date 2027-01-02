@@ -6,7 +6,7 @@ import { useAfter } from '@/lib/hooks/useAfter';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { hearDone } from '@/lib/quizSounds';
-import { leaveStep, nextPress, useGuidance } from '@/lib/guides';
+import { leaveStep, nextPress, STEPS, useGuidance } from '@/lib/guides';
 
 const PAGE_SETTLED = 600;
 const ARRIVED_FOR = 5000;
@@ -18,14 +18,14 @@ export default function GuideBubble() {
   const { arrived, below, press } = guiding;
   const top = useTopBarSpace();
   const keyboard = useKeyboardHeight(!!guiding.step);
-  if (arrived) return <><GuideNote key={arrived} says={arrived} done below={path === '/battle' ? top : below} foot={ABOVE_FOOT[path]} closeLabel="أغلق" onClose={leaveStep} /><LeaveSoon key={`${arrived} leaves`} /></>;
+  if (arrived) return <><GuideNote key={arrived} says={arrived} done below={path === '/battle' ? top : below} foot={ABOVE_FOOT[path]} closeLabel="أغلق" onClose={leaveStep} /><LeaveSoon key={`${arrived} leaves`} quiet={arrived === STEPS.recite.arrived} /></>;
   const says = nextPress(guiding, path);
   return says ? <GuideNote key={says} says={says} below={below} foot={path === '/read' && !press ? 0 : ABOVE_FOOT[path]} keyboard={keyboard} closeLabel="أوقف المساعدة" onClose={leaveStep} /> : null;
 }
 
-function LeaveSoon() {
+function LeaveSoon({ quiet }: { quiet: boolean }) {
   const path = usePathname();
-  useOnChange([], () => { if (path !== '/read') hearDone(); });
+  useOnChange([], () => { if (!quiet) hearDone(); });
   const [settledAt, setSettledAt] = useState<string>();
   useAfter(PAGE_SETTLED, () => setSettledAt(path));
   useAfter(ARRIVED_FOR, leaveStep);
