@@ -7,8 +7,9 @@ flowchart RL
   me["المناقب"]
   style me stroke-width:3px
   me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "…" --> out1["الكتاب"]
-  me -- "…" --> out2["التراجم"]
+  me -- "افتح كتاب الفضائل كاملًا" --> out1["أبواب الكتاب"]
+  me -- "…" --> out2["الكتاب"]
+  me -- "…" --> out3["التراجم"]
 ```
 
 ## Ways in
@@ -27,9 +28,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `BabRow` | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/BabRow.tsx:26](../../mobile/src/components/BabRow.tsx#L26) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/BabRow.tsx:26](../../mobile/src/components/BabRow.tsx#L26) |
+| `ProphetVirtues` | افتح كتاب الفضائل كاملًا | [أبواب الكتاب](hadith-kitab.md) | [components/tarajim/ProphetVirtues.tsx:37](../../mobile/src/components/tarajim/ProphetVirtues.tsx#L37) |
 | `SahihCard` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/VirtueCards.tsx:29](../../mobile/src/components/tarajim/VirtueCards.tsx#L29) |
 | `BookCard` | (open) | [الكتاب](book.md) | [components/tarajim/VirtueCards.tsx:49](../../mobile/src/components/tarajim/VirtueCards.tsx#L49) |
-| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:17](../../mobile/src/screens/virtues.tsx#L17) |
+| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:22](../../mobile/src/screens/virtues.tsx#L22) |
 
 ## Sheets
 

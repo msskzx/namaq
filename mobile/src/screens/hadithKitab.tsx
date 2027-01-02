@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { holdsNumber, plainText, type SahihBab, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
+import { holdsNumber, plainText, type SahihHadith, type SahihIndex, type SahihKitab } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
@@ -11,8 +11,6 @@ import TopBar from '@/ui/TopBar';
 import Pager from '@/ui/Pager';
 import Steps, { stepKey } from '@/ui/Steps';
 import { SharedCard } from '@/ui/CardShare';
-import Ring from '@/ui/Ring';
-import TapRow from '@/ui/TapRow';
 import Button, { BUTTON_SIDE } from '@/ui/Button';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext from '@/ui/PrevNext';
@@ -23,39 +21,15 @@ import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
+import { goTo, openSahih, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, rememberOpened, useSahihSection } from '@/lib/sahih';
 import { hasDetails } from '@/lib/sahihMore';
 import { setCompact } from '@/lib/chrome';
 import { gestureDone } from '@/lib/moveHints';
 import { useMoveHint } from '@/lib/hooks/useMoveHint';
 import MoveHint from '@/components/MoveHint';
+import BabRow, { babNumber } from '@/components/BabRow';
 import { SahihHadithView, SahihShareHead } from '@/components/Sahih';
-
-const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
-
-function hadithLine(bab: SahihBab) {
-  if (!bab.from) return 'ترجمة بلا حديث مسند';
-  const count = bab.to - bab.from + 1;
-  if (count === 1) return `حديث ${num(bab.from)}`;
-  return `${count === 2 ? 'حديثان' : `${num(count)} ${count <= 10 ? 'أحاديث' : 'حديثًا'}`} ${num(bab.from)}–${num(bab.to)}`;
-}
-
-function BabRow({ book, kitab, at, palette }: { book: SahihIndex; kitab: SahihKitab; at: number; palette: Palette }) {
-  const bab = kitab.babs[at];
-  const title = bab.title || 'في أول الكتاب، قبل أول باب';
-  return (
-    <TapRow role="link" label={title} onPress={() => openBab(book.slug, kitab.n, at)} style={{ gap: 12, paddingVertical: 10 }}>
-      <View style={{ marginTop: 3 }}>
-        <Ring tone={palette.rule} size={32} palette={palette}><Text style={{ color: palette.muted, fontSize: 14 }}>{bab.title ? num(babNumber(kitab, at)) : ''}</Text></Ring>
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: bab.title ? palette.ink : palette.muted, fontSize: 18, lineHeight: 31, textAlign: 'right' }}>{title}</Text>
-        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{hadithLine(bab)}</Text>
-      </View>
-    </TapRow>
-  );
-}
 
 function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
   const { palette, onScroll, atHead } = usePicturePage(book.slug);

@@ -6,12 +6,13 @@
 flowchart RL
   me["أبواب الكتاب"]
   style me stroke-width:3px
-  me -- "…" --> out0["الحديث"]
-  me -- "افتح تفاصيل ‹›" --> out1["حديث الصحيح"]
+  me -- "افتح تفاصيل ‹›" --> out0["حديث الصحيح"]
+  me -- "…" --> out1["الحديث"]
 ```
 
 ## Ways in
 
+- [المناقب](virtues.md)
 - [الرئيسية](home.md)
 - [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
@@ -31,12 +32,13 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BabRow` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:48](../../mobile/src/screens/hadithKitab.tsx#L48) |
-| `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:69](../../mobile/src/screens/hadithKitab.tsx#L69) |
-| `BabHead` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:121](../../mobile/src/screens/hadithKitab.tsx#L121) |
-| `HadithStep` | افتح تفاصيل ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/hadithKitab.tsx:138](../../mobile/src/screens/hadithKitab.tsx#L138) |
-| `BabPages` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:169](../../mobile/src/screens/hadithKitab.tsx#L169) |
-| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:190](../../mobile/src/screens/hadithKitab.tsx#L190) |
+| `BabRow` | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/BabRow.tsx:26](../../mobile/src/components/BabRow.tsx#L26) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/BabRow.tsx:26](../../mobile/src/components/BabRow.tsx#L26) |
+| `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:43](../../mobile/src/screens/hadithKitab.tsx#L43) |
+| `BabHead` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:95](../../mobile/src/screens/hadithKitab.tsx#L95) |
+| `HadithStep` | افتح تفاصيل ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/hadithKitab.tsx:112](../../mobile/src/screens/hadithKitab.tsx#L112) |
+| `BabPages` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:143](../../mobile/src/screens/hadithKitab.tsx#L143) |
+| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:164](../../mobile/src/screens/hadithKitab.tsx#L164) |
 
 ## Sheets
 

@@ -30,6 +30,8 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [أبواب الكتاب](hadith-kitab.md)
+- [المناقب](virtues.md)
 - [حديث الأربعين](hadith-forty.md)
 - [مدونتي](library.md)
 - [الحديث](hadith.md)
@@ -46,9 +48,7 @@ flowchart RL
 - [قصة النبي](prophets-slug.md)
 - [المشهد](scene.md)
 - [المشاهد](scenes.md)
-- [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
-- [أبواب الكتاب](hadith-kitab.md)
 
 ## What it opens
 
