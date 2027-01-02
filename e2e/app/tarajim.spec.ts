@@ -229,6 +229,17 @@ test('the ties page shows where a person with no tie went', async ({ page }) => 
   await expect(page.getByTestId('just-added')).toHaveCSS('opacity', '0');
   await page.getByRole('button', { name: named('إزالة بلال بن رباح') }).click();
   await expect(page.getByText(/^من غير قرابة/)).toHaveCount(0);
+
+  // Someone added with a tie, whose kind is hidden later, was not just added.
+  await open(page, '/between?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq');
+  await page.getByRole('button', { name: 'أضف' }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('حفصة');
+  await page.getByRole('dialog').getByRole('button', { name: loose(/^حفصة/) }).first().click();
+  await expect(page.getByTestId('just-added')).toHaveCount(1);
+  await page.getByRole('button', { name: 'اختر العلاقات التي تظهر' }).click();
+  for (const kind of ['الأزواج', 'الآباء والأبناء']) await page.getByRole('dialog').getByRole('button', { name: kind }).click();
+  await expect(page.getByText(/^من غير صلة بالباقين|^لا صلة/)).toBeVisible();
+  await expect(page.getByTestId('just-added')).toHaveCount(0);
 });
 
 // «أب» and «ابن» tell a father from a son without reading the arrow (owner, 2027-01-01).

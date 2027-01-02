@@ -49,7 +49,7 @@ const SHOWN: { label: string; kinds: StepKind[] }[] = [
 const FAMILY = SHOWN.filter(group => !group.kinds.includes('companion')).map(group => group.label);
 
 
-export function TiesBetween({ picked, added, onRemove, onApart }: { picked: string[]; added?: string; onRemove: (slug: string) => void; onApart: () => void }) {
+export function TiesBetween({ picked, added, onFilter, onRemove, onApart }: { picked: string[]; added?: string; onFilter: () => void; onRemove: (slug: string) => void; onApart: () => void }) {
   const palette = usePalette();
   const width = useDrawingWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
@@ -67,6 +67,7 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(tiesGraph(), picked, { kinds: [...kinds, 'companion', 'accompanied'], hop }).apart.length < apart.length, [picked, companions, apart, kinds, hop]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (tiesGraph().ties.get(b)?.length ?? 0) - (tiesGraph().ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
+  const choose = (labels: string[], through = hop) => { setOn(labels); setHop(through); setLit([]); onFilter(); };
   const focus = steps.some(step => lit.includes(step.from) && lit.includes(step.to)) ? lit : [];
   const alone = !!added && apart.includes(added);
   const later = useLater();
@@ -99,7 +100,7 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}
           {lines.length === 0 && loose}
-          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
+          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => choose([...on, 'الصحبة'])} />}
           {lines.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر العلاقات التي تظهر" onPress={() => setFiltering(true)} />}
         </>}
       {filming && <TiesVideo picked={picked.filter(slug => !apart.includes(slug))} options={options} onClose={() => setFilming(false)} palette={palette} />}
@@ -108,10 +109,10 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
           <Group palette={palette}>
             {SHOWN.map(group => (
               <Chip check key={group.label} label={group.label} tint={kindColor(palette, group.kinds[0])} on={on.includes(group.label)} palette={palette}
-                onPress={() => { setOn(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label]); setLit([]); }} />
+                onPress={() => choose(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label])} />
             ))}
           </Group>
-          <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="أظهر كل صلة عبر شخص واحد" palette={palette} />
+          <Toggle on={hop} onChange={next => choose(on, next)} label="أظهر كل صلة عبر شخص واحد" palette={palette} />
         </View>
       </Sheet>
     </>

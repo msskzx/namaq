@@ -15,7 +15,7 @@ export default function NameWithClose({ palette, name, role, middle = false, onP
   return (
     <View style={{ flexDirection: 'row', alignItems: 'stretch', gap: SPLIT, minWidth: least, maxWidth: most, borderRadius: CARD.borderRadius, overflow: 'hidden' }}>
       {onPress ? <TapRow role={role} label={name} onPress={onPress} style={{ ...room, alignItems: 'center' }}>{children}</TapRow> : <View style={room}>{children}</View>}
-      <Tap onPress={onRemove} hitSlop={{ top: 6, bottom: 6, left: 10 }} accessibilityRole="button" accessibilityLabel={`إزالة ${name}`}
+      <Tap onPress={onRemove} hitSlop={{ right: middle ? 5 : 10 }} accessibilityRole="button" accessibilityLabel={`إزالة ${name}`}
         style={({ pressed }) => ({ ...fill, width: CLOSE_WIDTH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
         <X size={18} color={palette.muted} />
       </Tap>

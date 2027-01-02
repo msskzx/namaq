@@ -4551,7 +4551,7 @@
  },
  {
   "file": "mobile/src/components/TiesBetween.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "TiesBetween",
   "key": "onPress",
   "label": null,

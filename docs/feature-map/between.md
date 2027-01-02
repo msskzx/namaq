@@ -30,7 +30,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesBetween` | (onPress) | [الترجمة](person.md) | [components/TiesBetween.tsx:81](../../mobile/src/components/TiesBetween.tsx#L81) |
+| `TiesBetween` | (onPress) | [الترجمة](person.md) | [components/TiesBetween.tsx:82](../../mobile/src/components/TiesBetween.tsx#L82) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:99](../../mobile/src/components/TiesChain.tsx#L99) |
 | `NameChips` | ‹›، نصه في الكتاب | [ألقابه](person-titles.md) | [components/tarajim/NameChips.tsx:47](../../mobile/src/components/tarajim/NameChips.tsx#L47) |
 | `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:49](../../mobile/src/screens/ties.tsx#L49) |

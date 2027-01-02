@@ -47,7 +47,7 @@ export default function TiesScreen() {
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
   const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); };
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
-  const remove = (slug: string) => pick(picked.filter(each => each !== slug));
+  const remove = (slug: string) => { setAdded(undefined); pick(picked.filter(each => each !== slug)); };
   const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
@@ -61,7 +61,7 @@ export default function TiesScreen() {
           {picked.length > 1 && <Button pill iconFirst Icon={Trash2} label="امسح الكل" onPress={() => pick([])} />}
         </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
-        {picked.length > 1 && <TiesBetween picked={picked} added={added} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
+        {picked.length > 1 && <TiesBetween picked={picked} added={added} onFilter={() => setAdded(undefined)} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
         {person && <CardWithRow uncapped="home" palette={palette} gap={12} bleed row={<>
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
