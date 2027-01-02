@@ -1,3 +1,4 @@
+import { tafsirLine } from './tafsirLine';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
 import { caliphPageLinks } from '@shared/scenes/links';
 import { UMAR_KEY } from '@shared/scenes/umar';
@@ -102,7 +103,7 @@ export function ayahDoors(key: string, sections: AyahSection[]): AyahDoor[] {
   const scenes = scenesDrawnOf(sections);
   const targets = compareTargetsOfAyah(key);
   return [
-    ...own('tafsir', () => ({ label: 'تفسيرها', line: 'شرح معناها', art: 'tafsir', open: () => openBookAt('sadi', key) })),
+    ...own('tafsir', ({ passage }) => ({ label: 'تفسيرها', line: tafsirLine(passage), art: 'tafsir', open: () => openBookAt('sadi', key) })),
     ...(people.length > 1 ? [{ label: people.every(({ why }) => why === 'فيمن نزلت') ? 'فيمن نزلت' : 'أهلها', line: AYAH_PARTS.people.line, art: 'people' as const, open: part('people') }] : people.map(personDoor)),
     ...(stories.length > 1 ? [{ label: 'قصصها', line: AYAH_PARTS.stories.line, art: 'stories' as const, open: part('stories') }] : stories.map(({ name, art, open }) => ({ label: 'قصتها', line: name, art, open }))),
     ...hadithDoor(sections),

@@ -22,7 +22,8 @@ const opens = (each: AyahDoor) => { opened.length = 0; each.open(); return opene
 describe("an ayah's page in cards (owner, 2026-12-31)", () => {
   it('starts with the tafsir, opened in the book itself, and ends with the mushaf at the ayah', () => {
     const all = doors('9:40');
-    expect(all[0].label).toBe('تفسيرها');
+    expect(door('1:2', 'تفسيرها').line).toBe('شرح الآيات من ١ إلى ٧');
+    expect(all[0]).toMatchObject({ label: 'تفسيرها', line: 'شرح الآية' });
     expect(opens(all[0])).toEqual(['openBookAt', 'sadi', '9:40']);
     expect(all.at(-1)).toMatchObject({ label: 'في المصحف', line: 'الصفحة ١٩٣' });
     expect(opens(all.at(-1)!)).toEqual(['openMushaf', '9:40']);

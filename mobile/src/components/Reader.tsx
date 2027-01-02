@@ -43,6 +43,7 @@ import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib
 import { spreadOf, turn } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { back } from '@/lib/ways';
+import type { IndexStart, IndexTab } from '@/lib/readerIndex';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
 import { holdImmersive } from '@/lib/chrome';
 import { buzz } from '@/lib/haptics';
@@ -176,10 +177,16 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const gear = useRef<ComponentRef<typeof View>>(null);
   const turnByHand = useCallback((next: number) => {
     setFollowing(false);
+    if (!own && next !== page && !memorizing && !reciting) {
+      const previous = readJson(PLACE, isPlace);
+      writeJson(PLACE, previous?.reading !== undefined || previous?.position
+        ? { ...previous, reading: next }
+        : { page: next, position: null } satisfies Place);
+    }
     turnTo(next);
     turns.current += 1;
     if (turns.current >= TURNS_BEFORE_HINT && readGestures().read.long === 'actions') ask('hold');
-  }, [turnTo, ask]);
+  }, [turnTo, ask, own, page, memorizing, reciting]);
   useOnChange([actions], () => {
     if (actions) menuOpened.current = true;
     else if (menuOpened.current && !reciting) {
@@ -242,6 +249,15 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (!own) return;
     keep();
     if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
+  });
+
+  useOnChange([focused], () => {
+    if (!focused || !own || reciting || memorizing) return;
+    const current = readJson(PLACE, isPlace);
+    if (current && current.page !== page && !current.position && current.reading === undefined) {
+      setMark(null);
+      turnTo(current.page);
+    }
   });
 
   useIntent('read', own, intent => {
@@ -364,6 +380,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       : { ...current, words: picked });
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
   }, [actionsRef]);
+  const [indexStart, setIndexStart] = useState<IndexStart | null>(null);
+  const openDivision = useCallback((tab: IndexTab, at: number) => {
+    setActions(null);
+    setIndexStart({ tab, page: at });
+    setSheet('index');
+  }, []);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
@@ -496,7 +518,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (
-      <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
+      <MushafPageView onIndex={reciting ? undefined : openDivision} page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
         zoom={zoom} onHeight={onHeight} onDrawn={onDrawn} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={voice.on ? NO_MARKS : forgot} misread={voice.wrong} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
@@ -601,7 +623,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>
-      <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} memorize={memorize !== null && !memorizeHere ? { page: memorize, go: goMemorize } : null} palette={palette} page={page} recite={reciting} />
+      <IndexSheet startAt={indexStart} open={sheet === 'index'} query={phrase} onClose={() => { setIndexStart(null); setSheet(null); setPhrase(null); }} onJump={jump} memorize={memorize !== null && !memorizeHere ? { page: memorize, go: goMemorize } : null} palette={palette} page={page} recite={reciting} />
     </View>
   );
 }

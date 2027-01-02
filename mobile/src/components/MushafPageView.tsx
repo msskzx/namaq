@@ -3,6 +3,8 @@ import { keptSign } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { Tap } from '@/ui/Tap';
+import { hizbAt, type IndexTab } from '@/lib/readerIndex';
 import { Text } from '@/ui/Text';
 import { wordPlaces, type MushafPage, type WordGroup } from '@shared/quran/readerPage';
 import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
@@ -55,6 +57,7 @@ type Props = {
   forgot: Readonly<Record<string, unknown>>;
   saved: ReadonlySet<string>;
   savedWords?: ReadonlySet<string>;
+  onIndex?: (tab: IndexTab, page: number) => void;
   onTouch: (touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => void;
   onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean, lines?: HeldLines) => void;
   write?: Write | null;
@@ -121,7 +124,7 @@ function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: nu
   );
 }
 
-function MeasuredPage({ measureKey, page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, misread = NO_WORDS, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props & { measureKey: string }) {
+function MeasuredPage({ measureKey, page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onIndex, onTouch, onSelect, write, checked, misread = NO_WORDS, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props & { measureKey: string }) {
   const flowing = zoom > 1;
   const printed = mushafLook.use()[0] === 'printed' && !slice;
   const rule = printed ? 'transparent' : palette.rule;
@@ -288,6 +291,10 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
 
   const counts: Record<string, number> = {};
   titled?.forEach((steps, surah) => { counts[`${surah}:1`] = steps - 1; });
+  const indexLink = (tab: IndexTab, label: string, content: React.ReactNode, stretch = false) =>
+    onIndex ? <Tap accessibilityRole="button" accessibilityLabel={label} onPress={() => onIndex(tab, page)}
+      style={stretch ? { flex: 1, justifyContent: 'center' } : { alignSelf: 'center' }}>{content}</Tap> : content;
+  const hizb = onIndex && !slice && !anonymous ? `الحزب ${num(hizbAt(page))}` : '';
   let surahHere = top;
 
   return (
@@ -295,13 +302,15 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
       style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02 }}>
       {!slice && !anonymous && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
-        <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{`الجزء ${juzName(data.juz)}`}</Text>
+        {indexLink('juz', `فهرس الأجزاء، الجزء ${num(data.juz)}`, <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexGrow: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{`الجزء ${juzName(data.juz)}`}</Text>, true)}
+        {indexLink('hizb', `فهرس الأحزاب، ${badges.find(label => label.includes('الحزب')) ?? hizb}`,
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+          {hizb && !badges.some(label => label.includes('الحزب')) && <Text style={{ color: palette.muted, fontSize: small }}>{hizb}</Text>}
           {badges.map(label => (printed
             ? <PrintedBadge key={label} label={label} palette={palette} />
             : <Text key={label} style={{ borderWidth: 1, borderColor: label === 'سجدة' ? palette.accent : palette.rule, color: label === 'سجدة' ? palette.ink : palette.muted, borderRadius: 10, paddingHorizontal: 7, fontSize: 11, lineHeight: 18 }}>{label}</Text>))}
-        </View>
-        <Text style={[{ flex: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{current && names[current] ? names[current] : ''}</Text>
+        </View>)}
+        {indexLink('surah', `فهرس السور، ${current ? names[current] : ''}`, <Text numberOfLines={1} adjustsFontSizeToFit style={[{ flexGrow: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{current && names[current] ? names[current] : ''}</Text>, true)}
       </View>}
       <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: rule }}>
         {printed && <PrintedFrame out={1 + width * PAGE_MARGIN} room={width * PAGE_MARGIN + RULES} palette={palette} />}
@@ -414,7 +423,7 @@ function MeasuredPage({ measureKey, page, data, model, palette, width, height, t
         </View>
       </View>
       {!slice && !anonymous && <View style={{ height: footerOf(width), marginTop: width * (printed ? PAGE_MARGIN : NUMBER_GAP), marginBottom: width * (printed ? 0 : PAGE_MARGIN - NUMBER_GAP) }}>
-        <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{num(page)}</Text>
+        {indexLink('page', `فهرس الصفحات، صفحة ${num(page)}`, <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small, lineHeight: small * 1.25 }}>{num(page)}</Text>)}
       </View>}
     </View>
   );

@@ -1,6 +1,8 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { EyeOff } from 'lucide-react-native';
+import { Tap } from '@/ui/Tap';
+import { INDEX_TABS, indexDivisions, type Division, type IndexStart, type IndexTab } from '@/lib/readerIndex';
 import { Text } from '@/ui/Text';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { juzGroups, matchesSurah, parseReference, type IndexSurah } from '@shared/quran/juzIndex';
@@ -33,12 +35,14 @@ const SURAH_ROW = 44;
 
 
 type Row =
+  | ({ kind: 'division' } & Division)
   | { kind: 'juz'; juz: number; page: number; key: string }
   | { kind: 'surah'; number: number; name: string; from: number; page: number }
   | { kind: 'count'; count: number }
   | { kind: 'ayah'; key: string; page: number };
 
-export function IndexSheet({ open, onClose, onJump, memorize, palette, page, recite, query: asked }: {
+export function IndexSheet({ open, onClose, onJump, memorize, palette, page: readingPage, recite, query: asked, startAt }: {
+  startAt?: IndexStart | null;
   open: boolean;
   query?: string | null;
   page: number;
@@ -49,13 +53,21 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
   recite?: boolean;
 }) {
   const [query, setQuery] = useState('');
-  useAdjustOn([open, asked], () => { if (open && asked) setQuery(asked); });
+  const page = startAt?.page ?? readingPage;
+  const [tab, setTab] = useState<IndexTab>('surah');
+  useAdjustOn([open, asked, startAt], () => {
+    if (open) { setTab(startAt?.tab ?? 'surah'); setQuery(asked ?? ''); }
+  });
+  const label = tab === 'surah' ? 'ابحث عن سورة أو آية' : tab === 'page' ? 'رقم الصفحة' : tab === 'juz' ? 'رقم الجزء أو اسمه' : 'رقم الحزب';
   const groups = useMemo(() => juzGroups(surahs), []);
-  const reference = parseReference(query, surahs);
-  const words = !reference && searchable(query) ? query.trim() : '';
+  const reference = tab === 'surah' ? parseReference(query, surahs) : null;
+  const words = tab === 'surah' && !reference && searchable(query) ? query.trim() : '';
   const { query: typed, found, waiting } = useSearch(words, ayahKeysFound);
 
   const rows = useMemo<Row[]>(() => {
+    if (!open) return [];
+    if (tab !== 'surah') return indexDivisions(tab, page, query).map(row => ({ kind: 'division', ...row }));
+    if (!recite && !query.trim()) return surahs.map(row => ({ kind: 'surah', number: row.number, name: name(row), from: 1, page: row.page }));
     const keep = (surah: IndexSurah) => (reference ? surah.number === reference.surah.number : !query.trim() || matchesSurah(surah, query));
     const list: Row[] = groups.flatMap(group => {
       const entries = group.entries.filter(entry => keep(entry.surah));
@@ -67,14 +79,16 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
     });
     if (!found?.length) return list;
     return [...list, { kind: 'count', count: found.length }, ...found.map((key): Row => ({ kind: 'ayah', key, page: pageOfAyah(key) ?? 1 }))];
-  }, [groups, query, reference, found]);
+  }, [open, tab, page, recite, groups, query, reference, found]);
 
   const plain = !rows.some(row => row.kind === 'ayah');
   const here = useMemo(() => {
+    if (!rows.length) return -1;
     let at = -1;
-    rows.forEach((row, index) => { if (row.kind === 'surah' && row.page <= page) at = index; });
+    const current = startAt?.tab === 'surah' ? Number(firstAyahOfPage(page).split(':')[0]) : undefined;
+    rows.forEach((row, index) => { if (row.kind === 'division' ? row.page <= page : row.kind === 'surah' && (!current || row.number === current) && row.page <= page) at = index; });
     return at;
-  }, [rows, page]);
+  }, [rows, page, startAt]);
   const offsets = useMemo(() => rows.reduce<number[]>((tops, row) => {
     tops.push(tops[tops.length - 1] + (row.kind === 'juz' ? JUZ_ROW : SURAH_ROW));
     return tops;
@@ -88,9 +102,10 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
   return (
     <Sheet open={open} onClose={onClose} palette={palette} tall title={recite ? 'اختر ما تسمّعه' : 'الفهرس'}>
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
+        {!recite && <Tabs options={INDEX_TABS} palette={palette} value={tab} onChange={next => { setTab(next); setQuery(''); }} />}
         {recite && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>اختر سورة أو جزءًا أو آية. تُخفى الآيات في مواضعها من الصفحة، وتُظهر كل لمسة الآية التالية.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو ٢:٢٥٥، أو كلمات" label="ابحث عن سورة أو آية" palette={palette}
+          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder={tab === 'surah' ? 'سورة، أو ٢:٢٥٥، أو كلمات' : label} label={label} palette={palette}
             onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
           {away && <IconButton name="فاصلتك" Icon={FasilaIcon} label={`عد إلى فاصلتك، ${ayahPlace(away.key)}`} tone="ink" onPress={() => go({ page: away.page, key: away.key, mark: false })}
             render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled />} />}
@@ -102,13 +117,23 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page, rec
             <Text style={{ color: palette.ink, fontSize: 16 }}>افتح {name(reference.surah)} {num(reference.ayah)}</Text>
           </Pressable>
         )}
-        {query.trim() && rows.length === 0 && !waiting && !onlyWaits(query) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
+        {query.trim() && rows.length === 0 && !waiting && !onlyWaits(query) && <Empty text={tab === 'surah' ? 'لا توجد سورة ولا آية بهذا النص.' : 'لا توجد نتائج في هذا الفهرس.'} palette={palette} />}
       </View>
-      <FlatList key={plain ? 'places' : 'ayat'} data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
+      <FlatList key={plain ? tab : 'ayat'} data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={30} style={{ flex: 1 }}
         initialScrollIndex={start || undefined}
         getItemLayout={plain ? (_, index) => ({ length: rows[index]?.kind === 'juz' ? JUZ_ROW : SURAH_ROW, offset: offsets[index] ?? 0, index }) : undefined}
         renderItem={({ item: row, index }) => {
+          if (row.kind === 'division') {
+            const place = ayahPlace(row.key);
+            const mark = hereRow(palette, index === here && !query.trim(), { padding: 16, label: `${row.label}، ${place}، ص ${num(row.page)}` });
+            return <Tap accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel} onPress={() => go({ page: row.page, key: row.key, mark: tab !== 'page' })}
+              style={{ height: SURAH_ROW, flexDirection: 'row', alignItems: 'center', gap: 8, ...mark.style }}>
+              <Text style={{ color: palette.ink, fontSize: 16 }}>{row.label}</Text>
+              <Text style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{place}</Text>
+              {tab !== 'page' && <Text style={{ color: palette.muted, fontSize: 13 }}>ص {num(row.page)}</Text>}
+            </Tap>;
+          }
           if (row.kind === 'juz') return (
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: false })} accessibilityRole="link"
               style={{ height: JUZ_ROW, flexDirection: 'row', alignItems: 'flex-end', borderBottomWidth: 1, borderColor: palette.rule, paddingHorizontal: 16, paddingBottom: 4 }}>

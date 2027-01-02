@@ -82,6 +82,20 @@ test.describe('opening at a page in the middle of the mushaf', () => {
   });
 });
 
+test('printed headings open their own list and the half-hizb opens at its own ayah', async ({ page }) => {
+  await open(page, '/mushaf?at=18:32');
+  const header = page.getByRole('button', { name: /^فهرس الأحزاب، نصف الحزب ٣٠/ });
+  await expect(header).toBeVisible();
+  await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).not.toBeInViewport();
+  await header.click();
+  await expect(page.getByRole('link', { name: /^نصف الحزب ٣٠، .* ٣٢، ص ٢٩٧، أنت هنا/ })).toBeInViewport();
+  await page.getByText('الصفحات', { exact: true }).click();
+  await page.getByPlaceholder('رقم الصفحة').fill('٢٩٨');
+  await page.getByRole('link', { name: /^صفحة ٢٩٨،/ }).click();
+  await expect(page.getByRole('button', { name: 'فهرس الصفحات، صفحة ٢٩٨' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'فهرس الأحزاب، الحزب ٣٠' })).toBeVisible();
+});
+
 test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
