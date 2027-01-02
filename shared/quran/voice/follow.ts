@@ -5,19 +5,19 @@ export type WordHeard = 'right' | 'wrong' | 'skipped' | 'pending' | 'ahead';
 export type VowelSlip = { at: number; said: Vowel; want: Vowel };
 export type Followed = { heard: WordHeard; until: number; slips: VowelSlip[]; vowels: number; latest: number; full: boolean };
 export type Following = { followed: Followed[]; passed: { word: number; until: number }[]; cost: number; finished: boolean };
-type Setting = { finished: boolean; doubt?: Doubt; from?: number; known?: number; spare?: (word: number) => boolean; leaps?: boolean; freeAfter?: number };
+type Setting = { finished: boolean; doubt?: Doubt; from?: number; known?: number; spare?: (word: number) => boolean; opens?: (word: number) => boolean; leaps?: boolean; freeAfter?: number };
 
 const SAID_SHARE = 0.5;
 const STRAY_SOUNDS = 3;
 const LEAD_DOUBT = 1.5;
 const EITHER_VOWEL = /^ضَعۡف/;
 const SURE: Doubt = () => Infinity;
-const NONE_SPARE = () => false;
+const NONE = () => false;
 
-export function follow(words: readonly string[], heard: string, { finished: paused, doubt = SURE, from = 0, known = -1, spare = NONE_SPARE, leaps = false, freeAfter = Infinity }: Setting): Following {
+export function follow(words: readonly string[], heard: string, { finished: paused, doubt = SURE, from = 0, known = -1, spare = NONE, opens = NONE, leaps = false, freeAfter = Infinity }: Setting): Following {
   const want = expectedSounds(words);
   const sounds = heardSounds(heard);
-  const { visits, end, trailing, cost } = align(want, sounds, { doubt, from, known, spare, leaps, freeAfter });
+  const { visits, end, trailing, cost } = align(want, sounds, { doubt, from, known, spare, opens, leaps, freeAfter });
   const finished = paused || (end === want.length && trailing >= STRAY_SOUNDS);
   const last = visits.at(-1);
   const next = want[end]?.word;
@@ -57,7 +57,7 @@ export function follow(words: readonly string[], heard: string, { finished: paus
 export const followRecitation = (words: readonly string[], heard: string, finished: boolean): Followed[] => follow(words, heard, { finished }).followed;
 
 export function followOpening(leads: readonly (readonly string[])[], words: readonly string[], heard: string, setting: Setting): Following & { sure: boolean } {
-  const { spare = NONE_SPARE } = setting;
+  const { spare = NONE } = setting;
   const plain = follow(words, heard, setting);
   const led = leads.map(lead => {
     const { followed, passed, cost, finished } = follow([...lead, ...words], heard, { ...setting, spare: word => spare(word - lead.length) });
