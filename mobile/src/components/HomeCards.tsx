@@ -36,7 +36,7 @@ const WAYS: Record<CardWay['to'], { label: string; name: string; Icon: (props: L
 
 export const NOTE_LABEL = 'تأمل';
 
-export function ShelfHead({ card, palette, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: { card: SavedCard; palette: Palette;
+function ShelfHead({ card, palette, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: { card: SavedCard; palette: Palette;
   Icon?: (props: LucideProps) => React.ReactNode; label?: string }) {
   return <PostHead Icon={Icon} title={label} palette={palette} />;
 }
