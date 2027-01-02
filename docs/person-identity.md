@@ -33,10 +33,10 @@ A record made since 2027-01-02 says what its sex rests on in `shownBy`. Older re
 
 | `kind` | What shows it |
 | --- | --- |
-| `FULL_NAME` | A page that names the person with «بن», «بنت», «ابنه» or «أمه حمنة». |
+| `FULL_NAME` | A page that prints the person's own name followed by «بن» or «بنت». |
 | `WORDS` | Other words about the person: «أُمَيْنَةُ ابْنَتِي», «وَهُوَ أَصْغَرُهُم». |
 | `TANWIN` | The ending of the name: «وَعَبَّاسٌ». A woman's name of more than three letters takes no tanwin. |
-| `NAME` | Nothing but the name. `confirmedBy` and `on` say who confirmed it and when. |
+| `NAME` | Nothing but the name. `confirmedBy` is `owner`, since an agent's guess doesn't count, and `on` is the date. |
 
 - `source` is a folder of `data/history/sources/` or a `turath-` name in `data/inputs.lock.json`. `volume` is the
   folder's number, so the printed Siyar volume plus three. `words` is the page's text, letter for letter.

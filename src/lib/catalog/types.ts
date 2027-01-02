@@ -23,7 +23,7 @@ export type Sex = (typeof SEXES)[number];
 // see docs/person-identity.md
 export type SexEvidence =
   | { readonly kind: 'TANWIN' | 'FULL_NAME' | 'WORDS'; readonly source: string; readonly volume: number; readonly page: string; readonly words: string }
-  | { readonly kind: 'NAME'; readonly confirmedBy: string; readonly on: string };
+  | { readonly kind: 'NAME'; readonly confirmedBy: 'owner'; readonly on: string };
 
 export interface ShownSex {
   readonly value: Sex;

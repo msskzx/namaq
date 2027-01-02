@@ -48,15 +48,17 @@ describe('one identity record for each person (docs/person-identity.md)', () => 
   });
 
   it('keeps the words that show a sex as the book prints them, or says who confirmed it from the name', () => {
-    const shown = [...identities.values()].flatMap(({ slug, sex }) => (sex?.shownBy ? [{ slug, value: sex.value, by: sex.shownBy }] : []));
+    const shown = [...identities.values()].flatMap(({ slug, name, sex }) => (sex?.shownBy ? [{ slug, name, value: sex.value, by: sex.shownBy }] : []));
     expect(shown.length).toBeGreaterThan(0);
-    const wrong = shown.filter(({ value, by }) => {
-      if (by.kind === 'NAME') return !by.confirmedBy || !/^\d{4}-\d{2}-\d{2}$/.test(by.on);
+    const wrong = shown.filter(({ name, value, by }) => {
+      if (by.kind === 'NAME') return by.confirmedBy !== 'owner' || !/^\d{4}-\d{2}-\d{2}$/.test(by.on);
       if (!pageText(by.source, by.volume, by.page).includes(by.words)) return true;
-      const last = by.words.split(' ').at(-1)!;
-      const letters = strip(last).replace(/^و(?=.{4})/u, '').replace(/ا$/u, '');
-      if (by.kind === 'TANWIN') return value !== 'MALE' || !/[\u064b-\u064d]/u.test(last) || letters.length < 4;
-      return by.kind === 'FULL_NAME' && !(value === 'MALE' ? /(^|\s)و?ا?بن[هي]?\s/u : /(^|\s)(بنت|ابنة)\s/u).test(strip(by.words));
+      const given = strip(name).split(' ').slice(0, /^(عبي?د|أم|أبو) /u.test(strip(name)) ? 2 : 1).join(' ');
+      if (by.kind === 'TANWIN') {
+        const last = by.words.split(' ').at(-1)!;
+        return value !== 'MALE' || given.length < 4 || !/[\u064b-\u064d]/u.test(last) || !new RegExp(`^و?${given}ا?$`, 'u').test(strip(last));
+      }
+      return by.kind === 'FULL_NAME' && !new RegExp(`(^|\\s)و?${given}\\s+${value === 'MALE' ? '(بن|ابن)' : '(بنت|ابنة)'}\\s`, 'u').test(strip(by.words));
     }).map(({ slug }) => slug);
     expect(wrong).toEqual([]);
   }, 60_000);

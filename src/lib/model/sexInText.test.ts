@@ -64,11 +64,12 @@ describe('a person\'s sex from the book\'s words', () => {
     expect(read).toBeGreaterThan(0);
   }, 60_000);
 
-  it('gives every parent, child, spouse and cousin in the app a sex, or a record that says why not', () => {
+  it('gives every parent, child, spouse and cousin in the app a sex, or a child a record that says why not', () => {
     const people: AppPerson[] = allPeople();
     const identities = loadIdentities(identityRoot);
-    const unsexed = people.flatMap((person) => [...person.parents, ...person.children, ...person.spouses, ...person.cousins]
-      .filter((link) => !link.sex && !identities.get(link.slug)?.sexUnknown).map((link) => `${person.slug} → ${link.slug}`));
+    const unsexed = people.flatMap((person) => [...person.parents, ...person.spouses, ...person.cousins,
+      ...person.children.filter((child) => !identities.get(child.slug)?.sexUnknown)]
+      .filter((link) => !link.sex).map((link) => `${person.slug} → ${link.slug}`));
     expect(unsexed).toEqual([]);
   });
 });
