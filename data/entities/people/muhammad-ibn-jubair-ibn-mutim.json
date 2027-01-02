@@ -1,6 +1,16 @@
 {
   "slug": "muhammad-ibn-jubair-ibn-mutim",
   "name": "محمد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "95",
+      "words": "الفَقِيْهَانِ مُحَمَّدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-18-jubair-ibn-mutim",
     "mention": "m_jb_c_muhammad"

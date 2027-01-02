@@ -1,6 +1,16 @@
 {
   "slug": "abdullah-ibn-uthman-ibn-affan",
   "name": "عبد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 3,
+      "page": "149",
+      "words": "عبد الله، وبه كان يكنى"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v3-uthman",
     "mention": "m_o_abdullah"

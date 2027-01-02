@@ -1,6 +1,16 @@
 {
   "slug": "asim-ibn-umar",
   "name": "عاصم",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1699",
+      "volume": 2,
+      "page": "571",
+      "words": "عَبْدِ اللَّهِ بْنِ الزُّبَيْرِ وَعَاصِمِ بْنِ عُمَرَ بْنِ الْخَطَّابِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v3-umar",
     "mention": "m_u_c_asim"

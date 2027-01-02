@@ -1,6 +1,16 @@
 {
   "slug": "ali-ibn-al-husayn",
   "name": "علي زين العابدين",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "321",
+      "words": "وَعَلِيٌّ زِينُ العَابِديْنَ، وَذُرِّيَتُهُ عَدَدٌ كَثِيْرٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-48-husayn",
     "mention": "m_hu67"

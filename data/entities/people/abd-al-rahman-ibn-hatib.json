@@ -1,6 +1,16 @@
 {
   "slug": "abd-al-rahman-ibn-hatib",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "44",
+      "words": "عَبْدِ الرَّحْمَنِ بنِ حَاطِبٍ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-9-hatib",
     "mention": "m_ht_c_abdrahman"

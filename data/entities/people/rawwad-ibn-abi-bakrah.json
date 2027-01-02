@@ -1,6 +1,16 @@
 {
   "slug": "rawwad-ibn-abi-bakrah",
   "name": "رواد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "6",
+      "words": "وَلَدَاهُ؛ رَوَّادٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-1-abu-bakrah",
     "mention": "m_bk_c_rawwad"

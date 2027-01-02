@@ -1,6 +1,16 @@
 {
   "slug": "abbas-ibn-mabad-ibn-al-abbas",
   "name": "عباس",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "442",
+      "words": "اللهِ، وَعَبَّاسٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-83-mabad-ibn-al-abbas",
     "mention": "m_ma_c_abbas"

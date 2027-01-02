@@ -1,6 +1,16 @@
 {
   "slug": "khalid-ibn-amr-ibn-hurayth",
   "name": "خالد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "419",
+      "words": "وَيَحْيَى، وَخَالِدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-70-amr-ibn-hurayth",
     "mention": "m_ah_c_khalid"

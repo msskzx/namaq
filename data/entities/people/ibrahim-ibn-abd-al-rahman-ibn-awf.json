@@ -1,6 +1,16 @@
 {
   "slug": "ibrahim-ibn-abd-al-rahman-ibn-awf",
   "name": "إبراهيم",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 1,
+      "page": "35",
+      "words": "إبراهيم بن عبد الرحمن بن عوف"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-49-umm-kulthum-bint-uqbah",
     "mention": "m_ku_ibrahim"

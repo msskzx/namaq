@@ -1,6 +1,16 @@
 {
   "slug": "jadah-ibn-hubayrah",
   "name": "جعدة",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-25794",
+      "volume": 15,
+      "page": "336",
+      "words": "جعدة بن هبيرة المخزومي، ابن أم هانىء بنت أبي طالب"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-56-umm-hani",
     "mention": "m_hn_jadah"

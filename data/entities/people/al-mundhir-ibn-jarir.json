@@ -1,6 +1,16 @@
 {
   "slug": "al-mundhir-ibn-jarir",
   "name": "المنذر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1727",
+      "volume": 2,
+      "page": "704",
+      "words": "عَنْ الْمُنْذِرِ بْنِ جَرِيرٍ، عَنْ أَبِيهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-108-jarir",
     "mention": "m_jr_c_mundhir"

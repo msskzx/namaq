@@ -1,6 +1,16 @@
 {
   "slug": "muhammad-ibn-talhah",
   "name": "محمد السجاد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 4,
+      "page": "40",
+      "words": "أَفْضَلُهُمْ: مُحَمَّدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-2-talhah",
     "mention": "m_t_sajjad"

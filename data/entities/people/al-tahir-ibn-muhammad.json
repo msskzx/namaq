@@ -1,6 +1,16 @@
 {
   "slug": "al-tahir-ibn-muhammad",
   "name": "الطاهر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "zad-al-maad-risalah",
+      "volume": 1,
+      "page": "101",
+      "words": "أَنَّهُمَا لَقَبَانِ لَهُ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-sira-prophet",
     "mention": "m_p_k_tahir"

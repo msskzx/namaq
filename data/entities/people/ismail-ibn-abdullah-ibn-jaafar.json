@@ -1,6 +1,16 @@
 {
   "slug": "ismail-ibn-abdullah-ibn-jaafar",
   "name": "إسماعيل",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 2,
+      "page": "419",
+      "words": "إسماعيل بن عبد الله بن جعفر، عن أبيه"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-93-abdullah-ibn-jaafar",
     "mention": "m_aj_c_ismail"

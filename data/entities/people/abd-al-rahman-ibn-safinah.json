@@ -1,6 +1,14 @@
 {
   "slug": "abd-al-rahman-ibn-safinah",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-29-safinah",
     "mention": "m_sf38"

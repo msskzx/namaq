@@ -1,6 +1,16 @@
 {
   "slug": "ali-al-akbar-ibn-al-husayn",
   "name": "علي الأكبر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "321",
+      "words": "عَلِيٌّ الأَكْبَرُ الَّذِي قُتِلَ مَعَ أَبِيْهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-48-husayn",
     "mention": "m_hu64"

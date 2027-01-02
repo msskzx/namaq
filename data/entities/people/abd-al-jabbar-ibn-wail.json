@@ -1,6 +1,14 @@
 {
   "slug": "abd-al-jabbar-ibn-wail",
   "name": "عبد الجبار",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-122-wail-ibn-hujr",
     "mention": "m_wl_c_abdjabbar"

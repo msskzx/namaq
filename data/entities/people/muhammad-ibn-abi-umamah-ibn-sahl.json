@@ -1,6 +1,16 @@
 {
   "slug": "muhammad-ibn-abi-umamah-ibn-sahl",
   "name": "محمد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "518",
+      "words": "وَابْنَاهُ؛ مُحَمَّدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-125-abu-umamah-ibn-sahl",
     "mention": "m_au_c_muhammad"

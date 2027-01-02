@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { allPeople } from '@shared/peopleDirectory';
 const people = allPeople();
+import { pinnedJson } from '../../../scripts/inputs/pinned';
+import { loadStorePage } from '../history/sourceStore';
 import { loadModel } from '../model/load';
 import { nameFromMention } from '../model/name';
 import { profilesFromModel } from '../model/profile';
@@ -10,6 +12,23 @@ import { legacyUnreviewed, SEXES } from './types';
 const identities = loadIdentities();
 const folders = loadModel('.');
 const profiles = profilesFromModel(folders, '.');
+const turath = new Map<string, Map<string, string>>();
+const spaced = (text: string) => text.replace(/<[^>]+>/gu, '').replace(/\s+/gu, ' ');
+
+function pageText(source: string, volume: number, page: string): string {
+  if (!source.startsWith('turath-')) return spaced(loadStorePage('.', source, volume, page)?.body ?? '');
+  let pages = turath.get(source);
+  if (!pages) {
+    pages = new Map();
+    for (const each of pinnedJson<{ pages: { text: string; vol?: string; page?: number }[] }>(source).pages) {
+      const key = `${each.vol}/${each.page}`;
+      pages.set(key, `${pages.get(key) ?? ''} ${each.text}`);
+    }
+    turath.set(source, pages);
+  }
+  return spaced(pages.get(`${volume}/${page}`) ?? '');
+}
+
 const strip = (text: string) => text.replace(/[ً-ْٰـ]/g, '');
 
 describe('one identity record for each person (docs/person-identity.md)', () => {
@@ -23,10 +42,24 @@ describe('one identity record for each person (docs/person-identity.md)', () => 
     }
   });
 
-  it('gives a sex only as a known value, cited or marked as owed', () => {
-    const wrong = [...identities.values()].filter(({ sex }) => sex && (!SEXES.includes(sex.value) || !(sex.claims === legacyUnreviewed || sex.claims.length > 0))).map((record) => record.slug);
+  it('gives a sex only as a known value, cited, marked as owed, or with what shows it', () => {
+    const wrong = [...identities.values()].filter(({ sex }) => sex && (!SEXES.includes(sex.value) || !(sex.shownBy || sex.claims === legacyUnreviewed || sex.claims.length > 0))).map((record) => record.slug);
     expect(wrong).toEqual([]);
   });
+
+  it('keeps the words that show a sex as the book prints them, or says who confirmed it from the name', () => {
+    const shown = [...identities.values()].flatMap(({ slug, sex }) => (sex?.shownBy ? [{ slug, value: sex.value, by: sex.shownBy }] : []));
+    expect(shown.length).toBeGreaterThan(0);
+    const wrong = shown.filter(({ value, by }) => {
+      if (by.kind === 'NAME') return !by.confirmedBy || !/^\d{4}-\d{2}-\d{2}$/.test(by.on);
+      if (!pageText(by.source, by.volume, by.page).includes(by.words)) return true;
+      const last = by.words.split(' ').at(-1)!;
+      const letters = strip(last).replace(/^و(?=.{4})/u, '').replace(/ا$/u, '');
+      if (by.kind === 'TANWIN') return value !== 'MALE' || !/[\u064b-\u064d]/u.test(last) || letters.length < 4;
+      return by.kind === 'FULL_NAME' && !(value === 'MALE' ? /(^|\s)و?ا?بن[هي]?\s/u : /(^|\s)(بنت|ابنة)\s/u).test(strip(by.words));
+    }).map(({ slug }) => slug);
+    expect(wrong).toEqual([]);
+  }, 60_000);
 
   it('gives everyone with an entry of their own a record, and the app shows its name', () => {
     expect(people.length).toBeGreaterThan(0);

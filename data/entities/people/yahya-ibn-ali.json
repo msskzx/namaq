@@ -1,6 +1,16 @@
 {
   "slug": "yahya-ibn-ali",
   "name": "يحيى",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-25794",
+      "volume": 3,
+      "page": "271",
+      "words": "ويحيى بن علي بن أبي طالب لأمهما"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-51-asma-bint-umays",
     "mention": "m_au_a_yahya"

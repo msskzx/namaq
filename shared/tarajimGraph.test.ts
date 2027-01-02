@@ -139,13 +139,13 @@ describe('joinAll', () => {
 
 describe('a tie to someone the book does not say is a man or a woman', () => {
   it('is named by a word for either, never as a son or a brother', () => {
-    const kaysah = graph.nodes.get('kaysah-bint-abi-bakrah')!;
-    expect(kaysah.sex).toBeUndefined();
+    const kaysah = { ...graph.nodes.get('kaysah-bint-abi-bakrah')!, sex: undefined };
+    const unsaid = { ...graph, nodes: new Map([...graph.nodes, [kaysah.slug, kaysah]]) };
     expect(tieWord('child', kaysah.sex, 'MALE')).toBe('ولده');
     expect(tieWord('sibling', undefined, 'FEMALE')).toBe('من إخوتها');
     expect(tieOf('child', kaysah.sex)).toBe('ولدُ');
-    const step = joinAll(graph, ['abu-bakrah-al-thaqafi', kaysah.slug], { kinds: FAMILY_KINDS, hop: false }).steps[0];
-    expect(tieName(graph, step).word).toBe('ولد');
+    const step = joinAll(unsaid, ['abu-bakrah-al-thaqafi', kaysah.slug], { kinds: FAMILY_KINDS, hop: false }).steps[0];
+    expect(tieName(unsaid, step).word).toBe('ولد');
   });
 
   it('is a brother or a sister once the book says so («قريبة أخت الصديق»)', () => {

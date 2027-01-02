@@ -1,6 +1,16 @@
 {
   "slug": "hani-ibn-hubayrah",
   "name": "هانئ",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "312",
+      "words": "وَجَعْدَةَ، وَهَانِئاً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-56-umm-hani",
     "mention": "m_hn_hani"

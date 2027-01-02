@@ -1,6 +1,14 @@
 {
   "slug": "ayyub-ibn-jarir",
   "name": "أيوب",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-108-jarir",
     "mention": "m_jr_c_ayyub"

@@ -1,6 +1,16 @@
 {
   "slug": "yahya-ibn-utbah-ibn-abd",
   "name": "يحيى",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-25794",
+      "volume": 29,
+      "page": "191",
+      "words": "عن يحيى بن عتبة بن عبد، عن أبيه"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-68-utbah-ibn-abd",
     "mention": "m_ta_c_yahya"

@@ -1,6 +1,16 @@
 {
   "slug": "muhammad-ibn-abdullah-ibn-abbas",
   "name": "محمد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "333",
+      "words": "وَالفَضْلُ، وَمُحَمَّدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-51-ibn-abbas",
     "mention": "m_ib43"

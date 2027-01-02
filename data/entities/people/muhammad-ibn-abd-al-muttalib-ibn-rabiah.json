@@ -1,6 +1,16 @@
 {
   "slug": "muhammad-ibn-abd-al-muttalib-ibn-rabiah",
   "name": "محمد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "112",
+      "words": "وَالِدُ مُحَمَّدٍ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-22-abd-al-muttalib",
     "mention": "m_am16"
