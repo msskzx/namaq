@@ -19,7 +19,7 @@ export default function BattlePartScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
-        {head ? <PageHead art={head.art} title={head.title} palette={palette} /> : null}
+        {head ? <PageHead art={head.art} title={head.title} line={head.line} palette={palette} /> : null}
         {battle && part ? <BattlePartView battle={battle} part={part} palette={palette} /> : null}
       </ScrollView>
     </PicturePage>

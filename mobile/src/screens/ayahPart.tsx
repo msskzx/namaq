@@ -64,7 +64,7 @@ export default function AyahPartScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
-        {head ? <PageHead art={head.art} title={head.title} palette={palette} /> : null}
+        {head ? <PageHead art={head.art} title={head.title} line={head.line} palette={palette} /> : null}
         {part ? <PartView ayah={key} part={part} word={params.word === undefined ? undefined : Number(params.word)} scholar={isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} /> : null}
       </ScrollView>
     </PicturePage>

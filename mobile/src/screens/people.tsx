@@ -18,6 +18,7 @@ import PeoplePicture from '@/components/tarajim/PeoplePicture';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export default function PeopleScreen() {
   const { palette, onScroll, atHead } = usePicturePage('people');
@@ -45,7 +46,7 @@ export default function PeopleScreen() {
     <PicturePage palette={palette} atHead={headed && atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
       <ScrollView onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: headed ? 0 : topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
-        {headed ? <PageHead art="people" title="كل التراجم" palette={palette} /> : null}
+        {headed ? <PageHead art="people" title="كل التراجم" line={SECTION_LINE.people} palette={palette} /> : null}
         {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><PeoplePicture of={title!} /></View> : null}
         {group ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{group}</Text> : null}
         {!group && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
