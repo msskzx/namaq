@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { groupWay, pageWay, type Way } from '@/lib/ways';
+import { pageWay, type Way } from '@/lib/ways';
 import type { GuideStepId } from '@/lib/guideSteps';
 import HubGuide, { GuideStop, useNoteRoom, type Scroller } from '@/components/HubGuide';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
-import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -20,24 +19,13 @@ import { SECTION_LINE } from '@/lib/sectionLines';
 
 type DoorLink = { label: string; line: string; picture: number; way: Way; step?: GuideStepId; skyLight?: boolean };
 
-const GROUP_DOOR: Record<string, Omit<DoorLink, 'label' | 'way'> & { label?: string }> = {
-  'the-ten-promised-paradise': { label: 'العشرة المبشرون', line: 'بشّرهم النبي ﷺ بالجنة', picture: require('../../assets/doors/the_ten.webp') },
-  'mother-of-believers': { line: 'زوجات النبي ﷺ', picture: require('../../assets/doors/mothers.webp') },
-  'daughter-of-prophet': { line: 'زينب ورقية وأم كلثوم وفاطمة', picture: require('../../assets/doors/daughters.webp') },
-  'al-sabiqoon': { line: 'أوائل من أسلم', picture: require('../../assets/doors/sabiqun.webp') },
-  naqib: { line: 'اختارهم الأنصار في بيعة العقبة', picture: require('../../assets/doors/naqibs.webp') },
-};
-
-const FIRST: readonly DoorLink[] = [
+const EVENTS: readonly DoorLink[] = [
   { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories'), step: 'story', skyLight: true },
   { label: 'الغزوات والمعارك', line: SECTION_LINE.battles, picture: require('../../assets/doors/battles.webp'), way: pageWay('/battles'), step: 'battle', skyLight: true },
   { label: 'الخريطة', line: 'أين وقعت الأحداث وأين عاشوا', picture: require('../../assets/doors/map.webp'), way: pageWay('/atlas'), step: 'map' },
 ];
 const PEOPLE: readonly DoorLink[] = [
   { label: 'كل التراجم', line: SECTION_LINE.people, picture: require('../../assets/doors/people.webp'), way: pageWay('/people'), step: 'person' },
-  ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, ...GROUP_DOOR[key], way: groupWay(key) })),
-];
-const TOGETHER: readonly DoorLink[] = [
   { label: 'النسب', line: SECTION_LINE.nasab, picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab'), step: 'nasab' },
   { label: 'العلاقات', line: SECTION_LINE.ties, picture: require('../../assets/doors/ties.webp'), way: pageWay('/between'), step: 'between' },
   { label: 'حياتهم معًا', line: SECTION_LINE.life, picture: require('../../assets/doors/life.webp'), way: pageWay('/life'), step: 'life' },
@@ -78,11 +66,10 @@ export default function TarajimScreen() {
           <>
             <HubGuide hub="tarajim" scroll={scroll} palette={palette} />
             <ProphetCard palette={palette} />
-            <Doors links={FIRST} scroll={scroll} />
+            <HubHeading text="الأحداث والأماكن" palette={palette} />
+            <Doors links={EVENTS} scroll={scroll} />
             <HubHeading text="الأعلام" palette={palette} />
             <Doors links={PEOPLE} scroll={scroll} />
-            <HubHeading text="الصلات بينهم" palette={palette} />
-            <Doors links={TOGETHER} scroll={scroll} />
           </>
         )}
       </ScrollView>
