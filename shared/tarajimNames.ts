@@ -1,7 +1,7 @@
 import namesSkip from './data/tarajim/namesQuizSkip.json';
 import { bareName } from './tarajimLine';
 import { passage, type Passage } from './bookText';
-import { kunyaName, type AppPerson, type PersonFact } from './tarajim';
+import { kunyaName, type AppPerson, type PersonFact, type TieQuote } from './tarajim';
 
 type Reading = Pick<PersonFact, 'text' | 'id' | 'anonymous' | 'disputed'>;
 type Bearer<F extends Reading> = { slug: string; name: string; kunya: F[]; laqab: F[]; titles: (F & { shared?: boolean })[] };
@@ -50,6 +50,9 @@ const nameSentences = (fact: PersonFact): string[] => {
 const sentencePassage = (fact: PersonFact, text: string) => passage('siyar', Number(fact.refs[0]?.page ?? 0), text, true);
 
 export const namePassages = (fact: PersonFact): Passage[] => nameSentences(fact).map(text => sentencePassage(fact, text));
+
+export const tiePassages = ({ text, refs }: Pick<TieQuote, 'text' | 'refs'>): Passage[] =>
+  text.split('» «').filter(Boolean).map(words => passage('siyar', Number(refs[0]?.page ?? 0), words, true));
 
 export function nameSayings(name: CardName): { said: Passage; lit: string[] }[] {
   const sayings = new Map<string, { said: Passage; lit: string[] }>();

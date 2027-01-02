@@ -26,11 +26,12 @@ type Props = {
   clear: { top: number; bottom: number };
   start: { x: number; y: number };
   rest?: number;
+  raised?: boolean;
   palette: Palette;
   children: (fold: () => void) => React.ReactNode;
 };
 
-export default function FloatingBar({ id, label, Icon, live, says, screen, clear, start, rest, palette, children }: Props) {
+export default function FloatingBar({ id, label, Icon, live, says, screen, clear, start, rest, raised, palette, children }: Props) {
   const places = useSyncExternalStore(subscribeBarPlaces, readBarPlaces, serverBarPlaces);
   const saved = places[id];
   const folded = !!saved?.folded;
@@ -78,7 +79,7 @@ export default function FloatingBar({ id, label, Icon, live, says, screen, clear
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, maxWidth: width - SIDE * 2 }, placed]}
         onLayout={event => { w.set(event.nativeEvent.layout.width); h.set(event.nativeEvent.layout.height); }}>
         {folded ? (
-          <GlassBar label={label} style={styles.circle} plain>
+          <GlassBar label={label} style={styles.circle} plain raised={raised}>
             <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`${says ? `${says}، ` : ''}افتح ${label}`} style={[styles.fill, !!live && [fillStyle(palette, true), styles.round]]}>
               {live || <View><Icon size={22} color={palette.ink} /></View>}
             </Tap>

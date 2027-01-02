@@ -6,7 +6,7 @@
 flowchart RL
   me["الصلات"]
   style me stroke-width:3px
-  me -- "افتح ترجمة ‹›" --> out0["الترجمة"]
+  me -- "ترجمته" --> out0["الترجمة"]
   me -- "…" --> out1["ألقابه"]
   me -- "…" --> out2["التراجم"]
   me -- "النسب" --> out3["النسب"]
@@ -34,13 +34,14 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:86](../../mobile/src/components/TiesBetween.tsx#L86) |
-| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:90](../../mobile/src/components/TiesChain.tsx#L90) |
+| `TiesBetween` | (onPress) | [الترجمة](person.md) | [components/TiesBetween.tsx:82](../../mobile/src/components/TiesBetween.tsx#L82) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:99](../../mobile/src/components/TiesChain.tsx#L99) |
 | `NameChips` | ‹›، نصه في الكتاب | [ألقابه](person-titles.md) | [components/tarajim/NameChips.tsx:47](../../mobile/src/components/tarajim/NameChips.tsx#L47) |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:49](../../mobile/src/screens/ties.tsx#L49) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:75](../../mobile/src/screens/ties.tsx#L75) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:76](../../mobile/src/screens/ties.tsx#L76) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:88](../../mobile/src/screens/ties.tsx#L88) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:50](../../mobile/src/screens/ties.tsx#L50) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:67](../../mobile/src/screens/ties.tsx#L67) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:68](../../mobile/src/screens/ties.tsx#L68) |
+|  | (onPick) | [الترجمة](person.md) | [screens/ties.tsx:74](../../mobile/src/screens/ties.tsx#L74) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:80](../../mobile/src/screens/ties.tsx#L80) |
 
 ## Sheets
 

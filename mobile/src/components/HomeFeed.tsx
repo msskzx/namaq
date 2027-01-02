@@ -851,7 +851,7 @@ const ringList_ = () => {
   const window = Dimensions.get('window');
   const width = drawingWidth(window.width, window.height, pageRoom(window.width, window.height)) - 2 * PAGE_GUTTER;
   if (rings?.width !== width) {
-    rings = { width, list: ringList(tiesGraph(), allPeople(), slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null) };
+    rings = { width, list: ringList(tiesGraph(), allPeople(), slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug, undefined, slugs)), width) !== null) };
   }
   return rings.list;
 };
@@ -866,12 +866,13 @@ function RingPost({ id, palette: base }: { id: string; palette: Palette }) {
   const go = (slug: string) => openPerson(slug);
   const drawW = width - 2 * PAGE_GUTTER;
   const kin = ring.by === 'kin' ? kinOf(tiesGraph(), ring.slug, ring.kind) : undefined;
+  const doubted = ring.note ? [] : ring.doubted;
+  const inRing = [...ring.people, ...doubted.map(each => each.to)];
   const nodes = ring.people.map(slug => {
     const own = kin?.sure.find(each => each.to === slug);
-    return personNode(slug, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, own ? () => setTie(own) : undefined, ring.by === 'kin' ? ring.slug : undefined);
+    return personNode(slug, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, own ? () => setTie(own) : undefined, ring.by === 'kin' ? ring.slug : undefined, inRing);
   });
-  const doubted = ring.note ? [] : ring.doubted;
-  const withDoubted = [...nodes, ...doubted.map(each => ({ ...personNode(each.to, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, () => setTie(each), ring.by === 'kin' ? ring.slug : undefined), dashed: true }))];
+  const withDoubted = [...nodes, ...doubted.map(each => ({ ...personNode(each.to, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, () => setTie(each), ring.by === 'kin' ? ring.slug : undefined, inRing), dashed: true }))];
   const drawn = doubted.length && roundLayout(withDoubted.map(node => node.label), drawW) ? withDoubted : nodes;
   const owner = ring.by === 'title' ? undefined : tiesGraph().nodes.get(ring.slug)!;
   const middle = ring.by === 'title' ? ring.name : personName(owner!);
