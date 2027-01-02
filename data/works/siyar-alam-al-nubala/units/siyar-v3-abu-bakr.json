@@ -1706,6 +1706,154 @@
       "exact": "بدريا",
       "prefix": "وكان ",
       "suffix": "، فقال:"
+    },
+    {
+      "id": "sp_ab_anfaq",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "8",
+      "layer": "MAIN",
+      "exact": "أنفق أمواله على النبي صلى الله عليه وسلم وفي سبيل الله"
+    },
+    {
+      "id": "sp_ab_yaba2_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "وقال نافع بن عمر: حدثنا ابن أبي مليكة، عن عائشة أن رسول الله صلى الله عليه وسلم قال في مرضه"
+    },
+    {
+      "id": "sp_ab_yaba2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "لكيلا يطمع في أمر أبي بكر طامع ولا يتمنى متمن\"، ثم قال: \"يأبى الله ذلك والمسلمون"
+    },
+    {
+      "id": "sp_ab_zirr_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "وقال زائدة، عن عاصم عن زر، عن عبد الله قال"
+    },
+    {
+      "id": "sp_ab_zirr_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "فأتاهم عمر فقال"
+    },
+    {
+      "id": "sp_ab_zirr_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "عمر",
+      "prefix": "فأتاهم ",
+      "suffix": " فقال:"
+    },
+    {
+      "id": "sp_ab_zirr",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "12",
+      "layer": "MAIN",
+      "exact": "ألستم تعلمون أن رسول الله صلى الله عليه وسلم قد أمر أبا بكر فأم الناس، فأيكم تطيب نفسه أن يتقدم أبا بكر"
+    },
+    {
+      "id": "sp_ab_ubaydah_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "13",
+      "layer": "MAIN",
+      "exact": "وقال إسماعيل بن سميع، عن مسلم البطين، عن أبي البختري، قال: قال عمر لأبي عبيدة: ابسط يدك حتى أبايعك"
+    },
+    {
+      "id": "sp_ab_ubaydah_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "13",
+      "layer": "MAIN",
+      "exact": "لأبي عبيدة",
+      "prefix": "عمر ",
+      "suffix": ": ابسط"
+    },
+    {
+      "id": "sp_ab_ubaydah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "13",
+      "layer": "MAIN",
+      "exact": "ما كنت لأتقدم بين يدي رجل أمره رسول الله صلى الله عليه وسلم أن يؤمنا، فأمنا حتى مات رسول الله صلى الله عليه وسلم"
+    },
+    {
+      "id": "sp_ab_mal3_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "14",
+      "layer": "MAIN",
+      "exact": "وقالت عائشة",
+      "prefix": "البيت. ",
+      "suffix": ": لما"
+    },
+    {
+      "id": "sp_ab_mal3_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "14",
+      "layer": "MAIN",
+      "exact": "عائشة",
+      "prefix": "وقالت ",
+      "suffix": ": لما"
+    },
+    {
+      "id": "sp_ab_mal3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "14",
+      "layer": "MAIN",
+      "exact": "لما استخلف أبو بكر ألقى كل دينار ودرهم عنده في بيت المال"
+    },
+    {
+      "id": "sp_ab_khamr_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "15",
+      "layer": "MAIN",
+      "exact": "عروة، عن عائشة أنها كانت تدعو على من زعم أن أبا بكر قال هذه الأبيات، وقالت"
+    },
+    {
+      "id": "sp_ab_khamr_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "15",
+      "layer": "MAIN",
+      "exact": "عائشة",
+      "prefix": "عن ",
+      "suffix": " أنها"
+    },
+    {
+      "id": "sp_ab_khamr",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "15",
+      "layer": "MAIN",
+      "exact": "ولقد ترك هو وعثمان شرب الخمر في الجاهلية"
+    },
+    {
+      "id": "sp_ab_khamr_uthman_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "15",
+      "layer": "MAIN",
+      "exact": "وعثمان",
+      "prefix": "هو ",
+      "suffix": " شرب"
     }
   ],
   "reports": [
@@ -2414,6 +2562,72 @@
         "mention": "m_ab_hubab_by"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_yaba2",
+      "unit": "siyar-v3-abu-bakr",
+      "ordinal": 53,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_yaba2_isnad"
+      ],
+      "origin": {
+        "mention": "m_ab_yaba2_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_zirr",
+      "unit": "siyar-v3-abu-bakr",
+      "ordinal": 54,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_zirr_frame",
+        "sp_ab_zirr_isnad"
+      ],
+      "origin": {
+        "mention": "m_ab_zirr_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_ubaydah",
+      "unit": "siyar-v3-abu-bakr",
+      "ordinal": 55,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_ubaydah_frame"
+      ],
+      "origin": {
+        "mention": "m_ab_ubaydah_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_mal3",
+      "unit": "siyar-v3-abu-bakr",
+      "ordinal": 56,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_mal3_frame"
+      ],
+      "origin": {
+        "mention": "m_ab_mal3_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_khamr",
+      "unit": "siyar-v3-abu-bakr",
+      "ordinal": 57,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_khamr_frame"
+      ],
+      "origin": {
+        "mention": "m_ab_khamr_by"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -2922,6 +3136,54 @@
       "report": "r_ab_hubab",
       "spans": [
         "sp_ab_hubab"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_anfaq",
+      "report": "r_ab_busra",
+      "spans": [
+        "sp_ab_anfaq"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_yaba2",
+      "report": "r_ab_yaba2",
+      "spans": [
+        "sp_ab_yaba2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_zirr",
+      "report": "r_ab_zirr",
+      "spans": [
+        "sp_ab_zirr"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_ubaydah",
+      "report": "r_ab_ubaydah",
+      "spans": [
+        "sp_ab_ubaydah"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_mal3",
+      "report": "r_ab_mal3",
+      "spans": [
+        "sp_ab_mal3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_khamr",
+      "report": "r_ab_khamr",
+      "spans": [
+        "sp_ab_khamr"
       ],
       "role": "TRANSMITTED"
     }
@@ -3843,6 +4105,90 @@
       "exact": "بدريا",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ab_anfaq",
+      "parent": "sp_ab_anfaq",
+      "exact": "أنفق",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_yaba2_by",
+      "parent": "sp_ab_yaba2_isnad",
+      "exact": "رسول الله",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_yaba2",
+      "parent": "sp_ab_yaba2",
+      "exact": "أبي بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_zirr_by",
+      "parent": "sp_ab_zirr_frame",
+      "exact": "عمر",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_taqaddam",
+      "parent": "sp_ab_zirr",
+      "exact": "أبا بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_ubaydah_by",
+      "parent": "sp_ab_ubaydah_frame",
+      "exact": "أبي عبيدة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_amma",
+      "parent": "sp_ab_ubaydah",
+      "exact": "رجل",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_mal3_by",
+      "parent": "sp_ab_mal3_frame",
+      "exact": "عائشة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_bayt_mal",
+      "parent": "sp_ab_mal3",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_khamr_by",
+      "parent": "sp_ab_khamr_frame",
+      "exact": "عائشة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_khamr",
+      "parent": "sp_ab_khamr",
+      "exact": "هو",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_khamr_uthman",
+      "parent": "sp_ab_khamr",
+      "exact": "عثمان",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -5045,6 +5391,138 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_anfaq",
+      "mention": "m_ab_anfaq",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_yaba2",
+      "mention": "m_ab_yaba2",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_zirr_by",
+      "mention": "m_ab_zirr_by",
+      "agent": "umar-ibn-al-khattab",
+      "basis": [
+        {
+          "span": "sp_ab_zirr_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_taqaddam",
+      "mention": "m_ab_taqaddam",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_ubaydah_by",
+      "mention": "m_ab_ubaydah_by",
+      "agent": "abu-ubaydah-ibn-al-jarrah",
+      "basis": [
+        {
+          "span": "sp_ab_ubaydah_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_amma",
+      "mention": "m_ab_amma",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_mal3_by",
+      "mention": "m_ab_mal3_by",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_ab_mal3_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_bayt_mal",
+      "mention": "m_ab_bayt_mal",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_khamr_by",
+      "mention": "m_ab_khamr_by",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_ab_khamr_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_khamr",
+      "mention": "m_ab_khamr",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_khamr_uthman",
+      "mention": "m_ab_khamr_uthman",
+      "agent": "uthman-ibn-affan",
+      "basis": [
+        {
+          "span": "sp_ab_khamr_uthman_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -6118,6 +6596,104 @@
       },
       "restsOn": [
         "st_ab_hubab"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_anfaq",
+      "subject": "m_ab_anfaq",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_anfaq"
+        ]
+      },
+      "restsOn": [
+        "st_ab_anfaq"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_yaba2",
+      "subject": "m_ab_yaba2",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_yaba2"
+        ]
+      },
+      "restsOn": [
+        "st_ab_yaba2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_taqaddam",
+      "subject": "m_ab_taqaddam",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_zirr"
+        ]
+      },
+      "restsOn": [
+        "st_ab_zirr"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_amma",
+      "subject": "m_ab_amma",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_ubaydah"
+        ]
+      },
+      "restsOn": [
+        "st_ab_ubaydah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_bayt_mal",
+      "subject": "m_ab_bayt_mal",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_mal3"
+        ]
+      },
+      "restsOn": [
+        "st_ab_mal3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_khamr",
+      "subject": "m_ab_khamr",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_khamr"
+        ]
+      },
+      "restsOn": [
+        "st_ab_khamr"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_v_khamr_uthman",
+      "subject": "m_ab_khamr_uthman",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_ab_khamr"
+        ]
+      },
+      "restsOn": [
+        "st_ab_khamr"
       ],
       "status": "PROPOSED"
     }

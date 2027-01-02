@@ -25,13 +25,6 @@
   },
   "excerpts": [
     {
-      "slug": "al-bahrayn",
-      "source": "yaqut-buldan",
-      "shamela": 342,
-      "hash": "81d2bf52510829ef0a70a9516c37ba195fdf26691595c788fa23b09f9d1c6c80",
-      "description": "على ساحل بحر الهند بين البصرة وعمان"
-    },
-    {
       "slug": "al-bayda",
       "source": "yaqut-buldan",
       "shamela": 518,
@@ -107,31 +100,11 @@
       "description": "بأسفل وادي الصفراء، تبعد عن المدينة (١٥٥) كيلا"
     },
     {
-      "slug": "bark-al-ghimad",
-      "source": "yaqut-buldan",
-      "shamela": 394,
-      "hash": "04863a9af62d48385509b852062a4e8483c66d7384a822e4e49ca712cb4b282d",
-      "description": "وراء مكة بخمس ليال مما يلي البحر"
-    },
-    {
       "slug": "batn-nakhl",
       "source": "yaqut-buldan",
       "shamela": 444,
       "hash": "6387f10c8d0204ab246b1a2f6994e9f964b6d0b89e941e907fb64873234decae",
       "type": "قرية"
-    },
-    {
-      "slug": "busra",
-      "source": "yaqut-buldan",
-      "shamela": 436,
-      "hash": "835226291f40aafabc17896b4315f98579f650286a2407e9daefdf8cfa3b3e8c",
-      "description": "بالشام من أعمال دمشق، وهي قصبة كورة حوران"
-    },
-    {
-      "slug": "cave-of-thawr",
-      "source": "biladi-maalim",
-      "shamela": 61,
-      "hash": "d4a798a78e8a6aa88267e86a4b00322d52be40fabbe2403bab8d3ca33307e438"
     },
     {
       "slug": "ctesiphon",
@@ -262,19 +235,6 @@
       "source": "yaqut-buldan",
       "shamela": 2231,
       "hash": "ee16765c7388202c213e951052746e7c2e8389c4ae9dff023a0c1a6b01d6c643"
-    },
-    {
-      "slug": "mount-thawr",
-      "source": "yaqut-buldan",
-      "shamela": 617,
-      "hash": "c528bc6f808dcf4afa48c05d4c10200fd32acf4c642db100e43b1628a25ee1a7",
-      "type": "جبل"
-    },
-    {
-      "slug": "mount-thawr",
-      "source": "biladi-maalim",
-      "shamela": 61,
-      "hash": "b8fb8ff83908383606738783d97d2c3948de5e3eee2fc6013ba0e61d970e8a0c"
     },
     {
       "slug": "mutah",
