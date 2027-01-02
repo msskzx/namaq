@@ -74,9 +74,9 @@ an ayah, so no other word is a candidate.
 - **Only after a sign.** Owner, 2027-01-02: he stopped after «تَنزِيلٞ مِّن رَّبِّ ٱلۡعَٰلَمِينَ» in al-Waqi'ah to remember, went on with the
   ayah that follows the same words in al-Haqqah, and the mushaf left the page. Silence alone is no sign, because whoever
   forgot is silent too. Without a sign the page stays and the slip is red.
-- **The sign.** It comes first after a second with no letter heard (`RESTART_SECONDS`), and a pause after it does no harm. What
-  follows it is compared with the words already said and the next 80. If it fits them, he goes on as before. If it does
-  not, and at least 8 letters fit an ayah elsewhere, the mushaf goes there. Three right words or 90 letters end this. When
+- **The sign.** It comes first after a second with no letter heard (`RESTART_SECONDS`), and a pause after it does no harm,
+  however long. What follows it is compared with the words already said and the next 80. If it fits them, he goes on as
+  before. If it does not, and at least 8 letters fit an ayah elsewhere, the mushaf goes there. Three right words or 90 letters end this. When
   the page turned by itself, the words of the page before count as said too.
 - **The name of a surah.** `surahCue.ts` has the letters of «سورة» and each name. The model only learned the Quran, so letters that
   sound alike count as the same (`SOUNDS_ALIKE`), and a third may be misheard. The start of an ayah can sound like a name, as

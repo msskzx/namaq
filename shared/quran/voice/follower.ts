@@ -64,7 +64,7 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
   let movedOn = 0;
   let waitingSince = 0;
   let lastLetter = -Infinity;
-  let restarted = { at: 0, rights: 0, cued: false };
+  let restarted = { at: 0, rights: 0, cued: false, signed: false };
   let heardSeconds = LEAD_SECONDS;
   const listenFrom = (time: number) => {
     from = time;
@@ -134,11 +134,12 @@ export function createFollower({ listen, symbols, basmala, confirm }: { listen: 
     heard.times.forEach((time, index) => {
       const at = window.start + time;
       if (at - lastLetter >= RESTART_SECONDS) {
-        const signed = from <= restarted.at && isSign(heardSince(restarted.at, index), leads);
-        restarted = { at: at - BEFORE_PLACE, rights: 0, cued: signed || (restarted.cued && !restarted.rights) };
+        const signed = from <= restarted.at ? isSign(heardSince(restarted.at, index), leads) : restarted.signed && !restarted.rights;
+        restarted = { at: at - BEFORE_PLACE, rights: 0, cued: signed || (restarted.cued && !restarted.rights), signed: false };
       }
       lastLetter = Math.max(lastLetter, at);
     });
+    if (from <= restarted.at) restarted.signed = isSign(heardSince(restarted.at), leads);
     const soundsSince = (time: number) => heardSounds(heardSince(time)).length;
     const fitsText = (text: string, said: readonly string[], freeAfter = Infinity) => follow(said, text, { finished: false, freeAfter }).cost <= heardSounds(text).length * FITS_COST;
     const opensAgain = (text: string, early: readonly string[], rest: readonly string[]) => [ISTIADHA, basmala, [...ISTIADHA, ...basmala]].some(lead => fitsText(text, [...early, ...lead, ...rest.slice(0, FITS_WORDS)]));

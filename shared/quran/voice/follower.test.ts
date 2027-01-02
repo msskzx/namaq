@@ -380,6 +380,7 @@ describe('a reciter heard letter by letter', () => {
       expect(from, String(sign)).toBe('22:1');
       expect(heard('22:1', 9)).toEqual(allRight(wordsOf('22:1')));
     }
+    expect((await reciteFrom(start, said, 2, ISTIADHA, FORGET_SECONDS + 3, HAJJ)).from).toBe('22:1');
     expect((await reciteFrom(start, said, 4, HAJJ)).from).not.toBe('22:1');
   });
 
