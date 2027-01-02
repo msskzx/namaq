@@ -78,7 +78,7 @@ test('the Quran tab finds a tool by its name', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'مصطلحات البلاغة' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'المصحف', exact: true })).toHaveCount(0);
   await page.getByRole('textbox', { name: 'ابحث في علوم القرآن' }).filter({ visible: true }).fill('الاقسام');
-  await expect(page.getByRole('link', { name: doorTo('الأقسام') })).toBeVisible();
+  await expect(page.getByRole('link', { name: doorTo('القَسَم في القرآن') })).toBeVisible();
 });
 
 // A page reached from a tab keeps its search in the top bar too (owner, 2026-11-23: «كل التراجم» had it in the page).

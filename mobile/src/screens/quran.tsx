@@ -43,7 +43,7 @@ export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
   { title: 'نظم السور', tiles: [
     tile('/order', 'ترتيب السور', SECTION_LINE.order, FEATURE_ICON.order, 'order'),
     tile('/openings', 'فواتح السور', SECTION_LINE.openings, FEATURE_ICON.openings, 'openings'),
-    tile('/oaths', 'الأقسام', SECTION_LINE.oaths, FEATURE_ICON.oaths, 'oaths'),
+    tile('/oaths', 'القَسَم في القرآن', SECTION_LINE.oaths, FEATURE_ICON.oaths, 'oaths'),
   ] },
   { title: 'اللغة والبيان', tiles: [
     tile('/terms', 'مصطلحات البلاغة', 'حسن التعبير وأساليبه', FEATURE_ICON.balagha, 'balagha', { door: 'البلاغة' }),

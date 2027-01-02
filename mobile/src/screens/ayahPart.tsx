@@ -175,10 +175,10 @@ function OathPart({ section, surah, scholar, palette }: { section: Extract<AyahS
   const reading = section.oath === `${surah}:1` ? readingOf(surah, picked) : undefined;
   const open = () => goTo({ pathname: '/oath-part', params: { at: section.oath } });
   return (
-    <Part palette={palette} sub={[place, oath?.who].filter(Boolean).join('، ')} label={`افتح ${place} في الأقسام`}
+    <Part palette={palette} sub={[place, oath?.who].filter(Boolean).join('، ')} label={`افتح ${place} في صفحة القَسَم`}
       open={open} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}
       saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
-      <OpenPart onPress={open} hint={`يفتح ${place} في الأقسام`}>
+      <OpenPart onPress={open} hint={`يفتح ${place} في صفحة القَسَم`}>
         {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
       </OpenPart>
       {reading ? <OathScholarWords surah={surah} scholar={reading.scholar} onScholar={setPicked} palette={palette} /> : null}
