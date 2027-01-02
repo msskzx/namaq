@@ -27,12 +27,13 @@ import { JUZ_STARTS } from '@shared/quran/juz';
 import { surahName } from '@shared/quran/surahNames';
 import { dayDigits } from '@shared/prayer';
 import { ayahText } from '@/lib/mushaf';
-import { NOTE_LABEL, ShelfCard, ShelfHead, useHomeCards } from '@/components/HomeCards';
+import { NOTE_LABEL, ShelfCard, useHomeCards } from '@/components/HomeCards';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import { ForgottenPost, SavedFeedCard, SavedPairPost, SavedTreePost } from '@/components/HomeFeed';
+import { ForgottenPost, SavedPost } from '@/components/HomeFeed';
 import type { SavedCard } from '@/lib/home';
-import { type Palette } from '@/lib/theme';
+import { usePalette, type Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
+import HomeLook from '@/ui/HomeLook';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -88,6 +89,7 @@ const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
 
 export default function LibraryScreen() {
   const { palette, onScroll, atHead } = usePicturePage('saved');
+  const plain = usePalette();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -142,17 +144,12 @@ export default function LibraryScreen() {
   const entryCard = (entry: JournalEntry) => {
     const id = entry.id.slice(entry.id.indexOf(':') + 1);
     const card = byId.get(entry.id)?.card;
-    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due underSurah palette={palette} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} />;
+    if (entry.kind === 'forgotten') return <HomeLook><ForgottenPost ayah={id} due underSurah palette={plain} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} /></HomeLook>;
     if (!card) return null;
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
-    if (card.kind === 'card') return <SavedFeedCard id={card.id} palette={palette} />;
     const shelf = <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
-    if (card.kind === 'tree') return <SavedTreePost id={card.id} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
-    if (card.kind === 'compare' && card.open?.tab === 'compare' && card.open.lead !== undefined) {
-      const { lead, other = lead } = card.open;
-      return <SavedPairPost id={card.id} lead={lead} other={other} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
-    }
-    return shelf;
+    const saved = bookmarks.find(item => item.id === card.id);
+    return card.kind === 'ayah' || !saved ? shelf : <HomeLook><SavedPost item={saved} tools fallback={shelf} palette={plain} /></HomeLook>;
   };
 
   const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية. اضغط مطولًا على آية نسيتها في المصحف، ثم «نسيت»، لتجدها هنا.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'

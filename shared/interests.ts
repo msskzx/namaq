@@ -99,7 +99,7 @@ export const CARD_NAMES: Record<FeedCardKind, string> = {
   adhkar: 'من الأذكار', hadith: 'من الحديث', rajab: 'من شرح ابن رجب', recorded: 'تخريج الحديث', isnad: 'من الإسناد', bukhari: 'من صحيح البخاري', muslim: 'من صحيح مسلم',
   'hadith-scene': 'حديث مرسوم', 'hadith-term': 'من مصطلح الحديث',
   sira: 'من قصص السيرة', moment: 'من الغزوات', battle: 'غزوة على الخريطة', 'battle-year': 'من الغزوات والمعارك', 'battle-armies': 'الجيشان',
-  tarajim: 'من التراجم', tie: 'صلة', life: 'من حياته', nasab: 'نسبه', ties: 'صلاته', group: 'صلة بينهم', lives: 'حياتهما', meet: 'ملتقى النسب',
+  tarajim: 'من التراجم', tie: 'صلة', life: 'من حياته', nasab: 'نسبه', ties: 'صلاته', group: 'صلة بينهم', lives: 'حياتهما معًا', meet: 'ملتقى النسب',
   ring: 'كما جمعهم العلماء', laqab: 'لقب وصاحبه', kunya: 'كنية وصاحبها', prophets: 'من قصص الأنبياء', event: 'من أحداث القصص',
 };
 
