@@ -61,7 +61,7 @@ export default function TiesScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={() => pick(picked.filter(p => p !== s))} />)}
           <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
-          {picked.length > QUICK_TO_CLEAR && <Chip label="امسح الكل" on={false} small muted palette={palette} onPress={() => pick([])} />}
+          {picked.length > QUICK_TO_CLEAR && <View style={{ marginHorizontal: 8 }}><Chip label="امسح الكل" on={false} small muted palette={palette} onPress={() => pick([])} /></View>}
         </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}
