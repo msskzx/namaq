@@ -22,6 +22,14 @@ const CHIPS_GAP = 10;
 const Gap = () => <View style={{ height: SURAH_GAP }} />;
 
 const ALL = 'الكل';
+const juzName = (juz: number) => `الجزء ${num(juz)}`;
+
+function surahsFound(juz: readonly number[], typed: string) {
+  const inJuz = orderInJuz(orderSurahList(), juz);
+  if (!typed) return inJuz;
+  const number = Number(westernDigits(typed));
+  return Number.isInteger(number) ? inJuz.filter(s => s.surah === number) : searchSurahs(inJuz.map(shown => ({ number: shown.surah, name: shown.name, shown })), typed).map(({ shown }) => shown);
+}
 
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
@@ -35,16 +43,13 @@ export default function OrderScreen() {
   const [help, setHelp] = useState(false);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  const shown = useMemo(() => {
-    const inJuz = orderInJuz(orderSurahList(), juz);
-    if (!typed) return inJuz;
-    const number = Number(westernDigits(typed));
-    return Number.isInteger(number) ? inJuz.filter(s => s.surah === number) : searchSurahs(inJuz.map(shown => ({ number: shown.surah, name: shown.name, shown })), typed).map(({ shown }) => shown);
-  }, [juz, typed]);
+  const shown = useMemo(() => surahsFound(juz, typed), [juz, typed]);
+  const elsewhere = juz.length > 0 && shown.length === 0 && surahsFound([], typed).length > 0;
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollToOffset({ offset: 0, animated: false }); };
   const juzBar = (
     <View style={{ paddingTop: 4, paddingBottom: CHIPS_GAP }}>
-      <SectionBar titles={[ALL, ...ORDER_JUZ.map(num)]} on={juz.length ? juz.map(num) : [ALL]} label="الأجزاء" palette={palette} onPress={title => pick(ORDER_JUZ.find(each => num(each) === title) ?? null)} />
+      <SectionBar titles={[ALL, ...ORDER_JUZ.map(num)]} names={[ALL, ...ORDER_JUZ.map(juzName)]}
+        words={[ALL, ...ORDER_JUZ.map(each => (juz.includes(each) ? juzName(each) : num(each)))]} on={juz.length ? juz.map(num) : [ALL]} label="الأجزاء" palette={palette} onPress={title => pick(ORDER_JUZ.find(each => num(each) === title) ?? null)} />
     </View>
   );
 
@@ -54,7 +59,8 @@ export default function OrderScreen() {
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahSeam s={item} palette={palette} />} ItemSeparatorComponent={Gap}
-        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
+        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text={elsewhere ? 'لا سورة بهذا الاسم في ما اخترت' : 'لا سورة بهذا الاسم'} palette={palette}
+          next={elsewhere ? { label: 'ابحث في جميع الأجزاء', onPress: () => pick(null) } : undefined} />}
         onScroll={shrink} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom }} />
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />
