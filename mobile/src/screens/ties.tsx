@@ -14,7 +14,7 @@ import IconButton from '@/ui/IconButton';
 import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import SaveButton from '@/ui/SaveButton';
-import { Milestone, Network, Plus } from 'lucide-react-native';
+import { Milestone, Network, Plus, Trash2 } from 'lucide-react-native';
 import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
@@ -30,6 +30,7 @@ import { finishStep, useGuiding } from '@/lib/guides';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
 
 const QUICK_TO_CLEAR = 2;
+const ACTIONS_GAP = 16;
 
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
@@ -58,10 +59,12 @@ export default function TiesScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" palette={palette} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+        {picked.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={() => pick(picked.filter(p => p !== s))} />)}
-          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
-          {picked.length > QUICK_TO_CLEAR && <View style={{ marginHorizontal: 8 }}><Chip label="امسح الكل" on={false} small muted palette={palette} onPress={() => pick([])} /></View>}
+        </View>}
+        <View style={{ flexDirection: 'row', gap: ACTIONS_GAP }}>
+          <View><Button variant="outline" iconFirst Icon={Plus} label="أضف" onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
+          {picked.length > QUICK_TO_CLEAR && <Button variant="outline" iconFirst Icon={Trash2} label="امسح الكل" onPress={() => pick([])} />}
         </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}

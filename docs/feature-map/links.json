@@ -7284,7 +7284,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 50,
+  "line": 51,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -7298,7 +7298,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 76,
+  "line": 79,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -7312,7 +7312,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 77,
+  "line": 80,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -7326,7 +7326,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 89,
+  "line": 92,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
