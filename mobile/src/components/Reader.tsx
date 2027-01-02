@@ -31,8 +31,7 @@ import FasilaIcon from './FasilaIcon';
 import ListenFloat from './ListenFloat';
 import ListenSheet from './ListenSheet';
 import { useOwnListenBar } from '@/lib/listenBarOwner';
-import ReciteBar from './recite/ReciteBar';
-import { RECITE_BAR } from './recite/RecitePill';
+import ReciteBar, { RECITE_PANEL } from './recite/ReciteBar';
 import FloatingBar from '@/ui/FloatingBar';
 import VoiceWaves from '@/ui/VoiceWaves';
 import { foldBar } from '@shared/barPlaces';
@@ -335,7 +334,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setMark(null);
   };
   const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) + PAGE_NUMBER };
-  const reciteBarStart = { x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 };
+  const reciteBarStart = { x: size.width / 2, y: size.height - barClear.bottom - RECITE_PANEL / 2 };
   const foldRecite = (folded: boolean) => foldBar('recite', { x: 0.5, y: Math.min(1, Math.max(0, reciteBarStart.y / Math.max(1, size.height))) }, folded);
   useOnChange([reciting, voice.problem], () => { if (reciting) foldRecite(false); });
   useOnChange([voice.on], () => { if (voice.on) foldRecite(true); });
@@ -461,7 +460,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const followFocus = (y: number, h: number) => {
     if (!keyboard && (!scrolls || Date.now() < quietUntil.current)) return;
     const top = pageInsets.top + 8;
-    const bottom = keyboard ? size.height - keyboard - RECITE_BAR - 16 : size.height - (position ? barClear.bottom + RECITE_BAR : pageInsets.bottom) - 8;
+    const bottom = keyboard ? size.height - keyboard - RECITE_PANEL - 16 : size.height - (position ? barClear.bottom + RECITE_PANEL : pageInsets.bottom) - 8;
     const opensHere = !keyboard && !flowing && !position;
     if (y + h > bottom) scroller.current?.scrollTo({ y: scrolled.current + y + (opensHere ? -top - h : h - bottom + 24), animated: true });
     else if (y < top) scroller.current?.scrollTo({ y: Math.max(0, scrolled.current - (top - y) - 24), animated: true });
@@ -547,7 +546,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; scrollY.current = scrolled.current; }}
         onScrollBeginDrag={() => { moved.current = Date.now(); touches.cancel(); }}
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
-        style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
+        style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_PANEL + 24 : pageInsets.bottom }}>
         {height > 0 && (
           <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} ready={at => (spread ? spreadOf(at * 2 - 1) : [at]).every(one => drawn.has(one))} onPull={keyboard || scrolls ? undefined : openIndex} onLift={keyboard || reciting || scrolls ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
@@ -576,7 +575,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       {reciting && <View pointerEvents="none" style={{ position: 'absolute', top: '50%', left: 0, right: 0 }}><GuideDot step="recite" at="middle" lights="none" /></View>}
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       {position && (
-        <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} live={voice.on && <VoiceWaves heard={voice.heard} color={palette.onAccent} />} says={voice.on ? 'نمق يسمعك' : undefined} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
+        <FloatingBar id="recite" raised label="أدوات التسميع" Icon={EyeOff} live={voice.on && <VoiceWaves heard={voice.heard} color={palette.onAccent} />} says={voice.on ? 'نمق يسمعك' : undefined} screen={size} clear={barClear} palette={palette} start={reciteBarStart} rest={Math.max(0, pageInsets.bottom - 8)}>
           {fold => (
             <ReciteBar recite={recite} voice={voice} review={reviewing ? { at: reviewAt, total: reviewTotal } : null} writing={writing} onWriting={toggleWriting} onRestart={restartPage} onClose={stopRecite} onFold={fold}
               more={reviewing ? !!reviewNext : page < PAGES} palette={palette} />
@@ -584,7 +583,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         </FloatingBar>
       )}
       {listening && focused && (
-        <ListenFloat screen={size} clear={barClear} lift={reciting ? RECITE_BAR + 8 : 0} palette={palette}
+        <ListenFloat screen={size} clear={barClear} lift={reciting ? RECITE_PANEL + 8 : 0} palette={palette}
           onRepeat={() => { setStartedHere(true); setListenFrom(listening.key); setListenOpen(true); }} />
       )}
       {listening && listenPage && listenPage !== page && (
@@ -594,7 +593,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       {undo && (
         <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
           icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.from.key)}`}
-          style={{ bottom: barClear.bottom + (reciting ? RECITE_BAR + 8 : 0) + (listening ? LISTEN_BAR + 8 : 0) }} />
+          style={{ bottom: barClear.bottom + (reciting ? RECITE_PANEL + 8 : 0) + (listening ? LISTEN_BAR + 8 : 0) }} />
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
