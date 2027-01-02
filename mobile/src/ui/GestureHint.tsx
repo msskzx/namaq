@@ -83,6 +83,8 @@ const useBeat = (move: Move, beat: SharedValue<number>, still: boolean) => {
   useOnLeave(() => cancelAnimation(beat));
 };
 
+export const onPicture = (scheme: 'light' | 'dark') => ({ colour: light.card, rim: scheme === 'light' ? light.ink : undefined });
+
 export function TapDot({ colour, rim }: { colour: string; rim?: string }) {
   const beat = useSharedValue(0);
   useBeat('tap', beat, useReducedMotion());

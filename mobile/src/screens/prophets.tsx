@@ -40,7 +40,7 @@ export default function ProphetsScreen() {
           <TileRow>{item.map((prophet, i) => {
             const { over, name, main } = storyCover(prophet);
             const picture = coverPicture(prophet.slug);
-            return <View key={prophet.slug}><PictureTile way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />{index === 0 && i === 0 && <GuideDot step="prophet" at="middle" lights="down" />}</View>;
+            return <View key={prophet.slug}><PictureTile way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />{index === 0 && i === 0 && <GuideDot step="prophet" at="picture" />}</View>;
           })}</TileRow>
         )} />
     </View>

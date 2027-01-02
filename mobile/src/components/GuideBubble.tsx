@@ -18,9 +18,11 @@ export default function GuideBubble() {
   const { arrived, below, press } = guiding;
   const top = useTopBarSpace();
   const keyboard = useKeyboardHeight(!!guiding.step);
-  if (arrived) return <><GuideNote key={arrived} says={arrived} done below={path === '/battle' ? top : below} foot={ABOVE_FOOT[path]} closeLabel="أغلق" onClose={leaveStep} /><LeaveSoon key={`${arrived} leaves`} quiet={arrived === STEPS.recite.arrived} /></>;
+  const reciting = arrived === STEPS.recite.arrived || !!press;
+  const foot = path === '/read' && !reciting ? 0 : ABOVE_FOOT[path];
+  if (arrived) return <><GuideNote key={arrived} says={arrived} done below={path === '/battle' ? top : below} foot={foot} closeLabel="أغلق" onClose={leaveStep} /><LeaveSoon key={`${arrived} leaves`} quiet={arrived === STEPS.recite.arrived} /></>;
   const says = nextPress(guiding, path);
-  return says ? <GuideNote key={says} says={says} below={below} foot={path === '/read' && !press ? 0 : ABOVE_FOOT[path]} keyboard={keyboard} closeLabel="أوقف المساعدة" onClose={leaveStep} /> : null;
+  return says ? <GuideNote key={says} says={says} below={below} foot={foot} keyboard={keyboard} closeLabel="أوقف المساعدة" onClose={leaveStep} /> : null;
 }
 
 function LeaveSoon({ quiet }: { quiet: boolean }) {

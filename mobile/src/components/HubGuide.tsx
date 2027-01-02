@@ -2,7 +2,7 @@ import { useCallback, useRef, type ComponentRef, type ReactNode, type RefObject 
 import { StyleSheet, useWindowDimensions, View, type ScrollView } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import CheckList from '@/ui/CheckList';
-import { TapDot } from '@/ui/GestureHint';
+import { onPicture, TapDot } from '@/ui/GestureHint';
 import { AtNameEnd } from '@/ui/NameEnd';
 import { SpotlightOn, type Lights } from '@/ui/Spotlight';
 import { GUIDE_STEPS, type GuideHub, type GuideStepId } from '@/lib/guideSteps';
@@ -39,6 +39,7 @@ const PLACES = {
   head: { paddingLeft: '47%', paddingTop: 18 },
   end: { paddingLeft: '8%', justifyContent: 'flex-end', paddingBottom: 8 },
   middle: { justifyContent: 'center', alignItems: 'center' },
+  picture: { justifyContent: 'center', alignItems: 'center' },
   under: {},
 } as const;
 
@@ -46,7 +47,7 @@ export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 
   const guiding = useGuiding(step);
   const { scheme, ink } = usePalette();
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow clear={clear} />}{scroll && <BringUp scroll={scroll} />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot {...(at === 'picture' ? onPicture(scheme) : { colour: scheme === 'dark' ? light.card : ink })} />}{bubble && <BubbleBelow clear={clear} />}{scroll && <BringUp scroll={scroll} />}</View>;
 }
 
 export const GuideLight = ({ step, lights = 'down' }: { step: GuideStepId; lights?: Lights }) => (useGuiding(step) ? <SpotlightOn lights={lights} /> : null);
