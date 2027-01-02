@@ -11,7 +11,7 @@ import type { Palette } from '@/lib/theme';
 const INSET = 3;
 const PILL = { position: 'absolute', top: INSET, bottom: INSET, borderRadius: CARD.borderRadius - INSET } as const;
 
-export default function SectionBar({ titles, names = titles, on, progress, label, palette, onPress }: { titles: readonly string[]; names?: readonly string[]; on?: string | readonly string[]; progress?: SharedValue<number>; label: string; palette: Palette; onPress: (title: string) => void }) {
+export default function SectionBar({ titles, names = titles, words = titles, on, progress, label, palette, onPress }: { titles: readonly string[]; names?: readonly string[]; words?: readonly string[]; on?: string | readonly string[]; progress?: SharedValue<number>; label: string; palette: Palette; onPress: (title: string) => void }) {
   const [boxes, setBoxes] = useState<Record<string, { x: number; width: number }>>({});
   const picks = on !== undefined;
   const many = Array.isArray(on);
@@ -33,7 +33,7 @@ export default function SectionBar({ titles, names = titles, on, progress, label
               {open && !slides && <View style={{ ...PILL, left: INSET, right: INSET, ...fillStyle(palette, true) }} />}
               {i > 0 && !open && !(picks && isOn(titles[i - 1])) && <View style={{ position: 'absolute', right: 0, top: 13, bottom: 13, width: 1, backgroundColor: palette.rule, opacity: 0.6 }} />}
               {slides ? <SlidingName title={title} index={i} progress={slides} palette={palette} />
-                : <Text style={{ color: open ? palette.onAccent : palette.ink, fontSize: picks ? 15 : 14, paddingHorizontal: picks ? 11 : 5 }}>{title}</Text>}
+                : <Text style={{ color: open ? palette.onAccent : palette.ink, fontSize: picks ? 15 : 14, paddingHorizontal: picks ? 11 : 5 }}>{words[i]}</Text>}
             </Tap>
           );
         })}

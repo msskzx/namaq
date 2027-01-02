@@ -34,6 +34,7 @@ const PUBLIC_DOMAIN: Bi = {
 
 export const USE = {
   order: { ar: 'ترتيب السور ومقاصدها', en: 'surah order and aims', href: '/quran/order' },
+  orderViews: { ar: 'أقوال العلماء في ترتيب السور', en: 'scholars on the order of the surahs' },
   openings: { ar: 'فواتح السور', en: 'surah openings', href: '/quran/openings' },
   oaths: { ar: 'الأقسام في القرآن', en: 'oaths in the Quran', href: '/quran/oaths' },
   iltifat: { ar: 'مشاهد: أمثلة مختارة', en: 'scenes: chosen examples', href: '/quran/lataif' },
@@ -304,7 +305,52 @@ export const SOURCES: Source[] = [
   {
     id: 'itqan', group: 'books', files: ['shared/data/quran/itqanBalagha.js', 'shared/data/quran/itqanBalagha.d.ts', 'data/books/itqan.json', 'data/works/al-itqan/', 'data/history/sources/al-itqan-abu-al-fadl/'],
     title: { ar: 'الإتقان في علوم القرآن', en: 'al-Itqan fi ‘Ulum al-Quran' }, author: { ar: 'جلال الدين السيوطي', en: 'al-Suyuti' },
-    edition: 'تحقيق محمد أبو الفضل إبراهيم، الهيئة المصرية العامة للكتاب، ١٣٩٤هـ/١٩٧٤م، ٤ أجزاء', link: shamela(11728), licence: PUBLIC_DOMAIN, uses: [USE.openings, USE.iltifat, USE.oaths, USE.balagha, USE.balaghaQuiz, USE.balaghaTerms, USE.drawn],
+    edition: 'تحقيق محمد أبو الفضل إبراهيم، الهيئة المصرية العامة للكتاب، ١٣٩٤هـ/١٩٧٤م، ٤ أجزاء', link: shamela(11728), licence: PUBLIC_DOMAIN, uses: [USE.openings, USE.iltifat, USE.oaths, USE.balagha, USE.balaghaQuiz, USE.balaghaTerms, USE.drawn, USE.orderViews],
+  },
+  {
+    id: 'ibn-muflih-furu', group: 'books',
+    title: { ar: 'الفروع', en: 'al-Furu‘' }, author: { ar: 'ابن مفلح (ت ٧٦٣هـ)', en: 'Ibn Muflih' },
+    edition: 'تحقيق عبد الله بن عبد المحسن التركي، مؤسسة الرسالة ودار المؤيد، الطبعة الأولى ١٤٢٤هـ/٢٠٠٣م', link: shamela(12052), licence: PUBLIC_DOMAIN, uses: [USE.orderViews],
+  },
+  {
+    id: 'mabahith-mawdui', group: 'books',
+    title: { ar: 'مباحث في التفسير الموضوعي', en: 'Mabahith fi al-Tafsir al-Mawdu‘i' }, author: { ar: 'مصطفى مسلم', en: 'Mustafa Muslim' },
+    edition: 'دار القلم، الطبعة الرابعة ١٤٢٦هـ/٢٠٠٥م', link: shamela(7314),
+    licence: {
+      ar: 'كتاب حديث. ننقل منه جملة واحدة منسوبة إلى قائلها، مع الموضع والرابط، ولا ننشر غيرها.',
+      en: 'A modern book. We quote one attributed sentence, with its place and link, and publish nothing more of it.',
+    },
+    uses: [USE.orderViews],
+  },
+  {
+    id: 'rumi-dirasat', group: 'books',
+    title: { ar: 'دراسات في علوم القرآن الكريم', en: 'Dirasat fi ‘Ulum al-Quran' }, author: { ar: 'فهد الرومي', en: 'Fahd al-Rumi' },
+    edition: 'الطبعة الثانية عشرة ١٤٢٤هـ/٢٠٠٣م', link: shamela(12011),
+    licence: {
+      ar: 'كتاب حديث. ننقل منه جملة واحدة منسوبة إلى قائلها، مع الموضع والرابط، ولا ننشر غيرها.',
+      en: 'A modern book. We quote one attributed sentence, with its place and link, and publish nothing more of it.',
+    },
+    uses: [USE.orderViews],
+  },
+  {
+    id: 'dar-al-ifta-555', group: 'books',
+    title: { ar: 'الفتوى ٥٥٥، الفرق بين ترتيب النزول وترتيب المصحف', en: 'Fatwa 555, on the order of the mushaf' }, author: { ar: 'دار الإفتاء المصرية، نصر فريد واصل، ٢٠ فبراير ١٩٩٩', en: 'Egypt’s Dar al-Ifta, Nasr Farid Wasil, 20 February 1999' },
+    link: { url: 'https://www.dar-alifta.org/ar/Fatwa/Details/11467/', label: 'دار الإفتاء المصرية' },
+    licence: {
+      ar: 'موقع رسمي. ننقل منه جملة واحدة منسوبة إلى قائلها، مع الموضع والرابط، ولا ننشر غيرها.',
+      en: 'An official website. We quote one attributed sentence, with its place and link, and publish nothing more of it.',
+    },
+    uses: [USE.orderViews],
+  },
+  {
+    id: 'ibn-baz-30660', group: 'books',
+    title: { ar: 'فتاوى الدروس، أسماء سور القرآن وترتيبها', en: 'Lesson fatwas, on the names and order of the surahs' }, author: { ar: 'عبد العزيز بن باز', en: 'Ibn Baz' },
+    link: { url: 'https://binbaz.org.sa/fatwas/30660', label: 'الموقع الرسمي للشيخ ابن باز' },
+    licence: {
+      ar: 'موقع رسمي. ننقل منه جملة واحدة منسوبة إلى قائلها، مع الموضع والرابط، ولا ننشر غيرها.',
+      en: 'An official website. We quote one attributed sentence, with its place and link, and publish nothing more of it.',
+    },
+    uses: [USE.orderViews],
   },
   {
     id: 'talkhis-miftah', group: 'books',

@@ -11,7 +11,8 @@ flowchart RL
   in2(["سؤال من البحث"]) --> me
   in3(["عادت إليك"]) --> me
   in4(["العلم"]) --> me
-  in5(["الأدوات"]) --> me
+  in5(["القرآن"]) --> me
+  in6(["الأدوات"]) --> me
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"DoubtedSheet"}}
   me -.-> sheet2{{"LifeSheet"}}
@@ -30,6 +31,7 @@ flowchart RL
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
+- [القرآن](quran.md)
 - [الأدوات](tools.md)
 
 ## What it opens
@@ -87,14 +89,14 @@ flowchart RL
 |  | افتح فواتح السور | [فواتح السور](openings.md) | [components/HomeFeed.tsx:1023](../../mobile/src/components/HomeFeed.tsx#L1023) |
 | `OathPost` | افتح ‹› في صفحة القَسَم | [نوع من القَسَم](oath-part.md) | [components/HomeFeed.tsx:1040](../../mobile/src/components/HomeFeed.tsx#L1040) |
 |  | افتح القَسَم في القرآن | [القَسَم في القرآن](oaths.md) | [components/HomeFeed.tsx:1042](../../mobile/src/components/HomeFeed.tsx#L1042) |
-| `SurahAimPost` | (open) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1059](../../mobile/src/components/HomeFeed.tsx#L1059) |
-|  | افتح سورة ‹› في ترتيب السور | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1060](../../mobile/src/components/HomeFeed.tsx#L1060) |
-|  | (onPress) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1062](../../mobile/src/components/HomeFeed.tsx#L1062) |
-|  | (onPress) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1064](../../mobile/src/components/HomeFeed.tsx#L1064) |
-| `SurahLinkPost` | (open) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1076](../../mobile/src/components/HomeFeed.tsx#L1076) |
-|  | افتح ‹› و‹› في ترتيب السور | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1077](../../mobile/src/components/HomeFeed.tsx#L1077) |
-|  | (onPress) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1080](../../mobile/src/components/HomeFeed.tsx#L1080) |
-|  | (onOpen) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1083](../../mobile/src/components/HomeFeed.tsx#L1083) |
+| `SurahAimPost` | (open) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1059](../../mobile/src/components/HomeFeed.tsx#L1059) |
+|  | افتح سورة ‹› في الصلة بين السور | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1060](../../mobile/src/components/HomeFeed.tsx#L1060) |
+|  | (onPress) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1062](../../mobile/src/components/HomeFeed.tsx#L1062) |
+|  | (onPress) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1064](../../mobile/src/components/HomeFeed.tsx#L1064) |
+| `SurahLinkPost` | (open) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1076](../../mobile/src/components/HomeFeed.tsx#L1076) |
+|  | افتح ‹› و‹› في الصلة بين السور | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1077](../../mobile/src/components/HomeFeed.tsx#L1077) |
+|  | (onPress) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1080](../../mobile/src/components/HomeFeed.tsx#L1080) |
+|  | (onOpen) | [الصلة بين السور](order.md) | [components/HomeFeed.tsx:1083](../../mobile/src/components/HomeFeed.tsx#L1083) |
 | `SurahTopicsPost` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/HomeFeed.tsx:1096](../../mobile/src/components/HomeFeed.tsx#L1096) |
 |  | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/HomeFeed.tsx:1097](../../mobile/src/components/HomeFeed.tsx#L1097) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/HomeFeed.tsx:1100](../../mobile/src/components/HomeFeed.tsx#L1100) |

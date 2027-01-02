@@ -1049,7 +1049,7 @@ function OathPost({ id, palette: base }: { id: string; palette: Palette }) {
 }
 
 const orderSurahOf = (item: string) => orderSurahList().find(each => each.surah === Number(item));
-const openOrder = (s: OrderSurah) => goTo({ pathname: '/order', params: { juz: String(s.juz[0]) } });
+const openOrder = (s: OrderSurah) => goTo({ pathname: '/order', params: { surah: String(s.surah) } });
 
 function SurahAimPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'order');
@@ -1057,11 +1057,11 @@ function SurahAimPost({ id, palette: base }: { id: string; palette: Palette }) {
   if (!s) return null;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} art="order" title={`مقصود سورة ${s.name}`} open={opensNamed(() => openOrder(s), `مقصود سورة ${s.name}`)} palette={palette} />}
-      open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
+      open={<OpenButton label={`افتح سورة ${s.name} في الصلة بين السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
-      <OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في ترتيب السور`}><SurahCard surah={s.surah} joined={false} palette={palette} /></OpenPart>
+      <OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في الصلة بين السور`}><SurahCard surah={s.surah} joined={false} palette={palette} /></OpenPart>
       <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
-        <QuoteBar palette={palette} open={{ onPress: () => openOrder(s), hint: `يفتح سورة ${s.name} في ترتيب السور` }}><OrderWords runs={s.aim.runs} palette={palette} /></QuoteBar>
+        <QuoteBar palette={palette} open={{ onPress: () => openOrder(s), hint: `يفتح سورة ${s.name} في الصلة بين السور` }}><OrderWords runs={s.aim.runs} palette={palette} /></QuoteBar>
       </View>
     </Post>
   );
@@ -1074,13 +1074,13 @@ function SurahLinkPost({ id, palette: base }: { id: string; palette: Palette }) 
   if (!s?.link || !before) return null;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} art="order" title="بين سورتين" open={opensNamed(() => openOrder(s), 'بين سورتين', `${before.name} و${s.name}`)} palette={palette} />}
-      open={<OpenButton label={`افتح ${before.name} و${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
+      open={<OpenButton label={`افتح ${before.name} و${s.name} في الصلة بين السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(linkSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6 }}>
-        <OpenPart onPress={() => openOrder(s)} hint={`يفتح ${before.name} و${s.name} في ترتيب السور`}>
+        <OpenPart onPress={() => openOrder(s)} hint={`يفتح ${before.name} و${s.name} في الصلة بين السور`}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'right' }}>{`${before.name} ← ${s.name}`}</Text>
         </OpenPart>
-        <LinkWords link={s.link} palette={palette} barred onOpen={() => openOrder(s)} hint={`يفتح ${before.name} و${s.name} في ترتيب السور`} />
+        <LinkWords link={s.link} palette={palette} barred onOpen={() => openOrder(s)} hint={`يفتح ${before.name} و${s.name} في الصلة بين السور`} />
       </View>
     </Post>
   );

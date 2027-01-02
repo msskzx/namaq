@@ -1181,7 +1181,7 @@
   "label": "افتح ما يشرح الجواب",
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "جواب السؤال",
@@ -1702,7 +1702,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1713,10 +1713,10 @@
   "line": 1060,
   "owner": "SurahAimPost",
   "key": "onPress",
-  "label": "افتح سورة ‹› في ترتيب السور",
+  "label": "افتح سورة ‹› في الصلة بين السور",
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1730,7 +1730,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1744,7 +1744,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1758,7 +1758,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1769,10 +1769,10 @@
   "line": 1077,
   "owner": "SurahLinkPost",
   "key": "onPress",
-  "label": "افتح ‹› و‹› في ترتيب السور",
+  "label": "افتح ‹› و‹› في الصلة بين السور",
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1786,7 +1786,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1800,7 +1800,7 @@
   "label": null,
   "how": "goTo",
   "route": "/order",
-  "opens": "ترتيب السور",
+  "opens": "الصلة بين السور",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3165,6 +3165,19 @@
   "on": [
    "نوع من فواتح السور",
    "فواتح السور"
+  ]
+ },
+ {
+  "file": "mobile/src/components/OrderSayings.tsx",
+  "line": 48,
+  "owner": "JibrilReview",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "ترتيب السور"
   ]
  },
  {
@@ -6650,6 +6663,32 @@
   ]
  },
  {
+  "file": "mobile/src/screens/nazm.tsx",
+  "line": 11,
+  "owner": "DOORS",
+  "key": "way",
+  "label": "ترتيب السور",
+  "how": "inTab",
+  "route": "/order-views",
+  "opens": "ترتيب السور",
+  "on": [
+   "نظم السور"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/nazm.tsx",
+  "line": 12,
+  "owner": "DOORS",
+  "key": "way",
+  "label": "الصلة بين السور",
+  "how": "inTab",
+  "route": "/order",
+  "opens": "الصلة بين السور",
+  "on": [
+   "نظم السور"
+  ]
+ },
+ {
   "file": "mobile/src/screens/notFound.tsx",
   "line": 15,
   "owner": "NotFoundScreen",
@@ -6725,6 +6764,19 @@
   "opens": "نوع من فواتح السور",
   "on": [
    "فواتح السور"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/orderViews.tsx",
+  "line": 47,
+  "owner": "OrderViewsScreen",
+  "key": "onPress",
+  "label": "اقرأ الباب كله في الإتقان",
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "ترتيب السور"
   ]
  },
  {
@@ -7076,6 +7128,188 @@
   "opens": "عادت إليك",
   "on": [
    "الاختبارات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 33,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": null,
+  "how": "goTo",
+  "route": "/prophets",
+  "opens": "قصص الأنبياء",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 36,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "القراءة والحفظ",
+  "how": "goTo",
+  "route": "/qiraat",
+  "opens": "القراءات",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 37,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "القراءة والحفظ",
+  "how": "goTo",
+  "route": "/ayat",
+  "opens": "الآيات",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 38,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "القراءة والحفظ",
+  "how": "goTo",
+  "route": "/branches",
+  "opens": "متشابهات القرآن",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 39,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "القراءة والحفظ",
+  "how": "goTo",
+  "route": "/library",
+  "opens": "مدونتي",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 40,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "القراءة والحفظ",
+  "how": "goTo",
+  "route": "/tuhfa",
+  "opens": "تحفة الأطفال",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 43,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "السور",
+  "how": "goTo",
+  "route": "/nazm",
+  "opens": "نظم السور",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 44,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "السور",
+  "how": "goTo",
+  "route": "/compare",
+  "opens": "مقارنة السور",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 45,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "السور",
+  "how": "goTo",
+  "route": "/openings",
+  "opens": "فواتح السور",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 46,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "السور",
+  "how": "goTo",
+  "route": "/oaths",
+  "opens": "القَسَم في القرآن",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 49,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "اللغة والبيان",
+  "how": "goTo",
+  "route": "/terms",
+  "opens": "مصطلحات البلاغة",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 50,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "اللغة والبيان",
+  "how": "goTo",
+  "route": "/words",
+  "opens": "غريب القرآن",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 51,
+  "owner": "QURAN_SECTIONS",
+  "key": null,
+  "label": "اللغة والبيان",
+  "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 55,
+  "owner": "QURAN_TILES",
+  "key": null,
+  "label": null,
+  "how": "goTo",
+  "route": "/read",
+  "opens": "المصحف",
+  "on": [
+   "القرآن"
   ]
  },
  {
@@ -7553,11 +7787,13 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نظم السور",
    "نوع من القَسَم",
    "القَسَم في القرآن",
    "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
+   "الصلة بين السور",
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",
@@ -7642,11 +7878,13 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نظم السور",
    "نوع من القَسَم",
    "القَسَم في القرآن",
    "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
+   "الصلة بين السور",
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",
@@ -7731,11 +7969,13 @@
    "حياتهم معًا",
    "المصحف عند آية",
    "النسب",
+   "نظم السور",
    "نوع من القَسَم",
    "القَسَم في القرآن",
    "نوع من فواتح السور",
    "فواتح السور",
    "ترتيب السور",
+   "الصلة بين السور",
    "كل التراجم",
    "آيات في الشخص",
    "قسم من الترجمة",

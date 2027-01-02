@@ -36,12 +36,12 @@ export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
     tile('/qiraat', 'القراءات', SECTION_LINE.qiraat, FEATURE_ICON.qiraat, 'qiraat'),
     tile('/ayat', 'الآيات', SECTION_LINE.ayat, FEATURE_ICON.ayat, 'ayat'),
     tile('/branches', 'متشابهات القرآن', 'آيات تتشابه ألفاظها', FEATURE_ICON.trees, 'trees'),
-    tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
     tile('/library', 'ما نسيته', SECTION_LINE.forgotten, LightbulbOff, 'forgotten', { params: { tab: 'forgotten' } }),
     tile('/tuhfa', 'تحفة الأطفال', SECTION_LINE.tuhfa, FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
-  { title: 'نظم السور', tiles: [
-    tile('/order', 'ترتيب السور', SECTION_LINE.order, FEATURE_ICON.order, 'order'),
+  { title: 'السور', tiles: [
+    tile('/nazm', 'نظم السور', SECTION_LINE.nazm, FEATURE_ICON.nazm, 'nazm'),
+    tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
     tile('/openings', 'فواتح السور', SECTION_LINE.openings, FEATURE_ICON.openings, 'openings'),
     tile('/oaths', 'القَسَم في القرآن', SECTION_LINE.oaths, FEATURE_ICON.oaths, 'oaths'),
   ] },

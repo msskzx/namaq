@@ -33,6 +33,7 @@ flowchart RL
 - [حديث الأربعين](hadith-forty.md)
 - [مدونتي](library.md)
 - [الحديث](hadith.md)
+- [ترتيب السور](order-views.md)
 - [كتاب الحديث](hadith-book.md)
 - [البحث](search.md)
 - [القرآن](quran.md)

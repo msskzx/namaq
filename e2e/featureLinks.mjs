@@ -303,7 +303,14 @@ export function extractLinks(src = APP_SRC) {
 
   const routeProperties = source => {
     const found = [];
+    const makers = new Map();
+    for (const { name, initializer } of source.statements.filter(ts.isVariableStatement).flatMap(s => [...s.declarationList.declarations])) {
+      const at = initializer && ts.isArrowFunction(initializer) ? initializer.parameters.findIndex(p => p.name.getText() === 'route') : -1;
+      if (at !== -1) makers.set(name.getText(), at);
+    }
     const visit = n => {
+      const made = ts.isCallExpression(n) && makers.has(n.expression.getText()) && n.arguments[makers.get(n.expression.getText())];
+      if (made && isText(made) && routeLiteral(made.text)) found.push(made);
       if (ts.isPropertyAssignment(n) && ['route', 'href'].includes(n.name.getText())) {
         const value = ts.isAsExpression(n.initializer) ? n.initializer.expression : n.initializer;
         if (isText(value) && routeLiteral(value.text)) found.push(value);

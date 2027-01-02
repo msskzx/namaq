@@ -16,12 +16,14 @@ import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
 import { OpenCards } from '@/ui/cardContext';
 import Card, { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
+import Folded from '@/ui/Folded';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import PostHead from '@/ui/PostHead';
 import OpenPart from '@/ui/OpenPart';
 import { Link2, Target } from 'lucide-react-native';
 import { SurahListRow } from './AyahListRow';
 import { SURAHS } from '@shared/quran/ayatList';
+import { unvowelled } from '@shared/tarajimGroups';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -61,7 +63,7 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
 
 export function LinkWords({ link, palette, barred = false, onOpen, hint }: { link: OrderLinkView; palette: Palette;
   barred?: boolean; onOpen?: () => void; hint?: string }) {
-  const tappable = (part: React.ReactNode) => (onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح ترتيب السور'}>{part}</OpenPart> : part);
+  const tappable = (part: React.ReactNode) => (onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الصلة بين السور'}>{part}</OpenPart> : part);
   return (
     <View style={{ gap: 2 }}>
       {tappable(<BookWords runs={link.runs} palette={palette} />)}
@@ -169,6 +171,39 @@ export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
       <SurahCard surah={s.surah} palette={palette} />
       <Saying cite={s.aim.src} runs={s.aim.runs} head={aimHead(s, palette)} palette={palette} />
       {s.link && before && <Saying cite={s.link.src} runs={s.link.runs} head={<PostHead Icon={Link2} title={`الصلة بين ${before.name} و${s.name}`} palette={palette} />} palette={palette}>{s.link.pairs.map(([a, b]) => <View key={a.key + b.key}><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></View>)}</Saying>}
+    </View>
+  );
+}
+
+function TiedAyah({ ayah, edge, palette }: { ayah: OrderAyah; edge: number; palette: Palette }) {
+  const [surah, number] = ayah.key.split(':').map(Number);
+  return (
+    <>
+      <SurahBand surah={surah} says={`آية ${num(number)}`} edge={edge} palette={palette} />
+      <CopyPlace keys={[ayah.key]} />
+      <AyahFlow color={palette.ink} screen menu={ayah.key}>
+        {ayah.words.map((word, at) => <AyahWords key={at} place={{ key: ayah.key, word: at }} lit={!!word.shared}>{`${word.text} `}</AyahWords>)}
+        <AyahWords look={{ color: palette.amber }}>{`${num(number)} `}</AyahWords>
+      </AyahFlow>
+    </>
+  );
+}
+
+export function SurahTie({ s, palette, aims = false }: { s: OrderSurah; palette: Palette; aims?: boolean }) {
+  const before = orderSurahList()[s.surah - 2];
+  const edge = useContext(OpenCards) ? PAGE_GUTTER : CARD_PAD;
+  if (!s.link) return null;
+  return (
+    <View>
+      <PostHead Icon={Link2} title={`${unvowelled(before.name)} و${unvowelled(s.name)}`} palette={palette} />
+      {s.link.pairs.length > 0 && <Card uncapped="later" palette={palette} pad={[0, edge]} clip bleed={edge === PAGE_GUTTER} gap={6} style={{ paddingBottom: 10 }}>
+        {s.link.pairs.flat().map((ayah, at) => <TiedAyah key={`${at}:${ayah.key}`} ayah={ayah} edge={edge} palette={palette} />)}
+      </Card>}
+      <Saying cite={s.link.src} runs={s.link.runs} head={null} palette={palette} />
+      <Folded credit="مقصود السورتين" startOpen={aims} palette={palette}>
+        {[before, s].map(each => <Saying key={each.surah} cite={each.aim.src} runs={each.aim.runs} palette={palette}
+          head={<Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 14, marginTop: 6, textAlign: 'right' }}>{unvowelled(each.name)}</Text>} />)}
+      </Folded>
     </View>
   );
 }

@@ -247,6 +247,10 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
 - The website has the same picker (first open, settings, the chip row and its pencil, `src/components/homepage/Interests.tsx`);
   «فاجئني» is the app's alone, since the website's feed has no surprise card.
 
+## Without a card
+
+«ترتيب السور» (the scholars' views on the order of the surahs, 2027-01-02): a card would show one view without the others. «الصلة بين السور» is behind the surah's aim card.
+
 ## Cards to add
 
 من ألفاظ القرآن (built in the word-meanings
