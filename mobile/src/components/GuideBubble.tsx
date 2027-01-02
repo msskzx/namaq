@@ -5,6 +5,7 @@ import { useTopBarSpace } from '@/ui/topBarSpace';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useKeyboardHeight } from '@/lib/keyboard';
+import { hearDone } from '@/lib/quizSounds';
 import { leaveStep, nextPress, useGuidance } from '@/lib/guides';
 
 const PAGE_SETTLED = 600;
@@ -24,6 +25,7 @@ export default function GuideBubble() {
 
 function LeaveSoon() {
   const path = usePathname();
+  useOnChange([], () => { if (path !== '/read') hearDone(); });
   const [settledAt, setSettledAt] = useState<string>();
   useAfter(PAGE_SETTLED, () => setSettledAt(path));
   useAfter(ARRIVED_FOR, leaveStep);

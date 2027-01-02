@@ -25,6 +25,8 @@ export const light = {
   scoreBar: '#4f7d0c',
   rightFill: '#4c6046',
   onRight: '#fff9f0',
+  doneFill: '#467040',
+  onDone: '#fff9f0',
   path: '#934319',
   amber: '#806239',
   highlight: '#dcc5a0',
@@ -63,6 +65,8 @@ export const dark: Palette = {
   scoreBar: '#7a9406',
   rightFill: '#4c6046',
   onRight: '#fff9f0',
+  doneFill: '#8fbf7a',
+  onDone: '#15191b',
   path: '#eda382',
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
@@ -313,6 +317,8 @@ export const tintOf = (palette: Palette, tint: Tint) => {
 
 export const nameTone = (palette: Palette, wash: 'nameTap' | 'nameRest') => over(washOf(palette, wash), palette.paper);
 export const nameMiddle = (palette: Palette) => (palette.scheme === 'dark' ? blend(palette.ink, palette.paper, 0.2) : blend(palette.accent, palette.paper, 0.34));
+export const stepLeft = (palette: Palette) => blend(palette.muted, palette.card, 0.33);
+export const stepNext = (palette: Palette) => (palette.scheme === 'dark' ? blend(palette.ink, palette.card, 0.07) : palette.paper);
 export const nameLine = (palette: Palette) => blend(palette.accent, palette.paper, 0.75);
 
 export const WASHES = {
@@ -342,6 +348,7 @@ export const ROLE = {
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',
+  doneFill: 'fill', onDone: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
   rule: 'line', toggleOff: 'line', glassEdge: 'line', accent: 'line', markEdge: 'line', scoreBar: 'line',
@@ -351,7 +358,7 @@ export const ROLE = {
 type Token = keyof Palette;
 const holdsText = (role: TokenRole) => role === 'text' || role === 'onTone' || role === 'onFill';
 export const FILL_EDGE = 'accent' satisfies keyof Palette;
-export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent', rightFill: 'onRight' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
+export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent', rightFill: 'onRight', doneFill: 'onDone' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
 export const TEXT_TOKENS = (Object.keys(ROLE) as Token[]).filter(token => holdsText(ROLE[token]));
 
 export function paletteOf(scheme: CardMode, tint: string, mode: MarkMode): Palette {

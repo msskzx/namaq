@@ -49,7 +49,7 @@ const SHOWN: { label: string; kinds: StepKind[] }[] = [
 const FAMILY = SHOWN.filter(group => !group.kinds.includes('companion')).map(group => group.label);
 
 
-export function TiesBetween({ picked, added, onFilter, onRemove, onApart }: { picked: string[]; added?: string; onFilter: () => void; onRemove: (slug: string) => void; onApart: () => void }) {
+export function TiesBetween({ picked, point, added, onFilter, onRemove, onApart }: { picked: string[]; point?: string; added?: string; onFilter: () => void; onRemove: (slug: string) => void; onApart: () => void }) {
   const palette = usePalette();
   const width = useDrawingWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
@@ -94,7 +94,7 @@ export function TiesBetween({ picked, added, onFilter, onRemove, onApart }: { pi
           </>}>
             {shown === 'text' && lines.length
               ? <TieText lines={lines} palette={palette} />
-              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} onRemove={onRemove} added={added} still={turnedAway} />}
+              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} onRemove={onRemove} point={point} added={added} still={turnedAway} />}
             {loose}
             {shown === 'drawing' && steps.some(step => step.link.disputed) && <DoubtKey palette={palette} />}
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />

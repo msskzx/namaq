@@ -2933,7 +2933,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "LifePeople",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -2948,7 +2948,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 83,
+  "line": 86,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2963,7 +2963,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 83,
+  "line": 86,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2978,7 +2978,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 102,
+  "line": 105,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2993,7 +2993,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 102,
+  "line": 105,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3008,7 +3008,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 102,
+  "line": 105,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3023,7 +3023,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 102,
+  "line": 105,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3038,7 +3038,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 102,
+  "line": 105,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -3053,7 +3053,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 135,
+  "line": 138,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -3066,7 +3066,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 135,
+  "line": 138,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -4565,7 +4565,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 99,
+  "line": 101,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
@@ -6612,7 +6612,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 42,
+  "line": 46,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -6625,7 +6625,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 53,
+  "line": 57,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
@@ -6638,7 +6638,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 45,
+  "line": 49,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
@@ -7015,7 +7015,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 62,
+  "line": 61,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -7028,7 +7028,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 69,
+  "line": 68,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -7041,7 +7041,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 76,
+  "line": 75,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -7054,7 +7054,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 77,
+  "line": 76,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -7067,7 +7067,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 78,
+  "line": 77,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",
@@ -7184,7 +7184,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 23,
+  "line": 24,
   "owner": "EVENTS",
   "key": "way",
   "label": "قصص السيرة",
@@ -7197,7 +7197,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 24,
+  "line": 25,
   "owner": "EVENTS",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -7210,7 +7210,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 25,
+  "line": 26,
   "owner": "EVENTS",
   "key": "way",
   "label": "الخريطة",
@@ -7223,7 +7223,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "PEOPLE",
   "key": "way",
   "label": "كل التراجم",
@@ -7236,7 +7236,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 29,
+  "line": 30,
   "owner": "PEOPLE",
   "key": "way",
   "label": "النسب",
@@ -7249,7 +7249,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 30,
+  "line": 31,
   "owner": "PEOPLE",
   "key": "way",
   "label": "العلاقات",
@@ -7262,7 +7262,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 31,
+  "line": 32,
   "owner": "PEOPLE",
   "key": "way",
   "label": "حياتهم معًا",
@@ -7275,7 +7275,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 50,
+  "line": 52,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -7289,7 +7289,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 67,
+  "line": 69,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -7303,7 +7303,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 68,
+  "line": 70,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -7317,7 +7317,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 74,
+  "line": 76,
   "owner": "TiesScreen",
   "key": "onPick",
   "label": null,
@@ -7331,7 +7331,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,

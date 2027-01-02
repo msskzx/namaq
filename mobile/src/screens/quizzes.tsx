@@ -22,7 +22,6 @@ import { SCIENCE_LINE, SECTION_LINE } from '@/lib/sectionLines';
 
 const STEP = 30;
 
-
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
   pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
 

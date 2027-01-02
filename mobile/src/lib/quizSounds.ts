@@ -35,6 +35,8 @@ export function hearAnswer(right: boolean) {
   }
 }
 
+export const hearDone = () => hearAnswer(true);
+
 export function hurryPlayer() {
   if (!soundsOn()) return null;
   try {

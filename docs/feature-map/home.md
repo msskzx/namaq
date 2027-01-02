@@ -208,14 +208,14 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:60](../../mobile/src/components/LivesTogether.tsx#L60) |
-| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:83](../../mobile/src/components/LivesTogether.tsx#L83) |
-|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:83](../../mobile/src/components/LivesTogether.tsx#L83) |
-| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:102](../../mobile/src/components/LivesTogether.tsx#L102) |
-|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:102](../../mobile/src/components/LivesTogether.tsx#L102) |
-|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:102](../../mobile/src/components/LivesTogether.tsx#L102) |
-|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:102](../../mobile/src/components/LivesTogether.tsx#L102) |
-|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:102](../../mobile/src/components/LivesTogether.tsx#L102) |
+| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:62](../../mobile/src/components/LivesTogether.tsx#L62) |
+| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:86](../../mobile/src/components/LivesTogether.tsx#L86) |
+|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:86](../../mobile/src/components/LivesTogether.tsx#L86) |
+| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:105](../../mobile/src/components/LivesTogether.tsx#L105) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:105](../../mobile/src/components/LivesTogether.tsx#L105) |
+|  | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:105](../../mobile/src/components/LivesTogether.tsx#L105) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:105](../../mobile/src/components/LivesTogether.tsx#L105) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:105](../../mobile/src/components/LivesTogether.tsx#L105) |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:63](../../mobile/src/components/NasabTree.tsx#L63) |
 | `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:172](../../mobile/src/components/PersonView.tsx#L172) |
 | `PersonBattles` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:359](../../mobile/src/components/PersonView.tsx#L359) |
@@ -249,7 +249,7 @@ flowchart RL
 |  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:101](../../mobile/src/components/StoryView.tsx#L101) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:113](../../mobile/src/components/StoryView.tsx#L113) |
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:32](../../mobile/src/components/TermSheet.tsx#L32) |
-| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:99](../../mobile/src/components/TiesChain.tsx#L99) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:101](../../mobile/src/components/TiesChain.tsx#L101) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:177](../../mobile/src/components/battles/BattleParts.tsx#L177) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:193](../../mobile/src/components/battles/BattleParts.tsx#L193) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |

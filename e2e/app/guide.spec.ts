@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { doorTo, expect, open, test } from './fixtures';
 
 const row = (page: Page, want: string) => page.getByLabel(new RegExp(`^${want}، `));
-const ticked = (page: Page, want: string) => page.getByLabel(new RegExp(`^${want}، تم$`));
+const ticked = (page: Page, want: string) => page.getByLabel(new RegExp(`^${want}، تمت$`));
 const list = (page: Page) => page.getByRole('heading', { name: 'ابدأ من هنا' });
 
 const bubble = (page: Page, says: string) => expect(page.getByText(says, { exact: true })).toBeVisible();
@@ -116,13 +116,12 @@ test.describe('the first-visit checklist', () => {
 
     await row(page, 'اعرف العلاقة بين شخصين').click();
     await card(page, 'العلاقات').click();
+    await bubble(page, 'أزل هذا الشخص لتختار غيره');
+    await page.getByRole('button', { name: /^إزالة / }).filter({ visible: true }).last().click();
     await bubble(page, 'أضف شخصًا');
-    for (const name of ['عمر بن الخطاب', 'عثمان بن عفان']) {
-      await page.getByRole('button', { name: 'أضف', exact: true }).first().click();
-      await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill(name);
-      await page.getByRole('dialog').getByRole('button', { name: /^(عُمَرُ|عُثْمَانُ)/ }).first().click();
-      await expect(page.getByRole('dialog')).toBeHidden();
-    }
+    await page.getByRole('button', { name: 'أضف', exact: true }).first().click();
+    await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill('عثمان بن عفان');
+    await page.getByRole('dialog').getByRole('button', { name: /^عُثْمَانُ/ }).first().click();
     await bubble(page, 'وصلت. هذا ما يجمع بينهما');
     await backTo(page, '/tarajim');
     await expect(ticked(page, 'اعرف العلاقة بين شخصين')).toBeVisible();
@@ -135,6 +134,8 @@ test.describe('the first-visit checklist', () => {
     await page.getByRole('button', { name: 'المزيد', exact: true }).click();
     await row(page, 'اعرف أين يلتقي نسب شخصين').click();
     await card(page, 'النسب').click();
+    await bubble(page, 'أزل هذا الشخص لتختار غيره');
+    await page.getByRole('button', { name: /^إزالة / }).filter({ visible: true }).last().click();
     await bubble(page, 'أضف شخصًا لترى أين يلتقي نسبهما');
     await page.getByRole('button', { name: 'أضف', exact: true }).first().click();
     await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill('عمر بن الخطاب');
@@ -145,6 +146,12 @@ test.describe('the first-visit checklist', () => {
 
     await row(page, 'اقرأ أحداثًا اشترك فيها شخصان').click();
     await card(page, 'حياتهم معًا').click();
+    await bubble(page, 'أزل هذا الشخص لتختار غيره');
+    await page.getByRole('button', { name: /^إزالة / }).filter({ visible: true }).last().click();
+    await bubble(page, 'أضف شخصًا');
+    await page.getByRole('button', { name: 'أضف', exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('dialog').getByPlaceholder('ابحث باسم أو كنية أو لقب').fill('عمر بن الخطاب');
+    await page.getByRole('dialog').getByRole('button', { name: /^عُمَرُ/ }).first().click();
     await bubble(page, 'اختر سنة');
     await page.getByRole('button', { name: /^السنة ٢$/ }).first().click();
     await bubble(page, 'وصلت. هذا ما جرى فيها');
@@ -179,6 +186,9 @@ test.describe('the first-visit checklist', () => {
     await bubble(page, 'اضغط الذكر كلما قلته');
     await page.getByRole('button', { name: /^عُدَّ مرة/ }).first().click();
     await bubble(page, 'وصلت. هكذا تعدّ كل ذكر');
+    await page.getByRole('tab', { name: 'الحديث' }).click();
+    await expect(page.getByRole('heading', { name: 'أنهيتها كلها' })).toBeVisible();
+    await expect(page.getByText('٣ من ٣')).toBeVisible();
   });
 
   test('darkens only the page in front', async ({ page }) => {

@@ -47,7 +47,7 @@ function namesOf(node: NasabNode) {
   return { shown: known, own: `${spoken} `.startsWith(`${own} `) ? undefined : node.name };
 }
 
-function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: boolean; node: NasabNode; palette: Palette; linked: boolean; scale: number; remove?: Removing }) {
+function Box({ node, palette, linked, scale, remove, point, stacked }: { stacked?: boolean; node: NasabNode; palette: Palette; linked: boolean; scale: number; remove?: Removing; point?: string }) {
   const asked = node.people[0];
   const slug = asked ?? node.page;
   const { shown, own } = namesOf(node);
@@ -61,7 +61,7 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
   return (
     <View style={[fill, { flexDirection: stacked ? 'column' : 'row', paddingEnd: asked && remove && !stacked ? 6 : 0 }]}>
       <TapRow role="link" label={[shown, own].filter(Boolean).join('، ')} disabled={!linked} onPress={() => openPerson(slug)} style={{ ...pad, paddingEnd: asked && remove && !stacked ? 2 : pad.paddingHorizontal, minHeight: 0, flexDirection: 'column', alignItems: 'center' }}>{names}</TapRow>
-      {asked && remove && <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(asked)} size="small" tone="ink" />}
+      {asked && remove && <View><StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(asked)} size="small" tone="ink" />{point === asked && <GuideDot step="nasab" at="under" drop={10} bubble />}</View>}
     </View>
   );
 }
@@ -69,7 +69,7 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
 const leafOf = (node: NasabNode): NasabNode => (node.children.length ? leafOf(node.children[0]) : node);
 
 type Growing = Growth & Rise & { meeting: NasabNode };
-type Tree = { palette: Palette; linked: boolean; scale: number; growing?: Growing; remove?: Removing; stacked: boolean };
+type Tree = { palette: Palette; linked: boolean; scale: number; growing?: Growing; remove?: Removing; point?: string; stacked: boolean };
 
 function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
   const { palette, scale, growing } = tree;
@@ -81,7 +81,7 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   const centre = (sons.length - 1) / 2;
   const line = (grows: 'up' | 'left' | 'right') => <GrownLine growth={growing} from={from} color={color} grows={grows} />;
   const box = <GrownNode growth={growing} from={from} first={sons.length === 0} meeting={node === growing?.meeting}>
-    <Box node={node} palette={palette} linked={tree.linked} scale={scale} remove={tree.remove} stacked={tree.stacked} />
+    <Box node={node} palette={palette} linked={tree.linked} scale={scale} remove={tree.remove} point={tree.point} stacked={tree.stacked} />
   </GrownNode>;
   if (sons.length === 0) return box;
   return (
@@ -146,9 +146,10 @@ function Fitted({ tallest, palette, growth, root, drawnAt, fewer, children }: { 
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit, lit = inCard, onAdd, onRemove }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit, lit = inCard, onAdd, onRemove, point }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
   lit?: boolean;
+  point?: string;
   tallest?: number;
   credit?: QuizSource[];
   linked?: boolean;
@@ -178,7 +179,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const names = lines.flatMap(({ line }) => line);
   const sources = [...[...new Set(names.map(n => n.from))].map(s => findPerson(s)?.fullName).filter(f => !!f), ...addedFacts(names)];
-  const tree = (scale: number, root: NasabNode, own: boolean): Tree => { const rise = rises.get(root); return { palette, linked, scale, remove: own ? onRemove : undefined, stacked: lines.length > MOST_BESIDE, growing: own && rise && !fewer ? { at, turn, ...rise } : undefined }; };
+  const tree = (scale: number, root: NasabNode, own: boolean): Tree => { const rise = rises.get(root); return { palette, linked, scale, remove: own ? onRemove : undefined, point: own ? point : undefined, stacked: lines.length > MOST_BESIDE, growing: own && rise && !fewer ? { at, turn, ...rise } : undefined }; };
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const drawings = (own: boolean) => roots.map((root, r) => {
       const { above, start } = lines.length > 1 ? foldTop(root) : { above: [], start: root };
@@ -225,7 +226,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
     {inside && withText && !single && <View style={{ alignItems: 'flex-start' }}><DrawingSwap value={shown} onChange={setShown} /></View>}
     {inside ? body : (
       <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={<>
-        {onAdd && <View><Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} /><GuideDot step="nasab" at="under" bubble /></View>}
+        {onAdd && <View><Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} />{!point && <GuideDot step="nasab" at="under" bubble />}</View>}
         {withText && !single && <DrawingSwap value={shown} onChange={setShown} />}
         <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>
       </>}>
