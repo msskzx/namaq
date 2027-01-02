@@ -1,3 +1,4 @@
+import { westernDigits } from '@shared/quran/surahSearch';
 import { once } from '@shared/once';
 import { JUZ_INDEX } from '@shared/quran/juzIndex';
 import { hizbLabel, juzName } from '@shared/quran/mushafMarks';
@@ -39,11 +40,13 @@ const divisions = once(() => {
 export const hizbAt = (page: number) => divisions().hizb.findLast(row => row.page <= page)?.number ?? 1;
 
 export function indexDivisions(tab: Exclude<IndexTab, 'surah'>, page: number, query: string) {
-  const term = query.trim().replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660));
+  const term = westernDigits(query.trim());
+  const prefix = { page: 'صفحة', juz: 'الجزء', hizb: 'الحزب' }[tab];
+  const number = term.startsWith(prefix) ? term.slice(prefix.length).trim() : term;
   const all = divisions()[tab];
   const current = all.findLast(row => row.page <= page);
   return all.filter((row, at) => {
     if (tab === 'hizb' && at % 4 && row !== current && row.page !== page) return false;
-    return !term || (/^\d+$/.test(term) ? row.number === Number(term) : row.label.includes(term) || surahName(Number(row.key.split(':')[0])).replace(/[ً-ٟ]/g, '').includes(term));
+    return !term || (/^\d+$/.test(number) ? row.number === Number(number) : westernDigits(row.label).includes(term) || surahName(Number(row.key.split(':')[0])).replace(/[ً-ٟ]/g, '').includes(term));
   });
 }

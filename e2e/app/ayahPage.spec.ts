@@ -260,7 +260,11 @@ test('only a completed manual turn from a lookup moves the saved reading page', 
     await page.mouse.up();
   };
   await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).toBeVisible();
-  await drag(0.01);
+  await page.mouse.move(width * 0.22, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width * 0.34, height / 2, { steps: 10 });
+  await page.mouse.move(width * 0.25, height / 2, { steps: 20 });
+  await page.mouse.up();
   expect(await saved()).toBe(300);
   await drag(0.58);
   await expect.poll(saved).toBe(299);

@@ -12,6 +12,9 @@ describe('the printed index', () => {
   });
   it('keeps the half-hizb distinct from its start and accepts both number forms', () => {
     expect(indexDivisions('hizb', 297, '٣٠').map(row => row.key)).toEqual(['17:99', '18:32']);
+    expect(indexDivisions('hizb', 297, 'نصف الحزب ٣٠').map(row => row.key)).toEqual(['18:32']);
+    expect(indexDivisions('juz', 297, 'الجزء ١٥').map(row => row.key)).toEqual(['17:1']);
+    expect(indexDivisions('page', 297, 'صفحة ٢٩٨').map(row => row.page)).toEqual([298]);
     expect(hizbAt(298)).toBe(30);
     expect(indexDivisions('page', 1, '٢٩٨')).toEqual(indexDivisions('page', 1, '298'));
   });

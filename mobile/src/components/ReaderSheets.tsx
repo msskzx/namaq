@@ -143,7 +143,7 @@ export function IndexSheet({ open, onClose, onJump, memorize, palette, page: rea
           if (row.kind === 'surah') {
             const mark = hereRow(palette, index === here && !query.trim(), { padding: 16, label: `${surahName(row.number)}${row.from > 1 ? ` من الآية ${num(row.from)}` : ''}، ص ${num(row.page)}` });
             return (
-            <Pressable onPress={() => go({ page: row.page, key: `${row.number}:${row.from}`, mark: false })} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
+            <Pressable onPress={() => go({ page: row.page, key: `${row.number}:${row.from}`, mark: !recite })} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
               style={[{ height: SURAH_ROW, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
               <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{num(row.number)}</Text>
               <Text style={{ color: palette.ink, fontSize: 17 }}>{surahName(row.number)}</Text>
