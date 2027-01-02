@@ -13,7 +13,7 @@ export const LABEL_H = 28;
 export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
-const LOOSE_W = 132;
+export const LOOSE_W = 132;
 export type Spacing = { w: number; gapX: number; gapY: number; link: number; scale?: (at: Spots) => number; pill?: (slug: string) => { w: number; h: number } };
 const PAGE: Spacing = { w: LOOSE_W, gapX: 90, gapY: 52, link: 150 };
 
@@ -55,7 +55,7 @@ export function layout(nodes: readonly string[], steps: readonly Step[], first: 
   const sideways = steps.some(step => depth.get(step.from) === depth.get(step.to));
   const fits = !apart && !sideways && [...xs.values()].every(at => at.w >= READABLE_W);
   const pairs = steps.map(step => ({ a: step.from, b: step.to }));
-  const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: NODE_H, width, top: highest });
+  const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: Math.max(NODE_H, ...nodes.map(tall)), width, top: highest });
   if (relaxed) {
     const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: spacing.w, h: Math.max(NODE_H, tall(node)) }]));
     return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: !!highest, scale: spacing.scale, fanned: () => false };
