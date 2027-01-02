@@ -20,7 +20,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `JibrilReview` | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/OrderSayings.tsx:48](../../mobile/src/components/OrderSayings.tsx#L48) |
-| `OrderViewsScreen` | اقرأ الباب كله في الإتقان | [الكتاب](book.md) | [screens/orderViews.tsx:45](../../mobile/src/screens/orderViews.tsx#L45) |
+| `OrderViewsScreen` | اقرأ الباب كله في الإتقان | [الكتاب](book.md) | [screens/orderViews.tsx:47](../../mobile/src/screens/orderViews.tsx#L47) |
 
 ## Sheets
 

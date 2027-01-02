@@ -36,8 +36,10 @@ export default function OrderViewsScreen() {
           <PostHead Icon={UsersRound} title="أقوال العلماء في ترتيب السور" palette={palette} />
           {ORDER_VIEWS.map((view, at) => (
             <Parted key={view.id} line={at > 0} gap={14}>
-              <Text accessibilityRole="header" style={{ color: palette.amber, fontSize: 20, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{view.title}</Text>
-              <Text style={{ color: palette.muted, fontSize: 15, marginTop: -12, textAlign: 'right' }}>{view.means}</Text>
+              <View style={{ gap: 2 }}>
+                <Text accessibilityRole="header" style={{ color: palette.amber, fontSize: 20, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{view.title}</Text>
+                <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{view.means}</Text>
+              </View>
               {view.sayings.map(saying => <OrderScholar key={saying.name} saying={saying} palette={palette} />)}
             </Parted>
           ))}

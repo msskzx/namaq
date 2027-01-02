@@ -30,8 +30,8 @@ const holds = (tie: OrderSurah, surahs: ReadonlySet<number>) => surahs.has(tie.s
 
 function tiesFound(juz: readonly number[], typed: string, only?: OrderSurah) {
   const all = orderSurahList();
-  const begun = new Set(orderInJuz(all, juz).map(s => s.surah));
-  const ties = all.filter(s => s.link && begun.has(s.surah - 1));
+  const inJuz = new Set(orderInJuz(all, juz).map(s => s.surah));
+  const ties = all.filter(s => s.link && inJuz.has(s.surah - 1));
   if (!typed) return ties;
   const number = Number(westernDigits(typed));
   const named = only ? [only.surah] : Number.isInteger(number) ? [number] : searchSurahs(all.map(s => ({ number: s.surah, name: s.name })), typed).map(found => found.number);
