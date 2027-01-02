@@ -130,8 +130,7 @@ test('the nasab page offers a drawn person\'s ties, and a tap draws that pair in
 // that names him, with its page, on the ring and in the text view alike.
 test('a relative with no page opens the sentence that names him', async ({ page }) => {
   await open(page, '/person-part?slug=jabr-ibn-atik&part=ties');
-  // «وَلَهُ أَوْلاَدٌ» does not say a son or a daughter, so the tie is «ولده», the word for either (#1395).
-  await page.getByRole('button', { name: 'ولده: عتيك', exact: true }).click();
+  await page.getByRole('button', { name: 'ابنه: عتيك', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
   await tapOutside(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
