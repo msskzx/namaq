@@ -248,6 +248,28 @@ test('the mushaf opens over the ayah page, back returns to it, and the saved pla
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('reader-place') ?? '{}')).page).toBe(300);
 });
 
+test('only a completed manual turn from a lookup moves the saved reading page', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
+  await open(page, '/mushaf?at=18:40');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('reader-place') ?? '{}').page);
+  const { width, height } = page.viewportSize()!;
+  const drag = async (distance: number) => {
+    await page.mouse.move(width * 0.22, height / 2);
+    await page.mouse.down();
+    await page.mouse.move(width * (0.22 + distance), height / 2, { steps: 12 });
+    await page.mouse.up();
+  };
+  await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).toBeVisible();
+  await page.mouse.move(width * 0.22, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width * 0.34, height / 2, { steps: 10 });
+  await page.mouse.move(width * 0.25, height / 2, { steps: 20 });
+  await page.mouse.up();
+  expect(await saved()).toBe(300);
+  await drag(0.58);
+  await expect.poll(saved).toBe(299);
+});
+
 test('a source line naming many ayat keeps to one line: whole places, then «وغيرها», none cut (owner, 2026-12-04)', async ({ page }) => {
   await open(page, '/ayah-part?key=2:144&part=compare');
   const line = page.getByRole('button', { name: new RegExp(`^المصدر: سورة .*${S(2)} ١٥٠`) }).first();

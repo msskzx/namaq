@@ -64,6 +64,11 @@ export function replaceBookmarks(drop: (item: Bookmark) => boolean, add?: Omit<B
   write(add ? [{ ...add, savedAt: Date.now() }, ...kept] : kept);
 }
 
+export function restoreBookmarks(before: Bookmark[], belongs: (item: Bookmark) => boolean) {
+  const others = readBookmarks().filter(item => !belongs(item));
+  write([...others, ...before.filter(belongs)].sort((a, b) => b.savedAt - a.savedAt));
+}
+
 export function subscribeBookmarks(listener: () => void) {
   listeners.add(listener);
   const external = storage.subscribe?.(listener);

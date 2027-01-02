@@ -82,6 +82,20 @@ test.describe('opening at a page in the middle of the mushaf', () => {
   });
 });
 
+test('printed headings open their own list and the half-hizb opens at its own ayah', async ({ page }) => {
+  await open(page, '/mushaf?at=18:32');
+  const header = page.getByRole('button', { name: /^فهرس الأحزاب، نصف الحزب ٣٠/ });
+  await expect(header).toBeVisible();
+  await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).not.toBeInViewport();
+  await header.click();
+  await expect(page.getByRole('link', { name: /^نصف الحزب ٣٠، .* ٣٢، ص ٢٩٧، أنت هنا/ })).toBeInViewport();
+  await page.getByText('الصفحات', { exact: true }).click();
+  await page.getByPlaceholder('رقم الصفحة').fill('٢٩٨');
+  await page.getByRole('link', { name: /^صفحة ٢٩٨،/ }).click();
+  await expect(page.getByRole('button', { name: 'فهرس الصفحات، صفحة ٢٩٨' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'فهرس الأحزاب، الحزب ٣٠' })).toBeVisible();
+});
+
 test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
@@ -222,6 +236,20 @@ test.describe('the memorizing place in the index', () => {
   });
 });
 
+test.describe('looking up an ayah during a recitation', () => {
+  test.use({ seed: { 'reader-place': { page: 293, position: { start: '18:1', shown: null, words: 0 } }, 'memorize-page': 485 } });
+
+  test('a lookup turn leaves both the active recitation and a different memorization page intact', async ({ page }) => {
+    await open(page, '/mushaf?at=18:40');
+    await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => stored(page, 'reader-place')).toMatchObject({ page: 293, reading: 299, position: { start: '18:1' } });
+    await open(page, '/read');
+    await expect(page.getByRole('toolbar', { name: 'أدوات التسميع' })).toBeVisible();
+    expect(await stored(page, 'memorize-page')).toBe(485);
+  });
+});
+
 test('the index lists every ayah a search finds', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
@@ -236,6 +264,19 @@ test('the index lists every ayah a search finds', async ({ page }) => {
   }).toPass({ timeout: 20_000 });
   await last.click();
   await expect.poll(() => readerPage(page)).toBe(561);
+});
+
+test('the ayah number offers save, confirms and undoes without moving the fasila', async ({ page }) => {
+  await open(page, '/read');
+  const end = page.getByRole('button', { name: 'خيارات حفظ الآية ٢ من السورة ١', exact: true });
+  await end.click();
+  const ids = async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id) ?? [];
+  expect(await ids()).toEqual([]);
+  await page.getByRole('button', { name: /^احفظ الآية،/ }).click();
+  await expect.poll(ids).toEqual(['ayah:1:2']);
+  await page.getByRole('button', { name: /^تراجع،/ }).click();
+  await expect.poll(ids).toEqual([]);
+  expect(await stored(page, 'reading-fasila')).toBeFalsy();
 });
 
 test('a long press saves an ayah', async ({ page }) => {

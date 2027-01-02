@@ -3,11 +3,11 @@ import { Dimensions, Platform, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { EyeOff, List, Settings } from 'lucide-react-native';
+import { Bookmark, EyeOff, List, Settings } from 'lucide-react-native';
 import Sheet from '@/ui/Sheet';
 import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
-import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { restoreBookmarks, readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, toggleForgotten, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { placeAfter, readFasilas, readMemorizePage, serverFasilas, serverMemorizePage, setMemorizePage, setQuranFasila, subscribeFasilas, subscribeMemorizePage, type QuranFasila, type ReaderPlace } from '@shared/readingMarks';
 import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
@@ -26,7 +26,7 @@ import GlassPill from '@/ui/GlassPill';
 import NoteSheet from './NoteSheet';
 import AyahMenu, { type AyahMenuOpen } from './AyahMenu';
 import { inSight } from '@/ui/pageLift';
-import { savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
+import { ayahBookmarkOf, savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
 import FasilaIcon from './FasilaIcon';
 import ListenFloat from './ListenFloat';
 import ListenSheet from './ListenSheet';
@@ -43,6 +43,7 @@ import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib
 import { spreadOf, turn } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { back } from '@/lib/ways';
+import type { IndexStart, IndexTab } from '@/lib/readerIndex';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
 import { holdImmersive } from '@/lib/chrome';
 import { buzz } from '@/lib/haptics';
@@ -109,7 +110,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
-  const [memorizing, setMemorizing] = useState(() => place?.reading !== undefined && readMemorizePage() !== null);
+  const [memorizing, setMemorizing] = useState(() => place?.reading !== undefined && readMemorizePage() === place.page);
   const memorize = useSyncExternalStore(subscribeMemorizePage, readMemorizePage, serverMemorizePage);
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
   const [reviewing, setReviewing] = useState(!!place?.reviewing && !!place?.position);
@@ -176,10 +177,16 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const gear = useRef<ComponentRef<typeof View>>(null);
   const turnByHand = useCallback((next: number) => {
     setFollowing(false);
+    if (!own && next !== page && !memorizing && !reciting) {
+      const previous = readJson(PLACE, isPlace);
+      writeJson(PLACE, previous?.reading !== undefined || previous?.position
+        ? { ...previous, reading: next }
+        : { page: next, position: null } satisfies Place);
+    }
     turnTo(next);
     turns.current += 1;
     if (turns.current >= TURNS_BEFORE_HINT && readGestures().read.long === 'actions') ask('hold');
-  }, [turnTo, ask]);
+  }, [turnTo, ask, own, page, memorizing, reciting]);
   useOnChange([actions], () => {
     if (actions) menuOpened.current = true;
     else if (menuOpened.current && !reciting) {
@@ -236,12 +243,21 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const scrollY = useRef(place?.y ?? 0);
   const scrolled = useRef(0);
   const [scrollTop, setScrollTop] = useState(0);
-  const keep = () => own && writeJson(PLACE, { ...placeAfter(readJson(PLACE, isPlace), page, memorizing), position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing || fitsWidth(size.width, size.height) ? Math.round(scrollY.current) : 0 } satisfies Place);
+  const keep = () => own && focused && writeJson(PLACE, { ...placeAfter(readJson(PLACE, isPlace), page, memorizing), position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing || fitsWidth(size.width, size.height) ? Math.round(scrollY.current) : 0 } satisfies Place);
   useOnChange([page, memorizing], () => { if (memorizing) setMemorizePage(page); });
   useOnChange([page, memorizing, position, reviewing, reviewFrom, reviewScope], () => {
     if (!own) return;
     keep();
     if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
+  });
+
+  useOnChange([focused], () => {
+    if (!focused || !own || reciting || memorizing) return;
+    const current = readJson(PLACE, isPlace);
+    if (current && current.page !== page && !current.position && current.reading === undefined) {
+      setMark(null);
+      turnTo(current.page);
+    }
   });
 
   useIntent('read', own, intent => {
@@ -301,6 +317,25 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const origin = useRef(0);
   const popAt = (x: number, y: number, kind: Pop['kind'], on: boolean) => setPop(was => ({ id: (was?.id ?? 0) + 1, x, y: y - origin.current, kind, on }));
   const [undo, setUndo] = useState<{ from: QuranFasila; to: QuranFasila } | null>(null);
+  const moved = useRef(0);
+  const bookmarkLater = useLater();
+  const [tip, setTip] = useState<{ key: string; x: number; y: number; undo?: () => void } | null>(null);
+  useOnChange([page, sheet, focused, reciting, size.width, size.height], () => setTip(null));
+  const bookmarkAction = tip?.undo ? 'تراجع' : tip && saved.has(tip.key) ? 'أزل الحفظ' : 'احفظ الآية';
+  const confirmBookmark = () => {
+    if (!tip) return;
+    if (tip.undo) {
+      tip.undo();
+      setTip(null);
+      return;
+    }
+    const before = readBookmarks();
+    const on = toggleSaved(tip.key);
+    buzz();
+    popAt(tip.x, tip.y + origin.current, 'save', on);
+    setTip({ ...tip, undo: () => restoreBookmarks(before, item => ayahBookmarkOf(item.id)?.ayah === tip.key) });
+    bookmarkLater.after(UNDO_PLACE, () => setTip(null));
+  };
   const undoLater = useLater();
   const [memorizeUndo, setMemorizeUndo] = useState<{ page: number; memorizing: boolean } | null>(null);
   const memorizeLater = useLater();
@@ -353,7 +388,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     else if (key && action === 'save') popAt(x, y, 'save', toggleSaved(key));
   };
 
-  const moved = useRef(0);
   const actionsRef = useLatest(actions);
   const onSelect = useCallback((key: string, anchor: number, now: number, x: number, y: number, done: boolean, lines?: HeldLines) => {
     const current = actionsRef.current;
@@ -364,6 +398,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       : { ...current, words: picked });
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
   }, [actionsRef]);
+  const [indexStart, setIndexStart] = useState<IndexStart | null>(null);
+  const openDivision = useCallback((tab: IndexTab, at: number) => {
+    setActions(null);
+    setIndexStart({ tab, page: at });
+    setSheet('index');
+  }, []);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
@@ -392,14 +432,24 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     run(readGestures()[mode][gesture], key, x, y, word, gesture, lines);
   }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actions) markFor('tap', key, word); });
   const cancelTouch = touches.cancel;
+  const offerBookmark = useCallback((key: string, x: number, y: number) => {
+    if (Date.now() - moved.current < 350) return;
+    cancelTouch();
+    setActions(null);
+    setTools(false);
+    setTip({ key, x: x || size.width / 2, y: y ? y - origin.current : size.height / 2 });
+    bookmarkLater.after(UNDO_PLACE, () => setTip(null));
+  }, [bookmarkLater, cancelTouch, size.width, size.height]);
   const onMove = useCallback(() => {
     moved.current = Date.now();
     setScrollTop(scrolled.current);
     cancelTouch();
+    setTip(null);
     wakeBars();
   }, [cancelTouch, setScrollTop, wakeBars]);
   const touchRef = useLatest((touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => {
     if (Date.now() - moved.current < 350) return;
+    if (tip) { setTip(null); if (touch === 'tap') return; }
     if (writeKey) { boxes.focus(); return; }
     if (actions && !(touch !== 'long' && inSelection(actions.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
     touches.touch(touch, key, x, y, word, lines);
@@ -496,7 +546,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (
-      <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
+      <MushafPageView onBookmark={reciting ? undefined : offerBookmark} onIndex={reciting ? undefined : openDivision} page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
         zoom={zoom} onHeight={onHeight} onDrawn={onDrawn} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={voice.on ? NO_MARKS : forgot} misread={voice.wrong} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
@@ -544,7 +594,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <GestureDetector gesture={scrollGesture}>
       <ScrollView ref={scroller} scrollEnabled={!pinching && !actions?.holding && (!!keyboard || scrolls)} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always" scrollEventThrottle={32}
         onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; scrollY.current = scrolled.current; }}
-        onScrollBeginDrag={() => { moved.current = Date.now(); touches.cancel(); }}
+        onScrollBeginDrag={() => { setTip(null); moved.current = Date.now(); touches.cancel(); }}
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_PANEL + 24 : pageInsets.bottom }}>
         {height > 0 && (
@@ -590,6 +640,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         <GlassPill small onPress={() => { setFollowing(true); setMemorizing(false); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
           text={`عُد إلى الآية، ${plainSurah(listening.key)}`} style={{ top: barClear.top + (fasilaAway && tools ? FASILA_PILL : 0) }} />
       )}
+      {tip && !menu && !reciting && (
+        <GlassPill label={`${bookmarkAction}، ${plainSurah(tip.key)}`} text={bookmarkAction} onPress={confirmBookmark}
+          icon={<Bookmark size={18} color={palette.accent} />}
+          style={{ width: 142, justifyContent: 'center', left: Math.max(8, Math.min(size.width - 150, tip.x - 71)),
+            top: tip.y < 86 ? tip.y + 24 : tip.y - 68 }} />
+      )}
       {undo && (
         <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
           icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.from.key)}`}
@@ -601,7 +657,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>
-      <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} memorize={memorize !== null && !memorizeHere ? { page: memorize, go: goMemorize } : null} palette={palette} page={page} recite={reciting} />
+      <IndexSheet startAt={indexStart} open={sheet === 'index'} query={phrase} onClose={() => { setIndexStart(null); setSheet(null); setPhrase(null); }} onJump={jump} memorize={memorize !== null && !memorizeHere ? { page: memorize, go: goMemorize } : null} palette={palette} page={page} recite={reciting} />
     </View>
   );
 }

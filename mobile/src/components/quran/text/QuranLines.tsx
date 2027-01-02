@@ -36,7 +36,7 @@ const paragraphs = (pieces: { newLine?: boolean }[]) => pieces.reduce<[number, n
 const runsOf = (from: number, to: number, tone: (at: number) => string | undefined, cut: (at: number) => boolean) =>
   cutBandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i)), at => cut(from + at)).map(run => ({ ...run, start: from + run.from, end: from + run.to }));
 
-function SweptBand({ sweep, from, share, style }: { sweep: SharedValue<number>; from: number; share: number; style: ViewStyle }) {
+export function SweptBand({ sweep, from, share, style }: { sweep: SharedValue<number>; from: number; share: number; style: ViewStyle }) {
   const grown = useAnimatedStyle(() => ({ transform: [{ scaleX: part(sweep.get(), from, share) }] }));
   return <Animated.View testID="swept-band" pointerEvents="none" style={[StyleSheet.absoluteFill, style, { transformOrigin: 'right' }, grown]} />;
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { readBookmarks, setBookmarkStorage, toggleBookmark } from './bookmarks';
+import { restoreBookmarks, readBookmarks, setBookmarkStorage, toggleBookmark } from './bookmarks';
 import { ayahBookmarkOf, isPartSaved, savedMarks, toggleAyahBookmark, togglePartBookmark } from './ayahBookmarks';
 
 const saved = () => savedMarks(readBookmarks());
@@ -8,6 +8,15 @@ describe('saving an ayah or a part of it', () => {
   beforeEach(() => {
     const data = new Map<string, string>();
     setBookmarkStorage({ getItem: key => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) });
+  });
+
+  it('undo restores the saved words replaced by a whole ayah without losing another save', () => {
+    toggleBookmark({ id: 'ayah:1:2:0-0', text: 'الحمد', href: '/ayah?key=1:2' });
+    const before = readBookmarks();
+    toggleAyahBookmark('1:2', 'الحمد لله رب العالمين', '/ayah?key=1:2', saved());
+    toggleBookmark({ id: 'ayah:1:3', text: 'الرحمن الرحيم', href: '/ayah?key=1:3' });
+    restoreBookmarks(before, item => ayahBookmarkOf(item.id)?.ayah === '1:2');
+    expect(readBookmarks().map(item => item.id).sort()).toEqual(['ayah:1:2:0-0', 'ayah:1:3']);
   });
 
   it('reads a whole ayah and a part from their ids', () => {
