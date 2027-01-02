@@ -43,7 +43,10 @@ export interface SahihQuote {
   shamela: number;
 }
 
+export type TieQuote = Pick<PersonFact, 'text' | 'by' | 'refs' | 'anonymous'>;
+
 export interface PersonLink extends PersonFact {
+  quotes?: TieQuote[];
   slug: string;
   name: string;
   inApp: boolean;

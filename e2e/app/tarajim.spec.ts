@@ -192,6 +192,18 @@ test('the ties page clears everyone at once, from three people on', async ({ pag
   await expect(page.getByRole('button', { name: /^إزالة/ })).toHaveCount(0);
 });
 
+// Asma has two sons named Awn, one from Ja'far and one from Ali, and two places in the book name the first (owner, 2027-01-02).
+test('the ring names a son with his father, and his tie shows the words of each place apart', async ({ page }) => {
+  await open(page, '/ties?slug=asma-bint-umays');
+  await page.getByRole('button', { name: /^أولادها/ }).click();
+  const awn = page.getByText('عون بن جعفر', { exact: true });
+  await awn.click({ delay: 900 });
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByText('قال الواقدي:')).toBeVisible();
+  await expect(sheet.getByText('قال الذهبي:')).toBeVisible();
+  await expect(sheet.getByText(/^«[^«»]+»$/)).toHaveCount(2);
+});
+
 // Round her father a daughter is named alone (owner, 2026-11-23), even where her nasab gives his kunya in the genitive and
 // without his laqab: «عائشة بنت أبي بكر» round «أبو بكر الصديق» is «عائشة».
 test('the ring names a child without the father in the middle', async ({ page }) => {

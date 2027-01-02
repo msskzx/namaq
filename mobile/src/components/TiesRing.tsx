@@ -3,7 +3,7 @@ import { Check } from 'lucide-react-native';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
-import { groupName, stepClause, tieGroups, tieName, tieWord, type GraphNode, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
+import { groupName, stepClause, tieGroups, tieName, tieWord, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -11,8 +11,8 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
-import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
-import { unvowelled } from '@shared/tarajimGroups';
+import { findPerson, tiesGraph, personName, PROPHET } from '@/lib/tarajim';
+import { nodeName } from '@/lib/ringName';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
 import NameBox, { NameWithClose } from './NameBox';
 import { DOUBT, kindColor } from '@/lib/tieColours';
@@ -25,22 +25,6 @@ const ROW = NODE_H + 46;
 const LABEL_H = 18;
 const LABEL_W = 70;
 const SIDE_GAP = 40;
-const firstName = (name: string) => unvowelled(name.replace(/\s*ﷺ/u, '')).split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
-const fatherNames = (slug: string) => {
-  const shown = tiesGraph().nodes.get(slug)?.name;
-  const own = findPerson(slug)?.nasab?.[0];
-  return [shown, own].filter((name): name is string => !!name).map(firstName);
-};
-const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node), (name) => {
-  const word = (w: string) => (/^أب[وياى]$/u.test(w) ? 'أب(?:و|ي|ا)' : w);
-  for (const father of middle ? fatherNames(middle) : []) {
-    for (let n = father.length; n >= (/^أب[وي]$/u.test(father[0]) ? 2 : 1); n--) {
-      const own = name.replace(new RegExp(`\\s+(?:بن|بنت)\\s+${father.slice(0, n).map(word).join('\\s+')}$`, 'u'), '');
-      if (own !== name) return own;
-    }
-  }
-  return name.replace(/\s+بن\s+.*$/u, (rest) => (rest.length > 18 ? '' : rest));
-});
 
 const stepTo = (from: string, tie: Tie): JoinStep => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
 

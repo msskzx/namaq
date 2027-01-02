@@ -1,31 +1,36 @@
 import { ScrollView, View } from 'react-native';
 import type { Tie } from '@shared/tarajimGraph';
 import { pageLabel, saidBy } from '@shared/tarajim';
+import { tiePassages } from '@shared/tarajimNames';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Saying from '@/ui/Saying';
+import Preserved from '@/ui/Preserved';
 import type { Palette } from '@/lib/theme';
 import { tiesGraph, personName } from '@/lib/tarajim';
 
 type ShownTie = Pick<Tie, 'to' | 'link' | 'reversed'>;
 
 export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette }) {
+  const inBook = { color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' } as const;
+  const places = (tie.link.quotes ?? [tie.link]).map(quote => ({ quote, said: tiePassages(quote) }));
   return (
-    <View style={{ gap: 8 }}>
-      <Saying by={tie.link.text ? saidBy(tie.link) : undefined} palette={palette}>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{tie.link.text || personName(tiesGraph().nodes.get(tie.to) ?? tie.link)}</Text>
+    <View style={{ gap: 18 }}>{places.map(({ quote, said }, at) => <View key={at} style={{ gap: 8 }}>
+      <Saying by={said.length ? saidBy(quote) : undefined} palette={palette}>
+        {said.length ? said.map((words, i) => <Text key={i} style={inBook}>«<Preserved passage={words} quran={palette.quote} selectable={false} />»</Text>)
+          : <Text style={inBook}>{personName(tiesGraph().nodes.get(tie.to) ?? tie.link)}</Text>}
       </Saying>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
-        {tie.link.refs.length ? pageLabel(tie.link.refs) : ''}{tie.reversed ? '، من ترجمة الآخر' : ''}
+        {quote.refs.length ? pageLabel(quote.refs) : ''}{tie.reversed ? '، من ترجمة الآخر' : ''}
       </Text>
-    </View>
+    </View>)}</View>
   );
 }
 
 export default function TieSheet({ tie, onClose, palette }: { tie?: ShownTie; onClose: () => void; palette: Palette }) {
   return (
     <Sheet open={!!tie} onClose={onClose} palette={palette} title="الصلة">
-      {tie && <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><TieSaying tie={tie} palette={palette} /></View>}
+      {tie && <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><TieSaying tie={tie} palette={palette} /></ScrollView>}
     </Sheet>
   );
 }
