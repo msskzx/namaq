@@ -209,6 +209,15 @@ describe('the phone app people', () => {
     expect(nominativeName('عَبْدُ اللهِ بنُ قَيْسٍ')).toBe('عَبْدُ اللهِ بنُ قَيْسٍ');
   });
 
+  // Asma's son Awn is named by al-Waqidi and by al-Dhahabi on two pages (owner, 2027-01-02: the sheet ran them together).
+  it('keeps the words, sayer and pages of each place that states a tie apart', () => {
+    const awn = allPeople().find((person) => person.slug === 'asma-bint-umays')!.children.find((child) => child.slug === 'awn-ibn-jaafar')!;
+    expect(awn.quotes!.length).toBeGreaterThan(1);
+    expect(awn.quotes!.map((quote) => quote.by)).toEqual([['الواقدي'], ['الذهبي']]);
+    expect(awn.quotes!.map((quote) => quote.text).join('» «')).toBe(awn.text);
+    for (const quote of awn.quotes!) expect(quote.refs.length).toBeLessThan(awn.refs.length);
+  });
+
   // see docs/person-identity.md: every tie to an ayah is a model assertion with the sentence it rests on.
   it('shows an ayah quote only as words that stand together on its printed pages: a gap the statement leaves is a new quote', async () => {
     const people = allPeople();

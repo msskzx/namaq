@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isFullName } from '@shared/biographyEvidence';
 import { bareName } from '@shared/tarajimLine';
-import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
+import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle, type TieQuote } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
 import type { PersonTie } from './buildDatabase';
@@ -285,16 +285,27 @@ export function presentPeople(profiles: Map<string, BiographyEntry[]>, ties: Per
       if (seen.kin && link.kin && seen.kin !== link.kin) throw new Error(`${slug} and ${link.slug}: one tie read «${seen.kin}» and «${link.kin}»`);
       return seen.kin ?? link.kin;
     };
+    // Each place keeps its own words, sayer and pages; words another place already gives add only their sayer and pages.
+    const quotesWith = (seen: PersonLink, link: PersonLink, sayers: (one: Pick<PersonFact, 'by'>) => string[]): TieQuote[] => {
+      const quoteOf = (one: PersonLink): TieQuote => ({ text: one.text, by: one.by, refs: one.refs, ...(one.anonymous && { anonymous: true as const }) });
+      const quotes = (seen.quotes ?? [quoteOf(seen)]).map((quote) => ({ ...quote, by: sayers(quote) }));
+      const added = { ...quoteOf(link), by: sayers(link) };
+      const same = quotes.find((quote) => quote.text.includes(added.text));
+      if (!same) return [...quotes, added];
+      return quotes.map((quote) => (quote === same ? { ...quote, by: [...new Set([...quote.by, ...added.by])], refs: mergeRefs(quote.refs, added.refs) } : quote));
+    };
     const merge = (list: PersonLink[]) => {
       const merged = new Map<string, PersonLink>();
       for (const link of list) {
         const seen = merged.get(link.slug);
         // A tie one book states and another doubts («على قولين») stays doubted, whichever book is read first.
         // Each book's own words and sayer stay: an empty `by` is the Siyar's author, so he is named once another sayer joins.
-        const sayers = (one: PersonLink) => (one.by.length ? one.by : [TITLE_SPEAKER_AUTHOR]);
+        const sayers = (one: Pick<PersonFact, 'by'>) => (one.by.length ? one.by : [TITLE_SPEAKER_AUTHOR]);
         const by = seen && (seen.by.length || link.by.length) ? [...new Set([...sayers(seen), ...sayers(link)])] : seen?.by ?? [];
+        const quotes = seen && quotesWith(seen, link, by.length ? sayers : (one) => one.by);
         merged.set(link.slug, seen ? {
           ...seen,
+          ...(quotes && quotes.length > 1 && { quotes }),
           text: link.text && !seen.text.includes(link.text) ? `${seen.text}» «${link.text}` : seen.text,
           refs: mergeRefs(seen.refs, link.refs),
           by,
