@@ -1,10 +1,10 @@
-# نوع من الأقسام
+# نوع من القَسَم
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oath-part.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["نوع من الأقسام"]
+  me["نوع من القَسَم"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
@@ -12,7 +12,7 @@ flowchart RL
   in3(["القرآن"]) --> me
   in4(["صفحة الآية"]) --> me
   in5(["قسم من الآية"]) --> me
-  in6(["الأقسام"]) --> me
+  in6(["القَسَم في القرآن"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
@@ -24,7 +24,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [صفحة الآية](ayah.md)
 - [قسم من الآية](ayah-part.md)
-- [الأقسام](oaths.md)
+- [القَسَم في القرآن](oaths.md)
 
 ## What it opens
 

@@ -39,7 +39,7 @@ flowchart RL
 | `EVENT_PAGE` | (battle) | [الغزوة](battle.md) | [screens/ayahPart.tsx:135](../../mobile/src/screens/ayahPart.tsx#L135) |
 |  | (story) | [القصة](story.md) | [screens/ayahPart.tsx:135](../../mobile/src/screens/ayahPart.tsx#L135) |
 | `PlacePart` | (open) | [صفحة الموضع](place.md) | [screens/ayahPart.tsx:142](../../mobile/src/screens/ayahPart.tsx#L142) |
-| `OathPart` | افتح ‹› في الأقسام | [نوع من الأقسام](oath-part.md) | [screens/ayahPart.tsx:176](../../mobile/src/screens/ayahPart.tsx#L176) |
+| `OathPart` | افتح ‹› في صفحة القَسَم | [نوع من القَسَم](oath-part.md) | [screens/ayahPart.tsx:176](../../mobile/src/screens/ayahPart.tsx#L176) |
 | `BalaghaPart` | الكشاف في الكتاب | [المصطلح](term.md) | [screens/ayahPart.tsx:207](../../mobile/src/screens/ayahPart.tsx#L207) |
 |  | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayahPart.tsx:207](../../mobile/src/screens/ayahPart.tsx#L207) |
 | `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayahPart.tsx:223](../../mobile/src/screens/ayahPart.tsx#L223) |
