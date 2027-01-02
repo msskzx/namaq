@@ -22,7 +22,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `WordRow` | ‹›، ‹› | [الكلمة](word.md) | [screens/words.tsx:75](../../mobile/src/screens/words.tsx#L75) |
+| `WordRow` | ‹›، ‹› | [الكلمة](word.md) | [screens/words.tsx:76](../../mobile/src/screens/words.tsx#L76) |
 
 ## Sheets
 

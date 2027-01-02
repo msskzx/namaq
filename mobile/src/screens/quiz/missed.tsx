@@ -12,6 +12,7 @@ import { goTo } from '@/lib/ways';
 import { FeedQuiz } from '@/components/HomeFeed';
 import { useDueOnOpen } from '@/components/quizSections';
 import { interestOf } from '@shared/interests';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export default function MissedScreen() {
   const { palette, onScroll, atHead } = usePicturePage('missed');
@@ -23,7 +24,7 @@ export default function MissedScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
-        <PageHead art="missed" title="عادت إليك" sub="أسئلة أخطأتها، حان وقت مراجعتها" palette={palette} />
+        <PageHead art="missed" title="عادت إليك" line={SECTION_LINE.missed} palette={palette} />
         {due.length ? due.map((item, at) => (
           <Parted key={`${item.kind}:${item.seed}`} line={at > 0}>
             <FeedQuiz kind={item.kind} seed={item.seed} sub={interestOf(item.kind)?.name} home={false} palette={palette} />

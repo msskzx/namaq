@@ -77,8 +77,8 @@ test('the Quran tab finds a tool by its name', async ({ page }) => {
   await page.getByRole('textbox', { name: 'ابحث في علوم القرآن' }).filter({ visible: true }).fill('بلاغه');
   await expect(page.getByRole('link', { name: 'مصطلحات البلاغة' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'المصحف', exact: true })).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'ابحث في علوم القرآن' }).filter({ visible: true }).fill('الاقسام');
-  await expect(page.getByRole('link', { name: doorTo('الأقسام') })).toBeVisible();
+  await page.getByRole('textbox', { name: 'ابحث في علوم القرآن' }).filter({ visible: true }).fill('القسم');
+  await expect(page.getByRole('link', { name: doorTo('القَسَم في القرآن') })).toBeVisible();
 });
 
 // A page reached from a tab keeps its search in the top bar too (owner, 2026-11-23: «كل التراجم» had it in the page).
@@ -174,4 +174,19 @@ test('the scenes page lists the prophets\' stories, and a story opens in full sc
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('يونس');
   await page.getByRole('link', { name: 'شاهد قصة يونس عليه السلام' }).click();
   await expect(page).toHaveURL(/scene\?prophet=yunus/);
+});
+
+// Owner 2027-01-02: the line under a section's card also stands at the head of the page it opens.
+const CARD_TO_PAGE = [
+  ['/quran', 'القَسَم في القرآن', /\/oaths/, 'ما أقسم الله به، وما أقسم عليه'],
+  ['/hadith', 'صحيح البخاري', /bukhari/, 'أحاديث صحيحة جمعها البخاري'],
+  ['/tarajim', 'الغزوات والمعارك', /\/battles/, 'أحداثها سنة بعد سنة'],
+] as const;
+for (const [hub, name, url, line] of CARD_TO_PAGE) test(`«${name}» keeps its card's line on its page`, async ({ page }) => {
+  await open(page, hub);
+  const card = page.getByRole('link', { name: doorTo(name) });
+  await expect(card).toContainText(line);
+  await card.click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByText(line, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });

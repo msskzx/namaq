@@ -15,6 +15,7 @@ import { SurahTie, orderSurahList } from '@/components/OrderSurah';
 import type { OrderSurah } from '@shared/quran/surahOrder';
 import { back } from '@/lib/ways';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const PAGE_SIDE = 16;
 const SURAH_GAP = 28;
@@ -70,7 +71,7 @@ export default function OrderScreen() {
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الصلة بين السور', label: 'ابحث في الصلة بين السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahTie s={item} aims={!!only} palette={palette} />} ItemSeparatorComponent={Gap}
-        ListHeaderComponent={<><PageHead art="links" title="الصلة بين السور" sub="تدبّر ما يربط كل سورة بالتي بعدها" palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text={elsewhere ? 'لا سورة بهذا الاسم في ما اخترت' : 'لا سورة بهذا الاسم'} palette={palette}
+        ListHeaderComponent={<><PageHead art="links" title="الصلة بين السور" line={SECTION_LINE.links} palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text={elsewhere ? 'لا سورة بهذا الاسم في ما اخترت' : 'لا سورة بهذا الاسم'} palette={palette}
           next={elsewhere ? { label: 'ابحث في جميع الأجزاء', onPress: () => pick(null) } : undefined} />}
         onScroll={shrink} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom }} />

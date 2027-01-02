@@ -28,17 +28,16 @@ import { openAdhkar } from '@/lib/adhkar';
 import { List, ScrollText } from 'lucide-react-native';
 import PictureLink from '@/ui/PictureLink';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
-
-const SAHIH_LINE: Record<typeof SAHIH_SLUGS[number], string> = { bukhari: 'أحاديث صحيحة جمعها البخاري', muslim: 'أحاديث صحيحة جمعها مسلم' };
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 function Books({ scroll, palette }: { scroll: Scroller; palette: Palette }) {
   const forty = fortyCollection().books.nawawi;
   return (
     <View style={{ gap: 8 }}>
-      {SAHIH_SLUGS.map(slug => <PictureLink key={slug} door Icon={ScrollText} art={slug} title={sahihIndex(slug).title} sub={SAHIH_LINE[slug]} onPress={() => openBook(slug)} palette={palette} />)}
-      <GuideStop step="short" scroll={scroll}><PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub="أحاديث جامعة اختارها النووي" onPress={() => openBook('forty')} palette={palette} /></GuideStop>
-      <GuideStop step="adhkar" scroll={scroll} edge><PictureLink door Icon={List} art="adhkar" title="الأذكار" sub="أذكار اليوم والليلة" onPress={() => openAdhkar(null)} palette={palette} /></GuideStop>
-      <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub="أبيات في أنواع الحديث" onPress={() => goTo('/bayquniyya')} palette={palette} />
+      {SAHIH_SLUGS.map(slug => <PictureLink key={slug} door Icon={ScrollText} art={slug} title={sahihIndex(slug).title} sub={SECTION_LINE[slug]} onPress={() => openBook(slug)} palette={palette} />)}
+      <GuideStop step="short" scroll={scroll}><PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub={SECTION_LINE.forty} onPress={() => openBook('forty')} palette={palette} /></GuideStop>
+      <GuideStop step="adhkar" scroll={scroll} edge><PictureLink door Icon={List} art="adhkar" title="الأذكار" sub={SECTION_LINE.adhkar} onPress={() => openAdhkar(null)} palette={palette} /></GuideStop>
+      <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub={SECTION_LINE.bayquniyya} onPress={() => goTo('/bayquniyya')} palette={palette} />
     </View>
   );
 }

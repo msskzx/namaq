@@ -32,7 +32,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SealedTitle` | (onPress) | [كل التراجم](people.md) | [components/tarajim/TitleEntryCard.tsx:23](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L23) |
 | `BookWords` | (read) | [الكتاب](book.md) | [components/tarajim/TitleEntryCard.tsx:33](../../mobile/src/components/tarajim/TitleEntryCard.tsx#L33) |
-| `PersonTitlesScreen` | (back) | [التراجم](tarajim.md) | [screens/personTitles.tsx:23](../../mobile/src/screens/personTitles.tsx#L23) |
+| `PersonTitlesScreen` | (back) | [التراجم](tarajim.md) | [screens/personTitles.tsx:24](../../mobile/src/screens/personTitles.tsx#L24) |
 
 ## Sheets
 

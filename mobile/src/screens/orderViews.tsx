@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 import { ArrowLeft, Rows3, MoonStar, UsersRound } from 'lucide-react-native';
 import { AYAT_ORDER, ORDER_VIEWS } from '@shared/quran/orderViews';
 import { JibrilReview, OrderScholar } from '@/components/OrderSayings';
+import { SECTION_LINE } from '@/lib/sectionLines';
 import { back, openBookPage } from '@/lib/ways';
 import Button from '@/ui/Button';
 import PageHead from '@/ui/PageHead';
@@ -22,7 +23,7 @@ export default function OrderViewsScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 18 }}>
-        <PageHead art="order" title="ترتيب السور" sub="أحاديث وأقوال العلماء في ترتيبها" palette={palette} />
+        <PageHead art="order" title="ترتيب السور" line={SECTION_LINE.order} palette={palette} />
         <View>
           <PostHead Icon={MoonStar} title="جبريل والقرآن في رمضان" palette={palette} />
           <JibrilReview palette={palette} />

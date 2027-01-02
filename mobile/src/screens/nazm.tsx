@@ -1,4 +1,5 @@
 import { ScrollView } from 'react-native';
+import { SECTION_LINE } from '@/lib/sectionLines';
 import { pageWay } from '@/lib/ways';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
@@ -7,8 +8,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
 
 const DOORS = [
-  { label: 'ترتيب السور', line: 'أحاديث وأقوال العلماء في ترتيبها', art: 'order', way: pageWay('/order-views') },
-  { label: 'الصلة بين السور', line: 'تدبّر ما يربط كل سورة بالتي بعدها', art: 'links', way: pageWay('/order') },
+  { label: 'ترتيب السور', line: SECTION_LINE.order, art: 'order', way: pageWay('/order-views') },
+  { label: 'الصلة بين السور', line: SECTION_LINE.links, art: 'links', way: pageWay('/order') },
 ] as const;
 
 export default function NazmScreen() {
@@ -18,7 +19,7 @@ export default function NazmScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="nazm" title="نظم السور" sub="ترتيب السور والصلة بينها" palette={palette} />
+        <PageHead art="nazm" title="نظم السور" line={SECTION_LINE.nazm} palette={palette} />
         <SectionDoors links={DOORS} palette={palette} />
       </ScrollView>
     </PicturePage>

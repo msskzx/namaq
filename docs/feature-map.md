@@ -40,8 +40,8 @@ flowchart TB
   s15["المعجم"]
   s16["مادة المعجم"]
   s17["الكلمة"]
-  s18["الأقسام"]
-  s19["نوع من الأقسام"]
+  s18["القَسَم في القرآن"]
+  s19["نوع من القَسَم"]
   s20["مصطلحات البلاغة"]
   s21["المصطلح"]
   s22["القراءات"]
@@ -79,7 +79,7 @@ flowchart TB
   s15 -- "‹مادة›" --> s16
   s17 -- "مختار الصحاح ← افتح المادة" --> s16
   s14 -- "‹الكلمة›" --> s17
-  s0 -- "الأقسام" --> s18
+  s0 -- "القَسَم في القرآن" --> s18
   s18 -- "‹النوع›" --> s19
   s0 -- "مصطلحات البلاغة" --> s20
   s20 -- "‹اسم المصطلح›" --> s21
@@ -315,8 +315,8 @@ flowchart TB
 | [المعجم](feature-map/lexicon.md) | `/lexicon` | shown | القرآن ← المعجم<br>المكتبة ← مختار الصحاح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/lexicon.tsx` |
 | [مادة المعجم](feature-map/lexicon-entry.md) | `/lexicon-entry?at=2780` | shown | المعجم ← ‹مادة›<br>الكلمة ← مختار الصحاح ← افتح المادة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/lexicon-entry.tsx` |
 | [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | غريب القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/word.tsx` |
-| [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx` |
-| [نوع من الأقسام](feature-map/oath-part.md) | `/oath-part?part=jaza` | shown | الأقسام ← ‹النوع› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oath-part.tsx` |
+| [القَسَم في القرآن](feature-map/oaths.md) | `/oaths` | shown | القرآن ← القَسَم في القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx` |
+| [نوع من القَسَم](feature-map/oath-part.md) | `/oath-part?part=jaza` | shown | القَسَم في القرآن ← ‹النوع› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oath-part.tsx` |
 | [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/terms.tsx` |
 | [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/term.tsx` |
 | [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/qiraat.tsx` |
@@ -408,8 +408,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:182](../mobile/src/components/TreePager.tsx#L182) |
 | `TreePost` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/TreePost.tsx:30](../mobile/src/components/TreePost.tsx#L30) |
-| `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:108](../mobile/src/components/WordSheet.tsx#L108) |
-| `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:109](../mobile/src/components/WordSheet.tsx#L109) |
+| `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:109](../mobile/src/components/WordSheet.tsx#L109) |
+| `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:110](../mobile/src/components/WordSheet.tsx#L110) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
 | `PlaceLinks` | (way) | [حديث الأربعين](feature-map/hadith-forty.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
 | `PlaceLinks` | (way) | [حديث الصحيح](feature-map/hadith-sahih.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |

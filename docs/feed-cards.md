@@ -138,7 +138,7 @@ An item whose own data names no source is left out:
 - من صحيح … (`HadithScenePost`, under الحديث): one scene of a hadith drawn as a chat, only scenes where someone speaks.
 - من فواتح السور (`OpeningCardPost`, under الحفظ والمراجعة): one card of «فواتح السور», only those a scholar groups (al-Suyuti);
   our own groupings stay out.
-- من الأقسام (`OathPost`, under التفسير): the oath's words, sworn words coloured, with the scholar's sentence on it (Ibn
+- من القَسَم في القرآن (`OathPost`, under التفسير): the oath's words, sworn words coloured, with the scholar's sentence on it (Ibn
   al-Qayyim, al-Suyuti), so only oaths in `OATH_QUOTES`.
 - مسار السورة (`SurahTopicsPost`, under التفسير, phone only): one surah's topics as «التفسير الموضوعي لسور القرآن الكريم»
   (University of Sharjah) divides it, drawn by the shared `SurahTopics` view of the ayah page and the mushaf's topic sheet;

@@ -13,6 +13,7 @@ import Button from '@/ui/Button';
 import { Section } from '@/components/QuizForm';
 import { NoPartyServer, playerId, saveName, savedName, startParty } from '@/lib/party';
 import Field from '@/ui/Field';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const toLatin = (text: string) => text.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '');
 
@@ -45,7 +46,7 @@ export default function PartyStart() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TopBar back={() => router.back()} />
         <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
-          <PageHead art="party" title="اختبار جماعي" palette={palette} />
+          <PageHead art="party" title="اختبار جماعي" line={SECTION_LINE.party} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
             يبدأ أحدكم الاختبار ويشارك رقمه، ويدخل الباقون من أجهزتهم. يجيب الجميع السؤال نفسه، وتظهر الإجابة والترتيب بعد أن يجيب الكل.
           </Text>

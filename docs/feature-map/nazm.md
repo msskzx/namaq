@@ -19,8 +19,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DOORS` | ترتيب السور | [ترتيب السور](order-views.md) | [screens/nazm.tsx:10](../../mobile/src/screens/nazm.tsx#L10) |
-|  | الصلة بين السور | [الصلة بين السور](order.md) | [screens/nazm.tsx:11](../../mobile/src/screens/nazm.tsx#L11) |
+| `DOORS` | ترتيب السور | [ترتيب السور](order-views.md) | [screens/nazm.tsx:11](../../mobile/src/screens/nazm.tsx#L11) |
+|  | الصلة بين السور | [الصلة بين السور](order.md) | [screens/nazm.tsx:12](../../mobile/src/screens/nazm.tsx#L12) |
 
 ## Sheets
 

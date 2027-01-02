@@ -25,7 +25,7 @@ function SurahsPage({ prophet, story }: Told) {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
-        <PageHead art={head.art} title={head.title} sub={head.sub} palette={palette} />
+        <PageHead art={head.art} title={head.title} line={head.line} sub={head.sub} palette={palette} />
         <SurahParts slug={prophet.slug} story={story} palette={palette} />
       </ScrollView>
     </PicturePage>
@@ -45,7 +45,7 @@ function HadithsPage({ prophet, story }: Told) {
     <PicturePage palette={palette} atHead={atHead && step === 0}>
       <TopBar back={back} />
       <StoryHadiths story={story} pages={pages} onStep={stepped} onEnd={last => { if (!last) hint.ask('babDown'); }} palette={palette}
-        head={<PageHead art={head.art} title={head.title} sub={head.sub} palette={palette} />} />
+        head={<PageHead art={head.art} title={head.title} line={head.line} sub={head.sub} palette={palette} />} />
       <MoveHint hint={hint} />
     </PicturePage>
   );
