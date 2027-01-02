@@ -17,7 +17,7 @@ import { gradedTree } from '@shared/quiz/feedback';
 import { compareCorrections } from '@shared/quiz/compareAnswers';
 import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { answeredQuestion, dueQuestions, readMissed } from '@shared/quiz/missedQuestions';
-import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type Interest, type ItemKind } from '@shared/interests';
+import { CARD_NAMES, INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type Interest, type ItemKind } from '@shared/interests';
 import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
@@ -392,9 +392,9 @@ function ContinueReading({ cells, date, palette }: { cells: React.ReactNode; dat
   );
 }
 
-const FeedPairPost = memo(function FeedPairPost({ pair, palette: base }: { pair: PairCard; palette: Palette }) {
+const FeedPairPost = memo(function FeedPairPost({ pair, tools = false, palette: base }: { pair: PairCard; tools?: boolean; palette: Palette }) {
   const palette = usePictured(base, 'compare');
-  return <PairPost pair={pair} tools={false} aside={<NotMineMenu />} palette={palette}
+  return <PairPost pair={pair} tools={tools} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.compare} art="compare" title="آيتان متشابهتان" open={opensNamed(() => openPair(pair), 'آيتان متشابهتان')} palette={palette} />} />;
 });
 
@@ -807,7 +807,7 @@ function LivesPost({ id, palette: base }: { id: string; palette: Palette }) {
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/life', params: { slugs: id } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} art="life" title="حياتهما" open={opensNamed(open, 'حياتهما', `${names[0]} و${names[1]}`)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} art="life" title={CARD_NAMES.lives} sub="أحداث اشتركا فيها" open={opensNamed(open, CARD_NAMES.lives, `${names[0]} و${names[1]}`)} palette={palette} />}
       open={<OpenButton label={`قارن حياة ${slugs.map(slug => ofName(findPerson(slug)!)).join(' و')}`} onPress={open} palette={palette} />}
       source={sourcesOf(lifeSources(slugs.flatMap(slug => personLife(findPerson(slug)!))))}>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
@@ -1122,10 +1122,10 @@ export const AnsweredQuiz = ({ kind, run, palette }: { kind: QuizTopic; run: Sol
 
 export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return nowQuiz(kind) && (!book || bookState(book) === 'on'); };
 
-const TreeFeedPost = memo(function TreeFeedPost({ piece, palette: base }: { piece: BranchPiece; palette: Palette }) {
+const TreeFeedPost = memo(function TreeFeedPost({ piece, tools = false, palette: base }: { piece: BranchPiece; tools?: boolean; palette: Palette }) {
   const palette = usePictured(base, 'trees');
   const pieces = useMemo(() => [piece], [piece]);
-  return <TreePost pieces={pieces} tools={false} aside={<NotMineMenu />} palette={palette}
+  return <TreePost pieces={pieces} tools={tools} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.trees} art="trees" title="من متشابهات القرآن" open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
 });
 
@@ -1145,7 +1145,7 @@ function SavedAyahPost({ ayah, palette: base }: { ayah: string; palette: Palette
   );
 }
 
-function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
+export function SavedPost({ item, tools, fallback = null, palette }: { item: SavedItem; tools?: boolean; fallback?: React.ReactNode; palette: Palette }) {
   const found = useMemo(() => {
     const kind = bookmarkKind(item);
     if (kind === 'card') return { card: item.id };
@@ -1156,8 +1156,8 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
   }, [item]);
   if ('card' in found) return found.card ? <SavedFeedCard id={found.card} palette={palette} /> : null;
   if ('ayah' in found) return found.ayah && /^\d+:\d+$/.test(found.ayah) && shortNames[Number(found.ayah.split(':')[0])] ? <SavedAyahPost ayah={found.ayah} palette={palette} /> : null;
-  if ('piece' in found) return found.piece ? <TreeFeedPost piece={found.piece} palette={palette} /> : null;
-  return found.pair ? <FeedPairPost pair={found.pair} palette={palette} /> : null;
+  if ('piece' in found) return found.piece ? <TreeFeedPost piece={found.piece} tools={tools} palette={palette} /> : fallback;
+  return found.pair ? <FeedPairPost pair={found.pair} tools={tools} palette={palette} /> : fallback;
 }
 
 const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: string; palette: Palette }) {
@@ -1945,7 +1945,7 @@ function SavedPagePost({ kind, item, id, palette }: { kind: PageKind; item: stri
   }
 }
 
-export function SavedFeedCard({ id, palette }: { id: string; palette: Palette }) {
+function SavedFeedCard({ id, palette }: { id: string; palette: Palette }) {
   const card = cardOfBookmark(id);
   const { day } = useToday();
   if (card && isPageKind(card.kind)) return <SavedPagePost kind={card.kind} item={card.item} id={id} palette={palette} />;
@@ -2224,13 +2224,3 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
     </FeedWindowContext.Provider></FeedMemorized.Provider>
   );
 });
-
-export function SavedTreePost({ id, head, fallback, palette }: { id: string; head: React.ReactNode; fallback: React.ReactNode; palette: Palette }) {
-  const pieces = useMemo(() => treeList().filter(piece => piece.id === id || aliasesOf(piece).includes(id)).slice(0, 1), [id]);
-  return pieces.length ? <TreePost pieces={pieces} palette={palette} head={head} /> : fallback;
-}
-
-export function SavedPairPost({ id, lead, other, head, fallback, palette }: { id: string; lead: number; other: number; head: React.ReactNode; fallback: React.ReactNode; palette: Palette }) {
-  const pair = useMemo(() => cardsFor(lead, other).find(card => savedAs(card.id, [{ id }]).length > 0), [id, lead, other]);
-  return pair ? <PairPost pair={pair} palette={palette} head={head} /> : fallback;
-}

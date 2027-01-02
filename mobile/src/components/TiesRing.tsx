@@ -14,7 +14,8 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, personName, PROPHET } from '@/lib/tarajim';
 import { nodeName } from '@/lib/ringName';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
-import NameBox, { NameWithClose } from './NameBox';
+import NameBox from './NameBox';
+import NameWithClose from '@/ui/NameWithClose';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { arrowHead, edge } from '@/lib/tiesLayout';
 

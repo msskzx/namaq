@@ -18,7 +18,7 @@ import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, ofName, personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { findPerson, ofName, sentenceName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
 import NameChips from '@/components/tarajim/NameChips';

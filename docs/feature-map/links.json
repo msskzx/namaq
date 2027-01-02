@@ -724,7 +724,8 @@
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
-   "الرئيسية"
+   "الرئيسية",
+   "مدونتي"
   ]
  },
  {
@@ -1857,7 +1858,8 @@
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
-   "الرئيسية"
+   "الرئيسية",
+   "مدونتي"
   ]
  },
  {
@@ -1870,7 +1872,8 @@
   "route": "/library",
   "opens": "مدونتي",
   "on": [
-   "الرئيسية"
+   "الرئيسية",
+   "مدونتي"
   ]
  },
  {
@@ -1883,7 +1886,8 @@
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
-   "الرئيسية"
+   "الرئيسية",
+   "مدونتي"
   ]
  },
  {
@@ -4546,8 +4550,22 @@
   ]
  },
  {
+  "file": "mobile/src/components/TiesBetween.tsx",
+  "line": 81,
+  "owner": "TiesBetween",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "العلاقات",
+   "الصلات"
+  ]
+ },
+ {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
@@ -6477,7 +6495,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -6490,7 +6508,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -6503,7 +6521,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -6516,7 +6534,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -6529,7 +6547,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -6542,7 +6560,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 145,
+  "line": 147,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -6555,7 +6573,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 160,
+  "line": 157,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح المصحف",
@@ -6568,7 +6586,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 160,
+  "line": 157,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "تصفّح الرئيسية",
@@ -6581,7 +6599,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 164,
+  "line": 161,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -7270,7 +7288,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 51,
+  "line": 49,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -7284,7 +7302,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 76,
+  "line": 66,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -7298,7 +7316,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 77,
+  "line": 67,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -7312,7 +7330,21 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 89,
+  "line": 73,
+  "owner": "TiesScreen",
+  "key": "onPick",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "العلاقات",
+   "الصلات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ties.tsx",
+  "line": 79,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,

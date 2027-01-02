@@ -4,7 +4,7 @@ import { useDrawingWidth } from '@/ui/column';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { joinAll, type StepKind } from '@shared/tarajimGraph';
 import { tieLines } from '@shared/tieLines';
-import { NameWithClose } from '@/components/NameBox';
+import NameWithClose from '@/ui/NameWithClose';
 import { openPerson } from '@/lib/ways';
 import TieText from '@/components/TieText';
 import { Text } from '@/ui/Text';

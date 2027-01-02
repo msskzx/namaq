@@ -34,12 +34,14 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:98](../../mobile/src/components/TiesChain.tsx#L98) |
+| `TiesBetween` | (onPress) | [الترجمة](person.md) | [components/TiesBetween.tsx:81](../../mobile/src/components/TiesBetween.tsx#L81) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:99](../../mobile/src/components/TiesChain.tsx#L99) |
 | `NameChips` | ‹›، نصه في الكتاب | [ألقابه](person-titles.md) | [components/tarajim/NameChips.tsx:47](../../mobile/src/components/tarajim/NameChips.tsx#L47) |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:51](../../mobile/src/screens/ties.tsx#L51) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:76](../../mobile/src/screens/ties.tsx#L76) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:77](../../mobile/src/screens/ties.tsx#L77) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:89](../../mobile/src/screens/ties.tsx#L89) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:49](../../mobile/src/screens/ties.tsx#L49) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:66](../../mobile/src/screens/ties.tsx#L66) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:67](../../mobile/src/screens/ties.tsx#L67) |
+|  | (onPick) | [الترجمة](person.md) | [screens/ties.tsx:73](../../mobile/src/screens/ties.tsx#L73) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:79](../../mobile/src/screens/ties.tsx#L79) |
 
 ## Sheets
 
