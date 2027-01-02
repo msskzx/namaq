@@ -35,12 +35,12 @@ export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
     tile('/qiraat', 'القراءات', 'قراءات قرأ بها النبي ﷺ القرآن', FEATURE_ICON.qiraat, 'qiraat'),
     tile('/ayat', 'الآيات', 'كل ما يرتبط بالآية في صفحة', FEATURE_ICON.ayat, 'ayat'),
     tile('/branches', 'متشابهات القرآن', 'آيات تتشابه ألفاظها', FEATURE_ICON.trees, 'trees'),
-    tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
     tile('/library', 'ما نسيته', 'آيات نسيتها لتراجعها', LightbulbOff, 'forgotten', { params: { tab: 'forgotten' } }),
     tile('/tuhfa', 'تحفة الأطفال', 'أبيات في أحكام التجويد', FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
-  { title: 'نظم السور', tiles: [
-    tile('/order', 'ترتيب السور', 'صلة كل سورة بما قبلها', FEATURE_ICON.order, 'order'),
+  { title: 'السور', tiles: [
+    tile('/nazm', 'نظم السور', 'ترتيب السور والصلة بينها', FEATURE_ICON.nazm, 'nazm'),
+    tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
     tile('/openings', 'فواتح السور', 'بأي كلام تبدأ كل سورة', FEATURE_ICON.openings, 'openings'),
     tile('/oaths', 'الأقسام', 'القَسَم في القرآن', FEATURE_ICON.oaths, 'oaths'),
   ] },

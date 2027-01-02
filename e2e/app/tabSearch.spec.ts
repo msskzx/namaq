@@ -114,12 +114,12 @@ test('the hadith tab lists its finds by kind, the Forty among them', async ({ pa
 // this test failed while search worked (owner, 2026-12-23).
 const unmarked = (text: string) => text.replace(/[\u064B-\u0652]/g, '');
 
-/** What is shown of a list's cards, each by its name (its label, or its first line; a surah's stands in its aim's title) and
+/** What is shown of a list's cards, each by its name (its label, or its first line) and
  * all its words. */
 const cardsOf = (list: Locator) => list.filter({ visible: true }).evaluateAll(cards => cards.map(card => {
   const label = card.getAttribute('aria-label') ?? '';
   const words = (card as HTMLElement).innerText ?? '';
-  return { name: (label || words.trim().split('\n')[0]).replace(/^مقصود سورة /, '').trim(), words: `${label} ${words}` };
+  return { name: (label || words.trim().split('\n')[0]).trim(), words: `${label} ${words}` };
 }));
 
 const chapterCards = (page: Page) => page.getByRole('link').filter({ hasText: /قصة واحدة|قصتان|قصص|[٠-٩] قصة/ });
@@ -127,8 +127,6 @@ const chapterCards = (page: Page) => page.getByRole('link').filter({ hasText: /�
 for (const [route, field, list] of [
   ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', page => page.getByRole('link')],
   ['/books', 'ابحث في المكتبة', page => page.locator('[aria-label]:is([role="link"], [role="img"])')],
-  // A surah's aim, one for each: its ayat cards also quote the surah before it, under that surah's name.
-  ['/order', 'ابحث في ترتيب السور', page => page.getByRole('heading', { name: /^مقصود سورة / })],
   // A chapter's card, whose name is one of its lines; the stories a search finds are rows with nothing but a story's name.
   ['/stories', 'ابحث في قصص السيرة', page => chapterCards(page)],
 ] as [string, string, (page: Page) => Locator][]) {

@@ -1,5 +1,5 @@
 import { Badge, Library, ArrowDownWideNarrow, ArrowLeftRight, BookOpenText, BookMarked, BookSearch, DoorOpen, Gem, GitCommitVertical, Layers, Link2, ListTree, MessagesSquare, Milestone, Network,
-  Map as MapIcon, MapPin, NotebookText, Presentation, ScrollText, SunMoon, Swords, TextSearch, type LucideProps } from 'lucide-react-native';
+  Map as MapIcon, MapPin, NotebookText, Presentation, ScrollText, SunMoon, Swords, TextSearch, Waypoints, type LucideProps } from 'lucide-react-native';
 import type { FeedKind } from '@shared/quiz/feedQuiz';
 import type { SectionId } from '@shared/interests';
 import TreeIcon from './TreeIcon';
@@ -10,7 +10,7 @@ import type { PostArt } from '@/ui/headArt';
 type Icon = (props: LucideProps) => React.ReactNode;
 
 export const FEATURE_ICON = {
-  mushaf: BookOpenText, ayat: Badge, tafsir: NotebookText, trees: TreeIcon, compare: ArrowLeftRight, openings: DoorOpen, order: ArrowDownWideNarrow,
+  mushaf: BookOpenText, ayat: Badge, tafsir: NotebookText, trees: TreeIcon, compare: ArrowLeftRight, openings: DoorOpen, order: ArrowDownWideNarrow, nazm: Waypoints,
   oaths: SunMoon, words: TextSearch, balagha: Gem, qiraat: Layers, irab: ListTree, tuhfa: BookMarked, prophets: ScrollText,
   scenes: Presentation, person: Milestone, life: LifeIcon, nasab: Network, ties: Link2, battles: Swords, hadith: MessagesSquare,
   chain: GitCommitVertical, stories: ScrollText, adhkar: SunMoon, atlas: MapIcon, place: MapPin, mustalah: Library, lexicon: BookSearch,

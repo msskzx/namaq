@@ -1,4 +1,4 @@
-export const QURAN_TOOLS = ['ayat', 'ayat-surah', 'branches', 'compare', 'prophets', 'tuhfa', 'words', 'word', 'oaths', 'terms', 'term', 'openings', 'order', 'qiraat'] as const;
+export const QURAN_TOOLS = ['ayat', 'ayat-surah', 'branches', 'compare', 'prophets', 'tuhfa', 'words', 'word', 'oaths', 'terms', 'term', 'openings', 'nazm', 'order-views', 'order', 'qiraat'] as const;
 
 export const SINGULAR = [...QURAN_TOOLS, 'bayquniyya', 'hadith-terms', 'book', 'utilities', 'people'] as const;
 

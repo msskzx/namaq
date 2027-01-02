@@ -41,15 +41,13 @@ test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed
   await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)36/);
 });
 
-test('the surah order narrows to a juz and cites its books', async ({ page }) => {
+test('the ties between surahs narrow to a juz and cite their books', async ({ page }) => {
   await open(page, '/order');
   await expect(page.getByRole('heading', { name: S(1), exact: true }).first()).toBeVisible();
   await page.getByRole('checkbox', { name: 'الجزء ١', exact: true }).click();
   await expect(page.getByRole('heading', { name: S(2), exact: true }).first()).toBeVisible();
   // Our headings stand outside the book's quote, as the app's (owner, 2026-12-12).
-  await expect(page.getByRole('heading', { name: `الصلة بين ${S(1)} و${S(2)}` })).toBeVisible();
-  // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
-  await expect(page.getByText('آية ٧', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${S(1)} و${S(2)}` })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   // Its books are on the source line under it; a tap opens each with its page (owner, 2026-11-20).
   await openSource(page, 'السيوطي، تناسق الدرر');
@@ -64,25 +62,42 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
   });
   await page.getByRole('checkbox', { name: 'الجزء ٣٠', exact: true }).click();
   await expect(page.getByRole('heading', { name: drawn(S(78)), exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'مقصود السورتين' }).first().click();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 
 // The numbers looked like surahs, and a search kept to the first juz without saying so (owner, 2027-01-02).
-test('the surah order names the juz chosen, and offers a search of them all when that juz has no such surah', async ({ page }) => {
+test('the ties between surahs name the juz chosen, and offers a search of them all when that juz has no such surah', async ({ page }) => {
   await open(page, '/order');
   const first = page.getByRole('checkbox', { name: 'الجزء ١', exact: true });
   await expect(first).toHaveText('١');
   await first.click();
   await expect(first).toHaveText('الجزء ١');
-  const search = page.getByRole('textbox', { name: 'ابحث في ترتيب السور' });
+  const search = page.getByRole('textbox', { name: 'ابحث في الصلة بين السور' });
   await search.fill('الناس');
   await page.getByRole('button', { name: 'ابحث في جميع الأجزاء' }).click();
   await expect(search).toHaveValue('الناس');
   await expect(first).not.toBeChecked();
   await expect(page.getByRole('heading', { name: drawn(S(114)), exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'مقصود السورتين' })).toHaveCount(1);
   await search.fill('قلم رصاص');
   await expect(page.getByText('لا سورة بهذا الاسم', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'ابحث في جميع الأجزاء' })).toHaveCount(0);
+});
+
+// The owner's order of the views, 2027-01-02: tawqifi first, then the one that leaves out some surahs, then the Companions' choice;
+// each scholar has one sentence of his own and its place.
+test('«نظم السور» opens the scholars\' views on the order of the surahs, and a saying opens its page in the book', async ({ page }) => {
+  await open(page, '/quran');
+  await page.getByRole('link', { name: doorTo('نظم السور') }).click();
+  await page.getByRole('link', { name: doorTo('ترتيب السور') }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/order-views/);
+  await expect(page.getByText(/كَانَ جِبْرِيلُ يَعْرِضُ/).first()).toBeVisible();
+  const views = page.getByRole('heading', { name: /^(توقيفي|توقيفي إلا بعض السور|اجتهاد من الصحابة)$/ });
+  await expect(views).toHaveText(['توقيفي', 'توقيفي إلا بعض السور', 'اجتهاد من الصحابة']);
+  await openSource(page, 'الإتقان، ١/٢١٧');
+  await page.getByRole('link', { name: 'في التطبيق، الإتقان، ١/٢١٧' }).click();
+  await expect(page).toHaveURL(/\/book\?id=itqan&printed=1(%3A|:)217/);
 });
 
 // The list (owner, 2026-12-26, replacing 2026-11-24): a tall cover with the scene's name on it and only its buttons and books under it;

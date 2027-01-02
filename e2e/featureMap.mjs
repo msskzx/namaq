@@ -29,7 +29,9 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/qiraat`, name: 'القراءات', section: 'القرآن', from: [['القرآن', 'القراءات']] },
   { file: `${IN_EVERY_TAB}/openings`, name: 'فواتح السور', section: 'القرآن', from: [['القرآن', 'فواتح السور']] },
   { file: `${IN_EVERY_TAB}/opening-kind`, name: 'نوع من فواتح السور', section: 'القرآن', from: [['فواتح السور', '‹النوع›']], sample: '?kind=condition' },
-  { file: `${IN_EVERY_TAB}/order`, name: 'ترتيب السور', section: 'القرآن', from: [['القرآن', 'ترتيب السور']] },
+  { file: `${IN_EVERY_TAB}/order`, name: 'الصلة بين السور', section: 'القرآن', from: [['نظم السور', 'الصلة بين السور']] },
+  { file: `${IN_EVERY_TAB}/nazm`, name: 'نظم السور', section: 'القرآن', from: [['القرآن', 'نظم السور']] },
+  { file: `${IN_EVERY_TAB}/order-views`, name: 'ترتيب السور', section: 'القرآن', from: [['نظم السور', 'ترتيب السور']] },
 
   { file: '(tabs)/(hadith)/hadith', name: 'الحديث', section: 'الحديث', tabBar: 'الحديث' },
   { file: `${IN_EVERY_TAB}/hadith-book`, name: 'كتاب الحديث', section: 'الحديث', from: [['الحديث', '‹اسم الكتاب›']], sample: '?book=bukhari' },

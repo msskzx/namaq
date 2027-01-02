@@ -178,7 +178,7 @@ test.describe('a card\'s title', () => {
   for (const [id, title, address] of [
     ['event:badr', /^غزوة بدر/, /\/battle\?slug=badr/],
     ['view:lives:abu-bakr-as-siddiq,umar-ibn-al-khattab', /^حياتهما، /, /\/life\?slugs=abu-bakr/],
-    ['surah:18#aim', /^مقصود سورة /, /\/order\?juz=15/],
+    ['surah:18#aim', /^مقصود سورة /, /\/order\?surah=18/],
     ['hadith:nawawi:15#recorded', /^تخريج الحديث، /, /\/hadith-forty\?n=15/],
   ] as const) test.describe(id, () => {
     test.use({ seed: saved(id) });

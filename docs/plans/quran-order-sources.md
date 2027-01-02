@@ -5,6 +5,19 @@ Replaces the earlier order page ([quran-order-from-fussilat.md](quran-order-from
 (2026-11-13), so every sentence we had written is gone. The page now quotes the books that discuss why each surah
 follows the one before it.
 
+## Two pages in the app (owner, 2027-01-02)
+
+«نظم السور» in the Quran tab opens two pages:
+
+- «ترتيب السور» (`mobile/src/screens/orderViews.tsx`): how the surahs came to be in this order. Only quotes, and only the headings are
+  ours. The views stand one after another, tawqifi first, and each scholar has a name, one sentence and its place. No view is
+  called the stronger one. The texts are in `shared/quran/orderViews.ts`. Its test reads the two books we hold, al-Itqan and al-Kirmani.
+  The other sentences were read on the page each one links to.
+- «الصلة بين السور» (`mobile/src/screens/order.tsx`): the ties below, one card for each two surahs, for reflection. It says nothing about who
+  set the order. A tie across two juz stands with its first surah. The aims of the two surahs are folded under it.
+
+The quiz hint and the website still show a surah as described below.
+
 ## What a surah shows
 
 - Its opening: whole ayat from the first until ten words or four ayat, read from the bundled mushaf pages.
@@ -28,4 +41,4 @@ All 114 surahs and all 30 juz. The link before a surah is also the link after it
 Run `npx tsx scripts/quran/verifyOrderQuotes.ts` to verify the new quotations against checksum-pinned Turath exports of the cited Shamela editions. It checks source pages and literal text after removing formatting and callouts. The books are cached outside the repository, never bundled in the app.
 
 Files: `shared/quran/surahOrder.ts` (quotes, cites, builder), `shared/data/quran/surahOrder.json` (`npm run
-quran:order`), `src/app/quran/order`, `mobile/src/app/(tabs)/order.tsx`.
+quran:order`), `src/app/quran/order`, `mobile/src/screens/order.tsx`.
