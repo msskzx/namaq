@@ -14,7 +14,7 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
-import NameBox from './NameBox';
+import NameBox, { NameWithClose } from './NameBox';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { arrowHead, edge } from '@/lib/tiesLayout';
 
@@ -45,6 +45,7 @@ const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node),
 const stepTo = (from: string, tie: Tie): JoinStep => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
 
 function drawnTie(slug: string, tie: Tie) {
+  if (tie.kind === 'parent' && tie.to !== PROPHET) return { word: tiesGraph().nodes.get(tie.to)!.sex === 'FEMALE' ? 'أم' : 'أب', outward: false };
   const { word, who } = tieName(tiesGraph(), stepTo(slug, tie));
   return { word, outward: who === slug };
 }
@@ -161,17 +162,19 @@ export function tiesOf(slug: string): TieGroup[] {
     .filter(g => g.ties.length > 0);
 }
 
-export default function TiesRing({ slug, width, palette, onPick, onShow, marked }: {
+export default function TiesRing({ slug, width, palette, onPick, onShow, onRemove, marked }: {
   slug: string; width: number; palette: Palette;
   marked?: string;
   onPick?: (slug: string) => void;
   onShow?: (tie: Tie) => void;
+  onRemove?: (slug: string) => void;
 }) {
   const [opened, setOpen] = useState<{ slug: string; kind: TieKind } | undefined>();
   const ground = useInsideCard() ? palette.card : palette.paper;
   const open = opened?.slug === slug ? opened.kind : undefined;
   const person = findPerson(slug);
   if (!person) return null;
+  const centreName = <Text accessibilityRole={onRemove && 'header'} numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>;
   const groups = tiesOf(slug);
   const drawW = width;
   const go = onPick;
@@ -240,9 +243,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             );
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
-            <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
-            </NameBox>
+            {onRemove ? <NameWithClose middle palette={palette} name={personName(person)} onRemove={() => onRemove(slug)}>{centreName}</NameWithClose>
+              : <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>{centreName}</NameBox>}
           </View>
           {placed.map(spot => {
             const grows = spot.y < middle ? 'flex-end' as const : spot.y > middle ? 'flex-start' as const : 'center' as const;
