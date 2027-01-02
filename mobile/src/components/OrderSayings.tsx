@@ -23,7 +23,7 @@ export function OrderScholar({ saying, palette }: { saying: OrderSaying; palette
       <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>
         {saying.name}{saying.via ? <Text style={{ color: palette.muted, fontSize: 14, fontWeight: '400' }}>{`، ${saying.via}`}</Text> : null}
       </Text>
-      <QuoteBar palette={palette}><Text style={words(palette)}>«<Preserved passage={sayingWords(saying)} quran={palette.quote} style={words(palette)} />»</Text></QuoteBar>
+      <QuoteBar palette={palette}><Text style={words(palette)}>«<Preserved passage={sayingWords(saying)} cut={saying.cut} quran={palette.quote} style={words(palette)} />»</Text></QuoteBar>
       <SourceLine sources={[sayingSource(saying)]} palette={palette} />
     </View>
   );
