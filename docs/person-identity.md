@@ -20,6 +20,35 @@ Owner, 2026-11-30 (data plan step 5): a person's name and sex live in one place,
   entry or the words around their mentions state it. Where an entry and a record both give a sex, the entry is
   read first, and the two never disagree (the test fails when they do).
 
+## What shows a sex
+
+A record made since 2027-01-02 says what its sex rests on in `shownBy`. Older records keep `claims`.
+
+```json
+"sex": {
+  "value": "MALE",
+  "shownBy": { "kind": "FULL_NAME", "source": "siyar-alam-al-nubala-risalah", "volume": 5, "page": "574", "words": "عَلْقَمَةَ بنِ وَائِلٍ، عَنْ أَبِيْهِ" }
+}
+```
+
+| `kind` | What shows it |
+| --- | --- |
+| `FULL_NAME` | A page that prints the person's own name followed by «بن» or «بنت». |
+| `WORDS` | Other words about the person: «أُمَيْنَةُ ابْنَتِي», «وَهُوَ أَصْغَرُهُم». |
+| `TANWIN` | The ending of the name: «وَعَبَّاسٌ». A woman's name of more than three letters takes no tanwin. |
+| `NAME` | Nothing but the name. `confirmedBy` is `owner`, since an agent's guess doesn't count, and `on` is the date. |
+
+- `source` is a folder of `data/history/sources/` or a `turath-` name in `data/inputs.lock.json`. `volume` is the
+  folder's number, so the printed Siyar volume plus three. `words` is the page's text, letter for letter.
+- A three-letter name such as «عَوْناً» is never `TANWIN`, because a woman's name of that shape («هند») can take it.
+- «ابناه» does not show that both are sons («ابناه؛ مصعب بن شيبة، وصفية بنت شيبة»), and the ending «ة» shows nothing
+  («علقمة», «طلحة»).
+- A child whose sex no source shows gets `sexUnknown` with the reason, and the app says «ولد». A child with neither
+  fails `src/lib/model/sexInText.test.ts`.
+
+The first 99 are the children the app called «ولد». Muhammad read each one beside its sentence on 2027-01-02 and
+corrected none (#2427).
+
 ## Who reads it
 
 - The catalog has no person files since 2026-12-12 (the last version is at commit `2e85fa70`, tag `pre-model`). Its

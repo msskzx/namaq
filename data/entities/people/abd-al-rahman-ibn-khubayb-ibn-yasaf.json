@@ -1,6 +1,16 @@
 {
   "slug": "abd-al-rahman-ibn-khubayb-ibn-yasaf",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 4,
+      "page": "501",
+      "words": "عَبْدِ الرَّحْمَنِ بنِ خُبَيْبِ بن يِسَافٍ، عَنْ أَبِيْهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-89-khubayb-ibn-yasaf",
     "mention": "m_o11"

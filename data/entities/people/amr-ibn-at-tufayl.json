@@ -1,6 +1,16 @@
 {
   "slug": "amr-ibn-at-tufayl",
   "name": "عمرو",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-4445",
+      "volume": 4,
+      "page": "246",
+      "words": "وَمَعَهُ ابْنُهُ عَمْرُو بْنُ الطُّفَيْلِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-75-tufayl",
     "mention": "m_tf_amr"

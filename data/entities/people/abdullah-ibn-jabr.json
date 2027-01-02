@@ -1,6 +1,14 @@
 {
   "slug": "abdullah-ibn-jabr",
   "name": "عبد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-7-jabr",
     "mention": "m_jb_c_abdullah"

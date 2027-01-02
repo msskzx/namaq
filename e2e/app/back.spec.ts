@@ -9,7 +9,7 @@ test.describe('going back', () => {
     await open(page, '/');
     await page.getByRole('tab', { name: 'القرآن' }).click();
     await expect(page).toHaveURL(/\/quran$/);
-    await page.getByRole('link', { name: 'الأقسام' }).click();
+    await page.getByRole('link', { name: 'القَسَم في القرآن' }).click();
     await expect(page).toHaveURL(/\/oaths/);
     await page.getByRole('tab', { name: 'الرئيسية' }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -59,7 +59,7 @@ test.describe('going back', () => {
     await open(page, '/');
     const quran = page.getByRole('tab', { name: 'القرآن' });
     await quran.click();
-    await page.getByRole('link', { name: 'الأقسام' }).click();
+    await page.getByRole('link', { name: 'القَسَم في القرآن' }).click();
     await expect(page).toHaveURL(/\/oaths/);
     await quran.click();
     await expect(page).toHaveURL(/\/quran$/);

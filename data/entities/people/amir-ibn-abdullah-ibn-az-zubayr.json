@@ -1,6 +1,16 @@
 {
   "slug": "amir-ibn-abdullah-ibn-az-zubayr",
   "name": "عامر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "364",
+      "words": "وَابْنَاهُ عَامِرٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-53-ibn-az-zubayr",
     "mention": "m_iz30"

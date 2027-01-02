@@ -17,7 +17,7 @@ const SEAL = 78;
 const SEALED_SHARE = 0.6;
 const SEAL_FOOT = JOIN + 6;
 
-export default function PageHead({ art, title, sub, seal, palette }: { art: HeadArt; title: string; sub?: string; seal?: readonly string[]; palette: Palette }) {
+export default function PageHead({ art, title, line, sub, seal, palette }: { art: HeadArt; title: string; line?: string; sub?: string; seal?: readonly string[]; palette: Palette }) {
   const width = usePageWidth();
   const top = useTopBarSpace();
   const beside = useBeside();
@@ -26,7 +26,7 @@ export default function PageHead({ art, title, sub, seal, palette }: { art: Head
   const words = (ink: string, quiet: string) => (
     <>
       <Text accessibilityRole="header" style={{ color: ink, fontSize: 27, lineHeight: 38, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      {sub ? <Text style={{ color: quiet, fontSize: 15, lineHeight: 22, textAlign: 'right' }}>{sub}</Text> : null}
+      {[line, sub].map(said => said ? <Text key={said} style={{ color: quiet, fontSize: 15, lineHeight: 22, textAlign: 'right' }}>{said}</Text> : null)}
     </>
   );
   return (

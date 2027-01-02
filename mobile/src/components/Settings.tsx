@@ -160,7 +160,7 @@ function QuizSoundsSetting({ palette }: { palette: Palette }) {
   return (
     <View style={{ gap: 2 }}>
       <Toggle on={on} onChange={setOn} label="أصوات الاختبار" Icon={Volume2} palette={palette} />
-      <Text style={{ color: palette.muted, fontSize: 13 }}>عند الإجابة وفي آخر ثواني الوقت. لا صوت والهاتف على الصامت.</Text>
+      <Text style={{ color: palette.muted, fontSize: 13 }}>عند الإجابة، وفي آخر ثواني الوقت، وعند إتمام خطوة من «ابدأ من هنا». لا صوت والهاتف على الصامت.</Text>
     </View>
   );
 }

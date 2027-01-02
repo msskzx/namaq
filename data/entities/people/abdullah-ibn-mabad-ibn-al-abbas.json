@@ -1,6 +1,16 @@
 {
   "slug": "abdullah-ibn-mabad-ibn-al-abbas",
   "name": "عبد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "87",
+      "words": "عَبْدِ اللهِ بنِ مَعَبْدِ بنِ عَبَّاسٍ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-83-mabad-ibn-al-abbas",
     "mention": "m_ma_c_abdullah"

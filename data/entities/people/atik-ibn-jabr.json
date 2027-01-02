@@ -1,6 +1,16 @@
 {
   "slug": "atik-ibn-jabr",
   "name": "عتيك",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "36",
+      "words": "أَوْلاَدٌ: عَتِيْكٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-7-jabr",
     "mention": "m_jb_c_atik"

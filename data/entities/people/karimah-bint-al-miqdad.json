@@ -1,6 +1,16 @@
 {
   "slug": "karimah-bint-al-miqdad",
   "name": "كريمة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1726",
+      "volume": 3,
+      "page": "181",
+      "words": "عَنْ أُمِّهَا كَرِيمَةَ بِنْتِ الْمِقْدَادِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-47-dubaah",
     "mention": "m_db_karimah"

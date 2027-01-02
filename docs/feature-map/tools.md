@@ -21,11 +21,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TOOLS` | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:13](../../mobile/src/screens/tools.tsx#L13) |
-|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:14](../../mobile/src/screens/tools.tsx#L14) |
-|  | المكتبة | [المكتبة](books.md) | [screens/tools.tsx:15](../../mobile/src/screens/tools.tsx#L15) |
-|  | مدونتي | [مدونتي](library.md) | [screens/tools.tsx:16](../../mobile/src/screens/tools.tsx#L16) |
-| `ToolsScreen` | (back) | [الرئيسية](home.md) | [screens/tools.tsx:26](../../mobile/src/screens/tools.tsx#L26) |
+| `TOOLS` | الأذكار | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:14](../../mobile/src/screens/tools.tsx#L14) |
+|  | القبلة والصلاة | [القبلة والأذكار](utilities.md) | [screens/tools.tsx:15](../../mobile/src/screens/tools.tsx#L15) |
+|  | المكتبة | [المكتبة](books.md) | [screens/tools.tsx:16](../../mobile/src/screens/tools.tsx#L16) |
+|  | مدونتي | [مدونتي](library.md) | [screens/tools.tsx:17](../../mobile/src/screens/tools.tsx#L17) |
+| `ToolsScreen` | (back) | [الرئيسية](home.md) | [screens/tools.tsx:27](../../mobile/src/screens/tools.tsx#L27) |
 
 ## Sheets
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useDrawingWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,18 +8,17 @@ import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Chip from '@/ui/Chip';
-import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import SaveButton from '@/ui/SaveButton';
-import { Milestone, Network, Plus } from 'lucide-react-native';
+import { Milestone, Network, Plus, Trash2 } from 'lucide-react-native';
 import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, tiesGraph, ofName, personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { findPerson, ofName, sentenceName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
 import NameChips from '@/components/tarajim/NameChips';
@@ -28,6 +27,10 @@ import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 import { GuideDot } from '@/components/HubGuide';
 import { finishStep, useGuiding } from '@/lib/guides';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
+import { SECTION_LINE } from '@/lib/sectionLines';
+
+const ACTIONS_GAP = 16;
+const GUIDED = ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr'];
 
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
@@ -35,42 +38,34 @@ export default function TiesScreen() {
   const width = useDrawingWidth();
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
   const guided = useGuiding('between');
-  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? [] : openingPeople(slugs ?? '')));
-  const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));
+  const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? GUIDED : openingPeople(slugs ?? '')));
+  const [added, setAdded] = useState<string | undefined>();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<Tie | undefined>();
-  useGuidePress('between', picked.length);
+  const [removed, setRemoved] = useState(false);
+  useGuidePress('between', removed ? 1 : 0);
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
-  const walk = (next: string[]) => { setTrail(next); setPicked(next.slice(-1)); };
-  const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); setTrail(next.length === 1 ? next : []); };
-  const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
-  const go = (to: string) => walk([...trail, to]);
-  const name = (s: string) => personName(tiesGraph().nodes.get(s)!);
+  const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); };
+  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
+  const remove = (slug: string) => { setAdded(undefined); setRemoved(true); pick(picked.filter(each => each !== slug)); };
   const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="ties" title="العلاقات" palette={palette} />
-        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-          {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
-          <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
-        </View>}
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
+        <PageHead art="ties" title="العلاقات" line={SECTION_LINE.ties} palette={palette} />
+        <View style={{ flexDirection: 'row', gap: ACTIONS_GAP }}>
+          <View><Button pill iconFirst Icon={Plus} label="أضف" onPress={() => setAdding(true)} />{removed && <GuideDot step="between" at="under" bubble />}</View>
+          {picked.length > 1 && <Button pill iconFirst Icon={Trash2} label="امسح الكل" onPress={() => { setRemoved(true); pick([]); }} />}
+        </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
-        {picked.length > 1 && <TiesBetween picked={picked} />}
-        {person && trail.length > 1 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
-            {trail.map((s, i) => (i < trail.length - 1
-              ? <Button key={`${s}${i}`} variant="plain" label={`${personName(findPerson(s)!)} ←`} onPress={() => walk(trail.slice(0, i + 1))} />
-              : <Text key={`${s}${i}`} style={{ color: palette.ink, fontSize: 15 }}>{personName(findPerson(s)!)}</Text>))}
-          </View>
-        )}
+        {picked.length > 1 && <TiesBetween picked={picked} point={guided && !removed ? picked.at(-1) : undefined} added={added} onFilter={() => setAdded(undefined)} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
         {person && <CardWithRow uncapped="home" palette={palette} gap={12} bleed row={<>
-          <Button pill iconFirst variant="outline" label="أضف" Icon={Plus} onPress={() => setAdding(true)} />
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <SaveButton saves={{ kind: 'ties', item: person.slug, text: `${person.sex === 'FEMALE' ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }} />
@@ -78,7 +73,7 @@ export default function TiesScreen() {
             {inner => <TiesRing slug={person.slug} width={inner} palette={palette} />}
           </CardShare>
         </>}>
-        <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={go} onShow={setShown} />
+        <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={openPerson} onShow={setShown} onRemove={remove} />
         {battles.length > 0 && <>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{person.sex === 'FEMALE' ? 'شهدت' : 'شهد'}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -97,7 +92,7 @@ export default function TiesScreen() {
         </CardWithRow>}
       </ScrollView>
       <TieSheet tie={shown} onClose={() => setShown(undefined)} palette={palette} />
-      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={s => pick([...picked, s])} palette={palette} />
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={s => { setAdded(s); pick([...picked, s]); }} palette={palette} />
     </PicturePage>
   );
 }

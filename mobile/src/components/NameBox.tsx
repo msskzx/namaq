@@ -1,5 +1,5 @@
-import { type ComponentProps } from 'react';
-import { type ViewStyle } from 'react-native';
+import type { ComponentProps } from 'react';
+import type { ViewStyle } from 'react-native';
 import Card from '@/ui/Card';
 import { nameMiddle, nameTone } from '@/lib/palette';
 

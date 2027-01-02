@@ -15,6 +15,7 @@ import { type Palette } from '@/lib/theme';
 import { back, goTo, replaceInTab } from '@/lib/ways';
 import { bookState, useBooks } from '@/lib/books';
 import { isChapter, mukhtarHead, mukhtarLetters, mukhtarSearch } from '@shared/lexicon/mukhtar';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 // see docs/plans/muajam.md
 const EntryRow = memo(function EntryRow({ at, palette }: { at: number; palette: Palette }) {
@@ -54,7 +55,7 @@ export default function LexiconScreen() {
       <FlatList data={typed ? found : listed} keyExtractor={String} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         initialNumToRender={20} windowSize={9}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}
-        ListHeaderComponent={<PageHead art="lexicon" title="المعجم" palette={palette} />}
+        ListHeaderComponent={<PageHead art="lexicon" title="المعجم" line={SECTION_LINE.lexicon} palette={palette} />}
         ListFooterComponent={!typed && opened ? <PrevNext before={step(place - 1, 'الحرف السابق')} after={step(place + 1, 'الحرف التالي')} /> : undefined}
         ListEmptyComponent={picking
           ? <NumberGrid numbers={letters.map((_, i) => i)} name={i => letters[i].letter} label={i => `حرف ${letters[i].letter}`} wayOf={i => letterWay(letters[i].letter)} palette={palette} />

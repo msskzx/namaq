@@ -1,6 +1,16 @@
 {
   "slug": "salim-ibn-jabir-ibn-samurah",
   "name": "سالم",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "187",
+      "words": "وَطَلْحَةَ، وَسَالِماً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-36-jabir-samurah",
     "mention": "m_js35"

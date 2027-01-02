@@ -14,6 +14,7 @@ import SectionBar from '@/ui/SectionBar';
 import { SurahSeam, orderSurahList } from '@/components/OrderSurah';
 import type { OrderSurah } from '@shared/quran/surahOrder';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const PAGE_SIDE = 16;
 const SURAH_GAP = 28;
@@ -54,7 +55,7 @@ export default function OrderScreen() {
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahSeam s={item} palette={palette} />} ItemSeparatorComponent={Gap}
-        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
+        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" line={SECTION_LINE.order} palette={palette} />{juzBar}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         onScroll={shrink} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom }} />
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />

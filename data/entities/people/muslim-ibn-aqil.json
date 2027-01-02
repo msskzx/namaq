@@ -1,6 +1,16 @@
 {
   "slug": "muslim-ibn-aqil",
   "name": "مسلم",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 4,
+      "page": "218",
+      "words": "أَوْلاَدٌ: مُسلمٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-35-aqil-abi-talib",
     "mention": "m_at_c_muslim"

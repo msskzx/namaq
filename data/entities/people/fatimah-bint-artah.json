@@ -1,6 +1,14 @@
 {
   "slug": "fatimah-bint-artah",
   "name": "فاطمة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-42-arwa",
     "mention": "m_ar_c_fatimah"

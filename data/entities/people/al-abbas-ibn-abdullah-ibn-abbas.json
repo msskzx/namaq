@@ -1,6 +1,16 @@
 {
   "slug": "al-abbas-ibn-abdullah-ibn-abbas",
   "name": "العباس",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "333",
+      "words": "العَبَّاسُ - وَبهِ كَانَ يُكْنَى"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-51-ibn-abbas",
     "mention": "m_ib34"

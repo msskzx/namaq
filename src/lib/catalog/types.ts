@@ -21,11 +21,23 @@ export const SEXES = ['MALE', 'FEMALE'] as const;
 export type Sex = (typeof SEXES)[number];
 
 // see docs/person-identity.md
+export type SexEvidence =
+  | { readonly kind: 'TANWIN' | 'FULL_NAME' | 'WORDS'; readonly source: string; readonly volume: number; readonly page: string; readonly words: string }
+  | { readonly kind: 'NAME'; readonly confirmedBy: 'owner'; readonly on: string };
+
+export interface ShownSex {
+  readonly value: Sex;
+  readonly shownBy: SexEvidence;
+  readonly claims?: undefined;
+}
+
+// see docs/person-identity.md
 export interface PersonIdentity {
   readonly slug: string;
   readonly name: string;
   readonly nameTransliterated?: string;
-  readonly sex?: Cited<Sex>;
+  readonly sex?: (Cited<Sex> & { readonly shownBy?: undefined }) | ShownSex;
+  readonly sexUnknown?: string;
   readonly nameFrom?: { readonly unit: string; readonly mention: string };
 }
 

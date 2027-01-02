@@ -16,6 +16,8 @@ import { LifeSheet } from '@/components/LifeTimeline';
 import LivesTogether, { LifePeople } from '@/components/LivesTogether';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { hasBattleLines, PersonBattles } from '@/components/PersonView';
+import { useGuidePress } from '@/lib/hooks/useGuidePress';
+import { personLine, SECTION_LINE } from '@/lib/sectionLines';
 
 const prophetFirst = (slugs: string[]) => [...slugs].sort((a, b) => Number(b === PROPHET) - Number(a === PROPHET));
 
@@ -33,6 +35,9 @@ export default function LifeScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
   const [picked, setPicked] = useState(() => prophetFirst(openingPeople(slugs)));
+  const [removed, setRemoved] = useState(false);
+  const press = !removed ? 0 : picked.length < 2 ? 1 : 2;
+  useGuidePress('life', press);
   const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<LifeItem | undefined>();
   const people = picked.map(slug => findPerson(slug)!);
@@ -43,9 +48,9 @@ export default function LifeScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="life" title={!alone ? 'حياتهم معًا' : alone.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
-        <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => setPicked(picked.filter(p => p !== slug))} palette={palette} />
-        {people.length > 0 && <LivesTogether slugs={picked} show={setShown} palette={palette} />}
+        <PageHead art="life" title={!alone ? 'حياتهم معًا' : alone.sex === 'FEMALE' ? 'حياتها' : 'حياته'} line={alone ? personLine('life', alone) : SECTION_LINE.life} palette={palette} />
+        <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => { setRemoved(true); setPicked(picked.filter(p => p !== slug)); }} point={press === 0 ? picked.at(-1) : press === 1 ? 'add' : undefined} palette={palette} />
+        {people.length > 0 && <LivesTogether slugs={picked} point={press === 2} show={setShown} palette={palette} />}
         {people.filter(person => lives(person).length === 0).map(person => (
           <Text key={person.slug} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{ofName(person)} في التراجم المضافة.</Text>
         ))}

@@ -1,6 +1,14 @@
 {
   "slug": "ubaydullah-ibn-abdullah-ibn-abbas",
   "name": "عبيد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-51-ibn-abbas",
     "mention": "m_ib46"

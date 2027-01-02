@@ -1,6 +1,16 @@
 {
   "slug": "ubaydullah-ibn-umar",
   "name": "عبيد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 3,
+      "page": "141",
+      "words": "عبيد الله بن عمر بن الخطاب"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v3-umar",
     "mention": "m_u_c_ubaydullah"

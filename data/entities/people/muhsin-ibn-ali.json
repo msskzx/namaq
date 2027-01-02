@@ -1,6 +1,16 @@
 {
   "slug": "muhsin-ibn-ali",
   "name": "محسن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "119",
+      "words": "وَالحُسَيْنَ، وَمُحْسِناً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-18-fatimah",
     "mention": "m_ft_c_muhsin"

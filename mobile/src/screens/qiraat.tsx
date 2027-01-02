@@ -18,6 +18,7 @@ import IconButton from '@/ui/IconButton';
 import QiraatPlace from '@/components/QiraatPlace';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const ALL = 'الكل';
 
@@ -52,7 +53,7 @@ export default function QiraatScreen() {
   const picked = READERS.find(r => r.id === filter.reader);
   const head = (
     <View style={{ gap: 10, paddingBottom: 4 }}>
-      <PageHead art="qiraat" title="القراءات" palette={palette} />
+      <PageHead art="qiraat" title="القراءات" line={SECTION_LINE.qiraat} palette={palette} />
       <SectionBar titles={[ALL, ...READERS.map(r => r.name)]} on={picked?.name ?? ALL} label="القراء" palette={palette}
         onPress={name => reader(READERS.find(r => r.name === name)?.id)} />
       {picked && (

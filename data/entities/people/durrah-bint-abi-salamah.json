@@ -1,6 +1,16 @@
 {
   "slug": "durrah-bint-abi-salamah",
   "name": "درة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1198",
+      "volume": 1,
+      "page": "624",
+      "words": "دُرَّةَ بِنْتَ أَبِي سَلَمَةَ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-20-umm-salamah",
     "mention": "m_us_mk_durrah"

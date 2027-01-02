@@ -3,7 +3,7 @@ import { Check } from 'lucide-react-native';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
-import { groupName, stepClause, tieGroups, tieName, tieWord, type GraphNode, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
+import { groupName, stepClause, tieGroups, tieName, tieWord, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -11,10 +11,11 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
-import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
-import { unvowelled } from '@shared/tarajimGroups';
+import { findPerson, tiesGraph, personName, PROPHET } from '@/lib/tarajim';
+import { nodeName } from '@/lib/ringName';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
 import NameBox from './NameBox';
+import NameWithClose from '@/ui/NameWithClose';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { arrowHead, edge } from '@/lib/tiesLayout';
 
@@ -25,26 +26,11 @@ const ROW = NODE_H + 46;
 const LABEL_H = 18;
 const LABEL_W = 70;
 const SIDE_GAP = 40;
-const firstName = (name: string) => unvowelled(name.replace(/\s*ﷺ/u, '')).split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
-const fatherNames = (slug: string) => {
-  const shown = tiesGraph().nodes.get(slug)?.name;
-  const own = findPerson(slug)?.nasab?.[0];
-  return [shown, own].filter((name): name is string => !!name).map(firstName);
-};
-const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node), (name) => {
-  const word = (w: string) => (/^أب[وياى]$/u.test(w) ? 'أب(?:و|ي|ا)' : w);
-  for (const father of middle ? fatherNames(middle) : []) {
-    for (let n = father.length; n >= (/^أب[وي]$/u.test(father[0]) ? 2 : 1); n--) {
-      const own = name.replace(new RegExp(`\\s+(?:بن|بنت)\\s+${father.slice(0, n).map(word).join('\\s+')}$`, 'u'), '');
-      if (own !== name) return own;
-    }
-  }
-  return name.replace(/\s+بن\s+.*$/u, (rest) => (rest.length > 18 ? '' : rest));
-});
 
 const stepTo = (from: string, tie: Tie): JoinStep => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
 
 function drawnTie(slug: string, tie: Tie) {
+  if (tie.kind === 'parent' && tie.to !== PROPHET) return { word: tiesGraph().nodes.get(tie.to)!.sex === 'FEMALE' ? 'أم' : 'أب', outward: false };
   const { word, who } = tieName(tiesGraph(), stepTo(slug, tie));
   return { word, outward: who === slug };
 }
@@ -52,6 +38,8 @@ function drawnTie(slug: string, tie: Tie) {
 const groupLabel = (slug: string, group: TieGroup) => groupName(tiesGraph(), group.ties.map(tie => stepTo(slug, tie)));
 
 type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieGroup });
+
+const CENTRE_H = 52;
 
 const columns = (width: number) => Math.max(2, Math.floor((width + GAP) / (100 + GAP)));
 const nodeWidth = (width: number) => (width - (columns(width) - 1) * GAP) / columns(width);
@@ -146,12 +134,12 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
   );
 }
 
-export const ringName = (slug: string, middle?: string) => nodeName(tiesGraph().nodes.get(slug)!, middle);
+export const ringName = (slug: string, middle?: string, drawn?: readonly string[]) => nodeName(tiesGraph().nodes.get(slug)!, middle, drawn);
 
-export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string): RoundNode {
+export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string, drawn?: readonly string[]): RoundNode {
   const node = tiesGraph().nodes.get(slug)!;
   const inApp = node.inApp && !!go;
-  return { key: slug, label: nodeName(node, middle), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
+  return { key: slug, label: nodeName(node, middle, drawn), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
 }
 
 export function tiesOf(slug: string): TieGroup[] {
@@ -161,17 +149,20 @@ export function tiesOf(slug: string): TieGroup[] {
     .filter(g => g.ties.length > 0);
 }
 
-export default function TiesRing({ slug, width, palette, onPick, onShow, marked }: {
+export default function TiesRing({ slug, width, palette, onPick, onShow, onRemove, marked }: {
   slug: string; width: number; palette: Palette;
   marked?: string;
   onPick?: (slug: string) => void;
   onShow?: (tie: Tie) => void;
+  onRemove?: (slug: string) => void;
 }) {
+  const [centreH, setCentreH] = useState(CENTRE_H);
   const [opened, setOpen] = useState<{ slug: string; kind: TieKind } | undefined>();
   const ground = useInsideCard() ? palette.card : palette.paper;
   const open = opened?.slug === slug ? opened.kind : undefined;
   const person = findPerson(slug);
   if (!person) return null;
+  const centreName = <Text accessibilityRole={onRemove && 'header'} numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: onRemove ? 15 : 17, textAlign: 'center' }}>{personName(person)}</Text>;
   const groups = tiesOf(slug);
   const drawW = width;
   const go = onPick;
@@ -189,11 +180,13 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   const { places, middle, middleW, height: drawH, w, sideW } = layout(spots.length, drawW);
   const widthOf = (spot: { y: number }) => (spot.y === middle ? sideW : w);
   const centre = { x: drawW / 2, y: middle };
+  const drawn = spots.flatMap(spot => ('tie' in spot ? [spot.tie.to] : []));
   const placed: Spot[] = spots.map((spot, i) => ({ ...spot, ...places[i], key: 'tie' in spot ? `${spot.kind}:${spot.tie.to}` : `g:${spot.kind}` }));
   const openGroup = open ? groups.find(g => g.kind === open) : undefined;
   const big = openGroup && openGroup.ties.length > room ? openGroup : undefined;
-  const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug)), drawW)
-    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug), dashed: tie.link.disputed })) : undefined;
+  const inOval = big?.ties.map(tie => tie.to);
+  const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug, inOval)), drawW)
+    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug, inOval), dashed: tie.link.disputed })) : undefined;
   const listed = big && !oval ? big.ties : [];
 
   return (
@@ -210,7 +203,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
         <View style={{ width: drawW, height: drawH, alignSelf: 'center' }}>
           <Svg width={drawW} height={drawH} style={{ position: 'absolute' }}>
             {placed.map(spot => {
-              const inner = edge(centre, spot, middleW / 2, 26);
+              const inner = edge(centre, spot, middleW / 2, centreH / 2);
               const outer = edge(spot, centre, widthOf(spot) / 2, NODE_H / 2);
               const [a, tip] = ('tie' in spot ? drawnTie(slug, spot.tie).outward : spot.kind === 'accompanied') ? [inner, outer] : [outer, inner];
               const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
@@ -225,7 +218,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           {placed.map((spot, i) => {
             if (!('tie' in spot)) return null;
             const mid = (at: Spot) => {
-              const a = edge(centre, at, middleW / 2, 26), b = edge(at, centre, widthOf(at) / 2, NODE_H / 2);
+              const a = edge(centre, at, middleW / 2, centreH / 2), b = edge(at, centre, widthOf(at) / 2, NODE_H / 2);
               return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
             };
             const m = spot.y === middle ? { x: mid(spot).x, y: spot.y - LABEL_H / 2 - 5 } : mid(spot);
@@ -240,9 +233,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             );
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
-            <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
-            </NameBox>
+            <View onLayout={event => setCentreH(Math.max(CENTRE_H, Math.round(event.nativeEvent.layout.height)))}>{onRemove ? <NameWithClose middle palette={palette} name={personName(person)} onRemove={() => onRemove(slug)}>{centreName}</NameWithClose>
+              : <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>{centreName}</NameBox>}</View>
           </View>
           {placed.map(spot => {
             const grows = spot.y < middle ? 'flex-end' as const : spot.y > middle ? 'flex-start' as const : 'center' as const;
@@ -268,7 +260,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               <View key={spot.key} style={style}>
                 <NameBox palette={palette} pad={[6, 8]} marked={node.slug === marked} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
                   onPress={go && node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
-                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug)}</Text>
+                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug, drawn)}</Text>
                 </NameBox>
               </View>
             );

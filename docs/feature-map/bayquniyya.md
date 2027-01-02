@@ -28,8 +28,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BayquniyyaScreen` | المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:27](../../mobile/src/screens/bayquniyya.tsx#L27) |
-|  | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:34](../../mobile/src/screens/bayquniyya.tsx#L34) |
+| `BayquniyyaScreen` | المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:28](../../mobile/src/screens/bayquniyya.tsx#L28) |
+|  | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:35](../../mobile/src/screens/bayquniyya.tsx#L35) |
 
 ## Sheets
 

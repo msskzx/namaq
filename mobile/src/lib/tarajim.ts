@@ -66,12 +66,6 @@ export function knownAs(slug: string): string | undefined {
 
 export const inDispute = (person: AppPerson, title: string) => person.titles.some(held => held.title === title && held.disputed);
 
-export function titleFilters(people: AppPerson[] = allPeople()) {
-  const seen = new Map<string, string>();
-  for (const person of people) for (const title of person.titles) if (title.shared && !seen.has(title.title)) seen.set(title.title, title.name);
-  return [...seen].map(([key, name]) => ({ key, name }));
-}
-
 const entryPages = ({ entry }: AppPerson) => (entry.toVolume ? Infinity : Number(entry.to) - Number(entry.from) + 1);
 
 const peopleNamed = nameSearch<AppPerson>(person => [

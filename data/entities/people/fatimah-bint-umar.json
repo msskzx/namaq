@@ -1,6 +1,16 @@
 {
   "slug": "fatimah-bint-umar",
   "name": "فاطمة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1699",
+      "volume": 2,
+      "page": "603",
+      "words": "أُخْتِهَا فَاطِمَةَ بِنْتِ عُمَرَ بْنِ الْخَطَّابِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v3-umar",
     "mention": "m_u_c_fatimah"

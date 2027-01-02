@@ -1,6 +1,16 @@
 {
   "slug": "ali-ibn-abdullah-ibn-abbas",
   "name": "علي",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "333",
+      "words": "وَعَلِيٌّ أَبُو الخُلَفَاءِ - وَهُوَ أَصْغَرُهُم"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-51-ibn-abbas",
     "mention": "m_ib37"

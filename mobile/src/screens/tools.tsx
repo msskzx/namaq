@@ -8,12 +8,13 @@ import SectionDoors from '@/ui/SectionDoors';
 import type { SectionLink } from '@/ui/SectionCards';
 import { goTo, openUtility } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const TOOLS: readonly SectionLink[] = [
-  { label: 'الأذكار', line: 'أذكار اليوم والليلة', art: 'adhkar', open: () => openUtility('adhkar') },
-  { label: 'القبلة والصلاة', line: 'اتجاه القبلة ومواقيت الصلاة', art: 'prayer', open: () => openUtility('tools', 'qibla') },
+  { label: 'الأذكار', line: SECTION_LINE.adhkar, art: 'adhkar', open: () => openUtility('adhkar') },
+  { label: 'القبلة والصلاة', line: SECTION_LINE.qibla, art: 'prayer', open: () => openUtility('tools', 'qibla') },
   { label: 'المكتبة', line: 'كتب تقرؤها كاملة', art: 'library', open: () => goTo('/books') },
-  { label: 'مدونتي', line: 'محفوظاتك وتأملاتك', art: 'saved', open: () => goTo('/library') },
+  { label: 'مدونتي', line: SECTION_LINE.saved, art: 'saved', open: () => goTo('/library') },
 ];
 
 export default function ToolsScreen() {

@@ -2,8 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 
-const NARROW = { count: 5, fadeOut: 1 };
-const WIDE = { count: 29, fadeOut: 9 };
+const STRIPS = {
+  short: { count: 5, fadeOut: 1 },
+  middle: { count: 14, fadeOut: 4 },
+  long: { count: 29, fadeOut: 9 },
+};
 const FADE_IN = 0.5;
 const DOT = 3;
 const PITCH = DOT + 3;
@@ -12,7 +15,7 @@ const STEP_MS = 170;
 const RISE_MS = 40;
 const FALL_MS = 180;
 
-type Strip = typeof NARROW;
+type Strip = (typeof STRIPS)['short'];
 
 function Mark({ live, past, slid, at, strip: { count, fadeOut }, still, color }: {
   live: SharedValue<number>; past: SharedValue<number[]>; slid: SharedValue<number>; at: number; strip: Strip; still: boolean; color: string;
@@ -29,9 +32,9 @@ function Mark({ live, past, slid, at, strip: { count, fadeOut }, still, color }:
   return <Animated.View style={[styles.mark, { backgroundColor: color }, style]} />;
 }
 
-export default function VoiceWaves({ heard, color, wide = false }: { heard: SharedValue<number>; color: string; wide?: boolean }) {
+export default function VoiceWaves({ heard, color, length = 'short' }: { heard: SharedValue<number>; color: string; length?: keyof typeof STRIPS }) {
   const still = useReducedMotion();
-  const strip = wide ? WIDE : NARROW;
+  const strip = STRIPS[length];
   const { count } = strip;
   const live = useSharedValue(0);
   const past = useSharedValue<number[]>([]);
