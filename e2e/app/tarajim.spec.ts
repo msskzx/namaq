@@ -167,6 +167,31 @@ test('the ties page adds a person and draws the chain between them', async ({ pa
   await expect(page.getByRole('button', { name: loose(/^أبوه: عثمان/) })).toBeVisible();
 });
 
+// One person alone can be taken off and another looked for (owner, 2027-01-02).
+test('the ties page lets its only person go for another', async ({ page }) => {
+  await open(page, '/ties?slug=abu-bakr-as-siddiq');
+  await page.getByRole('button', { name: named('إزالة أبو بكر الصديق') }).click();
+  await expect(page.getByText(/^اختر شخصًا لترى صلاته/)).toBeVisible();
+  await page.getByRole('button', { name: 'أضف' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: loose(/^عمر بن الخطاب/) }).click();
+  await expect(page.getByRole('button', { name: named('إزالة عمر بن الخطاب') })).toBeVisible();
+  await expect(page.getByRole('button', { name: loose(/^أبوه: الخطاب/) })).toBeVisible();
+});
+
+// The page opens on five people, so one press takes them all off; one or two go quickly with their own × (owner, 2027-01-02).
+test('the ties page clears everyone at once, from three people on', async ({ page }) => {
+  await open(page, '/between?slugs=abu-bakr-as-siddiq,aisha-bint-abi-bakr,asma-bint-abi-bakr');
+  const clear = page.getByRole('button', { name: 'امسح الكل' });
+  await expect(clear).toBeVisible();
+  await page.getByRole('button', { name: named('إزالة أسماء بنت أبي بكر') }).click();
+  await expect(clear).toHaveCount(0);
+
+  await open(page, '/between');
+  await clear.click();
+  await expect(page.getByText(/^اختر شخصًا لترى صلاته/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^إزالة/ })).toHaveCount(0);
+});
+
 // Round her father a daughter is named alone (owner, 2026-11-23), even where her nasab gives his kunya in the genitive and
 // without his laqab: «عائشة بنت أبي بكر» round «أبو بكر الصديق» is «عائشة».
 test('the ring names a child without the father in the middle', async ({ page }) => {

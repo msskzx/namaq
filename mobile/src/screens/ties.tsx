@@ -29,6 +29,8 @@ import { GuideDot } from '@/components/HubGuide';
 import { finishStep, useGuiding } from '@/lib/guides';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
 
+const QUICK_TO_CLEAR = 2;
+
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
   const bottom = useTabBarSpace();
@@ -56,10 +58,11 @@ export default function TiesScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
         <PageHead art="ties" title="العلاقات" palette={palette} />
-        {(!at || guided) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-          {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+          {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={() => pick(picked.filter(p => p !== s))} />)}
           <View><Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} /><GuideDot step="between" at="under" bubble /></View>
-        </View>}
+          {picked.length > QUICK_TO_CLEAR && <Chip label="امسح الكل" on={false} small muted palette={palette} onPress={() => pick([])} />}
+        </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} />}
         {person && trail.length > 1 && (
@@ -70,7 +73,6 @@ export default function TiesScreen() {
           </View>
         )}
         {person && <CardWithRow uncapped="home" palette={palette} gap={12} bleed row={<>
-          <Button pill iconFirst variant="outline" label="أضف" Icon={Plus} onPress={() => setAdding(true)} />
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <SaveButton saves={{ kind: 'ties', item: person.slug, text: `${person.sex === 'FEMALE' ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }} />
