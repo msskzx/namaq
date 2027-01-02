@@ -10,9 +10,10 @@ import TieSheet from './TieSheet';
 import JustAdded from '@/ui/JustAdded';
 import { CARD, type Palette } from '@/lib/theme';
 import { PROPHET, tiesGraph, personName, sentenceName } from '@/lib/tarajim';
+import { besideFather } from '@/lib/ringName';
 import { useLinked } from '@/lib/linksOff';
 import { DOUBT, kindColor } from '@/lib/tieColours';
-import { draw, layout, LABEL_H, NODE_H, pairOf, WORD_SIZE, type Drawing, type Label } from '@/lib/tiesDrawing';
+import { draw, layout, LABEL_H, LOOSE_W, NODE_H, pairOf, WORD_SIZE, type Drawing, type Label } from '@/lib/tiesDrawing';
 import { drawnFrom, MovedPart, TieStroke, TiesFrame, useKept, useTiesTurn } from './TiesMotion';
 
 const DIM = 0.25;
@@ -36,6 +37,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   added?: string;
   still?: boolean;
 }) {
+  const joinedTo = (slug: string) => steps.flatMap(step => (step.from === slug ? [step.to] : step.to === slug ? [step.from] : []));
   const lit = (step: Step) => !focus.length || (focus.length === 2 ? focus.includes(step.from) && focus.includes(step.to) : focus.includes(step.from) || focus.includes(step.to));
   const toggle = (next: string[]) => onFocus?.([...focus].sort().join('|') === [...next].sort().join('|') ? [] : next);
   const linked = useLinked();
@@ -54,7 +56,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   const fresh = lines.filter(line => !drew.has(line.pair)).map(line => line.pair);
   const draws = (pair: string) => (drew.has(pair) ? undefined : drawnFrom(fresh.indexOf(pair), fresh.length, !before));
   const ground = inCard ? palette.card : palette.paper;
-  const nameOf = (node: GraphNode) => <Text numberOfLines={inCard && !onRemove ? 1 : 2} style={{ color: palette.ink, fontSize: inCard ? 15 : 14, fontWeight: picked.includes(node.slug) ? '700' : '400', textAlign: 'center' }}>{personName(node)}</Text>;
+  const nameOf = (node: GraphNode) => <Text numberOfLines={inCard && !onRemove ? 1 : 2} style={{ color: palette.ink, fontSize: inCard ? 15 : 14, fontWeight: picked.includes(node.slug) ? '700' : '400', textAlign: 'center' }}>{besideFather(node, joinedTo(node.slug), nodes)}</Text>;
   return (
     <TiesFrame box={box} {...motion} height={height} before={before?.height} style={{ width, alignSelf: 'center' }}>
       {onFocus && focus.length > 0 && (
@@ -98,8 +100,8 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
           <MovedPart key={slug} {...motion} to={spot} was={was} joins={!!before && !was} strength={dim ? DIM : 1}
             onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== spot.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: spot.x - spot.w / 2, top: spot.y - spot.h / 2, width: spot.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
-            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={!inCard && node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
-              style={{ minHeight: 44, justifyContent: 'center' }}>
+            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} least={Math.min(spot.w, LOOSE_W)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={!inCard && node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
+              style={{ minHeight: 44, minWidth: Math.min(spot.w, LOOSE_W), justifyContent: 'center' }}>
               {nameOf(node)}
             </NameBox>}
           </MovedPart>

@@ -131,12 +131,12 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
   );
 }
 
-export const ringName = (slug: string, middle?: string) => nodeName(tiesGraph().nodes.get(slug)!, middle);
+export const ringName = (slug: string, middle?: string, drawn?: readonly string[]) => nodeName(tiesGraph().nodes.get(slug)!, middle, drawn);
 
-export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string): RoundNode {
+export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string, drawn?: readonly string[]): RoundNode {
   const node = tiesGraph().nodes.get(slug)!;
   const inApp = node.inApp && !!go;
-  return { key: slug, label: nodeName(node, middle), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
+  return { key: slug, label: nodeName(node, middle, drawn), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
 }
 
 export function tiesOf(slug: string): TieGroup[] {
@@ -176,11 +176,13 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
   const { places, middle, middleW, height: drawH, w, sideW } = layout(spots.length, drawW);
   const widthOf = (spot: { y: number }) => (spot.y === middle ? sideW : w);
   const centre = { x: drawW / 2, y: middle };
+  const drawn = spots.flatMap(spot => ('tie' in spot ? [spot.tie.to] : []));
   const placed: Spot[] = spots.map((spot, i) => ({ ...spot, ...places[i], key: 'tie' in spot ? `${spot.kind}:${spot.tie.to}` : `g:${spot.kind}` }));
   const openGroup = open ? groups.find(g => g.kind === open) : undefined;
   const big = openGroup && openGroup.ties.length > room ? openGroup : undefined;
-  const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug)), drawW)
-    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug), dashed: tie.link.disputed })) : undefined;
+  const inOval = big?.ties.map(tie => tie.to);
+  const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug, inOval)), drawW)
+    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug, inOval), dashed: tie.link.disputed })) : undefined;
   const listed = big && !oval ? big.ties : [];
 
   return (
@@ -254,7 +256,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
               <View key={spot.key} style={style}>
                 <NameBox palette={palette} pad={[6, 8]} marked={node.slug === marked} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
                   onPress={go && node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
-                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug)}</Text>
+                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug, drawn)}</Text>
                 </NameBox>
               </View>
             );

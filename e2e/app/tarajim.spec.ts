@@ -196,6 +196,7 @@ test('the ties page clears everyone at once, from three people on', async ({ pag
 test('the ring names a son with his father, and his tie shows the words of each place apart', async ({ page }) => {
   await open(page, '/ties?slug=asma-bint-umays');
   await page.getByRole('button', { name: /^أولادها/ }).click();
+  await expect(page.getByText('عون بن علي', { exact: true })).toBeVisible();
   const awn = page.getByText('عون بن جعفر', { exact: true });
   await awn.click({ delay: 900 });
   const sheet = page.getByRole('dialog');
@@ -213,6 +214,15 @@ test('the ring names a child without the father in the middle', async ({ page })
   await expect(page.getByRole('link', { name: named('ابنه: محمد بن أبي بكر الصديق') })).toHaveText(named('محمد'));
   // His line to the Prophet ﷺ says what he was, «صحابي», with its arrow from him (owner, 2026-11-23); the key below names it too.
   await expect(page.getByText('صحابي', { exact: true }).first()).toBeVisible();
+});
+
+// A father's name is left out only while he is drawn and joined to his child (owner, 2027-01-02).
+test('between keeps the father in a name until he is drawn beside his child', async ({ page }) => {
+  const aisha = page.getByRole('button', { name: named('عائشة بنت أبي بكر') });
+  await open(page, '/ties?slugs=aisha-bint-abi-bakr,abd-al-rahman-ibn-abi-bakr');
+  await expect(aisha).toHaveText(named('عائشة بنت أبي بكر'));
+  await open(page, '/ties?slugs=aisha-bint-abi-bakr,abd-al-rahman-ibn-abi-bakr,abu-bakr-as-siddiq');
+  await expect(aisha).toHaveText(named('عائشة'));
 });
 
 // The page opens on people, never on its search (owner, 2026-12-04): from the hub on the Prophet ﷺ, Aisha, Hafsa, Abu Bakr
