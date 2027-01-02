@@ -14,7 +14,7 @@ describe('decisions on the Sahih text', () => {
     for (const fix of decisions) if (fix.decision === 'fix') {
       const words = fixedText(fix.book, fix.n, fix.route);
       expect(words, `${fix.book} ${fix.n}`).toContain(fix.right);
-      expect(words, `${fix.book} ${fix.n}`).not.toContain(fix.wrong);
+      expect(words.replaceAll(fix.right, ''), `${fix.book} ${fix.n}`).not.toContain(fix.wrong);
     }
   });
 });

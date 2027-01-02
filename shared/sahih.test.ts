@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 import { findHadith, placeOf, plainText, searchSahih } from './sahih';
 import { bareHadith } from './hadith';
+import { virtueChapters } from './prophetVirtues';
 import { sahihKitabQuestions } from './quiz/sahih';
 import { seededRandom } from './quiz/feedQuiz';
 
@@ -15,6 +16,15 @@ describe('the Sahihayn', () => {
         const place = placeOf(book, hadith.n);
         if (place?.bab) expect(place.kitab.babs.indexOf(place.bab), `${book.slug} ${hadith.n}`).toBe(hadith.bab);
       }
+    }
+  });
+
+  it("opens hadiths from every chapter on the Prophet's virtues page", () => {
+    const { kitab, groups } = virtueChapters(muslimIndex);
+    const printed = muslimText.kitabs.find(file => file.n === kitab.n)!;
+    for (const { bab, told } of groups.flatMap(group => group.chapters)) {
+      const opened = told ? findHadith(muslimText, told) : printed.hadith.some(hadith => hadith.bab === bab);
+      expect(opened, kitab.babs[bab].title).toBeTruthy();
     }
   });
 

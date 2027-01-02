@@ -24,9 +24,9 @@ const deathOfIbrahim = {
       isnad: sahih('muslim', 2315, 0, 210),
       source: { slug: 'sahih-muslim', hadith: 2315, url: 'https://sunnah.com/muslim:2315' },
       moments: [
-        { title: "«ولد لي الليلة غلام»", text: sahih('muslim', 2315, 211, 374), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
-        { title: "ضمه إليه", text: sahih('muslim', 2315, 375, 734), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
-        { title: "«تدمع العين ويحزن القلب»", text: sahih('muslim', 2315, 735, 1004), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
+        { title: "«ولد لي الليلة غلام»", text: sahih('muslim', 2315, 211, 373), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
+        { title: "ضمه إليه", text: sahih('muslim', 2315, 374, 733), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
+        { title: "«تدمع العين ويحزن القلب»", text: sahih('muslim', 2315, 734, 1003), people: ['prophet-muhammad', 'ibrahim-ibn-muhammad'] },
       ],
     },
     {

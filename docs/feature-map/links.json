@@ -214,6 +214,34 @@
   "on": "every screen"
  },
  {
+  "file": "mobile/src/components/BabRow.tsx",
+  "line": 26,
+  "owner": "BabRow",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "أبواب الكتاب",
+   "المناقب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BabRow.tsx",
+  "line": 26,
+  "owner": "BabRow",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-kitab",
+  "opens": "أبواب الكتاب",
+  "on": [
+   "أبواب الكتاب",
+   "المناقب"
+  ]
+ },
+ {
   "file": "mobile/src/components/BalaghaSheet.tsx",
   "line": 100,
   "owner": "Itqan",
@@ -5410,6 +5438,19 @@
   ]
  },
  {
+  "file": "mobile/src/components/tarajim/ProphetVirtues.tsx",
+  "line": 37,
+  "owner": "ProphetVirtues",
+  "key": "onPress",
+  "label": "افتح كتاب الفضائل كاملًا",
+  "how": "inTab",
+  "route": "/hadith-kitab",
+  "opens": "أبواب الكتاب",
+  "on": [
+   "المناقب"
+  ]
+ },
+ {
   "file": "mobile/src/components/tarajim/TitleEntryCard.tsx",
   "line": 23,
   "owner": "SealedTitle",
@@ -6179,20 +6220,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 48,
-  "owner": "BabRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-kitab",
-  "opens": "أبواب الكتاب",
-  "on": [
-   "أبواب الكتاب"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 69,
+  "line": 43,
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
@@ -6205,7 +6233,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 121,
+  "line": 95,
   "owner": "BabHead",
   "key": "onPress",
   "label": "‹›‹›",
@@ -6218,7 +6246,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 138,
+  "line": 112,
   "owner": "HadithStep",
   "key": "onPress",
   "label": "افتح تفاصيل ‹›",
@@ -6231,7 +6259,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 169,
+  "line": 143,
   "owner": "BabPages",
   "key": "back",
   "label": null,
@@ -6244,7 +6272,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 190,
+  "line": 164,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
@@ -7423,7 +7451,7 @@
  },
  {
   "file": "mobile/src/screens/virtues.tsx",
-  "line": 17,
+  "line": 22,
   "owner": "VirtuesScreen",
   "key": "back",
   "label": null,
