@@ -149,7 +149,7 @@ export default function LibraryScreen() {
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
     const shelf = <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
     const saved = bookmarks.find(item => item.id === card.id);
-    return card.kind === 'ayah' || !saved ? shelf : <HomeLook><SavedPost item={saved} fallback={shelf} palette={plain} /></HomeLook>;
+    return card.kind === 'ayah' || !saved ? shelf : <HomeLook><SavedPost item={saved} tools fallback={shelf} palette={plain} /></HomeLook>;
   };
 
   const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية. اضغط مطولًا على آية نسيتها في المصحف، ثم «نسيت»، لتجدها هنا.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'
