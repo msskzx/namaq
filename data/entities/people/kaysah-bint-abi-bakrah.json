@@ -1,6 +1,16 @@
 {
   "slug": "kaysah-bint-abi-bakrah",
   "name": "كيسة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1726",
+      "volume": 4,
+      "page": "5",
+      "words": "كَيِّسَةُ بِنْتُ أَبِي بَكْرَةَ أَنَّ أَبَاهَا"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-1-abu-bakrah",
     "mention": "m_bk_c_kaysah"

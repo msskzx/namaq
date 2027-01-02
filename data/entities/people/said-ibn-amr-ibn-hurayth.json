@@ -1,6 +1,16 @@
 {
   "slug": "said-ibn-amr-ibn-hurayth",
   "name": "سعيد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "419",
+      "words": "سَلَمَةَ، وَسَعِيْدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-70-amr-ibn-hurayth",
     "mention": "m_ah_c_said"

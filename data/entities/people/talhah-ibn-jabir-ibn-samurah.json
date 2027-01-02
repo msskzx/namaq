@@ -1,6 +1,14 @@
 {
   "slug": "talhah-ibn-jabir-ibn-samurah",
   "name": "طلحة",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-36-jabir-samurah",
     "mention": "m_js32"

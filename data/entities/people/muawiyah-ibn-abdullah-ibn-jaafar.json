@@ -1,6 +1,16 @@
 {
   "slug": "muawiyah-ibn-abdullah-ibn-jaafar",
   "name": "معاوية",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1198",
+      "volume": 1,
+      "page": "444",
+      "words": "عَنْ مُعَاوِيَةَ بْنِ عَبْدِ اللَّهِ بْنِ جَعْفَرٍ، عَنْ أَبِيهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-93-abdullah-ibn-jaafar",
     "mention": "m_aj_c_muawiyah"

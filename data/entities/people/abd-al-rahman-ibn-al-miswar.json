@@ -1,6 +1,16 @@
 {
   "slug": "abd-al-rahman-ibn-al-miswar",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 1,
+      "page": "418",
+      "words": "عبد الرحمن بن المسور بن مخرمة، عن أبيه"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-60-miswar",
     "mention": "m_mi_c_abd"

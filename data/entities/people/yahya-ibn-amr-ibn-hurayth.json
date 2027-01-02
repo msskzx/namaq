@@ -1,6 +1,14 @@
 {
   "slug": "yahya-ibn-amr-ibn-hurayth",
   "name": "يحيى",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-70-amr-ibn-hurayth",
     "mention": "m_ah_c_yahya"

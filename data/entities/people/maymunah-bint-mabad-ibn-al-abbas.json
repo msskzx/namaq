@@ -1,6 +1,14 @@
 {
   "slug": "maymunah-bint-mabad-ibn-al-abbas",
   "name": "ميمونة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-83-mabad-ibn-al-abbas",
     "mention": "m_ma_c_maymunah"

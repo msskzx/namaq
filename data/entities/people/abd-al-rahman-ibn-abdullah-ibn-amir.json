@@ -1,6 +1,14 @@
 {
   "slug": "abd-al-rahman-ibn-abdullah-ibn-amir",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-6-abdullah-ibn-amir",
     "mention": "m_ia_son"

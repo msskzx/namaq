@@ -1,6 +1,16 @@
 {
   "slug": "umaynah-bint-anas",
   "name": "أمينة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "399",
+      "words": "أُمَيْنَةُ ابْنَتِي"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-62-anas",
     "mention": "m_an_c_umaynah"

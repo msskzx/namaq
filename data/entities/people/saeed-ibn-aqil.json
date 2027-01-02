@@ -1,6 +1,16 @@
 {
   "slug": "saeed-ibn-aqil",
   "name": "سعيد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 4,
+      "page": "218",
+      "words": "يُكْنَى، وَسَعِيْدٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-35-aqil-abi-talib",
     "mention": "m_at_c_saeed"

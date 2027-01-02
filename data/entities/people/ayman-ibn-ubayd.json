@@ -1,6 +1,16 @@
 {
   "slug": "ayman-ibn-ubayd",
   "name": "أيمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-25794",
+      "volume": 23,
+      "page": "274",
+      "words": "وَأَيْمَنُ بْنُ عُبَيْدٍ وَهُوَ ابْنُ أُمِّ أَيْمَنَ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-24-umm-ayman",
     "mention": "m_ay_c_ayman"

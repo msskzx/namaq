@@ -1,6 +1,14 @@
 {
   "slug": "abd-al-rahman-ibn-aqil",
   "name": "عبد الرحمن",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-35-aqil-abi-talib",
     "mention": "m_at_c_rahman"

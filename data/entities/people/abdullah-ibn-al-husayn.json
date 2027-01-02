@@ -1,6 +1,14 @@
 {
   "slug": "abdullah-ibn-al-husayn",
   "name": "عبد الله",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-48-husayn",
     "mention": "m_hu73"

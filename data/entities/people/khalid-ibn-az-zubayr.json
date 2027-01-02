@@ -1,6 +1,16 @@
 {
   "slug": "khalid-ibn-az-zubayr",
   "name": "خالد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "471",
+      "words": "عَمْراً وَخَالِداً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-98-umm-khalid",
     "mention": "m_uk_c_khalid"

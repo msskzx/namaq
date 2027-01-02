@@ -1,6 +1,16 @@
 {
   "slug": "humayd-ibn-abd-al-rahman-ibn-awf",
   "name": "حميد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "277",
+      "words": "إِبْرَاهِيْمَ، وَحُمَيْداً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-49-umm-kulthum-bint-uqbah",
     "mention": "m_ku_humayd"

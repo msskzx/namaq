@@ -1,6 +1,16 @@
 {
   "slug": "yahya-ibn-said-ibn-al-as",
   "name": "يحيى",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1699",
+      "volume": 2,
+      "page": "579",
+      "words": "يَحْيَى بْنَ سَعِيدِ بْنِ الْعَاصِ طَلَّقَ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-87-said-ibn-al-as",
     "mention": "m_sa_c_yahya"

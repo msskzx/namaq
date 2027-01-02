@@ -1,6 +1,16 @@
 {
   "slug": "yazid-ibn-aqil",
   "name": "يزيد",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 4,
+      "page": "218",
+      "words": "وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-35-aqil-abi-talib",
     "mention": "m_at_c_yazid"

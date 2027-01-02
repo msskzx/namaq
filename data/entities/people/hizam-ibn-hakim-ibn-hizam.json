@@ -1,6 +1,16 @@
 {
   "slug": "hizam-ibn-hakim-ibn-hizam",
   "name": "حزام",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "45",
+      "words": "وَخَالِدٌ، وَحِزَامٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-12-hakim-ibn-hizam",
     "mention": "m_hk_c_hizam"

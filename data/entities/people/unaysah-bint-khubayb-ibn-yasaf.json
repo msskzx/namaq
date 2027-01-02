@@ -1,6 +1,16 @@
 {
   "slug": "unaysah-bint-khubayb-ibn-yasaf",
   "name": "أنيسة",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-25794",
+      "volume": 45,
+      "page": "427",
+      "words": "أُنَيْسَةَ بِنْتِ خُبَيْبٍ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v4-89-khubayb-ibn-yasaf",
     "mention": "m_o13"

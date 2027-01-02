@@ -1,6 +1,16 @@
 {
   "slug": "umar-ibn-safinah",
   "name": "عمر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-1726",
+      "volume": 3,
+      "page": "354",
+      "words": "عُمَرَ بْنِ سَفِينَةَ، عَنْ أَبِيهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-29-safinah",
     "mention": "m_sf34"

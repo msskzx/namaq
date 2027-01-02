@@ -1,6 +1,16 @@
 {
   "slug": "al-tahir-ibn-muhammad",
   "name": "الطاهر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "WORDS",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "114",
+      "words": "القَاسِمُ، وَالطَّيِّبُ، وَالطَّاهِرُ، مَاتُوا رُضَّعاً"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-sira-prophet",
     "mention": "m_p_k_tahir"

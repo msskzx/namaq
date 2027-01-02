@@ -1,6 +1,16 @@
 {
   "slug": "alqamah-ibn-wail",
   "name": "علقمة",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 5,
+      "page": "574",
+      "words": "عَلْقَمَةَ بنِ وَائِلٍ، عَنْ أَبِيْهِ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-122-wail-ibn-hujr",
     "mention": "m_wl_c_alqamah"

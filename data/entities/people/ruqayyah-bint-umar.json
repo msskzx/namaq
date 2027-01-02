@@ -1,6 +1,14 @@
 {
   "slug": "ruqayyah-bint-umar",
   "name": "رقية",
+  "sex": {
+    "value": "FEMALE",
+    "shownBy": {
+      "kind": "NAME",
+      "confirmedBy": "owner",
+      "on": "2027-01-02"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v3-umar",
     "mention": "m_u_c_ruqayyah"

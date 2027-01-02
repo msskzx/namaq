@@ -1,6 +1,16 @@
 {
   "slug": "jafar-ibn-al-husayn",
   "name": "جعفر",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "TANWIN",
+      "source": "siyar-alam-al-nubala-risalah",
+      "volume": 6,
+      "page": "321",
+      "words": "كَثِيْرٌ، وَجَعْفَرٌ"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v6-48-husayn",
     "mention": "m_hu70"

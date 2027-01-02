@@ -1,6 +1,16 @@
 {
   "slug": "al-bara-ibn-uthman-ibn-hunayf",
   "name": "البراء",
+  "sex": {
+    "value": "MALE",
+    "shownBy": {
+      "kind": "FULL_NAME",
+      "source": "turath-11404",
+      "volume": 1,
+      "page": "146",
+      "words": "دار البراء بن عثمان بن حنيف"
+    }
+  },
   "nameFrom": {
     "unit": "siyar-v5-61-uthman-ibn-hunayf",
     "mention": "m_oh_bara"
