@@ -4,12 +4,14 @@ import { useDrawingWidth } from '@/ui/column';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { genitive, joinAll, type StepKind } from '@shared/tarajimGraph';
 import { tieLines } from '@shared/tieLines';
+import { NameWithClose } from '@/components/NameBox';
+import { openPerson } from '@/lib/ways';
 import TieText from '@/components/TieText';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
-import { CHIP_ROW_GAP, SMALL_CHIP } from '@/ui/tapSize';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import JustAdded, { ADDED_AFTER } from '@/ui/JustAdded';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -18,7 +20,7 @@ import IconButton from '@/ui/IconButton';
 import Sheet from '@/ui/Sheet';
 import type { DrawingOrText } from '@shared/drawingText';
 import DrawingSwap from '@/ui/DrawingSwap';
-import { PAGE_GUTTER, usePalette } from '@/lib/theme';
+import { CARD, PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { findPerson, tiesGraph, personName, sentenceName, PROPHET } from '@/lib/tarajim';
 import TiesChain, { DoubtKey } from '@/components/TiesChain';
 import { kindColor } from '@/lib/tieColours';
@@ -97,7 +99,7 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
             </Text>
           )}
           {apart.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-            {apart.map(slug => <JustAdded key={slug} on={added === slug} corner={SMALL_CHIP / 2} palette={palette}><Chip label={personName(tiesGraph().nodes.get(slug)!)} on palette={palette} onClear={() => onRemove(slug)} /></JustAdded>)}
+            {apart.map(slug => <JustAdded key={slug} on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(tiesGraph().nodes.get(slug)!)} role="link" onPress={() => openPerson(slug)} onRemove={() => onRemove(slug)}><Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{personName(tiesGraph().nodes.get(slug)!)}</Text></NameWithClose></JustAdded>)}
           </View>}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {lines.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}

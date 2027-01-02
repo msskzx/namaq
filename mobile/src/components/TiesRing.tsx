@@ -38,6 +38,8 @@ const groupLabel = (slug: string, group: TieGroup) => groupName(tiesGraph(), gro
 
 type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieGroup });
 
+const CENTRE_H = 52;
+
 const columns = (width: number) => Math.max(2, Math.floor((width + GAP) / (100 + GAP)));
 const nodeWidth = (width: number) => (width - (columns(width) - 1) * GAP) / columns(width);
 
@@ -153,12 +155,13 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
   onShow?: (tie: Tie) => void;
   onRemove?: (slug: string) => void;
 }) {
+  const [centreH, setCentreH] = useState(CENTRE_H);
   const [opened, setOpen] = useState<{ slug: string; kind: TieKind } | undefined>();
   const ground = useInsideCard() ? palette.card : palette.paper;
   const open = opened?.slug === slug ? opened.kind : undefined;
   const person = findPerson(slug);
   if (!person) return null;
-  const centreName = <Text accessibilityRole={onRemove && 'header'} numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>;
+  const centreName = <Text accessibilityRole={onRemove && 'header'} numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: onRemove ? 15 : 17, textAlign: 'center' }}>{personName(person)}</Text>;
   const groups = tiesOf(slug);
   const drawW = width;
   const go = onPick;
@@ -199,7 +202,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
         <View style={{ width: drawW, height: drawH, alignSelf: 'center' }}>
           <Svg width={drawW} height={drawH} style={{ position: 'absolute' }}>
             {placed.map(spot => {
-              const inner = edge(centre, spot, middleW / 2, 26);
+              const inner = edge(centre, spot, middleW / 2, centreH / 2);
               const outer = edge(spot, centre, widthOf(spot) / 2, NODE_H / 2);
               const [a, tip] = ('tie' in spot ? drawnTie(slug, spot.tie).outward : spot.kind === 'accompanied') ? [inner, outer] : [outer, inner];
               const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
@@ -214,7 +217,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
           {placed.map((spot, i) => {
             if (!('tie' in spot)) return null;
             const mid = (at: Spot) => {
-              const a = edge(centre, at, middleW / 2, 26), b = edge(at, centre, widthOf(at) / 2, NODE_H / 2);
+              const a = edge(centre, at, middleW / 2, centreH / 2), b = edge(at, centre, widthOf(at) / 2, NODE_H / 2);
               return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
             };
             const m = spot.y === middle ? { x: mid(spot).x, y: spot.y - LABEL_H / 2 - 5 } : mid(spot);
@@ -229,8 +232,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, onRemov
             );
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
-            {onRemove ? <NameWithClose middle palette={palette} name={personName(person)} onRemove={() => onRemove(slug)}>{centreName}</NameWithClose>
-              : <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>{centreName}</NameBox>}
+            <View onLayout={event => setCentreH(Math.max(CENTRE_H, Math.round(event.nativeEvent.layout.height)))}>{onRemove ? <NameWithClose middle palette={palette} name={personName(person)} onRemove={() => onRemove(slug)}>{centreName}</NameWithClose>
+              : <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>{centreName}</NameBox>}</View>
           </View>
           {placed.map(spot => {
             const grows = spot.y < middle ? 'flex-end' as const : spot.y > middle ? 'flex-start' as const : 'center' as const;
