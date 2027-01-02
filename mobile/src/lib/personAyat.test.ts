@@ -33,7 +33,7 @@ describe("the ayat on a person's page (#2223)", () => {
 
   it('says al-Nur 22 came down about him, as the story of the slander tells, beside the ayat only quoted of him', () => {
     const { items, revealedMark } = personAyat(ABU_BAKR);
-    expect(items.map(item => [item.keys[0], revealedMark(item)])).toEqual([['9:40', 'تشير إليه'], ['24:22', 'نزلت فيه'], ['30:2', undefined]]);
+    expect(items.map(item => [item.keys[0], revealedMark(item)])).toEqual([['9:40', 'تشير إليه'], ['15:47', 'نزلت فيه'], ['24:22', 'نزلت فيه'], ['30:2', undefined]]);
   });
 
   it('counts a referred ayah in the title, so a person whose saved ayat all came down about them keeps the marks', () => {

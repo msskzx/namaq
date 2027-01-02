@@ -50,6 +50,300 @@
       "page": "280",
       "layer": "MAIN",
       "exact": "عن أبي البداح بن عاصم بن عدي، عن أبيه"
+    },
+    {
+      "id": "sp_hj_heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "سياق خروج النبي صلى الله عليه وسلم إلى المدينة مهاجرا"
+    },
+    {
+      "id": "sp_hj_prophet_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "رسول الله",
+      "prefix": "لحق ",
+      "suffix": " صلى"
+    },
+    {
+      "id": "sp_hj_ab_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "وأبو بكر",
+      "prefix": "وسلم ",
+      "suffix": " بغار"
+    },
+    {
+      "id": "sp_hj_cave_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "بغار",
+      "prefix": "بكر ",
+      "suffix": " في"
+    },
+    {
+      "id": "sp_hj_thawr_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "ثور",
+      "prefix": "له ",
+      "suffix": "، فمكثا"
+    },
+    {
+      "id": "sp_hj_amir_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "عامر بن فهيرة",
+      "prefix": "عليهما ",
+      "suffix": " مولى"
+    },
+    {
+      "id": "sp_hj_amir_sex",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "ويرعى عليهما عامر بن فهيرة مولى أبي بكر"
+    },
+    {
+      "id": "sp_hj_abdullah_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "عبد الله بن أبي بكر"
+    },
+    {
+      "id": "sp_hj_abdullah_f_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "أبي بكر",
+      "prefix": "بن ",
+      "suffix": "، وهو"
+    },
+    {
+      "id": "sp_hj_ghulam",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "عبد الله بن أبي بكر، وهو غلام شاب"
+    },
+    {
+      "id": "sp_hj_laqin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "وهو غلام شاب لقن ثقف"
+    },
+    {
+      "id": "sp_hj_bark",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "فلما ابتلي المسلمون خرج أبو بكر مهاجرا قبل أرض الحبشة، حتى إذا بلغ برك الغماد"
+    },
+    {
+      "id": "sp_hj_bark_ab_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "أبو بكر",
+      "prefix": "خرج ",
+      "suffix": " مهاجرا"
+    },
+    {
+      "id": "sp_hj_bark_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "برك الغماد",
+      "prefix": "بلغ ",
+      "suffix": "، لقيه"
+    },
+    {
+      "id": "sp_hj_daghinah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "لقيه ابن الدغنة وهو سيد القارة"
+    },
+    {
+      "id": "sp_hj_maadum",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "إن مثلك لا يخرج، إنك تكسب المعدوم، وتصل الرحم، وتحمل الكل، وتقري الضيف، وتعين على نوائب الحق"
+    },
+    {
+      "id": "sp_hj_ayna",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "أين تريد يا أبا بكر"
+    },
+    {
+      "id": "sp_hj_mithluh",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "إن أبا بكر لا يخرُج مثله ولا يخرَج"
+    },
+    {
+      "id": "sp_hj_mithluh_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "أبا بكر",
+      "prefix": "إن ",
+      "suffix": " لا"
+    },
+    {
+      "id": "sp_hj_dam",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "وكان أبو بكر لا يكاد يملك دمعه حين يقرأ"
+    },
+    {
+      "id": "sp_hj_dam_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "أبو بكر",
+      "prefix": "وكان ",
+      "suffix": " لا"
+    },
+    {
+      "id": "sp_hj_anas",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "268",
+      "layer": "MAIN",
+      "exact": "وقال همام: حدثنا ثابت، عن أنس أن أبا بكر حدثه"
+    },
+    {
+      "id": "sp_hj_anas_p",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "268",
+      "layer": "MAIN",
+      "exact": "فقال النبي صلى الله عليه وسلم"
+    },
+    {
+      "id": "sp_hj_anas_grade",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "268",
+      "layer": "MAIN",
+      "exact": "متفق عليه",
+      "prefix": "ثالثهما\". ",
+      "suffix": ". وقال"
+    },
+    {
+      "id": "sp_hj_ithnayn",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "268",
+      "layer": "MAIN",
+      "exact": "يا أبا بكر ما ظنك باثنين الله ثالثهما"
+    },
+    {
+      "id": "sp_hj_ithnayn_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "268",
+      "layer": "MAIN",
+      "exact": "أبا بكر",
+      "prefix": "\"يا ",
+      "suffix": " ما"
+    },
+    {
+      "id": "sp_hj_bara",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "269",
+      "layer": "MAIN",
+      "exact": "وقال إسرائيل، عن أبي إسحاق، عن البراء"
+    },
+    {
+      "id": "sp_hj_azib",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "269",
+      "layer": "MAIN",
+      "exact": "فقال أبو بكر لعازب"
+    },
+    {
+      "id": "sp_hj_bara_grade",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "أخرجاه من حديث زهير بن معاوية"
+    },
+    {
+      "id": "sp_hj_bara_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "269",
+      "layer": "MAIN",
+      "exact": "أبو بكر",
+      "prefix": "فقال ",
+      "suffix": " لعازب:"
+    },
+    {
+      "id": "sp_hj_madinah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "ومضى رسول الله صلى الله عليه وسلم وأنا معه حتى قدمنا المدينة ليلا"
+    },
+    {
+      "id": "sp_hj_madinah_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "المدينة",
+      "prefix": "قدمنا ",
+      "suffix": " ليلا."
+    },
+    {
+      "id": "sp_hj_madinah_p_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "رسول الله",
+      "prefix": "ومضى ",
+      "suffix": " صلى"
     }
   ],
   "reports": [
@@ -78,6 +372,50 @@
         "mention": "m_2"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hj_daghinah",
+      "unit": "siyar-sira-hijrah",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_hj_daghinah"
+      ],
+      "isnadSpan": "sp_2",
+      "origin": {
+        "mention": "m_hj_daghinah_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hj_ithnayn",
+      "unit": "siyar-sira-hijrah",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_hj_anas_p",
+        "sp_hj_anas",
+        "sp_hj_anas_grade"
+      ],
+      "origin": {
+        "mention": "m_hj_ithnayn_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hj_bara",
+      "unit": "siyar-sira-hijrah",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_hj_azib",
+        "sp_hj_bara_grade"
+      ],
+      "isnadSpan": "sp_hj_bara",
+      "origin": {
+        "mention": "m_hj_bara_by"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -96,6 +434,54 @@
         "sp_3"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_bark",
+      "report": "r_1",
+      "spans": [
+        "sp_hj_bark"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_maadum",
+      "report": "r_hj_daghinah",
+      "spans": [
+        "sp_hj_maadum"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_mithluh",
+      "report": "r_hj_daghinah",
+      "spans": [
+        "sp_hj_mithluh"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_dam",
+      "report": "r_1",
+      "spans": [
+        "sp_hj_dam"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_ithnayn",
+      "report": "r_hj_ithnayn",
+      "spans": [
+        "sp_hj_ithnayn"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hj_madinah",
+      "report": "r_hj_bara",
+      "spans": [
+        "sp_hj_madinah"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -112,8 +498,586 @@
       "exact": "أبيه",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_hj_prophet",
+      "parent": "sp_1",
+      "exact": "رسول الله",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_ab",
+      "parent": "sp_1",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_cave",
+      "parent": "sp_1",
+      "exact": "غار",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_thawr",
+      "parent": "sp_1",
+      "exact": "ثور",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_event",
+      "parent": "sp_1",
+      "exact": "فارتحلا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_amir",
+      "parent": "sp_1",
+      "exact": "عامر بن فهيرة",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_abdullah",
+      "parent": "sp_1",
+      "exact": "عبد الله بن أبي بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_abdullah_f",
+      "parent": "sp_1",
+      "exact": "أبي بكر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_bark_ab",
+      "parent": "sp_hj_bark",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_bark",
+      "parent": "sp_hj_bark",
+      "exact": "برك الغماد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_daghinah_by",
+      "parent": "sp_hj_daghinah",
+      "exact": "ابن الدغنة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_hj_maadum",
+      "parent": "sp_hj_maadum",
+      "exact": "إنك",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_mithluh",
+      "parent": "sp_hj_mithluh",
+      "exact": "أبا بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_dam",
+      "parent": "sp_hj_dam",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_ithnayn_by",
+      "parent": "sp_hj_anas_p",
+      "exact": "النبي",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_hj_ithnayn",
+      "parent": "sp_hj_ithnayn",
+      "exact": "أبا بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_bara_by",
+      "parent": "sp_hj_azib",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_hj_madinah",
+      "parent": "sp_hj_madinah",
+      "exact": "المدينة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hj_madinah_p",
+      "parent": "sp_hj_madinah",
+      "exact": "رسول الله",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hj_madinah_ab",
+      "parent": "sp_hj_madinah",
+      "exact": "وأنا",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_m_hj_prophet",
+      "mention": "m_hj_prophet",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "sp_hj_prophet_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_ab",
+      "mention": "m_hj_ab",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_ab_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_cave",
+      "mention": "m_hj_cave",
+      "place": "cave-of-thawr",
+      "basis": [
+        {
+          "span": "sp_hj_cave_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_thawr",
+      "mention": "m_hj_thawr",
+      "place": "mount-thawr",
+      "basis": [
+        {
+          "span": "sp_hj_thawr_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_event",
+      "mention": "m_hj_event",
+      "event": "hijra-to-medina",
+      "basis": [
+        {
+          "span": "sp_hj_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_amir",
+      "mention": "m_hj_amir",
+      "agent": "amir-ibn-fuhayrah",
+      "basis": [
+        {
+          "span": "sp_hj_amir_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_abdullah",
+      "mention": "m_hj_abdullah",
+      "agent": "abdullah-ibn-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_hj_abdullah_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_abdullah_f",
+      "mention": "m_hj_abdullah_f",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_abdullah_f_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_bark_ab",
+      "mention": "m_hj_bark_ab",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_bark_ab_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_bark",
+      "mention": "m_hj_bark",
+      "place": "bark-al-ghimad",
+      "basis": [
+        {
+          "span": "sp_hj_bark_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_maadum",
+      "mention": "m_hj_maadum",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_ayna",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_mithluh",
+      "mention": "m_hj_mithluh",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_mithluh_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_dam",
+      "mention": "m_hj_dam",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_dam_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_ithnayn",
+      "mention": "m_hj_ithnayn",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_ithnayn_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_bara_by",
+      "mention": "m_hj_bara_by",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_bara_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_madinah",
+      "mention": "m_hj_madinah",
+      "place": "madinah",
+      "basis": [
+        {
+          "span": "sp_hj_madinah_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_madinah_p",
+      "mention": "m_hj_madinah_p",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "sp_hj_madinah_p_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_hj_madinah_ab",
+      "mention": "m_hj_madinah_ab",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_hj_azib",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_hj_prophet_cave",
+      "subject": "m_hj_prophet",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_hj_cave"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_ab_cave",
+      "subject": "m_hj_ab",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_hj_cave"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_cave_thawr",
+      "subject": "m_hj_cave",
+      "predicate": "PART_OF",
+      "value": {
+        "object": "m_hj_thawr"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_prophet",
+      "subject": "m_hj_prophet",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_hj_event"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_ab",
+      "subject": "m_hj_ab",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_hj_event"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_amir",
+      "subject": "m_hj_amir",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_hj_event"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_amir_sex",
+      "subject": "m_hj_amir",
+      "predicate": "SEX",
+      "value": {
+        "classified": "MALE",
+        "spans": [
+          "sp_hj_amir_sex"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_abdullah",
+      "subject": "m_hj_abdullah",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_hj_abdullah_f"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_abdullah_sex",
+      "subject": "m_hj_abdullah",
+      "predicate": "SEX",
+      "value": {
+        "classified": "MALE",
+        "spans": [
+          "sp_hj_ghulam"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_abdullah_v",
+      "subject": "m_hj_abdullah",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_hj_laqin"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_bark",
+      "subject": "m_hj_bark_ab",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_hj_bark"
+      },
+      "restsOn": [
+        "st_hj_bark"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_v_maadum",
+      "subject": "m_hj_maadum",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_hj_maadum"
+        ]
+      },
+      "restsOn": [
+        "st_hj_maadum"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_v_mithluh",
+      "subject": "m_hj_mithluh",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_hj_mithluh"
+        ]
+      },
+      "restsOn": [
+        "st_hj_mithluh"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_v_dam",
+      "subject": "m_hj_dam",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_hj_dam"
+        ]
+      },
+      "restsOn": [
+        "st_hj_dam"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_v_ithnayn",
+      "subject": "m_hj_ithnayn",
+      "predicate": "VIRTUE",
+      "value": {
+        "spans": [
+          "sp_hj_ithnayn"
+        ]
+      },
+      "restsOn": [
+        "st_hj_ithnayn"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_prophet_madinah",
+      "subject": "m_hj_madinah_p",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_hj_madinah"
+      },
+      "restsOn": [
+        "st_hj_madinah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hj_ab_madinah",
+      "subject": "m_hj_madinah_ab",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_hj_madinah"
+      },
+      "restsOn": [
+        "st_hj_madinah"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

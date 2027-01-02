@@ -1057,6 +1057,98 @@
       "layer": "MAIN",
       "exact": "رفاعة بن عبد المنذر",
       "prefix": "ومن بني عمرو بن عوف: "
+    },
+    {
+      "id": "sp_ab_sunh_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "469",
+      "layer": "MAIN",
+      "exact": "وقال ابن لهيعة، عن أبي الأسود عن عروة قال: كان أسامة"
+    },
+    {
+      "id": "sp_ab_sunh_by_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "469",
+      "layer": "MAIN",
+      "exact": "عروة",
+      "prefix": "عن ",
+      "suffix": " قال:"
+    },
+    {
+      "id": "sp_ab_sunh",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "469",
+      "layer": "MAIN",
+      "exact": "ثم ركب أبو بكر فلحق بأهله بالسنح، هنالك امرأته حبيبة بنت خارجة بن زيد الأنصاري"
+    },
+    {
+      "id": "sp_ab_habibah_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "469",
+      "layer": "MAIN",
+      "exact": "حبيبة بنت خارجة بن زيد"
+    },
+    {
+      "id": "sp_ab_habibah_sex",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "469",
+      "layer": "MAIN",
+      "exact": "امرأته حبيبة بنت خارجة بن زيد"
+    },
+    {
+      "id": "sp_ab_kulthum_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "132",
+      "layer": "MAIN",
+      "exact": "فحدثني بعض آل أبي بكر"
+    },
+    {
+      "id": "sp_ab_kulthum",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "132",
+      "layer": "MAIN",
+      "exact": "أن أم كلثوم بنت أبي بكر قالت"
+    },
+    {
+      "id": "sp_ab_kulthum_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "132",
+      "layer": "MAIN",
+      "exact": "أم كلثوم بنت أبي بكر"
+    },
+    {
+      "id": "sp_ab_kulthum_f_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "132",
+      "layer": "MAIN",
+      "exact": "أبي بكر",
+      "prefix": "بنت ",
+      "suffix": " قالت:"
+    },
+    {
+      "id": "sp_ab_abdullah_name",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "212",
+      "layer": "MAIN",
+      "exact": "وعبد الله بن أبي بكر الصديق، رمي بسهم فمات بالمدينة في خلافة أبيه"
+    },
+    {
+      "id": "sp_ab_abdullah_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "212",
+      "layer": "MAIN",
+      "exact": "وعبد الله بن أبي بكر الصديق"
     }
   ],
   "reports": [
@@ -1533,6 +1625,32 @@
         "workAuthor": true
       },
       "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_ab_sunh",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 39,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_sunh_frame"
+      ],
+      "origin": {
+        "mention": "m_ab_sunh_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ab_kulthum",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 40,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ab_kulthum_frame"
+      ],
+      "origin": {
+        "mention": "m_ab_kulthum_by"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -1962,6 +2080,22 @@
         "nq_rifaah"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_ab_sunh",
+      "report": "r_ab_sunh",
+      "spans": [
+        "sp_ab_sunh"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_kulthum",
+      "report": "r_ab_kulthum",
+      "spans": [
+        "sp_ab_kulthum"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -2727,6 +2861,55 @@
       "exact": "ثم تزوج بعدها بأيام يسيرة، بنت عمته أم الحكم؛ زينب بنت جحش بن رئاب الأسدي، وكان اسمها برة فسماها زينب. وكانت هي وإخوتها من المهاجرين، وأمهم أميمة بنت عبد المطلب، وهي التي نزلت هذه الآية فيها: {فَلَمَّا قَضَى زَيْدٌ مِنْهَا وَطَرًا زَوَّجْنَاكَهَا} [الأحزاب: ٣٧]",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_sunh_by",
+      "parent": "sp_ab_sunh_frame",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_sunh_ab",
+      "parent": "sp_ab_sunh",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_habibah",
+      "parent": "sp_ab_sunh",
+      "exact": "حبيبة بنت خارجة بن زيد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_ab_kulthum_by",
+      "parent": "sp_ab_kulthum_frame",
+      "exact": "بعض آل أبي بكر",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_kulthum",
+      "parent": "sp_ab_kulthum",
+      "exact": "أم كلثوم بنت أبي بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_kulthum_f",
+      "parent": "sp_ab_kulthum",
+      "exact": "أبي بكر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_ab_abdullah",
+      "parent": "sp_ab_abdullah_name",
+      "exact": "عبد الله بن أبي بكر الصديق",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -3674,6 +3857,78 @@
         {
           "span": "p2zj_q",
           "role": "VERSE_REFERENCE"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_sunh_by",
+      "mention": "m_ab_sunh_by",
+      "agent": "urwah-ibn-az-zubayr",
+      "basis": [
+        {
+          "span": "sp_ab_sunh_by_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_sunh_ab",
+      "mention": "m_ab_sunh_ab",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "siyar-v3-abu-bakr#sp_ab_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_habibah",
+      "mention": "m_ab_habibah",
+      "agent": "habibah-bint-kharijah",
+      "basis": [
+        {
+          "span": "sp_ab_habibah_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_kulthum",
+      "mention": "m_ab_kulthum",
+      "agent": "umm-kulthum-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_ab_kulthum_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_kulthum_f",
+      "mention": "m_ab_kulthum_f",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "sp_ab_kulthum_f_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_ab_abdullah",
+      "mention": "m_ab_abdullah",
+      "agent": "abdullah-ibn-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_ab_abdullah_w",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -4851,6 +5106,60 @@
         "nq_st_rifaah"
       ],
       "status": "DISPUTED"
+    },
+    {
+      "id": "a_ab_wife_habibah",
+      "subject": "m_ab_sunh_ab",
+      "predicate": "MARRIED",
+      "value": {
+        "object": "m_ab_habibah"
+      },
+      "restsOn": [
+        "st_ab_sunh"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_habibah_sex",
+      "subject": "m_ab_habibah",
+      "predicate": "SEX",
+      "value": {
+        "classified": "FEMALE",
+        "spans": [
+          "sp_ab_habibah_sex"
+        ]
+      },
+      "restsOn": [
+        "st_ab_sunh"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_kulthum",
+      "subject": "m_ab_kulthum",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_ab_kulthum_f"
+      },
+      "restsOn": [
+        "st_ab_kulthum"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_kulthum_sex",
+      "subject": "m_ab_kulthum",
+      "predicate": "SEX",
+      "value": {
+        "classified": "FEMALE",
+        "spans": [
+          "sp_ab_kulthum_w"
+        ]
+      },
+      "restsOn": [
+        "st_ab_kulthum"
+      ],
+      "status": "PROPOSED"
     }
   ]
 }
