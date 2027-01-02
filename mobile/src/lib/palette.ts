@@ -267,6 +267,11 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
   return on;
 }
 
+export const onPage = (palette: Palette) => ({
+  ground: palette.scheme === 'dark' ? blend(palette.ink, palette.card, 0.1) : palette.paper,
+  edge: `${palette.accent}b3`,
+});
+
 export function raised(palette: Palette): Palette {
   if (palette.card !== palette.paper) return palette;
   const over = palette.scheme === 'light' ? blend('#ffffff', palette.paper, 0.5) : palette.paperDeep;

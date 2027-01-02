@@ -15,7 +15,7 @@ import { juzOf } from '@shared/quran/juz';
 import { juzName } from '@shared/quran/mushafMarks';
 import { ALL_FORGOTTEN, forgottenBySurah, parseKey, reviewAyatIn, type AyahKey, type ReviewScope } from '@shared/quran/recite';
 import type { Palette } from '@/lib/theme';
-import { DOWNLOAD_LINE } from './voiceTexts';
+import { DOWNLOAD_LINE, RECITE_BY_VOICE } from './voiceTexts';
 
 export type ReciteStart =
   | { kind: 'page' }
@@ -143,7 +143,7 @@ export default function ReciteSheet({ memorize, memorizeHere, onMemorize, onUndo
             </Group>
           </View>
         )}
-        <Button variant="primary" big pill iconFirst Icon={aloud ? Mic : undefined} label={reviewing ? reviewLabel(chosen) : aloud ? 'سمّع بصوتك' : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={() => start(aloud)} />
+        <Button variant="primary" big pill iconFirst Icon={aloud ? Mic : undefined} label={reviewing ? reviewLabel(chosen) : aloud ? RECITE_BY_VOICE : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={() => start(aloud)} />
         {(more || fromAyah) && aloud && downloads && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{DOWNLOAD_LINE}</Text>}
         {more && aloud && <Button big pill iconFirst Icon={Pointer} label="اكشف الآيات بلمسة" onPress={() => start(false)} />}
         {more && <MemorizePlace place={memorize} here={memorizeHere} onPlace={onMemorize} onUndo={onUndoMemorize} onGo={onGoMemorize} palette={palette} />}
