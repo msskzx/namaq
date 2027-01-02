@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useDrawingWidth } from '@/ui/column';
 import { SlidersHorizontal } from 'lucide-react-native';
-import { genitive, joinAll, type StepKind } from '@shared/tarajimGraph';
+import { joinAll, type StepKind } from '@shared/tarajimGraph';
 import { tieLines } from '@shared/tieLines';
 import { NameWithClose } from '@/components/NameBox';
 import { openPerson } from '@/lib/ways';
@@ -48,7 +48,6 @@ const SHOWN: { label: string; kinds: StepKind[] }[] = [
 ];
 const FAMILY = SHOWN.filter(group => !group.kinds.includes('companion')).map(group => group.label);
 
-const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slice(2)}` : `لـ${named}`);
 
 export function TiesBetween({ picked, added, onRemove, onApart }: { picked: string[]; added?: string; onRemove: (slug: string) => void; onApart: () => void }) {
   const palette = usePalette();
@@ -75,12 +74,19 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
   const drawW = width - 2 * PAGE_GUTTER;
   const plain = (slug: string) => sentenceName(tiesGraph().nodes.get(slug)!);
   const lines = useMemo(() => tieLines(tiesGraph(), steps, sentenceName), [steps]);
+  const tie = companions || filtered ? 'صلة' : 'قرابة';
+  const loose = apart.length > 0 && <View style={{ gap: 8 }}>
+    <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${apart.length === picked.length ? `لا ${tie}${filtered ? '' : ' معروفة'} بينهم` : `من غير ${tie}${filtered ? '' : ' معروفة'} بالباقين`} ${filtered ? 'فيما اخترت من الصلات' : 'بعد'}`}</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
+      {apart.map(slug => <JustAdded key={slug} on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(tiesGraph().nodes.get(slug)!)} role="link" onPress={() => openPerson(slug)} onRemove={() => onRemove(slug)}><Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{personName(tiesGraph().nodes.get(slug)!)}</Text></NameWithClose></JustAdded>)}
+    </View>
+  </View>;
   return (
     <>
         {picked.length > 1 && <>
           {lines.length > 0 && <CardWithRow uncapped="home" palette={palette} bleed={shown === 'drawing'} row={<>
             <DrawingSwap value={shown} onChange={next => { setShown(next); setTurnedAway(true); }} />
-            <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
+            <IconButton name="العلاقات" Icon={SlidersHorizontal} label="اختر العلاقات التي تظهر" onPress={() => setFiltering(true)} />
             <CardShare label="شارك الصلة" onVideo={() => setFilming(true)} head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
               <TieText lines={lines} palette={palette} />
             </CardShare>
@@ -88,24 +94,16 @@ export function TiesBetween({ picked, added, onRemove, onApart }: { picked: stri
             {shown === 'text' && lines.length
               ? <TieText lines={lines} palette={palette} />
               : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} onRemove={onRemove} added={added} still={turnedAway} />}
+            {loose}
             {shown === 'drawing' && steps.some(step => step.link.disputed) && <DoubtKey palette={palette} />}
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}
-          {apart.length > 0 && (
-            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-              {filtered
-                ? (apart.length === picked.length ? `لا صلة بين ${apart.map(slug => genitive(plain(slug))).join(' و')} فيما اخترت من الصلات.` : `لا صلة ${apart.map(slug => forName(genitive(plain(slug)))).join(' و')} فيما اخترت من الصلات.`)
-                : apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(plain(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(plain(slug)))).join(' و')}.`}
-            </Text>
-          )}
-          {apart.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-            {apart.map(slug => <JustAdded key={slug} on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(tiesGraph().nodes.get(slug)!)} role="link" onPress={() => openPerson(slug)} onRemove={() => onRemove(slug)}><Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{personName(tiesGraph().nodes.get(slug)!)}</Text></NameWithClose></JustAdded>)}
-          </View>}
+          {lines.length === 0 && loose}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
-          {lines.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
+          {lines.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر العلاقات التي تظهر" onPress={() => setFiltering(true)} />}
         </>}
       {filming && <TiesVideo picked={picked.filter(slug => !apart.includes(slug))} options={options} onClose={() => setFilming(false)} palette={palette} />}
-      <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
+      <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="العلاقات التي تظهر">
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
           <Group palette={palette}>
             {SHOWN.map(group => (

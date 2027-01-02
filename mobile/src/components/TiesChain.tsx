@@ -38,7 +38,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   still?: boolean;
 }) {
   const joinedTo = (slug: string) => steps.flatMap(step => (step.from === slug ? [step.to] : step.to === slug ? [step.from] : []));
-  const lit = (step: Step) => !focus.length || (focus.length === 2 ? focus.includes(step.from) && focus.includes(step.to) : focus.includes(step.from) || focus.includes(step.to));
+  const lit = (step: Step) => !focus.length || (focus.includes(step.from) && focus.includes(step.to));
   const toggle = (next: string[]) => onFocus?.([...focus].sort().join('|') === [...next].sort().join('|') ? [] : next);
   const linked = useLinked();
   const [tall, setTall] = useState<Record<string, number>>({});
@@ -84,7 +84,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
           <MovedPart key={`l${pair}`} {...motion} to={middle(label)} was={was && middle(was.label)} says={draws(pair)} strength={lit(step) ? 1 : DIM}
             accessible={!onFocus} accessibilityLabel={onFocus ? undefined : said} style={{ position: 'absolute', ...label, backgroundColor: ground }}>
             {onFocus
-              ? <Pickable picked={focus.length === 2 && lit(step)} onPick={() => toggle([step.from, step.to])} label={said}><View style={{ width: label.width }}>{words}</View></Pickable>
+              ? <Pickable picked={focus.length > 0 && lit(step)} onPick={() => toggle([step.from, step.to])} label={said}><View style={{ width: label.width }}>{words}</View></Pickable>
               : words}
           </MovedPart>
         );
@@ -93,14 +93,14 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         const node = tiesGraph().nodes.get(slug)!;
         const spot = place.get(slug)!;
         const was = before?.place.get(slug);
-        const dim = focus.length > 0 && slug !== PROPHET && !focus.includes(slug) && !steps.some(step => lit(step) && (step.from === slug || step.to === slug));
+        const dim = focus.length > 0 && slug !== PROPHET && !focus.includes(slug);
         const removes = onRemove && picked.includes(slug);
         const open = node.inApp && linked ? () => openPerson(slug) : () => setShown(sentenceOf(slug));
         return (
           <MovedPart key={slug} {...motion} to={spot} was={was} joins={!!before && !was} strength={dim ? DIM : 1}
             onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== spot.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: spot.x - spot.w / 2, top: spot.y - spot.h / 2, width: spot.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
-            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} least={Math.min(spot.w, LOOSE_W)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={!inCard && node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
+            {removes ? <JustAdded on={added === slug} corner={CARD.borderRadius} palette={palette}><NameWithClose palette={palette} name={personName(node)} role={node.inApp && linked ? 'link' : 'button'} onPress={open} onRemove={() => onRemove(slug)} least={Math.min(spot.w, LOOSE_W)} most={2 * (Math.min(spot.x, width - spot.x) + PAST_EDGE)}>{nameOf(node)}</NameWithClose></JustAdded> : <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
               style={{ minHeight: 44, minWidth: Math.min(spot.w, LOOSE_W), justifyContent: 'center' }}>
               {nameOf(node)}
             </NameBox>}

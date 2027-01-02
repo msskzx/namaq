@@ -37,7 +37,6 @@ export default function TiesScreen() {
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
   const guided = useGuiding('between');
   const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : guided ? [] : openingPeople(slugs ?? '')));
-  const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));
   const [added, setAdded] = useState<string | undefined>();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [adding, setAdding] = useState(false);
@@ -46,10 +45,8 @@ export default function TiesScreen() {
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
-  const walk = (next: string[]) => { setTrail(next); setPicked(next.slice(-1)); };
-  const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); setTrail(next.length === 1 ? next : []); };
-  const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
-  const go = (to: string) => walk([...trail, to]);
+  const pick = (next: string[]) => { if (next.length > picked.length && next.length > 1) finishStep('between'); setPicked(next); };
+  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const remove = (slug: string) => pick(picked.filter(each => each !== slug));
   const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
@@ -65,13 +62,6 @@ export default function TiesScreen() {
         </View>
         {picked.length === 0 && !guided && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصًا لترى صلاته، أو أكثر لترى أقرب الصلات بينهم.</Text>}
         {picked.length > 1 && <TiesBetween picked={picked} added={added} onApart={() => scroll.current?.scrollToEnd({ animated: true })} onRemove={remove} />}
-        {person && trail.length > 1 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
-            {trail.map((s, i) => (i < trail.length - 1
-              ? <Button key={`${s}${i}`} variant="plain" label={`${personName(findPerson(s)!)} ←`} onPress={() => walk(trail.slice(0, i + 1))} />
-              : <Text key={`${s}${i}`} style={{ color: palette.ink, fontSize: 15 }}>{personName(findPerson(s)!)}</Text>))}
-          </View>
-        )}
         {person && <CardWithRow uncapped="home" palette={palette} gap={12} bleed row={<>
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
@@ -80,7 +70,7 @@ export default function TiesScreen() {
             {inner => <TiesRing slug={person.slug} width={inner} palette={palette} />}
           </CardShare>
         </>}>
-        <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={go} onShow={setShown} onRemove={remove} />
+        <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={openPerson} onShow={setShown} onRemove={remove} />
         {battles.length > 0 && <>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{person.sex === 'FEMALE' ? 'شهدت' : 'شهد'}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

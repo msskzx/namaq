@@ -11,7 +11,7 @@ export default function NameBox({ palette, marked = false, middle = false, style
   return <Card {...card} palette={palette} node outline={marked ? palette.green : 'transparent'} style={[{ backgroundColor: middle ? nameMiddle(palette) : nameTone(palette, 'nameTap') }, style]} />;
 }
 
-const CLOSE_WIDTH = 32;
+const CLOSE_WIDTH = 34;
 const SPLIT = 2;
 
 export function NameWithClose({ palette, name, role, middle = false, onPress, onRemove, least, most, children }: { palette: Palette; name: string; role?: 'link' | 'button'; middle?: boolean; onPress?: () => void; onRemove: () => void; least?: number; most?: number; children: ReactNode }) {
