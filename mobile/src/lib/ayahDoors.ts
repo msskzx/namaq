@@ -21,24 +21,24 @@ import { goTo, openAyahPart, openBookAt, openCompare, openMushaf, openPerson, op
 export type AyahDoor = { label: string; line?: string; art: HeadArt; open: () => void };
 
 export const AYAH_PARTS = {
-  words: { of: 'كلمات', art: 'words' },
-  irab: { of: 'إعراب', art: 'irab' },
-  balagha: { of: 'بلاغة', art: 'balagha' },
-  compare: { of: 'مقارنات', art: 'compare' },
-  oath: { of: 'القسم في', art: 'oaths' },
-  people: { of: 'تراجم', art: 'people' },
-  stories: { of: 'قصص', art: 'stories' },
-  scenes: { of: 'مشاهد', art: 'scenes' },
+  words: { of: 'كلمات', line: 'شرح كلماتها', art: 'words' },
+  irab: { of: 'إعراب', line: 'إعراب كل كلمة', art: 'irab' },
+  balagha: { of: 'بلاغة', line: 'حسن التعبير فيها', art: 'balagha' },
+  compare: { of: 'مقارنات', line: 'مع الآية الشبيهة', art: 'compare' },
+  oath: { of: 'القسم في', line: 'بمَ كان القسم', art: 'oaths' },
+  people: { of: 'تراجم', line: 'أشخاص لهم صلة بها', art: 'people' },
+  stories: { of: 'قصص', line: 'قصص ذُكرت فيها', art: 'stories' },
+  scenes: { of: 'مشاهد', line: 'رسوم لمعناها', art: 'scenes' },
   place: { of: 'نزول', art: 'atlas' },
-  topic: { of: 'مسار سورة', art: 'order' },
-} as const satisfies Record<string, { of: string; art: HeadArt }>;
+  topic: { of: 'مسار سورة', line: 'موضوعات السورة', art: 'order' },
+} as const satisfies Record<string, { of: string; line?: string; art: HeadArt }>;
 export type AyahPart = keyof typeof AYAH_PARTS;
 export const ayahPartOf = (part: string | undefined) => (part !== undefined && Object.hasOwn(AYAH_PARTS, part) ? part as AyahPart : undefined);
 
 export function ayahPartHead(key: string, part: AyahPart) {
   const [surah, number] = key.split(':').map(Number);
-  const { of, art } = AYAH_PARTS[part];
-  return { art, title: part === 'topic' ? `${of} ${surahName(surah)}` : `${of} ${surahName(surah)}\u00a0${num(number)}` };
+  const { of, art, line }: { of: string; art: HeadArt; line?: string } = AYAH_PARTS[part];
+  return { art, line, title: part === 'topic' ? `${of} ${surahName(surah)}` : `${of} ${surahName(surah)}\u00a0${num(number)}` };
 }
 
 export const sectionsOf = <I extends AyahSection['id']>(sections: AyahSection[], id: I) =>
@@ -103,20 +103,20 @@ export function ayahDoors(key: string, sections: AyahSection[]): AyahDoor[] {
   const targets = compareTargetsOfAyah(key);
   return [
     ...own('tafsir', () => ({ label: 'تفسيرها', line: 'شرح معناها', art: 'tafsir', open: () => openBookAt('sadi', key) })),
-    ...(people.length > 1 ? [{ label: people.every(({ why }) => why === 'فيمن نزلت') ? 'فيمن نزلت' : 'أهلها', line: 'أشخاص لهم صلة بها', art: 'people' as const, open: part('people') }] : people.map(personDoor)),
-    ...(stories.length > 1 ? [{ label: 'قصصها', line: 'قصص ذُكرت فيها', art: 'stories' as const, open: part('stories') }] : stories.map(({ name, art, open }) => ({ label: 'قصتها', line: name, art, open }))),
+    ...(people.length > 1 ? [{ label: people.every(({ why }) => why === 'فيمن نزلت') ? 'فيمن نزلت' : 'أهلها', line: AYAH_PARTS.people.line, art: 'people' as const, open: part('people') }] : people.map(personDoor)),
+    ...(stories.length > 1 ? [{ label: 'قصصها', line: AYAH_PARTS.stories.line, art: 'stories' as const, open: part('stories') }] : stories.map(({ name, art, open }) => ({ label: 'قصتها', line: name, art, open }))),
     ...hadithDoor(sections),
-    ...(scenes.length > 1 ? [{ label: 'مشاهدها', line: 'رسوم لمعناها', art: 'scenes' as const, open: part('scenes') }] : scenes.map((scene): AyahDoor => ({ label: 'مشهدها', line: 'رسوم لمعناها', art: 'scenes', open: () => openScene(scene) }))),
+    ...(scenes.length > 1 ? [{ label: 'مشاهدها', line: AYAH_PARTS.scenes.line, art: 'scenes' as const, open: part('scenes') }] : scenes.map((scene): AyahDoor => ({ label: 'مشهدها', line: AYAH_PARTS.scenes.line, art: 'scenes', open: () => openScene(scene) }))),
     ...own('place', section => placeDoor(key, section)),
-    ...own('gharib', () => ({ label: 'كلماتها', line: 'شرح كلماتها', art: 'words', open: part('words') })),
+    ...own('gharib', () => ({ label: 'كلماتها', line: AYAH_PARTS.words.line, art: 'words', open: part('words') })),
     ...own('trees', () => ({ label: 'متشابهاتها', line: 'آيات تشبهها لفظًا', art: 'trees', open: () => openTreesOf(key) })),
-    ...own('compare', () => ({ label: 'المقارنة', line: 'مع الآية الشبيهة', art: 'compare', open: targets.length === 1 ? () => openCompare(targets[0]) : part('compare') })),
-    ...own('irab', () => ({ label: 'إعرابها', line: 'إعراب كل كلمة', art: 'irab', open: part('irab') })),
-    ...own('balagha', () => ({ label: 'بلاغتها', line: 'حسن التعبير فيها', art: 'balagha', open: part('balagha') })),
+    ...own('compare', () => ({ label: 'المقارنة', line: AYAH_PARTS.compare.line, art: 'compare', open: targets.length === 1 ? () => openCompare(targets[0]) : part('compare') })),
+    ...own('irab', () => ({ label: 'إعرابها', line: AYAH_PARTS.irab.line, art: 'irab', open: part('irab') })),
+    ...own('balagha', () => ({ label: 'بلاغتها', line: AYAH_PARTS.balagha.line, art: 'balagha', open: part('balagha') })),
     ...own('qiraat', () => ({ label: 'قراءاتها', line: 'قرأ بها النبي ﷺ', art: 'qiraat', open: () => goTo({ pathname: '/qiraat', params: { ayah: key } }) })),
     ...own('opening', ({ card }) => ({ label: 'فاتحة السورة', line: 'بأي كلام بدأت', art: 'openings', open: () => goTo({ pathname: '/opening-kind', params: { at: card } }) })),
-    ...own('oath', ({ oath }) => ({ label: 'القسم', line: 'بمَ كان القسم', art: 'oaths', open: hasOathReadings(oath) ? part('oath') : () => goTo({ pathname: '/oath-part', params: { at: oath } }) })),
-    ...own('topic', () => ({ label: 'مسار السورة', line: 'موضوعات السورة', art: 'order', open: part('topic') })),
+    ...own('oath', ({ oath }) => ({ label: 'القسم', line: AYAH_PARTS.oath.line, art: 'oaths', open: hasOathReadings(oath) ? part('oath') : () => goTo({ pathname: '/oath-part', params: { at: oath } }) })),
+    ...own('topic', () => ({ label: 'مسار السورة', line: AYAH_PARTS.topic.line, art: 'order', open: part('topic') })),
     { label: 'في المصحف', line: `الصفحة ${num(pageOfAyah(key) ?? 0)}`, art: 'mushaf', open: () => openMushaf(key) },
   ];
 }

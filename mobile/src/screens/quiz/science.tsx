@@ -22,6 +22,7 @@ import { interestOf, SECTIONS, type SectionId } from '@shared/interests';
 import { nowQuiz } from '@/lib/later';
 import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import type { QuizTopic } from '@shared/quiz/settings';
+import { SCIENCE_LINE } from '@/lib/sectionLines';
 
 export default function ScienceScreen() {
   const bottom = useTabBarSpace();
@@ -56,7 +57,7 @@ export default function ScienceScreen() {
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
-        <PageHead art={SCIENCE_ART[section.id]} title={section.name} palette={palette} />
+        <PageHead art={SCIENCE_ART[section.id]} title={section.name} line={SCIENCE_LINE[section.id]} palette={palette} />
         {branches.length ? <>
           <QuizKindTree branches={branches} picked={asked?.kind} onPick={kind => show({ kind, seed: freshSeed() })} palette={palette} />
           {asked && (

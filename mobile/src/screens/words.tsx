@@ -20,6 +20,7 @@ import { sourceById } from '@shared/sources';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { GuideDot } from '@/components/HubGuide';
 import { goTo } from '@/lib/ways';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export const WORDS_SHOWN = 40;
 
@@ -57,7 +58,7 @@ export default function WordsScreen() {
         onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}
         ListHeaderComponent={<>
-          <PageHead art="words" title="غريب القرآن" palette={palette} />
+          <PageHead art="words" title="غريب القرآن" line={SECTION_LINE.words} palette={palette} />
           <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
         </>}
         ListEmptyComponent={<Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', marginTop: 24 }}>لا كلمة تطابق البحث.</Text>}

@@ -44,7 +44,7 @@ flowchart RL
 |  | (doors) | [مقارنة السور](compare.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
 |  | (doors) | [القراءات](qiraat.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
 |  | (doors) | [نوع من فواتح السور](opening-kind.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
-|  | (doors) | [نوع من الأقسام](oath-part.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
+|  | (doors) | [نوع من القَسَم](oath-part.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
 |  | (doors) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:62](../../mobile/src/screens/ayah.tsx#L62) |
 |  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:83](../../mobile/src/screens/ayah.tsx#L83) |
 

@@ -189,7 +189,7 @@ test('the bar is Quran, hadith, home, tarajim and scenes, and the mushaf opens f
   }).toPass({ timeout: 20_000 });
   // With a tool left open under the Quran button, the button on the mushaf still goes to the hub.
   await quranButton();
-  await page.getByRole('link', { name: doorTo('الأقسام') }).click();
+  await page.getByRole('link', { name: doorTo('القَسَم في القرآن') }).click();
   await expect(page).toHaveURL(/\/oaths/);
   await tab(page, 'الرئيسية').click();
   await page.getByRole('button', { name: /^افتح المصحف حيث توقفت/ }).first().click();

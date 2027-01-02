@@ -16,6 +16,7 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { searchPeople } from '@/lib/tarajim';
 import ProphetCard from '@/components/tarajim/ProphetCard';
 import PersonRows from '@/components/tarajim/PersonRows';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 type DoorLink = { label: string; line: string; picture: number; way: Way; step?: GuideStepId; skyLight?: boolean };
 
@@ -29,17 +30,17 @@ const GROUP_DOOR: Record<string, Omit<DoorLink, 'label' | 'way'> & { label?: str
 
 const FIRST: readonly DoorLink[] = [
   { label: 'قصص السيرة', line: 'قصص من حياة النبي ﷺ', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories'), step: 'story', skyLight: true },
-  { label: 'الغزوات والمعارك', line: 'أحداثها سنة بعد سنة', picture: require('../../assets/doors/battles.webp'), way: pageWay('/battles'), step: 'battle', skyLight: true },
+  { label: 'الغزوات والمعارك', line: SECTION_LINE.battles, picture: require('../../assets/doors/battles.webp'), way: pageWay('/battles'), step: 'battle', skyLight: true },
   { label: 'الخريطة', line: 'أين وقعت الأحداث وأين عاشوا', picture: require('../../assets/doors/map.webp'), way: pageWay('/atlas'), step: 'map' },
 ];
 const PEOPLE: readonly DoorLink[] = [
-  { label: 'كل التراجم', line: 'سير الأعلام: قصصهم وأخبارهم', picture: require('../../assets/doors/people.webp'), way: pageWay('/people'), step: 'person' },
+  { label: 'كل التراجم', line: SECTION_LINE.people, picture: require('../../assets/doors/people.webp'), way: pageWay('/people'), step: 'person' },
   ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, ...GROUP_DOOR[key], way: groupWay(key) })),
 ];
 const TOGETHER: readonly DoorLink[] = [
-  { label: 'النسب', line: 'آباء كل شخص، وأين يلتقي مع غيره', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab'), step: 'nasab' },
-  { label: 'العلاقات', line: 'ما بينهم من قرابة وزواج وغيرهما', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between'), step: 'between' },
-  { label: 'حياتهم معًا', line: 'أحداث اشتركوا فيها', picture: require('../../assets/doors/life.webp'), way: pageWay('/life'), step: 'life' },
+  { label: 'النسب', line: SECTION_LINE.nasab, picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab'), step: 'nasab' },
+  { label: 'العلاقات', line: SECTION_LINE.ties, picture: require('../../assets/doors/ties.webp'), way: pageWay('/between'), step: 'between' },
+  { label: 'حياتهم معًا', line: SECTION_LINE.life, picture: require('../../assets/doors/life.webp'), way: pageWay('/life'), step: 'life' },
 ];
 
 const Doors = ({ links, scroll }: { links: readonly DoorLink[]; scroll: Scroller }) => (

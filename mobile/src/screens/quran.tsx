@@ -22,6 +22,7 @@ import PictureLink from '@/ui/PictureLink';
 import { DOOR_GAP } from '@/ui/PictureDoor';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { HeadArt } from '@/ui/headArt';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 type QuranTile = { route: string; label: string; line: string; Icon: (props: LucideProps) => React.ReactNode; art: HeadArt; door?: string; params?: Record<string, string> };
 
@@ -32,22 +33,22 @@ export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
     tile('/prophets', 'قصص الأنبياء', 'قصصهم في القرآن والحديث', FEATURE_ICON.prophets, 'prophets'),
   ] },
   { title: 'القراءة والحفظ', tiles: [
-    tile('/qiraat', 'القراءات', 'قراءات قرأ بها النبي ﷺ القرآن', FEATURE_ICON.qiraat, 'qiraat'),
-    tile('/ayat', 'الآيات', 'كل ما يرتبط بالآية في صفحة', FEATURE_ICON.ayat, 'ayat'),
+    tile('/qiraat', 'القراءات', SECTION_LINE.qiraat, FEATURE_ICON.qiraat, 'qiraat'),
+    tile('/ayat', 'الآيات', SECTION_LINE.ayat, FEATURE_ICON.ayat, 'ayat'),
     tile('/branches', 'متشابهات القرآن', 'آيات تتشابه ألفاظها', FEATURE_ICON.trees, 'trees'),
     tile('/compare', 'مقارنة السور', 'ما تشابه واختلف بين سورتين', FEATURE_ICON.compare, 'compare'),
-    tile('/library', 'ما نسيته', 'آيات نسيتها لتراجعها', LightbulbOff, 'forgotten', { params: { tab: 'forgotten' } }),
-    tile('/tuhfa', 'تحفة الأطفال', 'أبيات في أحكام التجويد', FEATURE_ICON.tuhfa, 'tuhfa'),
+    tile('/library', 'ما نسيته', SECTION_LINE.forgotten, LightbulbOff, 'forgotten', { params: { tab: 'forgotten' } }),
+    tile('/tuhfa', 'تحفة الأطفال', SECTION_LINE.tuhfa, FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
   { title: 'نظم السور', tiles: [
-    tile('/order', 'ترتيب السور', 'صلة كل سورة بما قبلها', FEATURE_ICON.order, 'order'),
-    tile('/openings', 'فواتح السور', 'بأي كلام تبدأ كل سورة', FEATURE_ICON.openings, 'openings'),
-    tile('/oaths', 'الأقسام', 'القَسَم في القرآن', FEATURE_ICON.oaths, 'oaths'),
+    tile('/order', 'ترتيب السور', SECTION_LINE.order, FEATURE_ICON.order, 'order'),
+    tile('/openings', 'فواتح السور', SECTION_LINE.openings, FEATURE_ICON.openings, 'openings'),
+    tile('/oaths', 'القَسَم في القرآن', SECTION_LINE.oaths, FEATURE_ICON.oaths, 'oaths'),
   ] },
   { title: 'اللغة والبيان', tiles: [
     tile('/terms', 'مصطلحات البلاغة', 'حسن التعبير وأساليبه', FEATURE_ICON.balagha, 'balagha', { door: 'البلاغة' }),
-    tile('/words', 'غريب القرآن', 'معاني كلمات القرآن', FEATURE_ICON.words, 'words'),
-    tile('/lexicon', 'المعجم', 'معاني الكلمات العربية', FEATURE_ICON.lexicon, 'lexicon'),
+    tile('/words', 'غريب القرآن', SECTION_LINE.words, FEATURE_ICON.words, 'words'),
+    tile('/lexicon', 'المعجم', SECTION_LINE.lexicon, FEATURE_ICON.lexicon, 'lexicon'),
   ] },
 ];
 

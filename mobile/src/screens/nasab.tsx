@@ -18,6 +18,7 @@ import TieLine from '@/components/TieLine';
 import { finishStep, useGuiding } from '@/lib/guides';
 import { meetTies, stepSources } from '@shared/peopleCards';
 import { lineOf, meetingOf } from '@shared/tarajimLine';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
 const lineage = (slug: string) => lineOf(findPerson(slug)!, allPeople());
@@ -46,7 +47,7 @@ export default function NasabScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
-        <PageHead art="nasab" title="النسب" palette={palette} />
+        <PageHead art="nasab" title="النسب" line={SECTION_LINE.nasab} palette={palette} />
         <TieLine headline ties={ties} palette={palette} />
         <NasabTree lit slugs={picked} palette={palette} credit={stepSources(ties)} onAdd={() => setAdding(true)}
           onRemove={slug => setPicked(picked.filter(each => each !== slug))} />

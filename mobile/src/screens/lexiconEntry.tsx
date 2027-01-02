@@ -22,6 +22,7 @@ import { peopleDescribedWith } from '@/lib/links';
 import PostHead from '@/ui/PostHead';
 import Preserved from '@/ui/Preserved';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 // see docs/plans/muajam.md
 export default function LexiconEntryScreen() {
@@ -46,7 +47,7 @@ export default function LexiconEntryScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="lexicon" title="المعجم" palette={palette} />
+        <PageHead art="lexicon" title="المعجم" line={SECTION_LINE.lexicon} palette={palette} />
         {!real && <Empty text={on ? 'لا مادة بهذا الرقم في مختار الصحاح.' : 'مختار الصحاح مخفي. أظهره من المكتبة.'} palette={palette} />}
         {real && (
           <View style={{ gap: 2, paddingHorizontal: 4 }}>

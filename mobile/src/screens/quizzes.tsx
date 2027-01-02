@@ -18,10 +18,10 @@ import { buildQuestionIndex, useQuestionIndex } from '@/lib/questionIndex';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { quizBookOn } from '@/components/HomeFeed';
 import { ALL_KINDS, QuestionResults } from '@/components/QuestionResults';
+import { SCIENCE_LINE, SECTION_LINE } from '@/lib/sectionLines';
 
 const STEP = 30;
 
-const SCIENCE_LINE: Record<SectionId, string> = { quran: 'الحفظ والتفسير والقراءات', lisan: 'الإعراب والبلاغة والمعجم', hadith: 'الأحاديث والأذكار والمصطلح', history: 'الأنبياء والغزوات والتراجم' };
 
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
   pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
@@ -73,9 +73,9 @@ export default function QuizzesScreen() {
             count={count} building={building} palette={palette} /> : null}
         </> : <>
           <SectionDoors palette={palette} links={[
-            { label: 'اختبار فردي', line: 'تختار الموضوع وعدد الأسئلة', art: 'solo', way: pageWay('/quiz/solo') },
-            { label: 'اختبار جماعي', line: 'تتنافس فيه مع أصحابك', art: 'party', way: pageWay('/quiz/party') },
-            ...(due.length > 0 ? [{ label: 'عادت إليك', line: 'أسئلة أخطأت فيها من قبل', art: 'missed' as const, way: pageWay('/quiz/missed') }] : [])]} />
+            { label: 'اختبار فردي', line: SECTION_LINE.solo, art: 'solo', way: pageWay('/quiz/solo') },
+            { label: 'اختبار جماعي', line: SECTION_LINE.party, art: 'party', way: pageWay('/quiz/party') },
+            ...(due.length > 0 ? [{ label: 'عادت إليك', line: SECTION_LINE.missed, art: 'missed' as const, way: pageWay('/quiz/missed') }] : [])]} />
           <Heading title="العلوم" palette={palette} />
           <SectionDoors palette={palette} links={SECTIONS.filter(each => branchesOf(each.id).length).map(each => ({ label: each.name, line: SCIENCE_LINE[each.id], art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } }))} />
         </>}

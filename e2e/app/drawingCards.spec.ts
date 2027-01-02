@@ -50,16 +50,16 @@ test.describe('«فواتح السور»', () => {
   });
 });
 
-test.describe('«الأقسام»', () => {
+test.describe('«القَسَم في القرآن»', () => {
   test.use({ seed: saved('oath', '51:1') });
   test('draws the oath and opens the oaths page at it', async ({ page }) => {
     await open(page, '/library');
     const place = `${SURAH_NAMES[51]} ١–٤`;
-    await expect(page.getByRole('heading', { name: 'من الأقسام' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'من القَسَم في القرآن' })).toBeVisible();
     // One way in under a card: «افتح». The band over the ayat opens the mushaf (owner, 2026-12-23).
     await expect(page.getByRole('button', { name: `افتح ${place} في المصحف` })).toHaveCount(0);
     await expect(page.getByRole('button', { name: `اقرأ ${place} في المصحف` })).toBeVisible();
-    await page.getByRole('button', { name: `افتح ${place} في الأقسام` }).click();
+    await page.getByRole('button', { name: `افتح ${place} في صفحة القَسَم` }).click();
     await expect(page).toHaveURL(/\/oath-part\?at=51(%3A|:)1/);
     await expect(page.getByRole('heading', { name: place, exact: true })).toBeInViewport();
   });
