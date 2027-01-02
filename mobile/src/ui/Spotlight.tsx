@@ -4,8 +4,8 @@ import Animated, { makeMutable, measure, useAnimatedProps, useAnimatedRef, useAn
 import Svg, { Path } from 'react-native-svg';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { light, SHADE, usePalette } from '@/lib/theme';
-import { TapDot } from './GestureHint';
+import { SHADE, usePalette } from '@/lib/theme';
+import { onPicture, TapDot } from './GestureHint';
 import { HIDE, SHOW } from './motion';
 
 const PAGE_SETTLED = 450;
@@ -68,7 +68,7 @@ export default function Spotlight() {
   return (
     <Animated.View testID="spotlight" style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }, style]}>
       <Svg width={width} height={height}><ShadePath animatedProps={shade} fillRule="evenodd" fill={scheme === 'dark' ? SHADE.spotlight : SHADE.scrim} /></Svg>
-      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, dot]}><TapDot colour={light.card} /></Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, dot]}><TapDot {...onPicture(scheme)} /></Animated.View>
     </Animated.View>
   );
 }

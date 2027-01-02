@@ -12,6 +12,7 @@ import Welcome from '@/components/Welcome';
 import { Feed, ReadingCard, homeGate } from '@/components/HomeFeed';
 import { HeadPictures } from '@/ui/headArt';
 import HomeSections, { SectionsButton } from '@/components/HomeSections';
+import HubGuide, { GuideDot } from '@/components/HubGuide';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
@@ -77,14 +78,15 @@ export default function HomeScreen() {
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar onSettings={() => goTo('/settings')} search={() => goTo('/search')} />
+      <TopBar onSettings={() => goTo('/settings')} search={() => goTo('/search')} searchMark={<GuideDot step="search" at="under" bubble />} />
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { markOnce('home laid out'); seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
         <HeadPictures.Provider value>
         <View style={{ gap: 20 }}>
-        {!listed && <HomeSections />}
+        {welcomed && <HubGuide hub="home" scroll={scroll} palette={palette} />}
+        {!listed && <HomeSections scroll={scroll} />}
         <InterestChips lead={listed ? undefined : <SectionsButton palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>

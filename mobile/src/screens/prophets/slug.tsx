@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { toldPage } from '@shared/quran/prophets/told';
 import ProphetPage from '@/components/prophets/ProphetPage';
+import { useStepDone } from '@/lib/hooks/useStepDone';
 import { goTo } from '@/lib/ways';
 import Empty from '@/ui/Empty';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
@@ -12,6 +13,7 @@ export default function ProphetScreen() {
   const top = useTopBarSpace();
   const { slug } = useLocalSearchParams<{ slug?: string }>();
   const told = toldPage(slug);
+  useStepDone('prophet', !!told);
   return (
     <PicturePage palette={palette} atHead={atHead && !!told}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/prophets'))} />

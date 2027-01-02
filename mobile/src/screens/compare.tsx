@@ -8,6 +8,8 @@ import type { CompareScope } from '@shared/quran/compareScope';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { savedAs } from '@shared/compareBookmarks';
 import { num } from '@shared/quran/arabicNumber';
+import { GuideDot } from '@/components/HubGuide';
+import { finishStep } from '@/lib/guides';
 import TabHint from '@/components/TabHint';
 import BarPicker from '@/ui/BarPicker';
 import PicturePage from '@/ui/PicturePage';
@@ -63,6 +65,7 @@ export default function CompareScreen() {
   const pick = (lead: number, other: number) => {
     const at = visits.findIndex(item => item.lead === lead && item.other === other);
     setSheet(false);
+    finishStep('compare');
     if (at >= 0) { pager.current?.goTo(at, false); arrive(at); }
   };
   const [jumps, setJumps] = useState(0);
@@ -91,8 +94,8 @@ export default function CompareScreen() {
   return (
     <PicturePage palette={palette} atHead={false}>
       <TopBar hub center help={() => setHelp(true)}>
-        <BarPicker Icon={ArrowLeftRight} text={visit ? pairTitle(visit.lead, visit.other) : 'اختر سورتين'} count={num(count)}
-          label={`اختر سورتين: ${visit ? pairTitle(visit.lead, visit.other) : ''}`} onPress={() => setSheet(true)} />
+        <View style={{ maxWidth: '100%' }}><BarPicker Icon={ArrowLeftRight} text={visit ? pairTitle(visit.lead, visit.other) : 'اختر سورتين'} count={num(count)}
+          label={`اختر سورتين: ${visit ? pairTitle(visit.lead, visit.other) : ''}`} onPress={() => setSheet(true)} /><GuideDot step="compare" at="under" bubble /></View>
       </TopBar>
       <PageProgress at={index + 1} count={visits.length} label="الصفحة" palette={palette} />
       {visits.length ? <ComparePager key={`${listKey}:${jumps}`} ref={pager} visits={visits} index={index} onIndex={arrive} top={topSpace} palette={palette} savedOnly={!!filter.savedOnly} savedIds={savedIds} focus={focus} onLanded={() => setFocus(undefined)} />

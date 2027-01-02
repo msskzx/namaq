@@ -42,7 +42,7 @@ flowchart RL
 |  | (onPress) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:38](../../mobile/src/screens/hadith.tsx#L38) |
 |  | (onPress) | [القبلة والأذكار](utilities.md) | [screens/hadith.tsx:39](../../mobile/src/screens/hadith.tsx#L39) |
 |  | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:40](../../mobile/src/screens/hadith.tsx#L40) |
-| `HadithScreen` | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:93](../../mobile/src/screens/hadith.tsx#L93) |
+| `HadithScreen` | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:92](../../mobile/src/screens/hadith.tsx#L92) |
 
 ## Sheets
 

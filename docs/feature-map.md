@@ -410,9 +410,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PlaceLinks` | (way) | [الكتاب](feature-map/book.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
 | `PlaceLinks` | (way) | [مادة المعجم](feature-map/lexicon-entry.md) | [ui/PlaceLinks.tsx:35](../mobile/src/ui/PlaceLinks.tsx#L35) |
 | `PlaceLinks` | (open) | [الكتاب](feature-map/book.md) | [ui/PlaceLinks.tsx:41](../mobile/src/ui/PlaceLinks.tsx#L41) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:65](../mobile/src/ui/TopBar.tsx#L65) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:71](../mobile/src/ui/TopBar.tsx#L71) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:72](../mobile/src/ui/TopBar.tsx#L72) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:66](../mobile/src/ui/TopBar.tsx#L66) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:72](../mobile/src/ui/TopBar.tsx#L72) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:73](../mobile/src/ui/TopBar.tsx#L73) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:55](../mobile/src/components/AppShell.tsx#L55) |
 | `AyahMenu` |  | sheet `AyahSheet` | [components/AyahMenu.tsx:110](../mobile/src/components/AyahMenu.tsx#L110) |
 | `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:120](../mobile/src/components/AyahMenu.tsx#L120) |

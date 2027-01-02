@@ -39,8 +39,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HomeScreen` | (onSettings) | [الإعدادات](settings.md) | [app/(tabs)/(home)/index.tsx:80](../../mobile/src/app/(tabs)/(home)/index.tsx#L80) |
-|  | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:80](../../mobile/src/app/(tabs)/(home)/index.tsx#L80) |
+| `HomeScreen` | (onSettings) | [الإعدادات](settings.md) | [app/(tabs)/(home)/index.tsx:81](../../mobile/src/app/(tabs)/(home)/index.tsx#L81) |
+|  | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:81](../../mobile/src/app/(tabs)/(home)/index.tsx#L81) |
 | `SahihReport` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:296](../../mobile/src/components/Adhkar.tsx#L296) |
 | `OtherNarrations` | ‹›، ‹›، يفتح الحديث | [حديث الصحيح](hadith-sahih.md) | [components/Adhkar.tsx:328](../../mobile/src/components/Adhkar.tsx#L328) |
 | `DhikrCard` | افتح تفاصيل الذكر | [تفاصيل الذكر](dhikr-details.md) | [components/Adhkar.tsx:374](../../mobile/src/components/Adhkar.tsx#L374) |
@@ -196,14 +196,14 @@ flowchart RL
 | `SavedParagraphPost` | (onPress) | [الكتاب](book.md) | [components/HomeFeed.tsx:1925](../../mobile/src/components/HomeFeed.tsx#L1925) |
 |  | افتح المكتبة | [المكتبة](books.md) | [components/HomeFeed.tsx:1925](../../mobile/src/components/HomeFeed.tsx#L1925) |
 |  | افتح الفقرة في ‹› | [الكتاب](book.md) | [components/HomeFeed.tsx:1926](../../mobile/src/components/HomeFeed.tsx#L1926) |
-| `SECTIONS` | القرآن | [القرآن](quran.md) | [components/HomeSections.tsx:12](../../mobile/src/components/HomeSections.tsx#L12) |
-|  | الحديث | [الحديث](hadith.md) | [components/HomeSections.tsx:13](../../mobile/src/components/HomeSections.tsx#L13) |
-|  | التراجم | [التراجم](tarajim.md) | [components/HomeSections.tsx:14](../../mobile/src/components/HomeSections.tsx#L14) |
-|  | المشاهد | [المشاهد](scenes.md) | [components/HomeSections.tsx:15](../../mobile/src/components/HomeSections.tsx#L15) |
-|  | الاختبارات | [الاختبارات](quizzes.md) | [components/HomeSections.tsx:16](../../mobile/src/components/HomeSections.tsx#L16) |
-|  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:17](../../mobile/src/components/HomeSections.tsx#L17) |
-| `SectionsButton` | الاختبارات | [الاختبارات](quizzes.md) | [components/HomeSections.tsx:32](../../mobile/src/components/HomeSections.tsx#L32) |
-|  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:33](../../mobile/src/components/HomeSections.tsx#L33) |
+| `SECTIONS` | القرآن | [القرآن](quran.md) | [components/HomeSections.tsx:15](../../mobile/src/components/HomeSections.tsx#L15) |
+|  | الحديث | [الحديث](hadith.md) | [components/HomeSections.tsx:16](../../mobile/src/components/HomeSections.tsx#L16) |
+|  | التراجم | [التراجم](tarajim.md) | [components/HomeSections.tsx:17](../../mobile/src/components/HomeSections.tsx#L17) |
+|  | المشاهد | [المشاهد](scenes.md) | [components/HomeSections.tsx:18](../../mobile/src/components/HomeSections.tsx#L18) |
+|  | الاختبارات | [الاختبارات](quizzes.md) | [components/HomeSections.tsx:19](../../mobile/src/components/HomeSections.tsx#L19) |
+|  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:20](../../mobile/src/components/HomeSections.tsx#L20) |
+| `SectionsButton` | الاختبارات | [الاختبارات](quizzes.md) | [components/HomeSections.tsx:40](../../mobile/src/components/HomeSections.tsx#L40) |
+|  | الأدوات | [الأدوات](tools.md) | [components/HomeSections.tsx:41](../../mobile/src/components/HomeSections.tsx#L41) |
 | `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |

@@ -1,7 +1,7 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 80,
+  "line": 81,
   "owner": "HomeScreen",
   "key": "onSettings",
   "label": null,
@@ -14,7 +14,7 @@
  },
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 80,
+  "line": 81,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
@@ -2739,7 +2739,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 12,
+  "line": 15,
   "owner": "SECTIONS",
   "key": "open",
   "label": "القرآن",
@@ -2752,7 +2752,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 13,
+  "line": 16,
   "owner": "SECTIONS",
   "key": "open",
   "label": "الحديث",
@@ -2765,7 +2765,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 14,
+  "line": 17,
   "owner": "SECTIONS",
   "key": "open",
   "label": "التراجم",
@@ -2778,7 +2778,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 15,
+  "line": 18,
   "owner": "SECTIONS",
   "key": "open",
   "label": "المشاهد",
@@ -2791,7 +2791,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 16,
+  "line": 19,
   "owner": "SECTIONS",
   "key": "open",
   "label": "الاختبارات",
@@ -2804,7 +2804,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 17,
+  "line": 20,
   "owner": "SECTIONS",
   "key": "open",
   "label": "الأدوات",
@@ -2817,7 +2817,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 32,
+  "line": 40,
   "owner": "SectionsButton",
   "key": "onPress",
   "label": "الاختبارات",
@@ -2830,7 +2830,7 @@
  },
  {
   "file": "mobile/src/components/HomeSections.tsx",
-  "line": 33,
+  "line": 41,
   "owner": "SectionsButton",
   "key": "onPress",
   "label": "الأدوات",
@@ -6075,7 +6075,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 93,
+  "line": 92,
   "owner": "HadithScreen",
   "key": "onOpen",
   "label": null,
@@ -6820,7 +6820,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 37,
+  "line": 38,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,
@@ -6833,7 +6833,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 42,
+  "line": 43,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,
@@ -6846,7 +6846,7 @@
  },
  {
   "file": "mobile/src/screens/prophets/slug.tsx",
-  "line": 17,
+  "line": 19,
   "owner": "ProphetScreen",
   "key": "back",
   "label": null,
@@ -7513,7 +7513,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
@@ -7602,7 +7602,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 71,
+  "line": 72,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -7691,7 +7691,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 72,
+  "line": 73,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",

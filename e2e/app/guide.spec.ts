@@ -31,8 +31,9 @@ test.describe('the first-visit checklist', () => {
     await page.goBack();
     await backTo(page, '/quran');
     await expect(ticked(page, 'افهم آية')).toBeInViewport();
-    await expect(page.getByText('١ من ٣')).toBeVisible();
+    await expect(page.getByText('١ من ٧')).toBeVisible();
 
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click();
     await row(page, 'اعرف معنى كلمة').click();
     await card(page, 'غريب القرآن').click();
     await bubble(page, 'اختر أي كلمة');
@@ -70,6 +71,64 @@ test.describe('the first-visit checklist', () => {
       await backTo(page, '/quran');
     });
     await expect(ticked(page, 'اختبر حفظك')).toBeVisible();
+  });
+
+  test('leads from Home to the mushaf through the Quran tab, to a section, and to what was searched', async ({ page }) => {
+    await open(page, '/');
+    await row(page, 'افتح المصحف').click();
+    await bubble(page, 'اضغط قسم «القرآن»');
+    await card(page, 'القرآن').click();
+    await bubble(page, 'اضغط هذه البطاقة لتفتح المصحف');
+    await shaded(page, true);
+    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+    await bubble(page, 'وصلت. اسحب جانبًا لتقلب الصفحة');
+    await open(page, '/');
+    await expect(ticked(page, 'افتح المصحف')).toBeVisible();
+    await expect(ticked(page, 'افتح قسمًا')).toBeVisible();
+
+    await row(page, 'ابحث عن آية أو حديث أو شخص').click();
+    await bubble(page, 'اضغط خانة البحث');
+    await page.getByRole('button', { name: 'البحث' }).first().click();
+    await bubble(page, 'اكتب كلمة أو اسم شخص');
+    await page.getByLabel('ابحث في كل شيء').filter({ visible: true }).last().fill('عمر بن الخطاب');
+    await bubble(page, 'اختر أي نتيجة');
+    await page.getByRole('link', { name: /^عُمَرُ بنُ الخَطَّابِ|^عمر بن الخطاب/ }).filter({ visible: true }).first().click();
+    await bubble(page, 'وصلت. هذا ما بحثت عنه');
+  });
+
+  test('leads to a story of a prophet, another reading, similar ayat and two surahs side by side', async ({ page }) => {
+    await open(page, '/quran');
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    await row(page, 'اقرأ قصة نبي').click();
+    await card(page, 'قصص الأنبياء').click();
+    await bubble(page, 'اختر أي قصة');
+    await page.getByRole('link', { name: /آدم/ }).filter({ visible: true }).first().click();
+    await bubble(page, 'وصلت. هذه قصته في القرآن والحديث');
+    await page.goBack();
+    await backTo(page, '/quran');
+
+    await row(page, 'اقرأ آية بقراءة أخرى').click();
+    await card(page, 'القراءات').click();
+    await bubble(page, 'اختر أي قارئ');
+    await page.getByRole('tab', { name: 'نافع', exact: true }).first().click();
+    await bubble(page, 'وصلت. هنا ما قرأه بغير قراءة حفص');
+    await backTo(page, '/quran');
+
+    await row(page, 'ميّز بين آيات متشابهة').click();
+    await card(page, 'متشابهات القرآن').click();
+    await bubble(page, 'اختر أي آية');
+    await page.getByRole('link', { name: /، ونظيرها/ }).first().click();
+    await bubble(page, 'وصلت. هنا ما تتفق فيه الآيات وما تفترق');
+    await backTo(page, '/quran');
+
+    await row(page, 'قارن بين سورتين').click();
+    await card(page, 'مقارنة السور').click();
+    await bubble(page, 'اضغط هنا لتختار سورتين');
+    await page.getByRole('button', { name: /^اختر سورتين/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /^آدم وبنو إسرائيل/ }).click();
+    await bubble(page, 'وصلت. هنا ما تشابه واختلف بينهما');
+    await backTo(page, '/quran');
+    await expect(page.getByText('٤ من ٧')).toBeVisible();
   });
 
   test('is gone at the next opening once all are done', async ({ page }) => {

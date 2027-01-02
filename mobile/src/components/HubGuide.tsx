@@ -2,12 +2,12 @@ import { useCallback, useRef, type ComponentRef, type ReactNode, type RefObject 
 import { StyleSheet, useWindowDimensions, View, type ScrollView } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import CheckList from '@/ui/CheckList';
-import { TapDot } from '@/ui/GestureHint';
+import { onPicture, TapDot } from '@/ui/GestureHint';
 import { AtNameEnd } from '@/ui/NameEnd';
 import { SpotlightOn, type Lights } from '@/ui/Spotlight';
 import { GUIDE_STEPS, type GuideHub, type GuideStepId } from '@/lib/guideSteps';
 import { useAfter } from '@/lib/hooks/useAfter';
-import { closeGuide, leaveStep, startStep, STEPS, pointBelow, takeFreshTick, useGuide, useGuiding } from '@/lib/guides';
+import { closeGuide, leaveStepAt, startStep, STEPS, pointBelow, takeFreshTick, useGuide, useGuiding } from '@/lib/guides';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { appScroll, setCompact } from '@/lib/chrome';
@@ -18,9 +18,9 @@ export type Scroller = RefObject<ComponentRef<typeof ScrollView> | null>;
 export default function HubGuide({ hub, scroll, palette }: { hub: GuideHub; scroll: Scroller; palette: Palette }) {
   const { done, near, shown } = useGuide(hub);
   useFocusEffect(useCallback(() => {
-    leaveStep();
-    if (takeFreshTick()) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
-  }, [scroll]));
+    leaveStepAt(hub);
+    if (takeFreshTick(hub)) appScroll(() => scroll.current?.scrollTo({ y: 0, animated: true }), true);
+  }, [hub, scroll]));
   if (!shown) return null;
   const steps = GUIDE_STEPS[hub];
   return (
@@ -39,6 +39,7 @@ const PLACES = {
   head: { paddingLeft: '47%', paddingTop: 18 },
   end: { paddingLeft: '8%', justifyContent: 'flex-end', paddingBottom: 8 },
   middle: { justifyContent: 'center', alignItems: 'center' },
+  picture: { justifyContent: 'center', alignItems: 'center' },
   under: {},
 } as const;
 
@@ -46,7 +47,7 @@ export function GuideDot({ step, at = 'row', lights = at === 'under' ? 'this' : 
   const guiding = useGuiding(step);
   const { scheme, ink } = usePalette();
   if (!guiding) return null;
-  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot colour={scheme === 'dark' ? light.card : ink} />}{bubble && <BubbleBelow clear={clear} />}{scroll && <BringUp scroll={scroll} />}</View>;
+  return <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr', ...PLACES[at] }]}>{lights !== 'none' && <SpotlightOn lights={lights} dotBelow={at === 'under' ? drop : undefined} />}{at !== 'under' && <TapDot {...(at === 'picture' ? onPicture(scheme) : { colour: scheme === 'dark' ? light.card : ink })} />}{bubble && <BubbleBelow clear={clear} />}{scroll && <BringUp scroll={scroll} />}</View>;
 }
 
 export const GuideLight = ({ step, lights = 'down' }: { step: GuideStepId; lights?: Lights }) => (useGuiding(step) ? <SpotlightOn lights={lights} /> : null);
@@ -76,12 +77,12 @@ function BringUp({ scroll }: { scroll: Scroller }) {
   return <View ref={row} collapsable={false} style={StyleSheet.absoluteFill} />;
 }
 
-export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {
-  return step ? <Stop step={step} scroll={scroll} lights={lights} edge={edge}>{children}</Stop> : children;
+export function GuideStop({ step, scroll, lights = 'across', edge = false, children }: { step: GuideStepId | readonly GuideStepId[] | undefined; scroll: Scroller; lights?: Lights; edge?: boolean; children: ReactNode }) {
+  return step ? <Stop steps={typeof step === 'string' ? [step] : step} scroll={scroll} lights={lights} edge={edge}>{children}</Stop> : children;
 }
 
-function Stop({ step, scroll, lights, edge, children }: { step: GuideStepId; scroll: Scroller; lights: Lights; edge: boolean; children: ReactNode }) {
-  const guiding = useGuiding(step);
+function Stop({ steps, scroll, lights, edge, children }: { steps: readonly GuideStepId[]; scroll: Scroller; lights: Lights; edge: boolean; children: ReactNode }) {
+  const guiding = useGuiding(...steps);
   const screen = useWindowDimensions().height;
   const card = useRef<ComponentRef<typeof View>>(null);
   useOnChange([guiding], () => {

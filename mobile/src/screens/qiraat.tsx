@@ -14,6 +14,8 @@ import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
 import { filterName, filterRawis, qiraatPlaces, riwayatOf, surahPlaceCounts, type QiraatFilter } from '@shared/quran/qiraatPlaces';
 import SurahPickSheet from '@/components/SurahPickSheet';
+import { GuideDot } from '@/components/HubGuide';
+import { finishStep } from '@/lib/guides';
 import IconButton from '@/ui/IconButton';
 import QiraatPlace from '@/components/QiraatPlace';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
@@ -34,7 +36,7 @@ export default function QiraatScreen() {
   const list = useRef<FlatList<(typeof rows)[number]>>(null);
   const counts = useMemo(() => surahPlaceCounts(surahs), [surahs]);
   const mark = filterRawis(filter);
-  const reader = (id: ReaderId | undefined) => { setFrom(undefined); setFilter(id ? { reader: id } : {}); };
+  const reader = (id: ReaderId | undefined) => { setFrom(undefined); setFilter(id ? { reader: id } : {}); if (id) finishStep('qiraat'); };
   const [from, setFrom] = useState<string | undefined>(ayah);
   useAdjustOn([ayah, at], () => {
     if (!ayah) return;
@@ -54,8 +56,8 @@ export default function QiraatScreen() {
   const head = (
     <View style={{ gap: 10, paddingBottom: 4 }}>
       <PageHead art="qiraat" title="القراءات" line={SECTION_LINE.qiraat} palette={palette} />
-      <SectionBar titles={[ALL, ...READERS.map(r => r.name)]} on={picked?.name ?? ALL} label="القراء" palette={palette}
-        onPress={name => reader(READERS.find(r => r.name === name)?.id)} />
+      <View><SectionBar titles={[ALL, ...READERS.map(r => r.name)]} on={picked?.name ?? ALL} label="القراء" palette={palette}
+        onPress={name => reader(READERS.find(r => r.name === name)?.id)} /><GuideDot step="qiraat" at="under" bubble /></View>
       {picked && (
         <SectionBar titles={[picked.name, ...riwayatOf(picked.id).map(n => RIWAYAT[n - 1].name)]} on={filter.riwaya ? RIWAYAT[filter.riwaya - 1].name : picked.name} label="الروايات" palette={palette}
           onPress={name => { setFrom(undefined); setFilter({ reader: picked.id, riwaya: riwayatOf(picked.id).find(n => RIWAYAT[n - 1].name === name) }); }} />
