@@ -85,8 +85,8 @@ flowchart RL
 |  | (onWatch) | [مشاهدة الحديث](watch.md) | [components/HomeFeed.tsx:1005](../../mobile/src/components/HomeFeed.tsx#L1005) |
 | `OpeningCardPost` | افتح «‹›» في فواتح السور | [نوع من فواتح السور](opening-kind.md) | [components/HomeFeed.tsx:1020](../../mobile/src/components/HomeFeed.tsx#L1020) |
 |  | افتح فواتح السور | [فواتح السور](openings.md) | [components/HomeFeed.tsx:1022](../../mobile/src/components/HomeFeed.tsx#L1022) |
-| `OathPost` | افتح ‹› في الأقسام | [نوع من الأقسام](oath-part.md) | [components/HomeFeed.tsx:1039](../../mobile/src/components/HomeFeed.tsx#L1039) |
-|  | افتح الأقسام | [الأقسام](oaths.md) | [components/HomeFeed.tsx:1041](../../mobile/src/components/HomeFeed.tsx#L1041) |
+| `OathPost` | افتح ‹› في صفحة القَسَم | [نوع من القَسَم](oath-part.md) | [components/HomeFeed.tsx:1039](../../mobile/src/components/HomeFeed.tsx#L1039) |
+|  | افتح القَسَم في القرآن | [القَسَم في القرآن](oaths.md) | [components/HomeFeed.tsx:1041](../../mobile/src/components/HomeFeed.tsx#L1041) |
 | `SurahAimPost` | (open) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1058](../../mobile/src/components/HomeFeed.tsx#L1058) |
 |  | افتح سورة ‹› في ترتيب السور | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1059](../../mobile/src/components/HomeFeed.tsx#L1059) |
 |  | (onPress) | [ترتيب السور](order.md) | [components/HomeFeed.tsx:1061](../../mobile/src/components/HomeFeed.tsx#L1061) |
@@ -173,15 +173,15 @@ flowchart RL
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:177](../../mobile/src/components/battles/BattleParts.tsx#L177) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `NameChips` | ‹›، نصه في الكتاب | [ألقابه](person-titles.md) | [components/tarajim/NameChips.tsx:47](../../mobile/src/components/tarajim/NameChips.tsx#L47) |
-| `LibraryScreen` | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف عند آية](mushaf.md) | [screens/library.tsx:99](../../mobile/src/screens/library.tsx#L99) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [متشابهات القرآن](branches.md) | [screens/library.tsx:99](../../mobile/src/screens/library.tsx#L99) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [مقارنة السور](compare.md) | [screens/library.tsx:99](../../mobile/src/screens/library.tsx#L99) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [صفحة الآية](ayah.md) | [screens/library.tsx:99](../../mobile/src/screens/library.tsx#L99) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف](read.md) | [screens/library.tsx:99](../../mobile/src/screens/library.tsx#L99) |
-|  | افتح الآية في المصحف | [المصحف عند آية](mushaf.md) | [screens/library.tsx:147](../../mobile/src/screens/library.tsx#L147) |
-|  | افتح المصحف | [المصحف](read.md) | [screens/library.tsx:157](../../mobile/src/screens/library.tsx#L157) |
-|  | تصفّح الرئيسية | [الرئيسية](home.md) | [screens/library.tsx:157](../../mobile/src/screens/library.tsx#L157) |
-|  | (back) | [الرئيسية](home.md) | [screens/library.tsx:161](../../mobile/src/screens/library.tsx#L161) |
+| `LibraryScreen` | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف عند آية](mushaf.md) | [screens/library.tsx:100](../../mobile/src/screens/library.tsx#L100) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [متشابهات القرآن](branches.md) | [screens/library.tsx:100](../../mobile/src/screens/library.tsx#L100) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [مقارنة السور](compare.md) | [screens/library.tsx:100](../../mobile/src/screens/library.tsx#L100) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [صفحة الآية](ayah.md) | [screens/library.tsx:100](../../mobile/src/screens/library.tsx#L100) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف](read.md) | [screens/library.tsx:100](../../mobile/src/screens/library.tsx#L100) |
+|  | افتح الآية في المصحف | [المصحف عند آية](mushaf.md) | [screens/library.tsx:148](../../mobile/src/screens/library.tsx#L148) |
+|  | افتح المصحف | [المصحف](read.md) | [screens/library.tsx:158](../../mobile/src/screens/library.tsx#L158) |
+|  | تصفّح الرئيسية | [الرئيسية](home.md) | [screens/library.tsx:158](../../mobile/src/screens/library.tsx#L158) |
+|  | (back) | [الرئيسية](home.md) | [screens/library.tsx:162](../../mobile/src/screens/library.tsx#L162) |
 
 ## Sheets
 

@@ -17,7 +17,7 @@ test('the oaths page opens what Allah swears on, by and what others swear, each 
 
 test('the oaths page searches every oath, by Allah and by others', async ({ page }) => {
   await open(page, '/oaths');
-  const field = page.getByRole('textbox', { name: 'ابحث في الأقسام' });
+  const field = page.getByRole('textbox', { name: 'ابحث في القَسَم' });
   await field.fill('والعصر');
   await expect(page.getByRole('heading', { name: new RegExp(`^${SURAH_NAMES[103]}`) })).toBeVisible();
   await field.fill('إخوة يوسف');

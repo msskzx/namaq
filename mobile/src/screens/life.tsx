@@ -16,6 +16,7 @@ import { LifeSheet } from '@/components/LifeTimeline';
 import LivesTogether, { LifePeople } from '@/components/LivesTogether';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { hasBattleLines, PersonBattles } from '@/components/PersonView';
+import { personLine, SECTION_LINE } from '@/lib/sectionLines';
 
 const prophetFirst = (slugs: string[]) => [...slugs].sort((a, b) => Number(b === PROPHET) - Number(a === PROPHET));
 
@@ -43,7 +44,7 @@ export default function LifeScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="life" title={!alone ? 'حياتهم معًا' : alone.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
+        <PageHead art="life" title={!alone ? 'حياتهم معًا' : alone.sex === 'FEMALE' ? 'حياتها' : 'حياته'} line={alone ? personLine('life', alone) : SECTION_LINE.life} palette={palette} />
         <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => setPicked(picked.filter(p => p !== slug))} palette={palette} />
         {people.length > 0 && <LivesTogether slugs={picked} show={setShown} palette={palette} />}
         {people.filter(person => lives(person).length === 0).map(person => (

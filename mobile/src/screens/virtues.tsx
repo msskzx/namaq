@@ -7,6 +7,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { findPerson, ofName } from '@/lib/tarajim';
 import VirtueCards from '@/components/tarajim/VirtueCards';
+import { personLine } from '@/lib/sectionLines';
 
 export default function VirtuesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('person');
@@ -18,7 +19,7 @@ export default function VirtuesScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 28 }}>
-        {person && <PageHead art="person" title={`مناقب ${ofName(person)}`} palette={palette} />}
+        {person && <PageHead art="person" title={`مناقب ${ofName(person)}`} line={personLine('virtues', person)} palette={palette} />}
         {person && <VirtueCards person={person} palette={palette} />}
       </ScrollView>
     </PicturePage>

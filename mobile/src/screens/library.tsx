@@ -36,6 +36,7 @@ import Empty from '@/ui/Empty';
 import HomeLook from '@/ui/HomeLook';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 type Tab = 'all' | 'saved' | 'forgotten' | 'notes';
 const TABS: { key: Tab; label: string }[] = [{ key: 'all', label: 'الكل' }, { key: 'saved', label: 'المحفوظات' }, { key: 'forgotten', label: 'ما نسيته' }, { key: 'notes', label: 'تأملاتي' }];
@@ -167,7 +168,7 @@ export default function LibraryScreen() {
           retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
-          <PageHead art="saved" title="مدونتي" palette={palette} />
+          <PageHead art="saved" title="مدونتي" line={tab === 'forgotten' ? SECTION_LINE.forgotten : SECTION_LINE.saved} palette={palette} />
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
           {groups.length > 1 && (
             <RowScroll>

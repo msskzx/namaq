@@ -39,6 +39,7 @@ import type { Palette } from '@/lib/theme';
 import { useGuidePress } from '@/lib/hooks/useGuidePress';
 import PrayerRug from './PrayerRug';
 import { GuideDot, GuideLight } from '@/components/HubGuide';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': CircleDashed, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage, wudu: Droplets, adhan: Volume2, mosque: Mosque, 'in-prayer': PrayerRug, distress: LifeBuoy, illness: Bandage, death: Leaf, weather: CloudRain } as const;
 const GAP = 16;
@@ -185,7 +186,7 @@ export function AdhkarHead({ query, palette }: { query: string; palette: Palette
   const place = useAdhkarPlace();
   const [count] = useSaidToday();
   const occasion = query.trim() ? null : place;
-  if (!occasion) return <PageHead art="adhkar" title="الأذكار" palette={palette} />;
+  if (!occasion) return <PageHead art="adhkar" title="الأذكار" line={SECTION_LINE.adhkar} palette={palette} />;
   const all = adhkarFor(occasion).length;
   const said = saidOf(count, occasion);
   return <PageHead art="adhkar" title={`أذكار ${ADHKAR_TITLES[occasion]}`} sub={said ? `قلت ${num(said)} من ${num(all)}${today(occasion)}` : adhkarCount(all)} palette={palette} />;

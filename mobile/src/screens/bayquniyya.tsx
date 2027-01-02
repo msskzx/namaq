@@ -12,6 +12,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, goTo } from '@/lib/ways';
 import { BayquniyyaLine, bayquniyyaSource } from '@/components/Bayquniyya';
 import { BAYQUNIYYA, termsOfVerse, versesMatching } from '@shared/hadith/bayquniyya';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export default function BayquniyyaScreen() {
   const { palette, onScroll, atHead } = usePicturePage('mustalah');
@@ -22,7 +23,7 @@ export default function BayquniyyaScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في منظومة البيقوني', label: 'ابحث في أبيات المنظومة' }} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: bottom }}>
-        <PageHead art="mustalah" title={BAYQUNIYYA.title} sub={BAYQUNIYYA.author} palette={palette} />
+        <PageHead art="mustalah" title={BAYQUNIYYA.title} line={SECTION_LINE.bayquniyya} sub={BAYQUNIYYA.author} palette={palette} />
         {!query && <SourceLine palette={palette} sources={bayquniyyaSource(BAYQUNIYYA.verses.map(verse => verse.n))} />}
         {!query && <View style={{ marginTop: 12, alignItems: 'flex-start' }}><Button pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} /></View>}
         {!verses.length && <Empty text="لا بيت فيه هذه الكلمات" palette={palette} />}

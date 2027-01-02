@@ -22,6 +22,7 @@ import { fortyFound, isTypedNumber, kitabsHolding, reportsInBook } from '@/lib/h
 import { useTextSearch } from '@/lib/hooks/useSearch';
 import { FortyList } from '@/components/FortyCard';
 import { GuideDot } from '@/components/HubGuide';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 export default function HadithBookScreen() {
   const bottom = useTabBarSpace();
@@ -52,7 +53,7 @@ export default function HadithBookScreen() {
         ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: texts ? `ابحث في نصوص ${sahih.title}` : 'ابحث في العناوين أو برقم الحديث', label: `ابحث في ${sahih.title}` }} />
         : <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأربعين النووية', label: 'ابحث في الأربعين النووية' }} />}
       <ScrollView onLayout={more.onLayout} onContentSizeChange={more.onContentSizeChange} onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art={art} title={title} sub={sahih ? `${sahih.author} (ت\u00a0${num(sahih.died)}هـ)` : NAWAWI} palette={palette} />
+        <PageHead art={art} title={title} line={SECTION_LINE[art]} sub={sahih ? `${sahih.author} (ت\u00a0${num(sahih.died)}هـ)` : NAWAWI} palette={palette} />
         {sahih ? <>
           {searched && !isTypedNumber(typed) && <Button label={texts ? 'ابحث في عناوين الكتب والأبواب' : 'ابحث في نصوص الأحاديث'} onPress={() => setTexts(!texts)} />}
           {reports && !reports.length && <Empty text={isTypedNumber(typed) ? `ليس في ${title} حديث بهذا الرقم.` : 'لا حديث فيه هذه الكلمات'} palette={palette} />}

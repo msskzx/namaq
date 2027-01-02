@@ -52,7 +52,7 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
   mustalah: { title: 'مصطلحات الحديث', Icon: FEATURE_ICON.mustalah },
   qiraat: { title: 'القراءات', Icon: FEATURE_ICON.qiraat },
   opening: { title: 'فواتح السور', Icon: FEATURE_ICON.openings },
-  oath: { title: 'الأقسام', Icon: FEATURE_ICON.oaths },
+  oath: { title: 'القَسَم في القرآن', Icon: FEATURE_ICON.oaths },
   scene: { title: 'مشاهد', Icon: FEATURE_ICON.scenes },
   lexicon: { title: 'المعجم', Icon: FEATURE_ICON.lexicon },
 };

@@ -19,12 +19,12 @@ flowchart RL
 | --- | --- | --- | --- |
 | `ReportCard` | (open) | [أبواب الكتاب](hadith-kitab.md) | [components/ReportCard.tsx:26](../../mobile/src/components/ReportCard.tsx#L26) |
 |  | (open) | [حديث الصحيح](hadith-sahih.md) | [components/ReportCard.tsx:27](../../mobile/src/components/ReportCard.tsx#L27) |
-| `KINDS` | السور | [الآيات](ayat.md) | [components/SearchKinds.tsx:9](../../mobile/src/components/SearchKinds.tsx#L9) |
-|  | الحديث | [الحديث](hadith.md) | [components/SearchKinds.tsx:10](../../mobile/src/components/SearchKinds.tsx#L10) |
-|  | كل التراجم | [كل التراجم](people.md) | [components/SearchKinds.tsx:11](../../mobile/src/components/SearchKinds.tsx#L11) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [components/SearchKinds.tsx:14](../../mobile/src/components/SearchKinds.tsx#L14) |
-|  | قصص الأنبياء | [قصص الأنبياء](prophets.md) | [components/SearchKinds.tsx:15](../../mobile/src/components/SearchKinds.tsx#L15) |
-|  | الأذكار | [القبلة والأذكار](utilities.md) | [components/SearchKinds.tsx:16](../../mobile/src/components/SearchKinds.tsx#L16) |
+| `KINDS` | السور | [الآيات](ayat.md) | [components/SearchKinds.tsx:10](../../mobile/src/components/SearchKinds.tsx#L10) |
+|  | الحديث | [الحديث](hadith.md) | [components/SearchKinds.tsx:11](../../mobile/src/components/SearchKinds.tsx#L11) |
+|  | كل التراجم | [كل التراجم](people.md) | [components/SearchKinds.tsx:12](../../mobile/src/components/SearchKinds.tsx#L12) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [components/SearchKinds.tsx:15](../../mobile/src/components/SearchKinds.tsx#L15) |
+|  | قصص الأنبياء | [قصص الأنبياء](prophets.md) | [components/SearchKinds.tsx:16](../../mobile/src/components/SearchKinds.tsx#L16) |
+|  | الأذكار | [القبلة والأذكار](utilities.md) | [components/SearchKinds.tsx:17](../../mobile/src/components/SearchKinds.tsx#L17) |
 | `HitRow` | (onOpen) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:103](../../mobile/src/components/SearchResults.tsx#L103) |
 |  | ({ title, line, open }) | [المكتبة](books.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
 |  | ({ title, line, open }) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
@@ -40,7 +40,7 @@ flowchart RL
 |  | ([title, line, open]) | [المصطلح](term.md) | [components/SearchResults.tsx:166](../../mobile/src/components/SearchResults.tsx#L166) |
 |  | ([title, line, open]) | [مصطلحات الحديث](hadith-terms.md) | [components/SearchResults.tsx:167](../../mobile/src/components/SearchResults.tsx#L167) |
 |  | ([title, line, open]) | [نوع من فواتح السور](opening-kind.md) | [components/SearchResults.tsx:168](../../mobile/src/components/SearchResults.tsx#L168) |
-|  | ([title, line, open]) | [نوع من الأقسام](oath-part.md) | [components/SearchResults.tsx:169](../../mobile/src/components/SearchResults.tsx#L169) |
+|  | ([title, line, open]) | [نوع من القَسَم](oath-part.md) | [components/SearchResults.tsx:169](../../mobile/src/components/SearchResults.tsx#L169) |
 |  | ([title, line, open]) | [قصة النبي](prophets-slug.md) | [components/SearchResults.tsx:170](../../mobile/src/components/SearchResults.tsx#L170) |
 |  | ([title, line, open]) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:170](../../mobile/src/components/SearchResults.tsx#L170) |
 |  | ([title, line, open]) | [المشهد](scene.md) | [components/SearchResults.tsx:171](../../mobile/src/components/SearchResults.tsx#L171) |

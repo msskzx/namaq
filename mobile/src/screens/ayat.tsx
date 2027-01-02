@@ -13,6 +13,7 @@ import { ayatFound } from '@/lib/ayahSearch';
 import { useSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow, SurahListRow } from '@/components/AyahListRow';
 import { GuideDot } from '@/components/HubGuide';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 type Row = { kind: 'surah'; surah: SurahRow } | { kind: 'ayah'; key: string };
 
@@ -35,7 +36,7 @@ export default function AyatScreen() {
       <FlatList ref={list} data={rows} keyExtractor={row => (row.kind === 'surah' ? `s${row.surah.number}` : row.key)} initialNumToRender={16} windowSize={7}
         onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: bottom }}
-        ListHeaderComponent={<View style={{ paddingHorizontal: PAGE_GUTTER }}><PageHead art="ayat" title="الآيات" palette={palette} /></View>}
+        ListHeaderComponent={<View style={{ paddingHorizontal: PAGE_GUTTER }}><PageHead art="ayat" title="الآيات" line={SECTION_LINE.ayat} palette={palette} /></View>}
         ListEmptyComponent={onlyWaits(query) ? undefined : <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
         renderItem={({ item, index }) => (item.kind === 'surah'
           ? <View><SurahListRow surah={item.surah} onOpen={() => openSurah(item.surah.number)} palette={palette} />{index === 0 && <GuideDot step="ayah" />}</View>

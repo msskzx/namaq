@@ -16,6 +16,7 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { GuideDot } from '@/components/HubGuide';
 import BattleRow from '@/components/battles/BattleRow';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const STOPS = atlasStops(BATTLES);
 const MARKS = rulerMarks(STOPS);
@@ -42,7 +43,7 @@ export default function BattlesScreen() {
             : <Empty text="لا غزوة ولا معركة بهذا الاسم" palette={palette} />
         ) : (
           <>
-            <PageHead art="battles" title="الغزوات والمعارك" palette={palette} />
+            <PageHead art="battles" title="الغزوات والمعارك" line={SECTION_LINE.battles} palette={palette} />
             <YearRuler marks={MARKS} picked={stop} onPick={setStop} palette={palette} />
             {years.map((year, i) => (
               <View key={String(year)} style={{ gap: 2 }}>

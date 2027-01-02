@@ -58,7 +58,7 @@ const PART_PAGES = {
 type StoryPart = keyof typeof PART_PAGES;
 const partsOf = ({ hadith }: ToldStory): StoryPart[] => (hadith.length ? ['surahs', 'hadith'] : ['surahs']);
 export const storyPart = (part: string) => (part in PART_PAGES ? part as StoryPart : undefined);
-export const storyPartHead = (prophet: Prophet, part: StoryPart) => ({ art: PART_PAGES[part].art, title: PART_PAGES[part].name, sub: pageName(prophet) });
+export const storyPartHead = (prophet: Prophet, part: StoryPart) => ({ art: PART_PAGES[part].art, title: PART_PAGES[part].name, line: PART_PAGES[part].line, sub: pageName(prophet) });
 
 export function StoryHadiths({ story, pages, onStep, onEnd, head, palette }: { story: ToldStory; pages: ComponentProps<typeof Steps>['pages']; onStep: (step: number, turned: boolean) => void; onEnd: (last: boolean) => void; head: ReactNode; palette: Palette }) {
   const hadith = useLinkedHadiths('bukhari', story.hadith);

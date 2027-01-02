@@ -18,6 +18,7 @@ import { appScroll } from '@/lib/chrome';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { TuhfaVerses } from '@/components/TuhfaVerse';
+import { SECTION_LINE } from '@/lib/sectionLines';
 
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
 
@@ -70,7 +71,7 @@ export default function TuhfaScreen() {
         <BarPicker text={chapters[chapter].title} label={`اختر بابًا: ${chapters[chapter].title}`} onPress={() => setPicking(true)} />
       </TopBar>
       <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
-        <PageHead art="tuhfa" title={poem.title} sub={`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`} palette={palette} />
+        <PageHead art="tuhfa" title={poem.title} line={SECTION_LINE.tuhfa} sub={`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`} palette={palette} />
         <SourceLine palette={palette} sources={[{ line: poem.title, quotes: [{ text: '', cite: `الضبط: ${poem.edition.name}`, url: poem.edition.url }, { text: '', cite: 'قوبل به كل بيت من نسخة رقمية', url: poem.transcription }] }]} />
         {chapters.map((part, i) => (
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
