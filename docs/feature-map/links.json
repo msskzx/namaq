@@ -5398,10 +5398,10 @@
  },
  {
   "file": "mobile/src/components/tarajim/ProphetCard.tsx",
-  "line": 17,
+  "line": 22,
   "owner": "ProphetCard",
   "key": "way",
-  "label": "‹›، ‹›",
+  "label": null,
   "how": "inTab",
   "route": "/person",
   "opens": "الترجمة",
