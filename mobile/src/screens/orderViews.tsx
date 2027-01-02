@@ -2,7 +2,7 @@ import { ScrollView, View } from 'react-native';
 import { ArrowLeft, Rows3, MoonStar, UsersRound } from 'lucide-react-native';
 import { AYAT_ORDER, ORDER_VIEWS } from '@shared/quran/orderViews';
 import { JibrilReview, OrderScholar } from '@/components/OrderSayings';
-import { openBookPage } from '@/lib/ways';
+import { back, openBookPage } from '@/lib/ways';
 import Button from '@/ui/Button';
 import PageHead from '@/ui/PageHead';
 import Parted from '@/ui/Parted';
@@ -20,7 +20,7 @@ export default function OrderViewsScreen() {
   const bottom = useTabBarSpace();
   return (
     <PicturePage palette={palette} atHead={atHead}>
-      <TopBar hub />
+      <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 18 }}>
         <PageHead art="order" title="ترتيب السور" sub="أحاديث وأقوال العلماء في ترتيبها" palette={palette} />
         <View>
@@ -36,6 +36,7 @@ export default function OrderViewsScreen() {
           {ORDER_VIEWS.map((view, at) => (
             <Parted key={view.id} line={at > 0} gap={14}>
               <Text accessibilityRole="header" style={{ color: palette.amber, fontSize: 20, lineHeight: 32, fontWeight: '700', textAlign: 'right' }}>{view.title}</Text>
+              <Text style={{ color: palette.muted, fontSize: 15, marginTop: -12, textAlign: 'right' }}>{view.means}</Text>
               {view.sayings.map(saying => <OrderScholar key={saying.name} saying={saying} palette={palette} />)}
             </Parted>
           ))}

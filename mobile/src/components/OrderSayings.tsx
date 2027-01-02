@@ -3,7 +3,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { sayingSource, sayingWords, type OrderSaying } from '@shared/quran/orderViews';
 import { babWords, routeWords } from '@shared/hadith/reportText';
 import { placeOf } from '@shared/sahih';
-import { sahihIndex, useLinkedHadiths } from '@/lib/sahih';
+import { sahihIndex, useLinkedHadiths, useSahihSection } from '@/lib/sahih';
 import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { SahihWords } from '@/components/Sahih';
@@ -23,7 +23,7 @@ export function OrderScholar({ saying, palette }: { saying: OrderSaying; palette
       <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>
         {saying.name}{saying.via ? <Text style={{ color: palette.muted, fontSize: 14, fontWeight: '400' }}>{`، ${saying.via}`}</Text> : null}
       </Text>
-      <QuoteBar palette={palette}><Preserved passage={sayingWords(saying)} quran={palette.quote} style={words(palette)} /></QuoteBar>
+      <QuoteBar palette={palette}><Text style={words(palette)}>«<Preserved passage={sayingWords(saying)} quran={palette.quote} style={words(palette)} />»</Text></QuoteBar>
       <SourceLine sources={[sayingSource(saying)]} palette={palette} />
     </View>
   );
@@ -32,13 +32,16 @@ export function OrderScholar({ saying, palette }: { saying: OrderSaying; palette
 export function JibrilReview({ palette }: { palette: Palette }) {
   const book = sahihIndex('bukhari');
   const place = placeOf(book, JIBRIL_HADITHS[0]);
+  const kitab = place?.kitab;
+  const bab = kitab && place.bab ? kitab.babs.indexOf(place.bab) : 0;
+  const section = useSahihSection('bukhari', kitab?.n ?? 0, bab);
   const hadiths = useLinkedHadiths('bukhari', JIBRIL_HADITHS);
   return (
     <View style={{ gap: 12 }}>
-      {place?.bab ? (
+      {place?.bab && section ? (
         <View style={{ gap: 2 }}>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${book.title}، ${place.kitab.title}`}</Text>
-          <QuoteBar palette={palette}><Preserved passage={babWords('bukhari', place.kitab.n, place.bab.title)} quran={palette.quote} style={words(palette)} /></QuoteBar>
+          <QuoteBar palette={palette}><Preserved passage={babWords('bukhari', place.kitab.n, `${place.bab.title} ${section.said}`.trim())} quran={palette.quote} style={words(palette)} /></QuoteBar>
         </View>
       ) : null}
       {hadiths?.length ? (

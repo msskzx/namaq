@@ -23,6 +23,7 @@ import OpenPart from '@/ui/OpenPart';
 import { Link2, Target } from 'lucide-react-native';
 import { SurahListRow } from './AyahListRow';
 import { SURAHS } from '@shared/quran/ayatList';
+import { unvowelled } from '@shared/tarajimGroups';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -194,14 +195,14 @@ export function SurahTie({ s, palette, aims = false }: { s: OrderSurah; palette:
   if (!s.link) return null;
   return (
     <View>
-      <PostHead Icon={Link2} title={`${before.name} و${s.name}`} palette={palette} />
-      <Card uncapped="later" palette={palette} pad={[0, edge]} clip bleed={edge === PAGE_GUTTER} gap={6} style={{ paddingBottom: 10 }}>
-        {s.link.pairs.length ? s.link.pairs.flat().map((ayah, at) => <TiedAyah key={`${at}:${ayah.key}`} ayah={ayah} edge={edge} palette={palette} />)
-          : [before, s].map(({ surah }) => <SurahBand key={surah} surah={surah} says={ayatCount(lastOf(surah))} edge={edge} palette={palette} />)}
-      </Card>
+      <PostHead Icon={Link2} title={`${unvowelled(before.name)} و${unvowelled(s.name)}`} palette={palette} />
+      {s.link.pairs.length > 0 && <Card uncapped="later" palette={palette} pad={[0, edge]} clip bleed={edge === PAGE_GUTTER} gap={6} style={{ paddingBottom: 10 }}>
+        {s.link.pairs.flat().map((ayah, at) => <TiedAyah key={`${at}:${ayah.key}`} ayah={ayah} edge={edge} palette={palette} />)}
+      </Card>}
       <Saying cite={s.link.src} runs={s.link.runs} head={null} palette={palette} />
       <Folded credit="مقصود السورتين" startOpen={aims} palette={palette}>
-        {[before, s].map(each => <Saying key={each.surah} cite={each.aim.src} runs={each.aim.runs} head={aimHead(each, palette)} palette={palette} />)}
+        {[before, s].map(each => <Saying key={each.surah} cite={each.aim.src} runs={each.aim.runs} palette={palette}
+          head={<Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 14, marginTop: 6, textAlign: 'right' }}>{unvowelled(each.name)}</Text>} />)}
       </Folded>
     </View>
   );

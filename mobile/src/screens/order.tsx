@@ -13,6 +13,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import SectionBar from '@/ui/SectionBar';
 import { SurahTie, orderSurahList } from '@/components/OrderSurah';
 import type { OrderSurah } from '@shared/quran/surahOrder';
+import { back } from '@/lib/ways';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 const PAGE_SIDE = 16;
@@ -21,7 +22,7 @@ const CHIPS_GAP = 10;
 
 const Gap = () => <View style={{ height: SURAH_GAP }} />;
 
-const ALL = 'الكل';
+const ALL = 'كل الأجزاء';
 const juzName = (juz: number) => `الجزء ${num(juz)}`;
 
 const holds = (tie: OrderSurah, surahs: ReadonlySet<number>) => surahs.has(tie.surah - 1) || surahs.has(tie.surah);
@@ -65,7 +66,7 @@ export default function OrderScreen() {
 
   return (
     <PicturePage palette={palette} atHead={atHead}>
-      <TopBar hub help={() => setHelp(true)}
+      <TopBar back={back} help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الصلة بين السور', label: 'ابحث في الصلة بين السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahTie s={item} aims={!!only} palette={palette} />} ItemSeparatorComponent={Gap}

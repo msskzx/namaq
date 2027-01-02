@@ -4,6 +4,7 @@ import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { AYAT_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
 import { drawnMeanings } from '../../shared/scenes/drawn/meanings';
+import { unvowelled } from '../../shared/tarajimGroups';
 import { openContent } from '../phoneContent';
 import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 
@@ -43,11 +44,9 @@ test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed
 
 test('the ties between surahs narrow to a juz and cite their books', async ({ page }) => {
   await open(page, '/order');
-  await expect(page.getByRole('heading', { name: S(1), exact: true }).first()).toBeVisible();
   await page.getByRole('checkbox', { name: 'الجزء ١', exact: true }).click();
-  await expect(page.getByRole('heading', { name: S(2), exact: true }).first()).toBeVisible();
   // Our headings stand outside the book's quote, as the app's (owner, 2026-12-12).
-  await expect(page.getByRole('heading', { name: `${S(1)} و${S(2)}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${unvowelled(S(1))} و${unvowelled(S(2))}` })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   // Its books are on the source line under it; a tap opens each with its page (owner, 2026-11-20).
   await openSource(page, 'السيوطي، تناسق الدرر');
@@ -61,13 +60,13 @@ test('the ties between surahs narrow to a juz and cite their books', async ({ pa
     if (strip) strip.scrollLeft = strip.scrollWidth;
   });
   await page.getByRole('checkbox', { name: 'الجزء ٣٠', exact: true }).click();
-  await expect(page.getByRole('heading', { name: drawn(S(78)), exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${unvowelled(S(78))} و${unvowelled(S(79))}` }).first()).toBeVisible();
   await page.getByRole('button', { name: 'مقصود السورتين' }).first().click();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 
 // The numbers looked like surahs, and a search kept to the first juz without saying so (owner, 2027-01-02).
-test('the ties between surahs name the juz chosen, and offers a search of them all when that juz has no such surah', async ({ page }) => {
+test('the ties between surahs name the juz chosen, and offer a search of them all when that juz has no such surah', async ({ page }) => {
   await open(page, '/order');
   const first = page.getByRole('checkbox', { name: 'الجزء ١', exact: true });
   await expect(first).toHaveText('١');
@@ -78,7 +77,7 @@ test('the ties between surahs name the juz chosen, and offers a search of them a
   await page.getByRole('button', { name: 'ابحث في جميع الأجزاء' }).click();
   await expect(search).toHaveValue('الناس');
   await expect(first).not.toBeChecked();
-  await expect(page.getByRole('heading', { name: drawn(S(114)), exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${unvowelled(S(113))} و${unvowelled(S(114))}` }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'مقصود السورتين' })).toHaveCount(1);
   await search.fill('قلم رصاص');
   await expect(page.getByText('لا سورة بهذا الاسم', { exact: true })).toBeVisible();

@@ -52,6 +52,20 @@ flowchart RL
 | `ChapterCard` | (way) | [القصة](story.md) | [components/stories/ChapterCard.tsx:12](../../mobile/src/components/stories/ChapterCard.tsx#L12) |
 |  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/stories/ChapterCard.tsx:12](../../mobile/src/components/stories/ChapterCard.tsx#L12) |
 | `PersonRow` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:44](../../mobile/src/components/tarajim/PersonRows.tsx#L44) |
+| `QURAN_SECTIONS` |  | [قصص الأنبياء](prophets.md) | [screens/quran.tsx:32](../../mobile/src/screens/quran.tsx#L32) |
+|  | القراءة والحفظ | [القراءات](qiraat.md) | [screens/quran.tsx:35](../../mobile/src/screens/quran.tsx#L35) |
+|  | القراءة والحفظ | [الآيات](ayat.md) | [screens/quran.tsx:36](../../mobile/src/screens/quran.tsx#L36) |
+|  | القراءة والحفظ | [متشابهات القرآن](branches.md) | [screens/quran.tsx:37](../../mobile/src/screens/quran.tsx#L37) |
+|  | القراءة والحفظ | [مدونتي](library.md) | [screens/quran.tsx:38](../../mobile/src/screens/quran.tsx#L38) |
+|  | القراءة والحفظ | [تحفة الأطفال](tuhfa.md) | [screens/quran.tsx:39](../../mobile/src/screens/quran.tsx#L39) |
+|  | السور | [نظم السور](nazm.md) | [screens/quran.tsx:42](../../mobile/src/screens/quran.tsx#L42) |
+|  | السور | [مقارنة السور](compare.md) | [screens/quran.tsx:43](../../mobile/src/screens/quran.tsx#L43) |
+|  | السور | [فواتح السور](openings.md) | [screens/quran.tsx:44](../../mobile/src/screens/quran.tsx#L44) |
+|  | السور | [الأقسام](oaths.md) | [screens/quran.tsx:45](../../mobile/src/screens/quran.tsx#L45) |
+|  | اللغة والبيان | [مصطلحات البلاغة](terms.md) | [screens/quran.tsx:48](../../mobile/src/screens/quran.tsx#L48) |
+|  | اللغة والبيان | [غريب القرآن](words.md) | [screens/quran.tsx:49](../../mobile/src/screens/quran.tsx#L49) |
+|  | اللغة والبيان | [المعجم](lexicon.md) | [screens/quran.tsx:50](../../mobile/src/screens/quran.tsx#L50) |
+| `QURAN_TILES` |  | [المصحف](read.md) | [screens/quran.tsx:54](../../mobile/src/screens/quran.tsx#L54) |
 
 ## Sheets
 

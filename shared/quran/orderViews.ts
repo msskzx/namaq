@@ -7,7 +7,7 @@ import { num } from './arabicNumber';
 type OrderBook = { title: string; by?: string; short: string; edition?: string; reader?: ReaderBookId; url: (page: number) => string };
 type Place = { book: BookId; volume?: number; page?: number; at: number };
 export type OrderSaying = Place & { name: string; via?: string; text: string };
-export type OrderView = { id: 'set' | 'mostly' | 'choice'; title: string; sayings: readonly OrderSaying[] };
+export type OrderView = { id: 'set' | 'mostly' | 'choice'; title: string; means: string; sayings: readonly OrderSaying[] };
 
 const shamela = (book: number) => (page: number) => `https://shamela.ws/book/${book}/${page}`;
 
@@ -18,7 +18,7 @@ export const ORDER_VIEW_BOOKS: Partial<Record<BookId, OrderBook>> = {
   mabahith: { title: 'مباحث في التفسير الموضوعي', by: 'مصطفى مسلم', short: 'مباحث في التفسير الموضوعي', edition: 'دار القلم، الطبعة الرابعة ١٤٢٦هـ', url: shamela(7314) },
   dirasat: { title: 'دراسات في علوم القرآن الكريم', by: 'فهد الرومي', short: 'دراسات في علوم القرآن', edition: 'الطبعة الثانية عشرة ١٤٢٤هـ', url: shamela(12011) },
   ifta: { title: 'دار الإفتاء المصرية', short: 'الفتوى ٥٥٥، ٢٠ فبراير ١٩٩٩', url: page => `https://www.dar-alifta.org/ar/Fatwa/Details/${page}/` },
-  binbaz: { title: 'الموقع الرسمي للشيخ ابن باز', short: 'فتاوى الدروس', url: page => `https://binbaz.org.sa/fatwas/${page}/%D9%87%D9%84-%D8%A7%D8%B3%D9%85%D8%A7%D8%A1-%D8%B3%D9%88%D8%B1-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D9%88%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8%D9%87%D8%A7-%D8%AA%D9%88%D9%82%D9%8A%D9%81%D9%8A` },
+  binbaz: { title: 'الموقع الرسمي للشيخ ابن باز', short: 'فتاوى الدروس، الفتوى ٣٠٦٦٠', url: page => `https://binbaz.org.sa/fatwas/${page}/%D9%87%D9%84-%D8%A7%D8%B3%D9%85%D8%A7%D8%A1-%D8%B3%D9%88%D8%B1-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D9%88%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8%D9%87%D8%A7-%D8%AA%D9%88%D9%82%D9%8A%D9%81%D9%8A` },
 };
 
 const itqan = (page: number) => ({ book: 'itqan' as const, volume: 1, page, at: page - 7 });
@@ -29,7 +29,7 @@ export const AYAT_ORDER: OrderSaying = {
 };
 
 export const ORDER_VIEWS: readonly OrderView[] = [
-  { id: 'set', title: 'توقيفي', sayings: [
+  { id: 'set', title: 'توقيفي', means: 'رتّبها النبي ﷺ', sayings: [
     { name: 'أبو بكر بن الأنباري', ...itqan(217), text: 'فَاتِّسَاقُ السُّوَرِ كَاتِّسَاقِ الْآيَاتِ وَالْحُرُوفِ كله عَنِ النَّبِيِّ ﷺ' },
     { name: 'أبو جعفر النحاس', ...itqan(218), text: 'الْمُخْتَارُ أَنَّ تَأْلِيفَ السُّوَرِ عَلَى هَذَا التَّرْتِيبِ مِنْ رَسُولِ اللَّهِ ﷺ' },
     { name: 'الكرماني', book: 'kirmani', volume: 1, page: 68, at: 6, text: 'أول الْقُرْآن سُورَة الْفَاتِحَة ثمَّ الْبَقَرَة ثمَّ آل عمرَان على هَذَا التَّرْتِيب إِلَى سُورَة النَّاس وَهَكَذَا هُوَ عِنْد الله فِي اللَّوْح الْمَحْفُوظ' },
@@ -37,12 +37,12 @@ export const ORDER_VIEWS: readonly OrderView[] = [
     { name: 'مصطفى مسلم', book: 'mabahith', page: 78, at: 71, text: 'ذهب جمهور العلماء إلى أن ترتيب السور في المصحف توقيفي أيضًا' },
     { name: 'فهد الرومي', book: 'dirasat', page: 112, at: 155, text: 'الرأي الراجح أن ترتيب سور القرآن الكريم كترتيب آياته بالتوقيف عن الرسول -ﷺ-' },
   ] },
-  { id: 'mostly', title: 'توقيفي إلا بعض السور', sayings: [
+  { id: 'mostly', title: 'توقيفي إلا بعض السور', means: 'رتّب النبي ﷺ أكثرها، والصحابة بقيتها', sayings: [
     { name: 'البيهقي', ...itqan(218), text: 'كَانَ الْقُرْآنُ عَلَى عَهْدِ النَّبِيِّ ﷺ مُرَتَّبًا سُوَرُهُ وَآيَاتُهُ عَلَى هَذَا التَّرْتِيبِ إِلَّا الْأَنْفَالَ وَبَرَاءَةَ' },
     { name: 'السيوطي', ...itqan(219), text: 'وَالَّذِي يَنْشَرِحُ لَهُ الصَّدْرُ مَا ذَهَبَ إِلَيْهِ الْبَيْهَقِيُّ وَهُوَ أَنَّ جَمِيعَ السُّوَرِ تَرْتِيبُهَا تَوْقِيفِيٌّ إِلَّا بَرَاءَةَ وَالْأَنْفَالَ' },
     { name: 'ابن عطية', via: 'نقل السيوطي معنى قوله', ...itqan(218), text: 'كَثِيرًا مِنَ السُّوَرِ كَانَ قَدْ عُلِمَ تَرْتِيبُهَا فِي حَيَاتِهِ ﷺ كَالسَّبْعِ الطُّوَالِ وَالْحَوَامِيمِ وَالْمُفَصَّلِ وَأَنَّ مَا سِوَى ذَلِكَ يُمْكِنُ أَنْ يَكُونَ قَدْ فَوَّضَ الْأَمْرَ فِيهِ إِلَى الْأُمَّةِ بَعْدَهُ' },
   ] },
-  { id: 'choice', title: 'اجتهاد من الصحابة', sayings: [
+  { id: 'choice', title: 'اجتهاد من الصحابة', means: 'رتّبها الصحابة', sayings: [
     { name: 'مالك', via: 'نقله الزركشي', ...itqan(217), text: 'إِنَّمَا أَلَّفُوا الْقُرْآنَ عَلَى مَا كَانُوا يَسْمَعُونَهُ مِنَ النَّبِيِّ ﷺ مَعَ قَوْلِهِ بِأَنَّ تَرْتِيبَ السُّوَرِ بِاجْتِهَادٍ مِنْهُمْ' },
     { name: 'ابن فارس', ...itqan(216), text: 'تَأْلِيفُ السُّوَرِ كَتَقْدِيمِ السَّبْعِ الطُّوَالِ وَتَعْقِيبِهَا بِالْمِئِينَ فَهَذَا هُوَ الَّذِي تَوَلَّتْهُ الصَّحَابَةُ' },
     { name: 'ابن تيمية', via: 'نقله تلميذه ابن مفلح', book: 'furu', volume: 2, page: 182, at: 642, text: 'وَتَرْتِيبُ السُّوَرِ بِالِاجْتِهَادِ، لَا بِالنَّصِّ فِي قَوْلِ جُمْهُورِ الْعُلَمَاءِ' },

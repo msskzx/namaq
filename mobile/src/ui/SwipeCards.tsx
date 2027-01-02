@@ -24,7 +24,7 @@ export default function SwipeCards<T>({ data, keyOf, label, palette, onIndex, on
   const turn = (next: number) => { setAt(next); onIndex?.(next); };
   return (
     <View style={{ height: tallest || undefined }}>
-      <Pager data={data} index={at} onIndex={turn} keyOf={keyOf} peek={SWIPE_PEEK + SWIPE_GAP}
+      <Pager data={data} index={at} onIndex={turn} keyOf={keyOf} peek={SWIPE_PEEK}
         renderPage={item => (
           <View style={{ flex: 1, paddingLeft: SWIPE_GAP }}>
             <Card tile palette={palette} pad={0} clip style={{ flex: tallest ? 1 : undefined }} onPress={onPress && (() => onPress(item))}

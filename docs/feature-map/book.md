@@ -31,6 +31,7 @@ flowchart RL
 - [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
 - [قسم من الآية](ayah-part.md)
+- [ترتيب السور](order-views.md)
 
 ## What it opens
 

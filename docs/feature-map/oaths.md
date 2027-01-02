@@ -8,6 +8,7 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
+  in2(["القرآن"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
   me -- "إخوة يوسف وغيرهم" --> out1["نوع من الأقسام"]
 ```
@@ -16,6 +17,7 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [القرآن](quran.md)
 
 ## What it opens
 
