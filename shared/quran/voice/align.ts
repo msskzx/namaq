@@ -10,6 +10,7 @@ const LOOSE_MATCH = 0.3;
 const SPARE_HAMZA = 0.2;
 const GO_BACK = 1.5;
 export const LEAP = 7;
+const LEAP_TO_AYAH = 4;
 const LEAP_ON = 0.005;
 const SKIP_SPARE = 0.1;
 const LEAST_DOUBT = 0.1;
@@ -35,7 +36,7 @@ const LEAPT = 4;
 const NEVER = -1;
 
 // see docs/quality/voice-following.md
-export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, spare, leaps, freeAfter }: { doubt: Doubt; from: number; known: number; spare: (word: number) => boolean; leaps: boolean; freeAfter: number }): Path {
+export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, spare, opens, leaps, freeAfter }: { doubt: Doubt; from: number; known: number; spare: (word: number) => boolean; opens: (word: number) => boolean; leaps: boolean; freeAfter: number }): Path {
   const STATES = leaps ? LEAPT + 1 : LEAPT;
   const rows = heard.length + 1;
   const cols = want.length + 1;
@@ -87,7 +88,7 @@ export function align(want: Sound[], heard: HeardSound[], { doubt, from, known, 
   const leap = (i: number) => {
     let best = 0;
     for (let j = 1; j < cols; j++) {
-      const value = least(i, best) + LEAP + (j - best) * LEAP_ON;
+      const value = least(i, best) + (opens(want[j]?.word) ? LEAP_TO_AYAH : LEAP) + (j - best) * LEAP_ON;
       if (wordStarts.has(j) && value < least(i, j)) {
         cost[cell(i, j) + LEAPT] = value;
         came[cell(i, j) + LEAPT] = lowest(i, best);

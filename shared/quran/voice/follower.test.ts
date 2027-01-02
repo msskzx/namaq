@@ -78,6 +78,8 @@ describe('a reciter heard letter by letter', () => {
   const FALAQ = 'قُلءَعُۥۥذُبِرَببِلفَلَق';
   const MASAD_END = 'فِۦۦجِۦۦدِهَااحَبلُممِممَسَد';
   const KAFIRUN = 'قُليَاااءَييُهَلكَاافِرُۥۥن';
+  const NAME_OF_HAJJ = 'سُۥۥرَتُلحَجج';
+  const NAME_OF_IKHLAS = 'سُۥۥرَتُلءِخلَااص';
   const NAS_END = 'مِنَلجِننَةِوَننَاااس';
   const spokenAs = (words: string[]) => expectedSounds(words).map(({ letter, vowel }) => `${letter}${vowel ?? ''}`).join('');
   const letters = [...new Set(`${ISTIADHA}${SAID_BASMALA}${IKHLAS}${HAJJ}${IKHLAS_END}${FALAQ}${NAS_END}${MASAD_END}${KAFIRUN}ذَاالِكَلكِتَاابُصفعخضظغزشثجطق`)];
@@ -257,6 +259,22 @@ describe('a reciter heard letter by letter', () => {
     expect(verdicts.slice(from).filter(verdict => verdict === 'skipped' || verdict === 'forgotten')).toEqual([]);
   });
 
+  it('shows an ayah within three seconds of its first letter when nothing of the ayah before it was heard', async () => {
+    const waits: number[] = [];
+    for (const [at, unheard] of MARYAM.slice(1, -1).entries()) {
+      const [first, after] = [MARYAM[at], MARYAM[at + 2]];
+      const { follower, play } = reader([spokenAs(first), 4, spokenAs(after)]);
+      const words = [...first, ...unheard, ...after];
+      const from = first.length + unheard.length;
+      const began = spokenAs(first).length + 4 * FRAMES_A_SECOND / FRAMES_A_LETTER;
+      let shown = Infinity;
+      follower.follow(words, { fresh: true, openings: words.map((_, word) => [0, first.length, from].includes(word)) });
+      await play((events, letter) => { if (events.some(({ word, heard }) => word >= from && heard === 'right')) shown = Math.min(shown, letter); });
+      waits.push((shown - began) * FRAMES_A_LETTER / FRAMES_A_SECOND);
+    }
+    expect(Math.max(...waits)).toBeLessThan(3);
+  });
+
   it('clears the ayah he left out when he goes back and says it', async () => {
     const [first, leftOut, after, rest] = ['13:29', '13:31', '13:32', '13:33'].map(wordsOf);
     const words = [...first, ...leftOut, ...after, ...rest];
@@ -356,11 +374,22 @@ describe('a reciter heard letter by letter', () => {
     expect(heard('112:1', 4)).toEqual(allRight(wordsOf('112:1')));
   });
 
-  it.each([['1:2', HAMD], ['111:5', MASAD_END]])('is followed to another surah after a pause, and not without one, having recited %s', async (start, said) => {
-    const paused = await reciteFrom(start, said, 4, HAJJ);
-    expect(paused.from).toBe('22:1');
-    expect(paused.heard('22:1', 9)).toEqual(allRight(wordsOf('22:1')));
-    expect((await reciteFrom(start, said, HAJJ)).from).not.toBe('22:1');
+  it.each([['1:2', HAMD], ['111:5', MASAD_END]])('is followed to another surah after the isti\'adha, the basmala or its name, and not after silence alone, having recited %s', async (start, said) => {
+    for (const sign of [[ISTIADHA], [SAID_BASMALA], [NAME_OF_HAJJ], [NAME_OF_HAJJ, 2, SAID_BASMALA]]) {
+      const { from, heard } = await reciteFrom(start, said, 2, ...sign, 1.6, HAJJ);
+      expect(from, String(sign)).toBe('22:1');
+      expect(heard('22:1', 9)).toEqual(allRight(wordsOf('22:1')));
+    }
+    expect((await reciteFrom(start, said, 4, HAJJ)).from).not.toBe('22:1');
+  });
+
+  it('is followed from the end of al-Kahf to al-Ikhlas when he says its name and the basmala, and does not leave al-Waqi\'ah for a similar ayah', async () => {
+    const { from, heard } = await reciteFrom('18:110', spokenAs(wordsOf('18:110')), 1.6, NAME_OF_IKHLAS, 0.64, SAID_BASMALA, 0.64, IKHLAS);
+    expect(from).toBe('112:1');
+    expect(heard('112:1', 4)).toEqual(allRight(wordsOf('112:1')));
+    const slipped = await reciteFrom('56:80', spokenAs(wordsOf('56:80')), 4, spokenAs(wordsOf('69:44')), 0.64, spokenAs(wordsOf('69:45')));
+    expect(slipped.from).toBe('56:80');
+    expect(slipped.heard('56:81', 4)).toContain('wrong');
   });
 
   it('stays when he pauses after a turned page and says the last words of the page before again, which also open another ayah', async () => {

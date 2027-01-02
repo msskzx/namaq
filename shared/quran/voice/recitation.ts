@@ -50,7 +50,7 @@ export function createRecitation({ follower, basmala, book, found, only }: {
     const seeks = !moved && !position.gaps && first && (turned || untouched) ? seekIn(turned ? near(before.model, model) : book(), first) : null;
     now = { model, position, steps, stepOfWord: steps.flatMap((step, at) => step.words.map(() => at)), decided: 0, passed: 0 };
     if (!steps.length && !position.gaps) { moved = false; listenAgain(model); return; }
-    follower.follow(steps.flatMap(step => step.words), { fresh: before?.position !== position && !moved, waits: moved || again, seeks, anywhere: position.gaps ? null : anywhere(first), spares: steps.flatMap(step => step.words.map(() => step.place === null)) });
+    follower.follow(steps.flatMap(step => step.words), { fresh: before?.position !== position && !moved, waits: moved || again, seeks, anywhere: position.gaps ? null : anywhere(first), spares: steps.flatMap(step => step.words.map(() => step.place === null)), openings: steps.flatMap(step => step.words.map(() => step.place === 0)) });
     moved = false;
   };
 

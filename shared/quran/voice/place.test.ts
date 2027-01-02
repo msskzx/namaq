@@ -41,3 +41,14 @@ it('needs only the opening letters of a surah when no other ayah starts with the
   expect(placeOf('كٓهيعٓصٓ')).toBe('19:1');
   expect(placeOf('الٓمٓ')).toBeUndefined();
 });
+
+it('takes the name of a surah for a name, and still finds the surah that opens with that word', () => {
+  const leads = [['أَعُوذُ', 'بِٱللَّهِ', 'مِنَ', 'ٱلشَّيۡطَٰنِ', 'ٱلرَّجِيمِ'], ayat[0].words];
+  const placeOf = (heard: string) => findPlace(book, heard, leads).found?.key;
+  const AN_NISA = 'سرتنسء';
+  for (let until = 1; until <= AN_NISA.length; until++) expect(placeOf(AN_NISA.slice(0, until))).toBeUndefined();
+  expect(placeOf(AN_NISA + soundLetters(ayat.find(({ key }) => key === '4:1')!.words))).toBe('4:1');
+  const ayahSaid = (key: string) => soundLetters(ayat.find(ayah => ayah.key === key)!.words);
+  expect(placeOf(`صلتلقمر${ayahSaid('54:1')}`)).toBe('54:1');
+  for (const key of ['1:7', '24:1', '53:8']) expect(placeOf(ayahSaid(key))).toBe(key);
+});
