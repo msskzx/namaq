@@ -2957,5 +2957,413 @@
   "right": "نِطَعًا",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٦ (shamela.ws/book/1727/5991); scan, archive.org/details/sahih_moslim_abdelbaki",
   "note": "the print has «نِطَعًا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2278,
+  "route": "٣",
+  "decision": "fix",
+  "wrong": "قال رسول الله",
+  "right": "قَالَ رَسُولُ اللَّهِ ﷺ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٢ (shamela.ws/book/1727/5874); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has ﷺ; the export drops it"
+ },
+ {
+  "book": "muslim",
+  "n": 2279,
+  "route": "٦",
+  "decision": "fix",
+  "wrong": "أن نبي الله وَأَصْحَابَهُ",
+  "right": "أن نبي الله ﷺ وَأَصْحَابَهُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٣ (shamela.ws/book/1727/5877); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has ﷺ; the export drops it"
+ },
+ {
+  "book": "muslim",
+  "n": 2279,
+  "route": "٧",
+  "decision": "fix",
+  "wrong": "أن النبي كَانَ",
+  "right": "أن النبي ﷺ كَانَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٣ (shamela.ws/book/1727/5878); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has ﷺ; the export drops it"
+ },
+ {
+  "book": "muslim",
+  "n": 2323,
+  "route": "٧٣",
+  "decision": "fix",
+  "wrong": "كَانَ لرسول الله حَادٍ",
+  "right": "كَانَ لرسول الله ﷺ حَادٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٢ (shamela.ws/book/1727/5974); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has ﷺ; the export drops it"
+ },
+ {
+  "book": "muslim",
+  "n": 2343,
+  "route": "١٠٧",
+  "decision": "fix",
+  "wrong": "رَأَيْتُ رَسُولَ اللَّهِ أَبْيَضَ",
+  "right": "رَأَيْتُ رَسُولَ اللَّهِ ﷺ أَبْيَضَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٢ (shamela.ws/book/1727/6015); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has ﷺ; the export drops it"
+ },
+ {
+  "book": "muslim",
+  "n": 843,
+  "route": "٣١٢",
+  "decision": "fix",
+  "wrong": "الْخَوْفِ. فَصَلَّى رَسُولُ اللَّهِ ﷺ أَرْبَعَ",
+  "right": "الْخَوْفِ. فَصَلَّى رَسُولُ اللَّهِ ﷺ بِإِحْدَى الطَّائِفَتَيْنِ رَكْعَتَيْنِ. ثُمَّ صَلَّى بِالطَّائِفَةِ الْأُخْرَى رَكْعَتَيْنِ. فَصَلَّى رَسُولُ اللَّهِ ﷺ أَرْبَعَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ١/٥٧٦ (shamela.ws/book/1727/1880); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the export drops two sentences the print has"
+ },
+ {
+  "book": "muslim",
+  "n": 2297,
+  "route": "٣٢",
+  "decision": "fix",
+  "wrong": "أَبُو بَكْرٍ وأبو شَيْبَةَ",
+  "right": "أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٦ (shamela.ws/book/1727/5912); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2303,
+  "route": "٤٢",
+  "decision": "fix",
+  "wrong": "حديث ابن عوانة",
+  "right": "حَدِيثِ أَبِي عَوَانَةَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠١ (shamela.ws/book/1727/5933); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «حَدِيثِ أَبِي عَوَانَةَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2293,
+  "decision": "fix",
+  "wrong": "فكان ابن مُلَيْكَةَ",
+  "right": "فَكَانَ ابْنُ أَبِي مُلَيْكَةَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٤ (shamela.ws/book/1727/5906); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «فَكَانَ ابْنُ أَبِي مُلَيْكَةَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2293,
+  "decision": "fix",
+  "wrong": "وَقَالَتْ أَسْمَاءُ",
+  "right": "قَالَ: وَقَالَتْ أَسْمَاءُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٤ (shamela.ws/book/1727/5906); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «قَالَ: وَقَالَتْ أَسْمَاءُ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2298,
+  "route": "٣٣",
+  "decision": "fix",
+  "wrong": "بَزِيعٍ. ح حَدَّثَنَا",
+  "right": "بَزِيعٍ. حَدَّثَنَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٧ (shamela.ws/book/1727/5916); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «بَزِيعٍ. حَدَّثَنَا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2297,
+  "route": "٣٢ م",
+  "decision": "fix",
+  "wrong": "عن المغيرة: سمعت",
+  "right": "عَنْ مُغِيرَةَ: سَمِعْتُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٦ (shamela.ws/book/1727/5913); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ مُغِيرَةَ: سَمِعْتُ»"
+ },
+ {
+  "book": "muslim",
+  "n": 706,
+  "route": "١٠",
+  "decision": "fix",
+  "wrong": "يده وَوَجْهَهُ",
+  "right": "يَدَيْهِ وَوَجْهَهُ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٤ (shamela.ws/book/1727/5881); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «يَدَيْهِ وَوَجْهَهُ»"
+ },
+ {
+  "book": "muslim",
+  "n": 1392,
+  "route": "١١",
+  "decision": "fix",
+  "wrong": "فلا يقيم فِيهَا",
+  "right": "فَلَا يَقُمْ فِيهَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٥ (shamela.ws/book/1727/5882); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «فَلَا يَقُمْ فِيهَا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2344,
+  "route": "١١٠",
+  "decision": "fix",
+  "wrong": "رأيت حاتما",
+  "right": "رَأَيْتُ خَاتَمًا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٣ (shamela.ws/book/1727/6019); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «رَأَيْتُ خَاتَمًا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2354,
+  "route": "١٢٥",
+  "decision": "fix",
+  "wrong": "أسماء. وأنا مُحَمَّدٌ",
+  "right": "أَسْمَاءَ. أَنَا مُحَمَّدٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٨ (shamela.ws/book/1727/6040); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «أَسْمَاءَ. أَنَا مُحَمَّدٌ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2291,
+  "route": "٢٦ م",
+  "decision": "fix",
+  "wrong": "لاتدري",
+  "right": "لَا تَدْرِي",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٣ (shamela.ws/book/1727/5903); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «لَا تَدْرِي»"
+ },
+ {
+  "book": "muslim",
+  "n": 2279,
+  "route": "٥",
+  "decision": "fix",
+  "wrong": "عَنْ مَالِكُ بْنُ أَنَسٍ، عَنْ",
+  "right": "عَنْ مَالِكِ بْنِ أَنَسٍ، عَنْ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٣ (shamela.ws/book/1727/5876); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ مَالِكِ بْنِ أَنَسٍ، عَنْ»"
+ },
+ {
+  "book": "muslim",
+  "n": 706,
+  "route": "١٠",
+  "decision": "fix",
+  "wrong": "أَوَ قَالَ غَزِيرٍ",
+  "right": "أَوْ قَالَ غَزِيرٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٤ (shamela.ws/book/1727/5881); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «أَوْ قَالَ غَزِيرٍ»"
+ },
+ {
+  "book": "muslim",
+  "n": 1392,
+  "route": "١١",
+  "decision": "fix",
+  "wrong": "فَسَأَلَ رَسُولَ اللَّهِ",
+  "right": "فَسَأَلَ رَسُولُ اللَّهِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٥ (shamela.ws/book/1727/5882); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «فَسَأَلَ رَسُولُ اللَّهِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2286,
+  "route": "٢٢",
+  "decision": "fix",
+  "wrong": "عَنِ عَبْدِ اللَّهِ",
+  "right": "عَنْ عَبْدِ اللَّهِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩١ (shamela.ws/book/1727/5895); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ عَبْدِ اللَّهِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2295,
+  "route": "٢٩",
+  "decision": "fix",
+  "wrong": "إِنِّي مِنَ النَّاسُ",
+  "right": "إِنِّي مِنَ النَّاسِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٥ (shamela.ws/book/1727/5908); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «إِنِّي مِنَ النَّاسِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2297,
+  "route": "٣٢ م",
+  "decision": "fix",
+  "wrong": "بْنُ إِبْرَاهِيمَ عَنْ جَرِيرٌ",
+  "right": "بْنُ إِبْرَاهِيمَ عَنْ جَرِيرٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٦ (shamela.ws/book/1727/5913); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «بْنُ إِبْرَاهِيمَ عَنْ جَرِيرٍ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2305,
+  "route": "٤٤",
+  "decision": "fix",
+  "wrong": "عَنِ رَسُولِ اللَّهِ",
+  "right": "عَنْ رَسُولِ اللَّهِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠١ (shamela.ws/book/1727/5936); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ رَسُولِ اللَّهِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2314,
+  "route": "٦١",
+  "decision": "fix",
+  "wrong": "وَأَخْبَرَنِي مُحَمَّدِ بْنِ الْمُنْكَدِرِ",
+  "right": "وَأَخْبَرَنِي مُحَمَّدُ بْنُ الْمُنْكَدِرِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠٧ (shamela.ws/book/1727/5958); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «وَأَخْبَرَنِي مُحَمَّدُ بْنُ الْمُنْكَدِرِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2318,
+  "route": "٦٥",
+  "decision": "fix",
+  "wrong": "عَنِ سفيان",
+  "right": "عَنْ سُفْيَانَ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠٨ (shamela.ws/book/1727/5962); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ سُفْيَانَ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2319,
+  "route": "٦٦",
+  "decision": "fix",
+  "wrong": "عَنْ جَرِيرٌ",
+  "right": "عَنْ جَرِيرٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠٩ (shamela.ws/book/1727/5964); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ جَرِيرٍ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2324,
+  "route": "٧٤",
+  "decision": "fix",
+  "wrong": "يَعْنِي هَاشِمُ بْنُ الْقَاسِمِ",
+  "right": "يَعْنِي هَاشِمَ بْنَ الْقَاسِمِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٢ (shamela.ws/book/1727/5976); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «يَعْنِي هَاشِمَ بْنَ الْقَاسِمِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2327,
+  "route": "٧٧ م",
+  "decision": "fix",
+  "wrong": "رِوَايَةِ فُضَيْلٍ ابْنُ شِهَابٍ",
+  "right": "رِوَايَةِ فُضَيْلٍ ابْنِ شِهَابٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٣ (shamela.ws/book/1727/5980); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «رِوَايَةِ فُضَيْلٍ ابْنِ شِهَابٍ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2327,
+  "route": "٧٧ م",
+  "decision": "fix",
+  "wrong": "مُحَمَّدٌ الزُّهْرِيُّ",
+  "right": "مُحَمَّدٍ الزُّهْرِيِّ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٣ (shamela.ws/book/1727/5980); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «مُحَمَّدٍ الزُّهْرِيِّ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2346,
+  "route": "١١٢",
+  "decision": "fix",
+  "wrong": "أَوَ قَالَ: ثَرِيدًا",
+  "right": "أَوْ قَالَ: ثَرِيدًا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٤ (shamela.ws/book/1727/6022); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «أَوْ قَالَ: ثَرِيدًا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2354,
+  "route": "١٢٤",
+  "decision": "fix",
+  "wrong": "سَمِعَ مُحَمَّدِ بْنِ جُبَيْرِ",
+  "right": "سَمِعَ مُحَمَّدَ بْنَ جُبَيْرِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٨ (shamela.ws/book/1727/6039); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «سَمِعَ مُحَمَّدَ بْنَ جُبَيْرِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2356,
+  "route": "١٢٧",
+  "decision": "fix",
+  "wrong": "عَنْ الْأَعْمَشُ",
+  "right": "عَنْ الْأَعْمَشِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٩ (shamela.ws/book/1727/6043); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «عَنْ الْأَعْمَشِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2278,
+  "route": "٣",
+  "decision": "fix",
+  "wrong": "هِقْلُ",
+  "right": "هِقْلٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٨٢ (shamela.ws/book/1727/5874); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «هِقْلٌ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2312,
+  "route": "٥٧",
+  "decision": "fix",
+  "wrong": "خَالِدُ (يَعْنِي",
+  "right": "خَالِدٌ (يَعْنِي",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٠٦ (shamela.ws/book/1727/5954); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «خَالِدٌ (يَعْنِي»"
+ },
+ {
+  "book": "muslim",
+  "n": 2354,
+  "route": "١٢٥ م",
+  "decision": "fix",
+  "wrong": "حَدَّثَنِي عُقَيْلُ",
+  "right": "حَدَّثَنِي عُقَيْلٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٢٨ (shamela.ws/book/1727/6041); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «حَدَّثَنِي عُقَيْلٌ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2292,
+  "route": "٢٧",
+  "decision": "fix",
+  "wrong": "قَالَ: رَسُولُ اللَّهِ",
+  "right": "قَالَ رَسُولُ اللَّهِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٣ (shamela.ws/book/1727/5905); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «قَالَ رَسُولُ اللَّهِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2297,
+  "route": "٣٢ م",
+  "decision": "fix",
+  "wrong": "أصحابي. أصحابي حدثنا",
+  "right": "أَصْحَابِي. أَصْحَابِي\". حَدَّثَنَا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٧٩٦ (shamela.ws/book/1727/5913); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «أَصْحَابِي. أَصْحَابِي\". حَدَّثَنَا»"
+ },
+ {
+  "book": "muslim",
+  "n": 2335,
+  "route": "٨٩",
+  "decision": "fix",
+  "wrong": "إذا نزل عليه",
+  "right": "إِذَا أُنْزِلَ عَلَيْهِ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨١٧ (shamela.ws/book/1727/5995); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «إِذَا أُنْزِلَ عَلَيْهِ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2362,
+  "route": "١٤٠",
+  "decision": "fix",
+  "wrong": "فإنما أن بَشَرٌ",
+  "right": "فَإِنَّمَا أَنَا بَشَرٌ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٣٦ (shamela.ws/book/1727/6061); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «فَإِنَّمَا أَنَا بَشَرٌ»"
+ },
+ {
+  "book": "muslim",
+  "n": 2363,
+  "route": "١٤١",
+  "decision": "fix",
+  "wrong": "حدثنا الأسود بْنُ عَامِرٍ",
+  "right": "حَدَّثَنَا أَسْوَدُ بْنُ عَامِرٍ",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٤/١٨٣٦ (shamela.ws/book/1727/6062); scan, archive.org/details/sahih_moslim_abdelbaki",
+  "note": "the print has «حَدَّثَنَا أَسْوَدُ بْنُ عَامِرٍ»"
  }
 ]

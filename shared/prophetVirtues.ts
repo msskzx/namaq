@@ -21,9 +21,9 @@ export function virtueChapters(muslim: SahihIndex) {
     groups: PROPHET_VIRTUES.map(({ name, chapters }) => ({
       name,
       chapters: chapters.map(({ from, told }) => {
-        const bab = kitab.babs.findIndex(each => each.from === from);
-        if (bab < 0) throw new Error(`No chapter at ${from} in the kitab of virtues`);
-        return { bab, told };
+        const found = kitab.babs.flatMap((each, bab) => (each.from === from ? [bab] : []));
+        if (found.length !== 1) throw new Error(`${found.length} chapters at ${from} in the kitab of virtues`);
+        return { bab: found[0], told };
       }),
     })),
   };
